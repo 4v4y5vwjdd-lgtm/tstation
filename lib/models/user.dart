@@ -141,7 +141,7 @@ class User {
       } else {
         interest = userData['interest'].map<Tag>((e) => Tag.fromJson(e)).toList();
       }
-      statusCount = await Order.getStatusCount(id: id!);
+      statusCount = await User.getStatusCount(id: id!);
       registerDate = userData['created_at'];
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
@@ -213,6 +213,21 @@ class User {
     } else {
       AppToast.alert(res?.message ?? '');
       return null;
+    }
+  }
+
+  static Future<Map<String, dynamic>> getStatusCount({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/user/count/$id',
+      queries: {'country_code': AppLocalization.currentCountryCode},
+    );
+    if (res?.success ?? false) {
+      return res?.data!['counts'];
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return {};
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../config/definition.dart';
 import '../../enums/order_status.dart';
@@ -10,6 +11,7 @@ import '../../models/search_query.dart';
 import '../../models/tag.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
+import '../../utils/dialog.dart';
 import '../../widgets/keyword_box.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
@@ -88,10 +90,19 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           SortingToggleButton(
             values: widget.sortingOptions ?? _query.sortingOptions!,
-            onChanged: (option, ordering) {
-              setState(() {
-                _updateSortingOption(option, ordering);
-              });
+            onChanged: (option, ordering) async {
+              if (option == SortingOption.distance && !(await Geolocator.isLocationServiceEnabled())) {
+                if (!context.mounted) return;
+                genericDialog(
+                  context: context,
+                  title: L10n.of(context)!.locationDisabled,
+                  msg: L10n.of(context)!.turnOnLocation,
+                );
+              } else {
+                setState(() {
+                  _updateSortingOption(option, ordering);
+                });
+              }
             },
           ),
           const Divider(
@@ -237,6 +248,17 @@ class _SearchScreenState extends State<SearchScreen> {
               backgroundColor: AppColor.primary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               onPressed: () async {
+                if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none &&
+                    !(await Geolocator.isLocationServiceEnabled())) {
+                  if (!context.mounted) return;
+                  genericDialog(
+                    context: context,
+                    title: L10n.of(context)!.locationDisabled,
+                    msg: L10n.of(context)!.turnOnLocation,
+                  );
+                  return;
+                }
+                if (!context.mounted) return;
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) {

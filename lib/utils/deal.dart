@@ -34,17 +34,36 @@ Future<Widget> pagePresetByStatus({
 }) async {
   bool isOwner = order.owner?.id == user.id;
   int? statusId = isOwner ? order.statusId : order.acceptStatusId;
-  if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner)) {
+  if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && cancelId != null) {
     context.loaderOverlay.show();
-    Cancellation? cancellation = await Cancellation.fetchById(id: cancelId!);
+    Cancellation? cancellation = await Cancellation.fetchById(id: cancelId);
     if (context.mounted) context.loaderOverlay.hide();
     return CancelledDealScreen(
       order: order,
       payment: order.payment,
-      replyDetails: cancellation!.details,
-      cancelUser: cancellation.cancelUser,
-      partner: cancellation.partner,
+      cancellation: cancellation!,
       isPost: cancellation.partner.id == order.owner?.id,
+    );
+  }
+  if (applied(order.applicantsId, user.id) && order.finalApplicant?.id != user.id) {
+    return ViewOrderScreen(
+      enableShare: true,
+      btnDescription: '*${L10n.of(context)!.notSelectedTip}',
+      order: order,
+      floatingButtonText: Text(
+        L10n.of(context)!.cancelApply,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 14,
+        ),
+      ),
+      floatingButtonAction: () {
+        cancelApplyDialog(
+          context: context,
+          id: order.id,
+        );
+      },
+      floatingButtonColor: AppColor.primary,
     );
   }
   switch (statusId) {
@@ -244,35 +263,76 @@ Future<Widget> pagePresetByStatus({
       return CancelledDealScreen(
         order: order,
         payment: order.payment,
-        replyDetails: cancellation!.details,
-        cancelUser: cancellation.cancelUser,
-        partner: cancellation.partner,
+        cancellation: cancellation!,
         isPost: cancellation.partner.id == order.owner?.id,
       );
 
     case 20:
-      return ViewOrderScreen(
-        order: order,
-        floatingButtonText: Text(
-          context.mounted ? L10n.of(context)!.cancelApply : '',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-          ),
-        ),
-        floatingButtonAction: () {
-          cancelApplyDialog(context: context, id: order.id);
-        },
-        floatingButtonColor: AppColor.primary,
-      );
+      bool apply = applied(order.applicantsId, user.id);
+      bool cancelledDeal = cannotApply(order.cancelRecord, order.cancelApplicantsId, user.id);
+      Widget? page;
+      await Order.viewDeal(
+        id: order.id,
+        context: context,
+      ).then((success) {
+        if (success) {
+          page = ViewOrderScreen(
+            order: order,
+            floatingButtonColor: !isOwner
+                ? apply || cancelledDeal
+                    ? AppColor.paragraph.withOpacity(0.2)
+                    : AppColor.primary
+                : null,
+            reportable: true,
+            floatingButtonText: !isOwner
+                ? apply
+                    ? Text(
+                        L10n.of(context)!.applied,
+                        style: TextStyle(
+                          color: AppColor.paragraph.withOpacity(0.5),
+                          fontSize: 14,
+                        ),
+                      )
+                    : cancelledDeal
+                        ? Text(
+                            L10n.of(context)!.cannotApply,
+                            style: TextStyle(
+                              color: AppColor.paragraph.withOpacity(0.5),
+                              fontSize: 14,
+                            ),
+                          )
+                        : Text(
+                            L10n.of(context)!.apply,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          )
+                : null,
+            floatingButtonAction: !isOwner
+                ? apply || cancelledDeal
+                    ? null
+                    : () async {
+                        if (!user.isLoggedIn) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const AuthenticationScreen(),
+                            ),
+                          );
+                          return;
+                        }
+                        applyConfirmationDialog(
+                          context: context,
+                          order: order,
+                        );
+                      }
+                : null,
+            btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+          );
+        }
+      });
+      return page!;
     case 21:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       return WaitingDealScreen(
         order: order,
         partner: order.owner!,
@@ -304,9 +364,7 @@ Future<Widget> pagePresetByStatus({
       return CancelledDealScreen(
         order: order,
         payment: order.payment,
-        replyDetails: cancellation!.details,
-        cancelUser: cancellation.cancelUser,
-        partner: cancellation.partner,
+        cancellation: cancellation!,
         isPost: cancellation.partner.id == order.owner?.id,
       );
 

@@ -402,5 +402,9 @@
   "cannotFinishDeal": "Cannot Finish Deal",
   "doerCancelled": "The doer has cancelled the deal.",
   "entire": "Entire ",
-  "notCompleteTimeLimit": "The <Not Completed> button will only be available after {mins} minutes."
+  "notCompleteTimeLimit": "The <Not Completed> button will only be available after {mins} minutes.",
+  "overallRating": "Overall Rating",
+  "reviewer": "Reviewer",
+  "notSelectedTip": "Deal is in progress. You are currently a pending candidate and you can cancel your application during this period.",
+  "waitingCandidate": "Waiting Candidate..."
 }

@@ -46,17 +46,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ElevatedButton(
                 onPressed: () {
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
-                  // Navigator.of(context).pushAndRemoveUntil(
-                  //   MaterialPageRoute(
-                  //     builder: (context) => const DealAppLayout(
-                  //       index: 1,
-                  //       lastIndex: 0,
-                  //     ),
-                  //   ),
-                  //   (route) => false,
-                  // );
-
-                  // reviewSubmittedDialog(context: context, onClosed: () {});
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => const DealAppLayout(
+                        index: 1,
+                        lastIndex: 0,
+                      ),
+                    ),
+                    (route) => false,
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
@@ -88,6 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => TagSelectionScreen(
+                        canCreate: false,
                         capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                         onSubmitted: (selectedOptions) {
                           SearchQuery query = SearchQuery(

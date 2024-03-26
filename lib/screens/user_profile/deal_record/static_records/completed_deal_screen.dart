@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -16,7 +17,6 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
-import '../../widgets/rating_bar.dart';
 import '../partner_details_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -275,7 +275,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                 LayoutBox(
                   title: L10n.of(context)!.receivedRatings,
                   subtitle: localTimezone(widget.review?.createTime) ?? '',
-                  child: widget.review?.rating == null
+                  child: widget.review?.rating == null || !(widget.review?.published ?? false)
                       ? Padding(
                           padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                           child: Column(
@@ -284,7 +284,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   Text(
-                                    widget.doRecord ? '${L10n.of(context)!.dealer}: ' : '${L10n.of(context)!.doer}: ',
+                                    '評價者: ',
                                     style: TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 14,
@@ -363,9 +363,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       children: [
                                         Text(
-                                          widget.doRecord
-                                              ? '${L10n.of(context)!.dealer}: '
-                                              : '${L10n.of(context)!.doer}: ',
+                                          '${L10n.of(context)!.reviewer}:',
                                           style: TextStyle(
                                             color: AppColor.primary,
                                             fontSize: 14,
@@ -434,19 +432,48 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                   ],
                                 ),
                               ),
-                              for (int i = 0; i < (widget.review?.criteria! ?? []).length; i++)
-                                ratingTexts.isNotEmpty
-                                    ? Padding(
-                                        padding: const EdgeInsets.only(bottom: 8.0),
-                                        child: TextRatingBar(
-                                          text: ratingTexts[i],
-                                          initialValue: widget.review?.criteria![i].toString(),
-                                          appendText: widget.review?.criteria![i].toStringAsFixed(1),
+                              ratingTexts.isNotEmpty
+                                  ? Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          width: MediaQuery.of(context).size.width * 0.45,
+                                          margin: const EdgeInsets.only(bottom: 8),
+                                          child: AlignedGridView.count(
+                                            mainAxisSpacing: 8,
+                                            shrinkWrap: true,
+                                            crossAxisCount: 2,
+                                            itemCount: widget.review?.criteria?.length,
+                                            itemBuilder: (context, index) => Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  ratingTexts[index],
+                                                  style: TextStyle(
+                                                    color: AppColor.primary,
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                                const SizedBox(
+                                                  width: 5,
+                                                ),
+                                                Text(
+                                                  (widget.review?.criteria?[index] ?? 0).toString(),
+                                                  style: TextStyle(
+                                                    color: AppColor.secondary,
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         ),
-                                      )
-                                    : const SizedBox(
-                                        height: 35,
-                                      ),
+                                      ],
+                                    )
+                                  : const SizedBox(
+                                      height: 35,
+                                    ),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.start,

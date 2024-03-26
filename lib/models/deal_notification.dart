@@ -10,6 +10,7 @@ import 'translation.dart';
 class DealNotification {
   final int id;
   final int? cancelId;
+  final int noticeId;
   final Translation text;
   bool isRead;
   final Order order;
@@ -18,6 +19,7 @@ class DealNotification {
   DealNotification({
     required this.id,
     this.cancelId,
+    required this.noticeId,
     required this.text,
     required this.isRead,
     required this.order,
@@ -29,6 +31,7 @@ class DealNotification {
       id: json['id'],
       cancelId: json['cancel_id'],
       text: Translation.fromFieldName('name', json['notice']),
+      noticeId: json['notice']['id'],
       isRead: json['read'] == 1,
       order: Order.fromJson(json['deal']),
       createdAt: toUtc(json['created_at']),
@@ -56,10 +59,11 @@ class DealNotification {
 
   static Future<int?> read(
     BuildContext context, {
-    int? id,
+    int? dealId,
+    int? noticeId,
   }) async {
     var res = await Api().get(
-      path: id != null ? '/api/notification/read/$id' : '/api/notification/read',
+      path: dealId != null && noticeId != null ? '/api/notification/read/$dealId/$noticeId' : '/api/notification/read',
     );
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);

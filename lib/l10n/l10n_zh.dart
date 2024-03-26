@@ -1207,6 +1207,18 @@ class L10nZh extends L10n {
   String notCompleteTimeLimit(Object mins) {
     return '$mins分钟后<没有完成>按钮才显示';
   }
+
+  @override
+  String get overallRating => '综合评价';
+
+  @override
+  String get reviewer => '评价者';
+
+  @override
+  String get notSelectedTip => '任务进行中。您目前为待候选人，您可以在此期间取消申请。';
+
+  @override
+  String get waitingCandidate => '待候选...';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2414,4 +2426,16 @@ class L10nZhHk extends L10nZh {
   String notCompleteTimeLimit(Object mins) {
     return '$mins分鐘後<沒有完成>按鈕才顯示';
   }
+
+  @override
+  String get overallRating => '綜合評價';
+
+  @override
+  String get reviewer => '評價者';
+
+  @override
+  String get notSelectedTip => '任務進行中。您目前為待候選人，您可以在此期間取消申請。';
+
+  @override
+  String get waitingCandidate => '待候選...';
 }

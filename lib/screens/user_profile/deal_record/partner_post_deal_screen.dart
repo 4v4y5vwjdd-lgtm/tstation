@@ -339,7 +339,9 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                 Review? review = await Order.getReview(
                                                     recipientId: order.owner!.id, dealId: order.id);
                                                 // No review will be displayed in completed deal page
-                                                if ((review?.published ?? true) || user.id == review?.reviewerId) {
+                                                if ((review?.published ?? true) ||
+                                                    user.id == review?.reviewerId ||
+                                                    (user.id != review?.reviewerId && user.id != review?.recipientId)) {
                                                   if (!context.mounted) return;
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
@@ -425,10 +427,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                     builder: (context) => CancelledDealScreen(
                                                       order: order,
                                                       payment: order.payment,
-                                                      replyDetails: cancellation!.details,
-                                                      cancelUser: cancellation.cancelUser,
-                                                      partner: cancellation.partner,
-                                                      isPost: cancellation.partner.id == order.owner?.id,
+                                                      cancellation: cancellation!,
+                                                      isPost: true,
                                                     ),
                                                   ),
                                                 );

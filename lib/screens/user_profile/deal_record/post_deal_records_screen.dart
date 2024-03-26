@@ -553,14 +553,35 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                           }
                                                         },
                                                         !applied
-                                                            ? () {
-                                                                Navigator.of(context).push(
-                                                                  MaterialPageRoute(
-                                                                    builder: (context) => OrderScreen(
-                                                                      order: order,
-                                                                    ),
-                                                                  ),
-                                                                );
+                                                            ? () async {
+                                                                await Order.getDealById(context: context, ids: order.id)
+                                                                    .then((deal) {
+                                                                  if ((deal as Order).applicantsId != null &&
+                                                                      deal.applicantsId!.isNotEmpty) {
+                                                                    genericDialog(
+                                                                      context: context,
+                                                                      title: L10n.of(context)!.cantSave,
+                                                                      msg: L10n.of(context)!.userApplying,
+                                                                      buttonText: L10n.of(context)!.checkNow,
+                                                                      onDismissed: () async {
+                                                                        Navigator.of(context).pushReplacement(
+                                                                          MaterialPageRoute(
+                                                                            builder: (context) =>
+                                                                                ApplicationSelectionScreen(order: deal),
+                                                                          ),
+                                                                        );
+                                                                      },
+                                                                    );
+                                                                  } else {
+                                                                    Navigator.of(context).push(
+                                                                      MaterialPageRoute(
+                                                                        builder: (context) => OrderScreen(
+                                                                          order: deal,
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  }
+                                                                });
                                                               }
                                                             : null,
                                                         () {
@@ -601,21 +622,42 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                     applied ? null : AppColor.paragraph,
                                                                 floatingButtonAction: applied
                                                                     ? null
-                                                                    : () {
-                                                                        Navigator.of(context).push(
-                                                                          MaterialPageRoute(
-                                                                            builder: (context) => OrderScreen(
-                                                                              order: order,
-                                                                            ),
-                                                                          ),
-                                                                        );
+                                                                    : () async {
+                                                                        await Order.getDealById(
+                                                                                context: context, ids: order.id)
+                                                                            .then((deal) {
+                                                                          if ((deal as Order).applicantsId != null &&
+                                                                              deal.applicantsId!.isNotEmpty) {
+                                                                            genericDialog(
+                                                                              context: context,
+                                                                              title: L10n.of(context)!.cantSave,
+                                                                              msg: L10n.of(context)!.userApplying,
+                                                                              buttonText: L10n.of(context)!.checkNow,
+                                                                              onDismissed: () async {
+                                                                                Navigator.of(context).pushReplacement(
+                                                                                  MaterialPageRoute(
+                                                                                    builder: (context) =>
+                                                                                        ApplicationSelectionScreen(
+                                                                                            order: deal),
+                                                                                  ),
+                                                                                );
+                                                                              },
+                                                                            );
+                                                                          } else {
+                                                                            Navigator.of(context).push(
+                                                                              MaterialPageRoute(
+                                                                                builder: (context) => OrderScreen(
+                                                                                  order: deal,
+                                                                                ),
+                                                                              ),
+                                                                            );
+                                                                          }
+                                                                        });
                                                                       },
                                                                 secondaryButtonText: applied
                                                                     ? Text(
                                                                         L10n.of(context)!.application(
-                                                                            (order.applicantsId?.length ?? 0) +
-                                                                                (order.cancelApplicantsId?.length ??
-                                                                                    0)),
+                                                                            order.applicantsId?.length ?? 0),
                                                                         style: const TextStyle(
                                                                             color: Colors.white, fontSize: 14),
                                                                       )
@@ -687,9 +729,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 Order order = _orders[OrderStatus.dealerWaiting]![index];
                                                 final GlobalKey dialogFormKey = GlobalKey<FormState>();
                                                 final TextEditingController controller = TextEditingController();
-                                                Timer.periodic(const Duration(seconds: 1), (timer) {
-                                                  if (mounted) setState(() {});
-                                                });
+
                                                 int endTime = (order.startTime!.millisecondsSinceEpoch +
                                                     (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
                                                 bool countdownEnded = DateTime.now().millisecondsSinceEpoch >= endTime;
@@ -697,6 +737,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     milliseconds: DateTime.now()
                                                         .difference(DateTime.fromMillisecondsSinceEpoch(endTime))
                                                         .inMilliseconds);
+                                                if (!countdownEnded) {
+                                                  Timer.periodic(const Duration(seconds: 1), (timer) {
+                                                    if (mounted) setState(() {});
+                                                  });
+                                                }
+
                                                 return DealRecord(
                                                   order: order,
                                                   enableReminder: true,
@@ -707,7 +753,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             ? L10n.of(context)!.waitForRespond2
                                                             : L10n.of(context)!.notComplete
                                                         : durationFormat(timeRemaining),
-                                                    L10n.of(context)!.cancelDeal,
+                                                    order.acceptStatusId == 22 ? '' : L10n.of(context)!.cancelDeal,
                                                     L10n.of(context)!.done,
                                                   ],
                                                   buttonsOnPressed: [
@@ -724,15 +770,17 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         );
                                                       }
                                                     },
-                                                    () {
-                                                      dealDisputeDialog(
-                                                        context: context,
-                                                        order: order,
-                                                        partner: order.finalApplicant!,
-                                                        isOwner: true,
-                                                        notComplete: false,
-                                                      );
-                                                    },
+                                                    order.acceptStatusId == 22
+                                                        ? null
+                                                        : () {
+                                                            dealDisputeDialog(
+                                                              context: context,
+                                                              order: order,
+                                                              partner: order.finalApplicant!,
+                                                              isOwner: true,
+                                                              notComplete: false,
+                                                            );
+                                                          },
                                                     () async {
                                                       await Order.getDealById(context: context, ids: order.id)
                                                           .then((deal) {
@@ -764,11 +812,11 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     },
                                                   ],
                                                   buttonsColors: [
-                                                    !countdownEnded
+                                                    !countdownEnded || order.acceptStatusId == 32
                                                         ? AppColor.paragraph.withOpacity(0.3)
                                                         : AppColor.paragraph,
-                                                    order.acceptStatusId == 32
-                                                        ? AppColor.paragraph.withOpacity(0.3)
+                                                    order.acceptStatusId == 22
+                                                        ? Colors.transparent
                                                         : AppColor.paragraph,
                                                     AppColor.primary,
                                                   ],
@@ -778,10 +826,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     false,
                                                   ],
                                                   onTap: () async {
-                                                    context.loaderOverlay.show();
-
+                                                    Map<String, dynamic>? notCompleted =
+                                                        await Order.fetchNotCompleted(id: order.id);
                                                     if (!context.mounted) return;
-                                                    context.loaderOverlay.hide();
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
                                                         builder: (context) {
@@ -790,6 +837,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             payment: order.payment,
                                                             partner: order.finalApplicant!,
                                                             isOwner: true,
+                                                            notCompleted: notCompleted,
                                                           );
                                                         },
                                                       ),

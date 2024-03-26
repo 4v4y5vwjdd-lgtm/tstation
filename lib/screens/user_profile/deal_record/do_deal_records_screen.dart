@@ -374,6 +374,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                           return DealRecord(
                                             order: order,
                                             showBorder: true,
+                                            remark: L10n.of(context)!.waitingCandidate,
                                             buttonsOnPressed: [
                                               () {
                                                 cancelApplyDialog(
@@ -393,6 +394,8 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(builder: (context) {
                                                   return ViewOrderScreen(
+                                                    enableShare: true,
+                                                    btnDescription: '*${L10n.of(context)!.notSelectedTip}',
                                                     order: _orders[OrderStatus.doerApplying]![index],
                                                     floatingButtonText: Text(
                                                       L10n.of(context)!.cancelApply,

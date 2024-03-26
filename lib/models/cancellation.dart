@@ -1,4 +1,5 @@
 import '../services/api.dart';
+import '../utils/misc.dart';
 import '../utils/toast.dart';
 import 'partner.dart';
 
@@ -6,11 +7,13 @@ class Cancellation {
   final Map<String, dynamic> details;
   final Partner cancelUser;
   final Partner partner;
+  final DateTime? startTime;
 
   Cancellation({
     required this.details,
     required this.cancelUser,
     required this.partner,
+    this.startTime,
   });
 
   static Cancellation fromJson(Map<String, dynamic> json) {
@@ -18,6 +21,7 @@ class Cancellation {
       details: json['cancellation'],
       cancelUser: Partner.fromJson(json['cancel_user']),
       partner: Partner.fromJson(json['partner']),
+      startTime: json['started_at'] != null ? toUtc(json['started_at']) : null,
     );
   }
 

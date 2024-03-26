@@ -275,8 +275,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                             ),
                                                             if (selectMode)
                                                               Positioned(
-                                                                bottom: 12,
-                                                                right: 12,
+                                                                top: 0,
+                                                                left: 0,
                                                                 child: OutlinedButton(
                                                                   onPressed: () {
                                                                     String id = order.id.toString();
@@ -298,7 +298,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                                       color: AppColor.primary,
                                                                     ),
                                                                     minimumSize: const Size(0, 0),
-                                                                    padding: const EdgeInsets.all(5),
+                                                                    padding: const EdgeInsets.all(3),
                                                                     backgroundColor:
                                                                         selected.contains(order.id.toString())
                                                                             ? AppColor.primary
@@ -306,7 +306,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                                   ),
                                                                   child: Icon(
                                                                     Icons.check,
-                                                                    size: 14,
+                                                                    size: 12,
                                                                     color: selected.contains(order.id.toString())
                                                                         ? Colors.white
                                                                         : AppColor.primary,
@@ -349,8 +349,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                 ),
                                                 if (selectMode)
                                                   Positioned(
-                                                    bottom: 12,
-                                                    right: 12,
+                                                    top: 0,
+                                                    left: 0,
                                                     child: OutlinedButton(
                                                       onPressed: () {
                                                         String id = order.id.toString();
@@ -372,14 +372,14 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                           color: AppColor.primary,
                                                         ),
                                                         minimumSize: const Size(0, 0),
-                                                        padding: const EdgeInsets.all(5),
+                                                        padding: const EdgeInsets.all(3),
                                                         backgroundColor: selected.contains(order.id.toString())
                                                             ? AppColor.primary
                                                             : Colors.white,
                                                       ),
                                                       child: Icon(
                                                         Icons.check,
-                                                        size: 14,
+                                                        size: 12,
                                                         color: selected.contains(order.id.toString())
                                                             ? Colors.white
                                                             : AppColor.primary,

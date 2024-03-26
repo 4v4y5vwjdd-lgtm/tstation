@@ -399,5 +399,9 @@
   "cannotFinishDeal": "无法完成",
   "doerCancelled": "接单者已提出取消合作",
   "entire": "全",
-  "notCompleteTimeLimit": "{mins}分钟后<没有完成>按钮才显示"
+  "notCompleteTimeLimit": "{mins}分钟后<没有完成>按钮才显示",
+  "overallRating": "综合评价",
+  "reviewer": "评价者",
+  "notSelectedTip": "任务进行中。您目前为待候选人，您可以在此期间取消申请。",
+  "waitingCandidate": "待候选..."
 }

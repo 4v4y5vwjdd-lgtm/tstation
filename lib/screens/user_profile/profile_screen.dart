@@ -12,7 +12,6 @@ import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
-import '../../models/order.dart';
 import '../../models/partner.dart';
 import '../../models/review.dart';
 import '../../models/translation.dart';
@@ -100,7 +99,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
         );
       }
       await Future.delayed(Duration.zero, () async {
-        count = await Order.getStatusCount(id: _user.id!);
+        count = await User.getStatusCount(id: _user.id!);
         if (mounted) score = await Partner.fetchPartnerScores(context, id: _user.id!);
       });
       setState(() {
@@ -1202,9 +1201,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             SizedBox(
                                               width: MediaQuery.of(context).size.width * 0.2,
                                               child: Text(
-                                                '${postCriteria[i]} ${score['create']['c${i + 1}']}',
+                                                '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
                                                 style: TextStyle(
-                                                  fontSize: 13,
+                                                  fontSize: 14,
                                                   color: AppColor.paragraph,
                                                 ),
                                                 textAlign: TextAlign.center,
@@ -1242,12 +1241,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         padding: EdgeInsets.zero,
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                      child: Text(
-                                        '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done']}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.primary,
-                                        ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${count['dealer_done'] ?? 0}',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -1275,12 +1287,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         padding: EdgeInsets.zero,
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                      child: Text(
-                                        '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.primary,
-                                        ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${count['dealer_cancel_dealing'] ?? 0}',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   )
@@ -1482,9 +1507,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             SizedBox(
                                               width: MediaQuery.of(context).size.width * 0.2,
                                               child: Text(
-                                                '${doCriteria[i]} ${score['accept']['c${i + 1}']}',
+                                                '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
                                                 style: TextStyle(
-                                                  fontSize: 13,
+                                                  fontSize: 14,
                                                   color: AppColor.paragraph,
                                                 ),
                                                 textAlign: TextAlign.center,
@@ -1522,13 +1547,26 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         padding: EdgeInsets.zero,
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                      child: Text(
-                                        '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.primary,
-                                        ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${count['doer_done'] ?? 0}',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -1556,12 +1594,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         padding: EdgeInsets.zero,
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                      child: Text(
-                                        '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.primary,
-                                        ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${count['doer_fail'] ?? 0}',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -1589,12 +1640,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         padding: EdgeInsets.zero,
                                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                      child: Text(
-                                        '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.primary,
-                                        ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${count['doer_cancel_dealing'] ?? 0}',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),

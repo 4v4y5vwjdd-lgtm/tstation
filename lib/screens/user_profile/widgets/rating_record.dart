@@ -89,7 +89,6 @@ class _RatingRecordState extends State<RatingRecord> {
           },
           child: Container(
             alignment: Alignment.center,
-            height: 120,
             padding: const EdgeInsets.all(10.0),
             margin: const EdgeInsets.all(5),
             decoration: roundedBoxWithShadow,
@@ -126,6 +125,9 @@ class _RatingRecordState extends State<RatingRecord> {
                     ),
                   ],
                 ),
+                const SizedBox(
+                  height: 10,
+                ),
                 Wrap(
                   spacing: 15,
                   children: [
@@ -149,7 +151,7 @@ class _RatingRecordState extends State<RatingRecord> {
                           Text(
                             widget.review.criteria![i].toString(),
                             style: TextStyle(
-                              color: AppColor.primary,
+                              color: AppColor.secondary,
                               fontSize: 13,
                             ),
                             strutStyle: const StrutStyle(
@@ -161,33 +163,38 @@ class _RatingRecordState extends State<RatingRecord> {
                     ],
                   ],
                 ),
-                Row(
-                  children: [
-                    Text(
-                      '${L10n.of(context)!.rComment}: ',
-                      style: TextStyle(
-                        color: AppColor.primary,
-                        fontSize: 14,
-                      ),
-                      strutStyle: const StrutStyle(
-                        height: 1.5,
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        widget.review.description ?? L10n.of(context)!.noRComment,
+                if (widget.review.description != null) ...[
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  Row(
+                    children: [
+                      Text(
+                        '${L10n.of(context)!.rComment}: ',
                         style: TextStyle(
-                          color: AppColor.paragraph,
+                          color: AppColor.primary,
                           fontSize: 14,
                         ),
-                        overflow: TextOverflow.ellipsis,
                         strutStyle: const StrutStyle(
                           height: 1.5,
                         ),
                       ),
-                    )
-                  ],
-                )
+                      Expanded(
+                        child: Text(
+                          widget.review.description!,
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          strutStyle: const StrutStyle(
+                            height: 1.5,
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

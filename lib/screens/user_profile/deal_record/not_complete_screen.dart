@@ -366,7 +366,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                 partner: widget.partner,
                                 isOwner: true,
                                 payment: widget.payment,
-                                replyDetails: replyDetails,
+                                notCompleted: replyDetails,
                               ),
                             ),
                           );

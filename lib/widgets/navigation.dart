@@ -550,7 +550,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   void _onItemClick(int index) async {
-    if (!_getIt<User>().isLoggedIn && pages[index] is UserProfileScreen) {
+    if (!_getIt<User>().isLoggedIn && (pages[index] is UserProfileScreen || pages[index] is NotificationScreen)) {
       Navigator.pushNamed(context, '/login');
     } else {
       setState(() {
@@ -599,7 +599,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       //   DealNotification.readAll(context);
       // }
       Global.notificationCount = await DealNotification.count();
-      setState(() {});
+      if (mounted) setState(() {});
     }
   }
 }

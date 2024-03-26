@@ -437,7 +437,6 @@ void Function()? finishDealDialog({
             key: formKey,
             child: TextFormField(
               controller: controller,
-              onTap: () {},
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -498,73 +497,73 @@ void Function()? finishDealDialog({
               ),
             ),
           ),
-          StatefulBuilder(
-            builder: (context, setState) {
-              return SizedBox(
-                width: MediaQuery.of(context).size.width * 0.32,
-                height: 35,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    elevation: 0,
-                    backgroundColor: AppColor.secondary,
-                  ),
-                  onPressed: () async {
-                    errorMsg = null;
-                    closeKeyboard();
-                    if (!((formKey.currentState as FormState).validate())) {
-                      return;
-                    }
-                    context.loaderOverlay.show();
-                    await Order.getDealById(context: context, ids: order.id).then(
-                      (deal) async {
-                        if ((deal as Order).acceptStatusId == null) {
-                          // Order cancelled -> accept status set to null
-                          genericDialog(
-                            context: context,
-                            title: L10n.of(context)!.cannotFinishDeal,
-                            msg: L10n.of(context)!.doerCancelled,
-                            onDismissed: () {
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
-                                ),
-                              );
-                            },
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.secondary,
+              ),
+              onPressed: () async {
+                errorMsg = null;
+                closeKeyboard();
+                if (!((formKey.currentState as FormState).validate())) {
+                  return;
+                }
+                context.loaderOverlay.show();
+                await Order.getDealById(context: context, ids: order.id).then(
+                  (deal) async {
+                    if ((deal as Order).acceptStatusId == null) {
+                      // Order cancelled -> accept status set to null
+                      genericDialog(
+                        context: context,
+                        title: L10n.of(context)!.cannotFinishDeal,
+                        msg: L10n.of(context)!.doerCancelled,
+                        onDismissed: () {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
+                            ),
                           );
-                        } else {
-                          await Order.finishDeal(
-                            id: deal.id,
-                            password: controller.text,
-                          ).then((newDeal) {
-                            if (!context.mounted) return;
-                            Navigator.of(context).pop();
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ReviewScreen(
-                                  order: newDeal ?? deal,
-                                  partner: partner,
-                                  payment: deal.payment,
-                                  isOwner: true,
-                                ),
-                              ),
-                            );
-                            context.loaderOverlay.hide();
-                          });
-                        }
-                      },
-                    );
+                        },
+                      );
+                    } else {
+                      await Order.finishDeal(
+                        id: deal.id,
+                        password: controller.text,
+                      ).then((newDeal) {
+                        if (!context.mounted) return;
+                        Navigator.of(context).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => ReviewScreen(
+                              order: newDeal ?? deal,
+                              partner: partner,
+                              payment: deal.payment,
+                              isOwner: true,
+                            ),
+                          ),
+                        );
+                        context.loaderOverlay.hide();
+                      }).catchError((e) {
+                        context.loaderOverlay.hide();
+                        errorMsg = e.toString().replaceAll(RegExp(r'Exception: '), '');
+                        (formKey.currentState as FormState).validate();
+                      });
+                    }
                   },
-                  child: Text(
-                    L10n.of(context)!.confirm,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
+                );
+              },
+              child: Text(
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ],
       ),
@@ -767,6 +766,7 @@ void applyConfirmationDialog({
                           await Order.applyDeal(
                             id: order.id,
                             context: context,
+                            query: query,
                           ).then((success) {
                             if (success) {
                               Navigator.of(context).pushAndRemoveUntil(
@@ -845,6 +845,7 @@ void applyConfirmationDialog({
                         await Order.applyDeal(
                           id: order.id,
                           context: context,
+                          query: query,
                         ).then((success) {
                           if (success) {
                             Navigator.of(context).pushAndRemoveUntil(

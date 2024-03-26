@@ -52,7 +52,7 @@ class _TextRatingBarState extends State<TextRatingBar> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(right: 20.0, left: 3),
+              padding: const EdgeInsets.only(right: 8.0, left: 3),
               child: RatingBar.builder(
                 initialRating: rating ?? 0.0,
                 ignoreGestures: widget.initialValue != null,
@@ -72,6 +72,15 @@ class _TextRatingBarState extends State<TextRatingBar> {
                 },
               ),
             ),
+            if (rating != null)
+              Text(
+                rating!.toStringAsFixed(0),
+                style: TextStyle(
+                  color: AppColor.secondary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
           ],
         );
       },

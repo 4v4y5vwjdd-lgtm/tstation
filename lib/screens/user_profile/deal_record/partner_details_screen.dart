@@ -132,7 +132,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         );
       }
       await Future.delayed(Duration.zero, () async {
-        count = await Order.getStatusCount(id: widget.partner.id);
+        count = await User.getStatusCount(id: widget.partner.id);
         if (mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
       });
       if (mounted) context.loaderOverlay.hide();
@@ -762,9 +762,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 SizedBox(
                                                   width: MediaQuery.of(context).size.width * 0.2,
                                                   child: Text(
-                                                    '${postCriteria[i]} ${score['create']['c${i + 1}']}',
+                                                    '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
                                                     style: TextStyle(
-                                                      fontSize: 13,
+                                                      fontSize: 14,
                                                       color: AppColor.paragraph,
                                                     ),
                                                     textAlign: TextAlign.center,
@@ -802,12 +802,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.primary,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${count['dealer_done'] ?? 0}',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -835,12 +848,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.primary,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${count['dealer_cancel_dealing'] ?? 0}',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       )
@@ -1042,9 +1068,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 SizedBox(
                                                   width: MediaQuery.of(context).size.width * 0.2,
                                                   child: Text(
-                                                    '${doCriteria[i]} ${score['accept']['c${i + 1}']}',
+                                                    '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
                                                     style: TextStyle(
-                                                      fontSize: 13,
+                                                      fontSize: 14,
                                                       color: AppColor.paragraph,
                                                     ),
                                                     textAlign: TextAlign.center,
@@ -1082,13 +1108,26 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.primary,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${count['doer_done'] ?? 0}',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -1116,12 +1155,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.primary,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${count['doer_fail'] ?? 0}',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -1149,12 +1201,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.primary,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${count['doer_cancel_dealing'] ?? 0}',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),

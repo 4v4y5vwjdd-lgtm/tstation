@@ -1226,4 +1226,16 @@ class L10nEn extends L10n {
   String notCompleteTimeLimit(Object mins) {
     return 'The <Not Completed> button will only be available after $mins minutes.';
   }
+
+  @override
+  String get overallRating => 'Overall Rating';
+
+  @override
+  String get reviewer => 'Reviewer';
+
+  @override
+  String get notSelectedTip => 'Deal is in progress. You are currently a pending candidate and you can cancel your application during this period.';
+
+  @override
+  String get waitingCandidate => 'Waiting Candidate...';
 }

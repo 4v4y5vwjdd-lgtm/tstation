@@ -20,6 +20,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
+import '../../../widgets/navigation.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
@@ -372,17 +373,23 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               onDismissed: () async {
                                 await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {
                                   Cancellation? cancellation =
-                                      await Cancellation.fetchById(id: (newOrder as Order).cancelId!);
+                                      await Cancellation.fetchById(id: (newOrder as Order).cancelRecord!.last['id']);
                                   if (!context.mounted) return;
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
                                       builder: (context) => CancelledDealScreen(
                                         order: newOrder,
                                         payment: newOrder.payment,
-                                        replyDetails: cancellation!.details,
-                                        cancelUser: cancellation.cancelUser,
-                                        partner: cancellation.partner,
-                                        isPost: cancellation.partner.id == newOrder.owner?.id,
+                                        cancellation: cancellation!,
+                                        isPost: cancellation.partner.id != newOrder.owner?.id,
+                                        onWillPop: () {
+                                          Navigator.of(context).pushAndRemoveUntil(
+                                            MaterialPageRoute(
+                                              builder: (context) => const DealAppLayout(index: 4),
+                                            ),
+                                            (route) => false,
+                                          );
+                                        },
                                       ),
                                     ),
                                   );

@@ -18,6 +18,7 @@ import '../../../../models/address.dart';
 import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../styles/color.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/location.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/place_search_box.dart';
@@ -64,11 +65,11 @@ class FullMapScreenState extends State<FullMapScreen> {
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
-      AppToast.info(error.toString());
-      // fake position for debuging
-      // if (kDebugMode) {
-      //   moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
-      // }
+      genericDialog(
+        context: context,
+        title: L10n.of(context)!.locationDisabled,
+        msg: L10n.of(context)!.turnOnLocation,
+      );
     });
   }
 

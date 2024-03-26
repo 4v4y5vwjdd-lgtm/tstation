@@ -19,6 +19,7 @@ class DealRecord extends StatelessWidget {
   final bool disableUsername;
   final bool enableReminder;
   final String? displayStatus;
+  final String? remark;
   final Function()? onTap;
   final List<Function()?>? buttonsOnPressed;
   final List<Color>? buttonsColors;
@@ -36,6 +37,7 @@ class DealRecord extends StatelessWidget {
     this.disableUsername = false,
     this.enableReminder = false,
     this.displayStatus,
+    this.remark,
     this.onTap,
     this.buttonsOnPressed,
     this.buttonsColors,
@@ -80,8 +82,22 @@ class DealRecord extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: displayStatus != null ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
+                  mainAxisAlignment:
+                      displayStatus != null || remark != null ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
                   children: [
+                    if (remark != null)
+                      Expanded(
+                        child: Text(
+                          remark!,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.secondary,
+                          ),
+                          strutStyle: const StrutStyle(
+                            height: 1,
+                          ),
+                        ),
+                      ),
                     if (!disableDate)
                       Text(
                         customTime != null
@@ -306,7 +322,7 @@ class DealRecord extends StatelessWidget {
                                   children: [
                                     // Title
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.62,
+                                      width: MediaQuery.of(context).size.width * 0.6,
                                       child: Text(
                                         order.title,
                                         style: const TextStyle(
@@ -321,7 +337,7 @@ class DealRecord extends StatelessWidget {
                                         height: 5,
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.62,
+                                        width: MediaQuery.of(context).size.width * 0.6,
                                         child: Text(
                                           order.details!,
                                           style: TextStyle(fontSize: 12, color: AppColor.paragraph),
@@ -334,7 +350,7 @@ class DealRecord extends StatelessWidget {
                                       height: 5,
                                     ),
                                     SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.62,
+                                      width: MediaQuery.of(context).size.width * 0.6,
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [

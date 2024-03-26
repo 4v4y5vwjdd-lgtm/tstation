@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
@@ -10,12 +11,15 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
+import '../screens/authentication/authentication_screen.dart';
 import '../screens/search/search_result_screen.dart';
 import '../services/api.dart';
 
+import '../styles/color.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import '../widgets/navigation.dart';
+import '../widgets/screen/view_order_screen.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
@@ -241,21 +245,6 @@ class Order {
     );
   }
 
-  static Future<Map<String, dynamic>> getStatusCount({
-    required int id,
-  }) async {
-    var res = await Api().get(
-      path: '/api/order/count/$id',
-      queries: {'country_code': AppLocalization.currentCountryCode},
-    );
-    if (res?.success ?? false) {
-      return res?.data!['counts'];
-    } else {
-      AppToast.alert(res?.message ?? '');
-      return {};
-    }
-  }
-
   static Future<bool> viewDeal({
     required BuildContext context,
     required int id,
@@ -391,33 +380,103 @@ class Order {
   static Future<bool> applyDeal({
     required BuildContext context,
     required int id,
+    SearchQuery? query,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/do/apply/$id',
-    );
-    if (res?.success ?? false) {
-      AppToast.success(res?.message ?? '');
-      return true;
-    } else {
-      if (context.mounted) Navigator.of(context).pop();
-      if (context.mounted) {
+    await Order.getDealById(
+      context: context,
+      ids: id,
+    ).then((deal) async {
+      if (Global.dealUpdateTime != null && (deal.updateTime as DateTime).isAfter(Global.dealUpdateTime!)) {
         genericDialog(
           context: context,
-          title: L10n.of(context)!.cannotApply,
-          msg: L10n.of(context)!.dealInactive,
-          buttonText: L10n.of(context)!.back,
+          title: L10n.of(context)!.newVersionDeal,
+          msg: L10n.of(context)!.dealerEdited,
+          buttonText: L10n.of(context)!.refresh,
           onDismissed: () {
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => const DealAppLayout(index: 0),
+                builder: (context) => DealAppLayout(
+                  lastIndex: Global.lastIndex,
+                  index: query != null ? 1 : 0,
+                  sortingOptions: query?.sortingOptions,
+                ),
               ),
               (route) => false,
             );
+            if (query != null) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => SearchResultScreen(
+                    query: query,
+                  ),
+                ),
+              );
+            }
+            context.loaderOverlay.show();
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => ViewOrderScreen(
+                  order: deal,
+                  floatingButtonColor: AppColor.primary,
+                  reportable: true,
+                  floatingButtonText: Text(
+                    L10n.of(context)!.apply,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                  floatingButtonAction: () async {
+                    if (!GetIt.instance.get<User>().isLoggedIn) {
+                      AppToast.warn(L10n.of(context)!.notLoggedIn);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const AuthenticationScreen(),
+                        ),
+                      );
+                      return;
+                    }
+                    applyConfirmationDialog(
+                      context: context,
+                      order: deal,
+                    );
+                  },
+                ),
+              ),
+            );
           },
         );
+        return false;
+      } else {
+        var res = await Api().get(
+          path: '/api/order/do/apply/$id',
+        );
+        if (res?.success ?? false) {
+          AppToast.success(res?.message ?? '');
+          return true;
+        } else {
+          if (context.mounted) Navigator.of(context).pop();
+          if (context.mounted) {
+            genericDialog(
+              context: context,
+              title: L10n.of(context)!.cannotApply,
+              msg: L10n.of(context)!.dealInactive,
+              buttonText: L10n.of(context)!.back,
+              onDismissed: () {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const DealAppLayout(index: 0),
+                  ),
+                  (route) => false,
+                );
+              },
+            );
+          }
+          return false;
+        }
       }
-      return false;
-    }
+    });
+    return true;
   }
 
   static Future<void> closeDeal({

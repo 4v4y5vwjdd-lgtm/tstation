@@ -1,6 +1,7 @@
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
@@ -306,17 +307,27 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                   width: MediaQuery.of(context).size.width * 0.63,
                   child: SortingToggleButton(
                     values: _query.sortingOptions!,
-                    onChanged: (option, ordering) {
-                      _updateSortingOption(option, ordering);
-                      for (SortingOption key in _query.sortingOptions!.keys) {
-                        _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+                    onChanged: (option, ordering) async {
+                      if (option == SortingOption.distance && !(await Geolocator.isLocationServiceEnabled())) {
+                        if (!context.mounted) return;
+                        genericDialog(
+                          context: context,
+                          title: L10n.of(context)!.locationDisabled,
+                          msg: L10n.of(context)!.turnOnLocation,
+                        );
+                      } else {
+                        _updateSortingOption(option, ordering);
+                        for (SortingOption key in _query.sortingOptions!.keys) {
+                          _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+                        }
+                        setState(() {
+                          _page = 1;
+                        });
+                        if (!context.mounted) return;
+                        context.loaderOverlay.show();
+                        _orders.clear();
+                        _search();
                       }
-                      setState(() {
-                        _page = 1;
-                      });
-                      context.loaderOverlay.show();
-                      _orders.clear();
-                      _search();
                     },
                   ),
                 ),

@@ -69,6 +69,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
   void _onPressed(Tag value) {
     setState(() {
       if (!_selectedOptions.contains(value)) {
+        _searchTagController.clear();
         _selectedOptions.add(value);
       } else {
         _selectedOptions.remove(value);
@@ -256,6 +257,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                                       ),
                                                     );
                                                   });
+                                                  _searchTagController.clear();
                                                 }
                                               } on InternetConnectionException catch (_) {
                                                 if (context.mounted) {

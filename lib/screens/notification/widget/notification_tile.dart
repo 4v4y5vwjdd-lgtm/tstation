@@ -84,7 +84,8 @@ class _NotificationTileState extends State<NotificationTile> {
           widget.onRead?.call(
             await DealNotification.read(
               context,
-              id: widget.notification.id,
+              dealId: widget.notification.order.id,
+              noticeId: widget.notification.noticeId,
             ),
           );
           widget.notification.isRead = true;

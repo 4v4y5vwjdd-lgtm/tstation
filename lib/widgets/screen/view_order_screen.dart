@@ -44,6 +44,7 @@ class ViewOrderScreen extends StatefulWidget {
   final Function()? secondaryButtonAction;
   final Color? secondaryButtonColor;
   final String? btnDescription;
+  final bool? enableShare;
   final bool deletable;
   final bool reportable;
   final bool reversePopup;
@@ -57,6 +58,7 @@ class ViewOrderScreen extends StatefulWidget {
     this.secondaryButtonAction,
     this.secondaryButtonColor,
     this.btnDescription,
+    this.enableShare,
     this.deletable = false,
     this.reportable = false,
     this.reversePopup = false,
@@ -78,8 +80,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   bool mapVisible = true;
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
-  late final bool canShare = widget.order.statusId == 12 &&
-      (widget.order.verify == VerifyStatus.verified || widget.order.verify == VerifyStatus.pending);
+  late final bool canShare = (widget.order.statusId == 12 &&
+          (widget.order.verify == VerifyStatus.verified || widget.order.verify == VerifyStatus.pending)) ||
+      (widget.enableShare ?? false);
   late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
 
   @override
@@ -94,7 +97,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         }
       }
       setState(() {});
-
       await Future.delayed(
         const Duration(seconds: 1),
       );
@@ -260,7 +262,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           ),
         ]
       ];
-      if (widget.reversePopup) popupMenuButtons.removeAt(0);
+      popupMenuButtons.removeAt(0);
     });
     numberOfImg = widget.order.imageUrls.length;
     super.initState();

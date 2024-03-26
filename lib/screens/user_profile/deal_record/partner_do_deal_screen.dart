@@ -342,7 +342,9 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             Partner doer = order.finalApplicant!;
                                             Review? review =
                                                 await Order.getReview(recipientId: doer.id, dealId: order.id);
-                                            if (review?.published ?? true) {
+                                            if ((review?.published ?? true) ||
+                                                user.id == review?.reviewerId ||
+                                                (user.id != review?.reviewerId && user.id != review?.recipientId)) {
                                               if (!context.mounted) return;
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
@@ -475,10 +477,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                 builder: (context) => CancelledDealScreen(
                                                   order: order,
                                                   payment: order.payment,
-                                                  replyDetails: cancellation!.details,
-                                                  cancelUser: cancellation.cancelUser,
-                                                  partner: cancellation.partner,
-                                                  isPost: cancellation.partner.id == order.owner?.id,
+                                                  cancellation: cancellation!,
+                                                  isPost: false,
                                                 ),
                                               ),
                                             );

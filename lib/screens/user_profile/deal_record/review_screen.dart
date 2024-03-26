@@ -317,7 +317,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     title:
                         '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer} - ${widget.partner.username}',
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                      padding: const EdgeInsets.fromLTRB(0, 5, 0, 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -335,68 +335,71 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   const SizedBox(
                                     height: 5,
                                   ),
-                                  Row(
-                                    children: [
-                                      SizedBox(
-                                        width: 65,
-                                        child: Text(
-                                          '綜合評價',
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 14,
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                    child: Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 65,
+                                          child: Text(
+                                            L10n.of(context)!.overallRating,
+                                            style: TextStyle(
+                                              color: AppColor.primary,
+                                              fontSize: 14,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      RatingLevelButton(
-                                        text: L10n.of(context)!.good,
-                                        isSelected: _good,
-                                        onTap: () {
-                                          setState(() {
-                                            _good = true;
-                                            _mid = false;
-                                            _bad = false;
-                                          });
-                                        },
-                                      ),
-                                      const SizedBox(
-                                        width: 8,
-                                      ),
-                                      RatingLevelButton(
-                                        text: L10n.of(context)!.mid,
-                                        isSelected: _mid,
-                                        onTap: () {
-                                          setState(() {
-                                            _good = false;
-                                            _mid = true;
-                                            _bad = false;
-                                          });
-                                        },
-                                      ),
-                                      const SizedBox(
-                                        width: 8,
-                                      ),
-                                      RatingLevelButton(
-                                        text: L10n.of(context)!.bad,
-                                        isSelected: _bad,
-                                        onTap: () {
-                                          setState(() {
-                                            _good = false;
-                                            _mid = false;
-                                            _bad = true;
-                                          });
-                                        },
-                                      ),
-                                      const SizedBox(
-                                        width: 8,
-                                      ),
-                                    ],
+                                        RatingLevelButton(
+                                          text: L10n.of(context)!.good,
+                                          isSelected: _good,
+                                          onTap: () {
+                                            setState(() {
+                                              _good = true;
+                                              _mid = false;
+                                              _bad = false;
+                                            });
+                                          },
+                                        ),
+                                        const SizedBox(
+                                          width: 8,
+                                        ),
+                                        RatingLevelButton(
+                                          text: L10n.of(context)!.mid,
+                                          isSelected: _mid,
+                                          onTap: () {
+                                            setState(() {
+                                              _good = false;
+                                              _mid = true;
+                                              _bad = false;
+                                            });
+                                          },
+                                        ),
+                                        const SizedBox(
+                                          width: 8,
+                                        ),
+                                        RatingLevelButton(
+                                          text: L10n.of(context)!.bad,
+                                          isSelected: _bad,
+                                          onTap: () {
+                                            setState(() {
+                                              _good = false;
+                                              _mid = false;
+                                              _bad = true;
+                                            });
+                                          },
+                                        ),
+                                        const SizedBox(
+                                          width: 8,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                   const SizedBox(
                                     height: 5,
                                   ),
                                   for (var text in ratingTexts)
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 9.0),
+                                      padding: const EdgeInsets.symmetric(vertical: 9.0, horizontal: 8),
                                       child: TextRatingBar(
                                         text: text,
                                         onChanged: (value) {
@@ -412,11 +415,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             ),
                           ),
                           !validate
-                              ? const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 10),
+                              ? Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
                                   child: Text(
-                                    '請選擇評分',
-                                    style: TextStyle(
+                                    L10n.of(context)!.selectRatingException,
+                                    style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
                                       color: Color.fromARGB(255, 212, 58, 47),
@@ -425,7 +428,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 )
                               : Container(),
                           Padding(
-                            padding: const EdgeInsets.only(top: 8.0),
+                            padding: const EdgeInsets.all(8),
                             child: TextFormField(
                               maxLength: 800,
                               controller: _controller,

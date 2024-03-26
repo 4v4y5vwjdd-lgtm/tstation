@@ -2409,6 +2409,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The <Not Completed> button will only be available after {mins} minutes.'**
   String notCompleteTimeLimit(Object mins);
+
+  /// No description provided for @overallRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall Rating'**
+  String get overallRating;
+
+  /// No description provided for @reviewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer'**
+  String get reviewer;
+
+  /// No description provided for @notSelectedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal is in progress. You are currently a pending candidate and you can cancel your application during this period.'**
+  String get notSelectedTip;
+
+  /// No description provided for @waitingCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting Candidate...'**
+  String get waitingCandidate;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
