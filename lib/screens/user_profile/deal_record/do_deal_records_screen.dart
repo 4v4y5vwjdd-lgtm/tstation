@@ -374,7 +374,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                           return DealRecord(
                                             order: order,
                                             showBorder: true,
-                                            remark: L10n.of(context)!.waitingCandidate,
                                             buttonsOnPressed: [
                                               () {
                                                 cancelApplyDialog(

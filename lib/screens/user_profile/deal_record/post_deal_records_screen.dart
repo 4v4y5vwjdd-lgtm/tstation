@@ -638,7 +638,8 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                                   MaterialPageRoute(
                                                                                     builder: (context) =>
                                                                                         ApplicationSelectionScreen(
-                                                                                            order: deal),
+                                                                                      order: deal,
+                                                                                    ),
                                                                                   ),
                                                                                 );
                                                                               },

@@ -7,6 +7,7 @@ import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 
@@ -19,7 +20,6 @@ class DealRecord extends StatelessWidget {
   final bool disableUsername;
   final bool enableReminder;
   final String? displayStatus;
-  final String? remark;
   final Function()? onTap;
   final List<Function()?>? buttonsOnPressed;
   final List<Color>? buttonsColors;
@@ -37,7 +37,6 @@ class DealRecord extends StatelessWidget {
     this.disableUsername = false,
     this.enableReminder = false,
     this.displayStatus,
-    this.remark,
     this.onTap,
     this.buttonsOnPressed,
     this.buttonsColors,
@@ -82,22 +81,8 @@ class DealRecord extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment:
-                      displayStatus != null || remark != null ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
+                  mainAxisAlignment: displayStatus != null ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
                   children: [
-                    if (remark != null)
-                      Expanded(
-                        child: Text(
-                          remark!,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.secondary,
-                          ),
-                          strutStyle: const StrutStyle(
-                            height: 1,
-                          ),
-                        ),
-                      ),
                     if (!disableDate)
                       Text(
                         customTime != null
@@ -112,24 +97,18 @@ class DealRecord extends StatelessWidget {
                           height: 1,
                         ),
                       ),
-                    displayStatus != null
-                        ? Padding(
-                            padding: const EdgeInsets.only(left: 5),
-                            child: UnderlineText(
-                              text: order.statusId == 12 &&
-                                      order.applicantsId?.length != null &&
-                                      order.applicantsId!.isNotEmpty &&
-                                      user.id == order.owner?.id
-                                  ? L10n.of(context)!.toBeAccepted
-                                  : displayStatus!.replaceAll(RegExp(r'\.'), ''),
-                              style: TextStyle(
-                                color: AppColor.primary,
-                                fontSize: 16,
-                              ),
-                              color: AppColor.secondary,
-                            ),
-                          )
-                        : Container(),
+                    if (displayStatus != null)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 5),
+                        child: UnderlineText(
+                          text: displayStatus!,
+                          style: TextStyle(
+                            color: AppColor.primary,
+                            fontSize: 16,
+                          ),
+                          color: AppColor.secondary,
+                        ),
+                      ),
                   ],
                 ),
                 if (!disableDate)
@@ -449,6 +428,20 @@ class DealRecord extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
+                                if (applied(order.applicantsId, user.id) &&
+                                    order.finalApplicant != null &&
+                                    order.finalApplicant!.id != user.id) ...[
+                                  Text(
+                                    L10n.of(context)!.waitingCandidate,
+                                    style: TextStyle(
+                                      color: AppColor.secondary,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 10,
+                                  ),
+                                ],
                                 for (int i = 0; i < buttonsOnPressed!.length; i++) ...[
                                   const SizedBox(
                                     width: 2.5,

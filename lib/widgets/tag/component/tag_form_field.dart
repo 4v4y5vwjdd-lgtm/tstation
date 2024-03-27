@@ -89,6 +89,7 @@ class _TagFormFieldState extends State<TagFormField> {
       }
       widget.onChanged?.call(_getSelected());
     }
+    print(widget.initialValues);
     super.initState();
   }
 

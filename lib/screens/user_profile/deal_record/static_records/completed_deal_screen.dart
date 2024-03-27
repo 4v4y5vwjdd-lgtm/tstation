@@ -352,6 +352,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                       : Padding(
                           padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 5.0),
@@ -437,7 +438,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       children: [
                                         Container(
-                                          width: MediaQuery.of(context).size.width * 0.45,
+                                          width: 175,
                                           margin: const EdgeInsets.only(bottom: 8),
                                           child: AlignedGridView.count(
                                             mainAxisSpacing: 8,
@@ -474,36 +475,30 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                   : const SizedBox(
                                       height: 35,
                                     ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.rComment}: ',
-                                    style: TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '${L10n.of(context)!.rComment}: ',
+                                      style: TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                    strutStyle: const StrutStyle(
-                                      height: 1.5,
+                                    const WidgetSpan(
+                                      child: SizedBox(
+                                        width: 5,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(
-                                    width: 5,
-                                  ),
-                                  Expanded(
-                                    child: Text(
-                                      widget.review?.description ?? L10n.of(context)!.noRComment,
+                                    TextSpan(
+                                      text: widget.review?.description ?? L10n.of(context)!.noRComment,
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
                                       ),
-                                      strutStyle: const StrutStyle(
-                                        height: 1.5,
-                                      ),
                                     ),
-                                  )
-                                ],
+                                  ],
+                                ),
                               ),
                             ],
                           ),
