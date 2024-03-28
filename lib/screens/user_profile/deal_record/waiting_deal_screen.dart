@@ -183,9 +183,38 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                 const PopupMenuDivider(
                   height: 0,
                 ),
+                if (widget.order.acceptStatusId != 22) ...[
+                  PopupMenuItem(
+                    value: 1,
+                    onTap: () {
+                      dealDisputeDialog(
+                        context: context,
+                        order: widget.order,
+                        partner: widget.partner,
+                        isOwner: widget.isOwner,
+                        notComplete: false,
+                      );
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Text(
+                          L10n.of(context)!.cancelDeal,
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuDivider(
+                    height: 0,
+                  ),
+                ]
               ],
               PopupMenuItem(
-                value: 1,
+                value: 2,
                 onTap: widget.isOwner
                     ? () async {
                         final GlobalKey formKey = GlobalKey<FormState>();
