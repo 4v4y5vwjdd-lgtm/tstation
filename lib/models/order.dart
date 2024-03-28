@@ -197,6 +197,7 @@ class Order {
   static Future<dynamic> getDealById({
     required BuildContext context,
     required dynamic ids,
+    bool cancelled = false,
     int? page,
   }) async {
     try {
@@ -211,6 +212,7 @@ class Order {
           'page': page.toString(),
         };
       }
+      query['cancelled'] = (cancelled ? 1 : 0).toString();
       var res = await Api().get(
         path: '/api/order/by-id',
         queries: query,

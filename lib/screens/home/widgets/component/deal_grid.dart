@@ -220,7 +220,7 @@ class DealGrid extends StatelessWidget {
                               size: 16,
                             ),
                             SizedBox(
-                              width: width / 2.4,
+                              width: width / 2.7,
                               child: Text(
                                 order.owner?.username ?? '',
                                 style: TextStyle(

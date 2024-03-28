@@ -17,6 +17,7 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/cancellation.dart';
 import '../models/partner.dart';
 import '../models/search_query.dart';
 import '../models/translation.dart';
@@ -30,6 +31,7 @@ import '../screens/user_profile/deal_record/do_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
+import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
@@ -509,19 +511,35 @@ void Function()? finishDealDialog({
                   return;
                 }
                 context.loaderOverlay.show();
-                await Order.getDealById(context: context, ids: order.id).then(
+                await Order.getDealById(context: context, ids: order.id, cancelled: true).then(
                   (deal) async {
                     if ((deal as Order).acceptStatusId == null) {
+                      Cancellation? cancellation = await Cancellation.fetchById(id: deal.cancelId!);
+                      if (!context.mounted) return;
+                      context.loaderOverlay.hide();
+                      Navigator.of(context).pop();
                       // Order cancelled -> accept status set to null
                       genericDialog(
                         context: context,
                         title: L10n.of(context)!.cannotFinishDeal,
                         msg: L10n.of(context)!.doerCancelled,
+                        buttonText: L10n.of(context)!.checkNow,
                         onDismissed: () {
-                          Navigator.of(context).pop();
-                          Navigator.of(context).pushReplacement(
+                          Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
+                              builder: (context) => CancelledDealScreen(
+                                order: deal,
+                                payment: deal.payment,
+                                cancellation: cancellation!,
+                                isPost: false,
+                                onWillPop: () {
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           );
                         },
@@ -590,6 +608,7 @@ void applyConfirmationDialog({
       myLng = position?.longitude;
     } catch (e) {
       if (!context.mounted) return;
+      context.loaderOverlay.hide();
       Dialogs.materialDialog(
         context: context,
         title: L10n.of(context)!.turnOnLocation,
@@ -623,10 +642,6 @@ void applyConfirmationDialog({
           ),
         ],
       );
-    } finally {
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
     }
     double distance = await calculateDistance(
       myLat!,
@@ -637,18 +652,16 @@ void applyConfirmationDialog({
     double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
     if (distance > 0.08) {
       if (context.mounted) {
-        await Future.delayed(
-          const Duration(milliseconds: 0),
-        ).then((value) {
-          genericDialog(
-            context: context,
-            title: L10n.of(context)!.apply800Alert,
-            msg: '${remainingDis.abs()} Km ${L10n.of(context)!.enter800Area}',
-          );
-        });
+        context.loaderOverlay.hide();
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.apply800Alert,
+          msg: '${remainingDis.abs()} Km ${L10n.of(context)!.enter800Area}',
+        );
       }
     } else {
       if (context.mounted) {
+        context.loaderOverlay.hide();
         Dialogs.materialDialog(
           context: context,
           titleStyle: const TextStyle(

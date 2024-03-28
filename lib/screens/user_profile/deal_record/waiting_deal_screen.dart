@@ -984,7 +984,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                       label: Text(
                                         time == null
-                                            ? (doerFinish && widget.order.acceptStatusId == 32)
+                                            ? (widget.order.acceptStatusId == 32)
                                                 ? L10n.of(context)!
                                                     .waitForRespond(L10n.of(context)!.doer)
                                                     .replaceAll(RegExp(r"Doer's "), '')
@@ -1034,32 +1034,14 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                     onPressed: () async {
                                       final GlobalKey formKey = GlobalKey<FormState>();
-                                      await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
-                                        if ((deal as Order).acceptStatusId == null) {
-                                          // Order cancelled -> accept status set to null
-                                          genericDialog(
-                                            context: context,
-                                            title: L10n.of(context)!.cannotFinishDeal,
-                                            msg: L10n.of(context)!.doerCancelled,
-                                            onDismissed: () {
-                                              Navigator.of(context).pop();
-                                              Navigator.of(context).pushReplacement(
-                                                MaterialPageRoute(
-                                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
-                                                ),
-                                              );
-                                            },
-                                          );
-                                        } else {
-                                          finishDealDialog(
-                                            context: context,
-                                            order: deal,
-                                            partner: deal.finalApplicant!,
-                                            formKey: formKey as GlobalKey<FormState>,
-                                            controller: controller,
-                                          );
-                                        }
-                                      });
+
+                                      finishDealDialog(
+                                        context: context,
+                                        order: widget.order,
+                                        partner: widget.order.finalApplicant!,
+                                        formKey: formKey as GlobalKey<FormState>,
+                                        controller: controller,
+                                      );
                                     },
                                   ),
                                 ),
@@ -1089,32 +1071,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                     onPressed: () async {
                                       final GlobalKey formKey = GlobalKey<FormState>();
-                                      await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
-                                        if ((deal as Order).acceptStatusId == null) {
-                                          // Order cancelled -> accept status set to null
-                                          genericDialog(
-                                            context: context,
-                                            title: L10n.of(context)!.cannotFinishDeal,
-                                            msg: L10n.of(context)!.doerCancelled,
-                                            onDismissed: () {
-                                              Navigator.of(context).pop();
-                                              Navigator.of(context).pushReplacement(
-                                                MaterialPageRoute(
-                                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
-                                                ),
-                                              );
-                                            },
-                                          );
-                                        } else {
-                                          finishDealDialog(
-                                            context: context,
-                                            order: deal,
-                                            partner: deal.finalApplicant!,
-                                            formKey: formKey as GlobalKey<FormState>,
-                                            controller: controller,
-                                          );
-                                        }
-                                      });
+                                      finishDealDialog(
+                                        context: context,
+                                        order: widget.order,
+                                        partner: widget.order.finalApplicant!,
+                                        formKey: formKey as GlobalKey<FormState>,
+                                        controller: controller,
+                                      );
                                     },
                                   ),
                                 ),

@@ -21,7 +21,7 @@ class Cancellation {
       details: json['cancellation'],
       cancelUser: Partner.fromJson(json['cancel_user']),
       partner: Partner.fromJson(json['partner']),
-      startTime: json['started_at'] != null ? toUtc(json['started_at']) : null,
+      startTime: json['cancellation']['started_at'] != null ? toUtc(json['cancellation']['started_at']) : null,
     );
   }
 

@@ -691,7 +691,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                       },
                                                                 secondaryButtonColor:
                                                                     applied ? AppColor.secondary : AppColor.primary,
-                                                                reversePopup: true,
                                                               );
                                                             },
                                                           ),

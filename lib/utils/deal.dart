@@ -34,6 +34,7 @@ Future<Widget> pagePresetByStatus({
 }) async {
   bool isOwner = order.owner?.id == user.id;
   int? statusId = isOwner ? order.statusId : order.acceptStatusId;
+  print(statusId);
   if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && cancelId != null) {
     context.loaderOverlay.show();
     Cancellation? cancellation = await Cancellation.fetchById(id: cancelId);
@@ -45,7 +46,11 @@ Future<Widget> pagePresetByStatus({
       isPost: cancellation.partner.id == order.owner?.id,
     );
   }
-  if (applied(order.applicantsId, user.id) && order.finalApplicant?.id != user.id) {
+  if (applied(order.applicantsId, user.id) &&
+      order.finalApplicant?.id != user.id &&
+      order.statusId != 15 &&
+      order.statusId != 17 &&
+      order.statusId != 18) {
     return ViewOrderScreen(
       enableShare: true,
       btnDescription: '*${L10n.of(context)!.notSelectedTip}',
@@ -112,78 +117,82 @@ Future<Widget> pagePresetByStatus({
       );
     case 12:
       bool applied = order.applicantsId != null && order.applicantsId!.isNotEmpty;
-      return StatefulBuilder(builder: (context, setState) {
-        return ViewOrderScreen(
-          order: order,
-          floatingButtonText: Text(
-            applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-            ),
-          ),
-          floatingButtonColor: AppColor.paragraph,
-          floatingButtonAction: () async {
-            if (applied) {
-              final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-              final TextEditingController controller = TextEditingController();
-              closeDealDialog(
-                context: context,
-                controller: controller,
-                formKey: formKey,
-                order: order,
-              );
-            } else {
-              await Order.unpublishDeal(
-                context,
-                id: order.id,
-                fromCreate: false,
-              );
-              if (context.mounted) {
-                Navigator.of(context).pushReplacement(
+      return ViewOrderScreen(
+        order: order,
+        floatingButtonText: applied
+            ? null
+            : Text(
+                L10n.of(context)!.editDeal,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+        floatingButtonColor: applied ? null : AppColor.paragraph,
+        floatingButtonAction: applied
+            ? null
+            : () async {
+                await Order.getDealById(context: context, ids: order.id).then((deal) {
+                  if ((deal as Order).applicantsId != null && deal.applicantsId!.isNotEmpty) {
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cantSave,
+                      msg: L10n.of(context)!.userApplying,
+                      buttonText: L10n.of(context)!.checkNow,
+                      onDismissed: () async {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => ApplicationSelectionScreen(
+                              order: deal,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  } else {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => OrderScreen(
+                          order: deal,
+                        ),
+                      ),
+                    );
+                  }
+                });
+              },
+        secondaryButtonText: applied
+            ? Text(
+                L10n.of(context)!.application(order.applicantsId?.length ?? 0),
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              )
+            : Text(
+                L10n.of(context)!.extraFee,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+        secondaryButtonAction: applied
+            ? () {
+                Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                    builder: (context) => ApplicationSelectionScreen(
+                      order: order,
+                    ),
                   ),
                 );
               }
-            }
-          },
-          secondaryButtonText: applied
-              ? Text(
-                  L10n.of(context)!
-                      .application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0)),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                )
-              : Text(
-                  L10n.of(context)!.extraFee.replaceAll(RegExp(r'Task '), ''),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
-          secondaryButtonAction: applied
-              ? () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ApplicationSelectionScreen(order: order),
-                    ),
-                  );
-                }
-              : () {
-                  // Apply page bottom modal
-                  showPriceUpdateModal(
-                    context: context,
-                    order: order,
-                    originalPrice: order.price,
-                    formKey: GlobalKey<FormState>(),
-                  );
-                },
-          secondaryButtonColor: applied ? AppColor.secondary : AppColor.primary,
-        );
-      });
+            : () {
+                // Apply page bottom modal
+                showPriceUpdateModal(
+                  context: context,
+                  order: order,
+                  originalPrice: order.price,
+                  formKey: GlobalKey<FormState>(),
+                );
+              },
+        secondaryButtonColor: applied ? AppColor.secondary : AppColor.primary,
+      );
     case 14:
       return WaitingDealScreen(
         order: order,
@@ -222,9 +231,7 @@ Future<Widget> pagePresetByStatus({
     case 17:
     case 25:
     case 34:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
+      context.loaderOverlay.show();
       Map<String, dynamic>? declinedDetails = await Order.getDeclinedDetails(id: order.id);
       if (context.mounted) {
         context.loaderOverlay.hide();

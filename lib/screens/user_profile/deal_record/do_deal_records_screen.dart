@@ -21,6 +21,7 @@ import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
@@ -394,7 +395,11 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                 MaterialPageRoute(builder: (context) {
                                                   return ViewOrderScreen(
                                                     enableShare: true,
-                                                    btnDescription: '*${L10n.of(context)!.notSelectedTip}',
+                                                    btnDescription: applied(order.applicantsId, user.id) &&
+                                                            order.finalApplicant != null &&
+                                                            order.finalApplicant!.id != user.id
+                                                        ? '*${L10n.of(context)!.notSelectedTip}'
+                                                        : null,
                                                     order: _orders[OrderStatus.doerApplying]![index],
                                                     floatingButtonText: Text(
                                                       L10n.of(context)!.cancelApply,

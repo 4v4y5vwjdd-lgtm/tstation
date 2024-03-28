@@ -47,7 +47,6 @@ class ViewOrderScreen extends StatefulWidget {
   final bool? enableShare;
   final bool deletable;
   final bool reportable;
-  final bool reversePopup;
   const ViewOrderScreen({
     super.key,
     required this.order,
@@ -61,7 +60,6 @@ class ViewOrderScreen extends StatefulWidget {
     this.enableShare,
     this.deletable = false,
     this.reportable = false,
-    this.reversePopup = false,
   });
 
   @override
@@ -284,7 +282,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           actions: popupMenuButtons.isNotEmpty
               ? <Widget>[
                   PopupMenu(
-                    items: widget.reversePopup ? popupMenuButtons.reversed.toList() : popupMenuButtons,
+                    items: popupMenuButtons,
                   ),
                 ]
               : null,
