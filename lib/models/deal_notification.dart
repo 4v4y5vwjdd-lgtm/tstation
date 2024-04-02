@@ -12,8 +12,8 @@ class DealNotification {
   final int? cancelId;
   final int noticeId;
   final Translation text;
-  bool isRead;
   final Order order;
+  DateTime? readAt;
   final DateTime createdAt;
 
   DealNotification({
@@ -21,7 +21,7 @@ class DealNotification {
     this.cancelId,
     required this.noticeId,
     required this.text,
-    required this.isRead,
+    this.readAt,
     required this.order,
     required this.createdAt,
   });
@@ -32,7 +32,7 @@ class DealNotification {
       cancelId: json['cancel_id'],
       text: Translation.fromFieldName('name', json['notice']),
       noticeId: json['notice']['id'],
-      isRead: json['read'] == 1,
+      readAt: json['read'] == null ? null : toUtc(json['read']),
       order: Order.fromJson(json['deal']),
       createdAt: toUtc(json['created_at']),
     );

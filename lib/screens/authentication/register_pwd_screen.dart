@@ -67,10 +67,24 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                           if (value == null || value.isEmpty || value.length < 6) {
                             return L10n.of(context)!.pwdRequirement;
                           }
+                          if (!RegExp(r'[a-zA-Z]').hasMatch(value) || !RegExp(r'[0-9]').hasMatch(value)) {
+                            return '密碼必須同時包含字母及數字';
+                          }
                           return null;
                         },
                         obscureText: isObsure[0],
                         decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.all(8),
+                          filled: true,
+                          fillColor: Colors.white,
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: AppColor.paragraph.withOpacity(0.7),
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.pwd,
                           labelStyle: TextStyle(
@@ -94,7 +108,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                       ),
                     ),
                     const SizedBox(
-                      height: 12,
+                      height: 25,
                     ),
                     SizedBox(
                       width: MediaQuery.of(context).size.width,
@@ -108,6 +122,17 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         },
                         obscureText: isObsure[1],
                         decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.all(8),
+                          filled: true,
+                          fillColor: Colors.white,
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: AppColor.paragraph.withOpacity(0.7),
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.confirmPwd,
                           labelStyle: TextStyle(
@@ -127,6 +152,16 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                             ),
                           ),
                         ),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      '6-16位密碼，同時包含字母和數字',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -172,6 +207,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                           builder: (context) => TagSelectionScreen(
                             capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                             canSkip: true,
+                            canCreate: false,
                             title: L10n.of(context)!.chooseInterest,
                             description: L10n.of(context)!.maxInterest(10),
                             onSubmitted: (selectedOptions) async {

@@ -753,7 +753,9 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             ? L10n.of(context)!.waitForRespond2
                                                             : L10n.of(context)!.notComplete
                                                         : durationFormat(timeRemaining),
-                                                    order.acceptStatusId == 22 ? '' : L10n.of(context)!.cancelDeal,
+                                                    order.acceptStatusId == 22 || order.acceptStatusId == 32
+                                                        ? ''
+                                                        : L10n.of(context)!.cancelDeal,
                                                     L10n.of(context)!.done,
                                                   ],
                                                   buttonsOnPressed: [
@@ -770,7 +772,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                         );
                                                       }
                                                     },
-                                                    order.acceptStatusId == 22
+                                                    order.acceptStatusId == 22 || order.acceptStatusId == 32
                                                         ? null
                                                         : () {
                                                             dealDisputeDialog(
@@ -815,7 +817,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     !countdownEnded || order.acceptStatusId == 32
                                                         ? AppColor.paragraph.withOpacity(0.3)
                                                         : AppColor.paragraph,
-                                                    order.acceptStatusId == 22
+                                                    order.acceptStatusId == 22 || order.acceptStatusId == 32
                                                         ? Colors.transparent
                                                         : AppColor.paragraph,
                                                     AppColor.primary,

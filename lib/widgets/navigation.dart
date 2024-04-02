@@ -445,7 +445,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               ),
               BottomNavigationBarItem(
                 icon: Stack(
-                  fit: StackFit.passthrough,
                   children: [
                     Transform.translate(
                       offset: const Offset(0, -2),
@@ -462,8 +461,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                       Transform.translate(
                         offset: const Offset(14, -6),
                         child: Container(
-                          height: 16,
-                          width: 16,
+                          height: 20,
+                          width: 20,
                           decoration: BoxDecoration(
                             color: AppColor.secondary,
                             shape: BoxShape.circle,
@@ -473,7 +472,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            Global.notificationCount.toString(),
+                            (Global.notificationCount ?? 0) > 99 ? '99+' : Global.notificationCount.toString(),
                             style: const TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
@@ -497,8 +496,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                       Transform.translate(
                         offset: const Offset(14, -6),
                         child: Container(
-                          height: 16,
-                          width: 16,
+                          height: 20,
+                          width: 20,
                           decoration: BoxDecoration(
                             color: AppColor.secondary,
                             shape: BoxShape.circle,
@@ -508,7 +507,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            Global.notificationCount.toString(),
+                            (Global.notificationCount ?? 0) > 99 ? '99+' : Global.notificationCount.toString(),
                             style: const TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),

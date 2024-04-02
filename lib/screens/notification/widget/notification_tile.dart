@@ -88,7 +88,7 @@ class _NotificationTileState extends State<NotificationTile> {
               noticeId: widget.notification.noticeId,
             ),
           );
-          widget.notification.isRead = true;
+          widget.notification.readAt = DateTime.now();
           setState(() {});
         },
         child: Stack(
@@ -164,7 +164,7 @@ class _NotificationTileState extends State<NotificationTile> {
                 ),
               ),
             ),
-            if (!widget.notification.isRead)
+            if (widget.notification.readAt == null)
               Positioned(
                 left: 3,
                 top: 3,
