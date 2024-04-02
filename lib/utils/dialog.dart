@@ -32,6 +32,7 @@ import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
+import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
@@ -1262,7 +1263,7 @@ void dealDisputeDialog({
                           );
                         },
                       );
-                    } else if (!(notComplete && isOwner) && deal.acceptStatusId == 22) {
+                    } else if (!notComplete && isOwner && deal.acceptStatusId == 22) {
                       genericDialog(
                         context: context,
                         title: '無法取消合作',
@@ -1292,7 +1293,7 @@ void dealDisputeDialog({
                                 )
                               : CancelDealScreen(
                                   order: deal,
-                                  isOwner: true,
+                                  isOwner: isOwner,
                                   partner: partner,
                                 ),
                         ),
@@ -1645,6 +1646,7 @@ void cancelApplyDialog({
   required BuildContext context,
   required int id,
 }) {
+  final User user = GetIt.instance.get<User>();
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.cancelApply,
@@ -1690,15 +1692,11 @@ void cancelApplyDialog({
               ),
               onPressed: () async {
                 Navigator.of(context).pop();
-                await Order.cancelApplication(id: id).then((success) {
-                  if (success) {
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) => const DealAppLayout(index: 4),
-                      ),
-                      (route) => false,
-                    );
-                  } else {
+                await Order.getDealById(
+                  context: context,
+                  ids: id,
+                ).then((deal) async {
+                  if ((deal as Order).finalApplicant?.id == user.id) {
                     genericDialog(
                       context: context,
                       title: L10n.of(context)!.cannotCancelApply,
@@ -1711,6 +1709,29 @@ void cancelApplyDialog({
                         );
                       },
                     );
+                  } else if (deal.statusId == 17) {
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cannotCancelApply,
+                      msg: L10n.of(context)!.dealIsClosed,
+                      buttonText: L10n.of(context)!.checkNow,
+                      onDismissed: () {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => ClosedDealScreen(order: deal),
+                          ),
+                        );
+                      },
+                    );
+                  } else {
+                    await Order.cancelApplication(id: id).then((value) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (context) => const DealAppLayout(index: 4),
+                        ),
+                        (route) => false,
+                      );
+                    });
                   }
                 });
               },

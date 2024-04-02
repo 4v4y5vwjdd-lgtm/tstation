@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../../../../config/definition.dart';
+import '../../../../enums/page_component.dart';
 import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
@@ -16,6 +18,7 @@ import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
 
+import '../payment_process_detail_screen.dart';
 import '../waiting_deal_screen.dart';
 import 'application_selection_screen.dart';
 
@@ -378,6 +381,33 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                 ),
                 LayoutBox(
                   title: L10n.of(context)!.paymentDetails2,
+                  subtitleWidget: GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const PaymentProcessDetailScreen(),
+                        ),
+                      );
+                    },
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 12,
+                          ),
+                        ),
+                        Icon(
+                          Symbols.chevron_right,
+                          color: AppColor.paragraph,
+                          size: 15,
+                        ),
+                      ],
+                    ),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(8, 15, 8, 15),
                     child: Column(

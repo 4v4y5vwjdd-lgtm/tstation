@@ -625,7 +625,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 Text(
                                                   '${!isFetching ? countEstimate(score['create']['good']) : 0}',
                                                   style: TextStyle(
-                                                    color: AppColor.primary,
+                                                    color: AppColor.secondary,
                                                     fontSize: 20,
                                                   ),
                                                 ),
@@ -634,7 +634,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                                 Container(
                                                   decoration: BoxDecoration(
-                                                    color: AppColor.secondary,
+                                                    color: AppColor.primary,
                                                     borderRadius: BorderRadius.circular(5),
                                                   ),
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -673,7 +673,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 Text(
                                                   '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
                                                   style: TextStyle(
-                                                    color: AppColor.primary,
+                                                    color: AppColor.secondary,
                                                     fontSize: 20,
                                                   ),
                                                 ),
@@ -682,7 +682,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                                 Container(
                                                   decoration: BoxDecoration(
-                                                    color: AppColor.secondary,
+                                                    color: AppColor.primary,
                                                     borderRadius: BorderRadius.circular(5),
                                                   ),
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -721,7 +721,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 Text(
                                                   '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
                                                   style: TextStyle(
-                                                    color: AppColor.primary,
+                                                    color: AppColor.secondary,
                                                     fontSize: 20,
                                                   ),
                                                 ),
@@ -730,7 +730,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                                 Container(
                                                   decoration: BoxDecoration(
-                                                    color: AppColor.secondary,
+                                                    color: AppColor.primary,
                                                     borderRadius: BorderRadius.circular(5),
                                                   ),
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -813,10 +813,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                               ),
                                               Text(
-                                                '${count['dealer_done'] ?? 0}',
+                                                countEstimate(count['dealer_done'] ?? 0),
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  color: AppColor.primary,
+                                                  color: AppColor.secondary,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
@@ -859,10 +859,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                               ),
                                               Text(
-                                                '${count['dealer_cancel_dealing'] ?? 0}',
+                                                countEstimate(count['dealer_cancel_dealing'] ?? 0),
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  color: AppColor.primary,
+                                                  color: AppColor.secondary,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
@@ -932,7 +932,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               Text(
                                                 '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
                                                 style: TextStyle(
-                                                  color: AppColor.primary,
+                                                  color: AppColor.secondary,
                                                   fontSize: 20,
                                                 ),
                                               ),
@@ -941,7 +941,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               ),
                                               Container(
                                                 decoration: BoxDecoration(
-                                                  color: AppColor.secondary,
+                                                  color: AppColor.primary,
                                                   borderRadius: BorderRadius.circular(5),
                                                 ),
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -980,7 +980,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               Text(
                                                 '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
                                                 style: TextStyle(
-                                                  color: AppColor.primary,
+                                                  color: AppColor.secondary,
                                                   fontSize: 20,
                                                 ),
                                               ),
@@ -989,7 +989,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               ),
                                               Container(
                                                 decoration: BoxDecoration(
-                                                  color: AppColor.secondary,
+                                                  color: AppColor.primary,
                                                   borderRadius: BorderRadius.circular(5),
                                                 ),
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -1028,7 +1028,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               Text(
                                                 '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
                                                 style: TextStyle(
-                                                  color: AppColor.primary,
+                                                  color: AppColor.secondary,
                                                   fontSize: 20,
                                                 ),
                                               ),
@@ -1037,7 +1037,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               ),
                                               Container(
                                                 decoration: BoxDecoration(
-                                                  color: AppColor.secondary,
+                                                  color: AppColor.primary,
                                                   borderRadius: BorderRadius.circular(5),
                                                 ),
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -1120,10 +1120,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                               ),
                                               Text(
-                                                '${count['doer_done'] ?? 0}',
+                                                countEstimate(count['doer_done'] ?? 0),
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  color: AppColor.primary,
+                                                  color: AppColor.secondary,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
@@ -1166,10 +1166,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                               ),
                                               Text(
-                                                '${count['doer_fail'] ?? 0}',
+                                                countEstimate(count['doer_fail'] ?? 0),
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  color: AppColor.primary,
+                                                  color: AppColor.secondary,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
@@ -1212,10 +1212,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                               ),
                                               Text(
-                                                '${count['doer_cancel_dealing'] ?? 0}',
+                                                countEstimate(count['doer_cancel_dealing'] ?? 0),
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  color: AppColor.primary,
+                                                  color: AppColor.secondary,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),

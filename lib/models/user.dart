@@ -89,17 +89,6 @@ class User {
     if (user.isLoggedIn) {
       try {
         await user.fetchUserData(context);
-        if (context.mounted) {
-          await Api().post(
-            path: '/api/auth/check-registration',
-            payload: {
-              'country': user.phoneCountryCode,
-              'number': user.phoneNumber,
-            },
-          )?.then((res) {
-            user.hasPassword = res.data!['has_password'];
-          });
-        }
       } catch (_) {
         return;
       }
@@ -130,6 +119,7 @@ class User {
       phoneNumber = userData['phone']['number'];
       description = userData['des'];
       avatar = userData['photo_url'];
+      hasPassword = userData['has_password'];
       avatarImage = await networkImageToTempFile(
         userData['photo_url'],
         userData['photo'],

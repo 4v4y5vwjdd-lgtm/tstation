@@ -359,7 +359,7 @@
   "yourLocation": "您的位置",
   "failedTime": "失败时间",
   "dealDeleted": "此任务已被删除",
-  "publishedDeal": "发布中任務",
+  "publishedDeal": "发布中",
   "waitForRespond2": "等待回应...",
   "dealStatus": "任务状态",
   "totalApplication": "申请者共有: {count}",
@@ -403,5 +403,6 @@
   "overallRating": "综合评价",
   "reviewer": "评价者",
   "notSelectedTip": "任务进行中。您目前为待候选人，您可以在此期间取消申请。",
-  "waitingCandidate": "待候选..."
+  "waitingCandidate": "待候选...",
+  "dealIsClosed": "任务已关闭"
 }

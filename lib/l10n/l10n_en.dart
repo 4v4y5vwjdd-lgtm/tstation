@@ -1087,7 +1087,7 @@ class L10nEn extends L10n {
   String get dealDeleted => 'This deal is deleted';
 
   @override
-  String get publishedDeal => 'Published Deals';
+  String get publishedDeal => 'Published';
 
   @override
   String get waitForRespond2 => 'Waiting for response...';
@@ -1238,4 +1238,7 @@ class L10nEn extends L10n {
 
   @override
   String get waitingCandidate => 'Waiting Candidate...';
+
+  @override
+  String get dealIsClosed => 'The deal is closed.';
 }

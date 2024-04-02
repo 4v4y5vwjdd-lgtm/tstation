@@ -362,7 +362,7 @@
   "yourLocation": "Your Location",
   "failedTime": "Failed Time",
   "dealDeleted": "This deal is deleted",
-  "publishedDeal": "Published Deals",
+  "publishedDeal": "Published",
   "waitForRespond2": "Waiting for response...",
   "dealStatus": "Deal Status",
   "totalApplication": "{count, plural, =1 {Total: 1 application} other {Total: {count} applications}}",
@@ -406,5 +406,6 @@
   "overallRating": "Overall Rating",
   "reviewer": "Reviewer",
   "notSelectedTip": "Deal is in progress. You are currently a pending candidate and you can cancel your application during this period.",
-  "waitingCandidate": "Waiting Candidate..."
+  "waitingCandidate": "Waiting Candidate...",
+  "dealIsClosed": "The deal is closed."
 }

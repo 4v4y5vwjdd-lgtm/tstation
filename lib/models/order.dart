@@ -660,7 +660,7 @@ class Order {
     }
   }
 
-  static Future<bool> cancelApplication({
+  static Future<void> cancelApplication({
     required int id,
   }) async {
     var res = await Api().get(
@@ -668,9 +668,6 @@ class Order {
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
-      return true;
-    } else {
-      return false;
     }
   }
 

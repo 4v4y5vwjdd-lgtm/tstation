@@ -359,7 +359,7 @@
   "yourLocation": "您的位置",
   "failedTime": "失敗時間",
   "dealDeleted": "此任務已被刪除",
-  "publishedDeal": "發布中任務",
+  "publishedDeal": "發佈中",
   "waitForRespond2": "等待回應...",
   "dealStatus": "任務狀態",
   "totalApplication": "申請者共有: {count}",
@@ -403,5 +403,6 @@
   "overallRating": "綜合評價",
   "reviewer": "評價者",
   "notSelectedTip": "任務進行中。您目前為待候選人，您可以在此期間取消申請。",
-  "waitingCandidate": "待候選..."
+  "waitingCandidate": "待候選...",
+  "dealIsClosed": "任務已關閉"
 }

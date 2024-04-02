@@ -2167,7 +2167,7 @@ abstract class L10n {
   /// No description provided for @publishedDeal.
   ///
   /// In en, this message translates to:
-  /// **'Published Deals'**
+  /// **'Published'**
   String get publishedDeal;
 
   /// No description provided for @waitForRespond2.
@@ -2433,6 +2433,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Waiting Candidate...'**
   String get waitingCandidate;
+
+  /// No description provided for @dealIsClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The deal is closed.'**
+  String get dealIsClosed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
