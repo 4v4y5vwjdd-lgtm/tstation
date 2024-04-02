@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/phone_number.dart';
 import 'package:logger/logger.dart';
 
 import '../../../utils/toast.dart';
@@ -54,6 +53,7 @@ class User {
   String phoneNumber = '';
   bool showAge = false;
   bool showTitle = false;
+  bool? hasPassword;
 
   String? _token;
   late bool _loggedIn;
@@ -97,9 +97,7 @@ class User {
               'number': user.phoneNumber,
             },
           )?.then((res) {
-            if (!res.data!['is_registered']) {
-              user.logout();
-            }
+            user.hasPassword = res.data!['has_password'];
           });
         }
       } catch (_) {
@@ -291,14 +289,17 @@ class User {
     }
   }
 
-  static Future<bool> getOtp(PhoneNumber phoneNumber) async {
+  static Future<bool> getOtp({
+    required String countryCode,
+    required String number,
+  }) async {
     try {
       var res = await Api().post(
         path: '/api/auth/otp',
         payload: {
           'phone': {
-            'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
-            'number': phoneNumber.number,
+            'country': countryCode.replaceAll(RegExp(r'\D'), ''),
+            'number': number,
           },
         },
       );

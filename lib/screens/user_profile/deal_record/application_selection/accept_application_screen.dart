@@ -72,12 +72,12 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
         ),
         title: Image.network(
           'https://app.udealideal.com/cms/images/app_logo.png',
-          width: 50,
-          height: 50,
+          width: 35,
+          height: 35,
           errorBuilder: (context, error, stackTrace) => Image.asset(
             'assets/images/icon_100.png',
-            width: 50,
-            height: 50,
+            width: 35,
+            height: 35,
           ),
         ),
         centerTitle: true,

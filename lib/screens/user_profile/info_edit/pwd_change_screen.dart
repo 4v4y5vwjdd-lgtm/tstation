@@ -8,10 +8,13 @@ import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
-import '../settings/security_screen.dart';
 
 class PwdChangeScreen extends StatefulWidget {
-  const PwdChangeScreen({super.key});
+  final bool oldPwd;
+  const PwdChangeScreen({
+    super.key,
+    required this.oldPwd,
+  });
 
   @override
   State<PwdChangeScreen> createState() => _PwdChangeScreenState();
@@ -56,49 +59,65 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width,
-                      child: TextFormField(
-                        autofocus: true,
-                        controller: _oldPwdController,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return L10n.of(context)!.required;
-                          }
-                          return null;
-                        },
-                        onChanged: (value) {
-                          setState(() {
-                            errorMsg?['old_password'] = null;
-                          });
-                        },
-                        obscureText: isObsure[0],
-                        decoration: InputDecoration(
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          labelText: L10n.of(context)!.oldPwd,
-                          errorText: errorMsg?['old_password'],
-                          labelStyle: TextStyle(
-                            color: AppColor.primary,
-                            fontSize: 16,
-                          ),
-                          suffixIcon: IconButton(
-                            splashColor: Colors.transparent,
-                            onPressed: () {
-                              setState(() {
-                                isObsure[0] = !isObsure[0];
-                              });
-                            },
-                            icon: Icon(
-                              isObsure[0] ? Icons.visibility : Icons.visibility_off,
-                              size: 20,
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    if (widget.oldPwd) ...[
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width,
+                        child: TextFormField(
+                          controller: _oldPwdController,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return L10n.of(context)!.required;
+                            }
+                            return null;
+                          },
+                          onChanged: (value) {
+                            setState(() {
+                              errorMsg?['old_password'] = null;
+                            });
+                          },
+                          obscureText: isObsure[0],
+                          style: const TextStyle(fontSize: 14),
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.all(8),
+                            filled: true,
+                            fillColor: Colors.white,
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: AppColor.paragraph.withOpacity(0.7),
+                              ),
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(5.0),
+                            ),
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            labelText: L10n.of(context)!.oldPwd,
+                            errorText: errorMsg?['old_password'],
+                            labelStyle: TextStyle(
+                              color: AppColor.primary,
+                              fontSize: 16,
+                            ),
+                            suffixIcon: IconButton(
+                              splashColor: Colors.transparent,
+                              onPressed: () {
+                                setState(() {
+                                  isObsure[0] = !isObsure[0];
+                                });
+                              },
+                              icon: Icon(
+                                isObsure[0] ? Icons.visibility : Icons.visibility_off,
+                                size: 20,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(
-                      height: 12,
-                    ),
+                      const SizedBox(
+                        height: 25,
+                      ),
+                    ],
                     SizedBox(
                       width: MediaQuery.of(context).size.width,
                       child: TextFormField(
@@ -107,10 +126,24 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                           if (value == null || value.isEmpty || value.length < 6) {
                             return L10n.of(context)!.pwdRequirement;
                           }
+                          if (!RegExp(r'[a-zA-Z]').hasMatch(value) || !RegExp(r'[0-9]').hasMatch(value)) {
+                            return '密碼必須同時包含字母及數字';
+                          }
                           return null;
                         },
                         obscureText: isObsure[1],
                         decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.all(8),
+                          filled: true,
+                          fillColor: Colors.white,
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: AppColor.paragraph.withOpacity(0.7),
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.newPwd,
                           labelStyle: TextStyle(
@@ -133,7 +166,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                       ),
                     ),
                     const SizedBox(
-                      height: 12,
+                      height: 25,
                     ),
                     SizedBox(
                       width: MediaQuery.of(context).size.width,
@@ -147,6 +180,17 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         },
                         obscureText: isObsure[2],
                         decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.all(8),
+                          filled: true,
+                          fillColor: Colors.white,
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: AppColor.paragraph.withOpacity(0.7),
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.confirmPwd,
                           labelStyle: TextStyle(
@@ -166,6 +210,16 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                             ),
                           ),
                         ),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      '6-16位密碼，同時包含字母和數字',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -188,7 +242,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                   onPressed: () async {
                     closeKeyboard();
                     if (!(_formKey.currentState as FormState).validate()) {
-                      AppToast.warn(L10n.of(context)!.generalFieldException);
+                      // AppToast.warn(L10n.of(context)!.generalFieldException);
                       return;
                     }
                     context.loaderOverlay.show();
@@ -210,11 +264,6 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                         if (context.mounted) {
                           AppToast.success(L10n.of(context)!.pwdUpdated);
                           Navigator.of(context).pop();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => const SecurityScreen(),
-                            ),
-                          );
                         }
                       }
                     } on InternetConnectionException catch (_) {

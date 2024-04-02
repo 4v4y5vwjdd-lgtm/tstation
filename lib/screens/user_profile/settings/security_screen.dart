@@ -7,7 +7,7 @@ import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../info_edit/phone_number_change_screen.dart';
-import '../info_edit/pwd_change_screen.dart';
+import '../info_edit/pwd_auth_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -58,7 +58,7 @@ class SecurityScreen extends StatelessWidget {
                       onPressed: () async {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const PwdChangeScreen(),
+                            builder: (context) => const PwdAuthScreen(),
                           ),
                         );
                       },

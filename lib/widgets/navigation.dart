@@ -15,6 +15,7 @@ import '../models/deal_notification.dart';
 import '../models/tag.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
@@ -593,11 +594,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           });
           return;
       }
+      if (!(_getIt.get<User>().hasPassword ?? false)) {
+        AppToast.warn('尚未設置密碼');
+        if (!mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => const RegisterPwdScreen(),
+          ),
+        );
+      }
       _currentIndex = index;
-      // if (Global.lastIndex == 3) {
-      //   if (!mounted) return;
-      //   DealNotification.readAll(context);
-      // }
       Global.notificationCount = await DealNotification.count();
       if (mounted) setState(() {});
     }

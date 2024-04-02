@@ -168,7 +168,8 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => OtpInputScreen(
-                                    phoneNumber: _phoneNumber!,
+                                    countryCode: _phoneNumber!.countryCode,
+                                    number: _phoneNumber!.number,
                                     title: L10n.of(context)!.changePhoneNo,
                                     successMsg: L10n.of(context)!.phoneUpdated,
                                     onCompleted: (pin) async {

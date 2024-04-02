@@ -80,7 +80,10 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Colors.white,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: Colors.black,
+          ),
           onPressed: () {
             Navigator.of(context).pop();
           },
@@ -245,7 +248,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => OtpInputScreen(
-                                phoneNumber: _phoneNumber,
+                                countryCode: _phoneNumber.countryCode,
+                                number: _phoneNumber.number,
                                 title: L10n.of(context)!.otpLogin,
                                 onCompleted: (pin) async {
                                   var res = await Api().post(

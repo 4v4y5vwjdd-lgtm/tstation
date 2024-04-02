@@ -39,6 +39,7 @@ class OrderAddress extends Address {
         'full_address',
         en: json['full_address_en'],
         zhHk: json['full_address_zh-Hant'],
+        zhCn: json['full_address_zh'],
       ),
       latitude: json['latitude'],
       longitude: json['longitude'],

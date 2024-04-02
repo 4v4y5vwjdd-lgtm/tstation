@@ -57,9 +57,8 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       }
 
       if (res.data!['is_registered']) {
-        Navigator.push(
-          context,
-          MaterialPageRoute<void>(
+        Navigator.of(context).push(
+          MaterialPageRoute(
             builder: (BuildContext context) => LoginScreen(
               phoneNumber: phoneNumber,
             ),
@@ -73,7 +72,8 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
               context,
               MaterialPageRoute(
                 builder: (context) => OtpInputScreen(
-                  phoneNumber: phoneNumber,
+                  countryCode: phoneNumber.countryCode,
+                  number: phoneNumber.number,
                   title: L10n.of(context)!.newAccReg,
                   onCompleted: (pin) async {
                     var res_ = await Api().post(
