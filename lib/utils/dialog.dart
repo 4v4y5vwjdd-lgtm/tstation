@@ -1691,11 +1691,11 @@ void cancelApplyDialog({
                 backgroundColor: AppColor.error,
               ),
               onPressed: () async {
-                Navigator.of(context).pop();
                 await Order.getDealById(
                   context: context,
                   ids: id,
                 ).then((deal) async {
+                  Navigator.of(context).pop();
                   if ((deal as Order).finalApplicant?.id == user.id) {
                     genericDialog(
                       context: context,
