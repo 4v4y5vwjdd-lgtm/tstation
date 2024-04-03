@@ -23,9 +23,7 @@ import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../widgets/deal_record.dart';
 
-import 'do_deal_records_screen.dart';
 import 'partner_do_deal_screen.dart';
-import 'post_deal_records_screen.dart';
 import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'waiting_deal_screen.dart';

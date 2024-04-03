@@ -166,7 +166,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                         order: order,
                                         showBorder: true,
                                         displayStatus: widget.isPost
-                                            ? order.cancelId != null
+                                            ? order.cancelId != null && order.statusId != 12
                                                 ? L10n.of(context)!.cancelDeal
                                                 : order.statusName
                                             : order.cancelRecord

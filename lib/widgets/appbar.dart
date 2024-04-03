@@ -119,7 +119,7 @@ AppBar buildAppBar(
       backgroundColor: AppColor.primary,
       actions: [
         PopupMenu(
-          iconColor: AppColor.primary,
+          iconColor: Colors.white,
           items: popupMenuItems,
         )
       ],

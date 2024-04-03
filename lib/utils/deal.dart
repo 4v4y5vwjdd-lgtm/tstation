@@ -29,7 +29,7 @@ import 'dialog.dart';
 Future<Widget> pagePresetByStatus({
   required Order order,
   required User user,
-  int? cancelId,
+  int? cancelId, // from notification screen
   required BuildContext context,
 }) async {
   bool isOwner = order.owner?.id == user.id;
@@ -38,17 +38,21 @@ Future<Widget> pagePresetByStatus({
   if (cancelId == null && !isOwner) {
     cancelId_ = order.cancelRecord?.where((e) => e.toString().contains('doer_id: ${user.id}')).firstOrNull?['id'];
   }
-  if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && (cancelId_ != null || cancelId != null)) {
-    context.loaderOverlay.show();
-    Cancellation? cancellation = await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
-    if (context.mounted) context.loaderOverlay.hide();
-    return CancelledDealScreen(
-      order: order,
-      payment: order.payment,
-      cancellation: cancellation!,
-      isPost: cancellation.partner.id == order.owner?.id,
-    );
+  // cancel deal case
+  if ((isOwner && order.statusId != 12) || !isOwner) {
+    if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && (cancelId_ != null || cancelId != null)) {
+      context.loaderOverlay.show();
+      Cancellation? cancellation = await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
+      if (context.mounted) context.loaderOverlay.hide();
+      return CancelledDealScreen(
+        order: order,
+        payment: order.payment,
+        cancellation: cancellation!,
+        isPost: cancellation.partner.id == order.owner?.id,
+      );
+    }
   }
+  // doer not selected case
   if (applied(order.applicantsId, user.id) &&
       order.finalApplicant?.id != user.id &&
       order.statusId != 15 &&
