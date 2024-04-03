@@ -312,7 +312,7 @@ class L10nZh extends L10n {
   String get yes => '是';
 
   @override
-  String get afterCancelDealTip => '提出取消后系统会为你把任务转为<待申请>';
+  String get afterCancelDealTip => '成功取消合作后，款项将全额退还至您的支付帐户。';
 
   @override
   String get cancelReasons => '取消原因';
@@ -1534,7 +1534,7 @@ class L10nZhHk extends L10nZh {
   String get yes => '是';
 
   @override
-  String get afterCancelDealTip => '提出取消後系統會為你把任務轉為<待申請>';
+  String get afterCancelDealTip => '成功取消合作後，款項將全額退還至您的支付帳戶。';
 
   @override
   String get cancelReasons => '取消原因';

@@ -384,7 +384,7 @@ void Function()? closeDealDialog({
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (context) => const AllRecordScreen(
-                            isCreatedDeals: true,
+                            isPost: true,
                           ),
                         ),
                       );
@@ -1317,69 +1317,6 @@ void dealDisputeDialog({
   );
 }
 
-void maxNotCompleteCountDialog({
-  required BuildContext context,
-}) {
-  Dialogs.materialDialog(
-    context: context,
-    titleStyle: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-    ),
-    msgStyle: TextStyle(
-      color: AppColor.paragraph,
-    ),
-    title: L10n.of(context)!.proposeCancelDeal,
-    msg: L10n.of(context)!.cannotComplainNotComplete,
-    msgAlign: TextAlign.center,
-    actions: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.32,
-            height: 35,
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                foregroundColor: AppColor.paragraph,
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                L10n.of(context)!.close,
-                style: TextStyle(
-                  color: AppColor.paragraph,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.32,
-            height: 35,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                backgroundColor: AppColor.secondary,
-              ),
-              onPressed: () async {},
-              child: Text(
-                L10n.of(context)!.contactCs,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-        ],
-      )
-    ],
-  );
-}
-
 void showNoInternetDialog({
   Function()? action,
   required BuildContext context,
@@ -1796,5 +1733,91 @@ void captchaDialog({
         }),
       ),
     ),
+  );
+}
+
+void afterCancelDialog(
+  BuildContext context, {
+  required Order order,
+  required String reasons,
+  String? comment,
+}) async {
+  context.loaderOverlay.show();
+  await Order.cancelDeal(
+    id: order.id,
+    comment: comment,
+    reasonId: reasons,
+  );
+  if (!context.mounted) return;
+  context.loaderOverlay.hide();
+  Dialogs.materialDialog(
+    context: context,
+    title: '成功取消合作',
+    msg: '請選擇繼續發佈任務或關閉任務',
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.secondary,
+              ),
+              onPressed: () async {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => const PostDealRecordsScreen(tabIndex: 2),
+                  ),
+                );
+              },
+              child: const Text(
+                '繼續發佈',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.error,
+              ),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                closeDealDialog(
+                  context: context,
+                  order: order,
+                  formKey: GlobalKey<FormState>(),
+                  controller: TextEditingController(),
+                );
+              },
+              child: Text(
+                L10n.of(context)!.userCloseDeal,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
   );
 }

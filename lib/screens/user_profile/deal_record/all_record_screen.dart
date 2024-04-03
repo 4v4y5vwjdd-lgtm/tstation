@@ -24,10 +24,10 @@ import '../widgets/no_record.dart';
 GetIt _getIt = GetIt.instance;
 
 class AllRecordScreen extends StatefulWidget {
-  final bool isCreatedDeals;
+  final bool isPost;
   const AllRecordScreen({
     super.key,
-    required this.isCreatedDeals,
+    required this.isPost,
   });
 
   @override
@@ -52,7 +52,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     PaginatedData<List<Order>>? response;
     try {
       if (context.mounted) {
-        response = widget.isCreatedDeals
+        response = widget.isPost
             ? await User.fetchUserDealHistory(
                 context,
                 userId: user.id!,
@@ -126,7 +126,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           },
         ),
         title: Text(
-          widget.isCreatedDeals ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          widget.isPost ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -158,20 +158,29 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                               controller: _scrollController,
                               itemCount: _orders.length,
                               itemBuilder: (context, index) {
+                                Order order = _orders[index];
                                 return Column(
                                   children: [
-                                    if (_orders[index].statusId != 35 && _orders[index].acceptStatusId != 36)
+                                    if (order.statusId != 35 && order.acceptStatusId != 36)
                                       DealRecord(
-                                        order: _orders[index],
+                                        order: order,
                                         showBorder: true,
-                                        displayStatus: widget.isCreatedDeals
-                                            ? _orders[index].statusName
-                                            : _orders[index].acceptStatusName,
+                                        displayStatus: widget.isPost
+                                            ? order.cancelId != null
+                                                ? L10n.of(context)!.cancelDeal
+                                                : order.statusName
+                                            : order.cancelRecord
+                                                        ?.where((e) => e.toString().contains('doer_id: ${user.id}'))
+                                                        .firstOrNull !=
+                                                    null
+                                                ? L10n.of(context)!.cancelDeal
+                                                : order.acceptStatusName,
                                         onTap: () async {
                                           Widget page = await pagePresetByStatus(
                                             context: context,
-                                            order: _orders[index],
+                                            order: order,
                                             user: user,
+                                            cancelId: order.cancelId,
                                           );
                                           if (context.mounted) {
                                             Navigator.of(context).push(

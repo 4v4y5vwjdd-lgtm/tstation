@@ -34,10 +34,13 @@ Future<Widget> pagePresetByStatus({
 }) async {
   bool isOwner = order.owner?.id == user.id;
   int? statusId = isOwner ? order.statusId : order.acceptStatusId;
-  print(statusId);
-  if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && cancelId != null) {
+  int? cancelId_;
+  if (cancelId == null && !isOwner) {
+    cancelId_ = order.cancelRecord?.where((e) => e.toString().contains('doer_id: ${user.id}')).firstOrNull?['id'];
+  }
+  if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && (cancelId_ != null || cancelId != null)) {
     context.loaderOverlay.show();
-    Cancellation? cancellation = await Cancellation.fetchById(id: cancelId);
+    Cancellation? cancellation = await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
     if (context.mounted) context.loaderOverlay.hide();
     return CancelledDealScreen(
       order: order,

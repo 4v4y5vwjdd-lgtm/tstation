@@ -703,7 +703,7 @@ abstract class L10n {
   /// No description provided for @afterCancelDealTip.
   ///
   /// In en, this message translates to:
-  /// **'After cancelling the deal, its status will be changed to <To Be Applied>'**
+  /// **'After cancelling the deal, the full payment amount will be refunded to your account.'**
   String get afterCancelDealTip;
 
   /// No description provided for @cancelReasons.

@@ -25,7 +25,7 @@ class NetworkAware extends StatelessWidget {
     if (networkStatus == NetworkStatus.online) {
       return onlineChild!;
     } else {
-      // This timer is for getting the BuildContext in order to show the dialog
+      // For getting the BuildContext in order to show the dialog
       Timer(const Duration(milliseconds: 100), () {
         showNoInternetDialog(context: context, action: action);
       });

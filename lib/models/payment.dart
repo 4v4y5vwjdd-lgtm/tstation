@@ -11,6 +11,9 @@ class Payment {
   final int doerId;
   final String? paymentMethod;
   final String? paymentTime;
+  final DateTime? refundTime;
+  final double? refundAmount;
+  final String? refundTxid;
 
   Payment({
     required this.id,
@@ -19,6 +22,9 @@ class Payment {
     required this.doerId,
     required this.paymentMethod,
     required this.paymentTime,
+    this.refundTime,
+    this.refundAmount,
+    this.refundTxid,
   });
 
   static Payment fromJson(Map<String, dynamic> json) {
@@ -29,6 +35,9 @@ class Payment {
       doerId: json['doer_id'],
       paymentMethod: Translation.fromFieldName('name', json['payment_method']).get(AppLocalization.currentLocale!),
       paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
+      refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,
+      refundAmount: json['refund_amount'],
+      refundTxid: json['refund_txid'],
     );
   }
 

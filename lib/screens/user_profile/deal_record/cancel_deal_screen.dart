@@ -24,6 +24,7 @@ import '../../../widgets/navigation.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
+import 'partner_do_deal_screen.dart';
 import 'post_deal_records_screen.dart';
 import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
@@ -147,21 +148,22 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(
-                              height: 8,
-                            ),
-                            if (isOwner)
+                            if (isOwner) ...[
+                              const SizedBox(
+                                height: 5,
+                              ),
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
                                 child: Text(
                                   L10n.of(context)!.afterCancelDealTip,
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: AppColor.primary,
+                                    color: AppColor.paragraph,
                                   ),
                                   maxLines: 2,
                                 ),
                               )
+                            ],
                           ],
                         ),
                       ],
@@ -397,22 +399,33 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               },
                             );
                           } else {
-                            if (!context.mounted) return;
-                            context.loaderOverlay.show();
-                            await Order.cancelDeal(
-                              id: deal.id,
-                              comment: _controller.text == '' ? null : _controller.text,
-                              reasonId: json.encode(selectedReasonIds),
-                            );
-                            if (context.mounted) {
-                              context.loaderOverlay.hide();
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => widget.isOwner
-                                      ? const PostDealRecordsScreen(tabIndex: 2)
-                                      : const DoDealRecordsScreen(tabIndex: 1),
-                                ),
+                            String? comment = _controller.text == '' ? null : _controller.text;
+                            String reasons = json.encode(selectedReasonIds);
+                            if (widget.isOwner) {
+                              afterCancelDialog(
+                                context,
+                                order: deal,
+                                comment: comment,
+                                reasons: reasons,
                               );
+                            } else {
+                              context.loaderOverlay.show();
+                              await Order.cancelDeal(
+                                id: deal.id,
+                                comment: comment,
+                                reasonId: reasons,
+                              );
+                              if (context.mounted) {
+                                context.loaderOverlay.hide();
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => PartnerDoDealScreen(
+                                      tabIndex: 2,
+                                      partnerId: _user.id!,
+                                    ),
+                                  ),
+                                );
+                              }
                             }
                           }
                         });

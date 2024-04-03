@@ -106,7 +106,7 @@
   "cancelDealRecordTip": "*提出取消將會記錄在你的個人評級檔案",
   "no": "否",
   "yes": "是",
-  "afterCancelDealTip": "提出取消後系統會為你把任務轉為<待申請>",
+  "afterCancelDealTip": "成功取消合作後，款項將全額退還至您的支付帳戶。",
   "cancelReasons": "取消原因",
   "comment": "詳細説明...",
   "considerBeforeSubmitting": "請考慮才遞交",

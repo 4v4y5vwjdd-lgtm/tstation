@@ -581,7 +581,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                               .push(
                                             MaterialPageRoute(
                                               builder: (context) => const AllRecordScreen(
-                                                isCreatedDeals: true,
+                                                isPost: true,
                                               ),
                                             ),
                                           )
@@ -808,7 +808,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             .push(
                                           MaterialPageRoute(
                                             builder: (context) => const AllRecordScreen(
-                                              isCreatedDeals: false,
+                                              isPost: false,
                                             ),
                                           ),
                                         )

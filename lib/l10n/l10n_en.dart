@@ -312,7 +312,7 @@ class L10nEn extends L10n {
   String get yes => 'Yes';
 
   @override
-  String get afterCancelDealTip => 'After cancelling the deal, its status will be changed to <To Be Applied>';
+  String get afterCancelDealTip => 'After cancelling the deal, the full payment amount will be refunded to your account.';
 
   @override
   String get cancelReasons => 'Cancel Reasons';
