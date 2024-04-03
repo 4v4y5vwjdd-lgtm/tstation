@@ -39,7 +39,7 @@ Future<Widget> pagePresetByStatus({
     cancelId_ = order.cancelRecord?.where((e) => e.toString().contains('doer_id: ${user.id}')).firstOrNull?['id'];
   }
   // cancel deal case
-  if ((isOwner && order.statusId != 12) || !isOwner) {
+  if ((isOwner && order.statusId != 12) || !isOwner || cancelId != null) {
     if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && (cancelId_ != null || cancelId != null)) {
       context.loaderOverlay.show();
       Cancellation? cancellation = await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
