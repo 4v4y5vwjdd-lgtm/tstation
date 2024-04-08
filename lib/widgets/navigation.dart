@@ -94,6 +94,17 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!(_getIt.get<User>().hasPassword ?? false)) {
+        await Future.delayed(const Duration(milliseconds: 500), () {
+          AppToast.warn('尚未設置密碼');
+          if (!mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const RegisterPwdScreen(),
+            ),
+          );
+        });
+      }
       Global.notificationCount = await DealNotification.count();
       setState(() {});
     });
@@ -593,15 +604,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           });
           return;
       }
-      if (!(_getIt.get<User>().hasPassword ?? false)) {
-        AppToast.warn('尚未設置密碼');
-        if (!mounted) return;
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const RegisterPwdScreen(),
-          ),
-        );
-      }
+
       _currentIndex = index;
       Global.notificationCount = await DealNotification.count();
       if (mounted) setState(() {});
