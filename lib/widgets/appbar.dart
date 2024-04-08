@@ -170,9 +170,9 @@ AppBar buildAppBar(
               );
             });
           },
-          child: const Text(
-            '全部已讀',
-            style: TextStyle(
+          child: Text(
+            L10n.of(navigatorKey.currentContext!)!.markAllAsRead,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 12,
             ),

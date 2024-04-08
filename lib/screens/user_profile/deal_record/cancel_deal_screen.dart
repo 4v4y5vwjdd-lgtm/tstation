@@ -341,8 +341,8 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                           if ((deal as Order).acceptStatusId == 22 || deal.statusId == 15) {
                             genericDialog(
                               context: context,
-                              title: '無法取消合作',
-                              msg: isOwner ? '接單者已完成任務' : '出單者已確認完成',
+                              title: L10n.of(context)!.cannotCancel,
+                              msg: isOwner ? L10n.of(context)!.doerFinished : L10n.of(context)!.dealerConfirmed,
                               buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
                               onDismissed: () {
                                 Navigator.of(context).pushReplacement(
@@ -367,8 +367,8 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                           } else if (deal.acceptStatusId == null) {
                             genericDialog(
                               context: context,
-                              title: '無法取消合作',
-                              msg: '對方已提出取消合作',
+                              title: L10n.of(context)!.cannotCancel,
+                              msg: L10n.of(context)!.partnerCancelled,
                               buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
                                 await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {

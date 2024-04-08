@@ -97,7 +97,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       genericDialog(
                         context: context,
                         title: '無法提醒',
-                        msg: '出單者已提出沒有完成',
+                        msg: '發單者已提出沒有完成',
                         buttonText: '前往回應',
                         onDismissed: () async {
                           Navigator.of(context).pushReplacement(
@@ -118,7 +118,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       genericDialog(
                         context: context,
                         title: '無法提醒',
-                        msg: '出單者已確認完成',
+                        msg: '發單者已確認完成',
                         buttonText: L10n.of(context)!.goToReview,
                         onDismissed: () async {
                           Navigator.of(context).pushReplacement(
@@ -1235,9 +1235,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   if (!context.mounted) return;
                                   genericDialog(
                                     context: context,
-                                    title: '無法提醒',
-                                    msg: '出單者已提出沒有完成',
-                                    buttonText: '前往回應',
+                                    title: L10n.of(context)!.cannotRemind,
+                                    msg: L10n.of(context)!.dealerNotComplete,
+                                    buttonText: L10n.of(context)!.goToReply,
                                     onDismissed: () async {
                                       Navigator.of(context).pushReplacement(
                                         MaterialPageRoute(
@@ -1256,8 +1256,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   if (!context.mounted) return;
                                   genericDialog(
                                     context: context,
-                                    title: '無法提醒',
-                                    msg: '出單者已確認完成',
+                                    title: L10n.of(context)!.cannotRemind,
+                                    msg: L10n.of(context)!.dealerConfirmed,
                                     buttonText: L10n.of(context)!.goToReview,
                                     onDismissed: () async {
                                       Navigator.of(context).pushReplacement(

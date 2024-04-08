@@ -441,7 +441,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '平台費',
+                              L10n.of(context)!.serviceFee,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,
@@ -467,7 +467,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '總共金額',
+                              L10n.of(context)!.totalAmount,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,

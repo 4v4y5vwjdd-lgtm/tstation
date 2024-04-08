@@ -693,7 +693,7 @@ class L10nZh extends L10n {
   String get confirmPwdException => '密码不一致';
 
   @override
-  String get pwdRequirement => '密码需为至少6位的英文字母、数字、或特殊符号组合';
+  String get pwdRequirement => '密码长度需为6-16个字符';
 
   @override
   String get pwdSetting => '设置密码';
@@ -1222,6 +1222,75 @@ class L10nZh extends L10n {
 
   @override
   String get dealIsClosed => '任务已关闭';
+
+  @override
+  String get noPassword => '尚未设置密码';
+
+  @override
+  String get markAllAsRead => '全部已读';
+
+  @override
+  String get passwordRule => '密码必须同时包含字母及数字';
+
+  @override
+  String get pwdTip => '6-16位密码，同时包含字母和数字';
+
+  @override
+  String get serviceFee => '平台费';
+
+  @override
+  String get totalAmount => '总共金额';
+
+  @override
+  String get refundTip => '款项将于2至5个工作天退回至您的支付帐户。';
+
+  @override
+  String get refundAmount => '退款金额';
+
+  @override
+  String get refundId => '退款编号';
+
+  @override
+  String get cannotCancel => '无法取消合作';
+
+  @override
+  String get doerFinished => '接单者已完成任务';
+
+  @override
+  String get dealerConfirmed => '发单者已确认完成';
+
+  @override
+  String get partnerCancelled => '对方已提出取消合作';
+
+  @override
+  String get cannotRemind => '无法提醒';
+
+  @override
+  String get dealerNotComplete => '发单者已提出没有完成';
+
+  @override
+  String get goToReply => '前往回应';
+
+  @override
+  String get auth => '身份验证';
+
+  @override
+  String get phoneAuth => '手机号码验证';
+
+  @override
+  String get pwdAuth => '原密码验证';
+
+  @override
+  String get noReview => '尚未有评价';
+
+  @override
+  String get cancelSuccess => '成功取消合作';
+
+  @override
+  String get contPublishOrClose => '请选择继续发布任务或关闭任务';
+
+  @override
+  String get contPublish => '继续发布';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1915,7 +1984,7 @@ class L10nZhHk extends L10nZh {
   String get confirmPwdException => '密碼不一致';
 
   @override
-  String get pwdRequirement => '密碼需爲至少6位的英文字母、數字、或特殊符號組合';
+  String get pwdRequirement => '密碼長度需爲6-16個字符';
 
   @override
   String get pwdSetting => '設置密碼';
@@ -2444,4 +2513,73 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get dealIsClosed => '任務已關閉';
+
+  @override
+  String get noPassword => '尚未設置密碼';
+
+  @override
+  String get markAllAsRead => '全部已讀';
+
+  @override
+  String get passwordRule => '密碼必須同時包含字母及數字';
+
+  @override
+  String get pwdTip => '6-16位密碼，同時包含字母和數字';
+
+  @override
+  String get serviceFee => '平台費';
+
+  @override
+  String get totalAmount => '總共金額';
+
+  @override
+  String get refundTip => '款項將於2至5個工作天退回至您的支付帳戶。';
+
+  @override
+  String get refundAmount => '退款金額';
+
+  @override
+  String get refundId => '退款編號';
+
+  @override
+  String get cannotCancel => '無法取消合作';
+
+  @override
+  String get doerFinished => '接單者已完成任務';
+
+  @override
+  String get dealerConfirmed => '發單者已確認完成';
+
+  @override
+  String get partnerCancelled => '對方已提出取消合作';
+
+  @override
+  String get cannotRemind => '無法提醒';
+
+  @override
+  String get dealerNotComplete => '發單者已提出沒有完成';
+
+  @override
+  String get goToReply => '前往回應';
+
+  @override
+  String get auth => '身份驗證';
+
+  @override
+  String get phoneAuth => '手機號碼驗證';
+
+  @override
+  String get pwdAuth => '原密碼驗證';
+
+  @override
+  String get noReview => '尚未有評價';
+
+  @override
+  String get cancelSuccess => '成功取消合作';
+
+  @override
+  String get contPublishOrClose => '請選擇繼續發佈任務或關閉任務';
+
+  @override
+  String get contPublish => '繼續發佈';
 }

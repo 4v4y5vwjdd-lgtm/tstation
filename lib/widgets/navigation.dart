@@ -96,7 +96,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!(_getIt.get<User>().hasPassword ?? false)) {
         await Future.delayed(const Duration(milliseconds: 500), () {
-          AppToast.warn('尚未設置密碼');
+          AppToast.warn(L10n.of(context)!.noPassword);
           if (!mounted) return;
           Navigator.of(context).push(
             MaterialPageRoute(

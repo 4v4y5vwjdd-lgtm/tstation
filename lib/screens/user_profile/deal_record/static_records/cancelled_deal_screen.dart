@@ -358,7 +358,7 @@ class CancelledDealScreen extends StatelessWidget {
                                     Row(
                                       children: [
                                         Text(
-                                          '款項將於2至5個工作天退回至您的支付帳戶。',
+                                          L10n.of(context)!.refundTip,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -373,7 +373,7 @@ class CancelledDealScreen extends StatelessWidget {
                                     Row(
                                       children: [
                                         Text(
-                                          '退款金額: ',
+                                          '${L10n.of(context)!.refundAmount}: ',
                                           style: TextStyle(
                                             color: AppColor.title,
                                             fontSize: 14,
@@ -395,7 +395,7 @@ class CancelledDealScreen extends StatelessWidget {
                                     Row(
                                       children: [
                                         Text(
-                                          '退款編號: ',
+                                          '${L10n.of(context)!.refundId}: ',
                                           style: TextStyle(
                                             color: AppColor.title,
                                             fontSize: 14,

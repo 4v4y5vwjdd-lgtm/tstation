@@ -700,7 +700,7 @@ class L10nEn extends L10n {
   String get confirmPwdException => 'Entered password is not the same as the new password';
 
   @override
-  String get pwdRequirement => 'Password must compose of at least 6 characters that are alphabets, numbers, or special characters';
+  String get pwdRequirement => 'Password must compose of 6-16 characters';
 
   @override
   String get pwdSetting => 'Password Setting';
@@ -1241,4 +1241,73 @@ class L10nEn extends L10n {
 
   @override
   String get dealIsClosed => 'The deal is closed.';
+
+  @override
+  String get noPassword => 'You haven\'t set the password.';
+
+  @override
+  String get markAllAsRead => 'Mark All As Read';
+
+  @override
+  String get passwordRule => 'Password must contains both alphabets and number';
+
+  @override
+  String get pwdTip => '6-16 charatcers, must contains both alphabets and number';
+
+  @override
+  String get serviceFee => 'Service Fee';
+
+  @override
+  String get totalAmount => 'Total Amount';
+
+  @override
+  String get refundTip => 'The refund will be transferred to your payment account within 2 to 5 business days.';
+
+  @override
+  String get refundAmount => 'Refund Amount';
+
+  @override
+  String get refundId => 'Refund ID';
+
+  @override
+  String get cannotCancel => 'Cannot cancel deal';
+
+  @override
+  String get doerFinished => 'Doer has finished';
+
+  @override
+  String get dealerConfirmed => 'Dealer has confirmed';
+
+  @override
+  String get partnerCancelled => 'Your partner has cancelled the deal';
+
+  @override
+  String get cannotRemind => 'Cannot Remind';
+
+  @override
+  String get dealerNotComplete => 'Dealer has complained not completed';
+
+  @override
+  String get goToReply => 'Reply now';
+
+  @override
+  String get auth => 'Authentication';
+
+  @override
+  String get phoneAuth => 'Phone Number Authentication';
+
+  @override
+  String get pwdAuth => 'Password Authentication';
+
+  @override
+  String get noReview => 'No Review Yet';
+
+  @override
+  String get cancelSuccess => 'Sucessfully cancelled deal';
+
+  @override
+  String get contPublishOrClose => 'Please select to continue publishing or close the deal';
+
+  @override
+  String get contPublish => 'Continue Publishing';
 }

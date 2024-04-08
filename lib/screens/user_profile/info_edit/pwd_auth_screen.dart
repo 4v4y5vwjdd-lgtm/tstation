@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../styles/box_decoration.dart';
@@ -26,9 +27,9 @@ class PwdAuthScreen extends StatelessWidget {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text(
-          '身份驗證',
-          style: TextStyle(
+        title: Text(
+          L10n.of(context)!.auth,
+          style: const TextStyle(
             fontSize: 18.0,
             color: Colors.white,
           ),
@@ -95,7 +96,7 @@ class PwdAuthScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '手機號碼驗證',
+                            L10n.of(context)!.phoneAuth,
                             style: TextStyle(
                               color: AppColor.title,
                               fontSize: 14,
@@ -135,7 +136,7 @@ class PwdAuthScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '原密碼驗證',
+                            L10n.of(context)!.pwdAuth,
                             style: TextStyle(
                               color: AppColor.title,
                               fontSize: 14,

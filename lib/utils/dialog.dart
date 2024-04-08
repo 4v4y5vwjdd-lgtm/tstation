@@ -1247,8 +1247,8 @@ void dealDisputeDialog({
                     if ((deal as Order).acceptStatusId == 23 && deal.statusId == 15) {
                       genericDialog(
                         context: context,
-                        title: '無法取消合作',
-                        msg: '出單者已確認完成',
+                        title: L10n.of(context)!.cannotCancel,
+                        msg: L10n.of(context)!.dealerConfirmed,
                         buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
                         onDismissed: () {
                           Navigator.of(context).pushReplacement(
@@ -1266,8 +1266,8 @@ void dealDisputeDialog({
                     } else if (!notComplete && isOwner && deal.acceptStatusId == 22) {
                       genericDialog(
                         context: context,
-                        title: '無法取消合作',
-                        msg: '接單者已完成任務',
+                        title: L10n.of(context)!.cannotCancel,
+                        msg: L10n.of(context)!.doerFinished,
                         buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
                         onDismissed: () {
                           Navigator.of(context).pushReplacement(
@@ -1752,8 +1752,8 @@ void afterCancelDialog(
   context.loaderOverlay.hide();
   Dialogs.materialDialog(
     context: context,
-    title: '成功取消合作',
-    msg: '請選擇繼續發佈任務或關閉任務',
+    title: L10n.of(context)!.cancelSuccess,
+    msg: L10n.of(context)!.contPublishOrClose,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
@@ -1781,9 +1781,9 @@ void afterCancelDialog(
                   ),
                 );
               },
-              child: const Text(
-                '繼續發佈',
-                style: TextStyle(
+              child: Text(
+                L10n.of(context)!.contPublish,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                 ),

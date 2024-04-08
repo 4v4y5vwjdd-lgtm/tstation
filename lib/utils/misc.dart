@@ -7,8 +7,6 @@ import '../l10n/l10n.dart';
 int calculateAge(DateTime birthDate) {
   final now = DateTime.now();
   int age = now.year - birthDate.year;
-
-  // Check if the birth date hasn't occurred yet this year
   if (now.month < birthDate.month || (now.month == birthDate.month && now.day < birthDate.day)) {
     age--;
   }
@@ -82,6 +80,7 @@ String durationFormat(Duration duration) {
   return '$twoDigitMinutes:$twoDigitSeconds';
 }
 
+/// Format errors into Map from backend according to field names
 Map<String, dynamic> formatErrorMap(Map<String, dynamic>? errors) {
   if (errors == null) return {};
   final formattedMap = <String, dynamic>{};
@@ -95,6 +94,7 @@ Map<String, dynamic> formatErrorMap(Map<String, dynamic>? errors) {
   return formattedMap;
 }
 
+/// Get locale string from local storage and convert into Locale object
 Locale? localeFromLocal(String? lang) {
   if (lang == null) return null;
   if (lang.length > 2) {

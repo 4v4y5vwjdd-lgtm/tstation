@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
@@ -65,11 +64,11 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         autofocus: true,
                         controller: _pwdController,
                         validator: (value) {
-                          if (value == null || value.isEmpty || value.length < 6) {
+                          if (value == null || value.isEmpty || value.length < 6 || value.length > 16) {
                             return L10n.of(context)!.pwdRequirement;
                           }
                           if (!RegExp(r'[a-zA-Z]').hasMatch(value) || !RegExp(r'[0-9]').hasMatch(value)) {
-                            return '密碼必須同時包含字母及數字';
+                            return L10n.of(context)!.passwordRule;
                           }
                           return null;
                         },
@@ -159,7 +158,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                       height: 5,
                     ),
                     Text(
-                      '6-16位密碼，同時包含字母和數字',
+                      L10n.of(context)!.pwdTip,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,

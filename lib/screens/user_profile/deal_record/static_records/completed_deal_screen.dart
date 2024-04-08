@@ -284,7 +284,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '評價者: ',
+                                    '${L10n.of(context)!.reviewer}: ',
                                     style: TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 14,

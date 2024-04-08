@@ -87,7 +87,7 @@ class DealRecord extends StatelessWidget {
                       Text(
                         customTime != null
                             ? customTime == DateTime(1980, 1, 1, 0, 0)
-                                ? '尚未有評價'
+                                ? L10n.of(context)!.noReview
                                 : timeAgoDisplay(customTime!)
                             : timeAgoDisplay(order.updateTime),
                         style: const TextStyle(

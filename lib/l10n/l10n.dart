@@ -1429,7 +1429,7 @@ abstract class L10n {
   /// No description provided for @pwdRequirement.
   ///
   /// In en, this message translates to:
-  /// **'Password must compose of at least 6 characters that are alphabets, numbers, or special characters'**
+  /// **'Password must compose of 6-16 characters'**
   String get pwdRequirement;
 
   /// No description provided for @pwdSetting.
@@ -2439,6 +2439,144 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The deal is closed.'**
   String get dealIsClosed;
+
+  /// No description provided for @noPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t set the password.'**
+  String get noPassword;
+
+  /// No description provided for @markAllAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark All As Read'**
+  String get markAllAsRead;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must contains both alphabets and number'**
+  String get passwordRule;
+
+  /// No description provided for @pwdTip.
+  ///
+  /// In en, this message translates to:
+  /// **'6-16 charatcers, must contains both alphabets and number'**
+  String get pwdTip;
+
+  /// No description provided for @serviceFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Fee'**
+  String get serviceFee;
+
+  /// No description provided for @totalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Amount'**
+  String get totalAmount;
+
+  /// No description provided for @refundTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The refund will be transferred to your payment account within 2 to 5 business days.'**
+  String get refundTip;
+
+  /// No description provided for @refundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Amount'**
+  String get refundAmount;
+
+  /// No description provided for @refundId.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund ID'**
+  String get refundId;
+
+  /// No description provided for @cannotCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot cancel deal'**
+  String get cannotCancel;
+
+  /// No description provided for @doerFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Doer has finished'**
+  String get doerFinished;
+
+  /// No description provided for @dealerConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer has confirmed'**
+  String get dealerConfirmed;
+
+  /// No description provided for @partnerCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner has cancelled the deal'**
+  String get partnerCancelled;
+
+  /// No description provided for @cannotRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Remind'**
+  String get cannotRemind;
+
+  /// No description provided for @dealerNotComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer has complained not completed'**
+  String get dealerNotComplete;
+
+  /// No description provided for @goToReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply now'**
+  String get goToReply;
+
+  /// No description provided for @auth.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication'**
+  String get auth;
+
+  /// No description provided for @phoneAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number Authentication'**
+  String get phoneAuth;
+
+  /// No description provided for @pwdAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Authentication'**
+  String get pwdAuth;
+
+  /// No description provided for @noReview.
+  ///
+  /// In en, this message translates to:
+  /// **'No Review Yet'**
+  String get noReview;
+
+  /// No description provided for @cancelSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Sucessfully cancelled deal'**
+  String get cancelSuccess;
+
+  /// No description provided for @contPublishOrClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select to continue publishing or close the deal'**
+  String get contPublishOrClose;
+
+  /// No description provided for @contPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue Publishing'**
+  String get contPublish;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

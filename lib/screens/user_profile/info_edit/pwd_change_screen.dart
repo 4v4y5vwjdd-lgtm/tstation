@@ -123,11 +123,11 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                       child: TextFormField(
                         controller: _newPwdController,
                         validator: (value) {
-                          if (value == null || value.isEmpty || value.length < 6) {
+                          if (value == null || value.isEmpty || value.length < 6 || value.length > 16) {
                             return L10n.of(context)!.pwdRequirement;
                           }
                           if (!RegExp(r'[a-zA-Z]').hasMatch(value) || !RegExp(r'[0-9]').hasMatch(value)) {
-                            return '密碼必須同時包含字母及數字';
+                            return L10n.of(context)!.passwordRule;
                           }
                           return null;
                         },
@@ -216,7 +216,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
                       height: 5,
                     ),
                     Text(
-                      '6-16位密碼，同時包含字母和數字',
+                      L10n.of(context)!.pwdTip,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,

@@ -566,8 +566,8 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                     if (!context.mounted) return;
                                                     genericDialog(
                                                       context: context,
-                                                      title: '無法提醒',
-                                                      msg: '出單者已提出沒有完成',
+                                                      title: L10n.of(context)!.cannotRemind,
+                                                      msg: L10n.of(context)!.dealerNotComplete,
                                                       buttonText: L10n.of(context)!.checkNow,
                                                       onDismissed: () async {
                                                         Navigator.of(context).pushReplacement(
@@ -587,8 +587,8 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                     if (!context.mounted) return;
                                                     genericDialog(
                                                       context: context,
-                                                      title: '無法提醒',
-                                                      msg: '出單者已確認完成',
+                                                      title: L10n.of(context)!.cannotRemind,
+                                                      msg: L10n.of(context)!.dealerConfirmed,
                                                       buttonText: L10n.of(context)!.goToReview,
                                                       onDismissed: () async {
                                                         Navigator.of(context).pushReplacement(
