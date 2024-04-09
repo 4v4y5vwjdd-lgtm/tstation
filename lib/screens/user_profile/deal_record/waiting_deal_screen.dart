@@ -107,7 +107,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 partner: deal.owner!,
                                 payment: deal.payment,
                                 isOwner: false,
-                                replyDetails: notCompleted!,
+                                notCompleteDetails: notCompleted!,
                               ),
                             ),
                           );
@@ -154,7 +154,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               if (widget.isOwner) ...[
                 PopupMenuItem(
                   value: 0,
-                  onTap: widget.order.acceptStatusId == 32
+                  onTap: widget.order.acceptStatusId == 32 && !countdownEnded
                       ? null
                       : () {
                           dealDisputeDialog(
@@ -1246,7 +1246,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             partner: deal.owner!,
                                             payment: deal.payment,
                                             isOwner: false,
-                                            replyDetails: notCompleted!,
+                                            notCompleteDetails: notCompleted!,
                                           ),
                                         ),
                                       );

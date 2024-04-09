@@ -428,7 +428,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                       order: order,
                                                       payment: order.payment,
                                                       cancellation: cancellation!,
-                                                      isPost: true,
+                                                      proposedByDealer: true,
                                                     ),
                                                   ),
                                                 );

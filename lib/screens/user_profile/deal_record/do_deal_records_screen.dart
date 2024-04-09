@@ -379,7 +379,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               () {
                                                 cancelApplyDialog(
                                                   context: context,
-                                                  id: order.id,
+                                                  order: order,
                                                 );
                                               },
                                             ],
@@ -411,7 +411,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                     floatingButtonAction: () {
                                                       cancelApplyDialog(
                                                         context: context,
-                                                        id: order.id,
+                                                        order: order,
                                                       );
                                                     },
                                                     floatingButtonColor: AppColor.primary,
@@ -577,7 +577,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                               partner: deal.owner!,
                                                               payment: deal.payment,
                                                               isOwner: false,
-                                                              replyDetails: notCompleted!,
+                                                              notCompleteDetails: notCompleted!,
                                                             ),
                                                           ),
                                                         );
@@ -729,7 +729,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                         partner: order.owner!,
                                                         payment: order.payment,
                                                         isOwner: false,
-                                                        replyDetails: notCompleted!,
+                                                        notCompleteDetails: notCompleted!,
                                                       );
                                                     },
                                                   ),

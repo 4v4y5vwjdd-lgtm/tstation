@@ -23,14 +23,16 @@ class CancelledDealScreen extends StatelessWidget {
   final Order? order;
   final Payment? payment;
   final Cancellation cancellation;
-  final bool isPost;
+
+  /// check whether it is proposed by dealer or doer for appbar title
+  final bool proposedByDealer;
   final Function()? onWillPop;
   const CancelledDealScreen({
     super.key,
     required this.order,
     required this.payment,
     required this.cancellation,
-    required this.isPost,
+    required this.proposedByDealer,
     this.onWillPop,
   });
 
@@ -57,7 +59,7 @@ class CancelledDealScreen extends StatelessWidget {
             },
           ),
           title: Text(
-            isPost ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+            proposedByDealer ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,

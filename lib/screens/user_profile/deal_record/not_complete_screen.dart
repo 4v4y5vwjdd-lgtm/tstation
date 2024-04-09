@@ -7,6 +7,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -14,10 +15,12 @@ import '../../../models/translation.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
+import 'static_records/cancelled_deal_screen.dart';
 import 'waiting_deal_screen.dart';
 
 class NotCompleteScreen extends StatefulWidget {
@@ -345,32 +348,75 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                           return;
                         }
                         Order? newOrder;
-                        Map<String, dynamic>? replyDetails;
+                        Map<String, dynamic>? notCompleted;
+                        int? originalStatus = widget.order.acceptStatusId;
                         context.loaderOverlay.show();
-                        await Order.notCompletedDeal(
-                          id: widget.order.id,
-                          comment: _controller.text == '' ? null : _controller.text,
-                          reasonId: json.encode(selectedReasonIds),
-                        ).then((value) async {
-                          newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                          replyDetails = await Order.fetchNotCompleted(id: widget.order.id);
-
-                          setState(() {});
-                        });
-                        if (context.mounted) {
+                        await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
                           context.loaderOverlay.hide();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => WaitingDealScreen(
-                                order: newOrder ?? widget.order,
-                                partner: widget.partner,
-                                isOwner: true,
-                                payment: widget.payment,
-                                notCompleted: replyDetails,
-                              ),
-                            ),
-                          );
-                        }
+                          if ((deal as Order).acceptStatusId == 22 && deal.acceptStatusId != originalStatus) {
+                            genericDialog(
+                              context: context,
+                              title: '無法提出沒有完成',
+                              msg: '接單者已完成任務',
+                              buttonText: L10n.of(context)!.checkNow,
+                              onDismissed: () async {
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => WaitingDealScreen(
+                                      order: deal,
+                                      payment: deal.payment,
+                                      partner: deal.finalApplicant!,
+                                      isOwner: true,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          } else if (deal.statusId == 12) {
+                            Cancellation? cancellation =
+                                await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
+                            if (!context.mounted) return;
+                            genericDialog(
+                              context: context,
+                              title: '無法提出沒有完成',
+                              msg: L10n.of(context)!.doerCancelled,
+                              buttonText: L10n.of(context)!.checkNow,
+                              onDismissed: () async {
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => CancelledDealScreen(
+                                      order: deal,
+                                      payment: deal.payment,
+                                      cancellation: cancellation!,
+                                      proposedByDealer: false,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          } else {
+                            await Order.notCompletedDeal(
+                              id: widget.order.id,
+                              comment: _controller.text == '' ? null : _controller.text,
+                              reasonId: json.encode(selectedReasonIds),
+                            ).then((value) async {
+                              // TODO: return details directly in backend from not completed function
+                              notCompleted = await Order.fetchNotCompleted(id: widget.order.id);
+                              if (!context.mounted) return;
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => WaitingDealScreen(
+                                    order: newOrder ?? widget.order,
+                                    partner: widget.partner,
+                                    isOwner: true,
+                                    payment: widget.payment,
+                                    notCompleted: notCompleted,
+                                  ),
+                                ),
+                              );
+                            });
+                          }
+                        });
                       },
                     ),
                   ),

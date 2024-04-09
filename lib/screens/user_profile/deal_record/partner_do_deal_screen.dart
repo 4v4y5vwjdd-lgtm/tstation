@@ -414,7 +414,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         return DealRecord(
                                           order: order,
                                           showBorder: true,
-                                          customTime: DateTime.parse({}['created_at']),
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
@@ -478,7 +477,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                   order: order,
                                                   payment: order.payment,
                                                   cancellation: cancellation!,
-                                                  isPost: false,
+                                                  proposedByDealer: false,
                                                 ),
                                               ),
                                             );

@@ -941,7 +941,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                 order: order,
                                                                 partner: order.finalApplicant!,
                                                                 payment: order.payment,
-                                                                replyDetails: replyDetails!,
+                                                                notCompleteDetails: replyDetails!,
                                                                 isOwner: true,
                                                               );
                                                             },

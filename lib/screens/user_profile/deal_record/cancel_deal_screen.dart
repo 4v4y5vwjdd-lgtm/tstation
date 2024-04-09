@@ -381,7 +381,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                         order: newOrder,
                                         payment: newOrder.payment,
                                         cancellation: cancellation!,
-                                        isPost: cancellation.partner.id != newOrder.owner?.id,
+                                        proposedByDealer: cancellation.partner.id != newOrder.owner?.id,
                                         onWillPop: () {
                                           Navigator.of(context).pushAndRemoveUntil(
                                             MaterialPageRoute(

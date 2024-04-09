@@ -48,7 +48,7 @@ Future<Widget> pagePresetByStatus({
         order: order,
         payment: order.payment,
         cancellation: cancellation!,
-        isPost: cancellation.partner.id == order.owner?.id,
+        proposedByDealer: cancellation.partner.id == order.owner?.id,
       );
     }
   }
@@ -72,7 +72,7 @@ Future<Widget> pagePresetByStatus({
       floatingButtonAction: () {
         cancelApplyDialog(
           context: context,
-          id: order.id,
+          order: order,
         );
       },
       floatingButtonColor: AppColor.primary,
@@ -232,7 +232,7 @@ Future<Widget> pagePresetByStatus({
         partner: partner,
         payment: order.payment,
         isOwner: true,
-        replyDetails: notCompleted!,
+        notCompleteDetails: notCompleted!,
       );
 
     case 17:
@@ -278,7 +278,7 @@ Future<Widget> pagePresetByStatus({
         order: order,
         payment: order.payment,
         cancellation: cancellation!,
-        isPost: cancellation.partner.id == order.owner?.id,
+        proposedByDealer: cancellation.partner.id == order.owner?.id,
       );
 
     case 20:
@@ -379,7 +379,7 @@ Future<Widget> pagePresetByStatus({
         order: order,
         payment: order.payment,
         cancellation: cancellation!,
-        isPost: cancellation.partner.id == order.owner?.id,
+        proposedByDealer: cancellation.partner.id == order.owner?.id,
       );
 
     case 28:
@@ -449,7 +449,7 @@ Future<Widget> pagePresetByStatus({
         order: order,
         partner: order.owner!,
         payment: order.payment,
-        replyDetails: notCompleted!,
+        notCompleteDetails: notCompleted!,
         isOwner: false,
       );
 

@@ -7,12 +7,17 @@ import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 import '../../../l10n/l10n.dart';
+import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../widgets/layout_box.dart';
 import 'do_deal_records_screen.dart';
+import 'reply_screen.dart';
+import 'review_screen.dart';
+import 'static_records/cancelled_deal_screen.dart';
 
 class DoerFinishScreen extends StatefulWidget {
   final int id;
@@ -205,16 +210,86 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                         style: const TextStyle(color: Colors.white),
                       ),
                       onPressed: () async {
-                        await Order.doerFinishDeal(
-                          id: widget.id,
-                          image: image != null ? base64Encode(image!.readAsBytesSync()) : null,
-                          remarks: _controller.text,
-                        ).then((value) {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => const DoDealRecordsScreen(tabIndex: 2),
-                            ),
-                          );
+                        await Order.getDealById(
+                          context: context,
+                          ids: widget.id,
+                        ).then((deal) async {
+                          if ((deal as Order).acceptStatusId == 32) {
+                            Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: deal.id);
+                            if (!context.mounted) return;
+                            genericDialog(
+                              context: context,
+                              title: L10n.of(context)!.cannotFinishDeal,
+                              msg: L10n.of(context)!.dealerNotComplete,
+                              buttonText: L10n.of(context)!.goToReply,
+                              onDismissed: () async {
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => ReplyScreen(
+                                      order: deal,
+                                      partner: deal.owner!,
+                                      payment: deal.payment,
+                                      isOwner: false,
+                                      notCompleteDetails: notCompleted!,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          } else if (deal.statusId == 12 || deal.statusId == 17) {
+                            Cancellation? cancellation =
+                                await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
+                            if (!context.mounted) return;
+                            genericDialog(
+                              context: context,
+                              title: L10n.of(context)!.cannotFinishDeal,
+                              msg: L10n.of(context)!.partnerCancelled,
+                              buttonText: L10n.of(context)!.checkNow,
+                              onDismissed: () async {
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => CancelledDealScreen(
+                                      order: deal,
+                                      payment: deal.payment,
+                                      cancellation: cancellation!,
+                                      proposedByDealer: true,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          } else if (deal.statusId == 15) {
+                            genericDialog(
+                              context: context,
+                              title: L10n.of(context)!.cannotFinishDeal,
+                              msg: L10n.of(context)!.dealerConfirmed,
+                              buttonText: L10n.of(context)!.goToReview,
+                              onDismissed: () async {
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => ReviewScreen(
+                                      order: deal,
+                                      partner: deal.owner!,
+                                      payment: deal.payment,
+                                      isOwner: false,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          } else {
+                            await Order.doerFinishDeal(
+                              id: widget.id,
+                              image: image != null ? base64Encode(image!.readAsBytesSync()) : null,
+                              remarks: _controller.text,
+                            ).then((value) {
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => const DoDealRecordsScreen(tabIndex: 2),
+                                ),
+                              );
+                            });
+                          }
                         });
                       },
                     ),

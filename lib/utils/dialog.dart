@@ -532,7 +532,7 @@ void Function()? finishDealDialog({
                                 order: deal,
                                 payment: deal.payment,
                                 cancellation: cancellation!,
-                                isPost: false,
+                                proposedByDealer: false,
                                 onWillPop: () {
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
@@ -1581,7 +1581,7 @@ void countrySwitch(BuildContext context) {
 
 void cancelApplyDialog({
   required BuildContext context,
-  required int id,
+  required Order order,
 }) {
   final User user = GetIt.instance.get<User>();
   Dialogs.materialDialog(
@@ -1630,7 +1630,7 @@ void cancelApplyDialog({
               onPressed: () async {
                 await Order.getDealById(
                   context: context,
-                  ids: id,
+                  ids: order.id,
                 ).then((deal) async {
                   Navigator.of(context).pop();
                   if ((deal as Order).finalApplicant?.id == user.id) {
@@ -1661,7 +1661,7 @@ void cancelApplyDialog({
                       },
                     );
                   } else {
-                    await Order.cancelApplication(id: id).then((value) {
+                    await Order.cancelApplication(id: order.id).then((value) {
                       Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
                           builder: (context) => const DealAppLayout(index: 4),

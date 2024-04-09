@@ -22,14 +22,14 @@ class ReplyScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
   final Payment? payment;
-  final Map<String, dynamic> replyDetails;
+  final Map<String, dynamic> notCompleteDetails;
   final bool isOwner;
   const ReplyScreen({
     super.key,
     required this.order,
     required this.partner,
     required this.payment,
-    required this.replyDetails,
+    required this.notCompleteDetails,
     required this.isOwner,
   });
 
@@ -54,8 +54,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
     finishTime = localTimezone(widget.order.completeTime);
-    replyTime = localTimezone(DateTime.parse(widget.replyDetails['created_at']));
-    complainCount = widget.replyDetails['count'].toString();
+    replyTime = localTimezone(DateTime.parse(widget.notCompleteDetails['created_at']));
+    complainCount = widget.notCompleteDetails['count'].toString();
     proposedByDealer = widget.order.owner?.id == widget.partner.id;
     super.initState();
   }
@@ -132,7 +132,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ),
                                 ),
                                 Text(
-                                  paymentTime ?? '',
+                                  localTimezone(widget.order.startTime) ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -141,28 +141,30 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.finishTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
+                            if (widget.order.completeTime != null) ...[
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.finishTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  finishTime ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
+                                  Text(
+                                    localTimezone(widget.order.completeTime) ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                            ],
                             const SizedBox(
                               height: 5,
                             ),
@@ -265,7 +267,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 runSpacing: 5,
                                 spacing: 5,
                                 children: [
-                                  for (var reason in widget.replyDetails['reasons']) ...[
+                                  for (var reason in widget.notCompleteDetails['reasons']) ...[
                                     Text(
                                       '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
                                       style: TextStyle(
@@ -293,7 +295,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ),
                               ),
                               TextSpan(
-                                text: widget.replyDetails['comment'] ??
+                                text: widget.notCompleteDetails['comment'] ??
                                     L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
                                 style: TextStyle(
                                   fontSize: 14,
