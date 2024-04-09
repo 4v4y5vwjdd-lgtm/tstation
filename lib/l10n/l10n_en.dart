@@ -1310,4 +1310,7 @@ class L10nEn extends L10n {
 
   @override
   String get contPublish => 'Continue Publishing';
+
+  @override
+  String get cannotNotComplete => 'Cannot propose not complete';
 }

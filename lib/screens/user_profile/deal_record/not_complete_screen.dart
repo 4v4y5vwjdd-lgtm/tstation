@@ -352,12 +352,12 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         int? originalStatus = widget.order.acceptStatusId;
                         context.loaderOverlay.show();
                         await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
-                          context.loaderOverlay.hide();
                           if ((deal as Order).acceptStatusId == 22 && deal.acceptStatusId != originalStatus) {
+                            context.loaderOverlay.hide();
                             genericDialog(
                               context: context,
-                              title: '無法提出沒有完成',
-                              msg: '接單者已完成任務',
+                              title: L10n.of(context)!.cannotNotComplete,
+                              msg: L10n.of(context)!.doerFinished,
                               buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
                                 Navigator.of(context).pushReplacement(
@@ -376,9 +376,10 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             Cancellation? cancellation =
                                 await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
                             if (!context.mounted) return;
+                            context.loaderOverlay.hide();
                             genericDialog(
                               context: context,
-                              title: '無法提出沒有完成',
+                              title: L10n.of(context)!.cannotNotComplete,
                               msg: L10n.of(context)!.doerCancelled,
                               buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
@@ -400,6 +401,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                               comment: _controller.text == '' ? null : _controller.text,
                               reasonId: json.encode(selectedReasonIds),
                             ).then((value) async {
+                              context.loaderOverlay.hide();
                               // TODO: return details directly in backend from not completed function
                               notCompleted = await Order.fetchNotCompleted(id: widget.order.id);
                               if (!context.mounted) return;

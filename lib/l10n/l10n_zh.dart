@@ -1291,6 +1291,9 @@ class L10nZh extends L10n {
 
   @override
   String get contPublish => '继续发布';
+
+  @override
+  String get cannotNotComplete => '无法提出没有完成';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2582,4 +2585,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get contPublish => '繼續發佈';
+
+  @override
+  String get cannotNotComplete => '無法提出沒有完成';
 }

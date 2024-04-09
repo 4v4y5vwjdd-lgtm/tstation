@@ -58,7 +58,7 @@ String? localTimezone(DateTime? time) {
   return DateFormat('yyyy-MM-dd HH:mm:ss').format(finalTime);
 }
 
-/// Make it so that the timeago package can correctly recognize the current timestamp as a UTC time
+/// Make it so that the `timeago` package can correctly recognize the current timestamp as a UTC time
 DateTime toUtc(String time) {
   DateTime dateTime = DateTime.parse(time);
 
@@ -80,7 +80,7 @@ String durationFormat(Duration duration) {
   return '$twoDigitMinutes:$twoDigitSeconds';
 }
 
-/// Format errors into Map from backend according to field names
+/// Format errors into map from backend according to field names
 Map<String, dynamic> formatErrorMap(Map<String, dynamic>? errors) {
   if (errors == null) return {};
   final formattedMap = <String, dynamic>{};

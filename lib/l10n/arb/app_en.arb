@@ -430,5 +430,6 @@
   "noReview": "No Review Yet",
   "cancelSuccess": "Sucessfully cancelled deal",
   "contPublishOrClose": "Please select to continue publishing or close the deal",
-  "contPublish": "Continue Publishing"
+  "contPublish": "Continue Publishing",
+  "cannotNotComplete": "Cannot propose not complete"
 }

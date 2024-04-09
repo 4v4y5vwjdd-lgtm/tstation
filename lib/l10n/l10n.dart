@@ -2577,6 +2577,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Continue Publishing'**
   String get contPublish;
+
+  /// No description provided for @cannotNotComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot propose not complete'**
+  String get cannotNotComplete;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

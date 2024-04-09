@@ -632,24 +632,27 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 const SizedBox(
                                   height: 8,
                                 ),
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: '${L10n.of(context)!.detailComment}: ',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.primary,
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width * 0.9,
+                                  child: Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: '${L10n.of(context)!.detailComment}: ',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: AppColor.primary,
+                                          ),
                                         ),
-                                      ),
-                                      TextSpan(
-                                        text: widget.notCompleted?['comment'] ?? L10n.of(context)!.noDetailComment,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.paragraph,
+                                        TextSpan(
+                                          text: widget.notCompleted?['comment'] ?? L10n.of(context)!.noDetailComment,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: AppColor.paragraph,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(
@@ -680,24 +683,28 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   const SizedBox(
                                     height: 8,
                                   ),
-                                  Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: '${L10n.of(context)!.detailResponse}: ',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: AppColor.primary,
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.9,
+                                    child: Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: '${L10n.of(context)!.detailResponse}: ',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary,
+                                            ),
                                           ),
-                                        ),
-                                        TextSpan(
-                                          text: widget.notCompleted?['response'] ?? L10n.of(context)!.noDetailResponse,
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: AppColor.paragraph,
+                                          TextSpan(
+                                            text:
+                                                widget.notCompleted?['response'] ?? L10n.of(context)!.noDetailResponse,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.paragraph,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ] else ...[

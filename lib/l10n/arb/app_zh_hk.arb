@@ -427,5 +427,6 @@
   "noReview": "尚未有評價",
   "cancelSuccess": "成功取消合作",
   "contPublishOrClose": "請選擇繼續發佈任務或關閉任務",
-  "contPublish": "繼續發佈"
+  "contPublish": "繼續發佈",
+  "cannotNotComplete": "無法提出沒有完成"
 }
