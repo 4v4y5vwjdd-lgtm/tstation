@@ -20,6 +20,7 @@ import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/view_order_screen.dart';
+import 'not_completed.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
@@ -709,14 +710,14 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> fetchNotCompleted({
+  static Future<NotCompleted?> fetchNotCompleted({
     required int id,
   }) async {
     var res = await Api().get(
       path: '/api/order/not-completed/$id',
     );
     if (res?.success ?? false) {
-      return res?.data!;
+      return NotCompleted.fromJson(res!.data!);
     } else {
       AppToast.alert(res?.message ?? '');
       return null;
@@ -760,14 +761,14 @@ class Order {
 
   static Future<Map<String, dynamic>?> replyToNotCompleted({
     required int id,
-    required int agree,
+    required int accept,
     String? response,
   }) async {
     var res = await Api().post(
       path: '/api/reply/not-completed',
       payload: {
         'id': id,
-        'agree': agree,
+        'agree': accept,
         'response': response,
       },
     );

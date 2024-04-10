@@ -102,9 +102,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
         count = await User.getStatusCount(id: _user.id!);
         if (mounted) score = await Partner.fetchPartnerScores(context, id: _user.id!);
       });
-      setState(() {
-        isFetching = false;
-      });
+      if (mounted) {
+        setState(() {
+          isFetching = false;
+        });
+      }
     });
     super.initState();
   }

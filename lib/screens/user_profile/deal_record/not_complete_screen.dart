@@ -8,6 +8,7 @@ import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
+import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -20,6 +21,7 @@ import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
+import 'reply_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'waiting_deal_screen.dart';
 
@@ -40,6 +42,7 @@ class NotCompleteScreen extends StatefulWidget {
 
 class _NotCompleteScreenState extends State<NotCompleteScreen> {
   final TextEditingController _controller = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
   bool validateReason = true;
 
   List<String> reasonText = [];
@@ -276,33 +279,41 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                   ),
                                 ),
                               ),
-                        TextFormField(
-                          maxLength: 800,
-                          controller: _controller,
-                          onChanged: (_) => setState(() {
-                            // to update the counterText
-                          }),
-                          maxLines: 5,
-                          keyboardType: TextInputType.multiline,
-                          decoration: OlDealInputDecoration(
-                            counterText: '${_controller.text.length} / 800',
-                            counterStyle: TextStyle(
-                              color: AppColor.paragraph,
+                        Form(
+                          key: _formKey,
+                          child: TextFormField(
+                            maxLength: 100,
+                            controller: _controller,
+                            onChanged: (_) => setState(() {
+                              // to update the counterText
+                            }),
+                            maxLines: 5,
+                            keyboardType: TextInputType.multiline,
+                            decoration: OlDealInputDecoration(
+                              counterText: '${_controller.text.length} / 100',
+                              counterStyle: TextStyle(
+                                color: AppColor.paragraph,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10.0,
+                                horizontal: 10.0,
+                              ),
+                              hintText: L10n.of(context)!.comment,
+                              hintStyle: const TextStyle(
+                                fontSize: 15,
+                              ),
                             ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 10.0,
-                              horizontal: 10.0,
-                            ),
-                            hintText: L10n.of(context)!.comment,
-                            hintStyle: const TextStyle(
+                            style: const TextStyle(
                               fontSize: 15,
                             ),
+                            minLines: 5,
+                            validator: (value) {
+                              if (value == null || value.isEmpty || value.length < 10) {
+                                return '回應長度不得少於10個字符';
+                              }
+                              return null;
+                            },
                           ),
-                          style: const TextStyle(
-                            fontSize: 15,
-                          ),
-                          minLines: 5,
-                          validator: (String? value) => null,
                         ),
                       ],
                     ),
@@ -341,14 +352,14 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                       ),
                       onPressed: () async {
                         closeKeyboard();
+                        if (!_formKey.currentState!.validate()) return;
                         setState(() {
                           validateReason = selectedReason.contains(true);
                         });
                         if (!validateReason) {
                           return;
                         }
-                        Order? newOrder;
-                        Map<String, dynamic>? notCompleted;
+                        NotCompleted? notCompleted;
                         int? originalStatus = widget.order.acceptStatusId;
                         context.loaderOverlay.show();
                         await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
@@ -405,14 +416,15 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                               // TODO: return details directly in backend from not completed function
                               notCompleted = await Order.fetchNotCompleted(id: widget.order.id);
                               if (!context.mounted) return;
+                              Navigator.of(context).pop();
                               Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(
-                                  builder: (context) => WaitingDealScreen(
-                                    order: newOrder ?? widget.order,
-                                    partner: widget.partner,
+                                  builder: (context) => ReplyScreen(
+                                    order: deal,
+                                    partner: deal.finalApplicant!,
+                                    payment: deal.payment,
+                                    notCompleted: notCompleted!,
                                     isOwner: true,
-                                    payment: widget.payment,
-                                    notCompleted: notCompleted,
                                   ),
                                 ),
                               );

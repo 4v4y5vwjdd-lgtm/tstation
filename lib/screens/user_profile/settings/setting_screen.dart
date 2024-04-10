@@ -15,7 +15,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
-import '../../../widgets/tag/tag_category_selection_screen.dart';
+import '../../../widgets/tag/tag_selection_screen.dart';
 import '../info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';

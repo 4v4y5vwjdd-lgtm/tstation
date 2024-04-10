@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
+import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
@@ -215,7 +216,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                           ids: widget.id,
                         ).then((deal) async {
                           if ((deal as Order).acceptStatusId == 32) {
-                            Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: deal.id);
+                            NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
                             if (!context.mounted) return;
                             genericDialog(
                               context: context,
@@ -230,7 +231,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                                       partner: deal.owner!,
                                       payment: deal.payment,
                                       isOwner: false,
-                                      notCompleteDetails: notCompleted!,
+                                      notCompleted: notCompleted!,
                                     ),
                                   ),
                                 );

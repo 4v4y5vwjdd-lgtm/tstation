@@ -16,7 +16,6 @@ import '../../utils/misc.dart';
 import '../../widgets/navigation.dart';
 
 import '../../widgets/screen/otp_input_screen.dart';
-import 'widgets/terms_form_field.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -174,12 +173,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           validator: (String? value) => null,
                         ),
                       ),
-                      const TermsCheckboxFormField(),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 35),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

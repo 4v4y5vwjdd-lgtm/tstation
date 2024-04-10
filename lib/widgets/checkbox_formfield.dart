@@ -36,6 +36,7 @@ class CheckboxFormField extends FormField<bool> {
                     )
                   : null,
               controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
             );
           },
         );

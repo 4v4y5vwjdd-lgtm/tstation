@@ -375,7 +375,7 @@
   "searchTag": "搜寻标签...",
   "selectTagOrCategory": "选择类别或标签",
   "maxTagsException": "标签数量已达上限",
-  "tagNoEmoji": "标签不得包含表情符号",
+  "tagNoSpecialChar": "标签不得包含特殊或表情符号",
   "confirmPayment": "确认付款",
   "paymentDetails2": "付款资料",
   "paymentProcess": "收费细明",
@@ -428,5 +428,6 @@
   "cancelSuccess": "成功取消合作",
   "contPublishOrClose": "请选择继续发布任务或关闭任务",
   "contPublish": "继续发布",
-  "cannotNotComplete": "无法提出没有完成"
+  "cannotNotComplete": "无法提出没有完成",
+  "proposedReasons2": "提出原因"
 }

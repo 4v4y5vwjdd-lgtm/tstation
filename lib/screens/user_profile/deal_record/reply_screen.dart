@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
+import 'package:get_it/get_it.dart';
+import 'package:humanize_duration/humanize_duration.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/translation.dart';
+import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -22,14 +27,14 @@ class ReplyScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
   final Payment? payment;
-  final Map<String, dynamic> notCompleteDetails;
+  final NotCompleted notCompleted;
   final bool isOwner;
   const ReplyScreen({
     super.key,
     required this.order,
     required this.partner,
     required this.payment,
-    required this.notCompleteDetails,
+    required this.notCompleted,
     required this.isOwner,
   });
 
@@ -39,14 +44,16 @@ class ReplyScreen extends StatefulWidget {
 
 class _ReplyScreenState extends State<ReplyScreen> {
   final TextEditingController _controller = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
   bool agree = true;
   int? paymentId;
   String? paymentMethod;
   String? paymentTime;
   String? finishTime;
   String? replyTime;
-  String? complainCount;
   late bool proposedByDealer;
+  final User user = GetIt.instance.get<User>();
+  int? endTime;
 
   @override
   void initState() {
@@ -54,9 +61,10 @@ class _ReplyScreenState extends State<ReplyScreen> {
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
     finishTime = localTimezone(widget.order.completeTime);
-    replyTime = localTimezone(DateTime.parse(widget.notCompleteDetails['created_at']));
-    complainCount = widget.notCompleteDetails['count'].toString();
+    replyTime = localTimezone(widget.notCompleted.createTime);
     proposedByDealer = widget.order.owner?.id == widget.partner.id;
+    endTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
+        (int.tryParse(Global.settings['not_complete_time']) ?? 0) * 86400000);
     super.initState();
   }
 
@@ -187,42 +195,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.proposeNotCompleteCount}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                Text(
-                                  complainCount ?? '',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.9,
-                              child: Text(
-                                L10n.of(context)!.noRespondTip,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.secondary,
-                                ),
-                                maxLines: 2,
-                              ),
-                            ),
                           ],
                         ),
                       ],
@@ -243,16 +215,12 @@ class _ReplyScreenState extends State<ReplyScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title:
-                      '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete} - ${L10n.of(context)!.times(int.parse(complainCount ?? '0'))}',
+                  title: L10n.of(context)!.proposedReasons2,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(
-                          height: 10,
-                        ),
                         Row(
                           children: [
                             Text(
@@ -267,7 +235,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 runSpacing: 5,
                                 spacing: 5,
                                 children: [
-                                  for (var reason in widget.notCompleteDetails['reasons']) ...[
+                                  for (var reason in widget.notCompleted.reasons) ...[
                                     Text(
                                       '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
                                       style: TextStyle(
@@ -282,7 +250,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           ],
                         ),
                         const SizedBox(
-                          height: 10,
+                          height: 5,
                         ),
                         Text.rich(
                           TextSpan(
@@ -295,7 +263,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 ),
                               ),
                               TextSpan(
-                                text: widget.notCompleteDetails['comment'] ??
+                                text: widget.notCompleted.comment ??
                                     L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
                                 style: TextStyle(
                                   fontSize: 14,
@@ -305,159 +273,274 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(
-                          height: 8,
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              '${L10n.of(context)!.respond}: ',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.primary,
-                              ),
-                            ),
-                            Container(
-                              width: MediaQuery.of(context).size.width * 0.18,
-                              height: 25,
-                              decoration: BoxDecoration(
-                                color: agree ? AppColor.primary : Colors.white,
-                                border: Border.all(color: AppColor.primary),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    agree = true;
-                                  });
-                                },
-                                style: TextButton.styleFrom(
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  padding: EdgeInsets.zero,
-                                ),
-                                child: Text(
-                                  L10n.of(context)!.agree,
-                                  style: TextStyle(
-                                    color: agree ? Colors.white : AppColor.primary,
-                                    fontSize: 12,
+                        if (widget.notCompleted.responses != null) ...[
+                          for (int i = 0; i < (widget.notCompleted.responses ?? []).length; i++) ...[
+                            i.isEven
+                                ? Divider(
+                                    color: AppColor.paragraph,
+                                  )
+                                : Container(),
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: widget.notCompleted.responses?[i]['id'] != user.id ? '對方: ' : '您: ',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.primary,
+                                    ),
                                   ),
-                                ),
+                                  TextSpan(
+                                    text: widget.notCompleted.responses?[i]['text'].toString(),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.paragraph,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             const SizedBox(
-                              width: 5,
-                            ),
-                            Container(
-                              width: MediaQuery.of(context).size.width * 0.18,
-                              height: 25,
-                              decoration: BoxDecoration(
-                                color: !agree ? AppColor.primary : Colors.white,
-                                border: Border.all(color: AppColor.primary),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    agree = false;
-                                  });
-                                },
-                                style: TextButton.styleFrom(
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  padding: EdgeInsets.zero,
+                              height: 5,
+                            )
+                          ]
+                        ],
+                        if (widget.notCompleted.lastResponseId == user.id) ...[
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                widget.isOwner ? '請等待接單者回應' : '請等待發單者回應',
+                                style: TextStyle(
+                                  color: AppColor.secondary,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                                child: Text(
-                                  L10n.of(context)!.disagree,
+                              ),
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              CountdownTimer(
+                                endTime: endTime,
+                                widgetBuilder: (context, time) => Text(
+                                  '還剩${humanizeDuration(
+                                    Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
+                                    language: const ZhTwLanguage(),
+                                    options: const HumanizeOptions(
+                                      units: [Units.day, Units.hour, Units.minute],
+                                      delimiter: '',
+                                      spacer: '',
+                                    ),
+                                  )}',
                                   style: TextStyle(
-                                    color: !agree ? Colors.white : AppColor.primary,
-                                    fontSize: 13,
+                                    color: AppColor.title,
+                                    fontSize: 14,
                                   ),
                                 ),
+                              )
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.9,
+                            child: Text(
+                              widget.isOwner
+                                  ? '請耐心等待接單者回應，若接單者超時未回應，系統將自動確認任務失敗。'
+                                  : '請耐心等待發單者回應，若發單者超時未回應，系統將自動確認任務完成。',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        Text(
-                          '*${L10n.of(context)!.agreeNotCompleteTip}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColor.paragraph,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        TextFormField(
-                          maxLength: 800,
-                          controller: _controller,
-                          onChanged: (_) => setState(() {
-                            // to update the counterText
-                          }),
-                          maxLines: 5,
-                          keyboardType: TextInputType.multiline,
-                          decoration: OlDealInputDecoration(
-                            counterText: '${_controller.text.length} / 800',
-                            counterStyle: TextStyle(
-                              color: AppColor.paragraph,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 10.0,
-                              horizontal: 10.0,
-                            ),
-                            hintText: L10n.of(context)!.comment,
-                            hintStyle: const TextStyle(
-                              fontSize: 15,
+                              maxLines: 2,
                             ),
                           ),
-                          style: const TextStyle(
-                            fontSize: 15,
+                        ] else ...[
+                          const SizedBox(
+                            height: 5,
                           ),
-                          minLines: 5,
-                          validator: (String? value) => null,
-                        ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                '請立即回應',
+                                style: TextStyle(
+                                  color: AppColor.secondary,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              Text(
+                                '還剩${humanizeDuration(
+                                  Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
+                                  language: const ZhTwLanguage(),
+                                  options: const HumanizeOptions(
+                                    units: [Units.day, Units.hour, Units.minute],
+                                    delimiter: '',
+                                    spacer: '',
+                                  ),
+                                )}',
+                                style: TextStyle(
+                                  color: AppColor.title,
+                                  fontSize: 14,
+                                ),
+                              )
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.9,
+                            child: Text(
+                              widget.isOwner ? '若您超時未回應，系統將自動確認任務完成。' : '若您超時未回應，系統將自動確認任務失敗。',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                              maxLines: 2,
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          Form(
+                            key: _formKey,
+                            child: TextFormField(
+                              maxLength: 100,
+                              controller: _controller,
+                              onChanged: (_) => setState(() {
+                                // to update the counterText
+                              }),
+                              maxLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              decoration: OlDealInputDecoration(
+                                counterText: '${_controller.text.length} / 100',
+                                counterStyle: TextStyle(
+                                  color: AppColor.paragraph,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
+                                ),
+                                hintText: '${L10n.of(context)!.respond}...',
+                                hintStyle: const TextStyle(
+                                  fontSize: 15,
+                                ),
+                              ),
+                              style: const TextStyle(
+                                fontSize: 15,
+                              ),
+                              minLines: 5,
+                              validator: (value) {
+                                if (value == null || value.isEmpty || value.length < 10) {
+                                  return '回應長度不得少於10個字符';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
                 ),
-                SizedBox(
-                  width: 300,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: FloatingActionButton.extended(
-                      heroTag: null,
-                      elevation: 0,
-                      highlightElevation: 0,
-                      backgroundColor: AppColor.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      onPressed: () async {
-                        setState(() {});
-                        context.loaderOverlay.show();
-
-                        await Order.replyToNotCompleted(
-                          id: widget.order.id,
-                          agree: agree ? 1 : 0,
-                          response: _controller.text,
-                        ).then((value) {
-                          context.loaderOverlay.hide();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => widget.isOwner
-                                  ? const PostDealRecordsScreen(tabIndex: 4)
-                                  : const DoDealRecordsScreen(tabIndex: 4),
-                            ),
-                          );
-                        });
-                      },
-                      label: Text(
-                        L10n.of(context)!.submit,
-                        style: const TextStyle(color: Colors.white),
+                if (widget.notCompleted.lastResponseId != user.id) ...[
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      '*${L10n.of(context)!.agreeNotCompleteTip}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColor.paragraph,
+                        fontStyle: FontStyle.italic,
                       ),
                     ),
                   ),
-                ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 150,
+                        child: FloatingActionButton.extended(
+                          heroTag: null,
+                          elevation: 0,
+                          highlightElevation: 0,
+                          backgroundColor: AppColor.primary,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                          onPressed: () async {
+                            if (!_formKey.currentState!.validate()) return;
+                            setState(() {});
+                            context.loaderOverlay.show();
+
+                            await Order.replyToNotCompleted(
+                              id: widget.order.id,
+                              accept: 0,
+                              response: _controller.text,
+                            ).then((value) {
+                              context.loaderOverlay.hide();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => widget.isOwner
+                                      ? const PostDealRecordsScreen(tabIndex: 4)
+                                      : const DoDealRecordsScreen(tabIndex: 4),
+                                ),
+                              );
+                            });
+                          },
+                          label: const Text(
+                            '不接受',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(
+                        width: 10,
+                      ),
+                      SizedBox(
+                        width: 150,
+                        child: FloatingActionButton.extended(
+                          heroTag: null,
+                          elevation: 0,
+                          highlightElevation: 0,
+                          backgroundColor: AppColor.primary,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                          onPressed: () async {
+                            if (!_formKey.currentState!.validate()) return;
+                            setState(() {});
+                            context.loaderOverlay.show();
+
+                            await Order.replyToNotCompleted(
+                              id: widget.order.id,
+                              accept: 1,
+                              response: _controller.text,
+                            ).then((value) {
+                              context.loaderOverlay.hide();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => widget.isOwner
+                                      ? const PostDealRecordsScreen(tabIndex: 4)
+                                      : const DoDealRecordsScreen(tabIndex: 4),
+                                ),
+                              );
+                            });
+                          },
+                          label: const Text(
+                            '接受',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

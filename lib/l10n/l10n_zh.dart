@@ -1132,7 +1132,7 @@ class L10nZh extends L10n {
   String get maxTagsException => '标签数量已达上限';
 
   @override
-  String get tagNoEmoji => '标签不得包含表情符号';
+  String get tagNoSpecialChar => '标签不得包含特殊或表情符号';
 
   @override
   String get confirmPayment => '确认付款';
@@ -1294,6 +1294,9 @@ class L10nZh extends L10n {
 
   @override
   String get cannotNotComplete => '无法提出没有完成';
+
+  @override
+  String get proposedReasons2 => '提出原因';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2426,7 +2429,7 @@ class L10nZhHk extends L10nZh {
   String get maxTagsException => '標籤數量已達上限';
 
   @override
-  String get tagNoEmoji => '標籤不得包含表情符號';
+  String get tagNoSpecialChar => '標籤不得包含特殊或表情符號';
 
   @override
   String get confirmPayment => '確認付款';
@@ -2588,4 +2591,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get cannotNotComplete => '無法提出沒有完成';
+
+  @override
+  String get proposedReasons2 => '提出原因';
 }

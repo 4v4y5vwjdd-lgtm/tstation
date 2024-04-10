@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../models/not_completed.dart';
 import '../../../../models/order.dart';
 import '../../../../models/payment.dart';
 import '../../../../models/translation.dart';
+import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
@@ -15,17 +18,18 @@ class FailedDealScreen extends StatelessWidget {
   final Order? order;
   final bool isOwner;
   final Payment? payment;
-  final Map<String, dynamic> replyDetails;
+  final NotCompleted notCompleted;
   const FailedDealScreen({
     super.key,
     this.order,
     required this.isOwner,
     required this.payment,
-    required this.replyDetails,
+    required this.notCompleted,
   });
 
   @override
   Widget build(BuildContext context) {
+    final User user = GetIt.instance.get<User>();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -66,7 +70,7 @@ class FailedDealScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              '${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                              '${localTimezone(notCompleted.updateTime)}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -91,7 +95,7 @@ class FailedDealScreen extends StatelessWidget {
                                 runSpacing: 5,
                                 spacing: 5,
                                 children: [
-                                  for (var reason in replyDetails['reasons']) ...[
+                                  for (var reason in notCompleted.reasons) ...[
                                     Text(
                                       '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
                                       style: TextStyle(
@@ -118,30 +122,7 @@ class FailedDealScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              replyDetails['comment'] ?? L10n.of(context)!.noDetailComment,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              '${L10n.of(context)!.doer}: ',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.primary,
-                              ),
-                            ),
-                            Text(
-                              replyDetails['agree'] == 0
-                                  ? '#${L10n.of(context)!.disagree}'
-                                  : '#${L10n.of(context)!.agree}',
+                              notCompleted.comment ?? L10n.of(context)!.noDetailComment,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -161,15 +142,43 @@ class FailedDealScreen extends StatelessWidget {
                                 color: AppColor.primary,
                               ),
                             ),
-                            Text(
-                              replyDetails['response'] ?? L10n.of(context)!.noDetailResponse,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
-                              ),
-                            ),
                           ],
                         ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        if (notCompleted.responses != null) ...[
+                          for (int i = 0; i < (notCompleted.responses ?? []).length; i++) ...[
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: notCompleted.responses?[i]['id'] != user.id ? '對方: ' : '您: ',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.primary,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: notCompleted.responses?[i]['text'].toString(),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.paragraph,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                            i.isOdd && i != (notCompleted.responses ?? []).length - 1
+                                ? Divider(
+                                    color: AppColor.paragraph,
+                                  )
+                                : Container(),
+                          ]
+                        ],
                       ],
                     ),
                   ),
@@ -284,7 +293,7 @@ class FailedDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${localTimezone(DateTime.parse(replyDetails['created_at']))}',
+                                  '${localTimezone(notCompleted.createTime)}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

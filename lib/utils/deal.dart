@@ -6,6 +6,7 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../models/cancellation.dart';
+import '../models/not_completed.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/review.dart';
@@ -226,13 +227,13 @@ Future<Widget> pagePresetByStatus({
 
     case 16:
       Partner partner = order.finalApplicant!;
-      Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: order.id);
+      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
       return ReplyScreen(
         order: order,
         partner: partner,
         payment: order.payment,
         isOwner: true,
-        notCompleteDetails: notCompleted!,
+        notCompleted: notCompleted!,
       );
 
     case 17:
@@ -386,7 +387,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: order.id);
+      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
       if (notCompleted != null) {
         if (context.mounted) {
           context.loaderOverlay.hide();
@@ -395,7 +396,7 @@ Future<Widget> pagePresetByStatus({
           order: order,
           payment: order.payment,
           isOwner: true,
-          replyDetails: notCompleted,
+          notCompleted: notCompleted,
         );
       }
 
@@ -424,7 +425,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: order.id);
+      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
 
       if (notCompleted != null) {
         if (context.mounted) {
@@ -434,13 +435,13 @@ Future<Widget> pagePresetByStatus({
           order: order,
           payment: order.payment,
           isOwner: false,
-          replyDetails: notCompleted,
+          notCompleted: notCompleted,
         );
       }
 
     case 32:
       context.loaderOverlay.show();
-      Map<String, dynamic>? notCompleted = await Order.fetchNotCompleted(id: order.id);
+      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
 
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -449,7 +450,7 @@ Future<Widget> pagePresetByStatus({
         order: order,
         partner: order.owner!,
         payment: order.payment,
-        notCompleteDetails: notCompleted!,
+        notCompleted: notCompleted!,
         isOwner: false,
       );
 

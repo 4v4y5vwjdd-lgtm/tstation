@@ -20,6 +20,7 @@ import '../../widgets/navigation.dart';
 import '../../widgets/screen/otp_input_screen.dart';
 import 'login_screen.dart';
 import 'register_pwd_screen.dart';
+import 'widgets/terms_form_field.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -202,7 +203,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                         child: Row(
                           children: [
                             Expanded(
@@ -214,6 +215,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                           ],
                         ),
                       ),
+                      const TermsCheckboxFormField(),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -228,6 +230,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                   backgroundColor: AppColor.primary,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   onPressed: () {
+                                    if (!_formKey.currentState!.validate()) return;
                                     if (_phoneNumber.number.isEmpty) {
                                       setState(() {
                                         errorMsg?['phone'] = L10n.of(context)!.enterPhoneNumber;

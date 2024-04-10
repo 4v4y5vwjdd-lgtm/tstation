@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/tag.dart';
-import '../tag_category_selection_screen.dart';
+import '../tag_selection_screen.dart';
 import 'tag_selection_display.dart';
 
 class TagFormField extends StatefulWidget {

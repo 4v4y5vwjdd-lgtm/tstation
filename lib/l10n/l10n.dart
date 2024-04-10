@@ -2260,11 +2260,11 @@ abstract class L10n {
   /// **'Number of tags selected has reached the maximum.'**
   String get maxTagsException;
 
-  /// No description provided for @tagNoEmoji.
+  /// No description provided for @tagNoSpecialChar.
   ///
   /// In en, this message translates to:
-  /// **'Tag cannot contain emojis'**
-  String get tagNoEmoji;
+  /// **'Tag cannot contain any special character or emoji.'**
+  String get tagNoSpecialChar;
 
   /// No description provided for @confirmPayment.
   ///
@@ -2583,6 +2583,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Cannot propose not complete'**
   String get cannotNotComplete;
+
+  /// No description provided for @proposedReasons2.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed Reasons'**
+  String get proposedReasons2;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

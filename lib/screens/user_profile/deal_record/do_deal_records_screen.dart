@@ -16,6 +16,7 @@ import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
@@ -560,7 +561,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       ),
                                                     );
                                                   } else if (deal.acceptStatusId == 32) {
-                                                    Map<String, dynamic>? notCompleted =
+                                                    NotCompleted? notCompleted =
                                                         await Order.fetchNotCompleted(id: deal.id);
 
                                                     if (!context.mounted) return;
@@ -577,7 +578,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                               partner: deal.owner!,
                                                               payment: deal.payment,
                                                               isOwner: false,
-                                                              notCompleteDetails: notCompleted!,
+                                                              notCompleted: notCompleted!,
                                                             ),
                                                           ),
                                                         );
@@ -718,8 +719,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             onTap: () async {
                                               context.loaderOverlay.show();
-                                              Map<String, dynamic>? notCompleted =
-                                                  await Order.fetchNotCompleted(id: order.id);
+                                              NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
                                               if (context.mounted) {
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
@@ -729,7 +729,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                         partner: order.owner!,
                                                         payment: order.payment,
                                                         isOwner: false,
-                                                        notCompleteDetails: notCompleted!,
+                                                        notCompleted: notCompleted!,
                                                       );
                                                     },
                                                   ),

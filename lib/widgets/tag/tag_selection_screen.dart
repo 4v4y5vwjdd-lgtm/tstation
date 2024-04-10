@@ -19,6 +19,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/network.dart';
 import '../../utils/toast.dart';
+import '../../utils/validation.dart';
 import '../navigation.dart';
 import '../network_aware.dart';
 import 'component/tag_option_button.dart';
@@ -193,6 +194,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                 key: _formKey,
                                 child: TextFormField(
                                   maxLength: 10,
+                                  autovalidateMode: AutovalidateMode.onUserInteraction,
                                   controller: _searchTagController,
                                   onChanged: (value) {
                                     setState(() {
@@ -200,20 +202,11 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                     });
                                   },
                                   validator: (value) {
-                                    if (value!.contains(
-                                      RegExp(
-                                          r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
-                                    )) {
-                                      return L10n.of(context)!.tagNoEmoji;
+                                    if (!isAlphaNumeric(value)) {
+                                      return L10n.of(context)!.tagNoSpecialChar;
                                     }
                                     return null;
                                   },
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'^[\p{L}\p{N}]+$', unicode: true),
-                                      replacementString: _searchTagController.text,
-                                    ),
-                                  ],
                                   decoration: InputDecoration(
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(5),

@@ -288,6 +288,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     boxHeight: 120,
                     onChanged: (images) => _selectedImages = images,
                     onLoaded: (isLoading) {
+                      closeKeyboard();
                       setState(() {
                         _isLoading = isLoading;
                       });

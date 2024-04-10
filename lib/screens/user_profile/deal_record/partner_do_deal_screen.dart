@@ -11,6 +11,7 @@ import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
+import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
@@ -418,15 +419,14 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             context.loaderOverlay.show();
                                             Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
 
-                                            Map<String, dynamic>? replyDetails =
-                                                await Order.fetchNotCompleted(id: order.id);
+                                            NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => FailedDealScreen(
                                                   order: order,
                                                   payment: payment,
-                                                  replyDetails: replyDetails ?? {},
+                                                  notCompleted: notCompleted!,
                                                   isOwner: false,
                                                 ),
                                               ),

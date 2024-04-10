@@ -15,13 +15,13 @@ import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
-import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -730,59 +730,14 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                 final GlobalKey dialogFormKey = GlobalKey<FormState>();
                                                 final TextEditingController controller = TextEditingController();
 
-                                                int endTime = (order.startTime!.millisecondsSinceEpoch +
-                                                    (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
-                                                bool countdownEnded = DateTime.now().millisecondsSinceEpoch >= endTime;
-                                                Duration timeRemaining = Duration(
-                                                    milliseconds: DateTime.now()
-                                                        .difference(DateTime.fromMillisecondsSinceEpoch(endTime))
-                                                        .inMilliseconds);
-                                                if (!countdownEnded) {
-                                                  Timer.periodic(const Duration(seconds: 1), (timer) {
-                                                    if (mounted) setState(() {});
-                                                  });
-                                                }
-
                                                 return DealRecord(
                                                   order: order,
                                                   enableReminder: true,
                                                   showBorder: true,
                                                   buttonsTexts: [
-                                                    countdownEnded
-                                                        ? order.acceptStatusId == 32
-                                                            ? L10n.of(context)!.waitForRespond2
-                                                            : L10n.of(context)!.notComplete
-                                                        : durationFormat(timeRemaining),
-                                                    order.acceptStatusId == 22 || order.acceptStatusId == 32
-                                                        ? ''
-                                                        : L10n.of(context)!.cancelDeal,
                                                     L10n.of(context)!.done,
                                                   ],
                                                   buttonsOnPressed: [
-                                                    () {
-                                                      if (order.acceptStatusId == 32) {
-                                                        return;
-                                                      } else if (countdownEnded) {
-                                                        dealDisputeDialog(
-                                                          context: context,
-                                                          order: order,
-                                                          partner: order.finalApplicant!,
-                                                          isOwner: true,
-                                                          notComplete: true,
-                                                        );
-                                                      }
-                                                    },
-                                                    order.acceptStatusId == 22 || order.acceptStatusId == 32
-                                                        ? null
-                                                        : () {
-                                                            dealDisputeDialog(
-                                                              context: context,
-                                                              order: order,
-                                                              partner: order.finalApplicant!,
-                                                              isOwner: true,
-                                                              notComplete: false,
-                                                            );
-                                                          },
                                                     () async {
                                                       await Order.getDealById(context: context, ids: order.id)
                                                           .then((deal) {
@@ -814,22 +769,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     },
                                                   ],
                                                   buttonsColors: [
-                                                    !countdownEnded || order.acceptStatusId == 32
-                                                        ? AppColor.paragraph.withOpacity(0.3)
-                                                        : AppColor.paragraph,
-                                                    order.acceptStatusId == 22 || order.acceptStatusId == 32
-                                                        ? Colors.transparent
-                                                        : AppColor.paragraph,
                                                     AppColor.primary,
                                                   ],
                                                   buttonOutlined: const [
-                                                    true,
-                                                    false,
                                                     false,
                                                   ],
                                                   onTap: () async {
-                                                    Map<String, dynamic>? notCompleted =
-                                                        await Order.fetchNotCompleted(id: order.id);
                                                     if (!context.mounted) return;
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
@@ -839,7 +784,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                             payment: order.payment,
                                                             partner: order.finalApplicant!,
                                                             isOwner: true,
-                                                            notCompleted: notCompleted,
                                                           );
                                                         },
                                                       ),
@@ -931,7 +875,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                       showBorder: true,
                                                       onTap: () async {
                                                         context.loaderOverlay.show();
-                                                        Map<String, dynamic>? replyDetails =
+                                                        NotCompleted? notCompleted =
                                                             await Order.fetchNotCompleted(id: order.id);
                                                         if (!context.mounted) return;
                                                         Navigator.of(context).push(
@@ -941,7 +885,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                 order: order,
                                                                 partner: order.finalApplicant!,
                                                                 payment: order.payment,
-                                                                notCompleteDetails: replyDetails!,
+                                                                notCompleted: notCompleted!,
                                                                 isOwner: true,
                                                               );
                                                             },

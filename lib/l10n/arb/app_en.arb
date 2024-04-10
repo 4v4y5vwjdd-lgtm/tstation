@@ -378,7 +378,7 @@
   "searchTag": "Search or Create Tag...",
   "selectTagOrCategory": "Select Tags/Categories",
   "maxTagsException": "Number of tags selected has reached the maximum.",
-  "tagNoEmoji": "Tag cannot contain emojis",
+  "tagNoSpecialChar": "Tag cannot contain any special character or emoji.",
   "confirmPayment": "Confirm Payment",
   "paymentDetails2": "Payment Details",
   "paymentProcess": "Payment process details",
@@ -431,5 +431,6 @@
   "cancelSuccess": "Sucessfully cancelled deal",
   "contPublishOrClose": "Please select to continue publishing or close the deal",
   "contPublish": "Continue Publishing",
-  "cannotNotComplete": "Cannot propose not complete"
+  "cannotNotComplete": "Cannot propose not complete",
+  "proposedReasons2": "Proposed Reasons"
 }

@@ -1151,7 +1151,7 @@ class L10nEn extends L10n {
   String get maxTagsException => 'Number of tags selected has reached the maximum.';
 
   @override
-  String get tagNoEmoji => 'Tag cannot contain emojis';
+  String get tagNoSpecialChar => 'Tag cannot contain any special character or emoji.';
 
   @override
   String get confirmPayment => 'Confirm Payment';
@@ -1313,4 +1313,7 @@ class L10nEn extends L10n {
 
   @override
   String get cannotNotComplete => 'Cannot propose not complete';
+
+  @override
+  String get proposedReasons2 => 'Proposed Reasons';
 }

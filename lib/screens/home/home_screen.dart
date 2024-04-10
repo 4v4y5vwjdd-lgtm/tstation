@@ -18,7 +18,7 @@ import '../../utils/network.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
 
-import '../../widgets/tag/tag_category_selection_screen.dart';
+import '../../widgets/tag/tag_selection_screen.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
 import 'search_area_screen.dart';

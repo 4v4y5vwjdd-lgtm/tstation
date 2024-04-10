@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as timezone;
-
 import '../l10n/l10n.dart';
 
 int calculateAge(DateTime birthDate) {

@@ -375,7 +375,7 @@
   "searchTag": "搜尋標籤...",
   "selectTagOrCategory": "選擇類別或標籤",
   "maxTagsException": "標籤數量已達上限",
-  "tagNoEmoji": "標籤不得包含表情符號",
+  "tagNoSpecialChar": "標籤不得包含特殊或表情符號",
   "confirmPayment": "確認付款",
   "paymentDetails2": "付款資料",
   "paymentProcess": "收費細明",
@@ -428,5 +428,6 @@
   "cancelSuccess": "成功取消合作",
   "contPublishOrClose": "請選擇繼續發佈任務或關閉任務",
   "contPublish": "繼續發佈",
-  "cannotNotComplete": "無法提出沒有完成"
+  "cannotNotComplete": "無法提出沒有完成",
+  "proposedReasons2": "提出原因"
 }
