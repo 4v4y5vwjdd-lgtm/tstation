@@ -21,6 +21,8 @@ import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
+import 'review_screen.dart';
+import 'static_records/failed_deal_screen.dart';
 
 class ReplyScreen extends StatefulWidget {
   final Order order;
@@ -517,15 +519,27 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               id: widget.order.id,
                               accept: 1,
                               response: _controller.text,
-                            ).then((value) {
-                              context.loaderOverlay.hide();
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => widget.isOwner
-                                      ? const PostDealRecordsScreen(tabIndex: 4)
-                                      : const DoDealRecordsScreen(tabIndex: 4),
-                                ),
-                              );
+                            ).then((notCompleted) async {
+                              await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
+                                context.loaderOverlay.hide();
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => widget.isOwner
+                                        ? ReviewScreen(
+                                            order: deal as Order,
+                                            partner: deal.finalApplicant!,
+                                            payment: deal.payment,
+                                            isOwner: true,
+                                          )
+                                        : FailedDealScreen(
+                                            order: deal as Order,
+                                            isOwner: false,
+                                            payment: deal.payment,
+                                            notCompleted: notCompleted!,
+                                          ),
+                                  ),
+                                );
+                              });
                             });
                           },
                           label: Text(

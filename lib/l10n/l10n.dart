@@ -1759,7 +1759,7 @@ abstract class L10n {
   /// No description provided for @dealerAgreeNotCompleteTip.
   ///
   /// In en, this message translates to:
-  /// **'Accepting means that the deal has not been completed.'**
+  /// **'Accepting means that the deal has been completed.'**
   String get dealerAgreeNotCompleteTip;
 
   /// No description provided for @selectRatingException.

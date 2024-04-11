@@ -280,7 +280,7 @@
   "doerWaitingRespondTip": "Please wait patiently for the dealer's response. If the dealer does not respond, the system will automatically confirm that the deal is completed.",
   "waitingRespond": "Please wait for {partner}'s response",
   "doerAgreeNotCompleteTip": "Accepting means that the deal has not been completed and therefore no task fee will be paid.",
-  "dealerAgreeNotCompleteTip": "Accepting means that the deal has not been completed.",
+  "dealerAgreeNotCompleteTip": "Accepting means that the deal has been completed.",
   "selectRatingException": "Please select ratings",
   "reviewSubmitted": "Review Submitted",
   "phoneUpdated": "Phone Number Updated",

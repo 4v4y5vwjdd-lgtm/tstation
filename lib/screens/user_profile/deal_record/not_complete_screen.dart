@@ -8,7 +8,6 @@ import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
-import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
@@ -359,7 +358,6 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         if (!validateReason) {
                           return;
                         }
-                        NotCompleted? notCompleted;
                         int? originalStatus = widget.order.acceptStatusId;
                         context.loaderOverlay.show();
                         await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
@@ -411,10 +409,8 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                               id: widget.order.id,
                               comment: _controller.text == '' ? null : _controller.text,
                               reasonId: json.encode(selectedReasonIds),
-                            ).then((value) async {
+                            ).then((notCompleted) async {
                               context.loaderOverlay.hide();
-                              // TODO: return details directly in backend from not completed function
-                              notCompleted = await Order.fetchNotCompleted(id: widget.order.id);
                               if (!context.mounted) return;
                               Navigator.of(context).pop();
                               Navigator.of(context).pushReplacement(

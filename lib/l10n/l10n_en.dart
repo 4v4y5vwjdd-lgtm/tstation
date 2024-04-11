@@ -875,7 +875,7 @@ class L10nEn extends L10n {
   String get doerAgreeNotCompleteTip => 'Accepting means that the deal has not been completed and therefore no task fee will be paid.';
 
   @override
-  String get dealerAgreeNotCompleteTip => 'Accepting means that the deal has not been completed.';
+  String get dealerAgreeNotCompleteTip => 'Accepting means that the deal has been completed.';
 
   @override
   String get selectRatingException => 'Please select ratings';

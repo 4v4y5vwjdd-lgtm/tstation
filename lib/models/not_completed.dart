@@ -25,7 +25,7 @@ class NotCompleted {
       reasons: json['reasons'],
       responses: json['response'] == null
           ? null
-          : (jsonDecode(json['response']) as List)
+          : (json['response'] is String ? jsonDecode(json['response']) : json['response'] as List)
               .map(
                 (e) => {
                   'id': e['id'],

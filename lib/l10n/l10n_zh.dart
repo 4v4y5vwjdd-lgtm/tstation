@@ -868,7 +868,7 @@ class L10nZh extends L10n {
   String get doerAgreeNotCompleteTip => '接受代表任务没有完成因此不会获得任务费';
 
   @override
-  String get dealerAgreeNotCompleteTip => '接受代表任务没有完成';
+  String get dealerAgreeNotCompleteTip => '接受代表您确定任务完成';
 
   @override
   String get selectRatingException => '请选择评分';
@@ -2199,7 +2199,7 @@ class L10nZhHk extends L10nZh {
   String get doerAgreeNotCompleteTip => '接受代表任務沒有完成因此不會獲得任務費';
 
   @override
-  String get dealerAgreeNotCompleteTip => '接受代表任務沒有完成';
+  String get dealerAgreeNotCompleteTip => '接受代表您確定任務完成';
 
   @override
   String get selectRatingException => '請選擇評分';

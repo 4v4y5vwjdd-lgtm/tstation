@@ -596,7 +596,7 @@ class Order {
     }
   }
 
-  static Future<void> notCompletedDeal({
+  static Future<NotCompleted?> notCompletedDeal({
     required int id,
     String? comment,
     required String reasonId,
@@ -608,8 +608,10 @@ class Order {
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return NotCompleted.fromJson(res!.data!);
     } else {
       AppToast.alert(res?.message ?? '');
+      return null;
     }
   }
 
@@ -759,7 +761,7 @@ class Order {
     return null;
   }
 
-  static Future<Map<String, dynamic>?> replyToNotCompleted({
+  static Future<NotCompleted?> replyToNotCompleted({
     required int id,
     required int accept,
     String? response,
@@ -774,6 +776,7 @@ class Order {
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return NotCompleted.fromJson(res!.data!);
     } else {
       AppToast.alert(res?.message ?? '');
     }

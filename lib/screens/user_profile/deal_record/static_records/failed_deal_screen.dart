@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../config/definition.dart';
@@ -112,23 +113,25 @@ class FailedDealScreen extends StatelessWidget {
                         const SizedBox(
                           height: 5,
                         ),
-                        Row(
-                          children: [
-                            Text(
-                              '${L10n.of(context)!.detailComment}: ',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.primary,
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${L10n.of(context)!.detailComment}: ',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.primary,
+                                ),
                               ),
-                            ),
-                            Text(
-                              notCompleted.comment ?? L10n.of(context)!.noDetailComment,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
+                              TextSpan(
+                                text: notCompleted.comment ?? L10n.of(context)!.noDetailComment,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.paragraph,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(
                           height: 5,

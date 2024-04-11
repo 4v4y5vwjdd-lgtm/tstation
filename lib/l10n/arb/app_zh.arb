@@ -278,7 +278,7 @@
   "doerWaitingRespondTip": "请耐心等待发单者回应，若发单者超时未回应，系统将自动确认任务完成。",
   "waitingRespond": "请等待{partner}回应",
   "doerAgreeNotCompleteTip": "接受代表任务没有完成因此不会获得任务费",
-  "dealerAgreeNotCompleteTip": "接受代表任务没有完成",
+  "dealerAgreeNotCompleteTip": "接受代表您确定任务完成",
   "selectRatingException": "请选择评分",
   "reviewSubmitted": "已记录评价",
   "phoneUpdated": "已更改电话号码",
