@@ -37,7 +37,7 @@ class _TagFormFieldState extends State<TagFormField> {
         canCreate: widget.canCreate,
         capacity: widget.capacity,
         initialOptions: _getSelected(),
-        onSubmitted: (selectedOptions) {
+        onSubmitted: (selectedOptions) async {
           setState(() {
             _tagBoxes = selectedOptions
                 .whereType<Tag>()
@@ -57,9 +57,14 @@ class _TagFormFieldState extends State<TagFormField> {
                 )
                 .toList();
           });
-          state.didChange(_getSelected());
-          widget.onChanged?.call(_getSelected());
-          Navigator.of(context).pop();
+
+          /// Schedule a callback that will be executed after the current frame is painted
+          /// Ensures that the UI has been updated with the new state changes
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            state.didChange(_getSelected());
+            widget.onChanged?.call(_getSelected());
+            Navigator.of(context).pop();
+          });
         },
       ),
     ));

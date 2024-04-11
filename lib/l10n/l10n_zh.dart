@@ -347,7 +347,7 @@ class L10nZh extends L10n {
   String get detailResponse => '详细回应';
 
   @override
-  String get disagree => '不同意';
+  String get reject => '不接受';
 
   @override
   String get propose => '提出';
@@ -675,9 +675,6 @@ class L10nZh extends L10n {
   String get notLoggedIn => '您尚未登入';
 
   @override
-  String get agree => '同意';
-
-  @override
   String get reason => '原因';
 
   @override
@@ -848,16 +845,30 @@ class L10nZh extends L10n {
   String get changeToApply => '系统已为你把任务转为<待申请>';
 
   @override
-  String get proposeNotCompleteCount => '提出没有完成次数';
+  String get proposeTime => '提出时间';
 
   @override
-  String get noRespondTip => '3天内未能作出回应系统会自动确认任务没有完成';
+  String get dealerNoRespondTip => '若您超时未回应，系统将自动确认任务完成。';
 
   @override
-  String get noRespondTip2 => '如接单者3天内没有回应系统将会为你自动确认任务没有完成';
+  String get doerNoRespondTip => '若您超时未回应，系统将自动确认任务失败。';
 
   @override
-  String get agreeNotCompleteTip => '同意代表任务没有完成因此不会获得任务费';
+  String get dealerWaitingRespondTip => '请耐心等待接单者回应，若接单者超时未回应，系统将自动确认任务失败。';
+
+  @override
+  String get doerWaitingRespondTip => '请耐心等待发单者回应，若发单者超时未回应，系统将自动确认任务完成。';
+
+  @override
+  String waitingRespond(Object partner) {
+    return '请等待$partner回应';
+  }
+
+  @override
+  String get doerAgreeNotCompleteTip => '接受代表任务没有完成因此不会获得任务费';
+
+  @override
+  String get dealerAgreeNotCompleteTip => '接受代表任务没有完成';
 
   @override
   String get selectRatingException => '请选择评分';
@@ -1297,6 +1308,29 @@ class L10nZh extends L10n {
 
   @override
   String get proposedReasons2 => '提出原因';
+
+  @override
+  String get responseLimit => '回应长度不得少于10个字符';
+
+  @override
+  String get commentLimit => '说明长度不得少于10个字符';
+
+  @override
+  String get respondNow => '请立即回应';
+
+  @override
+  String timeLeft(Object time) {
+    return '还剩$time';
+  }
+
+  @override
+  String get proposer => '提出者';
+
+  @override
+  String get you => '您';
+
+  @override
+  String get partner => '对方';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1644,7 +1678,7 @@ class L10nZhHk extends L10nZh {
   String get detailResponse => '詳細回應';
 
   @override
-  String get disagree => '不同意';
+  String get reject => '不接受';
 
   @override
   String get propose => '提出';
@@ -1972,9 +2006,6 @@ class L10nZhHk extends L10nZh {
   String get notLoggedIn => '您尚未登入';
 
   @override
-  String get agree => '同意';
-
-  @override
   String get reason => '原因';
 
   @override
@@ -2145,16 +2176,30 @@ class L10nZhHk extends L10nZh {
   String get changeToApply => '系統已為你把任務轉為<待申請>';
 
   @override
-  String get proposeNotCompleteCount => '提出沒有完成次數';
+  String get proposeTime => '提出時間';
 
   @override
-  String get noRespondTip => '3天內未能作出回應系統會自動確認任務沒有完成';
+  String get dealerNoRespondTip => '若您超時未回應，系統將自動確認任務完成。';
 
   @override
-  String get noRespondTip2 => '如接單者3天內沒有回應系統將會為你自動確認任務沒有完成';
+  String get doerNoRespondTip => '若您超時未回應，系統將自動確認任務失敗。';
 
   @override
-  String get agreeNotCompleteTip => '同意代表任務沒有完成因此不會獲得任務費';
+  String get dealerWaitingRespondTip => '請耐心等待接單者回應，若接單者超時未回應，系統將自動確認任務失敗。';
+
+  @override
+  String get doerWaitingRespondTip => '請耐心等待發單者回應，若發單者超時未回應，系統將自動確認任務完成。';
+
+  @override
+  String waitingRespond(Object partner) {
+    return '請等待$partner回應';
+  }
+
+  @override
+  String get doerAgreeNotCompleteTip => '接受代表任務沒有完成因此不會獲得任務費';
+
+  @override
+  String get dealerAgreeNotCompleteTip => '接受代表任務沒有完成';
 
   @override
   String get selectRatingException => '請選擇評分';
@@ -2594,4 +2639,27 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get proposedReasons2 => '提出原因';
+
+  @override
+  String get responseLimit => '回應長度不得少於10個字符';
+
+  @override
+  String get commentLimit => '説明長度不得少於10個字符';
+
+  @override
+  String get respondNow => '請立即回應';
+
+  @override
+  String timeLeft(Object time) {
+    return '還剩$time';
+  }
+
+  @override
+  String get proposer => '提出者';
+
+  @override
+  String get you => '您';
+
+  @override
+  String get partner => '對方';
 }

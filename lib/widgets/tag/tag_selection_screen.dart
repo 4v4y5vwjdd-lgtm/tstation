@@ -2,21 +2,17 @@ import 'dart:async';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 
 import '../../enums/network_status.dart';
-import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 
 import '../../models/tag.dart';
 import '../../models/user.dart';
-import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../utils/dialog.dart';
 import '../../utils/network.dart';
 import '../../utils/toast.dart';
 import '../../utils/validation.dart';
@@ -240,32 +236,14 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                                   AppToast.warn(L10n.of(context)!.maxTagsException);
                                                   return;
                                                 }
-                                                try {
-                                                  var res = await Api().post(
-                                                    path: '/api/tag',
-                                                    payload: {
-                                                      'tag': _searchTagController.text,
-                                                    },
+                                                setState(() {
+                                                  _selectedOptions.add(
+                                                    Tag(
+                                                      text: _searchTagController.text,
+                                                    ),
                                                   );
-                                                  if (!(res?.success ?? false)) {
-                                                    setState(() {
-                                                      errorMsg = res?.message;
-                                                    });
-                                                  } else {
-                                                    setState(() {
-                                                      _selectedOptions.add(
-                                                        Tag(
-                                                          text: _searchTagController.text,
-                                                        ),
-                                                      );
-                                                    });
-                                                    _searchTagController.clear();
-                                                  }
-                                                } on InternetConnectionException catch (_) {
-                                                  if (context.mounted) {
-                                                    showNoInternetDialog(context: context);
-                                                  }
-                                                }
+                                                });
+                                                _searchTagController.clear();
                                               },
                                               style: TextButton.styleFrom(
                                                 splashFactory: NoSplash.splashFactory,

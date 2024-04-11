@@ -766,11 +766,11 @@ abstract class L10n {
   /// **'Detail Response'**
   String get detailResponse;
 
-  /// No description provided for @disagree.
+  /// No description provided for @reject.
   ///
   /// In en, this message translates to:
-  /// **'Disagree'**
-  String get disagree;
+  /// **'Reject'**
+  String get reject;
 
   /// No description provided for @propose.
   ///
@@ -1390,12 +1390,6 @@ abstract class L10n {
   /// **'You are not logged in'**
   String get notLoggedIn;
 
-  /// No description provided for @agree.
-  ///
-  /// In en, this message translates to:
-  /// **'Agree'**
-  String get agree;
-
   /// No description provided for @reason.
   ///
   /// In en, this message translates to:
@@ -1720,29 +1714,53 @@ abstract class L10n {
   /// **'The deal status will be automatically changed to <To Be Applied>'**
   String get changeToApply;
 
-  /// No description provided for @proposeNotCompleteCount.
+  /// No description provided for @proposeTime.
   ///
   /// In en, this message translates to:
-  /// **'Not complete count'**
-  String get proposeNotCompleteCount;
+  /// **'Propose Time'**
+  String get proposeTime;
 
-  /// No description provided for @noRespondTip.
+  /// No description provided for @dealerNoRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'If you failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.'**
-  String get noRespondTip;
+  /// **'If you failed to respond within the timeframe, the system will automatically confirm that the deal has been completed.'**
+  String get dealerNoRespondTip;
 
-  /// No description provided for @noRespondTip2.
+  /// No description provided for @doerNoRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'If doer failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.'**
-  String get noRespondTip2;
+  /// **'If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.'**
+  String get doerNoRespondTip;
 
-  /// No description provided for @agreeNotCompleteTip.
+  /// No description provided for @dealerWaitingRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'Agreeing means that the deal has not been completed and therefore no task fee will be paid.'**
-  String get agreeNotCompleteTip;
+  /// **'Please wait patiently for the doer\'s response. If the doer does not respond, the system will automatically confirm that the deal has failed.'**
+  String get dealerWaitingRespondTip;
+
+  /// No description provided for @doerWaitingRespondTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait patiently for the dealer\'s response. If the dealer does not respond, the system will automatically confirm that the deal is completed.'**
+  String get doerWaitingRespondTip;
+
+  /// No description provided for @waitingRespond.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait for {partner}\'s response'**
+  String waitingRespond(Object partner);
+
+  /// No description provided for @doerAgreeNotCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting means that the deal has not been completed and therefore no task fee will be paid.'**
+  String get doerAgreeNotCompleteTip;
+
+  /// No description provided for @dealerAgreeNotCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting means that the deal has not been completed.'**
+  String get dealerAgreeNotCompleteTip;
 
   /// No description provided for @selectRatingException.
   ///
@@ -2589,6 +2607,48 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Proposed Reasons'**
   String get proposedReasons2;
+
+  /// No description provided for @responseLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The response cannot be shorter than 10 characters.'**
+  String get responseLimit;
+
+  /// No description provided for @commentLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The comment cannot be shorter than 10 characters.'**
+  String get commentLimit;
+
+  /// No description provided for @respondNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Please respond now'**
+  String get respondNow;
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String timeLeft(Object time);
+
+  /// No description provided for @proposer.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposer'**
+  String get proposer;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
+
+  /// No description provided for @partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get partner;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -309,7 +309,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             minLines: 5,
                             validator: (value) {
                               if (value == null || value.isEmpty || value.length < 10) {
-                                return '回應長度不得少於10個字符';
+                                return L10n.of(context)!.commentLimit;
                               }
                               return null;
                             },

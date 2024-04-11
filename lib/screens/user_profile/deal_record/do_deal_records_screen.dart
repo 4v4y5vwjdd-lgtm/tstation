@@ -489,7 +489,10 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               L10n.of(context)!.cancelDeal,
                                               canFinish
                                                   ? L10n.of(context)!.completeDeal
-                                                  : durationFormat(timeRemaining),
+                                                  : durationFormat(
+                                                      timeRemaining,
+                                                      TimeFormat.standard,
+                                                    ),
                                             ],
                                             buttonsColors: [
                                               AppColor.paragraph.withOpacity(0.7),

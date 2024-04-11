@@ -354,7 +354,7 @@ class L10nEn extends L10n {
   String get detailResponse => 'Detail Response';
 
   @override
-  String get disagree => 'Disagree';
+  String get reject => 'Reject';
 
   @override
   String get propose => 'Propose ';
@@ -682,9 +682,6 @@ class L10nEn extends L10n {
   String get notLoggedIn => 'You are not logged in';
 
   @override
-  String get agree => 'Agree';
-
-  @override
   String get reason => 'Reason(s)';
 
   @override
@@ -855,16 +852,30 @@ class L10nEn extends L10n {
   String get changeToApply => 'The deal status will be automatically changed to <To Be Applied>';
 
   @override
-  String get proposeNotCompleteCount => 'Not complete count';
+  String get proposeTime => 'Propose Time';
 
   @override
-  String get noRespondTip => 'If you failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.';
+  String get dealerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has been completed.';
 
   @override
-  String get noRespondTip2 => 'If doer failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.';
+  String get doerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.';
 
   @override
-  String get agreeNotCompleteTip => 'Agreeing means that the deal has not been completed and therefore no task fee will be paid.';
+  String get dealerWaitingRespondTip => 'Please wait patiently for the doer\'s response. If the doer does not respond, the system will automatically confirm that the deal has failed.';
+
+  @override
+  String get doerWaitingRespondTip => 'Please wait patiently for the dealer\'s response. If the dealer does not respond, the system will automatically confirm that the deal is completed.';
+
+  @override
+  String waitingRespond(Object partner) {
+    return 'Please wait for $partner\'s response';
+  }
+
+  @override
+  String get doerAgreeNotCompleteTip => 'Accepting means that the deal has not been completed and therefore no task fee will be paid.';
+
+  @override
+  String get dealerAgreeNotCompleteTip => 'Accepting means that the deal has not been completed.';
 
   @override
   String get selectRatingException => 'Please select ratings';
@@ -1316,4 +1327,27 @@ class L10nEn extends L10n {
 
   @override
   String get proposedReasons2 => 'Proposed Reasons';
+
+  @override
+  String get responseLimit => 'The response cannot be shorter than 10 characters.';
+
+  @override
+  String get commentLimit => 'The comment cannot be shorter than 10 characters.';
+
+  @override
+  String get respondNow => 'Please respond now';
+
+  @override
+  String timeLeft(Object time) {
+    return '$time left';
+  }
+
+  @override
+  String get proposer => 'Proposer';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get partner => 'Partner';
 }

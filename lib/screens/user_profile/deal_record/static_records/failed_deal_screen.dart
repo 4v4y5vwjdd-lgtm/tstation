@@ -83,18 +83,18 @@ class FailedDealScreen extends StatelessWidget {
                         ),
                         Row(
                           children: [
-                            Text(
-                              '${L10n.of(context)!.proposedReasons}: ',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.primary,
-                              ),
-                            ),
                             Flexible(
                               child: Wrap(
                                 runSpacing: 5,
                                 spacing: 5,
                                 children: [
+                                  Text(
+                                    '${L10n.of(context)!.proposedReasons}: ',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.primary,
+                                    ),
+                                  ),
                                   for (var reason in notCompleted.reasons) ...[
                                     Text(
                                       '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
@@ -153,7 +153,9 @@ class FailedDealScreen extends StatelessWidget {
                               TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: notCompleted.responses?[i]['id'] != user.id ? '對方: ' : '您: ',
+                                    text: notCompleted.responses?[i]['id'] != user.id
+                                        ? '${L10n.of(context)!.partner}: '
+                                        : '${L10n.of(context)!.you}: ',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: AppColor.primary,

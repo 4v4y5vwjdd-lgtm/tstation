@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
-import 'package:humanize_duration/humanize_duration.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -179,7 +178,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             Row(
                               children: [
                                 Text(
-                                  '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}: ',
+                                  '${L10n.of(context)!.proposeTime}: ',
                                   style: TextStyle(
                                     color: AppColor.title,
                                     fontSize: 14,
@@ -223,18 +222,18 @@ class _ReplyScreenState extends State<ReplyScreen> {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              '${L10n.of(context)!.proposedReasons}: ',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.primary,
-                              ),
-                            ),
                             Flexible(
                               child: Wrap(
                                 runSpacing: 5,
                                 spacing: 5,
                                 children: [
+                                  Text(
+                                    '${L10n.of(context)!.proposedReasons}: ',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.primary,
+                                    ),
+                                  ),
                                   for (var reason in widget.notCompleted.reasons) ...[
                                     Text(
                                       '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
@@ -284,7 +283,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: widget.notCompleted.responses?[i]['id'] != user.id ? '對方: ' : '您: ',
+                                    text: widget.notCompleted.responses?[i]['id'] != user.id
+                                        ? '${L10n.of(context)!.partner}: '
+                                        : '${L10n.of(context)!.you}: ',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: AppColor.primary,
@@ -313,7 +314,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                widget.isOwner ? '請等待接單者回應' : '請等待發單者回應',
+                                L10n.of(context)!
+                                    .waitingRespond(widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer),
                                 style: TextStyle(
                                   color: AppColor.secondary,
                                   fontSize: 18,
@@ -326,15 +328,10 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               CountdownTimer(
                                 endTime: endTime,
                                 widgetBuilder: (context, time) => Text(
-                                  '還剩${humanizeDuration(
+                                  durationFormat(
                                     Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
-                                    language: const ZhTwLanguage(),
-                                    options: const HumanizeOptions(
-                                      units: [Units.day, Units.hour, Units.minute],
-                                      delimiter: '',
-                                      spacer: '',
-                                    ),
-                                  )}',
+                                    TimeFormat.units,
+                                  ),
                                   style: TextStyle(
                                     color: AppColor.title,
                                     fontSize: 14,
@@ -350,8 +347,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             width: MediaQuery.of(context).size.width * 0.9,
                             child: Text(
                               widget.isOwner
-                                  ? '請耐心等待接單者回應，若接單者超時未回應，系統將自動確認任務失敗。'
-                                  : '請耐心等待發單者回應，若發單者超時未回應，系統將自動確認任務完成。',
+                                  ? L10n.of(context)!.dealerWaitingRespondTip
+                                  : L10n.of(context)!.doerWaitingRespondTip,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -367,7 +364,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '請立即回應',
+                                L10n.of(context)!.respondNow,
                                 style: TextStyle(
                                   color: AppColor.secondary,
                                   fontSize: 18,
@@ -377,19 +374,16 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               const SizedBox(
                                 width: 5,
                               ),
-                              Text(
-                                '還剩${humanizeDuration(
-                                  Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
-                                  language: const ZhTwLanguage(),
-                                  options: const HumanizeOptions(
-                                    units: [Units.day, Units.hour, Units.minute],
-                                    delimiter: '',
-                                    spacer: '',
+                              Flexible(
+                                child: Text(
+                                  durationFormat(
+                                    Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
+                                    TimeFormat.units,
                                   ),
-                                )}',
-                                style: TextStyle(
-                                  color: AppColor.title,
-                                  fontSize: 14,
+                                  style: TextStyle(
+                                    color: AppColor.title,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               )
                             ],
@@ -400,7 +394,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           SizedBox(
                             width: MediaQuery.of(context).size.width * 0.9,
                             child: Text(
-                              widget.isOwner ? '若您超時未回應，系統將自動確認任務完成。' : '若您超時未回應，系統將自動確認任務失敗。',
+                              widget.isOwner
+                                  ? L10n.of(context)!.dealerNoRespondTip
+                                  : L10n.of(context)!.doerNoRespondTip,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -441,7 +437,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               minLines: 5,
                               validator: (value) {
                                 if (value == null || value.isEmpty || value.length < 10) {
-                                  return '回應長度不得少於10個字符';
+                                  return L10n.of(context)!.responseLimit;
                                 }
                                 return null;
                               },
@@ -456,7 +452,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Text(
-                      '*${L10n.of(context)!.agreeNotCompleteTip}',
+                      '*${widget.isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColor.paragraph,
@@ -495,9 +491,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               );
                             });
                           },
-                          label: const Text(
-                            '不接受',
-                            style: TextStyle(color: Colors.white),
+                          label: Text(
+                            L10n.of(context)!.reject,
+                            style: const TextStyle(color: Colors.white),
                           ),
                         ),
                       ),
@@ -532,9 +528,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               );
                             });
                           },
-                          label: const Text(
-                            '接受',
-                            style: TextStyle(color: Colors.white),
+                          label: Text(
+                            L10n.of(context)!.accept,
+                            style: const TextStyle(color: Colors.white),
                           ),
                         ),
                       ),

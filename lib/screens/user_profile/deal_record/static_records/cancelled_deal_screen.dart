@@ -82,7 +82,7 @@ class CancelledDealScreen extends StatelessWidget {
                           Row(
                             children: [
                               Text(
-                                '提出者: ',
+                                '${L10n.of(context)!.proposer}: ',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.primary,

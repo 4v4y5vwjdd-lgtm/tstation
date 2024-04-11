@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:humanize_duration/humanize_duration.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as timezone;
+import '../config/definition.dart';
+import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
+import '../main.dart';
 
 int calculateAge(DateTime birthDate) {
   final now = DateTime.now();
@@ -72,11 +76,35 @@ DateTime toUtc(String time) {
   return utcDateTime;
 }
 
-String durationFormat(Duration duration) {
-  String twoDigits(int n) => n.toString().padLeft(2, '0');
-  String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60).abs());
-  String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60).abs());
-  return '$twoDigitMinutes:$twoDigitSeconds';
+enum TimeFormat {
+  standard,
+  units,
+}
+
+String durationFormat(Duration duration, TimeFormat format) {
+  if (format == TimeFormat.standard) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60).abs());
+    String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60).abs());
+    return '$twoDigitMinutes:$twoDigitSeconds';
+  } else {
+    Map<SupportedLocale, HumanizeLanguage> language = {
+      SupportedLocale.zhCn: const ZhCnLanguage(),
+      SupportedLocale.zhHk: const ZhTwLanguage(),
+      SupportedLocale.en: const EnLanguage(),
+    };
+    return L10n.of(navigatorKey.currentContext!)!.timeLeft(
+      humanizeDuration(
+        duration,
+        language: language[AppLocalization.currentLocale] ?? const EnLanguage(),
+        options: HumanizeOptions(
+          units: [Units.day, Units.hour, Units.minute],
+          delimiter: AppLocalization.currentLocale == SupportedLocale.en ? ' ' : '',
+          spacer: AppLocalization.currentLocale == SupportedLocale.en ? ' ' : '',
+        ),
+      ),
+    );
+  }
 }
 
 /// Format errors into map from backend according to field names
