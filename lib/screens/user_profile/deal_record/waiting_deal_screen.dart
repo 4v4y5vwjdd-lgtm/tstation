@@ -91,9 +91,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       if (!mounted) return;
                       genericDialog(
                         context: context,
-                        title: '無法提醒',
-                        msg: '發單者已提出沒有完成',
-                        buttonText: '前往回應',
+                        title: L10n.of(context)!.cannotRemind,
+                        msg: L10n.of(context)!.dealerNotComplete,
+                        buttonText: L10n.of(context)!.goToReply,
                         onDismissed: () async {
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
@@ -112,8 +112,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       if (!mounted) return;
                       genericDialog(
                         context: context,
-                        title: '無法提醒',
-                        msg: '發單者已確認完成',
+                        title: L10n.of(context)!.cannotRemind,
+                        msg: L10n.of(context)!.dealerConfirmed,
                         buttonText: L10n.of(context)!.goToReview,
                         onDismissed: () async {
                           Navigator.of(context).pushReplacement(
@@ -164,9 +164,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
-                        (doerFinish && widget.order.acceptStatusId == 32)
-                            ? L10n.of(context)!.waitForRespond(L10n.of(context)!.doer)
-                            : L10n.of(context)!.notComplete,
+                        L10n.of(context)!.notComplete,
                         style: TextStyle(
                           color: widget.order.acceptStatusId == 32 ? AppColor.paragraph.withOpacity(0.3) : Colors.black,
                           fontSize: 13,
