@@ -4,13 +4,10 @@ enum ApplyStatus {
   notAvailable;
 
   static ApplyStatus fromFieldName(String? name) {
-    switch (name) {
-      case 'applying':
-        return ApplyStatus.applying;
-      case 'cancelled':
-        return ApplyStatus.cancelled;
-      default:
-        return ApplyStatus.notAvailable;
-    }
+    Map<String, ApplyStatus> status = {
+      'applying': ApplyStatus.applying,
+      'cancelled': ApplyStatus.cancelled,
+    };
+    return status[name] ?? ApplyStatus.notAvailable;
   }
 }

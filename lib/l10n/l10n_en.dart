@@ -97,7 +97,7 @@ class L10nEn extends L10n {
   String get publish => 'Publish';
 
   @override
-  String get pReply => 'Reply';
+  String get pReply => 'Reply/Cancel';
 
   @override
   String get pComplete => 'Ongoing';

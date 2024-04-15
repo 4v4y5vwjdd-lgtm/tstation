@@ -97,7 +97,7 @@ class L10nZh extends L10n {
   String get publish => '确定发布';
 
   @override
-  String get pReply => '待回应';
+  String get pReply => '回应/失败';
 
   @override
   String get pComplete => '待完成';
@@ -1431,7 +1431,7 @@ class L10nZhHk extends L10nZh {
   String get publish => '確定發佈';
 
   @override
-  String get pReply => '待回應';
+  String get pReply => '回應/失敗';
 
   @override
   String get pComplete => '待完成';

@@ -277,7 +277,7 @@ abstract class L10n {
   /// No description provided for @pReply.
   ///
   /// In en, this message translates to:
-  /// **'Reply'**
+  /// **'Reply/Cancel'**
   String get pReply;
 
   /// No description provided for @pComplete.

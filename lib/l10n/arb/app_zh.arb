@@ -34,7 +34,7 @@
   "photo": "照片",
   "title": "标题",
   "publish": "确定发布",
-  "pReply": "待回应",
+  "pReply": "回应/失败",
   "pComplete": "待完成",
   "pRate": "待评价",
   "pApply": "待接单",
