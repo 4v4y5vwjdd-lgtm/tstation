@@ -560,7 +560,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                       deal.applicantsId!.isNotEmpty) {
                                                                     genericDialog(
                                                                       context: context,
-                                                                      title: L10n.of(context)!.cantSave,
+                                                                      title: L10n.of(context)!.cantEdit,
                                                                       msg: L10n.of(context)!.userApplying,
                                                                       buttonText: L10n.of(context)!.checkNow,
                                                                       onDismissed: () async {
@@ -630,7 +630,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                               deal.applicantsId!.isNotEmpty) {
                                                                             genericDialog(
                                                                               context: context,
-                                                                              title: L10n.of(context)!.cantSave,
+                                                                              title: L10n.of(context)!.cantEdit,
                                                                               msg: L10n.of(context)!.userApplying,
                                                                               buttonText: L10n.of(context)!.checkNow,
                                                                               onDismissed: () async {

@@ -94,7 +94,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!(_getIt.get<User>().hasPassword ?? false)) {
+      if (!(_user.hasPassword ?? false) && _user.isLoggedIn) {
         await Future.delayed(const Duration(milliseconds: 500), () {
           AppToast.warn(L10n.of(context)!.noPassword);
           if (!mounted) return;

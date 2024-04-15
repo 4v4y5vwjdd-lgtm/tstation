@@ -1192,7 +1192,7 @@ class L10nEn extends L10n {
   String get dealerEdited => 'The dealer has edited the deal.';
 
   @override
-  String get cantSave => 'Cannot save changes';
+  String get cantEdit => 'Cannot Edit';
 
   @override
   String get userApplying => 'There are users applying for this deal.';

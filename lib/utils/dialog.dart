@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
@@ -238,7 +239,7 @@ void showPriceUpdateModal({
                           } else {
                             genericDialog(
                               context: context,
-                              title: L10n.of(context)!.cantSave,
+                              title: L10n.of(context)!.cantEdit,
                               msg: L10n.of(context)!.userApplying,
                               buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
@@ -607,6 +608,8 @@ void applyConfirmationDialog({
       Position? position = await getCurrentPosition();
       myLat = position?.latitude;
       myLng = position?.longitude;
+    } on LocationServiceDisabledException {
+      if (context.mounted) locationServiceDisabledDialog(context);
     } catch (e) {
       if (!context.mounted) return;
       context.loaderOverlay.hide();
@@ -1155,7 +1158,7 @@ void unpublishDealDialog({
                   } else {
                     genericDialog(
                       context: context,
-                      title: L10n.of(context)!.cantSave,
+                      title: L10n.of(context)!.cantEdit,
                       msg: L10n.of(context)!.userApplying,
                       buttonText: L10n.of(context)!.checkNow,
                       onDismissed: () async {
@@ -1818,6 +1821,70 @@ void afterCancelDialog(
           ),
         ],
       ),
+    ],
+  );
+}
+
+void locationServiceDisabledDialog(BuildContext context) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.locationDisabled,
+    msg: L10n.of(context)!.turnOnLocation,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              onPressed: () async {
+                await AppSettings.openAppSettings(type: AppSettingsType.location).then((value) {
+                  Navigator.of(context).pop();
+                });
+              },
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.primary,
+              ),
+              child: Text(
+                '前往設置',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+        ],
+      )
     ],
   );
 }

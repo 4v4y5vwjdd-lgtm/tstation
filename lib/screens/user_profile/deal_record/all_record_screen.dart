@@ -174,7 +174,9 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                                         .firstOrNull !=
                                                     null
                                                 ? L10n.of(context)!.cancelDeal
-                                                : order.acceptStatusName,
+                                                : order.acceptStatusId != 20 && applied(order.applicantsId, user.id)
+                                                    ? L10n.of(context)!.waitingCandidate.replaceAll(RegExp(r'\.'), '')
+                                                    : order.acceptStatusName,
                                         onTap: () async {
                                           Widget page = await pagePresetByStatus(
                                             context: context,

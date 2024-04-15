@@ -55,11 +55,7 @@ class CreateOrderMapState extends State<CreateOrderMap> {
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
-      genericDialog(
-        context: context,
-        title: L10n.of(context)!.locationDisabled,
-        msg: L10n.of(context)!.turnOnLocation,
-      );
+      locationServiceDisabledDialog(context);
       if (kDebugMode) {
         // fake position for debuging
         moveCamera(updateLocation, 22.3027, 114.1772, 16.0);

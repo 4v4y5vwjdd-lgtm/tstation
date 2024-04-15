@@ -98,7 +98,7 @@ class _DealGridViewState extends State<DealGridView> {
       _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
-      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) locationServiceDisabledDialog(context);
     } finally {
       if (mounted) {
         context.loaderOverlay.hide();

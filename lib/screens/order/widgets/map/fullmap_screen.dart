@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -14,6 +15,7 @@ import 'package:logger/logger.dart';
 
 import '../../../../exceptions/google_map_api_disabled_exception.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../main.dart';
 import '../../../../models/address.dart';
 import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
@@ -65,11 +67,7 @@ class FullMapScreenState extends State<FullMapScreen> {
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
-      genericDialog(
-        context: context,
-        title: L10n.of(context)!.locationDisabled,
-        msg: L10n.of(context)!.turnOnLocation,
-      );
+      locationServiceDisabledDialog(navigatorKey.currentContext!);
     });
   }
 
@@ -271,26 +269,31 @@ class FullMapScreenState extends State<FullMapScreen> {
   Future<void> _generateMarkers() async {
     _markers['1'] = widget.orderMarker;
     setState(() {});
-    final currentposition = await getCurrentPosition();
-    if (!mounted) return;
-    Map<String, dynamic> data = {
-      'id': '2',
-      'position': LatLng(currentposition!.latitude, currentposition.longitude),
-      'assetPath': 'assets/images/myicon.png',
-      'infoWindow': InfoWindow(title: L10n.of(context)!.yourLocation)
-    };
+    try {
+      final currentposition = await getCurrentPosition();
 
-    Uint8List markerIconBytes = await getBytesFromAsset(data['assetPath'], 80);
-    BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
+      if (!mounted) return;
+      Map<String, dynamic> data = {
+        'id': '2',
+        'position': LatLng(currentposition!.latitude, currentposition.longitude),
+        'assetPath': 'assets/images/myicon.png',
+        'infoWindow': InfoWindow(title: L10n.of(context)!.yourLocation)
+      };
 
-    _markers['2'] = Marker(
-      markerId: const MarkerId('2'),
-      position: data['position'],
-      infoWindow: data['infoWindow'],
-      icon: markerIcon,
-      zIndex: 1,
-    );
-    setState(() {});
+      Uint8List markerIconBytes = await getBytesFromAsset(data['assetPath'], 80);
+      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
+
+      _markers['2'] = Marker(
+        markerId: const MarkerId('2'),
+        position: data['position'],
+        infoWindow: data['infoWindow'],
+        icon: markerIcon,
+        zIndex: 1,
+      );
+      setState(() {});
+    } on LocationServiceDisabledException {
+      if (mounted) locationServiceDisabledDialog(context);
+    }
   }
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {

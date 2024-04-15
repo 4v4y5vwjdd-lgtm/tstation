@@ -365,7 +365,7 @@ class L10nZh extends L10n {
   String get haveNo => '没有';
 
   @override
-  String get finishTime => '接者完成';
+  String get finishTime => '完成时间';
 
   @override
   String get confirmTime => '确认时间';
@@ -1173,7 +1173,7 @@ class L10nZh extends L10n {
   String get dealerEdited => '发单者更改了任务资料';
 
   @override
-  String get cantSave => '未能储存';
+  String get cantEdit => '未能编辑';
 
   @override
   String get userApplying => '任务有用户申请中';
@@ -1696,7 +1696,7 @@ class L10nZhHk extends L10nZh {
   String get haveNo => '沒有';
 
   @override
-  String get finishTime => '接者完成';
+  String get finishTime => '完成時間';
 
   @override
   String get confirmTime => '確認時間';
@@ -2504,7 +2504,7 @@ class L10nZhHk extends L10nZh {
   String get dealerEdited => '發單者更改了任務資料';
 
   @override
-  String get cantSave => '未能儲存';
+  String get cantEdit => '未能編輯';
 
   @override
   String get userApplying => '任務有用戶申請中';

@@ -164,7 +164,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                         child: IntlPhoneField(
                           dropdownIcon: Icon(
                             Icons.arrow_drop_down,
@@ -184,7 +184,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                             counterText: '',
                             label: Text(L10n.of(context)!.phoneNumber),
                             errorText: errorMsg?['phone'],
-                            contentPadding: const EdgeInsets.only(bottom: 8.0),
+                            contentPadding: const EdgeInsets.only(bottom: 16.0),
                           ),
                           onChanged: (phone) {
                             setState(() {

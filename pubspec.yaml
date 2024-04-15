@@ -29,6 +29,7 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   app_links: ^4.0.0
+  app_settings: ^5.1.1
   badges: ^3.1.1
   cached_network_image: ^3.3.0
   collection: ^1.18.0

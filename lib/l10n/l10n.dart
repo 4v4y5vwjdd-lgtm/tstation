@@ -2338,11 +2338,11 @@ abstract class L10n {
   /// **'The dealer has edited the deal.'**
   String get dealerEdited;
 
-  /// No description provided for @cantSave.
+  /// No description provided for @cantEdit.
   ///
   /// In en, this message translates to:
-  /// **'Cannot save changes'**
-  String get cantSave;
+  /// **'Cannot Edit'**
+  String get cantEdit;
 
   /// No description provided for @userApplying.
   ///

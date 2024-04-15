@@ -121,8 +121,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware
-    } on LocationServiceException catch (l) {
-      if (context.mounted) AppToast.warn(l.msg);
+    } on LocationServiceException {
+      if (mounted) locationServiceDisabledDialog(context);
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
       if (mounted) AppToast.warn(L10n.of(context)!.failedToSearch);

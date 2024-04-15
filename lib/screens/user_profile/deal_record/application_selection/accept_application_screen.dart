@@ -390,23 +390,27 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         ),
                       );
                     },
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 12,
+                    child: Container(
+                      color: Colors.transparent,
+                      padding: const EdgeInsets.fromLTRB(2, 2, 0, 2),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 12,
+                            ),
                           ),
-                        ),
-                        Icon(
-                          Symbols.chevron_right,
-                          color: AppColor.paragraph,
-                          size: 15,
-                        ),
-                      ],
+                          Icon(
+                            Symbols.chevron_right,
+                            color: AppColor.paragraph,
+                            size: 15,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   child: Padding(

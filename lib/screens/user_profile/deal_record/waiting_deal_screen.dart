@@ -466,7 +466,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               child: Column(
                 children: [
                   LayoutBox(
-                    title: L10n.of(context)!.inProgress,
+                    title: widget.isOwner ? widget.order.statusName : widget.order.acceptStatusName,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                       child: Row(
@@ -580,9 +580,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                 ],
                               )
                             ],
-                            if (widget.isOwner &&
-                                widget.order.evident == null &&
-                                widget.order.completeTime != null) ...[
+                            if (widget.isOwner && widget.order.evident == null && widget.order.completeTime != null ||
+                                widget.enableReminder) ...[
                               const SizedBox(
                                 height: 5,
                               ),

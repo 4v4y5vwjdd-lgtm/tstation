@@ -10,6 +10,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../models/order.dart';
 import '../screens/order/widgets/map/fullmap_screen.dart';
 import '../styles/color.dart';
+import '../utils/dialog.dart';
 import '../utils/location.dart';
 import '../utils/toast.dart';
 
@@ -33,7 +34,7 @@ class ViewOrderMapState extends State<ViewOrderMap> {
       if (position == null) return;
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
     }).onError((error, stackTrace) {
-      AppToast.info(error.toString());
+      if (context.mounted) locationServiceDisabledDialog(context);
       if (kDebugMode) {
         // fake position for debuging
         moveCamera(updateLocation, 22.3027, 114.1772, 16.0);

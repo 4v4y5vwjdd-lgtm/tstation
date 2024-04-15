@@ -391,7 +391,7 @@
   "refresh": "Refresh",
   "newVersionDeal": "This deal has a newer version",
   "dealerEdited": "The dealer has edited the deal.",
-  "cantSave": "Cannot save changes",
+  "cantEdit": "Cannot Edit",
   "userApplying": "There are users applying for this deal.",
   "checkNow": "Check Now",
   "turnOnLocation": "Please enable device's location permission",

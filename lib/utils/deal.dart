@@ -54,30 +54,30 @@ Future<Widget> pagePresetByStatus({
     }
   }
   // doer not selected case
-  if (applied(order.applicantsId, user.id) &&
-      order.finalApplicant?.id != user.id &&
-      order.statusId != 15 &&
-      order.statusId != 17 &&
-      order.statusId != 18) {
-    return ViewOrderScreen(
-      enableShare: true,
-      btnDescription: '*${L10n.of(context)!.notSelectedTip}',
-      order: order,
-      floatingButtonText: Text(
-        L10n.of(context)!.cancelApply,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
+  if (order.acceptStatusId != 20 && applied(order.applicantsId, user.id)) {
+    if (order.statusId == 15 || order.statusId == 18) {
+      return Container();
+    } else {
+      return ViewOrderScreen(
+        enableShare: true,
+        btnDescription: '*${L10n.of(context)!.notSelectedTip}',
+        order: order,
+        floatingButtonText: Text(
+          L10n.of(context)!.cancelApply,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+          ),
         ),
-      ),
-      floatingButtonAction: () {
-        cancelApplyDialog(
-          context: context,
-          order: order,
-        );
-      },
-      floatingButtonColor: AppColor.primary,
-    );
+        floatingButtonAction: () {
+          cancelApplyDialog(
+            context: context,
+            order: order,
+          );
+        },
+        floatingButtonColor: AppColor.primary,
+      );
+    }
   }
   switch (statusId) {
     case 11:
@@ -144,7 +144,7 @@ Future<Widget> pagePresetByStatus({
                   if ((deal as Order).applicantsId != null && deal.applicantsId!.isNotEmpty) {
                     genericDialog(
                       context: context,
-                      title: L10n.of(context)!.cantSave,
+                      title: L10n.of(context)!.cantEdit,
                       msg: L10n.of(context)!.userApplying,
                       buttonText: L10n.of(context)!.checkNow,
                       onDismissed: () async {
