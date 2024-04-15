@@ -440,5 +440,6 @@
   "timeLeft": "還剩{time}",
   "proposer": "提出者",
   "you": "您",
-  "partner": "對方"
+  "partner": "對方",
+  "goToSettings": "前往設置"
 }

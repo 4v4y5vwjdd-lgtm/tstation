@@ -442,5 +442,6 @@
   "timeLeft": "{time} left",
   "proposer": "Proposer",
   "you": "You",
-  "partner": "Partner"
+  "partner": "Partner",
+  "goToSettings": "Go To Settings"
 }

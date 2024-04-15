@@ -93,11 +93,7 @@ class _SearchScreenState extends State<SearchScreen> {
             onChanged: (option, ordering) async {
               if (option == SortingOption.distance && !(await Geolocator.isLocationServiceEnabled())) {
                 if (!context.mounted) return;
-                genericDialog(
-                  context: context,
-                  title: L10n.of(context)!.locationDisabled,
-                  msg: L10n.of(context)!.turnOnLocation,
-                );
+                locationServiceDisabledDialog(context);
               } else {
                 setState(() {
                   _updateSortingOption(option, ordering);
@@ -251,11 +247,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none &&
                     !(await Geolocator.isLocationServiceEnabled())) {
                   if (!context.mounted) return;
-                  genericDialog(
-                    context: context,
-                    title: L10n.of(context)!.locationDisabled,
-                    msg: L10n.of(context)!.turnOnLocation,
-                  );
+                  locationServiceDisabledDialog(context);
                   return;
                 }
                 if (!context.mounted) return;

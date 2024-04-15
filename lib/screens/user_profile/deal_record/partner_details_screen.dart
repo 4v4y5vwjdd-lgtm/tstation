@@ -120,7 +120,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       context.loaderOverlay.show();
       await _fetch();
       if (!mounted) return;
-      Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
+      Map<String, List<dynamic>> criteria = Review.criteriaNames!;
       for (var reason in criteria['post'] ?? []) {
         postCriteria.add(
           Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),

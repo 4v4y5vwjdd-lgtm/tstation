@@ -40,9 +40,9 @@ class _RatingRecordState extends State<RatingRecord> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       List criteria = [];
       if (widget.isPost) {
-        criteria = (await Review.getCriteria(context))['post']!;
+        criteria = Review.criteriaNames!['post']!;
       } else {
-        criteria = (await Review.getCriteria(context))['do']!;
+        criteria = Review.criteriaNames!['do']!;
       }
       for (var c in criteria) {
         ratingTexts.add(
@@ -149,7 +149,7 @@ class _RatingRecordState extends State<RatingRecord> {
                             width: 2,
                           ),
                           Text(
-                            widget.review.criteria![i].toString(),
+                            widget.review.criteriaScores![i].toString(),
                             style: TextStyle(
                               color: AppColor.secondary,
                               fontSize: 13,

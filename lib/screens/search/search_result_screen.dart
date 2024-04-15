@@ -310,11 +310,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     onChanged: (option, ordering) async {
                       if (option == SortingOption.distance && !(await Geolocator.isLocationServiceEnabled())) {
                         if (!context.mounted) return;
-                        genericDialog(
-                          context: context,
-                          title: L10n.of(context)!.locationDisabled,
-                          msg: L10n.of(context)!.turnOnLocation,
-                        );
+                        locationServiceDisabledDialog(context);
                       } else {
                         _updateSortingOption(option, ordering);
                         for (SortingOption key in _query.sortingOptions!.keys) {

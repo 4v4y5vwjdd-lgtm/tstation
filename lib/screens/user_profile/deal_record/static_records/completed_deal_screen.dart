@@ -55,9 +55,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
       List criteria = [];
 
       if (widget.doRecord) {
-        criteria = (await Review.getCriteria(context))['do']!;
+        criteria = Review.criteriaNames!['do']!;
       } else {
-        criteria = (await Review.getCriteria(context))['post']!;
+        criteria = Review.criteriaNames!['post']!;
       }
       for (var c in criteria) {
         ratingTexts.add(
@@ -267,7 +267,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                             mainAxisSpacing: 8,
                                             shrinkWrap: true,
                                             crossAxisCount: 2,
-                                            itemCount: widget.review?.criteria?.length,
+                                            itemCount: widget.review?.criteriaScores?.length,
                                             itemBuilder: (context, index) => Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
@@ -282,7 +282,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                                   width: 5,
                                                 ),
                                                 Text(
-                                                  (widget.review?.criteria?[index] ?? 0).toString(),
+                                                  (widget.review?.criteriaScores?[index] ?? 0).toString(),
                                                   style: TextStyle(
                                                     color: AppColor.secondary,
                                                     fontWeight: FontWeight.w600,
@@ -334,7 +334,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                   title: L10n.of(context)!.dealDetail,
                   child: Column(
                     children: [
-                      if (user.id == widget.order.owner?.id || user.id == widget.doer.id)
+                      if (user.id == widget.order.owner?.id)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                           child: Column(

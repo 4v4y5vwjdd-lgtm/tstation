@@ -1331,6 +1331,9 @@ class L10nZh extends L10n {
 
   @override
   String get partner => '对方';
+
+  @override
+  String get goToSettings => '前往设置';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2662,4 +2665,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get partner => '對方';
+
+  @override
+  String get goToSettings => '前往設置';
 }

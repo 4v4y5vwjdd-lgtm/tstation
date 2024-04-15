@@ -77,9 +77,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
       List criteria = [];
 
       if (widget.isOwner) {
-        criteria = (await Review.getCriteria(context))['do']!;
+        criteria = Review.criteriaNames!['do']!;
       } else {
-        criteria = (await Review.getCriteria(context))['post']!;
+        criteria = Review.criteriaNames!['post']!;
       }
       for (var c in criteria) {
         ratingTexts.add(

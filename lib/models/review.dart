@@ -13,7 +13,7 @@ class Review {
   final String reviewerName;
   final int recipientId;
   final String? rating;
-  final List<int>? criteria;
+  final List<int>? criteriaScores;
   final String? description;
   final bool published;
   final DateTime createTime;
@@ -26,7 +26,7 @@ class Review {
     required this.reviewerName,
     required this.recipientId,
     required this.rating,
-    required this.criteria,
+    required this.criteriaScores,
     required this.description,
     required this.published,
     required this.createTime,
@@ -41,13 +41,15 @@ class Review {
       reviewerName: json['reviewer_name'],
       recipientId: json['recipient_id'],
       rating: json['rating'],
-      criteria: [json['criteria1'], json['criteria2'], json['criteria3'], json['criteria4']],
+      criteriaScores: [json['criteria1'], json['criteria2'], json['criteria3'], json['criteria4']],
       description: json['des'],
       published: json['published'] == 1,
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
     );
   }
+
+  static Map<String, List<dynamic>>? criteriaNames;
 
   static Future<PaginatedData<List<Review>>?> fetchPartnerReviews(
     BuildContext context, {
@@ -69,20 +71,19 @@ class Review {
     );
   }
 
-  static Future<Map<String, List<dynamic>>> getCriteria(
+  static Future<void> getCriteria(
     BuildContext context,
   ) async {
     var res = await Api().get(
       path: '/api/review/criteria',
     );
     if (res?.success ?? false) {
-      return {
+      criteriaNames = {
         'post': res?.data!['post'],
         'do': res?.data!['do'],
       };
     } else {
       AppToast.alert(res?.message ?? '');
-      return {};
     }
   }
 

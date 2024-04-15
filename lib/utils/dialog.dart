@@ -1875,7 +1875,7 @@ void locationServiceDisabledDialog(BuildContext context) {
                 backgroundColor: AppColor.primary,
               ),
               child: Text(
-                '前往設置',
+                L10n.of(context)!.goToSettings,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,

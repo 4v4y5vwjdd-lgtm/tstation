@@ -18,6 +18,7 @@ import 'config/package.dart';
 import 'config/routes.dart';
 import 'enums/page_component.dart';
 import 'l10n/l10n.dart';
+import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
 import 'services/api.dart';
@@ -130,13 +131,14 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           AppColor.setProperty(key, newColor[index]);
         }
       });
-      await Api().get(path: '/api/settings/pages')?.then((value) {
-        var paymentPage = (value.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
-        Global.settings['payment_page'] = <PageComponent, Translation>{};
-        Global.settings['payment_page'][PageComponent.title] = Translation.fromFieldName('page', paymentPage);
-        Global.settings['payment_page'][PageComponent.details] = Translation.fromFieldName('details', paymentPage);
-      });
+
+      var paymentPage = (res.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
+      Global.settings['payment_page'] = <PageComponent, Translation>{};
+      Global.settings['payment_page'][PageComponent.title] = Translation.fromFieldName('page', paymentPage);
+      Global.settings['payment_page'][PageComponent.details] = Translation.fromFieldName('details', paymentPage);
       AppConnectivity.shareUrl = Global.settings['share_url'];
+
+      if (mounted) await Review.getCriteria(context);
       tz.initializeTimeZones();
       timeago.setLocaleMessages('en', CustomEnMessages());
       timeago.setLocaleMessages('zh', CustomZhHKMessages());

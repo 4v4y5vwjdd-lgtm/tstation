@@ -87,7 +87,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
         _controller = null;
       }
       if (!mounted) return;
-      Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
+      Map<String, List<dynamic>> criteria = Review.criteriaNames!;
       for (var reason in criteria['post'] ?? []) {
         postCriteria.add(
           Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
