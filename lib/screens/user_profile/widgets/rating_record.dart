@@ -65,7 +65,6 @@ class _RatingRecordState extends State<RatingRecord> {
               builder: (context) => CompletedDealScreen(
                 order: deal,
                 review: widget.review,
-                enablePaymentDetails: false,
                 doRecord: !widget.isPost,
               ),
             ),

@@ -24,7 +24,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import 'package:path/path.dart' as path;
-import '../settings/setting_screen.dart';
+import '../setting_screen.dart';
 import 'title_change_screen.dart';
 import 'widget/text_field_edit_screen.dart';
 

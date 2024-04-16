@@ -10,7 +10,7 @@ import '../models/optional.dart';
 import '../models/search_query.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
-import '../screens/user_profile/settings/setting_screen.dart';
+import '../screens/settings/setting_screen.dart';
 import '../styles/color.dart';
 import '../utils/deal.dart';
 import '../utils/dialog.dart';

@@ -351,7 +351,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                   builder: (context) => CompletedDealScreen(
                                                     order: order,
                                                     review: review,
-                                                    enablePaymentDetails: false,
                                                     doRecord: true,
                                                   ),
                                                 ),

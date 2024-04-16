@@ -22,13 +22,11 @@ GetIt _getIt = GetIt.instance;
 class CompletedDealScreen extends StatefulWidget {
   final Order order;
   final Review? review;
-  final bool enablePaymentDetails;
   final bool doRecord;
   const CompletedDealScreen({
     super.key,
     required this.order,
     required this.review,
-    this.enablePaymentDetails = true,
     required this.doRecord,
   });
 

@@ -22,7 +22,7 @@ import '../screens/order/order_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
-import '../screens/user_profile/settings/setting_screen.dart';
+import '../screens/settings/setting_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
 import '../utils/dialog.dart';

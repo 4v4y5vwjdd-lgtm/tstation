@@ -31,7 +31,7 @@ import 'deal_record/partner_do_deal_screen.dart';
 import 'deal_record/partner_post_deal_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'deal_record/static_records/rating_records_screen.dart';
-import 'info_edit/user_info_screen.dart';
+import '../settings/info_edit/user_info_screen.dart';
 import 'payment_record/payment_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;

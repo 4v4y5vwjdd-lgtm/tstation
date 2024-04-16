@@ -346,7 +346,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                       builder: (context) => CompletedDealScreen(
                                                         order: order,
                                                         review: review,
-                                                        enablePaymentDetails: false,
                                                         doRecord: false,
                                                       ),
                                                     ),

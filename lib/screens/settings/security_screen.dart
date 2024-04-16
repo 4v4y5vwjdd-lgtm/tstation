@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-import '../../../l10n/l10n.dart';
-import '../../../models/user.dart';
-import '../../../styles/box_decoration.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../info_edit/phone_number_change_screen.dart';
-import '../info_edit/pwd_auth_screen.dart';
+import '../../l10n/l10n.dart';
+import '../../models/user.dart';
+import '../../styles/box_decoration.dart';
+import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
+import 'info_edit/phone_number_change_screen.dart';
+import 'info_edit/pwd_auth_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 

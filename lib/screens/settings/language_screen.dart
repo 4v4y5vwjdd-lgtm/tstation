@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
-import '../../../l10n/l10n.dart';
-import '../../../main.dart';
-import '../../../services/local_storage.dart';
-import '../../../styles/box_decoration.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../../../utils/toast.dart';
+import '../../config/definition.dart';
+import '../../enums/supported_locale.dart';
+import '../../l10n/l10n.dart';
+import '../../main.dart';
+import '../../services/local_storage.dart';
+import '../../styles/box_decoration.dart';
+import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
+import '../../utils/toast.dart';
 
 class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});

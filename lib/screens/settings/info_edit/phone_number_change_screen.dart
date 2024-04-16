@@ -15,7 +15,7 @@ import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/toast.dart';
-import '../settings/security_screen.dart';
+import '../security_screen.dart';
 import '../../../widgets/screen/otp_input_screen.dart';
 
 class PhoneNumberChangeScreen extends StatefulWidget {
