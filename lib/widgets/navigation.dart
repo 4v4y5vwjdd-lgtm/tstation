@@ -561,8 +561,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   void _onItemClick(int index) async {
-    if (!_getIt<User>().isLoggedIn && (pages[index] is UserProfileScreen || pages[index] is NotificationScreen)) {
-      Navigator.pushNamed(context, '/login');
+    if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const AuthenticationScreen(),
+        ),
+      );
     } else {
       setState(() {
         Global.lastIndex = _currentIndex;

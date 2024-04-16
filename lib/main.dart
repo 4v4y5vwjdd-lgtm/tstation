@@ -16,7 +16,6 @@ import 'package:intl_phone_field/countries.dart' as intl_phone;
 
 import 'config/definition.dart';
 import 'config/package.dart';
-import 'config/routes.dart';
 import 'enums/page_component.dart';
 import 'l10n/l10n.dart';
 import 'models/review.dart';
@@ -252,7 +251,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             done: const DealAppLayout(index: 0),
             initialUri: initLink,
           ),
-          routes: routes,
           scrollBehavior: const CustomScrollBehavior(),
         ),
       ),

@@ -10,6 +10,7 @@ class NotCompleted {
   final DateTime createTime;
   final DateTime updateTime;
 
+  /// Not completed deal record
   NotCompleted({
     this.comment,
     required this.reasons,

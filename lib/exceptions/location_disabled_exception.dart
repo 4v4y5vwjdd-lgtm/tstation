@@ -1,0 +1,1 @@
+class LocationDisabledException implements Exception {}

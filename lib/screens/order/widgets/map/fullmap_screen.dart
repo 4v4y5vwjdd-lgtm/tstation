@@ -14,8 +14,8 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../../../exceptions/google_map_api_disabled_exception.dart';
+import '../../../../exceptions/location_disabled_exception.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../main.dart';
 import '../../../../models/address.dart';
 import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
@@ -67,7 +67,9 @@ class FullMapScreenState extends State<FullMapScreen> {
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
-      locationServiceDisabledDialog(navigatorKey.currentContext!);
+      if (error is LocationDisabledException) {
+        locationServiceDisabledDialog(context);
+      }
     });
   }
 
@@ -191,8 +193,8 @@ class FullMapScreenState extends State<FullMapScreen> {
                 onCameraIdle: _onCameraIdle,
               ),
               Positioned(
-                top: MediaQuery.of(context).size.height * 0.825,
-                right: 10.0,
+                bottom: 105,
+                right: 11.0,
                 child: Align(
                   alignment: Alignment.topRight,
                   child: Container(
@@ -200,19 +202,28 @@ class FullMapScreenState extends State<FullMapScreen> {
                     width: 40.0,
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.8),
-                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                      borderRadius: const BorderRadius.all(Radius.circular(5.0)),
                     ),
-                    child: IconButton(
-                        icon: const Icon(Icons.person),
-                        onPressed: () async {
-                          await moveCurrentPosition(updateLocation: false);
-                        }),
+                    child: TextButton(
+                      child: Image.asset('assets/images/myicon.png'),
+                      onPressed: () async {
+                        await moveCurrentPosition(updateLocation: false);
+                      },
+                    ),
                   ),
                 ),
               ),
               Positioned(
-                top: MediaQuery.of(context).size.height * 0.77,
-                right: 10.0,
+                bottom: 150,
+                right: 11.0,
                 child: Align(
                   alignment: Alignment.topRight,
                   child: Container(
@@ -220,10 +231,18 @@ class FullMapScreenState extends State<FullMapScreen> {
                     width: 40.0,
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.8),
-                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      borderRadius: const BorderRadius.all(Radius.circular(5.0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
                     ),
-                    child: IconButton(
-                      icon: const Icon(Icons.location_on),
+                    child: TextButton(
+                      child: Image.asset('assets/images/dealicon.png'),
                       onPressed: () {
                         _mapController.animateCamera(
                           CameraUpdate.newLatLng(

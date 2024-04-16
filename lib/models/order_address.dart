@@ -3,7 +3,7 @@ import '../enums/preset_address_type.dart';
 import 'address.dart';
 import 'translation.dart';
 
-/// A dataclass representing table "deal_address".
+/// A dataclass representing table `deal_address`.
 class OrderAddress extends Address {
   final int id;
   final String? googleMapId;

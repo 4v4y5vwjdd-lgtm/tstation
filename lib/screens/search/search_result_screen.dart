@@ -10,7 +10,7 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
-import '../../exceptions/location_service_exception.dart';
+import '../../exceptions/location_disabled_exception.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/optional.dart';
@@ -121,7 +121,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware
-    } on LocationServiceException {
+    } on LocationDisabledException {
       if (mounted) locationServiceDisabledDialog(context);
     } catch (e, s) {
       GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);

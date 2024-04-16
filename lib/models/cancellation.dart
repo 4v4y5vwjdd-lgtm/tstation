@@ -9,6 +9,7 @@ class Cancellation {
   final Partner partner;
   final DateTime? startTime;
 
+  /// Cancelled deal record
   Cancellation({
     required this.details,
     required this.cancelUser,
