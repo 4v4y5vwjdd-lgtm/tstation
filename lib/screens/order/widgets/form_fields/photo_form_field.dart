@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../utils/fileio.dart';
 
+import '../../../../utils/misc.dart';
 import '../../../../utils/toast.dart';
 import 'photo_selection_display.dart';
 import 'package:path/path.dart' as path;
@@ -46,7 +47,8 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   bool isLoading = true;
 
   void _openPicker(FormFieldState<List<File>> state) async {
-    final images = await _picker.openPicker(
+    await _picker
+        .openPicker(
       pickerOptions: HLPickerOptions(
         maxSelectedAssets: widget.capacity - _selectedImages.length,
         mediaType: MediaType.image,
@@ -60,22 +62,26 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         tapHereToChangeText: L10n.of(context)!.changeAlbum,
         cancelText: L10n.of(context)!.cancel,
       ),
+    )
+        .then(
+      (images) async {
+        closeKeyboard();
+        // Fix orientation
+        Directory tempDir = await getTemporaryDirectory();
+        for (var image in images) {
+          String filename = DateTime.timestamp().toString();
+          String extension = path.extension(image.path).substring(1);
+          File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
+          imageCopied.writeAsBytesSync(File(image.path).readAsBytesSync());
+          File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
+          _selectedImages.add(finalImg);
+        }
+        setState(() {
+          widget.onChanged?.call(_selectedImages);
+          state.didChange(_selectedImages);
+        });
+      },
     );
-
-    // Fix orientation
-    Directory tempDir = await getTemporaryDirectory();
-    for (var image in images) {
-      String filename = DateTime.timestamp().toString();
-      String extension = path.extension(image.path).substring(1);
-      File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-      imageCopied.writeAsBytesSync(File(image.path).readAsBytesSync());
-      File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-      _selectedImages.add(finalImg);
-    }
-    setState(() {
-      widget.onChanged?.call(_selectedImages);
-      state.didChange(_selectedImages);
-    });
   }
 
   List<Uri?>? thumbnails;

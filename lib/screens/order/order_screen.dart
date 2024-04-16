@@ -268,37 +268,32 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 6.0),
                 ),
-                GestureDetector(
-                  onTap: () {
-                    closeKeyboard();
-                  },
-                  child: TitledTextFormField(
-                    title: Text(
-                      L10n.of(context)!.photo,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColor.title,
-                      ),
+                TitledTextFormField(
+                  title: Text(
+                    L10n.of(context)!.photo,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
                     ),
-                    field: PhotoFormField(
-                      thumbnails: (widget.order?.thumbUrls.isNotEmpty ?? false) ? widget.order?.thumbUrls : null,
-                      initialValues: widget.order?.imageUrls != null
-                          ? {
-                              'imageUrls': widget.order?.imageUrls,
-                              'imageNames': widget.order?.imageNames,
-                            }
-                          : null,
-                      boxWidth: 120,
-                      boxHeight: 120,
-                      onChanged: (images) => _selectedImages = images,
-                      onLoaded: (isLoading) {
-                        setState(() {
-                          _isLoading = isLoading;
-                        });
-                      },
-                    ),
-                    padding: EdgeInsets.zero,
                   ),
+                  field: PhotoFormField(
+                    thumbnails: (widget.order?.thumbUrls.isNotEmpty ?? false) ? widget.order?.thumbUrls : null,
+                    initialValues: widget.order?.imageUrls != null
+                        ? {
+                            'imageUrls': widget.order?.imageUrls,
+                            'imageNames': widget.order?.imageNames,
+                          }
+                        : null,
+                    boxWidth: 120,
+                    boxHeight: 120,
+                    onChanged: (images) => _selectedImages = images,
+                    onLoaded: (isLoading) {
+                      setState(() {
+                        _isLoading = isLoading;
+                      });
+                    },
+                  ),
+                  padding: EdgeInsets.zero,
                 ),
                 const SizedBox(
                   height: 5,
