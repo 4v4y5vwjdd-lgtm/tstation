@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>deal</string>
+	<string>Deal</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,19 +25,19 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app requires access to the photo library</string>
+	<string>Deal requires access to the photo library</string>
 	<key>NSCameraUsageDescription</key>
-	<string>This app requires access to the camera</string>
+	<string>Deal requires access to the camera</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>This app requires access to the microphone</string>
+	<string>Deal requires access to the microphone</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs location when in use</string>
+	<string>Deal needs location when in use</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Always and when in use!</string>
+	<string>Deal needs location when in use</string>
 	<key>NSLocationUsageDescription</key>
-	<string>Older devices need location.</string>
+	<string>Deal needs location when in use</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Can I have location always?</string>
+	<string>Deal needs location when in use</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
