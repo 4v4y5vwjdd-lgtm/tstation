@@ -255,16 +255,11 @@ Future<Widget> pagePresetByStatus({
       }
 
       Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
-
-      Partner doer = order.finalApplicant!;
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CompletedDealScreen(
         order: order,
-        dealer: order.owner!,
-        doer: doer,
-        payment: order.payment,
         review: review,
         doRecord: false,
       );
@@ -407,16 +402,11 @@ Future<Widget> pagePresetByStatus({
 
       Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
 
-      Partner doer = order.finalApplicant!;
-
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CompletedDealScreen(
         order: order,
-        doer: doer,
-        dealer: order.owner!,
-        payment: order.payment,
         review: review,
         doRecord: true,
       );

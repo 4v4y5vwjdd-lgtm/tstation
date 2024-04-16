@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../config/definition.dart';
 import '../enums/apply_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
@@ -70,6 +71,9 @@ class Partner {
   }) async {
     var res = await Api().get(
       path: '/api/review/score/$id',
+      queries: {
+        'country_code': AppLocalization.currentCountryCode,
+      },
     );
     if (res?.success ?? false) {
       return res!.data!;

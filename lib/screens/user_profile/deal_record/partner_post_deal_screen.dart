@@ -15,7 +15,6 @@ import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
-import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../utils/dialog.dart';
@@ -334,7 +333,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                   DateTime(1980, 1, 1, 0, 0),
                                               onTap: () async {
                                                 context.loaderOverlay.show();
-                                                Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                                 Partner doer = order.finalApplicant!;
                                                 Review? review = await Order.getReview(
                                                     recipientId: order.owner!.id, dealId: order.id);
@@ -347,10 +345,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                     MaterialPageRoute(
                                                       builder: (context) => CompletedDealScreen(
                                                         order: order,
-                                                        doer: doer,
-                                                        dealer: order.owner!,
                                                         review: review,
-                                                        payment: payment,
                                                         enablePaymentDetails: false,
                                                         doRecord: false,
                                                       ),

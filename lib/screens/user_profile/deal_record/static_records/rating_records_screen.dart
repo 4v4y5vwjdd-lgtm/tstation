@@ -74,6 +74,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
           query: {
             'rating': level.name,
             'page': _page[level].toString(),
+            'country_code': AppLocalization.currentCountryCode,
           },
         );
       }

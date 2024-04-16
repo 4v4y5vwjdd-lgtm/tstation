@@ -73,7 +73,6 @@ class _OrderScreenState extends State<OrderScreen> {
     _contentController.text = widget.order?.details ?? '';
     _selectedAddress = widget.order?.address;
     _selectedTags = widget.order?.tags;
-    print(widget.order);
     super.initState();
   }
 

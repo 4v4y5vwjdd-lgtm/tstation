@@ -339,7 +339,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                               DateTime(1980, 1, 1),
                                           onTap: () async {
                                             context.loaderOverlay.show();
-                                            Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
                                             Partner doer = order.finalApplicant!;
                                             Review? review =
                                                 await Order.getReview(recipientId: doer.id, dealId: order.id);
@@ -351,10 +350,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                 MaterialPageRoute(
                                                   builder: (context) => CompletedDealScreen(
                                                     order: order,
-                                                    doer: doer,
-                                                    dealer: order.owner!,
                                                     review: review,
-                                                    payment: payment,
                                                     enablePaymentDetails: false,
                                                     doRecord: true,
                                                   ),

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../services/api.dart';
 
 import '../utils/toast.dart';
-import 'order.dart';
 import 'paginated_data.dart';
 
 class Review {
@@ -85,9 +84,5 @@ class Review {
     } else {
       AppToast.alert(res?.message ?? '');
     }
-  }
-
-  Future<Order?> deal(BuildContext context) async {
-    return (await Order.getDealById(context: context, ids: dealId));
   }
 }

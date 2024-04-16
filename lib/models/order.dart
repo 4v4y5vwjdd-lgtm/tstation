@@ -181,7 +181,7 @@ class Order {
       opposingUserId: json['partner_id'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
       finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
-      reviews: (json['reviews'] as List).isNotEmpty
+      reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
           ? [for (var review in json['reviews'] as List) Review.fromJson(review)]
           : [],
       createTime: toUtc(json['created_at']),

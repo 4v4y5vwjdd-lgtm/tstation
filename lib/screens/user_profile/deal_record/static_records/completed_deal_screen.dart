@@ -7,8 +7,6 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
-import '../../../../models/partner.dart';
-import '../../../../models/payment.dart';
 import '../../../../models/review.dart';
 import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
@@ -23,19 +21,13 @@ GetIt _getIt = GetIt.instance;
 
 class CompletedDealScreen extends StatefulWidget {
   final Order order;
-  final Partner doer;
-  final Partner dealer;
   final Review? review;
-  final Payment? payment;
   final bool enablePaymentDetails;
   final bool doRecord;
   const CompletedDealScreen({
     super.key,
     required this.order,
-    required this.doer,
-    required this.dealer,
     required this.review,
-    required this.payment,
     this.enablePaymentDetails = true,
     required this.doRecord,
   });
@@ -123,7 +115,8 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => PartnerDetailsScreen(
-                                              partner: widget.doRecord ? widget.dealer : widget.doer,
+                                              partner:
+                                                  (widget.doRecord ? widget.order.owner : widget.order.finalApplicant)!,
                                             ),
                                           ),
                                         );
@@ -142,7 +135,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                             size: 18,
                                           ),
                                           Text(
-                                            widget.doRecord ? widget.dealer.username : widget.doer.username,
+                                            (widget.doRecord
+                                                ? widget.order.owner?.username
+                                                : widget.order.finalApplicant?.username)!,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 14,
@@ -203,7 +198,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) => PartnerDetailsScreen(
-                                                    partner: widget.doRecord ? widget.dealer : widget.doer,
+                                                    partner: (widget.doRecord
+                                                        ? widget.order.owner
+                                                        : widget.order.finalApplicant)!,
                                                   ),
                                                 ),
                                               );
@@ -222,7 +219,9 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                                   size: 18,
                                                 ),
                                                 Text(
-                                                  widget.doRecord ? widget.dealer.username : widget.doer.username,
+                                                  (widget.doRecord
+                                                      ? widget.order.owner?.username
+                                                      : widget.order.finalApplicant?.username)!,
                                                   style: TextStyle(
                                                     color: AppColor.paragraph,
                                                     fontSize: 14,
@@ -360,7 +359,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                 ],
                               ),
                               if (widget.enablePaymentDetails) ...[
-                                if (user.id == widget.dealer.id) ...[
+                                if (user.id == widget.order.owner?.id) ...[
                                   const SizedBox(
                                     height: 5,
                                   ),
@@ -374,7 +373,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                         ),
                                       ),
                                       Text(
-                                        widget.payment?.paymentMethod ?? '',
+                                        widget.order.payment?.paymentMethod ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -383,7 +382,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                     ],
                                   )
                                 ],
-                                if (user.id == widget.dealer.id) ...[
+                                if (user.id == widget.order.owner?.id) ...[
                                   const SizedBox(
                                     height: 5,
                                   ),
@@ -397,7 +396,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                         ),
                                       ),
                                       Text(
-                                        widget.payment?.paymentTime ?? '',
+                                        widget.order.payment?.paymentTime ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -413,7 +412,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                 Row(
                                   children: [
                                     Text(
-                                      '${user.id == widget.dealer.id ? L10n.of(context)!.finishTime : L10n.of(context)!.finishTime}: ',
+                                      L10n.of(context)!.finishTime,
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 14,
@@ -443,7 +442,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                     Text(
-                                      widget.payment?.paymentTime ?? '',
+                                      widget.order.payment?.paymentTime ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
