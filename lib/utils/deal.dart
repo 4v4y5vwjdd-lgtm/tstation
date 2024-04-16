@@ -27,6 +27,7 @@ import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
 import 'dialog.dart';
 
+/// Get corresponding page according to the deal's status
 Future<Widget> pagePresetByStatus({
   required Order order,
   required User user,

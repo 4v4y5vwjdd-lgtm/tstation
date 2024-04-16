@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -287,7 +288,6 @@ class _OrderScreenState extends State<OrderScreen> {
                     boxHeight: 120,
                     onChanged: (images) => _selectedImages = images,
                     onLoaded: (isLoading) {
-                      closeKeyboard();
                       setState(() {
                         _isLoading = isLoading;
                       });

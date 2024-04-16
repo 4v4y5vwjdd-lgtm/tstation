@@ -14,6 +14,8 @@ import '../screens/user_profile/deal_record/partner_details_screen.dart';
 
 import 'deal.dart';
 
+GetIt _getIt = GetIt.instance;
+
 /// Checks continuously whether the device is connected to the internet
 class NetworkStatusService {
   NetworkStatusService._internal();
@@ -63,7 +65,7 @@ Uri buildAppUri({
 }
 
 void handleDeepLink(Uri deepLink) async {
-  final User user = GetIt.instance.get<User>();
+  final User user = _getIt.get<User>();
   final path = deepLink.path;
 
   if (path.startsWith('/deal/')) {

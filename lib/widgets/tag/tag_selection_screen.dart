@@ -198,7 +198,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                     });
                                   },
                                   validator: (value) {
-                                    if (!isAlphaNumeric(value)) {
+                                    if (!noSpecialChars(value)) {
                                       return L10n.of(context)!.tagNoSpecialChar;
                                     }
                                     return null;

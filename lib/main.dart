@@ -12,6 +12,7 @@ import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:intl_phone_field/countries.dart' as intl_phone;
 
 import 'config/definition.dart';
 import 'config/package.dart';
@@ -103,6 +104,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       initialized = true;
       LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
+      /// Generic app settings that are managed via CMS
       var res = await Api().get(path: '/api/settings');
       Global.settings = res!.data!['settings'];
       try {
@@ -133,12 +135,22 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       });
 
       var paymentPage = (res.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
-      Global.settings['payment_page'] = <PageComponent, Translation>{};
-      Global.settings['payment_page'][PageComponent.title] = Translation.fromFieldName('page', paymentPage);
-      Global.settings['payment_page'][PageComponent.details] = Translation.fromFieldName('details', paymentPage);
+      Global.settings['payment_page'] = <PageComponent, Translation>{
+        PageComponent.title: Translation.fromFieldName('page', paymentPage),
+        PageComponent.details: Translation.fromFieldName('details', paymentPage),
+      };
       AppConnectivity.shareUrl = Global.settings['share_url'];
+      AppLocalization.countries = res.data!['countries'];
+      AppLocalization.countryMap = {
+        for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()
+      };
+      List countryCodes = AppLocalization.countries!.map((e) => e['dialing_code']).toList();
+      AppLocalization.supportedCountries =
+          intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
 
+      /// Get the text for review's criteria
       if (mounted) await Review.getCriteria(context);
+
       tz.initializeTimeZones();
       timeago.setLocaleMessages('en', CustomEnMessages());
       timeago.setLocaleMessages('zh', CustomZhHKMessages());
@@ -157,7 +169,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           context,
         );
       });
-      if (mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
       if (mounted) await User.initialize(context);
     }
   }

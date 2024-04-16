@@ -333,7 +333,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                   title: L10n.of(context)!.dealDetail,
                   child: Column(
                     children: [
-                      if (user.id == widget.order.owner?.id)
+                      if (user.id == widget.order.owner?.id || user.id == widget.order.finalApplicant?.id)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                           child: Column(
@@ -358,84 +358,35 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                   ),
                                 ],
                               ),
-                              if (widget.enablePaymentDetails) ...[
-                                if (user.id == widget.order.owner?.id) ...[
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '${L10n.of(context)!.paymentMethod}: ',
-                                        style: TextStyle(
-                                          color: AppColor.title,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        widget.order.payment?.paymentMethod ?? '',
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                ],
-                                if (user.id == widget.order.owner?.id) ...[
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '${L10n.of(context)!.paymentTime}: ',
-                                        style: TextStyle(
-                                          color: AppColor.title,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        widget.order.payment?.paymentTime ?? '',
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 14,
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                ],
+                              if (user.id == widget.order.owner?.id) ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
                                 Row(
                                   children: [
                                     Text(
-                                      L10n.of(context)!.finishTime,
+                                      '${L10n.of(context)!.paymentMethod}: ',
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 14,
                                       ),
                                     ),
                                     Text(
-                                      localTimezone(widget.order.completeTime) ?? '',
+                                      widget.order.payment?.paymentMethod ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
-                                        height: 1.4,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ] else ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
                                 Row(
                                   children: [
                                     Text(
-                                      '${L10n.of(context)!.startTime}: ',
+                                      '${L10n.of(context)!.paymentTime}: ',
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 14,
@@ -450,30 +401,52 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                   ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.finishTime}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      localTimezone(widget.order.completeTime) ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                )
                               ],
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.startTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    localTimezone(widget.order.startTime) ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.finishTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    localTimezone(widget.order.completeTime) ?? '',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
                               const SizedBox(
                                 height: 5,
                               ),

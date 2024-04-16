@@ -18,6 +18,7 @@ import 'keyword_box.dart';
 import 'navigation.dart';
 import 'popup_menu.dart';
 
+/// TODO: refactor
 AppBar buildAppBar(
   int index,
   List<PopupMenuEntry<dynamic>> popupMenuItems,

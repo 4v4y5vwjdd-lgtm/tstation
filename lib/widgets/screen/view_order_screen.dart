@@ -47,6 +47,8 @@ class ViewOrderScreen extends StatefulWidget {
   final bool? enableShare;
   final bool deletable;
   final bool reportable;
+
+  /// Generic screen for viewing a single order
   const ViewOrderScreen({
     super.key,
     required this.order,
