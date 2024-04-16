@@ -7,6 +7,8 @@ class ColoredCorner extends StatelessWidget {
   final Widget child;
   final Widget content;
 
+  /// Corner badge;
+  /// Currently used for `加碼` deals
   const ColoredCorner({
     super.key,
     required this.color,

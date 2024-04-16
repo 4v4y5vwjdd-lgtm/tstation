@@ -5,30 +5,16 @@ import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/countries.dart';
 import '../enums/supported_locale.dart';
 import '../main.dart';
-import '../services/api.dart';
 
 class AppLocalization {
   static SupportedLocale defaultLocale = SupportedLocale.zhHk;
   static SupportedLocale? currentLocale;
+
+  // TODO: integrate the map and country type
   static List<Country>? supportedCountries;
+  static List<dynamic>? countries;
 
   static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
-
-  static Future<List<Country>?> getSupportedCountries(BuildContext context) async {
-    try {
-      AppLocalization.countries = (await Api().get(
-        path: '/api/location/countries',
-      ))
-          ?.data!['location'];
-      countryMap = {
-        for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()
-      };
-      List countryCodes = countries!.map((e) => e['dialing_code']).toList();
-      return intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
-    } catch (_) {
-      return null;
-    }
-  }
 
   static SupportedLocale getCurrentLocale(BuildContext context) {
     Map<String, SupportedLocale> locale = {
@@ -47,7 +33,6 @@ class AppLocalization {
   static Map<String, String>? countryMap;
 
   static String? currentCountryCode;
-  static List? countries;
   static String currentLanguageCode =
       AppLocalization.languageCode[Localizations.localeOf(navigatorKey.currentContext!).toString()]!;
 }

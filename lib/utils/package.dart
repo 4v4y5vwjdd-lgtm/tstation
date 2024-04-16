@@ -9,6 +9,7 @@ import '../main.dart';
 import '../styles/color.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
+/// Lazy loading's `footer` style
 ClassicFooter? customFooter({bool hide = false}) {
   return ClassicFooter(
     loadStyle: LoadStyle.ShowWhenLoading,
@@ -23,6 +24,7 @@ ClassicFooter? customFooter({bool hide = false}) {
   );
 }
 
+/// Lazy loading's `header` style
 WaterDropHeader customHeader() {
   return WaterDropHeader(
     complete: Row(
@@ -44,6 +46,7 @@ WaterDropHeader customHeader() {
   );
 }
 
+/// Convert a [DateTime] object into timeago with locale
 String timeAgoDisplay(DateTime time) {
   return DateTime.now().difference(time) >= const Duration(days: 7)
       ? DateFormat('yyyy-MM-dd').format(time)

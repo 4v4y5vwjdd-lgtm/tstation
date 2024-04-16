@@ -8,6 +8,8 @@ class LayoutBox extends StatelessWidget {
   final String? subtitle;
   final Widget? subtitleWidget;
   final Widget child;
+
+  /// Generic layout container: rounded rect with shadow
   const LayoutBox({
     super.key,
     this.title,
