@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -12,6 +14,7 @@ import '../../models/tag.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
 import '../../utils/dialog.dart';
+import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
@@ -91,9 +94,44 @@ class _SearchScreenState extends State<SearchScreen> {
           SortingToggleButton(
             values: widget.sortingOptions ?? _query.sortingOptions!,
             onChanged: (option, ordering) async {
-              if (option == SortingOption.distance && !(await Geolocator.isLocationServiceEnabled())) {
-                if (!context.mounted) return;
-                locationServiceDisabledDialog(context);
+              if (option == SortingOption.distance) {
+                if (Platform.isIOS) {
+                  if (!(await Geolocator.isLocationServiceEnabled())) {
+                    if (!context.mounted) return;
+                    locationServiceDisabledDialog(context);
+                  }
+                  if (!context.mounted) return;
+                  switch (await Geolocator.requestPermission()) {
+                    case LocationPermission.denied:
+                      AppToast.alert(L10n.of(context)!.locationDenied);
+                      return;
+                    case LocationPermission.deniedForever:
+                      AppToast.alert(L10n.of(context)!.locationDenied);
+                      return;
+                    default:
+                      setState(() {
+                        _updateSortingOption(option, ordering);
+                      });
+                  }
+                } else {
+                  switch (await Geolocator.requestPermission()) {
+                    case LocationPermission.denied:
+                      AppToast.alert(L10n.of(context)!.locationDenied);
+                      return;
+                    case LocationPermission.deniedForever:
+                      AppToast.alert(L10n.of(context)!.locationDenied);
+                      return;
+                    default:
+                      if (!(await Geolocator.isLocationServiceEnabled())) {
+                        if (!context.mounted) return;
+                        locationServiceDisabledDialog(context);
+                      } else {
+                        setState(() {
+                          _updateSortingOption(option, ordering);
+                        });
+                      }
+                  }
+                }
               } else {
                 setState(() {
                   _updateSortingOption(option, ordering);

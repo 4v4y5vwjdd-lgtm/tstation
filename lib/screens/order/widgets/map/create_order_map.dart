@@ -11,6 +11,7 @@ import 'package:logger/logger.dart';
 
 import '../../../../exceptions/google_map_api_disabled_exception.dart';
 import '../../../../exceptions/location_disabled_exception.dart';
+import '../../../../exceptions/location_perm_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
@@ -58,6 +59,9 @@ class CreateOrderMapState extends State<CreateOrderMap> {
       context.loaderOverlay.hide();
       if (error is LocationDisabledException) {
         locationServiceDisabledDialog(context);
+      }
+      if (error is LocationPermException) {
+        AppToast.alert(L10n.of(context)!.locationDenied);
       }
     });
   }
