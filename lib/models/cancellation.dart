@@ -8,6 +8,7 @@ class Cancellation {
   final Partner cancelUser;
   final Partner partner;
   final DateTime? startTime;
+  final DateTime? createTime;
 
   /// Cancelled deal record
   Cancellation({
@@ -15,6 +16,7 @@ class Cancellation {
     required this.cancelUser,
     required this.partner,
     this.startTime,
+    this.createTime,
   });
 
   static Cancellation fromJson(Map<String, dynamic> json) {
@@ -23,6 +25,7 @@ class Cancellation {
       cancelUser: Partner.fromJson(json['cancel_user']),
       partner: Partner.fromJson(json['partner']),
       startTime: json['cancellation']['started_at'] != null ? toUtc(json['cancellation']['started_at']) : null,
+      createTime: toUtc(json['cancellation']['created_at']),
     );
   }
 

@@ -428,13 +428,13 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                         onTap: () async {
                                           await Order.viewDeal(
                                             context: context,
-                                            id: order.id,
+                                            order: order,
                                             query: _query,
-                                          ).then((success) {
-                                            if (success) {
+                                          ).then((deal) {
+                                            if (deal != null) {
                                               _itemAction(
                                                 isOwner: isOwner,
-                                                order: order,
+                                                order: deal,
                                                 apply: apply,
                                                 cancelledDeal: cancelledDeal,
                                               );

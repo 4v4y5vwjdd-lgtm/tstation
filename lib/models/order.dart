@@ -61,7 +61,7 @@ class Order {
     this.cancelRecord,
     this.cancelId,
     this.cancelUserId,
-    this.opposingUserId,
+    this.opposedUsername,
     this.owner,
     required this.reviews,
     required this.createTime,
@@ -100,7 +100,7 @@ class Order {
   final List<Map<String, dynamic>>? cancelRecord;
   final int? cancelId;
   final int? cancelUserId;
-  final int? opposingUserId;
+  final String? opposedUsername;
   final Partner? finalApplicant;
   final Partner? owner;
   final List<Tag>? tags;
@@ -178,7 +178,7 @@ class Order {
           json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
       cancelId: json['cancel_id'],
       cancelUserId: json['cancel_user_id'],
-      opposingUserId: json['partner_id'],
+      opposedUsername: json['opposed_username'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
       finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
       reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
@@ -248,13 +248,13 @@ class Order {
     );
   }
 
-  static Future<bool> viewDeal({
+  static Future<Order?> viewDeal({
     required BuildContext context,
-    required int id,
+    required Order order,
     SearchQuery? query,
   }) async {
     var res = await Api().get(
-      path: '/api/order/view/$id',
+      path: '/api/order/view/${order.id}',
     );
     if (GetIt.instance.get<User>().isLoggedIn) {
       if (!(res?.success ?? false)) {
@@ -288,10 +288,11 @@ class Order {
             },
           );
         }
-        return false;
+        return null;
       }
+      return Order.fromJson(res!.data!['deal']);
     }
-    return true;
+    return null;
   }
 
   static Future<void> publishDeal(

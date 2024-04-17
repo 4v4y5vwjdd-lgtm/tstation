@@ -24,6 +24,7 @@ import '../../../utils/toast.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../widgets/network_aware.dart';
+import '../widgets/cancel_record.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 import 'review_screen.dart';
@@ -404,32 +405,25 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                       itemCount: _orders[OrderStatus.dealerCancelDealing]!.length,
                                       itemBuilder: (context, index) {
                                         Order order = _orders[OrderStatus.dealerCancelDealing]![index];
-                                        return Column(
-                                          children: [
-                                            DealRecord(
-                                              order: order,
-                                              showBorder: true,
-                                              disableUsername: true,
-                                              customTime: order.cancelTime,
-                                              onTap: () async {
-                                                context.loaderOverlay.show();
-                                                Cancellation? cancellation =
-                                                    await Cancellation.fetchById(id: order.cancelId!);
-                                                if (!context.mounted) return;
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => CancelledDealScreen(
-                                                      order: order,
-                                                      payment: order.payment,
-                                                      cancellation: cancellation!,
-                                                      proposedByDealer: true,
-                                                    ),
-                                                  ),
-                                                );
-                                                context.loaderOverlay.hide();
-                                              },
-                                            ),
-                                          ],
+                                        return CancelRecord(
+                                          order: order,
+                                          onTap: () async {
+                                            context.loaderOverlay.show();
+                                            Cancellation? cancellation =
+                                                await Cancellation.fetchById(id: order.cancelId!);
+                                            if (!context.mounted) return;
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (context) => CancelledDealScreen(
+                                                  order: order,
+                                                  payment: order.payment,
+                                                  cancellation: cancellation!,
+                                                  proposedByDealer: true,
+                                                ),
+                                              ),
+                                            );
+                                            context.loaderOverlay.hide();
+                                          },
                                         );
                                       },
                                     ),

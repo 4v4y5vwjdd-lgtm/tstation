@@ -353,6 +353,28 @@ class CancelledDealScreen extends StatelessWidget {
                                   ],
                                 ),
                                 if (payment?.refundAmount != null) ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.refundAmount}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Text(
+                                        '\$${payment?.refundAmount}',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                   if (payment?.refundTxid == null || payment?.refundTime == null) ...[
                                     const SizedBox(
                                       height: 5,
@@ -369,28 +391,6 @@ class CancelledDealScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ] else ...[
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.refundAmount}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          (payment?.refundAmount ?? '').toString(),
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
                                     const SizedBox(
                                       height: 5,
                                     ),

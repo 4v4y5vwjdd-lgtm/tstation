@@ -60,7 +60,7 @@ Future<Widget> pagePresetByStatus({
       return Container();
     } else {
       return ViewOrderScreen(
-        enableShare: true,
+        enableShare: false,
         btnDescription: '*${L10n.of(context)!.notSelectedTip}',
         order: order,
         floatingButtonText: Text(
@@ -279,70 +279,27 @@ Future<Widget> pagePresetByStatus({
       );
 
     case 20:
-      bool apply = applied(order.applicantsId, user.id);
-      bool cancelledDeal = cannotApply(order.cancelRecord, order.cancelApplicantsId, user.id);
-      Widget? page;
-      await Order.viewDeal(
-        id: order.id,
-        context: context,
-      ).then((success) {
-        if (success) {
-          page = ViewOrderScreen(
+      bool notSelected =
+          applied(order.applicantsId, user.id) && order.finalApplicant != null && order.finalApplicant!.id != user.id;
+      return ViewOrderScreen(
+        enableShare: !notSelected,
+        btnDescription: notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
+        order: order,
+        floatingButtonText: Text(
+          L10n.of(context)!.cancelApply,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+          ),
+        ),
+        floatingButtonAction: () {
+          cancelApplyDialog(
+            context: context,
             order: order,
-            floatingButtonColor: !isOwner
-                ? apply || cancelledDeal
-                    ? AppColor.paragraph.withOpacity(0.2)
-                    : AppColor.primary
-                : null,
-            reportable: true,
-            floatingButtonText: !isOwner
-                ? apply
-                    ? Text(
-                        L10n.of(context)!.applied,
-                        style: TextStyle(
-                          color: AppColor.paragraph.withOpacity(0.5),
-                          fontSize: 14,
-                        ),
-                      )
-                    : cancelledDeal
-                        ? Text(
-                            L10n.of(context)!.cannotApply,
-                            style: TextStyle(
-                              color: AppColor.paragraph.withOpacity(0.5),
-                              fontSize: 14,
-                            ),
-                          )
-                        : Text(
-                            L10n.of(context)!.apply,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                            ),
-                          )
-                : null,
-            floatingButtonAction: !isOwner
-                ? apply || cancelledDeal
-                    ? null
-                    : () async {
-                        if (!user.isLoggedIn) {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const AuthenticationScreen(),
-                            ),
-                          );
-                          return;
-                        }
-                        applyConfirmationDialog(
-                          context: context,
-                          order: order,
-                        );
-                      }
-                : null,
-            btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
           );
-        }
-      });
-      return page!;
+        },
+        floatingButtonColor: AppColor.primary,
+      );
     case 21:
       return WaitingDealScreen(
         order: order,

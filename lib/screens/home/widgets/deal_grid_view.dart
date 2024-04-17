@@ -179,15 +179,16 @@ class _DealGridViewState extends State<DealGridView> {
                           });
                         }
                       : () async {
+                          context.loaderOverlay.show();
                           await Order.viewDeal(
-                            id: order.id,
+                            order: order,
                             context: context,
-                          ).then((success) {
-                            if (success) {
+                          ).then((deal) {
+                            if (deal != null) {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => ViewOrderScreen(
-                                    order: order,
+                                    order: deal,
                                     floatingButtonColor: !isOwner
                                         ? apply || cancelledDeal
                                             ? AppColor.paragraph.withOpacity(0.2)
@@ -241,6 +242,7 @@ class _DealGridViewState extends State<DealGridView> {
                                   ),
                                 ),
                               );
+                              context.loaderOverlay.hide();
                             }
                           });
                         },

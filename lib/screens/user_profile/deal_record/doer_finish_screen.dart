@@ -141,7 +141,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                           },
                         ),
                         const SizedBox(
-                          height: 5,
+                          height: 18,
                         ),
                         Text(
                           L10n.of(context)!.detailComment,
@@ -196,7 +196,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                   ),
                 ),
                 SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.7,
+                  width: MediaQuery.of(context).size.width * 0.8,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(0, 20, 0, 20),
                     child: FloatingActionButton.extended(
@@ -211,6 +211,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                         style: const TextStyle(color: Colors.white),
                       ),
                       onPressed: () async {
+                        if (!(_formKey.currentState as FormState).validate()) return;
                         await Order.getDealById(
                           context: context,
                           ids: widget.id,

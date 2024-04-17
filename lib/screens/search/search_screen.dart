@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../config/definition.dart';
@@ -13,7 +14,9 @@ import '../../models/search_query.dart';
 import '../../models/tag.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
 import '../../widgets/place_search_box.dart';
@@ -47,10 +50,10 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
-  // final List<CategoryOption> _categories = [];
   final List<Tag> _tags = [];
-  bool searchCategory = false;
-
+  bool covered = false;
+  final bodyKey = GlobalKey();
+  final floatingButtonKey = GlobalKey();
   late SearchQuery _query;
 
   void _updateSortingOption(SortingOption option, SortingOrder ordering) {
@@ -61,6 +64,13 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future.delayed(Duration.zero, () {
+        setState(() {
+          covered = checkWidgetOverlap(bodyKey, floatingButtonKey);
+        });
+      });
+    });
     _query = SearchQuery(
       radius: 0,
       sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
@@ -76,210 +86,224 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(15.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            L10n.of(context)!.sorting,
-            style: TextStyle(
-              fontSize: 15,
-              color: AppColor.title,
-            ),
-          ),
-          const SizedBox(
-            height: 5,
-          ),
-          SortingToggleButton(
-            values: widget.sortingOptions ?? _query.sortingOptions!,
-            onChanged: (option, ordering) async {
-              if (option == SortingOption.distance) {
-                if (Platform.isIOS) {
-                  if (!(await Geolocator.isLocationServiceEnabled())) {
-                    if (!context.mounted) return;
-                    locationServiceDisabledDialog(context);
-                  }
-                  if (!context.mounted) return;
-                  switch (await Geolocator.requestPermission()) {
-                    case LocationPermission.denied:
-                      AppToast.alert(L10n.of(context)!.locationDenied);
-                      return;
-                    case LocationPermission.deniedForever:
-                      AppToast.alert(L10n.of(context)!.locationDenied);
-                      return;
-                    default:
-                      setState(() {
-                        _updateSortingOption(option, ordering);
-                      });
-                  }
-                } else {
-                  switch (await Geolocator.requestPermission()) {
-                    case LocationPermission.denied:
-                      AppToast.alert(L10n.of(context)!.locationDenied);
-                      return;
-                    case LocationPermission.deniedForever:
-                      AppToast.alert(L10n.of(context)!.locationDenied);
-                      return;
-                    default:
-                      if (!(await Geolocator.isLocationServiceEnabled())) {
-                        if (!context.mounted) return;
-                        locationServiceDisabledDialog(context);
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          key: bodyKey,
+          height: MediaQuery.of(context).size.height,
+          child: ScrollConfiguration(
+            behavior: DisableScrollGlow(),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(15, 15, 15, covered ? 100 : 15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    L10n.of(context)!.sorting,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 5,
+                  ),
+                  SortingToggleButton(
+                    values: widget.sortingOptions ?? _query.sortingOptions!,
+                    onChanged: (option, ordering) async {
+                      if (option == SortingOption.distance) {
+                        if (Platform.isIOS) {
+                          if (!(await Geolocator.isLocationServiceEnabled())) {
+                            if (!context.mounted) return;
+                            locationServiceDisabledDialog(context);
+                          }
+                          if (!context.mounted) return;
+                          switch (await Geolocator.requestPermission()) {
+                            case LocationPermission.denied:
+                              AppToast.alert(L10n.of(context)!.locationDenied);
+                              return;
+                            case LocationPermission.deniedForever:
+                              AppToast.alert(L10n.of(context)!.locationDenied);
+                              return;
+                            default:
+                              setState(() {
+                                _updateSortingOption(option, ordering);
+                              });
+                          }
+                        } else {
+                          switch (await Geolocator.requestPermission()) {
+                            case LocationPermission.denied:
+                              AppToast.alert(L10n.of(context)!.locationDenied);
+                              return;
+                            case LocationPermission.deniedForever:
+                              AppToast.alert(L10n.of(context)!.locationDenied);
+                              return;
+                            default:
+                              if (!(await Geolocator.isLocationServiceEnabled())) {
+                                if (!context.mounted) return;
+                                locationServiceDisabledDialog(context);
+                              } else {
+                                setState(() {
+                                  _updateSortingOption(option, ordering);
+                                });
+                              }
+                          }
+                        }
                       } else {
                         setState(() {
                           _updateSortingOption(option, ordering);
                         });
                       }
-                  }
-                }
-              } else {
-                setState(() {
-                  _updateSortingOption(option, ordering);
-                });
-              }
-            },
-          ),
-          const Divider(
-            thickness: 1.1,
-            height: 28,
-          ),
-          TitledTextFormField.nopad(
-            title: Text(
-              L10n.of(context)!.keyword,
-              style: TextStyle(
-                fontSize: 15,
-                color: AppColor.title,
-              ),
-            ),
-            field: SizedBox(
-              height: 40.0,
-              width: MediaQuery.of(context).size.width,
-              child: KeywordBox(
-                canClear: true,
-                initialValue: widget.keyword,
-                minListHeight: 40.0,
-                maxListHeight: 160,
-                focusNode: FocusNode(),
-                textEditingController: _keywordContoller,
-                onSelected: (tag) => _keywordContoller.text = tag.text,
-              ),
-            ),
-          ),
-          const Divider(
-            thickness: 1.1,
-            height: 28,
-          ),
-          TitledTextFormField.nopad(
-            title: Text(
-              '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
-              style: TextStyle(
-                fontSize: 15,
-                color: AppColor.title,
-              ),
-            ),
-            field: TagFormField(
-              initialValues: widget.tags,
-              canCreate: false,
-              capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
-              boxHeight: 30,
-              onChanged: (value) {
-                _tags.addAll(value);
-              },
-              onDeleted: (value) {
-                setState(() {
-                  _tags.removeWhere((e) => e == value);
-                });
-              },
-            ),
-          ),
-          const Divider(
-            thickness: 1.1,
-            height: 28,
-          ),
-          TitledRangeSlider(
-            const RangeValues(0.0, 1000.0),
-            title: '${L10n.of(context)!.taskFee} ',
-            upperCap: 1000.0,
-            onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
-          ),
-          const Divider(
-            thickness: 1.1,
-            height: 28,
-          ),
-          TitledTextFormField.nopad(
-            title: Text(
-              L10n.of(context)!.area,
-              style: TextStyle(
-                fontSize: 15,
-                color: AppColor.title,
-              ),
-            ),
-            field: SizedBox(
-              height: 40.0,
-              width: MediaQuery.of(context).size.width,
-              child: PlaceSearchBox(
-                minListHeight: 40.0,
-                maxListHeight: 160,
-                initialValue: widget.address,
-                type: PresetAddress,
-                onSelected: (address) {
-                  _query = _query.copyWith(
-                    address: Optional(
-                      (address as PresetAddress).toJson()..removeWhere((k, v) => v == null),
-                    ),
-                  );
-                },
-                onCleared: () {
-                  _query = _query.copyWith(address: Optional(null));
-                },
-              ),
-            ),
-          ),
-          const Divider(
-            thickness: 1.1,
-            height: 28,
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ToggleFormField(
-                title: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: L10n.of(context)!.specifyRange,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
+                    },
+                  ),
+                  const Divider(
+                    thickness: 1.1,
+                    height: 28,
+                  ),
+                  TitledTextFormField.nopad(
+                    title: Text(
+                      L10n.of(context)!.keyword,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColor.title,
                       ),
-                      TextSpan(
-                        text: '\n${L10n.of(context)!.mapRangeSearch}',
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 13,
+                    ),
+                    field: SizedBox(
+                      height: 40.0,
+                      width: MediaQuery.of(context).size.width,
+                      child: KeywordBox(
+                        canClear: true,
+                        initialValue: widget.keyword,
+                        minListHeight: 40.0,
+                        maxListHeight: 160,
+                        focusNode: FocusNode(),
+                        textEditingController: _keywordContoller,
+                        onSelected: (tag) => _keywordContoller.text = tag.text,
+                      ),
+                    ),
+                  ),
+                  const Divider(
+                    thickness: 1.1,
+                    height: 28,
+                  ),
+                  TitledTextFormField.nopad(
+                    title: Text(
+                      '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColor.title,
+                      ),
+                    ),
+                    field: TagFormField(
+                      initialValues: widget.tags,
+                      canCreate: false,
+                      capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
+                      boxHeight: 30,
+                      onChanged: (value) {
+                        _tags.addAll(value);
+                      },
+                      onDeleted: (value) {
+                        setState(() {
+                          _tags.removeWhere((e) => e == value);
+                        });
+                      },
+                    ),
+                  ),
+                  const Divider(
+                    thickness: 1.1,
+                    height: 28,
+                  ),
+                  TitledRangeSlider(
+                    const RangeValues(0.0, 1000.0),
+                    title: '${L10n.of(context)!.taskFee} ',
+                    upperCap: 1000.0,
+                    onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
+                  ),
+                  const Divider(
+                    thickness: 1.1,
+                    height: 28,
+                  ),
+                  TitledTextFormField.nopad(
+                    title: Text(
+                      L10n.of(context)!.area,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColor.title,
+                      ),
+                    ),
+                    field: SizedBox(
+                      height: 40.0,
+                      width: MediaQuery.of(context).size.width,
+                      child: PlaceSearchBox(
+                        minListHeight: 40.0,
+                        maxListHeight: 160,
+                        initialValue: widget.address,
+                        type: PresetAddress,
+                        onSelected: (address) {
+                          _query = _query.copyWith(
+                            address: Optional(
+                              (address as PresetAddress).toJson()..removeWhere((k, v) => v == null),
+                            ),
+                          );
+                        },
+                        onCleared: () {
+                          _query = _query.copyWith(address: Optional(null));
+                        },
+                      ),
+                    ),
+                  ),
+                  const Divider(
+                    thickness: 1.1,
+                    height: 28,
+                  ),
+                  // for (int i = 0; i < 5; i++)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ToggleFormField(
+                        title: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: L10n.of(context)!.specifyRange,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: AppColor.title,
+                                ),
+                              ),
+                              TextSpan(
+                                text: '\n${L10n.of(context)!.mapRangeSearch}',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                        initialValue: _query.radius! > 0 || (widget.radius ?? 0) > 0,
+                        onChanged: (value) {
+                          _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
+                        },
                       ),
                     ],
                   ),
-                ),
-                initialValue: _query.radius! > 0 || (widget.radius ?? 0) > 0,
-                onChanged: (value) {
-                  _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
-                },
+                ],
               ),
-            ],
+            ),
           ),
-          const SizedBox(
-            height: 20,
-          ),
-          SizedBox(
-            width: MediaQuery.of(context).size.width,
+        ),
+        Positioned(
+          key: floatingButtonKey,
+          bottom: 35,
+          child: SizedBox(
+            width: MediaQuery.of(context).size.width * 0.9,
             child: FloatingActionButton.extended(
               heroTag: null,
               elevation: 0,
               highlightElevation: 0,
-              backgroundColor: AppColor.primary,
+              backgroundColor: AppColor.primary.withOpacity(0.7),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
               onPressed: () async {
                 if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none &&
@@ -319,8 +343,8 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

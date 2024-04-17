@@ -373,6 +373,9 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         itemCount: _orders[OrderStatus.doerApplying]!.length,
                                         itemBuilder: (context, index) {
                                           Order order = _orders[OrderStatus.doerApplying]![index];
+                                          bool notSelected = applied(order.applicantsId, user.id) &&
+                                              order.finalApplicant != null &&
+                                              order.finalApplicant!.id != user.id;
                                           return DealRecord(
                                             order: order,
                                             showBorder: true,
@@ -395,12 +398,9 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(builder: (context) {
                                                   return ViewOrderScreen(
-                                                    enableShare: true,
-                                                    btnDescription: applied(order.applicantsId, user.id) &&
-                                                            order.finalApplicant != null &&
-                                                            order.finalApplicant!.id != user.id
-                                                        ? '*${L10n.of(context)!.notSelectedTip}'
-                                                        : null,
+                                                    enableShare: !notSelected,
+                                                    btnDescription:
+                                                        notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
                                                     order: _orders[OrderStatus.doerApplying]![index],
                                                     floatingButtonText: Text(
                                                       L10n.of(context)!.cancelApply,

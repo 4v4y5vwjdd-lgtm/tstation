@@ -44,7 +44,7 @@ class ViewOrderScreen extends StatefulWidget {
   final Function()? secondaryButtonAction;
   final Color? secondaryButtonColor;
   final String? btnDescription;
-  final bool? enableShare;
+  final bool enableShare;
   final bool deletable;
   final bool reportable;
 
@@ -59,7 +59,7 @@ class ViewOrderScreen extends StatefulWidget {
     this.secondaryButtonAction,
     this.secondaryButtonColor,
     this.btnDescription,
-    this.enableShare,
+    this.enableShare = true,
     this.deletable = false,
     this.reportable = false,
   });
@@ -80,9 +80,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   bool mapVisible = true;
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
-  late final bool canShare = (widget.order.statusId == 12 &&
-          (widget.order.verify == VerifyStatus.verified || widget.order.verify == VerifyStatus.pending)) ||
-      (widget.enableShare ?? false);
   late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
 
   @override
@@ -957,7 +954,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          if (canShare) ...[
+                          if (widget.enableShare) ...[
                             SmallIconTextButton(
                               onTap: () async {
                                 if (_user.isLoggedIn) {
@@ -1037,7 +1034,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ),
                           ],
                           SizedBox(
-                            width: canShare
+                            width: widget.enableShare
                                 ? MediaQuery.of(context).size.width * 0.54
                                 : MediaQuery.of(context).size.width * 0.93,
                             child: Column(
@@ -1050,9 +1047,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   children: [
                                     hasMainFloatingButton
                                         ? Padding(
-                                            padding: canShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
+                                            padding:
+                                                widget.enableShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
                                             child: SizedBox(
-                                              width: canShare
+                                              width: widget.enableShare
                                                   ? hasSecondaryButton
                                                       ? MediaQuery.of(context).size.width * 0.25
                                                       : MediaQuery.of(context).size.width * 0.52
@@ -1076,9 +1074,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         : Container(),
                                     hasSecondaryButton
                                         ? Padding(
-                                            padding: canShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
+                                            padding:
+                                                widget.enableShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
                                             child: SizedBox(
-                                              width: canShare
+                                              width: widget.enableShare
                                                   ? hasMainFloatingButton
                                                       ? MediaQuery.of(context).size.width * 0.25
                                                       : MediaQuery.of(context).size.width * 0.52
