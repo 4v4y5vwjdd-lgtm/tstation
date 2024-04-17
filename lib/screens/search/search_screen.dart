@@ -1,10 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
-import '../../exceptions/location_perm_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/optional.dart';
@@ -94,22 +95,42 @@ class _SearchScreenState extends State<SearchScreen> {
             values: widget.sortingOptions ?? _query.sortingOptions!,
             onChanged: (option, ordering) async {
               if (option == SortingOption.distance) {
-                switch (await Geolocator.requestPermission()) {
-                  case LocationPermission.denied:
-                    AppToast.alert(L10n.of(context)!.locationDenied);
-                    return;
-                  case LocationPermission.deniedForever:
-                    AppToast.alert(L10n.of(context)!.locationDenied);
-                    return;
-                  default:
-                    if (!(await Geolocator.isLocationServiceEnabled())) {
-                      if (!context.mounted) return;
-                      locationServiceDisabledDialog(context);
-                    } else {
+                if (Platform.isIOS) {
+                  if (!(await Geolocator.isLocationServiceEnabled())) {
+                    if (!context.mounted) return;
+                    locationServiceDisabledDialog(context);
+                  }
+                  if (!context.mounted) return;
+                  switch (await Geolocator.requestPermission()) {
+                    case LocationPermission.denied:
+                      AppToast.alert(L10n.of(context)!.locationDenied);
+                      return;
+                    case LocationPermission.deniedForever:
+                      AppToast.alert(L10n.of(context)!.locationDenied);
+                      return;
+                    default:
                       setState(() {
                         _updateSortingOption(option, ordering);
                       });
-                    }
+                  }
+                } else {
+                  switch (await Geolocator.requestPermission()) {
+                    case LocationPermission.denied:
+                      AppToast.alert(L10n.of(context)!.locationDenied);
+                      return;
+                    case LocationPermission.deniedForever:
+                      AppToast.alert(L10n.of(context)!.locationDenied);
+                      return;
+                    default:
+                      if (!(await Geolocator.isLocationServiceEnabled())) {
+                        if (!context.mounted) return;
+                        locationServiceDisabledDialog(context);
+                      } else {
+                        setState(() {
+                          _updateSortingOption(option, ordering);
+                        });
+                      }
+                  }
                 }
               } else {
                 setState(() {

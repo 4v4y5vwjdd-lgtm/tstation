@@ -23,7 +23,6 @@ String capitalize(String input) {
 
 /// See: https://stackoverflow.com/questions/44991968
 void closeKeyboard() {
-  print('bruh');
   FocusManager.instance.primaryFocus?.unfocus();
 }
 

@@ -1,13 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../config/definition.dart';
 import '../exceptions/location_disabled_exception.dart';
@@ -17,7 +15,6 @@ import '../main.dart';
 import '../models/address.dart';
 import 'package:http/http.dart' as http;
 import '../services/api.dart';
-import 'permission.dart';
 
 Logger _logger = GetIt.instance.get<Logger>();
 
