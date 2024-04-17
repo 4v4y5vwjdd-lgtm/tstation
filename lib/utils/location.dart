@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,20 +22,17 @@ import 'permission.dart';
 Logger _logger = GetIt.instance.get<Logger>();
 
 Future<Position?> getCurrentPosition() async {
-  if (!kIsWeb) {
-    switch (await requestLocationPerm(openSetting: false)) {
-      case PermissionStatus.denied:
+  if (Platform.isIOS) {
+    if (!(await Geolocator.isLocationServiceEnabled())) {
+      _logger.w(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
+      return Future.error(LocationDisabledException());
+    }
+    switch (await Geolocator.requestPermission()) {
+      case LocationPermission.denied:
         return Future.error(LocationPermException());
-      case PermissionStatus.permanentlyDenied:
+      case LocationPermission.deniedForever:
         return Future.error(LocationPermException());
       default:
-        if (!(await Geolocator.isLocationServiceEnabled())) {
-          // Location services are not enabled don't continue
-          // accessing the position and request users of the
-          // App to enable the location services.
-          _logger.w(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
-          return Future.error(LocationDisabledException());
-        }
         return await Geolocator.getCurrentPosition();
     }
   } else {

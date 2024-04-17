@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../config/definition.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
+import '../../exceptions/location_perm_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/optional.dart';
@@ -12,6 +13,7 @@ import '../../models/tag.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
 import '../../utils/dialog.dart';
+import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
@@ -91,9 +93,24 @@ class _SearchScreenState extends State<SearchScreen> {
           SortingToggleButton(
             values: widget.sortingOptions ?? _query.sortingOptions!,
             onChanged: (option, ordering) async {
-              if (option == SortingOption.distance && !(await Geolocator.isLocationServiceEnabled())) {
-                if (!context.mounted) return;
-                locationServiceDisabledDialog(context);
+              if (option == SortingOption.distance) {
+                switch (await Geolocator.requestPermission()) {
+                  case LocationPermission.denied:
+                    AppToast.alert(L10n.of(context)!.locationDenied);
+                    return;
+                  case LocationPermission.deniedForever:
+                    AppToast.alert(L10n.of(context)!.locationDenied);
+                    return;
+                  default:
+                    if (!(await Geolocator.isLocationServiceEnabled())) {
+                      if (!context.mounted) return;
+                      locationServiceDisabledDialog(context);
+                    } else {
+                      setState(() {
+                        _updateSortingOption(option, ordering);
+                      });
+                    }
+                }
               } else {
                 setState(() {
                   _updateSortingOption(option, ordering);
