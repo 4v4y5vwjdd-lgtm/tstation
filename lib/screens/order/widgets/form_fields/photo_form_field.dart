@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../l10n/l10n.dart';
@@ -25,6 +26,7 @@ class PhotoFormField extends StatefulWidget {
     this.onSaved,
     this.onLoaded,
     this.thumbnails,
+    this.keyboardController,
   });
 
   final double? boxWidth;
@@ -36,6 +38,7 @@ class PhotoFormField extends StatefulWidget {
   final String? Function(List<File>? images)? validator;
   final void Function(List<File>? images)? onSaved;
   final void Function(bool isLoading)? onLoaded;
+  final KeyboardDetectionController? keyboardController;
 
   @override
   State<PhotoFormField> createState() => _PhotoFormFieldState();
@@ -65,7 +68,6 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
     )
         .then(
       (images) async {
-        closeKeyboard();
         // Fix orientation
         Directory tempDir = await getTemporaryDirectory();
         for (var image in images) {
@@ -166,7 +168,15 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                           child: IconButton(
                             icon: const Icon(Icons.add),
                             onPressed: () async {
-                              _openPicker(state);
+                              // Fix IOS keyboard not closed when opened picker
+                              if (widget.keyboardController?.state != KeyboardState.hidden) {
+                                closeKeyboard();
+                                await Future.delayed(const Duration(milliseconds: 200), () {
+                                  _openPicker(state);
+                                });
+                              } else {
+                                _openPicker(state);
+                              }
                             },
                           ),
                         ),
