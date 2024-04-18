@@ -85,65 +85,6 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
         ),
         centerTitle: true,
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: Align(
-        alignment: Alignment.bottomCenter,
-        child: SizedBox(
-          width: 300,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 20.0),
-            child: FloatingActionButton.extended(
-              // Disable scaling animation
-              heroTag: null,
-              elevation: 0,
-              highlightElevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-              backgroundColor: AppColor.primary.withOpacity(0.7),
-              onPressed: () async {
-                if (!((_formKey.currentState as FormState).validate())) {
-                  return;
-                }
-                await Order.acceptDeal(
-                  dealId: widget.order.id,
-                  applicantId: widget.partner.id,
-                  paymentMethod: _selectedPaymentMethod!.id,
-                ).then((success) async {
-                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                  if (success) {
-                    if (context.mounted) {
-                      Navigator.of(context).pop();
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) => WaitingDealScreen(
-                            order: newOrder ?? widget.order,
-                            partner: widget.partner,
-                            isOwner: true,
-                            payment: newOrder?.payment ?? widget.order.payment,
-                          ),
-                        ),
-                      );
-                    }
-                  } else {
-                    if (!context.mounted) return;
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                      ),
-                    );
-                  }
-                });
-              },
-              label: Text(
-                L10n.of(context)!.confirmPayment,
-                style: const TextStyle(
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
@@ -763,7 +704,62 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                   ),
                 ),
                 const SizedBox(
-                  height: 70,
+                  height: 20,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.8,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 20.0),
+                    child: FloatingActionButton.extended(
+                      // Disable scaling animation
+                      heroTag: null,
+                      elevation: 0,
+                      highlightElevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      backgroundColor: AppColor.primary,
+                      onPressed: () async {
+                        if (!((_formKey.currentState as FormState).validate())) {
+                          return;
+                        }
+                        await Order.acceptDeal(
+                          dealId: widget.order.id,
+                          applicantId: widget.partner.id,
+                          paymentMethod: _selectedPaymentMethod!.id,
+                        ).then((success) async {
+                          Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                          if (success) {
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => WaitingDealScreen(
+                                    order: newOrder ?? widget.order,
+                                    partner: widget.partner,
+                                    isOwner: true,
+                                    payment: newOrder?.payment ?? widget.order.payment,
+                                  ),
+                                ),
+                              );
+                            }
+                          } else {
+                            if (!context.mounted) return;
+                            Navigator.of(context).pop();
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
+                              ),
+                            );
+                          }
+                        });
+                      },
+                      label: Text(
+                        L10n.of(context)!.confirmPayment,
+                        style: const TextStyle(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

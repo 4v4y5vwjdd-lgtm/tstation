@@ -443,5 +443,7 @@
   "proposer": "Proposer",
   "you": "You",
   "partner": "Partner",
-  "goToSettings": "Go To Settings"
+  "goToSettings": "Go To Settings",
+  "cancelledPartner": "Cancelled Partner",
+  "gotCancelled": "Got Cancelled"
 }

@@ -99,7 +99,7 @@ String durationFormat(Duration duration, TimeFormat format) {
         duration,
         language: language[AppLocalization.currentLocale] ?? const EnLanguage(),
         options: HumanizeOptions(
-          units: [Units.day, Units.hour, Units.minute],
+          units: [Units.day, Units.hour, Units.minute, Units.second],
           delimiter: AppLocalization.currentLocale == SupportedLocale.en ? ' ' : '',
           spacer: AppLocalization.currentLocale == SupportedLocale.en ? ' ' : '',
         ),

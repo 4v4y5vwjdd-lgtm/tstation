@@ -752,9 +752,18 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                       scrollBehavior: DisableScrollGlow(),
                       controller: _pageController,
                       children: [
-                        for (int i = 0; i < 5; i++)
-                          RefreshIndicator(
+                        for (var status in OrderStatus.doStatuses)
+                          ptr.SmartRefresher(
+                            enablePullDown: true,
+                            enablePullUp: true,
                             onRefresh: _refresh,
+                            onLoading: () {
+                              _fetch(status);
+                            },
+                            footer: customFooter(
+                              hide: !_canScroll[OrderStatus.doStatuses.indexOf(status)],
+                            ),
+                            controller: _refreshController[status]!,
                             child: const NoRecord(),
                           ),
                       ],

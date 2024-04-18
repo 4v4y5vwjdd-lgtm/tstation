@@ -55,7 +55,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
     initialPage: widget.tabIndex,
   );
 
-  final Map<OrderStatus, List<dynamic>> _orders = {
+  final Map<OrderStatus, List<dynamic>> _records = {
     for (var status in OrderStatus.values) status: [],
   };
 
@@ -105,7 +105,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
               );
       }
       _response = response;
-      if (_response != null) _orders[status]!.addAll(_response!.data);
+      if (_response != null) _records[status]!.addAll(_response!.data);
       setState(() {
         _page.update(
           status,
@@ -132,7 +132,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
 
   Future<void> _refresh() async {
     setState(() {
-      _orders[_currentPageStatus]!.clear();
+      _records[_currentPageStatus]!.clear();
       _isFetching[_currentPageStatus] = false;
       _page.update(
         _currentPageStatus,
@@ -319,14 +319,14 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                           controller: _refreshController[OrderStatus.dealerDone]!,
                           child: _isFetching[OrderStatus.dealerDone]!
                               ? Container()
-                              : _orders[OrderStatus.dealerDone]!.isEmpty
+                              : _records[OrderStatus.dealerDone]!.isEmpty
                                   ? const NoRecord()
                                   : ListView.builder(
                                       controller: _scrollController[0],
                                       physics: const AlwaysScrollableScrollPhysics(),
-                                      itemCount: _orders[OrderStatus.dealerDone]!.length,
+                                      itemCount: _records[OrderStatus.dealerDone]!.length,
                                       itemBuilder: (context, index) {
-                                        Order order = _orders[OrderStatus.dealerDone]![index];
+                                        Order order = _records[OrderStatus.dealerDone]![index];
                                         return Column(
                                           children: [
                                             DealRecord(
@@ -403,14 +403,14 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                           controller: _refreshController[OrderStatus.dealerCancelDealing]!,
                           child: _isFetching[OrderStatus.dealerCancelDealing]!
                               ? Container()
-                              : _orders[OrderStatus.dealerCancelDealing]!.isEmpty
+                              : _records[OrderStatus.dealerCancelDealing]!.isEmpty
                                   ? const NoRecord()
                                   : ListView.builder(
                                       controller: _scrollController[1],
                                       physics: const AlwaysScrollableScrollPhysics(),
-                                      itemCount: _orders[OrderStatus.dealerCancelDealing]!.length,
+                                      itemCount: _records[OrderStatus.dealerCancelDealing]!.length,
                                       itemBuilder: (context, index) {
-                                        Cancellation cancellation = _orders[OrderStatus.dealerCancelDealing]![index];
+                                        Cancellation cancellation = _records[OrderStatus.dealerCancelDealing]![index];
                                         return CancelRecord(
                                           cancellation: cancellation,
                                           onTap: () async {
@@ -456,9 +456,18 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                     scrollBehavior: DisableScrollGlow(),
                     controller: _pageController,
                     children: [
-                      for (int i = 0; i < 2; i++)
-                        RefreshIndicator(
+                      for (var status in OrderStatus.partnerPostStatuses)
+                        ptr.SmartRefresher(
+                          enablePullDown: true,
+                          enablePullUp: true,
                           onRefresh: _refresh,
+                          onLoading: () {
+                            _fetch(status);
+                          },
+                          footer: customFooter(
+                            hide: !_canScroll[OrderStatus.partnerPostStatuses.indexOf(status)],
+                          ),
+                          controller: _refreshController[status]!,
                           child: const NoRecord(),
                         ),
                     ],

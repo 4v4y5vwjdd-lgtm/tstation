@@ -57,7 +57,7 @@ class CancelledDealScreen extends StatelessWidget {
             },
           ),
           title: Text(
-            proposedByDealer ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+            L10n.of(context)!.cancelDeal,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -77,46 +77,68 @@ class CancelledDealScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                '${isCancelUser ? '被取消者' : L10n.of(context)!.proposer}: ',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.primary,
-                                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${isCancelUser ? L10n.of(context)!.cancelledPartner : L10n.of(context)!.proposer}: ',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.primary,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      minimumSize: const Size(0, 0),
+                                    ),
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) => PartnerDetailsScreen(
+                                            partner: isCancelUser ? partner : cancelUser,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.person_sharp,
+                                          color: AppColor.paragraph,
+                                          size: 18,
+                                        ),
+                                        Text(
+                                          isCancelUser ? partner.username : cancelUser.username,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  minimumSize: const Size(0, 0),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: AppColor.secondary,
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerDetailsScreen(
-                                        partner: isCancelUser ? partner : cancelUser,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.person_sharp,
-                                      color: AppColor.paragraph,
-                                      size: 18,
-                                    ),
-                                    Text(
-                                      isCancelUser ? partner.username : cancelUser.username,
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                  ],
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                child: Text(
+                                  user.id == cancellation.cancelUser.id
+                                      ? L10n.of(context)!.proposeCancelDeal
+                                      : L10n.of(context)!.gotCancelled,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
                             ],

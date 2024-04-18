@@ -380,14 +380,17 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 width: 5,
                               ),
                               Flexible(
-                                child: Text(
-                                  durationFormat(
-                                    Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
-                                    TimeFormat.units,
-                                  ),
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
+                                child: CountdownTimer(
+                                  endTime: endTime,
+                                  widgetBuilder: (context, time) => Text(
+                                    durationFormat(
+                                      Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
+                                      TimeFormat.units,
+                                    ),
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                 ),
                               )

@@ -63,6 +63,206 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final bodyKey = GlobalKey();
   final floatingButtonKey = GlobalKey();
 
+  List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
+    print('build popup');
+    return widget.enableReminder
+        ? [
+            PopupMenuItem(
+              value: 0,
+              onTap: () async {
+                await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
+                  if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
+                    await Order.finishDealreminder(id: deal.id).then(
+                      (res) => genericDialog(
+                        context: context,
+                        title: L10n.of(context)!.reminded,
+                        msg: res,
+                      ),
+                    );
+                  } else if (deal.acceptStatusId == 32) {
+                    NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
+                    if (!mounted) return;
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cannotRemind,
+                      msg: L10n.of(context)!.dealerNotComplete,
+                      buttonText: L10n.of(context)!.goToReply,
+                      onDismissed: () async {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => ReplyScreen(
+                              order: deal,
+                              partner: deal.owner!,
+                              payment: deal.payment,
+                              isOwner: false,
+                              notCompleted: notCompleted!,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  } else if (deal.statusId == 15) {
+                    if (!mounted) return;
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cannotRemind,
+                      msg: L10n.of(context)!.dealerConfirmed,
+                      buttonText: L10n.of(context)!.goToReview,
+                      onDismissed: () async {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => ReviewScreen(
+                              order: deal,
+                              partner: deal.owner!,
+                              payment: deal.payment,
+                              isOwner: false,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  }
+                });
+              },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    L10n.of(context)!.remindConfirm,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ]
+        : [
+            if (widget.isOwner) ...[
+              if (widget.order.acceptStatusId == 22) ...[
+                PopupMenuItem(
+                  value: 0,
+                  onTap: () {
+                    dealDisputeDialog(
+                      context: context,
+                      order: widget.order,
+                      partner: widget.partner,
+                      isOwner: widget.isOwner,
+                      notComplete: true,
+                    );
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text(
+                        L10n.of(context)!.notComplete,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(
+                  height: 0,
+                ),
+              ],
+              if (widget.order.acceptStatusId != 22) ...[
+                PopupMenuItem(
+                  value: 1,
+                  onTap: () {
+                    dealDisputeDialog(
+                      context: context,
+                      order: widget.order,
+                      partner: widget.partner,
+                      isOwner: widget.isOwner,
+                      notComplete: false,
+                    );
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text(
+                        L10n.of(context)!.proposeCancelDeal,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(
+                  height: 0,
+                ),
+              ]
+            ],
+            PopupMenuItem(
+              value: 2,
+              onTap: widget.isOwner
+                  ? () async {
+                      final GlobalKey formKey = GlobalKey<FormState>();
+                      await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
+                        if ((deal as Order).acceptStatusId == null) {
+                          genericDialog(
+                            context: context,
+                            title: L10n.of(context)!.cannotFinishDeal,
+                            msg: L10n.of(context)!.doerCancelled,
+                            onDismissed: () {
+                              Navigator.of(context).pop();
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
+                                ),
+                              );
+                            },
+                          );
+                        } else {
+                          finishDealDialog(
+                            context: context,
+                            order: deal,
+                            partner: deal.finalApplicant!,
+                            formKey: formKey as GlobalKey<FormState>,
+                            controller: controller,
+                          );
+                        }
+                      });
+                    }
+                  : countdownEnded
+                      ? () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => DoerFinishScreen(id: widget.order.id),
+                            ),
+                          );
+                        }
+                      : null,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.isOwner
+                        ? L10n.of(context)!.done
+                        : countdownEnded
+                            ? L10n.of(context)!.completeDeal
+                            : L10n.of(context)!.cantComplete,
+                    style: TextStyle(
+                      color: widget.isOwner
+                          ? Colors.black
+                          : countdownEnded
+                              ? Colors.black
+                              : AppColor.paragraph.withOpacity(0.3),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ];
+  }
+
   @override
   void initState() {
     endTime = (widget.order.startTime!.millisecondsSinceEpoch +
@@ -76,202 +276,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
       partnerName = AppLocalization.currentLocale == SupportedLocale.en
           ? '${widget.partner.title.name.en} ${widget.partner.lastname}'
           : '${widget.partner.lastname} (${widget.partner.title.name.get(AppLocalization.currentLocale!)})';
-      popupMenuButtons = widget.enableReminder
-          ? [
-              PopupMenuItem(
-                value: 0,
-                onTap: () async {
-                  await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
-                    if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
-                      await Order.finishDealreminder(id: deal.id).then(
-                        (res) => genericDialog(
-                          context: context,
-                          title: L10n.of(context)!.reminded,
-                          msg: res,
-                        ),
-                      );
-                    } else if (deal.acceptStatusId == 32) {
-                      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
-                      if (!mounted) return;
-                      genericDialog(
-                        context: context,
-                        title: L10n.of(context)!.cannotRemind,
-                        msg: L10n.of(context)!.dealerNotComplete,
-                        buttonText: L10n.of(context)!.goToReply,
-                        onDismissed: () async {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => ReplyScreen(
-                                order: deal,
-                                partner: deal.owner!,
-                                payment: deal.payment,
-                                isOwner: false,
-                                notCompleted: notCompleted!,
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    } else if (deal.statusId == 15) {
-                      if (!mounted) return;
-                      genericDialog(
-                        context: context,
-                        title: L10n.of(context)!.cannotRemind,
-                        msg: L10n.of(context)!.dealerConfirmed,
-                        buttonText: L10n.of(context)!.goToReview,
-                        onDismissed: () async {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => ReviewScreen(
-                                order: deal,
-                                partner: deal.owner!,
-                                payment: deal.payment,
-                                isOwner: false,
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    }
-                  });
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text(
-                      L10n.of(context)!.remindConfirm,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ]
-          : [
-              if (widget.isOwner) ...[
-                PopupMenuItem(
-                  value: 0,
-                  onTap: widget.order.acceptStatusId == 32 && !countdownEnded
-                      ? null
-                      : () {
-                          dealDisputeDialog(
-                            context: context,
-                            order: widget.order,
-                            partner: widget.partner,
-                            isOwner: widget.isOwner,
-                            notComplete: true,
-                          );
-                        },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        L10n.of(context)!.notComplete,
-                        style: TextStyle(
-                          color: widget.order.acceptStatusId == 32 ? AppColor.paragraph.withOpacity(0.3) : Colors.black,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const PopupMenuDivider(
-                  height: 0,
-                ),
-                if (widget.order.acceptStatusId != 22) ...[
-                  PopupMenuItem(
-                    value: 1,
-                    onTap: () {
-                      dealDisputeDialog(
-                        context: context,
-                        order: widget.order,
-                        partner: widget.partner,
-                        isOwner: widget.isOwner,
-                        notComplete: false,
-                      );
-                    },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Text(
-                          L10n.of(context)!.cancelDeal,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(
-                    height: 0,
-                  ),
-                ]
-              ],
-              PopupMenuItem(
-                value: 2,
-                onTap: widget.isOwner
-                    ? () async {
-                        final GlobalKey formKey = GlobalKey<FormState>();
-                        await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
-                          if ((deal as Order).acceptStatusId == null) {
-                            genericDialog(
-                              context: context,
-                              title: L10n.of(context)!.cannotFinishDeal,
-                              msg: L10n.of(context)!.doerCancelled,
-                              onDismissed: () {
-                                Navigator.of(context).pop();
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
-                                  ),
-                                );
-                              },
-                            );
-                          } else {
-                            finishDealDialog(
-                              context: context,
-                              order: deal,
-                              partner: deal.finalApplicant!,
-                              formKey: formKey as GlobalKey<FormState>,
-                              controller: controller,
-                            );
-                          }
-                        });
-                      }
-                    : countdownEnded
-                        ? () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => DoerFinishScreen(id: widget.order.id),
-                              ),
-                            );
-                          }
-                        : null,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.isOwner
-                          ? L10n.of(context)!.done
-                          : countdownEnded
-                              ? L10n.of(context)!.completeDeal
-                              : L10n.of(context)!.cantComplete,
-                      style: TextStyle(
-                        color: widget.isOwner
-                            ? Colors.black
-                            : countdownEnded
-                                ? Colors.black
-                                : AppColor.paragraph.withOpacity(0.3),
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ];
       setState(() {});
     });
     super.initState();
@@ -304,7 +308,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
           elevation: 0.0,
           actions: <Widget>[
             PopupMenu(
-              items: popupMenuButtons.reversed.toList(),
+              items: _buildPopupButtons().reversed.toList(),
             ),
           ],
           leading: IconButton(
@@ -841,7 +845,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         ],
                                       ),
                                     ],
-                                    if (widget.isOwner) ...[
+                                    if (widget.isOwner && widget.order.acceptStatusId == 22) ...[
                                       const SizedBox(
                                         height: 5,
                                       ),

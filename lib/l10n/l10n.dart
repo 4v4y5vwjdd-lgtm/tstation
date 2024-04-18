@@ -2655,6 +2655,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Go To Settings'**
   String get goToSettings;
+
+  /// No description provided for @cancelledPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled Partner'**
+  String get cancelledPartner;
+
+  /// No description provided for @gotCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Got Cancelled'**
+  String get gotCancelled;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

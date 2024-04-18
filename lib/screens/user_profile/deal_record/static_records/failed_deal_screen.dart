@@ -135,22 +135,16 @@ class FailedDealScreen extends StatelessWidget {
                         const SizedBox(
                           height: 5,
                         ),
-                        Row(
-                          children: [
-                            Text(
-                              '${L10n.of(context)!.detailResponse}: ',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
                         if (notCompleted.responses != null) ...[
                           for (int i = 0; i < (notCompleted.responses ?? []).length; i++) ...[
+                            if (i.isEven) ...[
+                              Divider(
+                                color: AppColor.paragraph,
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                            ],
                             Text.rich(
                               TextSpan(
                                 children: [
@@ -174,51 +168,46 @@ class FailedDealScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(
-                              height: 5,
-                            ),
-                            i.isOdd && i != (notCompleted.responses ?? []).length - 1
-                                ? Divider(
-                                    color: AppColor.paragraph,
-                                  )
-                                : Container(),
+                              height: 8,
+                            )
                           ]
                         ],
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(
-                  height: 10,
-                ),
-                LayoutBox(
-                  title: L10n.of(context)!.paymentDetails,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                    child: Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.transactionNumber}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
+                if (user.id == order?.owner?.id) ...[
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  LayoutBox(
+                    title: L10n.of(context)!.paymentDetails,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                      child: Row(
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.transactionNumber}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '${order?.id ?? ''}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                    height: 1.4,
+                                  Text(
+                                    '${order?.id ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            if (isOwner) ...[
+                                ],
+                              ),
                               const SizedBox(
                                 height: 5,
                               ),
@@ -279,38 +268,103 @@ class FailedDealScreen extends StatelessWidget {
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
+                                      height: 1.4,
                                     ),
                                   ),
                                 ],
                               ),
-                            ],
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.refundTime}: ',
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
-                                  ),
+                              if (payment?.refundAmount != null) ...[
+                                const SizedBox(
+                                  height: 5,
                                 ),
-                                Text(
-                                  '${localTimezone(notCompleted.createTime)}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.refundAmount}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      '\$${payment?.refundAmount}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
                                 ),
+                                if (payment?.refundTxid == null || payment?.refundTime == null) ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        L10n.of(context)!.refundTip,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ] else ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.refundId}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Text(
+                                        payment?.refundTxid ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.refundTime}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Text(
+                                        localTimezone(payment?.refundTime) ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ]
                               ],
-                            ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                ],
                 const SizedBox(
                   height: 10,
                 ),

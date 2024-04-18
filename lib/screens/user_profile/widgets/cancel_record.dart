@@ -37,31 +37,15 @@ class CancelRecord extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      user.id == cancellation.cancelUser.id ? '被取消者' : L10n.of(context)!.proposer,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColor.primary,
-                      ),
-                    ),
-                    Icon(
-                      Icons.person_sharp,
-                      color: AppColor.primary,
-                      size: 20,
-                    ),
-                    Text(
-                      user.id == cancellation.cancelUser.id
-                          ? cancellation.partner.username
-                          : cancellation.cancelUser.username,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColor.primary,
-                      ),
-                    ),
-                  ],
+                Text(
+                  user.id == cancellation.cancelUser.id
+                      ? L10n.of(context)!.proposeCancelDeal
+                      : L10n.of(context)!.gotCancelled,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: AppColor.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   DateFormat('yyyy-MM-dd').format(cancellation.createTime!).toString(),

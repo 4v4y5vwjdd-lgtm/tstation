@@ -441,5 +441,7 @@
   "proposer": "提出者",
   "you": "您",
   "partner": "對方",
-  "goToSettings": "前往設置"
+  "goToSettings": "前往設置",
+  "cancelledPartner": "被取消者",
+  "gotCancelled": "被取消"
 }

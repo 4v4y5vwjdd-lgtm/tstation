@@ -506,9 +506,18 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                     scrollBehavior: DisableScrollGlow(),
                     controller: _pageController,
                     children: [
-                      for (int i = 0; i < 3; i++)
-                        RefreshIndicator(
+                      for (var status in OrderStatus.partnerDoStatuses)
+                        ptr.SmartRefresher(
+                          enablePullDown: true,
+                          enablePullUp: true,
                           onRefresh: _refresh,
+                          onLoading: () {
+                            _fetch(status);
+                          },
+                          footer: customFooter(
+                            hide: !_canScroll[OrderStatus.partnerDoStatuses.indexOf(status)],
+                          ),
+                          controller: _refreshController[status]!,
                           child: const NoRecord(),
                         ),
                     ],

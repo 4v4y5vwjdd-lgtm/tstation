@@ -919,9 +919,18 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                       scrollBehavior: DisableScrollGlow(),
                       controller: _pageController,
                       children: [
-                        for (int i = 0; i < 5; i++)
-                          RefreshIndicator(
+                        for (var status in OrderStatus.postStatuses)
+                          ptr.SmartRefresher(
+                            enablePullDown: true,
+                            enablePullUp: true,
                             onRefresh: _refresh,
+                            onLoading: () {
+                              _fetch(status);
+                            },
+                            footer: customFooter(
+                              hide: !_canScroll[OrderStatus.postStatuses.indexOf(status)],
+                            ),
+                            controller: _refreshController[status]!,
                             child: const NoRecord(),
                           ),
                       ],
