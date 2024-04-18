@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
@@ -342,7 +343,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                       splashFactory: NoSplash.splashFactory,
                     ),
                     child: Icon(
-                      listView ? Icons.grid_view_outlined : Icons.format_list_bulleted,
+                      listView ? Symbols.grid_view : Symbols.format_list_bulleted,
                       color: AppColor.primary,
                       size: 25,
                     ),
@@ -393,13 +394,23 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                       );
                                       return DealList(
                                         order: order,
-                                        onTap: () {
-                                          _itemAction(
-                                            isOwner: isOwner,
+                                        onTap: () async {
+                                          context.loaderOverlay.show();
+                                          await Order.viewDeal(
+                                            context: context,
                                             order: order,
-                                            apply: apply,
-                                            cancelledDeal: cancelledDeal,
-                                          );
+                                            query: _query,
+                                          ).then((deal) {
+                                            if (deal != null) {
+                                              _itemAction(
+                                                isOwner: isOwner,
+                                                order: deal,
+                                                apply: apply,
+                                                cancelledDeal: cancelledDeal,
+                                              );
+                                            }
+                                            context.loaderOverlay.hide();
+                                          });
                                         },
                                       );
                                     },
@@ -426,6 +437,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                       return DealGrid(
                                         order: order,
                                         onTap: () async {
+                                          context.loaderOverlay.show();
                                           await Order.viewDeal(
                                             context: context,
                                             order: order,
@@ -439,6 +451,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                                 cancelledDeal: cancelledDeal,
                                               );
                                             }
+                                            context.loaderOverlay.hide();
                                           });
                                         },
                                       );

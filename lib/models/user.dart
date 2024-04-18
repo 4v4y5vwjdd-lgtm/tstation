@@ -14,6 +14,7 @@ import '../services/api.dart';
 import '../services/local_storage.dart';
 
 import '../utils/fileio.dart';
+import 'cancellation.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 import 'payment.dart';
@@ -161,6 +162,38 @@ class User {
         return PaginatedData.fromDealResponse(
           res!.data!['deals'],
           [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+        );
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return null;
+      }
+    } catch (e, s) {
+      print(e);
+      print(s);
+      return null;
+    }
+  }
+
+  static Future<PaginatedData<List<Cancellation>>?> fetchCancellationHistory(
+    BuildContext context, {
+    bool isPost = true,
+    required int userId,
+    required int page,
+  }) async {
+    try {
+      var res = await Api().get(
+        path: '/api/user/cancellations',
+        queries: {
+          'country_code': AppLocalization.currentCountryCode,
+          'post': isPost ? '1' : '0',
+          'user_id': userId.toString(),
+          'page': page.toString(),
+        },
+      );
+      if (res?.success ?? false) {
+        return PaginatedData.fromDealResponse(
+          res!.data!['cancellations'],
+          [for (var cancellation in res.data!['cancellations']['data']) Cancellation.fromJson(cancellation)],
         );
       } else {
         AppToast.alert(res?.message ?? '');

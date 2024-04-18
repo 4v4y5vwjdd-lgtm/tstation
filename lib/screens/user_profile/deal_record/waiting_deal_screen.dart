@@ -821,7 +821,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             child: Padding(
                                               padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
                                               child: Text(
-                                                L10n.of(context)!.cancelDeal,
+                                                L10n.of(context)!.proposeCancelDeal,
                                                 style: TextStyle(
                                                   color: AppColor.paragraph,
                                                   fontSize: 12,
@@ -841,82 +841,82 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         ],
                                       ),
                                     ],
-                                    // if (widget.isOwner) ...[
-                                    //   const SizedBox(
-                                    //     height: 5,
-                                    //   ),
-                                    //   Row(
-                                    //     crossAxisAlignment: CrossAxisAlignment.start,
-                                    //     children: [
-                                    //       Text(
-                                    //         L10n.of(context)!.notCompleteTimeLimit(Global.settings['finish_time']),
-                                    //         style: TextStyle(
-                                    //           fontSize: 14,
-                                    //           color: AppColor.paragraph,
-                                    //         ),
-                                    //       ),
-                                    //       const SizedBox(
-                                    //         width: 5,
-                                    //       ),
-                                    //       CountdownTimer(
-                                    //         endTime: endTime,
-                                    //         onEnd: () {
-                                    //           countdownEnded = true;
-                                    //         },
-                                    //         widgetBuilder: (context, time) => OutlinedButton(
-                                    //           style: ButtonStyle(
-                                    //             padding: MaterialStateProperty.all(
-                                    //               EdgeInsets.zero,
-                                    //             ),
-                                    //             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    //             minimumSize: MaterialStateProperty.all(Size.zero),
-                                    //             side: MaterialStateProperty.all(
-                                    //               BorderSide(
-                                    //                 color: time == null
-                                    //                     ? AppColor.paragraph
-                                    //                     : AppColor.paragraph.withOpacity(0.2),
-                                    //               ),
-                                    //             ),
-                                    //             shape: MaterialStateProperty.all(
-                                    //               RoundedRectangleBorder(
-                                    //                 borderRadius: BorderRadius.circular(5),
-                                    //               ),
-                                    //             ),
-                                    //           ),
-                                    //           onPressed: () {
-                                    //             if (time == null) {
-                                    //               dealDisputeDialog(
-                                    //                 context: context,
-                                    //                 order: widget.order,
-                                    //                 partner: widget.partner,
-                                    //                 isOwner: widget.isOwner,
-                                    //                 notComplete: true,
-                                    //               );
-                                    //             }
-                                    //           },
-                                    //           child: Padding(
-                                    //             padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
-                                    //             child: Text(
-                                    //               time == null
-                                    //                   ? (widget.order.acceptStatusId == 32)
-                                    //                       ? L10n.of(context)!
-                                    //                           .waitForRespond(L10n.of(context)!.doer)
-                                    //                           .replaceAll(RegExp(r"Doer's "), '')
-                                    //                       : L10n.of(context)!.notComplete
-                                    //                   : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
-                                    //               style: TextStyle(
-                                    //                 fontSize: 12,
-                                    //                 color: time != null
-                                    //                     ? AppColor.paragraph.withOpacity(0.5)
-                                    //                     : AppColor.paragraph,
-                                    //               ),
-                                    //             ),
-                                    //           ),
-                                    //         ),
-                                    //       ),
-                                    //     ],
-                                    //   )
-                                    // ],
+                                    if (widget.isOwner) ...[
+                                      const SizedBox(
+                                        height: 5,
+                                      ),
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '如接單者沒有完成任務，可申請沒有完成。',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.paragraph,
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 5,
+                                          ),
+                                          CountdownTimer(
+                                            endTime: endTime,
+                                            onEnd: () {
+                                              countdownEnded = true;
+                                            },
+                                            widgetBuilder: (context, time) => OutlinedButton(
+                                              style: ButtonStyle(
+                                                padding: MaterialStateProperty.all(
+                                                  EdgeInsets.zero,
+                                                ),
+                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                minimumSize: MaterialStateProperty.all(Size.zero),
+                                                side: MaterialStateProperty.all(
+                                                  BorderSide(
+                                                    color: time == null
+                                                        ? AppColor.paragraph
+                                                        : AppColor.paragraph.withOpacity(0.2),
+                                                  ),
+                                                ),
+                                                shape: MaterialStateProperty.all(
+                                                  RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(5),
+                                                  ),
+                                                ),
+                                              ),
+                                              onPressed: () {
+                                                if (time == null) {
+                                                  dealDisputeDialog(
+                                                    context: context,
+                                                    order: widget.order,
+                                                    partner: widget.partner,
+                                                    isOwner: widget.isOwner,
+                                                    notComplete: true,
+                                                  );
+                                                }
+                                              },
+                                              child: Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
+                                                child: Text(
+                                                  time == null
+                                                      ? (widget.order.acceptStatusId == 32)
+                                                          ? L10n.of(context)!
+                                                              .waitForRespond(L10n.of(context)!.doer)
+                                                              .replaceAll(RegExp(r"Doer's "), '')
+                                                          : L10n.of(context)!.notComplete
+                                                      : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: time != null
+                                                        ? AppColor.paragraph.withOpacity(0.5)
+                                                        : AppColor.paragraph,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    ],
                                   ],
                                 ),
                               ],

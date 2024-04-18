@@ -55,7 +55,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
     initialPage: widget.tabIndex,
   );
 
-  final Map<OrderStatus, List<Order>> _orders = {
+  final Map<OrderStatus, List<dynamic>> _orders = {
     for (var status in OrderStatus.values) status: [],
   };
 
@@ -76,7 +76,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
 
   late int _currentPage = widget.tabIndex;
   late OrderStatus _currentPageStatus = _getStatusFromIndex(_currentPage);
-  PaginatedData<List<Order>>? _response;
+  PaginatedData<List<dynamic>>? _response;
   final GlobalKey formKey = GlobalKey<FormState>();
 
   final List<bool> _canScroll = List.filled(2, false);
@@ -87,16 +87,22 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching[status]!) return;
     _isFetching[status] = true;
-    PaginatedData<List<Order>>? response;
+    PaginatedData<List<dynamic>>? response;
     try {
       if (context.mounted) {
-        response = await User.fetchUserDealHistory(
-          context,
-          userId: widget.partnerId,
-          status: status == OrderStatus.dealerCancelDealing ? null : status,
-          page: _page[status]!,
-          sort: status == OrderStatus.dealerCancelDealing ? 'reply' : 'review',
-        );
+        response = status == OrderStatus.dealerCancelDealing
+            ? await User.fetchCancellationHistory(
+                context,
+                userId: widget.partnerId,
+                page: _page[status]!,
+              )
+            : await User.fetchUserDealHistory(
+                context,
+                userId: widget.partnerId,
+                status: status,
+                page: _page[status]!,
+                sort: 'review',
+              );
       }
       _response = response;
       if (_response != null) _orders[status]!.addAll(_response!.data);
@@ -404,20 +410,22 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                       physics: const AlwaysScrollableScrollPhysics(),
                                       itemCount: _orders[OrderStatus.dealerCancelDealing]!.length,
                                       itemBuilder: (context, index) {
-                                        Order order = _orders[OrderStatus.dealerCancelDealing]![index];
+                                        Cancellation cancellation = _orders[OrderStatus.dealerCancelDealing]![index];
                                         return CancelRecord(
-                                          order: order,
+                                          cancellation: cancellation,
                                           onTap: () async {
                                             context.loaderOverlay.show();
-                                            Cancellation? cancellation =
-                                                await Cancellation.fetchById(id: order.cancelId!);
+                                            Order? order = await Order.getDealById(
+                                              context: context,
+                                              ids: cancellation.dealId,
+                                            );
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => CancelledDealScreen(
                                                   order: order,
-                                                  payment: order.payment,
-                                                  cancellation: cancellation!,
+                                                  payment: order?.payment,
+                                                  cancellation: cancellation,
                                                   proposedByDealer: true,
                                                 ),
                                               ),

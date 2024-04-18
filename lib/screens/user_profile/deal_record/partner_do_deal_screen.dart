@@ -25,6 +25,7 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
+import '../widgets/cancel_record.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 import 'review_screen.dart';
@@ -56,7 +57,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     initialPage: widget.tabIndex,
   );
 
-  final Map<OrderStatus, List<Order>> _orders = {
+  final Map<OrderStatus, List<dynamic>> _records = {
     for (var status in OrderStatus.values) status: [],
   };
 
@@ -77,7 +78,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
 
   late int _currentPage = widget.tabIndex;
   late OrderStatus _currentPageStatus = _getStatusFromIndex(_currentPage);
-  PaginatedData<List<Order>>? _response;
+  PaginatedData<List<dynamic>>? _response;
   final GlobalKey formKey = GlobalKey<FormState>();
   final List<bool> _canScroll = List.filled(3, false);
   final List<ScrollController> _scrollController = List.generate(3, (_) => ScrollController());
@@ -87,23 +88,26 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching[status]!) return;
     _isFetching[status] = true;
-    PaginatedData<List<Order>>? response;
+    PaginatedData<List<dynamic>>? response;
     try {
       if (context.mounted) {
-        response = await User.fetchUserAcceptDealHistory(
-          context,
-          userId: widget.partnerId,
-          acceptStatus: status == OrderStatus.doerCancelDealing ? null : status,
-          page: _page[status]!,
-          sort: status == OrderStatus.doerDone
-              ? 'review'
-              : status == OrderStatus.doerCancelDealing
-                  ? 'reply'
-                  : null,
-        );
+        response = status == OrderStatus.doerCancelDealing
+            ? await User.fetchCancellationHistory(
+                context,
+                isPost: false,
+                userId: widget.partnerId,
+                page: _page[status]!,
+              )
+            : await User.fetchUserAcceptDealHistory(
+                context,
+                userId: widget.partnerId,
+                acceptStatus: status,
+                page: _page[status]!,
+                sort: status == OrderStatus.doerDone ? 'review' : null,
+              );
       }
       _response = response;
-      if (_response != null) _orders[status]!.addAll(_response!.data);
+      if (_response != null) _records[status]!.addAll(_response!.data);
       setState(() {
         _page.update(
           status,
@@ -129,7 +133,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
 
   Future<void> _refresh() async {
     setState(() {
-      _orders[_currentPageStatus]!.clear();
+      _records[_currentPageStatus]!.clear();
       _isFetching[_currentPageStatus] = false;
       _page.update(
         _currentPageStatus,
@@ -321,14 +325,14 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                           controller: _refreshController[OrderStatus.doerDone]!,
                           child: _isFetching[OrderStatus.doerDone]!
                               ? Container()
-                              : _orders[OrderStatus.doerDone]!.isEmpty
+                              : _records[OrderStatus.doerDone]!.isEmpty
                                   ? const NoRecord()
                                   : ListView.builder(
                                       controller: _scrollController[0],
                                       physics: const AlwaysScrollableScrollPhysics(),
-                                      itemCount: _orders[OrderStatus.doerDone]!.length,
+                                      itemCount: _records[OrderStatus.doerDone]!.length,
                                       itemBuilder: (context, index) {
-                                        Order order = _orders[OrderStatus.doerDone]![index];
+                                        Order order = _records[OrderStatus.doerDone]![index];
                                         return DealRecord(
                                           order: order,
                                           showBorder: true,
@@ -399,14 +403,14 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                           controller: _refreshController[OrderStatus.doerFail]!,
                           child: _isFetching[OrderStatus.doerFail]!
                               ? Container()
-                              : _orders[OrderStatus.doerFail]!.isEmpty
+                              : _records[OrderStatus.doerFail]!.isEmpty
                                   ? const NoRecord()
                                   : ListView.builder(
                                       controller: _scrollController[1],
                                       physics: const AlwaysScrollableScrollPhysics(),
-                                      itemCount: _orders[OrderStatus.doerFail]!.length,
+                                      itemCount: _records[OrderStatus.doerFail]!.length,
                                       itemBuilder: (context, index) {
-                                        Order order = _orders[OrderStatus.doerFail]![index];
+                                        Order order = _records[OrderStatus.doerFail]![index];
                                         return DealRecord(
                                           order: order,
                                           showBorder: true,
@@ -449,29 +453,29 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                           controller: _refreshController[OrderStatus.doerCancelDealing]!,
                           child: _isFetching[OrderStatus.doerCancelDealing]!
                               ? Container()
-                              : _orders[OrderStatus.doerCancelDealing]!.isEmpty
+                              : _records[OrderStatus.doerCancelDealing]!.isEmpty
                                   ? const NoRecord()
                                   : ListView.builder(
                                       controller: _scrollController[2],
                                       physics: const AlwaysScrollableScrollPhysics(),
-                                      itemCount: _orders[OrderStatus.doerCancelDealing]!.length,
+                                      itemCount: _records[OrderStatus.doerCancelDealing]!.length,
                                       itemBuilder: (context, index) {
-                                        Order order = _orders[OrderStatus.doerCancelDealing]![index];
-                                        return DealRecord(
-                                          order: order,
-                                          showBorder: true,
-                                          customTime: order.cancelTime,
+                                        Cancellation cancellation = _records[OrderStatus.doerCancelDealing]![index];
+                                        return CancelRecord(
+                                          cancellation: cancellation,
                                           onTap: () async {
                                             context.loaderOverlay.show();
-                                            Cancellation? cancellation =
-                                                await Cancellation.fetchById(id: order.cancelId!);
+                                            Order? order = await Order.getDealById(
+                                              context: context,
+                                              ids: cancellation.dealId,
+                                            );
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => CancelledDealScreen(
                                                   order: order,
-                                                  payment: order.payment,
-                                                  cancellation: cancellation!,
+                                                  payment: order?.payment,
+                                                  cancellation: cancellation,
                                                   proposedByDealer: false,
                                                 ),
                                               ),

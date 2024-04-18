@@ -61,7 +61,6 @@ class Order {
     this.cancelRecord,
     this.cancelId,
     this.cancelUserId,
-    this.opposedUsername,
     this.owner,
     required this.reviews,
     required this.createTime,
@@ -100,7 +99,6 @@ class Order {
   final List<Map<String, dynamic>>? cancelRecord;
   final int? cancelId;
   final int? cancelUserId;
-  final String? opposedUsername;
   final Partner? finalApplicant;
   final Partner? owner;
   final List<Tag>? tags;
@@ -178,7 +176,6 @@ class Order {
           json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
       cancelId: json['cancel_id'],
       cancelUserId: json['cancel_user_id'],
-      opposedUsername: json['opposed_username'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
       finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
       reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty

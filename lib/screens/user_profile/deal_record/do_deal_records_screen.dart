@@ -465,15 +465,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             buttonsOnPressed: [
                                               () {
-                                                dealDisputeDialog(
-                                                  context: context,
-                                                  order: order,
-                                                  partner: order.owner!,
-                                                  isOwner: false,
-                                                  notComplete: order.completeTime != null,
-                                                );
-                                              },
-                                              () {
                                                 if (canFinish) {
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
@@ -486,7 +477,6 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               },
                                             ],
                                             buttonsTexts: [
-                                              L10n.of(context)!.cancelDeal,
                                               canFinish
                                                   ? L10n.of(context)!.completeDeal
                                                   : durationFormat(
@@ -495,11 +485,9 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                     ),
                                             ],
                                             buttonsColors: [
-                                              AppColor.paragraph.withOpacity(0.7),
                                               canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
                                             ],
                                             buttonOutlined: const [
-                                              true,
                                               false,
                                             ],
                                             onTap: () async {

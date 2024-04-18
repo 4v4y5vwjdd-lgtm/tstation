@@ -8,7 +8,6 @@ import '../../../../models/cancellation.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
-import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
@@ -41,8 +40,7 @@ class CancelledDealScreen extends StatelessWidget {
     final User user = _getIt.get<User>();
     final Partner cancelUser = cancellation.cancelUser;
     final Partner partner = cancellation.partner;
-    final Map<String, dynamic> details = cancellation.details;
-    final bool isPartnerOwner = partner.id == order?.owner?.id;
+    final bool isCancelUser = user.id == cancelUser.id;
     return CustomWillPopScope(
       onWillPop: () async {
         onWillPop?.call();
@@ -73,7 +71,6 @@ class CancelledDealScreen extends StatelessWidget {
                 children: [
                   LayoutBox(
                     title: L10n.of(context)!.cancelDeal,
-                    subtitle: localTimezone(DateTime.parse(details['created_at'])).toString(),
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Column(
@@ -82,7 +79,7 @@ class CancelledDealScreen extends StatelessWidget {
                           Row(
                             children: [
                               Text(
-                                '${L10n.of(context)!.proposer}: ',
+                                '${isCancelUser ? '被取消者' : L10n.of(context)!.proposer}: ',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColor.primary,
@@ -98,7 +95,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => PartnerDetailsScreen(
-                                        partner: cancelUser,
+                                        partner: isCancelUser ? partner : cancelUser,
                                       ),
                                     ),
                                   );
@@ -112,55 +109,7 @@ class CancelledDealScreen extends StatelessWidget {
                                       size: 18,
                                     ),
                                     Text(
-                                      cancelUser.username,
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(
-                            height: 5,
-                          ),
-                          Row(
-                            children: [
-                              Text(
-                                '${isPartnerOwner ? L10n.of(context)!.dealer : L10n.of(context)!.doer}: ',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  minimumSize: const Size(0, 0),
-                                ),
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerDetailsScreen(
-                                        partner: partner,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.person_sharp,
-                                      color: AppColor.paragraph,
-                                      size: 18,
-                                    ),
-                                    Text(
-                                      partner.username,
+                                      isCancelUser ? partner.username : cancelUser.username,
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -197,6 +146,27 @@ class CancelledDealScreen extends StatelessWidget {
                             height: 5,
                           ),
                           Row(
+                            children: [
+                              Text(
+                                '${L10n.of(context)!.cancelTime}: ',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.primary,
+                                ),
+                              ),
+                              Text(
+                                localTimezone(cancellation.createTime) ?? '',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.paragraph,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Flexible(
@@ -211,11 +181,11 @@ class CancelledDealScreen extends StatelessWidget {
                                         color: AppColor.primary,
                                       ),
                                     ),
-                                    for (var reason in details['reasons']) ...[
+                                    for (var reason in cancellation.reasons) ...[
                                       Container(
                                         margin: const EdgeInsets.only(right: 5),
                                         child: Text(
-                                          '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                                          '#${reason.get(AppLocalization.currentLocale!)}',
                                           style: TextStyle(
                                             fontSize: 14,
                                             color: AppColor.paragraph,
@@ -242,7 +212,7 @@ class CancelledDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: details['comment'] ?? L10n.of(context)!.noDetailComment,
+                                  text: cancellation.comment ?? L10n.of(context)!.noDetailComment,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.paragraph,
@@ -255,10 +225,10 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  if (user.id == order?.owner?.id)
+                  if (user.id == order?.owner?.id) ...[
+                    const SizedBox(
+                      height: 10,
+                    ),
                     LayoutBox(
                       title: L10n.of(context)!.paymentDetails,
                       child: Padding(
@@ -443,6 +413,7 @@ class CancelledDealScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ],
                   const SizedBox(
                     height: 10,
                   ),

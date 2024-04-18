@@ -276,11 +276,14 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         ),
                         if (widget.notCompleted.responses != null) ...[
                           for (int i = 0; i < (widget.notCompleted.responses ?? []).length; i++) ...[
-                            i.isEven
-                                ? Divider(
-                                    color: AppColor.paragraph,
-                                  )
-                                : Container(),
+                            if (i.isEven) ...[
+                              Divider(
+                                color: AppColor.paragraph,
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                            ],
                             Text.rich(
                               TextSpan(
                                 children: [
@@ -304,13 +307,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               ),
                             ),
                             const SizedBox(
-                              height: 5,
+                              height: 8,
                             )
                           ]
                         ],
                         if (widget.notCompleted.lastResponseId == user.id) ...[
                           const SizedBox(
-                            height: 5,
+                            height: 8,
                           ),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
@@ -360,7 +363,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           ),
                         ] else ...[
                           const SizedBox(
-                            height: 5,
+                            height: 8,
                           ),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
@@ -407,7 +410,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             ),
                           ),
                           const SizedBox(
-                            height: 5,
+                            height: 8,
                           ),
                           Form(
                             key: _formKey,

@@ -166,7 +166,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                         order: order,
                                         showBorder: true,
                                         displayStatus: widget.isPost
-                                            ? order.cancelId != null && order.statusId != 12
+                                            ? order.cancelId != null
                                                 ? L10n.of(context)!.cancelDeal
                                                 : order.statusName
                                             : order.cancelRecord
@@ -174,7 +174,9 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                                                         .firstOrNull !=
                                                     null
                                                 ? L10n.of(context)!.cancelDeal
-                                                : order.acceptStatusId != 20 && applied(order.applicantsId, user.id)
+                                                : order.acceptStatusId != 20 &&
+                                                        order.acceptStatusId != 25 &&
+                                                        applied(order.applicantsId, user.id)
                                                     ? L10n.of(context)!.waitingCandidate.replaceAll(RegExp(r'\.'), '')
                                                     : order.acceptStatusName,
                                         onTap: () async {
