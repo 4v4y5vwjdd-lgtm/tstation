@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../config/definition.dart';
@@ -274,6 +275,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         PopupMenuItem(
           value: 4,
           onTap: () async {
+            context.loaderOverlay.show();
             await _user.logout().then((value) {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
@@ -281,6 +283,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 ),
                 (route) => false,
               );
+              context.loaderOverlay.hide();
             });
           },
           child: Row(

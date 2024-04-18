@@ -54,7 +54,8 @@ class _ReplyScreenState extends State<ReplyScreen> {
   String? replyTime;
   late bool proposedByDealer;
   final User user = GetIt.instance.get<User>();
-  int? endTime;
+  int? autoNotCompleteTime;
+  int? autoCompleteTime;
 
   @override
   void initState() {
@@ -64,8 +65,10 @@ class _ReplyScreenState extends State<ReplyScreen> {
     finishTime = localTimezone(widget.order.completeTime);
     replyTime = localTimezone(widget.notCompleted.createTime);
     proposedByDealer = widget.order.owner?.id == widget.partner.id;
-    endTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
+    autoNotCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['not_complete_time']) ?? 0) * 86400000);
+    autoCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
+        (int.tryParse(Global.settings['complete_time']) ?? 0) * 86400000);
     super.initState();
   }
 
@@ -331,10 +334,12 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 width: 5,
                               ),
                               CountdownTimer(
-                                endTime: endTime,
+                                endTime: widget.isOwner ? autoNotCompleteTime : autoCompleteTime,
                                 widgetBuilder: (context, time) => Text(
                                   durationFormat(
-                                    Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
+                                    Duration(
+                                        milliseconds: (widget.isOwner ? autoNotCompleteTime : autoCompleteTime)! -
+                                            DateTime.now().millisecondsSinceEpoch),
                                     TimeFormat.units,
                                   ),
                                   style: TextStyle(
@@ -381,10 +386,12 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               ),
                               Flexible(
                                 child: CountdownTimer(
-                                  endTime: endTime,
+                                  endTime: widget.isOwner ? autoCompleteTime : autoNotCompleteTime,
                                   widgetBuilder: (context, time) => Text(
                                     durationFormat(
-                                      Duration(milliseconds: endTime! - DateTime.now().millisecondsSinceEpoch),
+                                      Duration(
+                                          milliseconds: (widget.isOwner ? autoCompleteTime : autoNotCompleteTime)! -
+                                              DateTime.now().millisecondsSinceEpoch),
                                       TimeFormat.units,
                                     ),
                                     style: TextStyle(

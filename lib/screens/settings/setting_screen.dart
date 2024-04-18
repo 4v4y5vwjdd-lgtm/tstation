@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../exceptions/no_internet_exception.dart';
@@ -289,6 +290,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             foregroundColor: Colors.white,
                           ),
                           onPressed: () async {
+                            context.loaderOverlay.show();
                             await _user.logout().then((value) {
                               Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
@@ -296,6 +298,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 ),
                                 (route) => false,
                               );
+                              context.loaderOverlay.hide();
                             });
                           },
                           child: Row(
