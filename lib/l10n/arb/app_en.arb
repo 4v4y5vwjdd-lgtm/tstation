@@ -448,5 +448,10 @@
   "gotCancelled": "Got Cancelled",
   "completedDeal2": "Completed",
   "cancelDeal2": "Cancelled",
-  "failedDeal2": "Failed"
+  "failedDeal2": "Failed",
+  "confirmSubmit": "Submit",
+  "requestCsTip": "Request customer service to review the dispute on this deal. Please note that customer service will contact you during the process.",
+  "customerService": "Customer Service",
+  "csProcessing": "Customer service is reviewing the dispute for this deal.",
+  "csProcessingTip": "During this period, it is recommended that both parties negotiate and reach an agreement to reduce costs and time for both parties."
 }

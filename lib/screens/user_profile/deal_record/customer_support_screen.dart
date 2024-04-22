@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
@@ -32,9 +31,9 @@ class CustomerSupportScreen extends StatelessWidget {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(
+        title: const Text(
           '客服調解',
-          style: const TextStyle(fontSize: 18.0, color: Colors.white),
+          style: TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
       ),

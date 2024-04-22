@@ -1349,6 +1349,21 @@ class L10nZh extends L10n {
 
   @override
   String get failedDeal2 => '失败';
+
+  @override
+  String get confirmSubmit => '确认递交';
+
+  @override
+  String get requestCsTip => '申请客服审核和调解此任务的争议。 请注意，在过程中客服会与您联系。';
+
+  @override
+  String get customerService => '客服调解';
+
+  @override
+  String get csProcessing => '客服正在进行审核此任务的争议。';
+
+  @override
+  String get csProcessingTip => '在此期间，建议双方协商达成一致，以减少双方的成本和时间。';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2698,4 +2713,19 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get failedDeal2 => '失敗';
+
+  @override
+  String get confirmSubmit => '確認遞交';
+
+  @override
+  String get requestCsTip => '申請客服審核和調解此任務的爭議。 請注意，在過程中客服會與您聯繫。';
+
+  @override
+  String get customerService => '客服調解';
+
+  @override
+  String get csProcessing => '客服正在進行審核此任務的爭議。';
+
+  @override
+  String get csProcessingTip => '在此期間，建議雙方協商達成一致，以減少雙方的成本和時間。';
 }

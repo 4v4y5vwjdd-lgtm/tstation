@@ -1368,4 +1368,19 @@ class L10nEn extends L10n {
 
   @override
   String get failedDeal2 => 'Failed';
+
+  @override
+  String get confirmSubmit => 'Submit';
+
+  @override
+  String get requestCsTip => 'Request customer service to review the dispute on this deal. Please note that customer service will contact you during the process.';
+
+  @override
+  String get customerService => 'Customer Service';
+
+  @override
+  String get csProcessing => 'Customer service is reviewing the dispute for this deal.';
+
+  @override
+  String get csProcessingTip => 'During this period, it is recommended that both parties negotiate and reach an agreement to reduce costs and time for both parties.';
 }

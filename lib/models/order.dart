@@ -764,22 +764,28 @@ class Order {
     required int id,
     required int accept,
     String? response,
+    String? password,
   }) async {
+    Map<String, String> payload = {
+      'id': id.toString(),
+      'agree': accept.toString(),
+    };
+    if (response != null) {
+      payload['response'] = response;
+    }
+    if (password != null) {
+      payload['password'] = password;
+    }
     var res = await Api().post(
       path: '/api/reply/not-completed',
-      payload: {
-        'id': id,
-        'agree': accept,
-        'response': response,
-      },
+      payload: payload,
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
       return NotCompleted.fromJson(res!.data!);
     } else {
-      AppToast.alert(res?.message ?? '');
+      throw Exception(res?.message);
     }
-    return null;
   }
 
   static Future<String> finishDealreminder({

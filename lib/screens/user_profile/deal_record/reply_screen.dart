@@ -21,7 +21,6 @@ import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
-import 'customer_support_screen.dart';
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
 import 'review_screen.dart';
@@ -59,6 +58,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
   final User user = GetIt.instance.get<User>();
   int? autoNotCompleteTime;
   int? autoCompleteTime;
+  bool notAccept = false;
 
   @override
   void initState() {
@@ -253,7 +253,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 width: 3,
                               ),
                               Text(
-                                '客服調解',
+                                L10n.of(context)!.customerService,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 13,
@@ -270,7 +270,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                       children: [
                         if (widget.notCompleted.csSupport) ...[
                           Text(
-                            '客服正在進行審核此任務的爭議。',
+                            L10n.of(context)!.csProcessing,
                             style: TextStyle(
                               color: AppColor.secondary,
                               fontSize: 14,
@@ -280,7 +280,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             height: 5,
                           ),
                           Text(
-                            '在此期間，建議雙方協商達成一致，以減少雙方的成本和時間。',
+                            L10n.of(context)!.csProcessingTip,
                             style: TextStyle(
                               color: AppColor.secondary,
                               fontSize: 14,
@@ -488,42 +488,43 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           const SizedBox(
                             height: 8,
                           ),
-                          Form(
-                            key: _formKey,
-                            child: TextFormField(
-                              maxLength: 100,
-                              controller: _controller,
-                              onChanged: (_) => setState(() {
-                                // to update the counterText
-                              }),
-                              maxLines: 5,
-                              keyboardType: TextInputType.multiline,
-                              decoration: OlDealInputDecoration(
-                                counterText: '${_controller.text.length} / 100',
-                                counterStyle: TextStyle(
-                                  color: AppColor.paragraph,
+                          if (notAccept)
+                            Form(
+                              key: _formKey,
+                              child: TextFormField(
+                                maxLength: 100,
+                                controller: _controller,
+                                onChanged: (_) => setState(() {
+                                  // to update the counterText
+                                }),
+                                maxLines: 5,
+                                keyboardType: TextInputType.multiline,
+                                decoration: OlDealInputDecoration(
+                                  counterText: '${_controller.text.length} / 100',
+                                  counterStyle: TextStyle(
+                                    color: AppColor.paragraph,
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 10.0,
+                                    horizontal: 10.0,
+                                  ),
+                                  hintText: '${L10n.of(context)!.respond}...',
+                                  hintStyle: const TextStyle(
+                                    fontSize: 15,
+                                  ),
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 10.0,
-                                  horizontal: 10.0,
-                                ),
-                                hintText: '${L10n.of(context)!.respond}...',
-                                hintStyle: const TextStyle(
+                                style: const TextStyle(
                                   fontSize: 15,
                                 ),
+                                minLines: 5,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty || value.length < 10) {
+                                    return L10n.of(context)!.responseLimit;
+                                  }
+                                  return null;
+                                },
                               ),
-                              style: const TextStyle(
-                                fontSize: 15,
-                              ),
-                              minLines: 5,
-                              validator: (value) {
-                                if (value == null || value.isEmpty || value.length < 10) {
-                                  return L10n.of(context)!.responseLimit;
-                                }
-                                return null;
-                              },
                             ),
-                          ),
                         ],
                       ],
                     ),
@@ -553,24 +554,29 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           backgroundColor: AppColor.primary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () async {
-                            if (!_formKey.currentState!.validate()) return;
-                            setState(() {});
-                            context.loaderOverlay.show();
-
-                            await Order.replyToNotCompleted(
-                              id: widget.order.id,
-                              accept: 0,
-                              response: _controller.text,
-                            ).then((value) {
-                              context.loaderOverlay.hide();
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => widget.isOwner
-                                      ? const PostDealRecordsScreen(tabIndex: 4)
-                                      : const DoDealRecordsScreen(tabIndex: 4),
-                                ),
-                              );
-                            });
+                            if (notAccept) {
+                              if (!_formKey.currentState!.validate()) return;
+                              setState(() {});
+                              context.loaderOverlay.show();
+                              await Order.replyToNotCompleted(
+                                id: widget.order.id,
+                                accept: 0,
+                                response: _controller.text,
+                              ).then((value) {
+                                context.loaderOverlay.hide();
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => widget.isOwner
+                                        ? const PostDealRecordsScreen(tabIndex: 4)
+                                        : const DoDealRecordsScreen(tabIndex: 4),
+                                  ),
+                                );
+                              });
+                            } else {
+                              setState(() {
+                                notAccept = true;
+                              });
+                            }
                           },
                           label: Text(
                             L10n.of(context)!.reject,
@@ -590,34 +596,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           backgroundColor: AppColor.primary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () async {
-                            context.loaderOverlay.show();
-
-                            await Order.replyToNotCompleted(
-                              id: widget.order.id,
-                              accept: 1,
-                              response: _controller.text,
-                            ).then((notCompleted) async {
-                              await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
-                                context.loaderOverlay.hide();
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => widget.isOwner
-                                        ? ReviewScreen(
-                                            order: deal as Order,
-                                            partner: deal.finalApplicant!,
-                                            payment: deal.payment,
-                                            isOwner: true,
-                                          )
-                                        : FailedDealScreen(
-                                            order: deal as Order,
-                                            isOwner: false,
-                                            payment: deal.payment,
-                                            notCompleted: notCompleted!,
-                                          ),
-                                  ),
-                                );
-                              });
-                            });
+                            acceptReplyDialog(
+                              context: context,
+                              order: widget.order,
+                              formKey: GlobalKey<FormState>(),
+                              controller: TextEditingController(),
+                              isOwner: widget.isOwner,
+                            );
                           },
                           label: Text(
                             L10n.of(context)!.accept,

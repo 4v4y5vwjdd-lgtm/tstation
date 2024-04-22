@@ -446,5 +446,10 @@
   "gotCancelled": "被取消",
   "completedDeal2": "完成",
   "cancelDeal2": "取消",
-  "failedDeal2": "失敗"
+  "failedDeal2": "失敗",
+  "confirmSubmit": "確認遞交",
+  "requestCsTip": "申請客服審核和調解此任務的爭議。 請注意，在過程中客服會與您聯繫。",
+  "customerService": "客服調解",
+  "csProcessing": "客服正在進行審核此任務的爭議。",
+  "csProcessingTip": "在此期間，建議雙方協商達成一致，以減少雙方的成本和時間。"
 }

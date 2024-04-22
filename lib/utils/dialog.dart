@@ -36,6 +36,7 @@ import '../screens/user_profile/deal_record/reply_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
+import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
@@ -85,6 +86,78 @@ void genericDialog({
           style: const TextStyle(
             color: Colors.white,
             fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+void twoBtnDialog({
+  required BuildContext context,
+  required String title,
+  required String msg,
+  String? submitText,
+  String? buttonText,
+  Function()? onDismissed,
+  Function()? onSubmit,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: title,
+    msg: msg,
+    msgAlign: TextAlign.center,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    actions: [
+      SizedBox(
+        width: MediaQuery.of(context).size.width * 0.32,
+        height: 35,
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.of(navigatorKey.currentContext!).pop();
+            onDismissed?.call();
+          },
+          style: ElevatedButton.styleFrom(
+            elevation: 0,
+            backgroundColor: AppColor.primary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(5),
+            ),
+            padding: EdgeInsets.zero,
+            fixedSize: const Size(75, 5),
+          ),
+          child: Text(
+            buttonText ?? L10n.of(context)!.close,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+      SizedBox(
+        width: MediaQuery.of(context).size.width * 0.32,
+        height: 35,
+        child: ElevatedButton(
+          onPressed: () async {
+            onSubmit?.call();
+          },
+          style: ElevatedButton.styleFrom(
+            elevation: 0,
+            backgroundColor: AppColor.primary,
+          ),
+          child: Text(
+            submitText ?? L10n.of(context)!.submit,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+            ),
           ),
         ),
       ),
@@ -1899,8 +1972,8 @@ void requestCsDialog({
 }) {
   Dialogs.materialDialog(
     context: context,
-    title: '客服調解',
-    msg: '申請客服審核和調解此任務的爭議。 請注意，在過程中客服會與您聯繫。',
+    title: L10n.of(context)!.customerService,
+    msg: L10n.of(context)!.requestCsTip,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
@@ -1960,9 +2033,9 @@ void requestCsDialog({
                 elevation: 0,
                 backgroundColor: AppColor.primary,
               ),
-              child: const Text(
-                '確認遞交',
-                style: TextStyle(
+              child: Text(
+                L10n.of(context)!.confirmSubmit,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                 ),
@@ -1971,6 +2044,161 @@ void requestCsDialog({
           ),
         ],
       )
+    ],
+  );
+}
+
+void acceptReplyDialog({
+  required BuildContext context,
+  required Order order,
+  required GlobalKey<FormState> formKey,
+  required TextEditingController controller,
+  required bool isOwner,
+}) {
+  String? errorMsg;
+  Dialogs.materialDialog(
+    context: context,
+    title: '接受回應',
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msg: '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return L10n.of(context)!.pwdEmpty;
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.only(
+                  left: 12,
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: L10n.of(context)!.enterPwd,
+                labelStyle: TextStyle(
+                  fontSize: 20,
+                  color: AppColor.primary,
+                ),
+                errorStyle: const TextStyle(
+                  fontSize: 12,
+                ),
+              ),
+              obscureText: true,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.close,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: MediaQuery.of(context).size.width * 0.32,
+                height: 35,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppColor.error,
+                  ),
+                  onPressed: () async {
+                    errorMsg = null;
+                    closeKeyboard();
+                    if (!((formKey.currentState as FormState).validate())) {
+                      return;
+                    }
+                    context.loaderOverlay.show();
+                    await Order.replyToNotCompleted(
+                      id: order.id,
+                      accept: 1,
+                      password: controller.text,
+                    ).then((notCompleted) async {
+                      await Order.getDealById(context: context, ids: order.id).then((deal) {
+                        context.loaderOverlay.hide();
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => isOwner
+                                ? ReviewScreen(
+                                    order: deal as Order,
+                                    partner: deal.finalApplicant!,
+                                    payment: deal.payment,
+                                    isOwner: true,
+                                  )
+                                : FailedDealScreen(
+                                    order: deal as Order,
+                                    isOwner: false,
+                                    payment: deal.payment,
+                                    notCompleted: notCompleted!,
+                                  ),
+                          ),
+                        );
+                      });
+                    }).catchError((error) {
+                      context.loaderOverlay.hide();
+                      setState(() {
+                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                      });
+                      (formKey.currentState as FormState).validate();
+                    });
+                  },
+                  child: Text(
+                    L10n.of(context)!.confirm,
+                    style: const TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     ],
   );
 }

@@ -167,7 +167,7 @@ class User {
         AppToast.alert(res?.message ?? '');
         return null;
       }
-    } catch (e, s) {
+    } catch (e) {
       return null;
     }
   }

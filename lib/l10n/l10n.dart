@@ -2685,6 +2685,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Failed'**
   String get failedDeal2;
+
+  /// No description provided for @confirmSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get confirmSubmit;
+
+  /// No description provided for @requestCsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Request customer service to review the dispute on this deal. Please note that customer service will contact you during the process.'**
+  String get requestCsTip;
+
+  /// No description provided for @customerService.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Service'**
+  String get customerService;
+
+  /// No description provided for @csProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer service is reviewing the dispute for this deal.'**
+  String get csProcessing;
+
+  /// No description provided for @csProcessingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'During this period, it is recommended that both parties negotiate and reach an agreement to reduce costs and time for both parties.'**
+  String get csProcessingTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
