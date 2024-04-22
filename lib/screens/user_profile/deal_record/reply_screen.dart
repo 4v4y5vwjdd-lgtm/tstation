@@ -16,6 +16,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
@@ -227,14 +228,11 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           !widget.notCompleted.csSupport
                       ? TextButton(
                           onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => CustomerSupportScreen(
-                                  order: widget.order,
-                                  partner: widget.partner,
-                                  isOwner: widget.isOwner,
-                                ),
-                              ),
+                            requestCsDialog(
+                              context: context,
+                              order: widget.order,
+                              partner: widget.partner,
+                              isOwner: widget.isOwner,
                             );
                           },
                           style: TextButton.styleFrom(
@@ -457,8 +455,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   widgetBuilder: (context, time) => Text(
                                     durationFormat(
                                       Duration(
-                                          milliseconds: (widget.isOwner ? autoCompleteTime : autoNotCompleteTime)! -
-                                              DateTime.now().millisecondsSinceEpoch),
+                                        milliseconds: (widget.isOwner ? autoCompleteTime : autoNotCompleteTime)! -
+                                            DateTime.now().millisecondsSinceEpoch,
+                                      ),
                                       TimeFormat.units,
                                     ),
                                     style: TextStyle(
@@ -591,8 +590,6 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           backgroundColor: AppColor.primary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () async {
-                            if (!_formKey.currentState!.validate()) return;
-                            setState(() {});
                             context.loaderOverlay.show();
 
                             await Order.replyToNotCompleted(

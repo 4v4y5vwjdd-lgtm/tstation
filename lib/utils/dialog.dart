@@ -19,6 +19,7 @@ import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/cancellation.dart';
+import '../models/not_completed.dart';
 import '../models/partner.dart';
 import '../models/search_query.dart';
 import '../models/translation.dart';
@@ -31,6 +32,7 @@ import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
 import '../screens/user_profile/deal_record/do_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
+import '../screens/user_profile/deal_record/reply_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
@@ -1877,6 +1879,90 @@ void locationServiceDisabledDialog(BuildContext context) {
               child: Text(
                 L10n.of(context)!.goToSettings,
                 style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+        ],
+      )
+    ],
+  );
+}
+
+void requestCsDialog({
+  required BuildContext context,
+  required Order order,
+  required Partner partner,
+  required bool isOwner,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: '客服調解',
+    msg: '申請客服審核和調解此任務的爭議。 請注意，在過程中客服會與您聯繫。',
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              onPressed: () async {
+                await NotCompleted.requestCustomerSupport(
+                  order.id,
+                ).then(
+                  (record) {
+                    Navigator.of(context).pop();
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (context) => ReplyScreen(
+                          order: order,
+                          partner: partner,
+                          payment: order.payment,
+                          notCompleted: record!,
+                          isOwner: isOwner,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.primary,
+              ),
+              child: const Text(
+                '確認遞交',
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                 ),
