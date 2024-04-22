@@ -1359,4 +1359,13 @@ class L10nEn extends L10n {
 
   @override
   String get gotCancelled => 'Got Cancelled';
+
+  @override
+  String get completedDeal2 => 'Completed';
+
+  @override
+  String get cancelDeal2 => 'Cancelled';
+
+  @override
+  String get failedDeal2 => 'Failed';
 }

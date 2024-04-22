@@ -211,6 +211,7 @@ class Order {
         };
       }
       query['cancelled'] = (cancelled ? 1 : 0).toString();
+      query['country_code'] = AppLocalization.currentCountryCode!;
       var res = await Api().get(
         path: '/api/order/by-id',
         queries: query,

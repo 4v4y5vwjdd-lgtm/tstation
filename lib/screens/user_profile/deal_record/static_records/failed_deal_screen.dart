@@ -86,7 +86,7 @@ class FailedDealScreen extends StatelessWidget {
                             Flexible(
                               child: Wrap(
                                 runSpacing: 5,
-                                spacing: 5,
+                                // spacing: 5,
                                 children: [
                                   Text(
                                     '${L10n.of(context)!.proposedReasons}: ',
@@ -96,11 +96,14 @@ class FailedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                   for (var reason in notCompleted.reasons) ...[
-                                    Text(
-                                      '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: AppColor.paragraph,
+                                    Container(
+                                      margin: const EdgeInsets.only(right: 5),
+                                      child: Text(
+                                        '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.paragraph,
+                                        ),
                                       ),
                                     ),
                                   ]

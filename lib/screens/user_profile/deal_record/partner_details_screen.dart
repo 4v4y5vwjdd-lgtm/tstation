@@ -10,6 +10,7 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/order_status.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
@@ -92,6 +93,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
           context,
           userId: widget.partner.id,
           page: _page,
+          status: OrderStatus.dealerApply,
         );
       }
       _response = response;
@@ -806,7 +808,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ',
+                                                '${L10n.of(context)!.completedDeal2} ',
                                                 style: TextStyle(
                                                   fontSize: 14,
                                                   color: AppColor.primary,
@@ -852,7 +854,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ',
+                                                '${L10n.of(context)!.cancelDeal2} ',
                                                 style: TextStyle(
                                                   fontSize: 14,
                                                   color: AppColor.primary,
@@ -1112,7 +1114,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ',
+                                                '${L10n.of(context)!.completedDeal2} ',
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(
                                                   fontSize: 14,
@@ -1159,7 +1161,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ',
+                                                '${L10n.of(context)!.failedDeal2} ',
                                                 style: TextStyle(
                                                   fontSize: 14,
                                                   color: AppColor.primary,
@@ -1205,7 +1207,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ',
+                                                '${L10n.of(context)!.cancelDeal2} ',
                                                 style: TextStyle(
                                                   fontSize: 14,
                                                   color: AppColor.primary,
@@ -1250,9 +1252,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                     ? const NoRecord()
                                     : ListView.builder(
                                         controller: _scrollController,
-                                        itemCount: _orders.where((e) => e.statusId == 12).length,
+                                        itemCount: _orders.length,
                                         itemBuilder: (context, index) {
-                                          Order order = _orders.where((e) => e.statusId == 12).toList()[index];
+                                          Order order = _orders[index];
                                           return DealList(
                                             order: order,
                                             search: false,

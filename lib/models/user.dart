@@ -168,8 +168,6 @@ class User {
         return null;
       }
     } catch (e, s) {
-      print(e);
-      print(s);
       return null;
     }
   }
@@ -287,6 +285,23 @@ class User {
       res.data!['payments'],
       [for (var record in res.data!['payments']['data']) Payment.fromJson(record)],
     );
+  }
+
+  static Future<void> checkFailedOrCompleted(
+    BuildContext context,
+  ) async {
+    try {
+      var res = await Api().get(
+        path: '/api/user/check-reply',
+      );
+      if (!(res?.success ?? false)) {
+        if (!context.mounted) return;
+        AppToast.alert(res!.message);
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      AppToast.alert(L10n.of(context)!.unknownError);
+    }
   }
 
   static Future<void> massRemoveFavorites(

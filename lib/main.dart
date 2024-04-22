@@ -4,6 +4,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
@@ -151,9 +152,13 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       if (mounted) await Review.getCriteria(context);
 
       tz.initializeTimeZones();
+
       timeago.setLocaleMessages('en', CustomEnMessages());
       timeago.setLocaleMessages('zh', CustomZhHKMessages());
       timeago.setLocaleMessages('zh_CN', CustomZhMessages());
+
+      AppLocalization.currentTimeZone = await FlutterTimezone.getLocalTimezone();
+
       if (!mounted) return;
       await precacheImage(
         NetworkImage(

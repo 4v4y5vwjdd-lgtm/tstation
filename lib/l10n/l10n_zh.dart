@@ -1340,6 +1340,15 @@ class L10nZh extends L10n {
 
   @override
   String get gotCancelled => '被取消';
+
+  @override
+  String get completedDeal2 => '完成';
+
+  @override
+  String get cancelDeal2 => '取消';
+
+  @override
+  String get failedDeal2 => '失败';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2680,4 +2689,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get gotCancelled => '被取消';
+
+  @override
+  String get completedDeal2 => '完成';
+
+  @override
+  String get cancelDeal2 => '取消';
+
+  @override
+  String get failedDeal2 => '失敗';
 }

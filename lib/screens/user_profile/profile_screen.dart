@@ -1249,7 +1249,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ',
+                                              '${L10n.of(context)!.completedDeal2} ',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
@@ -1295,7 +1295,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ',
+                                              '${L10n.of(context)!.cancelDeal2} ',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
@@ -1555,7 +1555,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ',
+                                              '${L10n.of(context)!.completedDeal2} ',
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 fontSize: 14,
@@ -1602,7 +1602,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ',
+                                              '${L10n.of(context)!.failedDeal2} ',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
@@ -1648,7 +1648,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ',
+                                              '${L10n.of(context)!.cancelDeal2} ',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,

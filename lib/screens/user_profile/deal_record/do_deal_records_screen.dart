@@ -145,6 +145,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
+      await User.checkFailedOrCompleted(context);
       for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
       }

@@ -16,6 +16,8 @@ class AppLocalization {
 
   static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
 
+  static String? currentTimeZone;
+
   static SupportedLocale getCurrentLocale(BuildContext context) {
     Map<String, SupportedLocale> locale = {
       'en': SupportedLocale.en,

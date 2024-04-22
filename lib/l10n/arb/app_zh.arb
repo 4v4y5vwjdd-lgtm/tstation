@@ -443,5 +443,8 @@
   "partner": "对方",
   "goToSettings": "前往设置",
   "cancelledPartner": "被取消者",
-  "gotCancelled": "被取消"
+  "gotCancelled": "被取消",
+  "completedDeal2": "完成",
+  "cancelDeal2": "取消",
+  "failedDeal2": "失败"
 }

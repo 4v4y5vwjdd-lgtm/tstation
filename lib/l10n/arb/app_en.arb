@@ -445,5 +445,8 @@
   "partner": "Partner",
   "goToSettings": "Go To Settings",
   "cancelledPartner": "Cancelled Partner",
-  "gotCancelled": "Got Cancelled"
+  "gotCancelled": "Got Cancelled",
+  "completedDeal2": "Completed",
+  "cancelDeal2": "Cancelled",
+  "failedDeal2": "Failed"
 }

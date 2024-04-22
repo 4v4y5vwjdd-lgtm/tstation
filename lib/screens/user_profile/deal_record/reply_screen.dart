@@ -3,6 +3,7 @@ import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
@@ -19,6 +20,7 @@ import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
+import 'customer_support_screen.dart';
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
 import 'review_screen.dart';
@@ -220,11 +222,76 @@ class _ReplyScreenState extends State<ReplyScreen> {
                 ),
                 LayoutBox(
                   title: L10n.of(context)!.proposedReasons2,
+                  subtitleWidget: widget.notCompleted.responses != null &&
+                          widget.notCompleted.responses!.isNotEmpty &&
+                          !widget.notCompleted.csSupport
+                      ? TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => CustomerSupportScreen(
+                                  order: widget.order,
+                                  partner: widget.partner,
+                                  isOwner: widget.isOwner,
+                                ),
+                              ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Symbols.support_agent,
+                                color: AppColor.paragraph,
+                                size: 20,
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                '客服調解',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 13,
+                                ),
+                              )
+                            ],
+                          ),
+                        )
+                      : null,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (widget.notCompleted.csSupport) ...[
+                          Text(
+                            '客服正在進行審核此任務的爭議。',
+                            style: TextStyle(
+                              color: AppColor.secondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                          Text(
+                            '在此期間，建議雙方協商達成一致，以減少雙方的成本和時間。',
+                            style: TextStyle(
+                              color: AppColor.secondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
+                        ],
                         Row(
                           children: [
                             Flexible(

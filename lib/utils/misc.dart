@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:humanize_duration/humanize_duration.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as timezone;
@@ -57,7 +58,7 @@ String priceFormat({
 
 String? localTimezone(DateTime? time) {
   if (time == null) return null;
-  timezone.Location hk = timezone.getLocation('Asia/Hong_Kong');
+  timezone.Location hk = timezone.getLocation(AppLocalization.currentTimeZone ?? 'Asia/Hong Kong');
   timezone.TZDateTime finalTime = timezone.TZDateTime.from(time, hk);
   return DateFormat('yyyy-MM-dd HH:mm:ss').format(finalTime);
 }

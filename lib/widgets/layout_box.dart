@@ -5,6 +5,7 @@ import '../styles/color.dart';
 
 class LayoutBox extends StatelessWidget {
   final String? title;
+  final Color? titleColor;
   final String? subtitle;
   final Widget? subtitleWidget;
   final Widget child;
@@ -13,6 +14,7 @@ class LayoutBox extends StatelessWidget {
   const LayoutBox({
     super.key,
     this.title,
+    this.titleColor,
     required this.child,
     this.subtitle,
     this.subtitleWidget,
@@ -36,7 +38,7 @@ class LayoutBox extends StatelessWidget {
                     title!,
                     style: TextStyle(
                       fontSize: 16,
-                      color: AppColor.title,
+                      color: titleColor ?? AppColor.title,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

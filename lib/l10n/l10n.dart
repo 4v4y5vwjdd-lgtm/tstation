@@ -2667,6 +2667,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Got Cancelled'**
   String get gotCancelled;
+
+  /// No description provided for @completedDeal2.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completedDeal2;
+
+  /// No description provided for @cancelDeal2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelDeal2;
+
+  /// No description provided for @failedDeal2.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get failedDeal2;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
