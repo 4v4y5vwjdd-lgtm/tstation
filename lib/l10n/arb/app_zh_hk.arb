@@ -453,5 +453,6 @@
   "csProcessing": "客服正在進行審核此任務的爭議。",
   "csProcessingTip": "在此期間，建議雙方協商達成一致，以減少雙方的成本和時間。",
   "details": "詳細",
-  "noDetail": "沒有詳細"
+  "noDetail": "沒有詳細",
+  "acceptResponse": "接受回應"
 }

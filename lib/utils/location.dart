@@ -8,12 +8,14 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
 import '../config/definition.dart';
+import '../enums/preset_address_type.dart';
 import '../exceptions/location_disabled_exception.dart';
 import '../exceptions/location_perm_exception.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
 import 'package:http/http.dart' as http;
+import '../models/translation.dart';
 import '../services/api.dart';
 
 Logger _logger = GetIt.instance.get<Logger>();
@@ -67,4 +69,45 @@ Future<Iterable<PresetAddress>> locationSearchAutoComplete(BuildContext context,
       (addr) => PresetAddress.fromJson(addr),
     );
   });
+}
+
+Future<List<PresetAddress>?> fetchLocationPreset(
+  PresetAddressType locationType, {
+  String? parentCode,
+}) async {
+  var res = await Api().get(
+    path: '/api/location/${locationType.toString()}',
+    queries: parentCode != null
+        ? {
+            locationType.toParentCode(): parentCode,
+          }
+        : null,
+  );
+  if (res?.data?['location'].isNotEmpty) {
+    return res?.data?['location']
+        .where(
+          (city) => city['name'] != null,
+        )
+        .map<PresetAddress>(
+          (city) => PresetAddress(
+            name: Translation.fromFieldName('name', city).get(AppLocalization.currentLocale!),
+            type: locationType,
+            countryCode: int.tryParse(city['country_code'].toString()),
+            provinceCode: int.tryParse(locationType == PresetAddressType.province
+                ? city['code'].toString()
+                : city['province_code'].toString()),
+            cityCode: int.tryParse(
+              locationType == PresetAddressType.city ? city['code'].toString() : city['city_code'].toString(),
+            ),
+            areaCode: int.tryParse(
+              locationType == PresetAddressType.area ? city['code'].toString() : city['area_code'].toString(),
+            ),
+            streetCode: int.tryParse(
+              locationType == PresetAddressType.street ? city['code'].toString() : 'null',
+            ),
+          ),
+        )
+        .toList();
+  }
+  return [];
 }

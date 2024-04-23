@@ -2058,7 +2058,7 @@ void acceptReplyDialog({
   String? errorMsg;
   Dialogs.materialDialog(
     context: context,
-    title: '接受回應',
+    title: L10n.of(context)!.acceptResponse,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,

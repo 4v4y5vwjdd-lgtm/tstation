@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -9,6 +11,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../config/definition.dart';
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../exceptions/location_disabled_exception.dart';
@@ -97,8 +100,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         _query = _query.copyWith(position: Optional(await getCurrentPosition()));
       }
       GetIt.instance.get<Logger>().d(_query.toQuery().toString());
+      Map<String, String?> query = _query.toQuery();
+      if (AppLocalization.locationCode != null && _query.address == null) {
+        query['address'] = jsonEncode({'province_code': AppLocalization.locationCode!});
+      }
       response = await Order.search(
-        query: _query.toQuery()
+        query: query
           ..addAll(
             {
               'page': _page.toString(),

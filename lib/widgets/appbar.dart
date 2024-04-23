@@ -10,10 +10,10 @@ import '../models/optional.dart';
 import '../models/search_query.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
+import '../screens/settings/location_screen.dart';
 import '../screens/settings/setting_screen.dart';
 import '../styles/color.dart';
 import '../utils/deal.dart';
-import '../utils/dialog.dart';
 import 'keyword_box.dart';
 import 'navigation.dart';
 import 'popup_menu.dart';
@@ -32,7 +32,12 @@ AppBar buildAppBar(
       titleSpacing: 0,
       leading: GestureDetector(
         onTap: () {
-          countrySwitch(navigatorKey.currentContext!);
+          // countrySwitch(navigatorKey.currentContext!);
+          Navigator.of(navigatorKey.currentContext!).push(
+            MaterialPageRoute(
+              builder: (context) => const LocationScreen(),
+            ),
+          );
         },
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,

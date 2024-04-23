@@ -2727,6 +2727,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No Detail'**
   String get noDetail;
+
+  /// No description provided for @acceptResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Response'**
+  String get acceptResponse;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

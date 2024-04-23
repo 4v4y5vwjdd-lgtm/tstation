@@ -23,8 +23,6 @@ import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
-import 'review_screen.dart';
-import 'static_records/failed_deal_screen.dart';
 
 class ReplyScreen extends StatefulWidget {
   final Order order;

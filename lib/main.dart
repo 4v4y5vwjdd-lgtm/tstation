@@ -118,9 +118,12 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       } else {
         AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
       }
+      if (await lstorage.read(key: 'location_code') != null) {
+        AppLocalization.locationCode = await lstorage.read(key: 'location_code');
+      }
 
-      final newColor = AppColor.key.map((k) {
-        final colorValue = Global.settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
+      final newColor = AppColor.key.map((name) {
+        final colorValue = Global.settings['${name}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
         final colorInt = int.parse(colorValue!, radix: 16);
         return Color(colorInt);
       }).toList();

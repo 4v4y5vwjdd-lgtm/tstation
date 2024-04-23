@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:geolocator/geolocator.dart';
@@ -64,6 +66,9 @@ class _DealGridViewState extends State<DealGridView> {
         'country_code': AppLocalization.currentCountryCode!,
         'filter_post': '1'
       };
+      if (AppLocalization.locationCode != null) {
+        query['address'] = jsonEncode({'province_code': AppLocalization.locationCode!});
+      }
       if (_user.isLoggedIn) {
         query['user_id'] = _user.id.toString();
       }

@@ -1370,6 +1370,9 @@ class L10nZh extends L10n {
 
   @override
   String get noDetail => '没有详细';
+
+  @override
+  String get acceptResponse => '接受回应';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2740,4 +2743,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get noDetail => '沒有詳細';
+
+  @override
+  String get acceptResponse => '接受回應';
 }

@@ -256,7 +256,6 @@ class _SearchScreenState extends State<SearchScreen> {
                     thickness: 1.1,
                     height: 28,
                   ),
-                  // for (int i = 0; i < 5; i++)
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

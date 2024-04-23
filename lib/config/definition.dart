@@ -14,6 +14,8 @@ class AppLocalization {
   static List<Country>? supportedCountries;
   static List<dynamic>? countries;
 
+  static String? locationCode;
+
   static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
 
   static String? currentTimeZone;

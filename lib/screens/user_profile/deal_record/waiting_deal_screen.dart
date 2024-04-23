@@ -64,7 +64,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final floatingButtonKey = GlobalKey();
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
-    print('build popup');
     return widget.enableReminder
         ? [
             PopupMenuItem(

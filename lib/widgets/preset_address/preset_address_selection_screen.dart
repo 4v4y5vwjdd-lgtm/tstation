@@ -11,6 +11,7 @@ import '../../services/api.dart';
 
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/location.dart';
 import 'component/preset_address_option_button.dart';
 
 class PresetAddressSelectionScreen extends StatefulWidget {
@@ -49,56 +50,17 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
     PresetAddressType.area: -1,
   };
 
-  Future<List<PresetAddress>?> _fetchLocationPreset(
-    PresetAddressType locationType, {
-    String? parentCode,
-  }) async {
-    var res = await Api().get(
-      path: '/api/location/${locationType.toString()}',
-      queries: {
-        locationType.toParentCode(): parentCode,
-      },
-    );
-    if (res?.data?['location'].isNotEmpty) {
-      return res?.data?['location']
-          .where(
-            (city) => city['name'] != null,
-          )
-          .map<PresetAddress>(
-            (city) => PresetAddress(
-              name: Translation.fromFieldName('name', city).get(AppLocalization.currentLocale!),
-              type: locationType,
-              countryCode: int.tryParse(city['country_code'].toString()),
-              provinceCode: int.tryParse(locationType == PresetAddressType.province
-                  ? city['code'].toString()
-                  : city['province_code'].toString()),
-              cityCode: int.tryParse(
-                locationType == PresetAddressType.city ? city['code'].toString() : city['city_code'].toString(),
-              ),
-              areaCode: int.tryParse(
-                locationType == PresetAddressType.area ? city['code'].toString() : city['area_code'].toString(),
-              ),
-              streetCode: int.tryParse(
-                locationType == PresetAddressType.street ? city['code'].toString() : 'null',
-              ),
-            ),
-          )
-          .toList();
-    }
-    return [];
-  }
-
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      provinceList = await _fetchLocationPreset(
+      provinceList = await fetchLocationPreset(
             PresetAddressType.province,
             parentCode: widget.countryCode.toString(),
           ) ??
           [];
       if (widget.initialValue != null) {
-        cityList = await _fetchLocationPreset(
+        cityList = await fetchLocationPreset(
               PresetAddressType.city,
               parentCode: widget.initialValue!.provinceCode.toString(),
             ) ??
@@ -106,14 +68,14 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
         initialCode[PresetAddressType.province] = widget.initialValue!.provinceCode!;
         PresetAddressType type = widget.initialValue!.type;
         if (type == PresetAddressType.city || type == PresetAddressType.area || type == PresetAddressType.street) {
-          areaList = await _fetchLocationPreset(
+          areaList = await fetchLocationPreset(
                 PresetAddressType.area,
                 parentCode: widget.initialValue!.cityCode.toString(),
               ) ??
               [];
           initialCode[PresetAddressType.city] = widget.initialValue!.cityCode!;
           if (type == PresetAddressType.area || type == PresetAddressType.street) {
-            streetList = await _fetchLocationPreset(
+            streetList = await fetchLocationPreset(
                   PresetAddressType.street,
                   parentCode: widget.initialValue!.areaCode.toString(),
                 ) ??
@@ -199,7 +161,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                         onExpansionChanged: (expanded) async {
                           if (expanded) {
                             cityList.clear();
-                            cityList = await _fetchLocationPreset(
+                            cityList = await fetchLocationPreset(
                                   PresetAddressType.city,
                                   parentCode: provinceList[pIndex].provinceCode.toString(),
                                 ) ??
@@ -246,7 +208,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                       onExpansionChanged: (expanded) async {
                                         if (expanded) {
                                           areaList.clear();
-                                          areaList = await _fetchLocationPreset(
+                                          areaList = await fetchLocationPreset(
                                                 PresetAddressType.area,
                                                 parentCode: cityList[cIndex].cityCode.toString(),
                                               ) ??
@@ -307,7 +269,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                                       onExpansionChanged: (expanded) async {
                                                         if (expanded) {
                                                           streetList.clear();
-                                                          streetList = await _fetchLocationPreset(
+                                                          streetList = await fetchLocationPreset(
                                                                 PresetAddressType.street,
                                                                 parentCode: areaList[aIndex].areaCode.toString(),
                                                               ) ??
@@ -394,7 +356,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
               // no country option
               case PresetAddressType.province:
                 cityList.clear();
-                cityList = await _fetchLocationPreset(
+                cityList = await fetchLocationPreset(
                       PresetAddressType.city,
                       parentCode: address.provinceCode.toString(),
                     ) ??
@@ -405,7 +367,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                 break;
               case PresetAddressType.city:
                 areaList.clear();
-                areaList = await _fetchLocationPreset(
+                areaList = await fetchLocationPreset(
                       PresetAddressType.area,
                       parentCode: address.cityCode.toString(),
                     ) ??
@@ -416,7 +378,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
               case PresetAddressType.area:
                 if (widget.countryCode == 3) {
                   streetList.clear();
-                  streetList = await _fetchLocationPreset(
+                  streetList = await fetchLocationPreset(
                         PresetAddressType.street,
                         parentCode: address.areaCode.toString(),
                       ) ??
