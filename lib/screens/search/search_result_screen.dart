@@ -305,7 +305,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                   ),
                 ),
                 SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.63,
+                  width: MediaQuery.of(context).size.width * 0.61,
                   child: SortingToggleButton(
                     values: _query.sortingOptions!,
                     onChanged: (option, ordering) async {

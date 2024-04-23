@@ -254,43 +254,40 @@ class Order {
     var res = await Api().get(
       path: '/api/order/view/${order.id}',
     );
-    if (GetIt.instance.get<User>().isLoggedIn) {
-      if (!(res?.success ?? false)) {
-        /// For this particular function, not logged in should be ignored,
-        /// and deal not found will be handled before entering this function.
-        if (context.mounted) {
-          genericDialog(
-            context: context,
-            title: L10n.of(context)!.cannotApply,
-            msg: L10n.of(context)!.dealInactive,
-            onDismissed: () {
-              Navigator.of(context).pushAndRemoveUntil(
+    if (!(res?.success ?? false)) {
+      /// Deal not found will be handled before entering this function.
+      if (context.mounted) {
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.cannotApply,
+          msg: L10n.of(context)!.dealInactive,
+          onDismissed: () {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(
+                  lastIndex: Global.lastIndex,
+                  index: query != null ? 1 : 0,
+                  sortingOptions: query?.sortingOptions,
+                ),
+              ),
+              (route) => false,
+            );
+            if (query != null) {
+              Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => DealAppLayout(
-                    lastIndex: Global.lastIndex,
-                    index: query != null ? 1 : 0,
-                    sortingOptions: query?.sortingOptions,
+                  builder: (context) => SearchResultScreen(
+                    query: query,
                   ),
                 ),
-                (route) => false,
               );
-              if (query != null) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => SearchResultScreen(
-                      query: query,
-                    ),
-                  ),
-                );
-              }
-            },
-          );
-        }
-        return null;
+            }
+          },
+        );
       }
+      return null;
+    } else {
       return Order.fromJson(res!.data!['deal']);
     }
-    return null;
   }
 
   static Future<void> publishDeal(

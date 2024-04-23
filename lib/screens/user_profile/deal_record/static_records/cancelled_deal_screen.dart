@@ -209,14 +209,14 @@ class CancelledDealScreen extends StatelessWidget {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: '${L10n.of(context)!.detailComment}: ',
+                                  text: '${L10n.of(context)!.details}: ',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.primary,
                                   ),
                                 ),
                                 TextSpan(
-                                  text: cancellation.comment ?? L10n.of(context)!.noDetailComment,
+                                  text: cancellation.comment ?? L10n.of(context)!.noDetail,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.paragraph,

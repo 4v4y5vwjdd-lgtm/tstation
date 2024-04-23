@@ -1383,4 +1383,10 @@ class L10nEn extends L10n {
 
   @override
   String get csProcessingTip => 'During this period, it is recommended that both parties negotiate and reach an agreement to reduce costs and time for both parties.';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get noDetail => 'No Detail';
 }

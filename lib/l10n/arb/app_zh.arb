@@ -451,5 +451,7 @@
   "requestCsTip": "申请客服审核和调解此任务的争议。 请注意，在过程中客服会与您联系。",
   "customerService": "客服调解",
   "csProcessing": "客服正在进行审核此任务的争议。",
-  "csProcessingTip": "在此期间，建议双方协商达成一致，以减少双方的成本和时间。"
+  "csProcessingTip": "在此期间，建议双方协商达成一致，以减少双方的成本和时间。",
+  "details": "详细",
+  "noDetail": "没有详细"
 }

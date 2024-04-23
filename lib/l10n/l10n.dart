@@ -2715,6 +2715,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'During this period, it is recommended that both parties negotiate and reach an agreement to reduce costs and time for both parties.'**
   String get csProcessingTip;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @noDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'No Detail'**
+  String get noDetail;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

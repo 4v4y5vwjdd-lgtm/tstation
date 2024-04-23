@@ -1364,6 +1364,12 @@ class L10nZh extends L10n {
 
   @override
   String get csProcessingTip => '在此期间，建议双方协商达成一致，以减少双方的成本和时间。';
+
+  @override
+  String get details => '详细';
+
+  @override
+  String get noDetail => '没有详细';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2728,4 +2734,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get csProcessingTip => '在此期間，建議雙方協商達成一致，以減少雙方的成本和時間。';
+
+  @override
+  String get details => '詳細';
+
+  @override
+  String get noDetail => '沒有詳細';
 }
