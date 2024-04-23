@@ -2,12 +2,9 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../config/definition.dart';
 import '../../enums/preset_address_type.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
-import '../../models/translation.dart';
-import '../../services/api.dart';
 
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../../config/definition.dart';
 import '../../enums/preset_address_type.dart';
@@ -106,6 +104,7 @@ class _LocationScreenState extends State<LocationScreen> {
                           autovalidateMode: AutovalidateMode.onUserInteraction,
                           controller: _controller,
                           onTap: () => controller.openView(),
+                          autofocus: false,
                           decoration: InputDecoration(
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(5),
@@ -132,15 +131,23 @@ class _LocationScreenState extends State<LocationScreen> {
                           ),
                         ),
                         suggestionsBuilder: (context, controller) async {
-                          final List<String> options = _provinceList.map((e) => e.name).toList();
-                          var lastOptions = List<ListTile>.generate(options.length, (int index) {
-                            final String item = options[index];
+                          final List<String> provinces = _provinceList.map((e) => e.name).toList();
+                          var options = List<ListTile>.generate(provinces.length, (int index) {
+                            final String name = provinces[index];
                             return ListTile(
-                              title: Text(item),
-                              onTap: () {},
+                              title: Text(name),
+                              onTap: () {
+                                setState(() {
+                                  _selectedOption = _provinceList[index];
+                                });
+                                controller.closeView(null);
+                                Future.delayed(Duration.zero, () {
+                                  closeKeyboard();
+                                });
+                              },
                             );
                           });
-                          return lastOptions;
+                          return options;
                         },
                       ),
                       const SizedBox(
