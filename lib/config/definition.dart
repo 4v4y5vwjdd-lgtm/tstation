@@ -10,7 +10,8 @@ class AppLocalization {
   static SupportedLocale defaultLocale = SupportedLocale.zhHk;
   static SupportedLocale? currentLocale;
 
-  // TODO: integrate the map and country type
+  // TODO: remove redundant / unneccessary variables
+
   static List<Country>? supportedCountries;
   static List<dynamic>? countries;
 

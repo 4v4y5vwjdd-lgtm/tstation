@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../config/definition.dart';
 import '../enums/preset_address_type.dart';
 import 'optional.dart';
 import 'translation.dart';

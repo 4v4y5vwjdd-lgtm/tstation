@@ -1,3 +1,4 @@
+import 'package:acronym/acronym.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -5,6 +6,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
+import '../main.dart';
 import '../models/cancellation.dart';
 import '../models/not_completed.dart';
 import '../models/order.dart';
@@ -506,6 +508,18 @@ String displayCountryName(Map<String, dynamic> country) {
   }
 }
 
-String locationName(Map<String, dynamic> json) {
-  return Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!);
+String locationName(Map<String, dynamic>? json) {
+  if (json != null) {
+    String name = Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!);
+    if (AppLocalization.currentLocale == SupportedLocale.en) {
+      name = name.toAcronym(stopWords: []);
+    } else {
+      name = name.substring(0, 2);
+    }
+    return name;
+  } else {
+    String name = L10n.of(navigatorKey.currentContext!)!.anyLocation;
+    name = name.substring(0, AppLocalization.currentLocale != SupportedLocale.en ? 2 : 3);
+    return name;
+  }
 }

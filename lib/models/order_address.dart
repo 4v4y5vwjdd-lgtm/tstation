@@ -1,4 +1,3 @@
-import '../config/definition.dart';
 import '../enums/preset_address_type.dart';
 import 'address.dart';
 import 'translation.dart';

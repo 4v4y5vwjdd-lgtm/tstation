@@ -4,7 +4,7 @@ import 'package:timeago/timeago.dart';
 
 import '../styles/color.dart';
 
-/// Config for packages / plugins
+/// Config for packages
 
 /// Custom localization for timeago package
 /// Removed '約' and unnecessary separator spaces

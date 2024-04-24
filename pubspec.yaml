@@ -28,6 +28,7 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  acronym: ^0.5.1
   app_links: ^4.0.0
   app_settings: ^5.1.1
   badges: ^3.1.1

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -29,7 +27,7 @@ AppBar buildAppBar(
   Map<String, dynamic> currentCountry, {
   int? lastIndex,
 }) {
-  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  GetIt.instance.get<LocalStorage>();
   Map<int, AppBar> appbar = {
     0: AppBar(
       elevation: 2,
@@ -37,7 +35,6 @@ AppBar buildAppBar(
       titleSpacing: 0,
       leading: GestureDetector(
         onTap: () {
-          // countrySwitch(navigatorKey.currentContext!);
           Navigator.of(navigatorKey.currentContext!).push(
             MaterialPageRoute(
               builder: (context) => const LocationScreen(),
@@ -46,11 +43,12 @@ AppBar buildAppBar(
         },
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              AppLocalization.locationMap != null
-                  ? locationName(AppLocalization.locationMap!)
-                  : displayCountryName(currentCountry),
+              AppLocalization.locationMap == null
+                  ? displayCountryName(currentCountry)
+                  : locationName(AppLocalization.locationMap),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,

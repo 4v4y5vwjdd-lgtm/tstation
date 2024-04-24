@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
 import '../../../exceptions/google_map_api_disabled_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../main.dart';
