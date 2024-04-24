@@ -74,14 +74,18 @@ Future<Iterable<PresetAddress>> locationSearchAutoComplete(BuildContext context,
 Future<List<PresetAddress>?> fetchLocationPreset(
   PresetAddressType locationType, {
   String? parentCode,
+  bool? popular,
 }) async {
+  Map<String, String> query = {};
+  if (parentCode != null) {
+    query[locationType.toParentCode()] = parentCode;
+  }
+  if (popular != null) {
+    query['popular'] = popular ? '1' : '0';
+  }
   var res = await Api().get(
     path: '/api/location/${locationType.toString()}',
-    queries: parentCode != null
-        ? {
-            locationType.toParentCode(): parentCode,
-          }
-        : null,
+    queries: query,
   );
   if (res?.data?['location'].isNotEmpty) {
     return res?.data?['location']
@@ -90,7 +94,7 @@ Future<List<PresetAddress>?> fetchLocationPreset(
         )
         .map<PresetAddress>(
           (city) => PresetAddress(
-            name: Translation.fromFieldName('name', city).get(AppLocalization.currentLocale!),
+            name: Translation.fromFieldName('name', city),
             type: locationType,
             countryCode: int.tryParse(city['country_code'].toString()),
             provinceCode: int.tryParse(locationType == PresetAddressType.province

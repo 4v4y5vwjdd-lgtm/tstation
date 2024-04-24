@@ -505,3 +505,7 @@ String displayCountryName(Map<String, dynamic> country) {
     return country['iso_code'];
   }
 }
+
+String locationName(Map<String, dynamic> json) {
+  return Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!);
+}

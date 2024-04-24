@@ -95,7 +95,7 @@ class OrderAddress extends Address {
       type = PresetAddressType.country;
     }
     return PresetAddress(
-      name: name.get(AppLocalization.currentLocale!),
+      name: name,
       type: type,
       countryCode: int.tryParse(countryCode.toString()),
       provinceCode: int.tryParse(provinceCode.toString()),

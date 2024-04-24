@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../config/definition.dart';
 import '../../enums/preset_address_type.dart';
@@ -11,6 +15,8 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/location.dart';
 import '../../utils/misc.dart';
+import '../../widgets/custom_search_delegate.dart';
+import '../../widgets/layout_box.dart';
 import '../../widgets/navigation.dart';
 import 'widget/location_option_button.dart';
 
@@ -22,7 +28,8 @@ class LocationScreen extends StatefulWidget {
 }
 
 class _LocationScreenState extends State<LocationScreen> {
-  List<PresetAddress> _provinceList = [];
+  List<PresetAddress> _popularAreaList = [];
+  List<PresetAddress> _allList = [];
   PresetAddress? _selectedOption;
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   final TextEditingController _controller = TextEditingController();
@@ -45,14 +52,21 @@ class _LocationScreenState extends State<LocationScreen> {
   void initState() {
     context.loaderOverlay.show();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _provinceList = await fetchLocationPreset(
+      _popularAreaList = await fetchLocationPreset(
+            PresetAddressType.province,
+            popular: true,
+          ) ??
+          [];
+      _allList = await fetchLocationPreset(
             PresetAddressType.province,
           ) ??
           [];
-      if (AppLocalization.locationCode != null) {
-        _selectedOption =
-            _provinceList.where((e) => e.provinceCode.toString() == AppLocalization.locationCode).firstOrNull;
+      if (AppLocalization.locationMap != null) {
+        _selectedOption = _allList
+            .where((e) => e.provinceCode.toString() == AppLocalization.locationMap!['province_code'].toString())
+            .firstOrNull;
       }
+      CustomSearchDelegate.searchList = _allList;
       Future.delayed(Duration.zero, () {
         covered = checkWidgetOverlap(bodyKey, floatingButtonKey);
         setState(() {});
@@ -68,18 +82,71 @@ class _LocationScreenState extends State<LocationScreen> {
       appBar: AppBar(
         backgroundColor: AppColor.primary,
         elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(
-          L10n.of(context)!.selectLocation,
-          style: const TextStyle(
-            fontSize: 18.0,
-            color: Colors.white,
-          ),
+        leadingWidth: 0,
+        automaticallyImplyLeading: false,
+        leading: Container(),
+        title: Row(
+          children: [
+            TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Icon(
+                Icons.arrow_back_ios,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+            const SizedBox(
+              width: 15,
+            ),
+            SizedBox(
+              width: MediaQuery.of(context).size.width * 0.78,
+              child: TextFormField(
+                keyboardType: TextInputType.none,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                controller: _controller,
+                onTap: () async {
+                  await showSearch(
+                    context: context,
+                    delegate: CustomSearchDelegate(
+                      hintText: L10n.of(context)!.searchArea,
+                      onPressed: (name) {
+                        setState(() {
+                          _selectedOption =
+                              _allList.where((e) => e.name.get(AppLocalization.currentLocale!) == name).firstOrNull;
+                        });
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  );
+                },
+                autofocus: false,
+                decoration: InputDecoration(
+                  fillColor: Colors.white,
+                  filled: true,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 8.0,
+                    horizontal: 15.0,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20.0),
+                  ),
+                  hintText: L10n.of(context)!.searchArea,
+                  hintStyle: TextStyle(
+                    color: AppColor.paragraph,
+                  ),
+                ),
+                style: const TextStyle(fontSize: 15.0),
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
       ),
@@ -93,90 +160,141 @@ class _LocationScreenState extends State<LocationScreen> {
               behavior: DisableScrollGlow(),
               child: SingleChildScrollView(
                 child: Padding(
-                  key: bodyKey,
-                  padding: EdgeInsets.fromLTRB(12, 12, 12, covered ? 90 : 12),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SearchAnchor(
-                        isFullScreen: true,
-                        builder: (context, controller) => TextFormField(
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          controller: _controller,
-                          onTap: () => controller.openView(),
-                          autofocus: false,
-                          decoration: InputDecoration(
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            contentPadding: const EdgeInsets.only(
-                              left: 12,
-                            ),
-                            hintText: L10n.of(context)!.searchLocation,
-                            hintStyle: TextStyle(
-                              color: AppColor.paragraph,
-                            ),
-                          ),
-                          style: const TextStyle(fontSize: 15.0),
-                        ),
-                        viewBuilder: (suggestions) => ScrollConfiguration(
-                          behavior: DisableScrollGlow(),
-                          child: Padding(
-                            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-                            child: ListView.builder(
-                              padding: EdgeInsets.zero,
-                              itemCount: suggestions.length,
-                              itemBuilder: (context, index) => suggestions.toList()[index],
-                            ),
+                      if (_selectedOption != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Icon(
+                                fill: 1,
+                                Symbols.location_on,
+                                color: AppColor.primary,
+                                size: 16,
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                '${L10n.of(context)!.currentSelection}: ${_selectedOption!.name.get(AppLocalization.currentLocale!)}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.title,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        suggestionsBuilder: (context, controller) async {
-                          final List<String> provinces = _provinceList.map((e) => e.name).toList();
-                          var options = List<ListTile>.generate(provinces.length, (int index) {
-                            final String name = provinces[index];
-                            return ListTile(
-                              title: Text(name),
-                              onTap: () {
-                                setState(() {
-                                  _selectedOption = _provinceList[index];
-                                });
-                                controller.closeView(null);
-                                Future.delayed(Duration.zero, () {
-                                  closeKeyboard();
-                                });
-                              },
-                            );
-                          });
-                          return options;
-                        },
+                      LayoutBox(
+                        child: Padding(
+                          padding: const EdgeInsets.all(10.0),
+                          child: Row(
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 5.0),
+                                    child: Text(
+                                      L10n.of(context)!.popularArea,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.title,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.866,
+                                    child: Wrap(
+                                      children: [
+                                        for (var province in _popularAreaList)
+                                          Container(
+                                            margin: const EdgeInsets.only(right: 5),
+                                            height: 35.0,
+                                            child: LocationOptionButton(
+                                              option: province,
+                                              onPressed: _onPressed,
+                                              selected: _selectedOption == province,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                       const SizedBox(
-                        height: 5,
+                        height: 20,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 5.0),
-                        child: Text(
-                          L10n.of(context)!.area,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.title,
+                      LayoutBox(
+                        key: bodyKey,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12.0, left: 2),
+                                child: Text(
+                                  '所有地區',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              for (var p in _allList)
+                                GestureDetector(
+                                  onTap: () => _onPressed(p),
+                                  child: Container(
+                                    color: Colors.transparent,
+                                    height: 40,
+                                    child: Column(
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 3.0),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                p.name.get(AppLocalization.currentLocale!),
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                              if (_selectedOption == p)
+                                                Icon(
+                                                  Symbols.check,
+                                                  color: AppColor.primary,
+                                                  size: 20,
+                                                )
+                                            ],
+                                          ),
+                                        ),
+                                        Divider(
+                                          color: _allList.last != p
+                                              ? AppColor.paragraph.withOpacity(0.5)
+                                              : Colors.transparent,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                )
+                            ],
                           ),
                         ),
-                      ),
-                      Wrap(
-                        children: [
-                          for (var province in _provinceList)
-                            Container(
-                              margin: const EdgeInsets.only(right: 5),
-                              height: 35.0,
-                              child: LocationOptionButton(
-                                option: province,
-                                onPressed: _onPressed,
-                                selected: _selectedOption == province,
-                              ),
-                            ),
-                        ],
-                      ),
+                      )
                     ],
                   ),
                 ),
@@ -201,29 +319,23 @@ class _LocationScreenState extends State<LocationScreen> {
                 ),
                 onPressed: () async {
                   if (_selectedOption != null) {
-                    lstorage.write(key: 'location_code', value: _selectedOption!.provinceCode.toString());
+                    lstorage.write(key: 'location', value: jsonEncode(_selectedOption!.toJson()));
                     lstorage.write(key: 'country', value: _selectedOption!.countryCode.toString());
-                    AppLocalization.locationCode = _selectedOption!.provinceCode.toString();
                     AppLocalization.currentCountryCode = _selectedOption!.countryCode.toString();
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) => const DealAppLayout(index: 0),
-                      ),
-                      (route) => false,
-                    );
+                    AppLocalization.locationMap = _selectedOption!.toJson();
                   } else {
-                    if (await lstorage.read(key: 'location_code') != null) {
-                      lstorage.delete(key: 'location_code');
-                      AppLocalization.locationCode = null;
+                    if (await lstorage.read(key: 'location') != null) {
+                      lstorage.delete(key: 'location');
                     }
+                    AppLocalization.locationMap = null;
                     if (!context.mounted) return;
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) => const DealAppLayout(index: 0),
-                      ),
-                      (route) => false,
-                    );
                   }
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => const DealAppLayout(index: 0),
+                    ),
+                    (route) => false,
+                  );
                 },
               ),
             ),

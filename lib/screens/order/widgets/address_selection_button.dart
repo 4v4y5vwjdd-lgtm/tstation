@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../config/definition.dart';
+import '../../../enums/supported_locale.dart';
 import '../../../exceptions/google_map_api_disabled_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../main.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../models/order_address.dart';
@@ -174,7 +176,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                             if (options == null) {
                               return;
                             }
-                            textSearch(options.name).then((addresses) {
+                            textSearch(options.name.get(AppLocalization.currentLocale!)).then((addresses) {
                               double lat = addresses.first.latitude;
                               double lng = addresses.first.longitude;
                               setState(() {
@@ -183,7 +185,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                   longitude: Optional(lng),
                                 );
 
-                                _locationController.text = _selectedAddress!.name;
+                                _locationController.text = _selectedAddress!.name.get(AppLocalization.currentLocale!);
                                 widget.onChanged?.call(_getOrder());
                               });
                             }).onError((error, stackTrace) {
@@ -191,7 +193,9 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                 AppToast.alert(L10n.of(context)!.googleServiceException);
                                 return;
                               }
-                              AppToast.warn(L10n.of(context)!.addressNotFound);
+                              print(error);
+                              print(stackTrace);
+                              AppToast.warn(L10n.of(navigatorKey.currentContext!)!.addressNotFound);
                             });
                           },
                         ),

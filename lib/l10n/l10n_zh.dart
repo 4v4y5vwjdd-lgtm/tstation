@@ -1373,6 +1373,15 @@ class L10nZh extends L10n {
 
   @override
   String get acceptResponse => '接受回应';
+
+  @override
+  String get searchArea => '搜寻地区...';
+
+  @override
+  String get popularArea => '热门地区';
+
+  @override
+  String get currentSelection => '当前选择';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2746,4 +2755,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get acceptResponse => '接受回應';
+
+  @override
+  String get searchArea => '搜尋地區...';
+
+  @override
+  String get popularArea => '熱門地區';
+
+  @override
+  String get currentSelection => '當前選擇';
 }

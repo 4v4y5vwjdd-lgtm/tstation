@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
@@ -104,6 +105,10 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       initialized = true;
       LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
+      if (await lstorage.read(key: 'location') != null) {
+        AppLocalization.locationMap = jsonDecode((await lstorage.read(key: 'location'))!);
+      }
+
       /// Generic app settings that are managed via CMS
       var res = await Api().get(path: '/api/settings');
       Global.settings = res!.data!['settings'];
@@ -117,9 +122,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
       } else {
         AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
-      }
-      if (await lstorage.read(key: 'location_code') != null) {
-        AppLocalization.locationCode = await lstorage.read(key: 'location_code');
       }
 
       final newColor = AppColor.key.map((name) {

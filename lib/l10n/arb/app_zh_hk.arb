@@ -454,5 +454,8 @@
   "csProcessingTip": "在此期間，建議雙方協商達成一致，以減少雙方的成本和時間。",
   "details": "詳細",
   "noDetail": "沒有詳細",
-  "acceptResponse": "接受回應"
+  "acceptResponse": "接受回應",
+  "searchArea": "搜尋地區...",
+  "popularArea": "熱門地區",
+  "currentSelection": "當前選擇"
 }

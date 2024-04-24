@@ -46,6 +46,14 @@ class Translation {
     return str[locale] ?? (fallbackEn ? en : '');
   }
 
+  Map<String, dynamic> toJson({bool removeNull = true}) {
+    return {
+      'en': en,
+      'zh': zhCn,
+      'zh-Hant': zhHk,
+    };
+  }
+
   @override
   bool operator ==(Object other) {
     if (other.runtimeType != runtimeType) {

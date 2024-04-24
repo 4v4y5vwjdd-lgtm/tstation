@@ -2733,6 +2733,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Accept Response'**
   String get acceptResponse;
+
+  /// No description provided for @searchArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Location...'**
+  String get searchArea;
+
+  /// No description provided for @popularArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Locations'**
+  String get popularArea;
+
+  /// No description provided for @currentSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Selection'**
+  String get currentSelection;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

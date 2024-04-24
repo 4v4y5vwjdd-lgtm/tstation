@@ -66,8 +66,8 @@ class _DealGridViewState extends State<DealGridView> {
         'country_code': AppLocalization.currentCountryCode!,
         'filter_post': '1'
       };
-      if (AppLocalization.locationCode != null) {
-        query['address'] = jsonEncode({'province_code': AppLocalization.locationCode!});
+      if (AppLocalization.locationMap != null) {
+        query['address'] = jsonEncode({'province_code': AppLocalization.locationMap!['province_code']!});
       }
       if (_user.isLoggedIn) {
         query['user_id'] = _user.id.toString();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../config/definition.dart';
 import '../../../models/address.dart';
 import '../../../styles/color.dart';
 
@@ -41,10 +42,10 @@ class _LocationOptionButtonState extends State<LocationOptionButton> {
           widget.onPressed?.call(widget.option);
         },
         child: Text(
-          widget.option.name,
+          widget.option.name.get(AppLocalization.currentLocale!),
           style: TextStyle(
             color: widget.selected ? Colors.white : AppColor.primary,
-            fontSize: 15,
+            fontSize: 14,
           ),
         ),
       ),

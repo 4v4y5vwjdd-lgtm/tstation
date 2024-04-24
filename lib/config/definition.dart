@@ -14,8 +14,6 @@ class AppLocalization {
   static List<Country>? supportedCountries;
   static List<dynamic>? countries;
 
-  static String? locationCode;
-
   static final intl_phone.Country defaultCountry = intl_phone.countries.where((e) => e.dialCode == '852').first;
 
   static String? currentTimeZone;
@@ -35,6 +33,7 @@ class AppLocalization {
     'zh_HK': 'yue',
   };
   static Map<String, String>? countryMap;
+  static Map<String, dynamic>? locationMap;
 
   static String? currentCountryCode;
   static String currentLanguageCode =

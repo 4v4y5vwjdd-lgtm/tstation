@@ -454,5 +454,8 @@
   "csProcessingTip": "在此期间，建议双方协商达成一致，以减少双方的成本和时间。",
   "details": "详细",
   "noDetail": "没有详细",
-  "acceptResponse": "接受回应"
+  "acceptResponse": "接受回应",
+  "searchArea": "搜寻地区...",
+  "popularArea": "热门地区",
+  "currentSelection": "当前选择"
 }

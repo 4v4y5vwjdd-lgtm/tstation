@@ -1392,4 +1392,13 @@ class L10nEn extends L10n {
 
   @override
   String get acceptResponse => 'Accept Response';
+
+  @override
+  String get searchArea => 'Search Location...';
+
+  @override
+  String get popularArea => 'Popular Locations';
+
+  @override
+  String get currentSelection => 'Current Selection';
 }

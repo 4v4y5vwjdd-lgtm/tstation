@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../config/definition.dart';
 import '../exceptions/google_map_api_disabled_exception.dart';
 import '../l10n/l10n.dart';
 import '../models/address.dart';
@@ -46,6 +47,8 @@ class PlaceSearchBox extends StatelessWidget {
   String _getDisplayString(Address address) {
     if (address.runtimeType == MapAddress) {
       return '${address.name}, ${(address as MapAddress).formattedAddress}';
+    } else if (address is PresetAddress) {
+      return address.name.get(AppLocalization.currentLocale!);
     } else {
       return '${address.name}';
     }

@@ -125,7 +125,7 @@ class PresetAddress extends Address {
   });
 
   @override
-  final String name;
+  final Translation name;
   final PresetAddressType type;
   final int? countryCode;
   final int? provinceCode;
@@ -137,7 +137,7 @@ class PresetAddress extends Address {
 
   @override
   PresetAddress copyWith({
-    String? name,
+    Translation? name,
     PresetAddressType? type,
     Optional<int>? countryCode,
     Optional<int>? provinceCode,
@@ -176,7 +176,7 @@ class PresetAddress extends Address {
     }
 
     return PresetAddress(
-      name: Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!),
+      name: Translation.fromFieldName('name', json),
       type: type,
       countryCode:
           int.tryParse(type == PresetAddressType.country ? json['code'].toString() : json['country_code'].toString()),
@@ -192,7 +192,7 @@ class PresetAddress extends Address {
   @override
   Map<String, dynamic> toJson({bool removeNull = true}) {
     return {
-      'name': name,
+      'name': name.toJson(),
       'country_code': countryCode,
       'province_code': provinceCode,
       'city_code': cityCode,
