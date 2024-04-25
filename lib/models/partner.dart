@@ -58,7 +58,7 @@ class Partner {
       description: userData['des'],
       avatar: userData['photo_url'],
       applyTimestamp: json['timestamp'],
-      scores: userData['scores'],
+      scores: json['scores'],
       showAge: userData['show_age'] == 1,
       showTitle: userData['show_title'] == 1,
       applyStatus: ApplyStatus.fromFieldName(json['applyStatus']),

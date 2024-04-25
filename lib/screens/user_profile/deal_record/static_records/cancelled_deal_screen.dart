@@ -20,6 +20,7 @@ GetIt _getIt = GetIt.instance;
 
 class CancelledDealScreen extends StatelessWidget {
   final Order? order;
+  final int userId;
   final Payment? payment;
   final Cancellation cancellation;
 
@@ -33,14 +34,14 @@ class CancelledDealScreen extends StatelessWidget {
     required this.cancellation,
     required this.proposedByDealer,
     this.onWillPop,
+    required this.userId,
   });
 
   @override
   Widget build(BuildContext context) {
-    final User user = _getIt.get<User>();
     final Partner cancelUser = cancellation.cancelUser;
     final Partner partner = cancellation.partner;
-    final bool isCancelUser = user.id == cancelUser.id;
+    final bool isCancelUser = userId == cancelUser.id;
     return CustomWillPopScope(
       onWillPop: () async {
         onWillPop?.call();
@@ -70,7 +71,7 @@ class CancelledDealScreen extends StatelessWidget {
               child: Column(
                 children: [
                   LayoutBox(
-                    title: user.id == cancellation.cancelUser.id
+                    title: userId == cancellation.cancelUser.id
                         ? L10n.of(context)!.proposeCancelDeal
                         : L10n.of(context)!.gotCancelled,
                     titleColor: AppColor.secondary,
@@ -229,7 +230,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (user.id == order?.owner?.id) ...[
+                  if (userId == order?.owner?.id) ...[
                     const SizedBox(
                       height: 10,
                     ),

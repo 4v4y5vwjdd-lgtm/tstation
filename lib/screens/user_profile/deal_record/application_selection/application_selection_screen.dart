@@ -71,7 +71,9 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
       _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
-    } catch (e) {
+    } catch (e, s) {
+      print(e);
+      print(s);
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }

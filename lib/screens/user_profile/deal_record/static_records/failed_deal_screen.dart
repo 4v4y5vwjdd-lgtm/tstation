@@ -63,6 +63,27 @@ class FailedDealScreen extends StatelessWidget {
                         Row(
                           children: [
                             Text(
+                              '${L10n.of(context)!.startTime}: ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                            Text(
+                              '${localTimezone(order!.startTime)}',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Row(
+                          children: [
+                            Text(
                               '${L10n.of(context)!.failedTime}: ',
                               style: TextStyle(
                                 fontSize: 14,
@@ -138,7 +159,8 @@ class FailedDealScreen extends StatelessWidget {
                         const SizedBox(
                           height: 5,
                         ),
-                        if (notCompleted.responses != null) ...[
+                        if (notCompleted.responses != null &&
+                            (user.id == order?.owner?.id || user.id == order?.finalApplicant?.id)) ...[
                           for (int i = 0; i < (notCompleted.responses ?? []).length; i++) ...[
                             if (i.isEven) ...[
                               Divider(

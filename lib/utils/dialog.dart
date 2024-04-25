@@ -607,6 +607,7 @@ void Function()? finishDealDialog({
                               builder: (context) => CancelledDealScreen(
                                 order: deal,
                                 payment: deal.payment,
+                                userId: deal.owner!.id,
                                 cancellation: cancellation!,
                                 proposedByDealer: false,
                                 onWillPop: () {

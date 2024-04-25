@@ -244,7 +244,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             children: [
                               Icon(
                                 Symbols.support_agent,
-                                color: AppColor.paragraph,
+                                color: AppColor.primary,
                                 size: 20,
                               ),
                               const SizedBox(
@@ -253,7 +253,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               Text(
                                 L10n.of(context)!.customerService,
                                 style: TextStyle(
-                                  color: AppColor.paragraph,
+                                  color: AppColor.primary,
                                   fontSize: 13,
                                 ),
                               )

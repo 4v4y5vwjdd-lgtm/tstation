@@ -192,8 +192,6 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                 AppToast.alert(L10n.of(context)!.googleServiceException);
                                 return;
                               }
-                              print(error);
-                              print(stackTrace);
                               AppToast.warn(L10n.of(navigatorKey.currentContext!)!.addressNotFound);
                             });
                           },

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
@@ -10,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
+import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -255,6 +257,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                                       payment: deal.payment,
                                       cancellation: cancellation!,
                                       proposedByDealer: true,
+                                      userId: GetIt.instance.get<User>().id!,
                                     ),
                                   ),
                                 );

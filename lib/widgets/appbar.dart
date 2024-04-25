@@ -48,7 +48,7 @@ AppBar buildAppBar(
             Text(
               AppLocalization.locationMap == null
                   ? displayCountryName(currentCountry)
-                  : locationName(AppLocalization.locationMap),
+                  : locationName(AppLocalization.locationMap!),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,

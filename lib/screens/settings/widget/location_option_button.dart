@@ -10,11 +10,13 @@ class LocationOptionButton extends StatefulWidget {
     required this.option,
     this.onPressed,
     this.selected = false,
+    this.willFetch = true,
   });
 
   final PresetAddress option;
   final bool selected;
-  final void Function(PresetAddress address)? onPressed;
+  final bool willFetch;
+  final void Function(PresetAddress address, {bool willFetch})? onPressed;
 
   @override
   State<LocationOptionButton> createState() => _LocationOptionButtonState();
@@ -39,7 +41,7 @@ class _LocationOptionButtonState extends State<LocationOptionButton> {
           ),
         ),
         onPressed: () {
-          widget.onPressed?.call(widget.option);
+          widget.onPressed?.call(widget.option, willFetch: widget.willFetch);
         },
         child: Text(
           widget.option.name.get(AppLocalization.currentLocale!),

@@ -5,22 +5,24 @@ import 'package:intl/intl.dart';
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
+import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 
 class CancelRecord extends StatelessWidget {
   final Cancellation cancellation;
+  final Partner user;
   final Function()? onTap;
   const CancelRecord({
     super.key,
     required this.cancellation,
     this.onTap,
+    required this.user,
   });
 
   @override
   Widget build(BuildContext context) {
-    final User user = GetIt.instance.get<User>();
     return GestureDetector(
       onTap: () {
         onTap?.call();

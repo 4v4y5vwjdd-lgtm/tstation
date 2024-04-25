@@ -19,6 +19,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/popup_menu.dart';
+import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
@@ -662,6 +663,15 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           child: DealRecord(
                             order: widget.order,
                             disableDate: true,
+                            onTap: () {
+                              if (!widget.isOwner) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => ViewOrderScreen(order: widget.order),
+                                  ),
+                                );
+                              }
+                            },
                           ),
                         ),
                         const SizedBox(

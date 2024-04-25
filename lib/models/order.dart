@@ -504,6 +504,7 @@ class Order {
       path: '/api/order/applicants/$id',
       queries: {
         'page': page.toString(),
+        'country_code': AppLocalization.currentCountryCode,
       },
     );
     if (res?.success ?? false) {

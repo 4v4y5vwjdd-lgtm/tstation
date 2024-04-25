@@ -8,13 +8,17 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../config/definition.dart';
 import '../../enums/preset_address_type.dart';
+import '../../exceptions/location_disabled_exception.dart';
+import '../../exceptions/location_perm_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../services/local_storage.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/misc.dart';
+import '../../utils/toast.dart';
 import '../../widgets/custom_search_delegate.dart';
 import '../../widgets/layout_box.dart';
 import '../../widgets/navigation.dart';
@@ -30,6 +34,7 @@ class LocationScreen extends StatefulWidget {
 class _LocationScreenState extends State<LocationScreen> {
   List<PresetAddress> _popularAreaList = [];
   List<PresetAddress> _allList = [];
+  List<PresetAddress> _relatedList = [];
   PresetAddress? _selectedOption;
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   final TextEditingController _controller = TextEditingController();
@@ -38,13 +43,32 @@ class _LocationScreenState extends State<LocationScreen> {
   final floatingButtonKey = GlobalKey();
   bool covered = false;
 
-  void _onPressed(PresetAddress value) {
+  void _onPressed(PresetAddress value, {bool willFetch = true}) {
+    _onOptionChanged(willFetch);
     setState(() {
       if (!(_selectedOption == value)) {
         _selectedOption = value;
       } else {
         _selectedOption = null;
       }
+    });
+  }
+
+  Timer? _debounce;
+  final int _debouncetime = 500;
+
+  void _onOptionChanged(bool willFetch) {
+    if (!willFetch) return;
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(Duration(milliseconds: _debouncetime), () async {
+      if (_selectedOption != null) {
+        _relatedList =
+            await fetchLocationPreset(PresetAddressType.city, parentCode: _selectedOption!.provinceCode.toString()) ??
+                [];
+      } else {
+        _relatedList = [];
+      }
+      setState(() {});
     });
   }
 
@@ -164,32 +188,90 @@ class _LocationScreenState extends State<LocationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (_selectedOption != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8.0),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Icon(
-                                fill: 1,
-                                Symbols.location_on,
-                                color: AppColor.primary,
-                                size: 16,
-                              ),
-                              const SizedBox(
-                                width: 3,
-                              ),
-                              Text(
-                                '${L10n.of(context)!.currentSelection}: ${_selectedOption!.name.get(AppLocalization.currentLocale!)}',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.title,
-                                  fontWeight: FontWeight.w600,
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 1.0),
+                                  child: Icon(
+                                    fill: 1,
+                                    Symbols.location_on,
+                                    color: AppColor.primary,
+                                    size: 16,
+                                  ),
                                 ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
+                                Text(
+                                  '${L10n.of(context)!.currentSelection}: ${_selectedOption != null ? _selectedOption!.name.get(AppLocalization.currentLocale!) : '無'}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                minimumSize: Size.zero,
                               ),
-                            ],
-                          ),
+                              onPressed: () async {
+                                context.loaderOverlay.show();
+                                await PresetAddress.currentLocation().then((addr) {
+                                  setState(() {
+                                    _selectedOption = addr;
+                                  });
+                                  _onOptionChanged(true);
+                                  context.loaderOverlay.hide();
+                                }).onError((error, stackTrace) {
+                                  context.loaderOverlay.hide();
+                                  if (error is LocationDisabledException) {
+                                    locationServiceDisabledDialog(context);
+                                  }
+                                  if (error is LocationPermException) {
+                                    AppToast.alert(L10n.of(context)!.locationDenied);
+                                  }
+                                });
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 1.0),
+                                    child: Icon(
+                                      Symbols.gps_fixed,
+                                      color: AppColor.secondary,
+                                      size: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Text(
+                                    '使用目前定位',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColor.secondary,
+                                    ),
+                                  )
+                                ],
+                              ),
+                            )
+                          ],
                         ),
+                      ),
                       LayoutBox(
                         child: Padding(
                           padding: const EdgeInsets.all(10.0),
@@ -226,6 +308,37 @@ class _LocationScreenState extends State<LocationScreen> {
                                       ],
                                     ),
                                   ),
+                                  if (_relatedList.isNotEmpty) ...[
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                      child: Text(
+                                        '相關地區',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.title,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.866,
+                                      child: Wrap(
+                                        children: [
+                                          for (var city in _relatedList)
+                                            Container(
+                                              margin: const EdgeInsets.only(right: 5),
+                                              height: 35.0,
+                                              child: LocationOptionButton(
+                                                option: city,
+                                                willFetch: false,
+                                                onPressed: _onPressed,
+                                                selected: _selectedOption == city,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ],

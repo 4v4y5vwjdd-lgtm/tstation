@@ -83,6 +83,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   final List<ScrollController> _scrollController = List.generate(2, (_) => ScrollController());
 
   final User user = GetIt.instance.get<User>();
+  Partner? partner;
 
   Future<void> _fetch(OrderStatus status) async {
     if (_isFetching[status]!) return;
@@ -161,6 +162,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       for (int i = 0; i < 2; i++) {
         await _fetch(_getStatusFromIndex(i));
       }
+      partner = await Partner.fetchPartnerById(widget.partnerId);
+      setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -411,28 +414,32 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                       itemCount: _records[OrderStatus.dealerCancelDealing]!.length,
                                       itemBuilder: (context, index) {
                                         Cancellation cancellation = _records[OrderStatus.dealerCancelDealing]![index];
-                                        return CancelRecord(
-                                          cancellation: cancellation,
-                                          onTap: () async {
-                                            context.loaderOverlay.show();
-                                            Order? order = await Order.getDealById(
-                                              context: context,
-                                              ids: cancellation.dealId,
-                                            );
-                                            if (!context.mounted) return;
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => CancelledDealScreen(
-                                                  order: order,
-                                                  payment: order?.payment,
-                                                  cancellation: cancellation,
-                                                  proposedByDealer: true,
-                                                ),
-                                              ),
-                                            );
-                                            context.loaderOverlay.hide();
-                                          },
-                                        );
+                                        return partner != null
+                                            ? CancelRecord(
+                                                cancellation: cancellation,
+                                                user: partner!,
+                                                onTap: () async {
+                                                  context.loaderOverlay.show();
+                                                  Order? order = await Order.getDealById(
+                                                    context: context,
+                                                    ids: cancellation.dealId,
+                                                  );
+                                                  if (!context.mounted) return;
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => CancelledDealScreen(
+                                                        order: order,
+                                                        payment: order?.payment,
+                                                        cancellation: cancellation,
+                                                        proposedByDealer: true,
+                                                        userId: widget.partnerId,
+                                                      ),
+                                                    ),
+                                                  );
+                                                  context.loaderOverlay.hide();
+                                                },
+                                              )
+                                            : Container();
                                       },
                                     ),
                         ),

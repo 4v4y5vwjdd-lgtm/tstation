@@ -50,6 +50,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) context.loaderOverlay.hide();
       return CancelledDealScreen(
         order: order,
+        userId: user.id!,
         payment: order.payment,
         cancellation: cancellation!,
         proposedByDealer: cancellation.partner.id == order.owner?.id,
@@ -275,6 +276,7 @@ Future<Widget> pagePresetByStatus({
       }
       return CancelledDealScreen(
         order: order,
+        userId: user.id!,
         payment: order.payment,
         cancellation: cancellation!,
         proposedByDealer: cancellation.partner.id == order.owner?.id,
@@ -333,6 +335,7 @@ Future<Widget> pagePresetByStatus({
       }
       return CancelledDealScreen(
         order: order,
+        userId: user.id!,
         payment: order.payment,
         cancellation: cancellation!,
         proposedByDealer: cancellation.partner.id == order.owner?.id,
@@ -508,18 +511,12 @@ String displayCountryName(Map<String, dynamic> country) {
   }
 }
 
-String locationName(Map<String, dynamic>? json) {
-  if (json != null) {
-    String name = Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!);
-    if (AppLocalization.currentLocale == SupportedLocale.en) {
-      name = name.toAcronym(stopWords: []);
-    } else {
-      name = name.substring(0, 2);
-    }
-    return name;
+String locationName(Map<String, dynamic> json) {
+  String name = Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!);
+  if (AppLocalization.currentLocale == SupportedLocale.en) {
+    name = name.toAcronym(stopWords: []);
   } else {
-    String name = L10n.of(navigatorKey.currentContext!)!.anyLocation;
-    name = name.substring(0, AppLocalization.currentLocale != SupportedLocale.en ? 2 : 3);
-    return name;
+    name = name.substring(0, 2);
   }
+  return name;
 }

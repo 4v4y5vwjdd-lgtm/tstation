@@ -132,7 +132,8 @@ Locale? localeFromLocal(String? lang) {
   }
 }
 
-String countEstimate(int count) {
+String countEstimate(int? count) {
+  if (count == null) return '';
   int k = count ~/ 1000;
   if (k < 1) return count.toString();
   if (k >= 1000) {

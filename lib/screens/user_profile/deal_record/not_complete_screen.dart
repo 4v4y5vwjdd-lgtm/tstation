@@ -399,6 +399,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                       payment: deal.payment,
                                       cancellation: cancellation!,
                                       proposedByDealer: false,
+                                      userId: deal.owner!.id,
                                     ),
                                   ),
                                 );

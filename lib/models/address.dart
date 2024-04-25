@@ -1,6 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
 import '../enums/preset_address_type.dart';
+import '../services/api.dart';
+import '../services/google_map_api.dart';
+import '../utils/location.dart';
 import 'optional.dart';
 import 'translation.dart';
 
@@ -157,6 +162,18 @@ class PresetAddress extends Address {
       latitude: latitude == null ? this.latitude : latitude.value,
       longitude: longitude == null ? this.longitude : longitude.value,
     );
+  }
+
+  static Future<PresetAddress?> currentLocation() async {
+    Position? pos = await getCurrentPosition();
+    LatLng latlng = LatLng(pos!.latitude, pos.longitude);
+    MapAddress addr = (await rGeocoding(latlng)).first;
+    var res = await Api().get(path: '/api/location/current/${addr.googleMapId}');
+    if (res?.success ?? false) {
+      return PresetAddress.fromJson(res!.data!['result']);
+    } else {
+      return null;
+    }
   }
 
   static PresetAddress fromJson(Map<String, dynamic> json) {
