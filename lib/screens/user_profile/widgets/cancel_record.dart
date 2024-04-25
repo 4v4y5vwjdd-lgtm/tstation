@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/partner.dart';
-import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 

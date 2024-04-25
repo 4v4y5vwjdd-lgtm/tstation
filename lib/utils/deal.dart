@@ -6,7 +6,6 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
-import '../main.dart';
 import '../models/cancellation.dart';
 import '../models/not_completed.dart';
 import '../models/order.dart';

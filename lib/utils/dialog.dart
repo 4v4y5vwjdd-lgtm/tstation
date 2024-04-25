@@ -2162,7 +2162,8 @@ void acceptReplyDialog({
                     ).then((notCompleted) async {
                       await Order.getDealById(context: context, ids: order.id).then((deal) {
                         context.loaderOverlay.hide();
-                        Navigator.of(context).pushReplacement(
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => isOwner
                                 ? ReviewScreen(

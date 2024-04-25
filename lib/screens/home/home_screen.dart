@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
-import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 import 'package:logger/logger.dart';
 
 import 'package:provider/provider.dart';
@@ -11,14 +9,11 @@ import '../../enums/network_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
-import '../../models/address.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
-import '../../services/google_map_api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../utils/location.dart';
 import '../../utils/network.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
