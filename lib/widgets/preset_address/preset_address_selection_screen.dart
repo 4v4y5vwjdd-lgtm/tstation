@@ -2,6 +2,7 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../config/definition.dart';
 import '../../enums/preset_address_type.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
@@ -9,6 +10,8 @@ import '../../models/address.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/location.dart';
+import '../../utils/misc.dart';
+import '../custom_search_delegate.dart';
 import 'component/preset_address_option_button.dart';
 
 class PresetAddressSelectionScreen extends StatefulWidget {
@@ -34,11 +37,12 @@ class PresetAddressSelectionScreen extends StatefulWidget {
 }
 
 class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScreen> {
-  PresetAddress? _selectedOptions;
+  PresetAddress? _selectedOption;
   List<PresetAddress> provinceList = [];
   List<PresetAddress> cityList = [];
   List<PresetAddress> areaList = [];
   List<PresetAddress> streetList = [];
+  List<PresetAddress> allList = [];
   // Expanded tile index: -1 -> all closed
   List<int> selected = [-1, -1, -1];
   Map<PresetAddressType, int> initialCode = {
@@ -46,6 +50,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
     PresetAddressType.city: -1,
     PresetAddressType.area: -1,
   };
+  final TextEditingController _controller = TextEditingController();
 
   @override
   void initState() {
@@ -81,8 +86,9 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
           }
         }
       }
+      CustomSearchDelegate.searchList = await fetchAllPresets(countryCode: AppLocalization.currentCountryCode) ?? [];
       setState(() {
-        _selectedOptions = widget.initialValue;
+        _selectedOption = widget.initialValue;
       });
       if (mounted) context.loaderOverlay.hide();
     });
@@ -94,23 +100,81 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        widget.onChanged?.call(_selectedOptions);
+        widget.onChanged?.call(_selectedOption);
         return true;
       },
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppColor.primary,
           elevation: 0.0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
-            onPressed: () {
-              widget.onChanged?.call(_selectedOptions);
-              Navigator.of(context).pop();
-            },
-          ),
-          title: Text(
-            L10n.of(context)!.selectLocation,
-            style: const TextStyle(fontSize: 18.0, color: Colors.white),
+          leadingWidth: 0,
+          automaticallyImplyLeading: false,
+          leading: Container(),
+          title: Row(
+            children: [
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () {
+                  widget.onChanged?.call(_selectedOption);
+                  Navigator.of(context).pop();
+                },
+                child: const Icon(
+                  Icons.arrow_back_ios,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(
+                width: 15,
+              ),
+              SizedBox(
+                width: MediaQuery.of(context).size.width * 0.78,
+                child: TextFormField(
+                  keyboardType: TextInputType.none,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  controller: _controller,
+                  onTap: () async {
+                    await showSearch(
+                      context: context,
+                      delegate: CustomSearchDelegate(
+                        hintText: L10n.of(context)!.searchArea,
+                        onPressed: (addr) async {
+                          setState(() {
+                            _selectedOption = addr;
+                          });
+                          widget.onChanged?.call(_selectedOption);
+                          closeKeyboard();
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    );
+                  },
+                  autofocus: false,
+                  decoration: InputDecoration(
+                    fillColor: Colors.white,
+                    filled: true,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 8.0,
+                      horizontal: 15.0,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20.0),
+                    ),
+                    hintText: L10n.of(context)!.searchArea,
+                    hintStyle: TextStyle(
+                      color: AppColor.paragraph,
+                    ),
+                  ),
+                  style: const TextStyle(fontSize: 15.0),
+                ),
+              ),
+            ],
           ),
           centerTitle: true,
         ),
@@ -119,7 +183,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
           width: 300,
           child: FloatingActionButton.extended(
             onPressed: () {
-              widget.onChanged?.call(_selectedOptions);
+              widget.onChanged?.call(_selectedOption);
               Navigator.of(context).pop();
             },
             label: Text(
@@ -342,7 +406,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
     return PresetAddressOptionButton(
       key: ValueKey(DateTime.now().millisecondsSinceEpoch),
       option: address,
-      isSelected: _selectedOptions == address,
+      isSelected: _selectedOption == address,
       all: all,
       canSelect: (isSelected) => true,
       onPressed: (isSelected, option) async {
@@ -388,11 +452,11 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
             }
           }
           setState(() {
-            _selectedOptions = option;
+            _selectedOption = option;
           });
         } else {
           setState(() {
-            _selectedOptions = null;
+            _selectedOption = null;
           });
         }
       },

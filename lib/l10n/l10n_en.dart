@@ -154,7 +154,7 @@ class L10nEn extends L10n {
   String get username10Char => 'Username cannot exceed 10 characters';
 
   @override
-  String get username5Char => 'Username must contain at least 5 characters';
+  String get username2Char => 'Username must contain at least 2 characters';
 
   @override
   String get usernameNoSpace => 'Username cannot contain spaces';

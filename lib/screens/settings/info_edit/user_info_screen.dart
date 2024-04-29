@@ -203,8 +203,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                               if (value == null || value.isEmpty) {
                                 return L10n.of(context)!.required;
                               }
-                              if (value.length < 5) {
-                                return L10n.of(context)!.username5Char;
+                              if (value.length < 2) {
+                                return L10n.of(context)!.username2Char;
                               }
                               if (value.length > 10) {
                                 return L10n.of(context)!.username10Char;

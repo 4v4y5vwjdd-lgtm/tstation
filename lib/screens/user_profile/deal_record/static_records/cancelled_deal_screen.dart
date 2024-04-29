@@ -8,6 +8,7 @@ import '../../../../models/cancellation.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment.dart';
+import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
@@ -41,6 +42,7 @@ class CancelledDealScreen extends StatelessWidget {
     final Partner cancelUser = cancellation.cancelUser;
     final Partner partner = cancellation.partner;
     final bool isCancelUser = userId == cancelUser.id;
+    final User user = _getIt.get<User>();
     return CustomWillPopScope(
       onWillPop: () async {
         onWillPop?.call();
@@ -229,7 +231,7 @@ class CancelledDealScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (userId == order?.owner?.id) ...[
+                  if (user.id == order?.owner?.id) ...[
                     const SizedBox(
                       height: 10,
                     ),

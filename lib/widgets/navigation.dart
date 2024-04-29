@@ -28,6 +28,7 @@ import '../services/api.dart';
 import '../styles/color.dart';
 import '../utils/dialog.dart';
 import '../../../utils/toast.dart';
+import '../utils/misc.dart';
 import 'appbar.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -564,6 +565,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
 
   void _onItemClick(int index) async {
+    closeKeyboard();
     if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
       Navigator.of(context).push(
         MaterialPageRoute(

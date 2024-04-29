@@ -388,11 +388,11 @@ abstract class L10n {
   /// **'Username cannot exceed 10 characters'**
   String get username10Char;
 
-  /// No description provided for @username5Char.
+  /// No description provided for @username2Char.
   ///
   /// In en, this message translates to:
-  /// **'Username must contain at least 5 characters'**
-  String get username5Char;
+  /// **'Username must contain at least 2 characters'**
+  String get username2Char;
 
   /// No description provided for @usernameNoSpace.
   ///

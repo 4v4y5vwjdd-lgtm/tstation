@@ -5,9 +5,10 @@ import '../enums/supported_locale.dart';
 import '../models/address.dart';
 import '../styles/color.dart';
 import '../styles/scroll_behavior.dart';
+import '../utils/misc.dart';
 
 class CustomSearchDelegate extends SearchDelegate<String> {
-  final Function(String name)? onPressed;
+  final Function(PresetAddress addr)? onPressed;
   final String hintText;
   static List<PresetAddress> searchList = [];
 
@@ -57,7 +58,10 @@ class CustomSearchDelegate extends SearchDelegate<String> {
         color: AppColor.primary,
         size: 20,
       ),
-      onPressed: () => Navigator.of(context).pop(),
+      onPressed: () {
+        closeKeyboard();
+        Navigator.of(context).pop();
+      },
     );
   }
 
@@ -107,7 +111,7 @@ class CustomSearchDelegate extends SearchDelegate<String> {
               ),
             ),
             onTap: () {
-              onPressed?.call(suggestionList[index].name.get(AppLocalization.currentLocale!));
+              onPressed?.call(suggestionList[index]);
             },
           );
         },

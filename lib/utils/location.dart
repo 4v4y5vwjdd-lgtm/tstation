@@ -71,6 +71,24 @@ Future<Iterable<PresetAddress>> locationSearchAutoComplete(BuildContext context,
   });
 }
 
+Future<List<PresetAddress>?> fetchAllPresets({
+  String? countryCode,
+}) async {
+  Map<String, String> query = {};
+  if (countryCode != null) {
+    query['country_code'] = countryCode;
+  }
+  var res = await Api().get(
+    path: '/api/location/all',
+    queries: query,
+  );
+
+  if (res?.data?['location'].isNotEmpty) {
+    return res?.data?['location'].map<PresetAddress>((addr) => PresetAddress.fromJson(addr)).toList();
+  }
+  return [];
+}
+
 Future<List<PresetAddress>?> fetchLocationPreset(
   PresetAddressType locationType, {
   String? parentCode,
@@ -84,30 +102,30 @@ Future<List<PresetAddress>?> fetchLocationPreset(
     query['popular'] = popular ? '1' : '0';
   }
   var res = await Api().get(
-    path: '/api/location/${locationType.toString()}',
+    path: '/api/location/preset/${locationType.toString()}',
     queries: query,
   );
   if (res?.data?['location'].isNotEmpty) {
     return res?.data?['location']
         .where(
-          (city) => city['name'] != null,
+          (addr) => addr['name'] != null,
         )
         .map<PresetAddress>(
-          (city) => PresetAddress(
-            name: Translation.fromFieldName('name', city),
+          (addr) => PresetAddress(
+            name: Translation.fromFieldName('name', addr),
             type: locationType,
-            countryCode: int.tryParse(city['country_code'].toString()),
+            countryCode: int.tryParse(addr['country_code'].toString()),
             provinceCode: int.tryParse(locationType == PresetAddressType.province
-                ? city['code'].toString()
-                : city['province_code'].toString()),
+                ? addr['code'].toString()
+                : addr['province_code'].toString()),
             cityCode: int.tryParse(
-              locationType == PresetAddressType.city ? city['code'].toString() : city['city_code'].toString(),
+              locationType == PresetAddressType.city ? addr['code'].toString() : addr['city_code'].toString(),
             ),
             areaCode: int.tryParse(
-              locationType == PresetAddressType.area ? city['code'].toString() : city['area_code'].toString(),
+              locationType == PresetAddressType.area ? addr['code'].toString() : addr['area_code'].toString(),
             ),
             streetCode: int.tryParse(
-              locationType == PresetAddressType.street ? city['code'].toString() : 'null',
+              locationType == PresetAddressType.street ? addr['code'].toString() : 'null',
             ),
           ),
         )

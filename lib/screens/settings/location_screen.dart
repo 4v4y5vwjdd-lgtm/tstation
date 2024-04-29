@@ -33,6 +33,7 @@ class LocationScreen extends StatefulWidget {
 
 class _LocationScreenState extends State<LocationScreen> {
   List<PresetAddress> _popularAreaList = [];
+  List<PresetAddress> _provinceList = [];
   List<PresetAddress> _allList = [];
   List<PresetAddress> _relatedList = [];
   PresetAddress? _selectedOption;
@@ -42,6 +43,8 @@ class _LocationScreenState extends State<LocationScreen> {
   final bodyKey = GlobalKey();
   final floatingButtonKey = GlobalKey();
   bool covered = false;
+
+  final ScrollController _scrollController = ScrollController();
 
   void _onPressed(PresetAddress value, {bool willFetch = true}) {
     _onOptionChanged(willFetch);
@@ -55,9 +58,9 @@ class _LocationScreenState extends State<LocationScreen> {
   }
 
   Timer? _debounce;
-  final int _debouncetime = 500;
+  final int _debouncetime = 250;
 
-  void _onOptionChanged(bool willFetch) {
+  void _onOptionChanged(bool willFetch) async {
     if (!willFetch) return;
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(Duration(milliseconds: _debouncetime), () async {
@@ -84,17 +87,22 @@ class _LocationScreenState extends State<LocationScreen> {
       _allList = await fetchLocationPreset(
             PresetAddressType.province,
           ) ??
-          [];
+          []
+        ..addAll(await fetchLocationPreset(PresetAddressType.city) ?? []);
+      _provinceList = _allList.where((e) => e.type == PresetAddressType.province).toList();
       if (AppLocalization.locationMap != null) {
         _selectedOption = _allList
+            .where((e) => e.type == PresetAddressType.city)
+            .where((e) => e.cityCode.toString() == AppLocalization.locationMap!['city_code'].toString())
+            .firstOrNull;
+        _selectedOption ??= _allList
+            .where((e) => e.type == PresetAddressType.province)
             .where((e) => e.provinceCode.toString() == AppLocalization.locationMap!['province_code'].toString())
             .firstOrNull;
+        _onOptionChanged(true);
       }
       CustomSearchDelegate.searchList = _allList;
-      Future.delayed(Duration.zero, () {
-        covered = checkWidgetOverlap(bodyKey, floatingButtonKey);
-        setState(() {});
-      });
+      setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });
     super.initState();
@@ -140,10 +148,10 @@ class _LocationScreenState extends State<LocationScreen> {
                     context: context,
                     delegate: CustomSearchDelegate(
                       hintText: L10n.of(context)!.searchArea,
-                      onPressed: (name) {
+                      onPressed: (addr) {
                         setState(() {
-                          _selectedOption =
-                              _allList.where((e) => e.name.get(AppLocalization.currentLocale!) == name).firstOrNull;
+                          _selectedOption = addr;
+                          _onOptionChanged(true);
                         });
                         Navigator.of(context).pop();
                       },
@@ -183,6 +191,7 @@ class _LocationScreenState extends State<LocationScreen> {
             child: ScrollConfiguration(
               behavior: DisableScrollGlow(),
               child: SingleChildScrollView(
+                controller: _scrollController,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
                   child: Column(
@@ -280,37 +289,9 @@ class _LocationScreenState extends State<LocationScreen> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 5.0),
-                                    child: Text(
-                                      L10n.of(context)!.popularArea,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: AppColor.title,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: MediaQuery.of(context).size.width * 0.866,
-                                    child: Wrap(
-                                      children: [
-                                        for (var province in _popularAreaList)
-                                          Container(
-                                            margin: const EdgeInsets.only(right: 5),
-                                            height: 35.0,
-                                            child: LocationOptionButton(
-                                              option: province,
-                                              onPressed: _onPressed,
-                                              selected: _selectedOption == province,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
                                   if (_relatedList.isNotEmpty) ...[
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                      padding: const EdgeInsets.only(bottom: 5.0),
                                       child: Text(
                                         '相關地區',
                                         style: TextStyle(
@@ -339,6 +320,35 @@ class _LocationScreenState extends State<LocationScreen> {
                                       ),
                                     ),
                                   ],
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                    child: Text(
+                                      L10n.of(context)!.popularArea,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.title,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.866,
+                                    child: Wrap(
+                                      children: [
+                                        for (var province in _popularAreaList)
+                                          Container(
+                                            margin: const EdgeInsets.only(right: 5),
+                                            height: 35.0,
+                                            child: LocationOptionButton(
+                                              option: province,
+                                              onPressed: _onPressed,
+                                              selected: _selectedOption == province ||
+                                                  _selectedOption?.provinceCode == province.provinceCode,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
@@ -367,9 +377,20 @@ class _LocationScreenState extends State<LocationScreen> {
                                   ),
                                 ),
                               ),
-                              for (var p in _allList)
+                              for (var p in _provinceList)
                                 GestureDetector(
-                                  onTap: () => _onPressed(p),
+                                  onTap: () {
+                                    _onPressed(p);
+                                    if (_selectedOption != null) {
+                                      setState(() {
+                                        _scrollController.animateTo(
+                                          _scrollController.position.minScrollExtent,
+                                          curve: Curves.easeOut,
+                                          duration: const Duration(milliseconds: 500),
+                                        );
+                                      });
+                                    }
+                                  },
                                   child: Container(
                                     color: Colors.transparent,
                                     height: 40,
@@ -396,7 +417,7 @@ class _LocationScreenState extends State<LocationScreen> {
                                           ),
                                         ),
                                         Divider(
-                                          color: _allList.last != p
+                                          color: _provinceList.last != p
                                               ? AppColor.paragraph.withOpacity(0.5)
                                               : Colors.transparent,
                                         )

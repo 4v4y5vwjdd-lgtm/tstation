@@ -52,7 +52,7 @@
   "failObtain": "Failed to obtain",
   "permission": "Permissions",
   "username10Char": "Username cannot exceed 10 characters",
-  "username5Char": "Username must contain at least 5 characters",
+  "username2Char": "Username must contain at least 2 characters",
   "usernameNoSpace": "Username cannot contain spaces",
   "usernameNoEmoji": "Username cannot contain emojis",
   "username": "Username",

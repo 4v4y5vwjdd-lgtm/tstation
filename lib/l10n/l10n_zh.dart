@@ -154,7 +154,7 @@ class L10nZh extends L10n {
   String get username10Char => '用户名称不可多于10个字元';
 
   @override
-  String get username5Char => '用户名称不可少于5个字元';
+  String get username2Char => '用户名称不可少于2个字元';
 
   @override
   String get usernameNoSpace => '用户名称不得包含空格';
@@ -1536,7 +1536,7 @@ class L10nZhHk extends L10nZh {
   String get username10Char => '用戶名稱不可多於10個字元';
 
   @override
-  String get username5Char => '用戶名稱不可少於5個字元';
+  String get username2Char => '用戶名稱不可少於2個字元';
 
   @override
   String get usernameNoSpace => '用戶名稱不得包含空格';

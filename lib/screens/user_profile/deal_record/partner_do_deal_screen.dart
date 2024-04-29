@@ -154,6 +154,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
         await _fetch(_getStatusFromIndex(i));
       }
       partner = await Partner.fetchPartnerById(widget.partnerId);
+      setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
