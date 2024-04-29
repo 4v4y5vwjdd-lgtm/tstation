@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../config/definition.dart';
 import '../../../exceptions/no_internet_exception.dart';
