@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
@@ -24,13 +25,20 @@ import '../../order/widgets/form_fields/photo_form_field.dart';
 
 GetIt _getIt = GetIt.instance;
 
+enum ReportType {
+  deal,
+  user,
+}
+
 class ReportScreen extends StatefulWidget {
   final Order? order;
   final Partner? partner;
+  final ReportType type;
   const ReportScreen({
     super.key,
     this.order,
     this.partner,
+    required this.type,
   });
 
   @override
@@ -62,7 +70,7 @@ class _ReportScreenState extends State<ReportScreen> {
     });
     reasonText.clear();
     reasonId.clear();
-    for (var reason in (widget.partner != null && mounted
+    for (var reason in (widget.type == ReportType.user && mounted
         ? await Partner.getReportReason(context)
         : await Order.getReportReason())) {
       reasonText.add(
@@ -248,78 +256,62 @@ class _ReportScreenState extends State<ReportScreen> {
                         const SizedBox(
                           height: 5,
                         ),
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          height: widget.order != null && widget.partner == null
-                              ? AppLocalization.currentLocale == SupportedLocale.en
-                                  ? 240
-                                  : 200
-                              : AppLocalization.currentLocale == SupportedLocale.en
-                                  ? 185
-                                  : 150,
-
-                          /// Fix when loading is needed,
-                          /// but the time is too short for the loader's animation
-                          child: FutureBuilder(
-                            future: future,
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState == ConnectionState.done) {
-                                return GridView.builder(
-                                  primary: false,
-                                  shrinkWrap: true,
-                                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 3,
-                                    mainAxisSpacing: 10,
-                                    crossAxisSpacing: 10,
-                                    childAspectRatio: MediaQuery.of(context).size.width *
-                                        0.3 /
-                                        (AppLocalization.currentLocale == SupportedLocale.en ? 55 : 40),
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                  itemCount: reasonText.length,
-                                  itemBuilder: (context, index) {
-                                    return Container(
-                                      decoration: BoxDecoration(
-                                        color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                        border: Border.all(
-                                          color: validateReason ? AppColor.primary : AppColor.error,
-                                          width: validateReason ? 1 : 1.5,
-                                        ),
-                                        borderRadius: BorderRadius.circular(5),
+                        FutureBuilder(
+                          future: future,
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState == ConnectionState.done) {
+                              return AlignedGridView.count(
+                                primary: false,
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                itemCount: reasonText.length,
+                                crossAxisCount: 3,
+                                itemBuilder: (context, index) {
+                                  return Container(
+                                    margin: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                                      color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                      border: Border.all(
+                                        color: validateReason ? AppColor.primary : AppColor.error,
+                                        width: validateReason ? 1 : 1.5,
                                       ),
-                                      child: TextButton(
-                                        onPressed: () {
-                                          setState(() {
-                                            validateReason = true;
-                                            if (selectedReason[index]) {
-                                              selectedReasonIds.remove(reasonId[index]);
-                                            } else {
-                                              selectedReasonIds.add(reasonId[index]);
-                                            }
-                                            selectedReason[index] = !selectedReason[index];
-                                          });
-                                        },
-                                        child: Text(
-                                          reasonText[index],
-                                          style: TextStyle(
-                                            color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                            fontSize: 14,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.all(8),
+                                        minimumSize: Size.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       ),
-                                    );
-                                  },
-                                );
-                              } else {
-                                return const Center(
-                                  child: CircularProgressIndicator(),
-                                );
-                              }
-                            },
-                          ),
+                                      onPressed: () {
+                                        setState(() {
+                                          validateReason = true;
+                                          if (selectedReason[index]) {
+                                            selectedReasonIds.remove(reasonId[index]);
+                                          } else {
+                                            selectedReasonIds.add(reasonId[index]);
+                                          }
+                                          selectedReason[index] = !selectedReason[index];
+                                        });
+                                      },
+                                      child: Text(
+                                        reasonText[index],
+                                        style: TextStyle(
+                                          color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            } else {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+                          },
                         ),
                         validateReason
                             ? Container()

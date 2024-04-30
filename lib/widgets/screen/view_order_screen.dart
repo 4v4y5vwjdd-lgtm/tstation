@@ -192,6 +192,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                     builder: (context) => ReportScreen(
                       order: widget.order,
                       partner: owner,
+                      type: ReportType.deal,
                     ),
                   ),
                 );

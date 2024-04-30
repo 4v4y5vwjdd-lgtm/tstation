@@ -197,6 +197,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           MaterialPageRoute(
                             builder: (context) => ReportScreen(
                               partner: widget.partner,
+                              type: ReportType.user,
                             ),
                           ),
                         );
