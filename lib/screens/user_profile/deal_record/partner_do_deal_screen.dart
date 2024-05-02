@@ -419,8 +419,10 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                           showBorder: true,
                                           onTap: () async {
                                             context.loaderOverlay.show();
-                                            Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-
+                                            Payment? payment = await Payment.fetchPaymentDetails(
+                                              dealId: order.id,
+                                              doerId: order.finalApplicant!.id,
+                                            );
                                             NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
                                             if (!context.mounted) return;
                                             Navigator.of(context).push(
@@ -474,14 +476,19 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                     context: context,
                                                     ids: cancellation.dealId,
                                                   );
+                                                  Payment? payment = await Payment.fetchPaymentDetails(
+                                                    dealId: order!.id,
+                                                    doerId: widget.partnerId == cancellation.cancelUser.id
+                                                        ? cancellation.cancelUser.id
+                                                        : cancellation.partner.id,
+                                                  );
                                                   if (!context.mounted) return;
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                       builder: (context) => CancelledDealScreen(
                                                         order: order,
-                                                        payment: order?.payment,
+                                                        payment: payment,
                                                         cancellation: cancellation,
-                                                        proposedByDealer: false,
                                                         userId: widget.partnerId,
                                                       ),
                                                     ),

@@ -48,7 +48,6 @@ class CancelDealScreen extends StatefulWidget {
 class _CancelDealScreenState extends State<CancelDealScreen> {
   final TextEditingController _controller = TextEditingController();
   bool validateReason = true;
-  int? paymentId;
   final User _user = _getIt.get<User>();
 
   List<String> reasonText = [];
@@ -83,12 +82,6 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
   @override
   void initState() {
     future = fetchReasons();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await Future.delayed(Duration.zero, () async {
-        paymentId = (await Payment.fetchPaymentDetails(id: widget.order.id))?.id;
-      });
-      setState(() {});
-    });
     super.initState();
   }
 
@@ -374,14 +367,19 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {
                                   Cancellation? cancellation =
                                       await Cancellation.fetchById(id: (newOrder as Order).cancelRecord!.last['id']);
+                                  Payment? payment = await Payment.fetchPaymentDetails(
+                                    dealId: newOrder.id,
+                                    doerId: _user.id == newOrder.owner?.id
+                                        ? cancellation!.cancelUser.id
+                                        : cancellation!.partner.id,
+                                  );
                                   if (!context.mounted) return;
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
                                       builder: (context) => CancelledDealScreen(
                                         order: newOrder,
-                                        payment: newOrder.payment,
-                                        cancellation: cancellation!,
-                                        proposedByDealer: cancellation.partner.id != newOrder.owner?.id,
+                                        payment: payment,
+                                        cancellation: cancellation,
                                         userId: _user.id!,
                                         onWillPop: () {
                                           Navigator.of(context).pushAndRemoveUntil(

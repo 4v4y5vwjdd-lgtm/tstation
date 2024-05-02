@@ -46,13 +46,14 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
   List<PresetAddress> streetList = [];
   List<PresetAddress> allList = [];
   // Expanded tile index: -1 -> all closed
-  List<int> selected = [-1, -1, -1];
-  Map<PresetAddressType, int> initialCode = {
+  List<int> _expanded = [-1, -1, -1];
+  Map<PresetAddressType, int> initialValues = {
     PresetAddressType.province: -1,
     PresetAddressType.city: -1,
     PresetAddressType.area: -1,
   };
   final TextEditingController _controller = TextEditingController();
+  final GlobalKey scrollToKey = GlobalKey();
 
   @override
   void initState() {
@@ -67,25 +68,34 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
             .where((e) => e.type == PresetAddressType.city)
             .where((e) => e.provinceCode == widget.initialValue!.provinceCode)
             .toList();
-        initialCode[PresetAddressType.province] = widget.initialValue!.provinceCode!;
+        initialValues[PresetAddressType.province] = widget.initialValue!.provinceCode!;
         PresetAddressType type = widget.initialValue!.type;
         if (type == PresetAddressType.city || type == PresetAddressType.area || type == PresetAddressType.street) {
           areaList = allList
               .where((e) => e.type == PresetAddressType.area)
               .where((e) => e.cityCode == widget.initialValue!.cityCode)
               .toList();
-          initialCode[PresetAddressType.city] = widget.initialValue!.cityCode!;
+          initialValues[PresetAddressType.city] = widget.initialValue!.cityCode!;
           if (type == PresetAddressType.area || type == PresetAddressType.street) {
             streetList = allList
                 .where((e) => e.type == PresetAddressType.street)
                 .where((e) => e.areaCode == widget.initialValue!.areaCode)
                 .toList();
-            initialCode[PresetAddressType.area] = widget.initialValue!.areaCode!;
+            initialValues[PresetAddressType.area] = widget.initialValue!.areaCode!;
           }
         }
       }
       setState(() {
         _selectedOption = widget.initialValue;
+      });
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (scrollToKey.currentContext != null) {
+          Scrollable.ensureVisible(
+            scrollToKey.currentContext!,
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeInOut,
+          );
+        }
       });
       if (mounted) context.loaderOverlay.hide();
     });
@@ -213,7 +223,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
             child: Column(
               children: [
                 ListView.builder(
-                  key: Key('builder ${selected[0].toString()}'),
+                  key: Key('builder ${_expanded[0].toString()}'),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: provinceList.length,
@@ -221,11 +231,11 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                     return ListTileTheme(
                       dense: true,
                       child: ExpansionTile(
-                        key: Key(pIndex.toString()),
+                        key: _selectedOption == provinceList[pIndex] ? scrollToKey : Key(pIndex.toString()),
                         shape: const Border(),
                         collapsedShape: const Border(),
-                        initiallyExpanded: pIndex == selected[0] ||
-                            provinceList[pIndex].provinceCode == initialCode[PresetAddressType.province],
+                        initiallyExpanded: pIndex == _expanded[0] ||
+                            provinceList[pIndex].provinceCode == initialValues[PresetAddressType.province],
                         title: _optionButton(provinceList[pIndex], index: pIndex),
                         collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
                         onExpansionChanged: (expanded) async {
@@ -236,13 +246,13 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                 .where((e) => e.provinceCode == provinceList[pIndex].provinceCode)
                                 .toList();
                             setState(() {
-                              selected[0] = pIndex;
-                              selected[1] = -1;
-                              selected[2] = -1;
+                              _expanded[0] = pIndex;
+                              _expanded[1] = -1;
+                              _expanded[2] = -1;
                             });
                           } else {
                             setState(() {
-                              selected = [-1, -1, -1];
+                              _expanded = [-1, -1, -1];
                             });
                           }
                         },
@@ -259,7 +269,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                             ),
                           ),
                           ListView.builder(
-                            key: Key('builder ${selected[1].toString()}'),
+                            key: Key('builder ${_expanded[1].toString()}'),
                             shrinkWrap: true,
                             padding: const EdgeInsets.only(left: 30),
                             physics: const NeverScrollableScrollPhysics(),
@@ -267,11 +277,11 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                             itemBuilder: (context, cIndex) {
                               return cityList.isNotEmpty
                                   ? ExpansionTile(
-                                      key: Key(cIndex.toString()),
+                                      key: _selectedOption == cityList[cIndex] ? scrollToKey : Key(cIndex.toString()),
                                       shape: const Border(),
                                       collapsedShape: const Border(),
-                                      initiallyExpanded: cIndex == selected[1] ||
-                                          cityList[cIndex].cityCode == initialCode[PresetAddressType.city],
+                                      initiallyExpanded: cIndex == _expanded[1] ||
+                                          cityList[cIndex].cityCode == initialValues[PresetAddressType.city],
                                       title: _optionButton(cityList[cIndex], index: cIndex),
                                       collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
                                       onExpansionChanged: (expanded) async {
@@ -282,13 +292,13 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                               .where((e) => e.cityCode == cityList[cIndex].cityCode)
                                               .toList();
                                           setState(() {
-                                            selected[1] = cIndex;
-                                            selected[2] = -1;
+                                            _expanded[1] = cIndex;
+                                            _expanded[2] = -1;
                                           });
                                         } else {
                                           setState(() {
-                                            selected[1] = -1;
-                                            selected[2] = -1;
+                                            _expanded[1] = -1;
+                                            _expanded[2] = -1;
                                           });
                                         }
                                       },
@@ -305,7 +315,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                           ),
                                         ),
                                         ListView.builder(
-                                          key: Key('builder ${selected[2].toString()}'),
+                                          key: Key('builder ${_expanded[2].toString()}'),
                                           shrinkWrap: true,
                                           padding: const EdgeInsets.only(left: 30),
                                           physics: const NeverScrollableScrollPhysics(),
@@ -319,19 +329,23 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                                       iconColor: Colors.transparent,
                                                       shape: const Border(),
                                                       collapsedShape: const Border(),
-                                                      key: Key(aIndex.toString()),
+                                                      key: _selectedOption == areaList[aIndex]
+                                                          ? scrollToKey
+                                                          : Key(aIndex.toString()),
                                                       title: _optionButton(areaList[aIndex]),
                                                     )
                                                   : Container();
                                             } else {
                                               return areaList.isNotEmpty
                                                   ? ExpansionTile(
-                                                      key: Key(aIndex.toString()),
+                                                      key: _selectedOption == areaList[aIndex]
+                                                          ? scrollToKey
+                                                          : Key(aIndex.toString()),
                                                       shape: const Border(),
                                                       collapsedShape: const Border(),
-                                                      initiallyExpanded: aIndex == selected[2] ||
+                                                      initiallyExpanded: aIndex == _expanded[2] ||
                                                           areaList[aIndex].areaCode ==
-                                                              initialCode[PresetAddressType.area],
+                                                              initialValues[PresetAddressType.area],
                                                       title: _optionButton(areaList[aIndex], index: aIndex),
                                                       collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
                                                       onExpansionChanged: (expanded) async {
@@ -342,11 +356,11 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                                               .where((e) => e.areaCode == areaList[aIndex].areaCode)
                                                               .toList();
                                                           setState(() {
-                                                            selected[2] = aIndex;
+                                                            _expanded[2] = aIndex;
                                                           });
                                                         } else {
                                                           setState(() {
-                                                            selected[2] = -1;
+                                                            _expanded[2] = -1;
                                                           });
                                                         }
                                                       },
@@ -375,7 +389,9 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                                                     iconColor: Colors.transparent,
                                                                     shape: const Border(),
                                                                     collapsedShape: const Border(),
-                                                                    key: Key(sIndex.toString()),
+                                                                    key: _selectedOption == streetList[sIndex]
+                                                                        ? scrollToKey
+                                                                        : Key(sIndex.toString()),
                                                                     title: _optionButton(streetList[sIndex]),
                                                                   )
                                                                 : Container();
@@ -427,9 +443,9 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                     .where((e) => e.type == PresetAddressType.city)
                     .where((e) => e.provinceCode == address.provinceCode)
                     .toList();
-                selected[0] = index ?? -1;
-                selected[1] = -1;
-                selected[2] = -1;
+                _expanded[0] = index ?? -1;
+                _expanded[1] = -1;
+                _expanded[2] = -1;
                 break;
               case PresetAddressType.city:
                 areaList.clear();
@@ -437,8 +453,8 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                     .where((e) => e.type == PresetAddressType.area)
                     .where((e) => e.cityCode == address.cityCode)
                     .toList();
-                selected[1] = index ?? -1;
-                selected[2] = -1;
+                _expanded[1] = index ?? -1;
+                _expanded[2] = -1;
                 break;
               case PresetAddressType.area:
                 if (widget.countryCode == 3) {
@@ -447,7 +463,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                       .where((e) => e.type == PresetAddressType.street)
                       .where((e) => e.areaCode == address.areaCode)
                       .toList();
-                  selected[2] = index ?? -1;
+                  _expanded[2] = index ?? -1;
                 }
                 break;
               case PresetAddressType.street:

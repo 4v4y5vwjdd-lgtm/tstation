@@ -11,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
+import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
@@ -250,14 +251,19 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                               msg: L10n.of(context)!.partnerCancelled,
                               buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
+                                final User user = GetIt.instance.get<User>();
+                                Payment? payment = await Payment.fetchPaymentDetails(
+                                  dealId: deal.id,
+                                  doerId: user.id!,
+                                );
+                                if (!context.mounted) return;
                                 Navigator.of(context).pushReplacement(
                                   MaterialPageRoute(
                                     builder: (context) => CancelledDealScreen(
                                       order: deal,
-                                      payment: deal.payment,
+                                      payment: payment,
                                       cancellation: cancellation!,
-                                      proposedByDealer: true,
-                                      userId: GetIt.instance.get<User>().id!,
+                                      userId: user.id!,
                                     ),
                                   ),
                                 );

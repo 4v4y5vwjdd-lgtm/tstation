@@ -42,13 +42,14 @@ class Payment {
   }
 
   static Future<Payment?> fetchPaymentDetails({
-    required int id,
+    required int dealId,
+    required int doerId,
   }) async {
     var res = await Api().get(
-      path: '/api/order/payment/$id',
+      path: '/api/payment/record/$dealId/$doerId',
     );
     if (res?.success ?? false) {
-      return fromJson(res!.data!);
+      return fromJson(res!.data!['payment']);
     } else {
       AppToast.alert(res?.message ?? '');
       return null;

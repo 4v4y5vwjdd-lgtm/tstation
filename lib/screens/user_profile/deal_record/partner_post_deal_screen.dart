@@ -15,6 +15,7 @@ import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
+import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../utils/dialog.dart';
@@ -424,14 +425,19 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                     context: context,
                                                     ids: cancellation.dealId,
                                                   );
+                                                  Payment? payment = await Payment.fetchPaymentDetails(
+                                                    dealId: order!.id,
+                                                    doerId: widget.partnerId == cancellation.cancelUser.id
+                                                        ? cancellation.partner.id
+                                                        : cancellation.cancelUser.id,
+                                                  );
                                                   if (!context.mounted) return;
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                       builder: (context) => CancelledDealScreen(
                                                         order: order,
-                                                        payment: order?.payment,
+                                                        payment: payment,
                                                         cancellation: cancellation,
-                                                        proposedByDealer: true,
                                                         userId: widget.partnerId,
                                                       ),
                                                     ),

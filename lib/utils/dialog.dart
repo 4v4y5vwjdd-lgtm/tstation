@@ -21,6 +21,7 @@ import '../main.dart';
 import '../models/cancellation.dart';
 import '../models/not_completed.dart';
 import '../models/partner.dart';
+import '../models/payment.dart';
 import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
@@ -601,15 +602,19 @@ void Function()? finishDealDialog({
                         title: L10n.of(context)!.cannotFinishDeal,
                         msg: L10n.of(context)!.doerCancelled,
                         buttonText: L10n.of(context)!.checkNow,
-                        onDismissed: () {
+                        onDismissed: () async {
+                          Payment? payment = await Payment.fetchPaymentDetails(
+                            dealId: order.id,
+                            doerId: cancellation!.cancelUser.id,
+                          );
+                          if (!context.mounted) return;
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => CancelledDealScreen(
                                 order: deal,
-                                payment: deal.payment,
+                                payment: payment,
                                 userId: deal.owner!.id,
-                                cancellation: cancellation!,
-                                proposedByDealer: false,
+                                cancellation: cancellation,
                                 onWillPop: () {
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(

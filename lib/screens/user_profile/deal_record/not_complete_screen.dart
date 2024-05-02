@@ -392,13 +392,17 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                               msg: L10n.of(context)!.doerCancelled,
                               buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
+                                Payment? payment = await Payment.fetchPaymentDetails(
+                                  dealId: deal.id,
+                                  doerId: cancellation!.cancelUser.id,
+                                );
+                                if (!context.mounted) return;
                                 Navigator.of(context).pushReplacement(
                                   MaterialPageRoute(
                                     builder: (context) => CancelledDealScreen(
                                       order: deal,
-                                      payment: deal.payment,
-                                      cancellation: cancellation!,
-                                      proposedByDealer: false,
+                                      payment: payment,
+                                      cancellation: cancellation,
                                       userId: deal.owner!.id,
                                     ),
                                   ),

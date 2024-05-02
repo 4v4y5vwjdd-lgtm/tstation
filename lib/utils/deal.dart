@@ -10,6 +10,7 @@ import '../models/cancellation.dart';
 import '../models/not_completed.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
+import '../models/payment.dart';
 import '../models/review.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
@@ -32,7 +33,7 @@ import 'dialog.dart';
 Future<Widget> pagePresetByStatus({
   required Order order,
   required User user,
-  int? cancelId, // from notification screen
+  int? cancelId,
   required BuildContext context,
 }) async {
   bool isOwner = order.owner?.id == user.id;
@@ -46,13 +47,20 @@ Future<Widget> pagePresetByStatus({
     if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && (cancelId_ != null || cancelId != null)) {
       context.loaderOverlay.show();
       Cancellation? cancellation = await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
+      Payment? payment;
+      if (isOwner) {
+        int doerId = user.id == cancellation!.cancelUser.id ? cancellation.partner.id : cancellation.cancelUser.id;
+        payment = await Payment.fetchPaymentDetails(
+          dealId: order.id,
+          doerId: doerId,
+        );
+      }
       if (context.mounted) context.loaderOverlay.hide();
       return CancelledDealScreen(
         order: order,
         userId: user.id!,
-        payment: order.payment,
+        payment: payment ?? order.payment,
         cancellation: cancellation!,
-        proposedByDealer: cancellation.partner.id == order.owner?.id,
       );
     }
   }
@@ -267,20 +275,6 @@ Future<Widget> pagePresetByStatus({
         doRecord: false,
       );
 
-    case 19:
-      context.loaderOverlay.show();
-      Cancellation? cancellation = await Cancellation.fetchById(id: order.cancelId!);
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
-      return CancelledDealScreen(
-        order: order,
-        userId: user.id!,
-        payment: order.payment,
-        cancellation: cancellation!,
-        proposedByDealer: cancellation.partner.id == order.owner?.id,
-      );
-
     case 20:
       bool notSelected =
           applied(order.applicantsId, user.id) && order.finalApplicant != null && order.finalApplicant!.id != user.id;
@@ -325,19 +319,6 @@ Future<Widget> pagePresetByStatus({
         partner: order.owner!,
         isOwner: false,
         payment: order.payment,
-      );
-    case 26:
-      context.loaderOverlay.show();
-      Cancellation? cancellation = await Cancellation.fetchById(id: order.cancelId!);
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
-      return CancelledDealScreen(
-        order: order,
-        userId: user.id!,
-        payment: order.payment,
-        cancellation: cancellation!,
-        proposedByDealer: cancellation.partner.id == order.owner?.id,
       );
 
     case 28:
