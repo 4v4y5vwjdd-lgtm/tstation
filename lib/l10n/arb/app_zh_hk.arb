@@ -457,5 +457,6 @@
   "acceptResponse": "接受回應",
   "searchArea": "搜尋地區...",
   "popularArea": "熱門地區",
-  "currentSelection": "當前選擇"
+  "currentSelection": "當前選擇",
+  "outOfCountry": "您目前不在{country}境内"
 }

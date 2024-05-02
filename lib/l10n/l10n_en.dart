@@ -1401,4 +1401,9 @@ class L10nEn extends L10n {
 
   @override
   String get currentSelection => 'Current Selection';
+
+  @override
+  String outOfCountry(Object country) {
+    return 'You are currently not in $country.';
+  }
 }

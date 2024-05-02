@@ -2751,6 +2751,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Current Selection'**
   String get currentSelection;
+
+  /// No description provided for @outOfCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'You are currently not in {country}.'**
+  String outOfCountry(Object country);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

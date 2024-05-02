@@ -459,5 +459,6 @@
   "acceptResponse": "Accept Response",
   "searchArea": "Search Location...",
   "popularArea": "Popular Locations",
-  "currentSelection": "Current Selection"
+  "currentSelection": "Current Selection",
+  "outOfCountry": "You are currently not in {country}."
 }

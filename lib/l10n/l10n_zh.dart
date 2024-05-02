@@ -1382,6 +1382,11 @@ class L10nZh extends L10n {
 
   @override
   String get currentSelection => '当前选择';
+
+  @override
+  String outOfCountry(Object country) {
+    return '您目前不在$country境内';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2764,4 +2769,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get currentSelection => '當前選擇';
+
+  @override
+  String outOfCountry(Object country) {
+    return '您目前不在$country境内';
+  }
 }

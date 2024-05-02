@@ -181,7 +181,10 @@ class PresetAddress extends Address {
     if (res?.success ?? false) {
       return PresetAddress.fromJson(res!.data!['result']);
     } else {
-      AppToast.alert(res?.message ?? L10n.of(navigatorKey.currentContext!)!.unknownError);
+      AppToast.alert(
+        L10n.of(navigatorKey.currentContext!)!
+            .outOfCountry(Translation.fromFieldName('name', res!.data!).get(AppLocalization.currentLocale!)),
+      );
       return null;
     }
   }
