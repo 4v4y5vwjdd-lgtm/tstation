@@ -45,22 +45,21 @@ class _LocationScreenState extends State<LocationScreen> {
 
   final ScrollController _scrollController = ScrollController();
 
-  void _onPressed(PresetAddress value, {bool willFetch = true}) {
-    _onOptionChanged(willFetch);
+  void _onPressed(PresetAddress value) {
     setState(() {
       if (!(_selectedOption == value)) {
         _selectedOption = value;
       } else {
-        _selectedOption = null;
+        _selectedOption = _allList.where((e) => e.typeToCode() == _selectedOption?.parentCode()).firstOrNull;
       }
+      _onOptionChanged();
     });
   }
 
   Timer? _debounce;
   final int _debouncetime = 250;
 
-  void _onOptionChanged(bool willFetch) async {
-    if (!willFetch) return;
+  void _onOptionChanged() async {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(Duration(milliseconds: _debouncetime), () async {
       if (_selectedOption != null) {
@@ -98,7 +97,7 @@ class _LocationScreenState extends State<LocationScreen> {
             .where((e) => e.type == PresetAddressType.province)
             .where((e) => e.provinceCode.toString() == AppLocalization.locationMap!['province_code'].toString())
             .firstOrNull;
-        _onOptionChanged(true);
+        _onOptionChanged();
       }
       CustomSearchDelegate.searchList = _allList;
       setState(() {});
@@ -150,7 +149,7 @@ class _LocationScreenState extends State<LocationScreen> {
                       onPressed: (addr) {
                         setState(() {
                           _selectedOption = addr;
-                          _onOptionChanged(true);
+                          _onOptionChanged();
                         });
                         Navigator.of(context).pop();
                       },
@@ -239,7 +238,7 @@ class _LocationScreenState extends State<LocationScreen> {
                                   setState(() {
                                     _selectedOption = addr;
                                   });
-                                  _onOptionChanged(true);
+                                  _onOptionChanged();
                                   context.loaderOverlay.hide();
                                 }).onError((error, stackTrace) {
                                   context.loaderOverlay.hide();
@@ -288,39 +287,8 @@ class _LocationScreenState extends State<LocationScreen> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (_relatedList.isNotEmpty) ...[
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 5.0),
-                                      child: Text(
-                                        '相關地區',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.title,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: MediaQuery.of(context).size.width * 0.866,
-                                      child: Wrap(
-                                        children: [
-                                          for (var city in _relatedList)
-                                            Container(
-                                              margin: const EdgeInsets.only(right: 5),
-                                              height: 35.0,
-                                              child: LocationOptionButton(
-                                                option: city,
-                                                willFetch: false,
-                                                onPressed: _onPressed,
-                                                selected: _selectedOption == city,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                    padding: const EdgeInsets.only(bottom: 5.0),
                                     child: Text(
                                       L10n.of(context)!.popularArea,
                                       style: TextStyle(
@@ -348,6 +316,36 @@ class _LocationScreenState extends State<LocationScreen> {
                                       ],
                                     ),
                                   ),
+                                  if (_relatedList.isNotEmpty) ...[
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                      child: Text(
+                                        '相關地區',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.title,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.866,
+                                      child: Wrap(
+                                        children: [
+                                          for (var city in _relatedList)
+                                            Container(
+                                              margin: const EdgeInsets.only(right: 5),
+                                              height: 35.0,
+                                              child: LocationOptionButton(
+                                                option: city,
+                                                onPressed: _onPressed,
+                                                selected: _selectedOption == city,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ],

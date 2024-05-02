@@ -1,3 +1,4 @@
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -65,9 +66,15 @@ class _DealGridViewState extends State<DealGridView> {
         'country_code': AppLocalization.currentCountryCode!,
         'filter_post': '1'
       };
-      // if (AppLocalization.locationMap != null) {
-      //   query['address'] = jsonEncode({'province_code': AppLocalization.locationMap!['province_code']!});
-      // }
+      if (AppLocalization.locationMap != null) {
+        Map<String, String> query_ = {
+          'province_code': AppLocalization.locationMap!['province_code'].toString(),
+        };
+        if (AppLocalization.locationMap?['city_code'] != null) {
+          query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
+        }
+        query['address'] = jsonEncode(query_);
+      }
       if (_user.isLoggedIn) {
         query['user_id'] = _user.id.toString();
       }
@@ -101,7 +108,9 @@ class _DealGridViewState extends State<DealGridView> {
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();
     } on InternetConnectionException catch (_) {
-    } catch (e) {
+    } catch (e, s) {
+      print(e);
+      print(s);
       if (mounted) locationServiceDisabledDialog(context);
     } finally {
       if (mounted) {

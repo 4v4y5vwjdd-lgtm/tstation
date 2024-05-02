@@ -94,9 +94,11 @@ Future<List<PresetAddress>?> fetchLocationPreset(
   String? parentCode,
   bool? popular,
 }) async {
-  Map<String, String> query = {};
+  Map<String, String> query = {
+    'country_code': AppLocalization.currentCountryCode!,
+  };
   if (parentCode != null) {
-    query[locationType.toParentCode()] = parentCode;
+    query[locationType.toParentType()] = parentCode;
   }
   if (popular != null) {
     query['popular'] = popular ? '1' : '0';

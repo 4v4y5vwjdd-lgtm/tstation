@@ -1,3 +1,4 @@
+import 'dart:convert';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../config/definition.dart';
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../exceptions/location_disabled_exception.dart';
@@ -99,13 +101,20 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       }
       GetIt.instance.get<Logger>().d(_query.toQuery().toString());
       Map<String, String?> query = _query.toQuery();
-      // if (AppLocalization.locationMap != null && _query.address == null) {
-      //   query['address'] = jsonEncode({'province_code': AppLocalization.locationMap!['province_code']!});
-      // }
+      if (AppLocalization.locationMap != null) {
+        Map<String, String> query_ = {
+          'province_code': AppLocalization.locationMap!['province_code'].toString(),
+        };
+        if (AppLocalization.locationMap?['city_code'] != null) {
+          query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
+        }
+        query['address'] = jsonEncode(query_);
+      }
       response = await Order.search(
         query: query
           ..addAll(
             {
+              'user_id': _user.id!.toString(),
               'page': _page.toString(),
               'filter_post': '0',
             },

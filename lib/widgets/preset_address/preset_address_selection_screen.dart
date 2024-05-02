@@ -1,17 +1,28 @@
+import 'dart:async';
+
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../config/definition.dart';
 import '../../enums/preset_address_type.dart';
+import '../../exceptions/location_disabled_exception.dart';
+import '../../exceptions/location_perm_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 
+import '../../screens/settings/widget/location_option_button.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/misc.dart';
+import '../../utils/toast.dart';
 import '../custom_search_delegate.dart';
+import '../layout_box.dart';
 import 'component/preset_address_option_button.dart';
 
 class PresetAddressSelectionScreen extends StatefulWidget {
@@ -40,20 +51,54 @@ class PresetAddressSelectionScreen extends StatefulWidget {
 
 class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScreen> {
   PresetAddress? _selectedOption;
-  List<PresetAddress> provinceList = [];
-  List<PresetAddress> cityList = [];
-  List<PresetAddress> areaList = [];
-  List<PresetAddress> streetList = [];
-  List<PresetAddress> allList = [];
-  // Expanded tile index: -1 -> all closed
-  List<int> _expanded = [-1, -1, -1];
-  Map<PresetAddressType, int> initialValues = {
-    PresetAddressType.province: -1,
-    PresetAddressType.city: -1,
-    PresetAddressType.area: -1,
+  List<PresetAddress> _popularAreaList = [];
+  List<PresetAddress> _allList = [];
+  final Map<PresetAddressType, List<PresetAddress>> _address = {
+    PresetAddressType.province: [],
+    PresetAddressType.city: [],
+    PresetAddressType.area: [],
+    PresetAddressType.street: [],
   };
-  final TextEditingController _controller = TextEditingController();
-  final GlobalKey scrollToKey = GlobalKey();
+  final ScrollController _scrollController = ScrollController();
+
+  void _onPressed(PresetAddress addr) {
+    setState(() {
+      if (!(_selectedOption == addr)) {
+        _selectedOption = addr;
+      } else {
+        _selectedOption = _allList.where((e) => e.typeToCode() == _selectedOption?.parentCode()).firstOrNull;
+      }
+      _onOptionChanged();
+    });
+  }
+
+  Timer? _debounce;
+  final int _debouncetime = 250;
+
+  void _onOptionChanged() async {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(Duration(milliseconds: _debouncetime), () async {
+      setState(() {
+        if (_selectedOption != null) {
+          _address[PresetAddressType.city] = _allList
+              .where(
+                (e) => e.parentCode() == _selectedOption!.provinceCode,
+              )
+              .toList();
+          _address[PresetAddressType.area] = _allList
+              .where(
+                (e) => e.parentCode() == _selectedOption!.cityCode,
+              )
+              .toList();
+          _address[PresetAddressType.street] = _allList
+              .where(
+                (e) => e.parentCode() == _selectedOption!.areaCode,
+              )
+              .toList();
+        }
+      });
+    });
+  }
 
   @override
   void initState() {
@@ -61,41 +106,17 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
       context.loaderOverlay.show();
       CustomSearchDelegate.searchList =
           widget.presetList ?? await fetchAllPresets(countryCode: AppLocalization.currentCountryCode) ?? [];
-      allList = CustomSearchDelegate.searchList;
-      provinceList = allList.where((e) => e.type == PresetAddressType.province).toList();
-      if (widget.initialValue != null) {
-        cityList = allList
-            .where((e) => e.type == PresetAddressType.city)
-            .where((e) => e.provinceCode == widget.initialValue!.provinceCode)
-            .toList();
-        initialValues[PresetAddressType.province] = widget.initialValue!.provinceCode!;
-        PresetAddressType type = widget.initialValue!.type;
-        if (type == PresetAddressType.city || type == PresetAddressType.area || type == PresetAddressType.street) {
-          areaList = allList
-              .where((e) => e.type == PresetAddressType.area)
-              .where((e) => e.cityCode == widget.initialValue!.cityCode)
-              .toList();
-          initialValues[PresetAddressType.city] = widget.initialValue!.cityCode!;
-          if (type == PresetAddressType.area || type == PresetAddressType.street) {
-            streetList = allList
-                .where((e) => e.type == PresetAddressType.street)
-                .where((e) => e.areaCode == widget.initialValue!.areaCode)
-                .toList();
-            initialValues[PresetAddressType.area] = widget.initialValue!.areaCode!;
-          }
-        }
-      }
+      _allList = CustomSearchDelegate.searchList;
+      _address[PresetAddressType.province] = _allList.where((e) => e.type == PresetAddressType.province).toList();
+      _popularAreaList = await fetchLocationPreset(
+            PresetAddressType.province,
+            parentCode: AppLocalization.currentCountryCode,
+            popular: true,
+          ) ??
+          [];
       setState(() {
         _selectedOption = widget.initialValue;
-      });
-      Future.delayed(const Duration(milliseconds: 200), () {
-        if (scrollToKey.currentContext != null) {
-          Scrollable.ensureVisible(
-            scrollToKey.currentContext!,
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-          );
-        }
+        _onOptionChanged();
       });
       if (mounted) context.loaderOverlay.hide();
     });
@@ -143,7 +164,6 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                 child: TextFormField(
                   keyboardType: TextInputType.none,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
-                  controller: _controller,
                   onTap: () async {
                     await showSearch(
                       context: context,
@@ -153,22 +173,10 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                           setState(() {
                             _selectedOption = addr;
                           });
+                          _onOptionChanged();
                           widget.onChanged?.call(_selectedOption);
                           closeKeyboard();
                           Navigator.of(context).pop();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => PresetAddressSelectionScreen(
-                                presetList: allList,
-                                countryCode: int.tryParse(AppLocalization.currentCountryCode!)!,
-                                max: 1,
-                                initialValue: _selectedOption,
-                                onChanged: (options) {
-                                  widget.onChanged?.call(options);
-                                },
-                              ),
-                            ),
-                          );
                         },
                       ),
                     );
@@ -220,265 +228,315 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
         body: ScrollConfiguration(
           behavior: DisableScrollGlow(),
           child: SingleChildScrollView(
-            child: Column(
-              children: [
-                ListView.builder(
-                  key: Key('builder ${_expanded[0].toString()}'),
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: provinceList.length,
-                  itemBuilder: (context, pIndex) {
-                    return ListTileTheme(
-                      dense: true,
-                      child: ExpansionTile(
-                        key: _selectedOption == provinceList[pIndex] ? scrollToKey : Key(pIndex.toString()),
-                        shape: const Border(),
-                        collapsedShape: const Border(),
-                        initiallyExpanded: pIndex == _expanded[0] ||
-                            provinceList[pIndex].provinceCode == initialValues[PresetAddressType.province],
-                        title: _optionButton(provinceList[pIndex], index: pIndex),
-                        collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
-                        onExpansionChanged: (expanded) async {
-                          if (expanded) {
-                            cityList.clear();
-                            cityList = allList
-                                .where((e) => e.type == PresetAddressType.city)
-                                .where((e) => e.provinceCode == provinceList[pIndex].provinceCode)
-                                .toList();
-                            setState(() {
-                              _expanded[0] = pIndex;
-                              _expanded[1] = -1;
-                              _expanded[2] = -1;
-                            });
-                          } else {
-                            setState(() {
-                              _expanded = [-1, -1, -1];
-                            });
-                          }
-                        },
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(left: 30.0),
-                            child: ExpansionTile(
-                              collapsedIconColor: Colors.transparent,
-                              iconColor: Colors.transparent,
-                              shape: const Border(),
-                              collapsedShape: const Border(),
-                              key: Key('${pIndex}_all'),
-                              title: _optionButton(provinceList[pIndex], index: pIndex, all: true),
+            controller: _scrollController,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 1.0),
+                              child: Icon(
+                                fill: 1,
+                                Symbols.location_on,
+                                color: AppColor.primary,
+                                size: 16,
+                              ),
                             ),
+                            const SizedBox(
+                              width: 3,
+                            ),
+                            SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.6,
+                              child: Text(
+                                '${L10n.of(context)!.currentSelection}: ${_selectedOption != null ? _selectedOption!.name.get(AppLocalization.currentLocale!) : '無'}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.title,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 2,
+                              ),
+                            ),
+                          ],
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: Size.zero,
                           ),
-                          ListView.builder(
-                            key: Key('builder ${_expanded[1].toString()}'),
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.only(left: 30),
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: cityList.length,
-                            itemBuilder: (context, cIndex) {
-                              return cityList.isNotEmpty
-                                  ? ExpansionTile(
-                                      key: _selectedOption == cityList[cIndex] ? scrollToKey : Key(cIndex.toString()),
-                                      shape: const Border(),
-                                      collapsedShape: const Border(),
-                                      initiallyExpanded: cIndex == _expanded[1] ||
-                                          cityList[cIndex].cityCode == initialValues[PresetAddressType.city],
-                                      title: _optionButton(cityList[cIndex], index: cIndex),
-                                      collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
-                                      onExpansionChanged: (expanded) async {
-                                        if (expanded) {
-                                          areaList.clear();
-                                          areaList = allList
-                                              .where((e) => e.type == PresetAddressType.area)
-                                              .where((e) => e.cityCode == cityList[cIndex].cityCode)
-                                              .toList();
-                                          setState(() {
-                                            _expanded[1] = cIndex;
-                                            _expanded[2] = -1;
-                                          });
-                                        } else {
-                                          setState(() {
-                                            _expanded[1] = -1;
-                                            _expanded[2] = -1;
-                                          });
-                                        }
-                                      },
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(left: 30.0),
-                                          child: ExpansionTile(
-                                            collapsedIconColor: Colors.transparent,
-                                            iconColor: Colors.transparent,
-                                            shape: const Border(),
-                                            collapsedShape: const Border(),
-                                            key: Key('${cIndex}_all'),
-                                            title: _optionButton(cityList[cIndex], index: cIndex, all: true),
+                          onPressed: () async {
+                            context.loaderOverlay.show();
+                            await PresetAddress.currentLocation().then((addr) {
+                              setState(() {
+                                _selectedOption = addr;
+                                _onOptionChanged();
+                              });
+                              context.loaderOverlay.hide();
+                            }).onError((error, stackTrace) {
+                              context.loaderOverlay.hide();
+                              if (error is LocationDisabledException) {
+                                locationServiceDisabledDialog(context);
+                              }
+                              if (error is LocationPermException) {
+                                AppToast.alert(L10n.of(context)!.locationDenied);
+                              }
+                            });
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 1.0),
+                                child: Icon(
+                                  Symbols.gps_fixed,
+                                  color: AppColor.secondary,
+                                  size: 16,
+                                ),
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                '使用目前定位',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColor.secondary,
+                                ),
+                              )
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                  LayoutBox(
+                    child: Padding(
+                      padding: const EdgeInsets.all(10.0),
+                      child: Row(
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 5.0),
+                                child: Text(
+                                  L10n.of(context)!.popularArea,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.866,
+                                child: Wrap(
+                                  children: [
+                                    for (var province in _popularAreaList)
+                                      Container(
+                                        margin: const EdgeInsets.only(right: 5),
+                                        height: 35.0,
+                                        child: LocationOptionButton(
+                                          option: province,
+                                          onPressed: _onPressed,
+                                          selected: _selectedOption?.provinceCode == province.provinceCode,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              if (_selectedOption != null && _address[PresetAddressType.city]!.isNotEmpty) ...[
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                  child: Text(
+                                    '相關城市',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.title,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width * 0.866,
+                                  child: Wrap(
+                                    children: [
+                                      for (var city in _address[PresetAddressType.city]!)
+                                        Container(
+                                          margin: const EdgeInsets.only(right: 5),
+                                          height: 35.0,
+                                          child: LocationOptionButton(
+                                            option: city,
+                                            onPressed: _onPressed,
+                                            selected: _selectedOption?.cityCode == city.cityCode,
                                           ),
                                         ),
-                                        ListView.builder(
-                                          key: Key('builder ${_expanded[2].toString()}'),
-                                          shrinkWrap: true,
-                                          padding: const EdgeInsets.only(left: 30),
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          itemCount: areaList.length,
-                                          itemBuilder: (context, aIndex) {
-                                            if (widget.countryCode != 3) {
-                                              return areaList.isNotEmpty
-                                                  ? ExpansionTile(
-                                                      childrenPadding: EdgeInsets.zero,
-                                                      collapsedIconColor: Colors.transparent,
-                                                      iconColor: Colors.transparent,
-                                                      shape: const Border(),
-                                                      collapsedShape: const Border(),
-                                                      key: _selectedOption == areaList[aIndex]
-                                                          ? scrollToKey
-                                                          : Key(aIndex.toString()),
-                                                      title: _optionButton(areaList[aIndex]),
-                                                    )
-                                                  : Container();
-                                            } else {
-                                              return areaList.isNotEmpty
-                                                  ? ExpansionTile(
-                                                      key: _selectedOption == areaList[aIndex]
-                                                          ? scrollToKey
-                                                          : Key(aIndex.toString()),
-                                                      shape: const Border(),
-                                                      collapsedShape: const Border(),
-                                                      initiallyExpanded: aIndex == _expanded[2] ||
-                                                          areaList[aIndex].areaCode ==
-                                                              initialValues[PresetAddressType.area],
-                                                      title: _optionButton(areaList[aIndex], index: aIndex),
-                                                      collapsedIconColor: AppColor.paragraph.withOpacity(0.7),
-                                                      onExpansionChanged: (expanded) async {
-                                                        if (expanded) {
-                                                          streetList.clear();
-                                                          streetList = allList
-                                                              .where((e) => e.type == PresetAddressType.street)
-                                                              .where((e) => e.areaCode == areaList[aIndex].areaCode)
-                                                              .toList();
-                                                          setState(() {
-                                                            _expanded[2] = aIndex;
-                                                          });
-                                                        } else {
-                                                          setState(() {
-                                                            _expanded[2] = -1;
-                                                          });
-                                                        }
-                                                      },
-                                                      children: [
-                                                        Padding(
-                                                          padding: const EdgeInsets.only(left: 30.0),
-                                                          child: ExpansionTile(
-                                                            collapsedIconColor: Colors.transparent,
-                                                            iconColor: Colors.transparent,
-                                                            shape: const Border(),
-                                                            collapsedShape: const Border(),
-                                                            key: Key('${aIndex}_all'),
-                                                            title: _optionButton(areaList[aIndex],
-                                                                index: aIndex, all: true),
-                                                          ),
-                                                        ),
-                                                        ListView.builder(
-                                                          shrinkWrap: true,
-                                                          padding: const EdgeInsets.only(left: 30),
-                                                          physics: const NeverScrollableScrollPhysics(),
-                                                          itemCount: streetList.length,
-                                                          itemBuilder: (context, sIndex) {
-                                                            return streetList.isNotEmpty
-                                                                ? ExpansionTile(
-                                                                    collapsedIconColor: Colors.transparent,
-                                                                    iconColor: Colors.transparent,
-                                                                    shape: const Border(),
-                                                                    collapsedShape: const Border(),
-                                                                    key: _selectedOption == streetList[sIndex]
-                                                                        ? scrollToKey
-                                                                        : Key(sIndex.toString()),
-                                                                    title: _optionButton(streetList[sIndex]),
-                                                                  )
-                                                                : Container();
-                                                          },
-                                                        )
-                                                      ],
-                                                    )
-                                                  : Container();
-                                            }
-                                          },
-                                        )
-                                      ],
-                                    )
-                                  : Container();
-                            },
-                          )
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              if ([PresetAddressType.city, PresetAddressType.area, PresetAddressType.street]
+                                      .contains(_selectedOption?.type) &&
+                                  _address[PresetAddressType.area]!.isNotEmpty) ...[
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                  child: Text(
+                                    '相關地區',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.title,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width * 0.866,
+                                  child: Wrap(
+                                    children: [
+                                      for (var area in _address[PresetAddressType.area]!)
+                                        Container(
+                                          margin: const EdgeInsets.only(right: 5),
+                                          height: 35.0,
+                                          child: LocationOptionButton(
+                                            option: area,
+                                            onPressed: _onPressed,
+                                            selected: _selectedOption?.areaCode == area.areaCode,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              if ((_selectedOption?.type == PresetAddressType.area ||
+                                      _selectedOption?.type == PresetAddressType.street) &&
+                                  _address[PresetAddressType.street]!.isNotEmpty) ...[
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                  child: Text(
+                                    '相關街道',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.title,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width * 0.866,
+                                  child: Wrap(
+                                    children: [
+                                      for (var street in _address[PresetAddressType.street]!)
+                                        Container(
+                                          margin: const EdgeInsets.only(right: 5),
+                                          height: 35.0,
+                                          child: LocationOptionButton(
+                                            option: street,
+                                            onPressed: _onPressed,
+                                            selected: _selectedOption?.streetCode == street.streetCode,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ],
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(
-                  height: 80,
-                ),
-              ],
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  LayoutBox(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12.0, left: 2),
+                            child: Text(
+                              '所有地區',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.title,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          for (PresetAddress province in _address[PresetAddressType.province] ?? [])
+                            GestureDetector(
+                              onTap: () {
+                                _onPressed(province);
+                                if (_selectedOption != null) {
+                                  setState(() {
+                                    _scrollController.animateTo(
+                                      _scrollController.position.minScrollExtent,
+                                      curve: Curves.easeOut,
+                                      duration: const Duration(milliseconds: 500),
+                                    );
+                                  });
+                                }
+                              },
+                              child: Container(
+                                color: Colors.transparent,
+                                height: 40,
+                                child: Column(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 3.0),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            province.name.get(AppLocalization.currentLocale!),
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          if (_selectedOption?.provinceCode == province.provinceCode)
+                                            Icon(
+                                              Symbols.check,
+                                              color: AppColor.primary,
+                                              size: 20,
+                                            )
+                                        ],
+                                      ),
+                                    ),
+                                    Divider(
+                                      color: _address[PresetAddressType.province]!.last != province
+                                          ? AppColor.paragraph.withOpacity(0.5)
+                                          : Colors.transparent,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            )
+                        ],
+                      ),
+                    ),
+                  )
+                ],
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
-
-  PresetAddressOptionButton _optionButton(PresetAddress address, {int? index, bool all = false}) {
-    return PresetAddressOptionButton(
-      key: ValueKey(DateTime.now().millisecondsSinceEpoch),
-      option: address,
-      isSelected: _selectedOption == address,
-      all: all,
-      canSelect: (isSelected) => true,
-      onPressed: (isSelected, option) async {
-        if (isSelected && option != null) {
-          if (!all) {
-            switch (option.type) {
-              case PresetAddressType.country:
-              // no country option
-              case PresetAddressType.province:
-                cityList.clear();
-                cityList = allList
-                    .where((e) => e.type == PresetAddressType.city)
-                    .where((e) => e.provinceCode == address.provinceCode)
-                    .toList();
-                _expanded[0] = index ?? -1;
-                _expanded[1] = -1;
-                _expanded[2] = -1;
-                break;
-              case PresetAddressType.city:
-                areaList.clear();
-                areaList = allList
-                    .where((e) => e.type == PresetAddressType.area)
-                    .where((e) => e.cityCode == address.cityCode)
-                    .toList();
-                _expanded[1] = index ?? -1;
-                _expanded[2] = -1;
-                break;
-              case PresetAddressType.area:
-                if (widget.countryCode == 3) {
-                  streetList.clear();
-                  streetList = allList
-                      .where((e) => e.type == PresetAddressType.street)
-                      .where((e) => e.areaCode == address.areaCode)
-                      .toList();
-                  _expanded[2] = index ?? -1;
-                }
-                break;
-              case PresetAddressType.street:
-              // no need to handle expansion
-            }
-          }
-          setState(() {
-            _selectedOption = option;
-          });
-        } else {
-          setState(() {
-            _selectedOption = null;
-          });
-        }
-      },
     );
   }
 }

@@ -117,11 +117,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       } catch (e) {
         _customTextTheme = GoogleFonts.getTextTheme('Montserrat');
       }
-      if (await lstorage.read(key: 'country') == null) {
-        AppLocalization.currentCountryCode = Global.settings['country_code'];
-        lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
-      } else {
-        AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
+      AppLocalization.currentCountryCode = Global.settings['country_code'];
+      if (AppLocalization.locationMap?['country_code'].toString() != AppLocalization.currentCountryCode.toString()) {
+        AppLocalization.locationMap = null;
       }
 
       final newColor = AppColor.key.map((name) {

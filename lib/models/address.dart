@@ -2,10 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
+import '../config/definition.dart';
 import '../enums/preset_address_type.dart';
+import '../l10n/l10n.dart';
+import '../main.dart';
 import '../services/api.dart';
 import '../services/google_map_api.dart';
 import '../utils/location.dart';
+import '../utils/toast.dart';
 import 'optional.dart';
 import 'translation.dart';
 
@@ -168,10 +172,16 @@ class PresetAddress extends Address {
     Position? pos = await getCurrentPosition();
     LatLng latlng = LatLng(pos!.latitude, pos.longitude);
     MapAddress addr = (await rGeocoding(latlng)).first;
-    var res = await Api().get(path: '/api/location/current/${addr.googleMapId}');
+    var res = await Api().get(
+      path: '/api/location/current/${addr.googleMapId}',
+      queries: {
+        'country_code': AppLocalization.currentCountryCode,
+      },
+    );
     if (res?.success ?? false) {
       return PresetAddress.fromJson(res!.data!['result']);
     } else {
+      AppToast.alert(res?.message ?? L10n.of(navigatorKey.currentContext!)!.unknownError);
       return null;
     }
   }
@@ -203,6 +213,28 @@ class PresetAddress extends Address {
       streetCode:
           int.tryParse(type == PresetAddressType.street ? json['code'].toString() : json['street_code'].toString()),
     );
+  }
+
+  int? typeToCode() {
+    Map<PresetAddressType, int?> code = {
+      PresetAddressType.country: countryCode,
+      PresetAddressType.province: provinceCode,
+      PresetAddressType.city: cityCode,
+      PresetAddressType.area: areaCode,
+      PresetAddressType.street: streetCode,
+    };
+    return code[type];
+  }
+
+  int? parentCode() {
+    Map<PresetAddressType, int?> code = {
+      PresetAddressType.country: countryCode,
+      PresetAddressType.province: countryCode,
+      PresetAddressType.city: provinceCode,
+      PresetAddressType.area: cityCode,
+      PresetAddressType.street: areaCode,
+    };
+    return code[type];
   }
 
   @override
