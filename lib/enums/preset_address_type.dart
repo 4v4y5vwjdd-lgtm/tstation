@@ -36,7 +36,7 @@ enum PresetAddressType {
       PresetAddressType.province: PresetAddressType.city,
       PresetAddressType.city: PresetAddressType.area,
       PresetAddressType.area: PresetAddressType.street,
-      PresetAddressType.street: null,
+      PresetAddressType.street: PresetAddressType.street,
     };
 
     return childrenType[this];

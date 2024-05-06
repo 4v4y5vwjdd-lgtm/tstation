@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -23,7 +21,6 @@ import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../custom_search_delegate.dart';
 import '../layout_box.dart';
-import 'component/preset_address_option_button.dart';
 
 class PresetAddressSelectionScreen extends StatefulWidget {
   const PresetAddressSelectionScreen({
@@ -68,35 +65,36 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
       } else {
         _selectedOption = _allList.where((e) => e.typeToCode() == _selectedOption?.parentCode()).firstOrNull;
       }
-      _onOptionChanged();
+      _onOptionChanged(addr.type.toChildrenType());
     });
   }
 
   Timer? _debounce;
   final int _debouncetime = 250;
 
-  void _onOptionChanged() async {
+  void _onOptionChanged(PresetAddressType? childType) async {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(Duration(milliseconds: _debouncetime), () async {
-      setState(() {
-        if (_selectedOption != null) {
-          _address[PresetAddressType.city] = _allList
-              .where(
-                (e) => e.parentCode() == _selectedOption!.provinceCode,
-              )
-              .toList();
-          _address[PresetAddressType.area] = _allList
-              .where(
-                (e) => e.parentCode() == _selectedOption!.cityCode,
-              )
-              .toList();
-          _address[PresetAddressType.street] = _allList
-              .where(
-                (e) => e.parentCode() == _selectedOption!.areaCode,
-              )
-              .toList();
-        }
-      });
+      if (childType == PresetAddressType.street) {
+        _address[PresetAddressType.street] = await fetchLocationPreset(
+              PresetAddressType.street,
+              parentCode: _selectedOption?.areaCode.toString(),
+            ) ??
+            [];
+      }
+      if (_selectedOption != null) {
+        _address[PresetAddressType.city] = _allList
+            .where(
+              (e) => e.parentCode() == _selectedOption!.provinceCode,
+            )
+            .toList();
+        _address[PresetAddressType.area] = _allList
+            .where(
+              (e) => e.parentCode() == _selectedOption!.cityCode,
+            )
+            .toList();
+      }
+      setState(() {});
     });
   }
 
@@ -115,8 +113,10 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
           ) ??
           [];
       setState(() {
-        _selectedOption = widget.initialValue;
-        _onOptionChanged();
+        if (widget.initialValue != null) {
+          _selectedOption = widget.initialValue;
+          _onOptionChanged(_selectedOption!.type.toChildrenType());
+        }
       });
       if (mounted) context.loaderOverlay.hide();
     });
@@ -165,6 +165,11 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                   keyboardType: TextInputType.none,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   onTap: () async {
+                    context.loaderOverlay.show();
+                    List<PresetAddress> streets = await fetchLocationPreset(PresetAddressType.street) ?? [];
+                    CustomSearchDelegate.searchList.addAll(streets);
+                    if (!context.mounted) return;
+                    context.loaderOverlay.hide();
                     await showSearch(
                       context: context,
                       delegate: CustomSearchDelegate(
@@ -173,7 +178,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                           setState(() {
                             _selectedOption = addr;
                           });
-                          _onOptionChanged();
+                          _onOptionChanged(_selectedOption!.type.toChildrenType()!);
                           widget.onChanged?.call(_selectedOption);
                           closeKeyboard();
                           Navigator.of(context).pop();
@@ -280,7 +285,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                             await PresetAddress.currentLocation().then((addr) {
                               setState(() {
                                 _selectedOption = addr;
-                                _onOptionChanged();
+                                _onOptionChanged(_selectedOption!.type.toChildrenType()!);
                               });
                               context.loaderOverlay.hide();
                             }).onError((error, stackTrace) {

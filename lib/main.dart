@@ -184,7 +184,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     _appLinks = AppLinks();
 
     // Check initial link if app was in cold state (terminated)
-    initLink = await _appLinks.getInitialAppLink();
+    initLink = await _appLinks.getInitialLink();
     setState(() {});
     // Handle link when app is in warm state (front or background)
     _linkSubscription = _appLinks.uriLinkStream.listen((uri) {

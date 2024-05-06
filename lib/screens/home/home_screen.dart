@@ -99,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             tags: Optional(selectedOptions),
                             status: Optional(OrderStatus.dealerApply),
                           );
-                          Navigator.of(context).pushReplacement(
+                          Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => SearchResultScreen(
                                 query: query,
