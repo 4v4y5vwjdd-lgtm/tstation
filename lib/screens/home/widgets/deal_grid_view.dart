@@ -64,7 +64,8 @@ class _DealGridViewState extends State<DealGridView> {
       Map<String, String> query = {
         'page': _page.toString(),
         'country_code': AppLocalization.currentCountryCode!,
-        'filter_post': '1'
+        'filter_post': '1',
+        'show_any': '1',
       };
       if (AppLocalization.locationMap != null) {
         Map<String, String> query_ = {

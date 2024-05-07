@@ -101,7 +101,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       }
       GetIt.instance.get<Logger>().d(_query.toQuery().toString());
       Map<String, String?> query = _query.toQuery();
-      if (AppLocalization.locationMap != null) {
+      if (AppLocalization.locationMap != null && (_query.address == null || _query.address!.isEmpty)) {
         Map<String, String> query_ = {
           'province_code': AppLocalization.locationMap!['province_code'].toString(),
         };
@@ -109,6 +109,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
         }
         query['address'] = jsonEncode(query_);
+        query['show_any'] = '1';
       }
       response = await Order.search(
         query: query

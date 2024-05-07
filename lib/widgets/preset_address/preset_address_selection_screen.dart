@@ -178,7 +178,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                           setState(() {
                             _selectedOption = addr;
                           });
-                          _onOptionChanged(_selectedOption!.type.toChildrenType()!);
+                          _onOptionChanged(_selectedOption!.type.toChildrenType());
                           widget.onChanged?.call(_selectedOption);
                           closeKeyboard();
                           Navigator.of(context).pop();
@@ -285,7 +285,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                             await PresetAddress.currentLocation().then((addr) {
                               setState(() {
                                 _selectedOption = addr;
-                                _onOptionChanged(_selectedOption!.type.toChildrenType()!);
+                                _onOptionChanged(_selectedOption!.type.toChildrenType());
                               });
                               context.loaderOverlay.hide();
                             }).onError((error, stackTrace) {
