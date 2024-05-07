@@ -467,7 +467,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           Padding(
                             padding: const EdgeInsets.all(8),
                             child: TextFormField(
-                              maxLength: 800,
+                              maxLength: 500,
                               controller: _controller,
                               onChanged: (_) => setState(() {
                                 // to update the counterText
@@ -475,7 +475,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                               maxLines: 5,
                               keyboardType: TextInputType.multiline,
                               decoration: OlDealInputDecoration(
-                                counterText: '${_controller.text.length} / 800',
+                                counterText: '${_controller.text.length} / 500',
                                 counterStyle: TextStyle(
                                   color: AppColor.paragraph,
                                 ),

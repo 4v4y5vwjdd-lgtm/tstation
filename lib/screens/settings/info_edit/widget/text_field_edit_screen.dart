@@ -181,6 +181,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   keyboardType: _keyboardType(),
                   readOnly: widget.fieldType == AccountSettings.dob ? true : false,
+                  maxLength: widget.fieldType == AccountSettings.description ? 500 : null,
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: Colors.white,
@@ -202,7 +203,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                     errorText: errorMsg?[widget.fieldType.fieldName],
                     contentPadding: EdgeInsets.all(widget.fieldType == AccountSettings.description ? 12 : 8),
                     counterText:
-                        widget.fieldType == AccountSettings.description ? '${_controller.text.length} / 800' : null,
+                        widget.fieldType == AccountSettings.description ? '${_controller.text.length} / 500' : null,
                     counterStyle: TextStyle(
                       color: AppColor.paragraph,
                     ),

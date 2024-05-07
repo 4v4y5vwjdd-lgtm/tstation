@@ -355,7 +355,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         Form(
                           key: _formKey,
                           child: TextFormField(
-                            maxLength: 800,
+                            maxLength: 500,
                             controller: _controller,
                             autovalidateMode: AutovalidateMode.onUserInteraction,
                             onChanged: (_) => setState(() {
@@ -364,7 +364,7 @@ class _ReportScreenState extends State<ReportScreen> {
                             maxLines: 5,
                             keyboardType: TextInputType.multiline,
                             decoration: OlDealInputDecoration(
-                              counterText: '${_controller.text.length} / 800',
+                              counterText: '${_controller.text.length} / 500',
                               counterStyle: TextStyle(
                                 color: AppColor.paragraph,
                               ),
