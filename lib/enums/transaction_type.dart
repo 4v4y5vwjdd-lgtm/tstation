@@ -12,12 +12,12 @@ enum TransactionType {
   }
 
   String localizedName() {
-    Map<TransactionType, String> _map = {
+    Map<TransactionType, String> map = {
       accept: L10n.of(navigatorKey.currentContext!)!.pay,
       complete: L10n.of(navigatorKey.currentContext!)!.receive,
       refund: L10n.of(navigatorKey.currentContext!)!.refund,
       withdrawn: '提現',
     };
-    return _map[this] ?? 'invalid type';
+    return map[this] ?? 'invalid type';
   }
 }
