@@ -343,7 +343,7 @@
   "searchCategory": "搜尋類別",
   "keywordEmpty": "請輸入關鍵字",
   "post": "發佈",
-  "paymentRecord": "款項記錄",
+  "paymentRecord": "交易記錄",
   "pay": "付款",
   "receive": "收款",
   "refund": "退款",
@@ -458,5 +458,10 @@
   "searchArea": "搜尋地區...",
   "popularArea": "熱門地區",
   "currentSelection": "當前選擇",
-  "outOfCountry": "您目前不在{country}境内"
+  "outOfCountry": "您目前不在{country}境内",
+  "balance": "總餘額",
+  "withdraw": "提現",
+  "topUp": "增值",
+  "all": "全部",
+  "thisMonth": "本月"
 }

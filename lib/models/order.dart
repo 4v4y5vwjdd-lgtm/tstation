@@ -128,11 +128,11 @@ class Order {
       cancelApplicantsId: json['cancel_applications'] == null
           ? null
           : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      statusId: json['status'] == null ? null : json['status']['id'],
+      statusId: json['deal_status_id'] ?? (json['status'] == null ? null : json['status']['id']),
       statusName: json['status'] == null
           ? null
           : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-      acceptStatusId: json['accept_status'] == null ? null : json['accept_status']['id'],
+      acceptStatusId: json['accept_status_id'] ?? (json['accept_status'] == null ? null : json['accept_status']['id']),
       acceptStatusName: json['accept_status'] == null
           ? null
           : Translation.fromFieldName('name', json['accept_status'])
@@ -196,6 +196,7 @@ class Order {
     required BuildContext context,
     required dynamic ids,
     bool cancelled = false,
+    bool disabledCountry = false,
     int? page,
   }) async {
     try {
@@ -211,7 +212,9 @@ class Order {
         };
       }
       query['cancelled'] = (cancelled ? 1 : 0).toString();
-      query['country_code'] = AppLocalization.currentCountryCode!;
+      if (!disabledCountry) {
+        query['country_code'] = AppLocalization.currentCountryCode!;
+      }
       var res = await Api().get(
         path: '/api/order/by-id',
         queries: query,

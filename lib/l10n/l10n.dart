@@ -2757,6 +2757,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'You are currently not in {country}.'**
   String outOfCountry(Object country);
+
+  /// No description provided for @balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Balance'**
+  String get balance;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdraw;
+
+  /// No description provided for @topUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Up'**
+  String get topUp;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get thisMonth;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -1406,4 +1406,19 @@ class L10nEn extends L10n {
   String outOfCountry(Object country) {
     return 'You are currently not in $country.';
   }
+
+  @override
+  String get balance => 'Total Balance';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get topUp => 'Top Up';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get thisMonth => 'This Month';
 }

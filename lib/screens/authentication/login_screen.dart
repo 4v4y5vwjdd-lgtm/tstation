@@ -13,6 +13,7 @@ import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
+import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 
 import '../../widgets/screen/otp_input_screen.dart';
@@ -210,13 +211,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               setState(() {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
+                              AppToast.alert(res!.message);
                             } else {
                               User user = _getIt.get<User>();
                               user.login(token: res!.data!['token']);
                               if (context.mounted) {
                                 user.fetchUserData(context).then((_) {
-                                  AppLocalization.currentCountryCode =
-                                      AppLocalization.countryMap![user.phoneCountryCode];
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
                                       builder: (context) => const DealAppLayout(index: 4),

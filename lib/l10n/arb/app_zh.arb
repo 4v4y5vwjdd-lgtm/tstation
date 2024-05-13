@@ -343,7 +343,7 @@
   "searchCategory": "搜寻类别",
   "keywordEmpty": "请输入关键字",
   "post": "发布",
-  "paymentRecord": "款项记录",
+  "paymentRecord": "交易记录",
   "pay": "付款",
   "receive": "收款",
   "refund": "退款",
@@ -458,5 +458,10 @@
   "searchArea": "搜寻地区...",
   "popularArea": "热门地区",
   "currentSelection": "当前选择",
-  "outOfCountry": "您目前不在{country}境内"
+  "outOfCountry": "您目前不在{country}境内",
+  "balance": "总余额",
+  "withdraw": "提现",
+  "topUp": "增值",
+  "all": "全部",
+  "thisMonth": "本月"
 }

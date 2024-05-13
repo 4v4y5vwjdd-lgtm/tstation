@@ -32,7 +32,7 @@ import 'deal_record/partner_post_deal_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'deal_record/static_records/rating_records_screen.dart';
 import '../settings/info_edit/user_info_screen.dart';
-import 'payment_record/payment_history_screen.dart';
+import 'transaction_record/transactions_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -389,7 +389,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                         onPressed: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => const PaymentHistoryScreen(),
+                              builder: (context) => const TransactionsHistoryScreen(),
                             ),
                           );
                         },
@@ -1207,7 +1207,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                                 child: Text(
                                                   '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
                                                   style: TextStyle(
-                                                    fontSize: 14,
+                                                    fontSize:
+                                                        AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
                                                     color: AppColor.paragraph,
                                                   ),
                                                   textAlign: TextAlign.center,
@@ -1513,7 +1514,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                                 child: Text(
                                                   '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
                                                   style: TextStyle(
-                                                    fontSize: 14,
+                                                    fontSize:
+                                                        AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
                                                     color: AppColor.paragraph,
                                                   ),
                                                   textAlign: TextAlign.center,

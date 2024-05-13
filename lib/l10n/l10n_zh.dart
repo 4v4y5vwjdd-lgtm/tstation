@@ -1027,7 +1027,7 @@ class L10nZh extends L10n {
   String get post => '发布';
 
   @override
-  String get paymentRecord => '款项记录';
+  String get paymentRecord => '交易记录';
 
   @override
   String get pay => '付款';
@@ -1387,6 +1387,21 @@ class L10nZh extends L10n {
   String outOfCountry(Object country) {
     return '您目前不在$country境内';
   }
+
+  @override
+  String get balance => '总余额';
+
+  @override
+  String get withdraw => '提现';
+
+  @override
+  String get topUp => '增值';
+
+  @override
+  String get all => '全部';
+
+  @override
+  String get thisMonth => '本月';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2414,7 +2429,7 @@ class L10nZhHk extends L10nZh {
   String get post => '發佈';
 
   @override
-  String get paymentRecord => '款項記錄';
+  String get paymentRecord => '交易記錄';
 
   @override
   String get pay => '付款';
@@ -2774,4 +2789,19 @@ class L10nZhHk extends L10nZh {
   String outOfCountry(Object country) {
     return '您目前不在$country境内';
   }
+
+  @override
+  String get balance => '總餘額';
+
+  @override
+  String get withdraw => '提現';
+
+  @override
+  String get topUp => '增值';
+
+  @override
+  String get all => '全部';
+
+  @override
+  String get thisMonth => '本月';
 }

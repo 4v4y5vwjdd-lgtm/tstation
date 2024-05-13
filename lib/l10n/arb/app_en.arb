@@ -460,5 +460,10 @@
   "searchArea": "Search Location...",
   "popularArea": "Popular Locations",
   "currentSelection": "Current Selection",
-  "outOfCountry": "You are currently not in {country}."
+  "outOfCountry": "You are currently not in {country}.",
+  "balance": "Total Balance",
+  "withdraw": "Withdraw",
+  "topUp": "Top Up",
+  "all": "All",
+  "thisMonth": "This Month"
 }

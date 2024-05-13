@@ -55,6 +55,8 @@ class User {
   bool showAge = false;
   bool showTitle = false;
   bool? hasPassword;
+  double? balance;
+  bool banned = false;
 
   String? _token;
   late bool _loggedIn;
@@ -90,6 +92,10 @@ class User {
     if (user.isLoggedIn) {
       try {
         await user.fetchUserData(context);
+        if (user.banned) {
+          AppToast.alert('您的賬戶已經因違規而被禁用');
+          user.logout();
+        }
       } catch (_) {
         return;
       }
@@ -121,6 +127,8 @@ class User {
       description = userData['des'];
       avatar = userData['photo_url'];
       hasPassword = userData['has_password'];
+      balance = userData['balance'];
+      banned = userData['status'] == 0;
       avatarImage = await networkImageToTempFile(
         userData['photo_url'],
         userData['photo'],

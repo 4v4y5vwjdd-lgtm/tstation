@@ -76,7 +76,7 @@ class DealRecord extends StatelessWidget {
                 : null,
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
+            padding: const EdgeInsets.fromLTRB(8, 8, 12, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

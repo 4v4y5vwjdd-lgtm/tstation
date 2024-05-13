@@ -21,6 +21,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
+import '../widgets/deal_record.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -121,120 +122,128 @@ class _ReportScreenState extends State<ReportScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                LayoutBox(
-                  title: L10n.of(context)!.userInfo,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.28,
-                          child: CircleAvatar(
-                            radius: 42.0,
-                            backgroundImage: NetworkImage(widget.partner!.avatar),
-                            backgroundColor: Colors.transparent,
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text('${L10n.of(context)!.username}: '),
-                                Text(
-                                  widget.partner!.username,
-                                  style: TextStyle(
-                                    color: AppColor.primary,
-                                  ),
+                widget.type == ReportType.user
+                    ? LayoutBox(
+                        title: L10n.of(context)!.userInfo,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.28,
+                                child: CircleAvatar(
+                                  radius: 42.0,
+                                  backgroundImage: NetworkImage(widget.partner!.avatar),
+                                  backgroundColor: Colors.transparent,
                                 ),
-                              ],
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${L10n.of(context)!.registerDate}: ',
-                                  style: const TextStyle(color: Colors.black),
-                                  strutStyle: const StrutStyle(
-                                    height: 1.4,
-                                  ),
-                                ),
-                                Text(
-                                  DateFormat('yyyy-MM-dd')
-                                      .format(DateTime.parse(widget.partner!.registerDate))
-                                      .toString(),
-                                  style: TextStyle(color: AppColor.primary),
-                                  strutStyle: const StrutStyle(
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            widget.partner!.description == null || (widget.partner!.description?.isEmpty ?? true)
-                                ? Container()
-                                : InfoPopupWidget(
-                                    onControllerCreated: (controller) {
-                                      setState(() {
-                                        _popupController = controller;
-                                      });
-                                    },
-                                    contentOffset: Offset(
-                                      -MediaQuery.of(context).size.width * 0.1,
-                                      3,
-                                    ),
-                                    indicatorOffset: Offset(
-                                      -MediaQuery.of(context).size.width * 0.165,
-                                      3,
-                                    ),
-                                    dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                    customContent: () => Container(
-                                      width: MediaQuery.of(context).size.width * 0.9,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: Colors.grey,
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text('${L10n.of(context)!.username}: '),
+                                      Text(
+                                        widget.partner!.username,
+                                        style: TextStyle(
+                                          color: AppColor.primary,
                                         ),
                                       ),
-                                      padding: const EdgeInsets.all(8),
-                                      child: Text(widget.partner!.description!),
-                                    ),
-                                    arrowTheme: InfoPopupArrowTheme(
-                                      color: AppColor.primary,
-                                    ),
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        _popupController.isShowing
-                                            ? _popupController.dismissInfoPopup()
-                                            : _popupController.show();
-                                      },
-                                      child: SizedBox(
-                                        width: 200,
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                widget.partner!.description!,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.fade,
-                                                softWrap: false,
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.registerDate}: ',
+                                        style: const TextStyle(color: Colors.black),
+                                        strutStyle: const StrutStyle(
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                      Text(
+                                        DateFormat('yyyy-MM-dd')
+                                            .format(DateTime.parse(widget.partner!.registerDate))
+                                            .toString(),
+                                        style: TextStyle(color: AppColor.primary),
+                                        strutStyle: const StrutStyle(
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  widget.partner!.description == null || (widget.partner!.description?.isEmpty ?? true)
+                                      ? Container()
+                                      : InfoPopupWidget(
+                                          onControllerCreated: (controller) {
+                                            setState(() {
+                                              _popupController = controller;
+                                            });
+                                          },
+                                          contentOffset: Offset(
+                                            -MediaQuery.of(context).size.width * 0.1,
+                                            3,
+                                          ),
+                                          indicatorOffset: Offset(
+                                            -MediaQuery.of(context).size.width * 0.165,
+                                            3,
+                                          ),
+                                          dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                          customContent: () => Container(
+                                            width: MediaQuery.of(context).size.width * 0.9,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: Colors.grey,
                                               ),
                                             ),
-                                            Icon(
-                                              Icons.arrow_drop_down,
-                                              color: AppColor.primary,
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text(widget.partner!.description!),
+                                          ),
+                                          arrowTheme: InfoPopupArrowTheme(
+                                            color: AppColor.primary,
+                                          ),
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              _popupController.isShowing
+                                                  ? _popupController.dismissInfoPopup()
+                                                  : _popupController.show();
+                                            },
+                                            child: SizedBox(
+                                              width: 200,
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      widget.partner!.description!,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.fade,
+                                                      softWrap: false,
+                                                    ),
+                                                  ),
+                                                  Icon(
+                                                    Icons.arrow_drop_down,
+                                                    color: AppColor.primary,
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                  ),
-                          ],
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
+                      )
+                    : LayoutBox(
+                        title: L10n.of(context)!.dealDetail,
+                        child: DealRecord(
+                          order: widget.order!,
+                          showBorder: false,
+                        ),
+                      ),
                 const SizedBox(
                   height: 10,
                 ),
@@ -324,6 +333,9 @@ class _ReportScreenState extends State<ReportScreen> {
                                   ),
                                 ),
                               ),
+                        const SizedBox(
+                          height: 5,
+                        ),
                         Text(
                           L10n.of(context)!.reportEvident,
                           style: TextStyle(

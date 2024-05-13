@@ -192,6 +192,33 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   items: [
                     PopupMenuItem(
                       value: 0,
+                      onTap: () async {
+                        await Share.shareUri(
+                          Uri(
+                            scheme: 'https',
+                            host: AppConnectivity.shareUrl,
+                            path: 'user/${widget.partner.id}',
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Text(
+                            L10n.of(context)!.share,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuDivider(
+                      height: 5,
+                    ),
+                    PopupMenuItem(
+                      value: 1,
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -208,34 +235,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             L10n.of(context)!.report,
                             style: const TextStyle(
                               color: Colors.black,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuDivider(
-                      height: 5,
-                    ),
-                    PopupMenuItem(
-                      value: 1,
-                      onTap: () async {
-                        await Share.shareUri(
-                          Uri(
-                            scheme: 'https',
-                            host: AppConnectivity.shareUrl,
-                            path: 'user/${widget.partner.id}',
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          Text(
-                            L10n.of(context)!.share,
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 15,
+                              fontSize: 13,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -767,7 +767,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                   child: Text(
                                                     '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
                                                     style: TextStyle(
-                                                      fontSize: 14,
+                                                      fontSize:
+                                                          AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
                                                       color: AppColor.paragraph,
                                                     ),
                                                     textAlign: TextAlign.center,
@@ -1073,7 +1074,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                   child: Text(
                                                     '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
                                                     style: TextStyle(
-                                                      fontSize: 14,
+                                                      fontSize:
+                                                          AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
                                                       color: AppColor.paragraph,
                                                     ),
                                                     textAlign: TextAlign.center,
