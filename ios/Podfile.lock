@@ -6,7 +6,7 @@ PODS:
   - connectivity_plus (0.0.1):
     - Flutter
     - FlutterMacOS
-  - CropViewController (2.7.2)
+  - CropViewController (2.7.4)
   - Flutter (1.0.0)
   - flutter_exif_rotation (0.3.0):
     - Flutter
@@ -124,7 +124,7 @@ SPEC CHECKSUMS:
   app_links: e70ca16b4b0f88253b3b3660200d4a10b4ea9795
   app_settings: 017320c6a680cdc94c799949d95b84cb69389ebc
   connectivity_plus: ddd7f30999e1faaef5967c23d5b6d503d10434db
-  CropViewController: 919f4e49dc298a610265bb1eeaa7e195298e3c5b
+  CropViewController: 3489bbf95a3e11c654382b0bae08ac645cdf1b93
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
   flutter_exif_rotation: de6b54e8bd54a687f28d6397d1a890391de41111
   flutter_native_splash: edf599c81f74d093a4daf8e17bd7a018854bc778
@@ -135,16 +135,16 @@ SPEC CHECKSUMS:
   google_maps_flutter_ios: c454f18e0e22df6ac0e9f2a4df340858f5a3680c
   GoogleMaps: 8939898920281c649150e0af74aa291c60f2e77d
   hl_image_picker_ios: 623197af4060683f65de04abfaf260814c379b50
-  path_provider_foundation: 3784922295ac71e43754bd15e0653ccfd36a147c
+  path_provider_foundation: 2b6b4c569c0fb62ec74538f866245ac84301af46
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
   share_plus: 8875f4f2500512ea181eef553c3e27dba5135aad
   smart_auth: 4bedbc118723912d0e45a07e8ab34039c19e04f2
   sqflite: 673a0e54cc04b7d6dba8d24fb8095b31c3a99eec
   TLPhotoPicker: 939c40eaad130b69f9571e61e021e8120fa76329
   Toast: 1f5ea13423a1e6674c4abdac5be53587ae481c4e
-  url_launcher_ios: 6116280ddcfe98ab8820085d8d76ae7449447586
+  url_launcher_ios: 5334b05cef931de560670eeae103fd3e431ac3fe
   workmanager: 0afdcf5628bbde6924c21af7836fed07b42e30e6
 
 PODFILE CHECKSUM: 6200fb11b15a1458d35d99a49d30b38743d80a44
 
-COCOAPODS: 1.14.3
+COCOAPODS: 1.15.2
