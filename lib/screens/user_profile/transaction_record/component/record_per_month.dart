@@ -13,7 +13,7 @@ class RecordPerMonth extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: roundedBoxWithShadow,
-      margin: const EdgeInsets.only(bottom: 18),
+      margin: const EdgeInsets.fromLTRB(15, 0, 15, 18),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
