@@ -111,11 +111,13 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         query['address'] = jsonEncode(query_);
         query['show_any'] = '1';
       }
+      if (_user.isLoggedIn) {
+        query['user_id'] = _user.id!.toString();
+      }
       response = await Order.search(
         query: query
           ..addAll(
             {
-              'user_id': _user.id!.toString(),
               'page': _page.toString(),
               'filter_post': '0',
             },
