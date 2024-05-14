@@ -255,13 +255,13 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                             decoration: BoxDecoration(
                                               color: Colors.white,
-                                              border: Border.all(color: AppColor.primary),
+                                              border: Border.all(color: AppColor.secondary),
                                               borderRadius: BorderRadius.circular(5),
                                             ),
                                             child: Text(
                                               L10n.of(context)!.withdraw,
                                               style: TextStyle(
-                                                color: AppColor.primary,
+                                                color: AppColor.secondary,
                                                 fontSize: 14,
                                               ),
                                             ),
@@ -280,14 +280,14 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                             decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              border: Border.all(color: AppColor.primary),
+                                              color: AppColor.secondary,
+                                              border: Border.all(color: AppColor.secondary),
                                               borderRadius: BorderRadius.circular(5),
                                             ),
                                             child: Text(
                                               L10n.of(context)!.topUp,
-                                              style: TextStyle(
-                                                color: AppColor.primary,
+                                              style: const TextStyle(
+                                                color: Colors.white,
                                                 fontSize: 14,
                                               ),
                                             ),
@@ -312,9 +312,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                         setState(() {
                                           filterDate = false;
                                           selectedFilterType = null;
-                                          _refreshController.requestRefresh(
-                                            needMove: false,
-                                          );
+                                          _refresh();
                                         });
                                       },
                                       style: TextButton.styleFrom(
@@ -327,9 +325,9 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                         decoration: BoxDecoration(
                                           color: !filterDate && selectedFilterType == null
-                                              ? AppColor.secondary
+                                              ? AppColor.primary
                                               : Colors.transparent,
-                                          border: Border.all(color: AppColor.secondary),
+                                          border: Border.all(color: AppColor.primary),
                                           borderRadius: BorderRadius.circular(5),
                                         ),
                                         child: Text(
@@ -337,7 +335,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                           style: TextStyle(
                                             color: !filterDate && selectedFilterType == null
                                                 ? Colors.white
-                                                : AppColor.secondary,
+                                                : AppColor.primary,
                                             fontSize: 14,
                                           ),
                                         ),
@@ -349,8 +347,10 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                     for (var type in TransactionType.values) ...[
                                       TextButton(
                                         onPressed: () async {
-                                          filterDate = false;
-                                          selectedFilterType = type;
+                                          setState(() {
+                                            filterDate = false;
+                                            selectedFilterType = type;
+                                          });
                                           _transactions.clear();
                                           _isFetching = false;
                                           _page = 1;
@@ -366,9 +366,9 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                           decoration: BoxDecoration(
                                             color: !filterDate && type == selectedFilterType
-                                                ? AppColor.secondary
+                                                ? AppColor.primary
                                                 : Colors.transparent,
-                                            border: Border.all(color: AppColor.secondary),
+                                            border: Border.all(color: AppColor.primary),
                                             borderRadius: BorderRadius.circular(5),
                                           ),
                                           child: Text(
@@ -376,7 +376,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                             style: TextStyle(
                                               color: !filterDate && type == selectedFilterType
                                                   ? Colors.white
-                                                  : AppColor.secondary,
+                                                  : AppColor.primary,
                                               fontSize: 14,
                                             ),
                                           ),
@@ -400,9 +400,9 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                         decoration: BoxDecoration(
                                           color: filterDate && selectedFilterType == null
-                                              ? AppColor.secondary
+                                              ? AppColor.primary
                                               : Colors.transparent,
-                                          border: Border.all(color: AppColor.secondary),
+                                          border: Border.all(color: AppColor.primary),
                                           borderRadius: BorderRadius.circular(5),
                                         ),
                                         child: Text(
@@ -410,7 +410,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                           style: TextStyle(
                                             color: filterDate && selectedFilterType == null
                                                 ? Colors.white
-                                                : AppColor.secondary,
+                                                : AppColor.primary,
                                             fontSize: 14,
                                           ),
                                         ),
@@ -421,8 +421,12 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                               ),
                               if (_transactions.isEmpty) ...[
                                 SizedBox(
-                                  height: MediaQuery.of(context).size.height * 0.9 - 150,
-                                  child: const NoRecord(),
+                                  height: MediaQuery.of(context).size.height * 0.9 - 250,
+                                  child: _isFetching
+                                      ? const Center(
+                                          child: CircularProgressIndicator(),
+                                        )
+                                      : const NoRecord(),
                                 ),
                               ] else ...[
                                 for (var tran in _transactions) ...[
