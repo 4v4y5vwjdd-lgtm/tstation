@@ -55,7 +55,7 @@ class User {
   bool showAge = false;
   bool showTitle = false;
   bool? hasPassword;
-  double? balance;
+  double balance = 0;
   bool banned = false;
 
   String? _token;
@@ -127,7 +127,7 @@ class User {
       description = userData['des'];
       avatar = userData['photo_url'];
       hasPassword = userData['has_password'];
-      balance = userData['balance'];
+      balance = double.parse((userData['balance'] ?? 0).toString());
       banned = userData['status'] == 0;
       avatarImage = await networkImageToTempFile(
         userData['photo_url'],
