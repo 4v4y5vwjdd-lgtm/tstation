@@ -296,18 +296,18 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     width: MediaQuery.of(context).size.width * 0.2,
                     child: OutlinedButton(
                       style: ButtonStyle(
-                        side: MaterialStatePropertyAll(
+                        side: WidgetStatePropertyAll(
                           BorderSide(
                             color: AppColor.primary,
                             width: 1.0,
                             style: BorderStyle.solid,
                           ),
                         ),
-                        minimumSize: MaterialStateProperty.all(
+                        minimumSize: WidgetStateProperty.all(
                           const Size(80, 35),
                         ),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: MaterialStateProperty.all(
+                        padding: WidgetStateProperty.all(
                           EdgeInsets.zero,
                         ),
                       ),

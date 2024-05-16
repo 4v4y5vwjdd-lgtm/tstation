@@ -575,7 +575,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       TextButton(
                                         // Disable splash
                                         style: ButtonStyle(
-                                          overlayColor: MaterialStateProperty.all(
+                                          overlayColor: WidgetStateProperty.all(
                                             Colors.transparent,
                                           ),
                                         ),

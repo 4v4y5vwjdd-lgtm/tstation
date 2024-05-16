@@ -37,7 +37,7 @@ class TagSelectionDisplay extends StatelessWidget {
           onDeleted != null ? onDeleted?.call(this) : onPressed?.call(tag);
         },
         style: ButtonStyle(
-          side: MaterialStateProperty.all(
+          side: WidgetStateProperty.all(
             BorderSide(color: AppColor.primary, width: 1.0, style: BorderStyle.solid),
           ),
         ),

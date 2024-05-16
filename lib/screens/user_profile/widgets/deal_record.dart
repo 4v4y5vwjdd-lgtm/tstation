@@ -449,12 +449,12 @@ class DealRecord extends StatelessWidget {
                                   OutlinedButton(
                                     onPressed: buttonsOnPressed![i],
                                     style: ButtonStyle(
-                                      shape: MaterialStateProperty.all(
+                                      shape: WidgetStateProperty.all(
                                         RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(5.0),
                                         ),
                                       ),
-                                      side: MaterialStateProperty.all(
+                                      side: WidgetStateProperty.all(
                                         BorderSide(
                                           color: buttonsColors![i],
                                         ),
@@ -462,13 +462,13 @@ class DealRecord extends StatelessWidget {
                                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                       backgroundColor: (buttonOutlined?[i] ?? true)
                                           ? null
-                                          : MaterialStateProperty.all(
+                                          : WidgetStateProperty.all(
                                               buttonsColors![i],
                                             ),
-                                      padding: MaterialStateProperty.all(
+                                      padding: WidgetStateProperty.all(
                                         const EdgeInsets.symmetric(horizontal: 10),
                                       ),
-                                      minimumSize: MaterialStateProperty.all(
+                                      minimumSize: WidgetStateProperty.all(
                                         const Size(0, 30),
                                       ),
                                     ),

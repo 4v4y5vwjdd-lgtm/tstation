@@ -27,10 +27,10 @@ class _LocationOptionButtonState extends State<LocationOptionButton> {
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: OutlinedButton(
         style: ButtonStyle(
-          backgroundColor: MaterialStateProperty.all(
+          backgroundColor: WidgetStateProperty.all(
             widget.selected ? AppColor.primary : Colors.transparent,
           ),
-          side: MaterialStateProperty.all(
+          side: WidgetStateProperty.all(
             BorderSide(
               color: AppColor.primary,
               width: 1.0,

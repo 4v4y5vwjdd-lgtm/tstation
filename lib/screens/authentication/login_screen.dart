@@ -154,9 +154,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             errorText: errorMsg?['password'],
                             label: Text(L10n.of(context)!.pwd),
-                            suffixIconColor: MaterialStateColor.resolveWith(
+                            suffixIconColor: WidgetStateColor.resolveWith(
                               (states) =>
-                                  states.contains(MaterialState.focused) ? AppColor.primary : AppColor.paragraph,
+                                  states.contains(WidgetState.focused) ? AppColor.primary : AppColor.paragraph,
                             ),
                             suffixIcon: IconButton(
                               icon: _pwdObscure

@@ -815,17 +815,17 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ),
                                           OutlinedButton(
                                             style: ButtonStyle(
-                                              padding: MaterialStateProperty.all(
+                                              padding: WidgetStateProperty.all(
                                                 EdgeInsets.zero,
                                               ),
                                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                              minimumSize: MaterialStateProperty.all(Size.zero),
-                                              side: MaterialStateProperty.all(
+                                              minimumSize: WidgetStateProperty.all(Size.zero),
+                                              side: WidgetStateProperty.all(
                                                 BorderSide(
                                                   color: AppColor.paragraph,
                                                 ),
                                               ),
-                                              shape: MaterialStateProperty.all(
+                                              shape: WidgetStateProperty.all(
                                                 RoundedRectangleBorder(
                                                   borderRadius: BorderRadius.circular(5),
                                                 ),
@@ -878,19 +878,19 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             },
                                             widgetBuilder: (context, time) => OutlinedButton(
                                               style: ButtonStyle(
-                                                padding: MaterialStateProperty.all(
+                                                padding: WidgetStateProperty.all(
                                                   EdgeInsets.zero,
                                                 ),
                                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                minimumSize: MaterialStateProperty.all(Size.zero),
-                                                side: MaterialStateProperty.all(
+                                                minimumSize: WidgetStateProperty.all(Size.zero),
+                                                side: WidgetStateProperty.all(
                                                   BorderSide(
                                                     color: time == null
                                                         ? AppColor.paragraph
                                                         : AppColor.paragraph.withOpacity(0.2),
                                                   ),
                                                 ),
-                                                shape: MaterialStateProperty.all(
+                                                shape: WidgetStateProperty.all(
                                                   RoundedRectangleBorder(
                                                     borderRadius: BorderRadius.circular(5),
                                                   ),

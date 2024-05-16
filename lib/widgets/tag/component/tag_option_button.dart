@@ -26,7 +26,7 @@ class _TagOptionButtonState extends State<TagOptionButton> {
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: OutlinedButton(
         style: ButtonStyle(
-          side: MaterialStateProperty.all(
+          side: WidgetStateProperty.all(
             BorderSide(color: AppColor.primary, width: 1.0, style: BorderStyle.solid),
           ),
         ),
