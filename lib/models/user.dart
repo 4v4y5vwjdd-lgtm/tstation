@@ -92,14 +92,20 @@ class User {
     if (user.isLoggedIn) {
       try {
         await user.fetchUserData(context);
-        if (user.banned) {
-          AppToast.alert('您的賬戶已經因違規而被禁用');
-          user.logout();
-        }
       } catch (_) {
         return;
       }
     }
+  }
+
+  Future<Map<String, dynamic>> fetchDeclinedDetails() async {
+    var res = await Api().get(
+      path: '/api/report/declined/user/$id',
+    );
+    if (res?.success ?? false) {
+      return res!.data!['declined'];
+    }
+    return {};
   }
 
   Future<void> fetchUserData(

@@ -1970,7 +1970,7 @@ void locationServiceDisabledDialog(BuildContext context) {
   );
 }
 
-void requestCsDialog({
+void replyCsDialog({
   required BuildContext context,
   required Order order,
   required Partner partner,
@@ -2034,6 +2034,70 @@ void requestCsDialog({
                     );
                   },
                 );
+              },
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.primary,
+              ),
+              child: Text(
+                L10n.of(context)!.confirmSubmit,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+        ],
+      )
+    ],
+  );
+}
+
+void userDeclinedCsDialog({
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.contactCs2,
+    msg: '申請客服重新審核此賬戶。請注意，在過程中客服會與您聯繫。',
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
                 elevation: 0,

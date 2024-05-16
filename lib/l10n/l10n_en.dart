@@ -1421,4 +1421,7 @@ class L10nEn extends L10n {
 
   @override
   String get thisMonth => 'This Month';
+
+  @override
+  String get contactCs2 => 'Customer Support';
 }

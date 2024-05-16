@@ -1402,6 +1402,9 @@ class L10nZh extends L10n {
 
   @override
   String get thisMonth => '本月';
+
+  @override
+  String get contactCs2 => '联络客服';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2804,4 +2807,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get thisMonth => '本月';
+
+  @override
+  String get contactCs2 => '聯絡客服';
 }

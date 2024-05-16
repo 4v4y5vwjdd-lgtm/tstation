@@ -2787,6 +2787,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'This Month'**
   String get thisMonth;
+
+  /// No description provided for @contactCs2.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Support'**
+  String get contactCs2;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

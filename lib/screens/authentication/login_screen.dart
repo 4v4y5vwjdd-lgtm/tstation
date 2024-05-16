@@ -13,10 +13,10 @@ import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
-import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 
 import '../../widgets/screen/otp_input_screen.dart';
+import '../user_profile/deal_record/user_inactive_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -155,8 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             errorText: errorMsg?['password'],
                             label: Text(L10n.of(context)!.pwd),
                             suffixIconColor: WidgetStateColor.resolveWith(
-                              (states) =>
-                                  states.contains(WidgetState.focused) ? AppColor.primary : AppColor.paragraph,
+                              (states) => states.contains(WidgetState.focused) ? AppColor.primary : AppColor.paragraph,
                             ),
                             suffixIcon: IconButton(
                               icon: _pwdObscure
@@ -211,7 +210,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               setState(() {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
-                              AppToast.alert(res!.message);
+                              if (res!.data!['banned'] == 1) {
+                                if (!context.mounted) return;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => UserInactiveScreen(details: res.data!['details']),
+                                  ),
+                                );
+                              }
                             } else {
                               User user = _getIt.get<User>();
                               user.login(token: res!.data!['token']);

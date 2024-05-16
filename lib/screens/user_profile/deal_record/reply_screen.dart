@@ -226,7 +226,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                           !widget.notCompleted.csSupport
                       ? TextButton(
                           onPressed: () {
-                            requestCsDialog(
+                            replyCsDialog(
                               context: context,
                               order: widget.order,
                               partner: widget.partner,

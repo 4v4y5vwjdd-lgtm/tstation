@@ -22,6 +22,7 @@ import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_screen.dart';
+import '../screens/user_profile/deal_record/user_inactive_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/settings/setting_screen.dart';
 import '../services/api.dart';
@@ -96,6 +97,17 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (_user.isLoggedIn) {
+        if (_user.banned) {
+          Map<String, dynamic> details = await _user.fetchDeclinedDetails();
+          if (!mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => UserInactiveScreen(details: details),
+            ),
+          );
+        }
+      }
       if (!(_user.hasPassword ?? false) && _user.isLoggedIn) {
         await Future.delayed(const Duration(milliseconds: 500), () {
           AppToast.warn(L10n.of(context)!.noPassword);
