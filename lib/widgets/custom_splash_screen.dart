@@ -1,6 +1,8 @@
+import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../config/definition.dart';
 import '../main.dart';
 import '../utils/network.dart';
 
@@ -15,10 +17,13 @@ class CustomSplashScreen extends StatefulWidget {
   final bool showStatusBar;
 
   final Future future;
+
   final Locale locale;
 
   final Widget done;
-  final Uri? initialUri;
+
+  final Widget? redirect;
+
   const CustomSplashScreen({
     super.key,
     required this.logo,
@@ -26,7 +31,7 @@ class CustomSplashScreen extends StatefulWidget {
     required this.future,
     required this.done,
     this.showStatusBar = true,
-    this.initialUri,
+    this.redirect,
     required this.locale,
   });
 
@@ -65,10 +70,8 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
           (route) => false,
         );
         // For google font to correctly identify the initial app language
-        DealApp.setLocale(context, widget.locale);
-        if (widget.initialUri != null) {
-          handleDeepLink(widget.initialUri!);
-        }
+        DealApp.setLocale(navigatorKey.currentContext!, widget.locale);
+        Global.initialized = true;
       });
     });
     super.initState();

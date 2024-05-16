@@ -256,8 +256,8 @@ class _DealGridViewState extends State<DealGridView> {
                                   ),
                                 ),
                               );
-                              context.loaderOverlay.hide();
                             }
+                            context.loaderOverlay.hide();
                           });
                         },
                 );

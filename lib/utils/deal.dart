@@ -67,7 +67,7 @@ Future<Widget> pagePresetByStatus({
   // doer not selected case
   if (order.acceptStatusId != 20 && order.acceptStatusId != 25 && applied(order.applicantsId, user.id)) {
     if (order.statusId == 15 || order.statusId == 18) {
-      return Container();
+      // pass
     } else {
       return ViewOrderScreen(
         enableShare: false,

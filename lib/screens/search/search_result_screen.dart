@@ -331,6 +331,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                         locationServiceDisabledDialog(context);
                       } else {
                         _updateSortingOption(option, ordering);
+                        widget.onQueryChanged?.call(option, ordering);
                         for (SortingOption key in _query.sortingOptions!.keys) {
                           _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
                         }

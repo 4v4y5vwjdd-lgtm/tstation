@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_links/app_links.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -13,6 +14,7 @@ import '../models/user.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
 
 import 'deal.dart';
+import 'misc.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -67,7 +69,7 @@ Uri buildAppUri({
 void handleDeepLink(Uri deepLink) async {
   final User user = _getIt.get<User>();
   final path = deepLink.path;
-
+  await waitWhile(() => Global.initialized);
   if (path.startsWith('/deal/')) {
     final dealId = path.split('/').last;
     Order? order = await Order.getDealById(context: navigatorKey.currentContext!, ids: int.tryParse(dealId));

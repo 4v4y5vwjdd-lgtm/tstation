@@ -90,10 +90,10 @@ class DealApp extends StatefulWidget {
 
 class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   late Locale _locale = widget.locale;
-  late AppLinks _appLinks;
-  Uri? initLink;
-  StreamSubscription<Uri>? _linkSubscription;
   bool initialized = false; // To avoid duplicate API call
+  bool warmState = false; // App running in backgroud
+  late AppLinks _appLinks;
+  StreamSubscription<Uri>? _linkSubscription;
   final NetworkStatusService _connectivity = NetworkStatusService.instance;
   TextTheme? _customTextTheme;
   void setLocale(Locale value) {
@@ -183,11 +183,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   Future<void> initDeepLinks() async {
     _appLinks = AppLinks();
 
-    // Check initial link if app was in cold state (terminated)
-    initLink = await _appLinks.getInitialLink();
-    setState(() {});
     // Handle link when app is in warm state (front or background)
-    _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
+    _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
       handleDeepLink(uri);
     });
   }
@@ -257,7 +254,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             ),
             future: initialize(),
             done: const DealAppLayout(index: 0),
-            initialUri: initLink,
           ),
           scrollBehavior: const CustomScrollBehavior(),
         ),

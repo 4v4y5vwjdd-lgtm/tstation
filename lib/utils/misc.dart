@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:humanize_duration/humanize_duration.dart';
 import 'package:intl/intl.dart';
@@ -159,4 +161,19 @@ bool checkWidgetOverlap(GlobalKey widgetKey, GlobalKey otherKey) {
       position1.dy + size1.height > position2.dy);
 
   return collide;
+}
+
+/// Wait for the bool to become true
+Future waitWhile(bool Function() variable, [Duration pollInterval = Duration.zero]) {
+  var completer = Completer();
+  void check() {
+    if (variable()) {
+      completer.complete();
+    } else {
+      Timer(pollInterval, check);
+    }
+  }
+
+  check();
+  return completer.future;
 }

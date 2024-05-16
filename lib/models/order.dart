@@ -212,7 +212,7 @@ class Order {
         };
       }
       query['cancelled'] = (cancelled ? 1 : 0).toString();
-      if (!disabledCountry) {
+      if (!disabledCountry && AppLocalization.currentCountryCode != null) {
         query['country_code'] = AppLocalization.currentCountryCode!;
       }
       var res = await Api().get(
