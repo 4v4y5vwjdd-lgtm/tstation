@@ -10,6 +10,8 @@ import 'package:slider_captcha/slider_captcha.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
+import 'package:material_dialogs/dialogs.dart';
+import 'package:material_dialogs/shared/types.dart';
 
 import '../../../models/order.dart';
 import '../../../utils/misc.dart';
