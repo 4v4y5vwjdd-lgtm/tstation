@@ -732,7 +732,7 @@ class L10nZh extends L10n {
   String get dealWarned => '此任务因未经审核已被管理员警告';
 
   @override
-  String get dealInvisible => '此任务因未经审核而对其他人不可见';
+  String get dealWarnedEdit => '此任务含有不当的内容，请立即更新。';
 
   @override
   String get selectLocation => '选择地区';
@@ -1405,6 +1405,9 @@ class L10nZh extends L10n {
 
   @override
   String get contactCs2 => '联络客服';
+
+  @override
+  String get underReview => '此任务审核中。';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2137,7 +2140,7 @@ class L10nZhHk extends L10nZh {
   String get dealWarned => '此任務因未經審核已被管理員警告';
 
   @override
-  String get dealInvisible => '此任務因未經審核而對其他人不可見';
+  String get dealWarnedEdit => '此任務含有不當的內容，請立即更新。';
 
   @override
   String get selectLocation => '選擇地區';
@@ -2810,4 +2813,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get contactCs2 => '聯絡客服';
+
+  @override
+  String get underReview => '此任務審核中。';
 }

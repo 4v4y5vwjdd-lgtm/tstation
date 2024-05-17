@@ -134,7 +134,7 @@ class User {
       avatar = userData['photo_url'];
       hasPassword = userData['has_password'];
       balance = double.parse((userData['balance'] ?? 0).toString());
-      banned = userData['status'] == 0;
+      banned = userData['ban'] == 1;
       avatarImage = await networkImageToTempFile(
         userData['photo_url'],
         userData['photo'],

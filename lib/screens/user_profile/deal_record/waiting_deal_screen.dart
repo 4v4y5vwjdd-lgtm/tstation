@@ -664,13 +664,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             order: widget.order,
                             disableDate: true,
                             onTap: () {
-                              if (!widget.isOwner) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => ViewOrderScreen(order: widget.order),
-                                  ),
-                                );
-                              }
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(order: widget.order),
+                                ),
+                              );
                             },
                           ),
                         ),

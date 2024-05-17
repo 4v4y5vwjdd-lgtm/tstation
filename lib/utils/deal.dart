@@ -5,6 +5,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
+import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
 import '../models/cancellation.dart';
 import '../models/not_completed.dart';
@@ -65,9 +66,9 @@ Future<Widget> pagePresetByStatus({
     }
   }
   // doer not selected case
-  if (order.acceptStatusId != 20 && order.acceptStatusId != 25 && applied(order.applicantsId, user.id)) {
+  if (applied(order.applicantsId, user.id) && order.finalApplicant != null) {
     if (order.statusId == 15 || order.statusId == 18) {
-      // pass
+      return Container();
     } else {
       return ViewOrderScreen(
         enableShare: false,
@@ -94,8 +95,9 @@ Future<Widget> pagePresetByStatus({
     case 11:
       return ViewOrderScreen(
         order: order,
+        deletable: true,
         floatingButtonText: Text(
-          L10n.of(context)!.edit,
+          L10n.of(context)!.editDeal,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 14,
@@ -119,20 +121,22 @@ Future<Widget> pagePresetByStatus({
           ),
         ),
         secondaryButtonColor: AppColor.primary,
-        secondaryButtonAction: () async {
-          await Order.publishDeal(
-            context,
-            id: order.id,
-            fromCreate: false,
-          );
-          if (context.mounted) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-              ),
-            );
-          }
-        },
+        secondaryButtonAction: !(order.verify == VerifyStatus.checking || order.verify == VerifyStatus.warning)
+            ? () async {
+                await Order.publishDeal(
+                  context,
+                  id: order.id,
+                  fromCreate: false,
+                );
+                if (context.mounted) {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                    ),
+                  );
+                }
+              }
+            : null,
       );
     case 12:
       bool applied = order.applicantsId != null && order.applicantsId!.isNotEmpty;

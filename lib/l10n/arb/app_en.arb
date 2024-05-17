@@ -238,7 +238,7 @@
   "googleServiceException": "Google's service is temporarily unavailable.",
   "unknownError": "Unknown Error",
   "dealWarned": "This deal is warned by the admin as it failed the verification process.",
-  "dealInvisible": "This deal is invisible to other users as it failed the verification process.",
+  "dealWarnedEdit": "This deal contains inappropriate content, please edit immediately.",
   "selectLocation": "Select Location",
   "selectCategory": "Select Category",
   "maxCategory": "{count, plural, =1 {You can select 1 category at maximum} other {You can select {count} categories at maximum}}",
@@ -466,5 +466,6 @@
   "topUp": "Top Up",
   "all": "All",
   "thisMonth": "This Month",
-  "contactCs2": "Customer Support"
+  "contactCs2": "Customer Support",
+  "underReview": "This deal is currently under review."
 }

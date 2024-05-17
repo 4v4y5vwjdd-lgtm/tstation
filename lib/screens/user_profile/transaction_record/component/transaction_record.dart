@@ -33,11 +33,13 @@ class TransactionRecord extends StatelessWidget {
           context: context,
         );
         if (!context.mounted) return;
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => page,
-          ),
-        );
+        if (page is! Container) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => page,
+            ),
+          );
+        }
         context.loaderOverlay.hide();
       },
       child: Container(

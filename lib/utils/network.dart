@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
+import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
@@ -15,6 +16,7 @@ import '../screens/user_profile/deal_record/partner_details_screen.dart';
 
 import 'deal.dart';
 import 'misc.dart';
+import 'toast.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -80,11 +82,15 @@ void handleDeepLink(Uri deepLink) async {
       user: user,
       context: navigatorKey.currentContext!,
     );
-    navigatorKey.currentState!.push(
-      MaterialPageRoute(
-        builder: (context) => page,
-      ),
-    );
+    if (page is! Container) {
+      navigatorKey.currentState!.push(
+        MaterialPageRoute(
+          builder: (context) => page,
+        ),
+      );
+    } else {
+      AppToast.alert(L10n.of(navigatorKey.currentContext!)!.dealInactive);
+    }
   }
   if (path.startsWith('/user/')) {
     final userId = path.split('/').last;

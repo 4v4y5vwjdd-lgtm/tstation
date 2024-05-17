@@ -12,6 +12,7 @@ import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../../widgets/screen/view_order_screen.dart';
 import '../../../order/order_screen.dart';
 import '../../widgets/deal_record.dart';
 
@@ -77,7 +78,7 @@ class ClosedDealScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (declinedDetails != null && order.statusId == 34) ...[
+                if (declinedDetails != null && order.statusId == 34 && order.owner?.id == user.id) ...[
                   const SizedBox(
                     height: 10,
                   ),
@@ -89,25 +90,30 @@ class ClosedDealScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '${L10n.of(context)!.failedReason}: ',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.primary,
-                                ),
-                              ),
                               Flexible(
                                 child: Wrap(
-                                  runSpacing: 5,
-                                  spacing: 5,
                                   children: [
+                                    Text(
+                                      '${L10n.of(context)!.failedReason}: ',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
                                     for (var reason in declinedDetails!['reasons']) ...[
-                                      Text(
-                                        '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.paragraph,
+                                      Container(
+                                        margin: const EdgeInsets.fromLTRB(0, 0, 5, 2),
+                                        child: Text(
+                                          '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: AppColor.paragraph,
+                                          ),
                                         ),
                                       ),
                                     ]
@@ -119,26 +125,26 @@ class ClosedDealScreen extends StatelessWidget {
                           const SizedBox(
                             height: 5,
                           ),
-                          Row(
-                            children: [
-                              Text(
-                                '${L10n.of(context)!.detailComment}: ',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.primary,
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${L10n.of(context)!.detailComment}: ',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.primary,
+                                  ),
                                 ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  declinedDetails!['comment'] ??
+                                TextSpan(
+                                  text: declinedDetails!['comment'] ??
                                       L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.paragraph,
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -153,12 +159,19 @@ class ClosedDealScreen extends StatelessWidget {
                   child: DealRecord(
                     order: order,
                     disableDate: true,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => ViewOrderScreen(order: order),
+                        ),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(
                   height: 20,
                 ),
-                if (order.verify == VerifyStatus.warning && order.owner?.id == user.id)
+                if (order.verify == VerifyStatus.warning && order.owner?.id == user.id && order.statusId != 17)
                   SizedBox(
                     width: 300,
                     child: Padding(

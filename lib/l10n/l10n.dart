@@ -1504,11 +1504,11 @@ abstract class L10n {
   /// **'This deal is warned by the admin as it failed the verification process.'**
   String get dealWarned;
 
-  /// No description provided for @dealInvisible.
+  /// No description provided for @dealWarnedEdit.
   ///
   /// In en, this message translates to:
-  /// **'This deal is invisible to other users as it failed the verification process.'**
-  String get dealInvisible;
+  /// **'This deal contains inappropriate content, please edit immediately.'**
+  String get dealWarnedEdit;
 
   /// No description provided for @selectLocation.
   ///
@@ -2793,6 +2793,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Customer Support'**
   String get contactCs2;
+
+  /// No description provided for @underReview.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal is currently under review.'**
+  String get underReview;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

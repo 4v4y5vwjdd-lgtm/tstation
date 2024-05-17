@@ -1,6 +1,7 @@
 enum VerifyStatus {
   pending('pending'),
   warning('warning'),
+  checking('checking'),
   declined('declined'),
   verified('verified');
 

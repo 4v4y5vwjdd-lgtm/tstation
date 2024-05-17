@@ -12,6 +12,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../utils/toast.dart';
 import '../../config/definition.dart';
 import '../../enums/page_component.dart';
+import '../../enums/verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
@@ -313,7 +314,9 @@ class _OrderScreenState extends State<OrderScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        if (widget.order?.statusId == 11 || widget.order == null)
+                        if ((widget.order?.statusId == 11 || widget.order == null) &&
+                            !(widget.order?.verify == VerifyStatus.warning ||
+                                widget.order?.verify == VerifyStatus.checking))
                           Padding(
                             padding: const EdgeInsets.only(right: 5.0),
                             child: SizedBox(
@@ -350,47 +353,83 @@ class _OrderScreenState extends State<OrderScreen> {
                               ),
                             ),
                           ),
-                        Expanded(
-                          child: FloatingActionButton.extended(
-                            onPressed: _isLoading
-                                ? null
-                                : () async {
-                                    closeKeyboard();
-                                    if (!_formKey.currentState!.validate()) return;
-                                    context.loaderOverlay.show();
-                                    await updateDeal(context).then((dealId) async {
-                                      if (!_notUpdated && dealId != null) {
-                                        if (!context.mounted) return;
-                                        await Order.publishDeal(
-                                          context,
-                                          id: dealId,
-                                          fromCreate: true,
-                                          edit: widget.order != null,
-                                        );
-
+                        if (widget.order?.verify == VerifyStatus.warning ||
+                            widget.order?.verify == VerifyStatus.checking) ...[
+                          Expanded(
+                            child: FloatingActionButton.extended(
+                              onPressed: _isLoading
+                                  ? null
+                                  : () async {
+                                      closeKeyboard();
+                                      if (!_formKey.currentState!.validate()) return;
+                                      context.loaderOverlay.show();
+                                      await updateDeal(context).then((dealId) async {
                                         if (!context.mounted) return;
                                         Navigator.of(context).pushReplacement(
                                           MaterialPageRoute(
-                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
                                           ),
                                         );
-                                      }
-                                      context.loaderOverlay.hide();
-                                    });
-                                  },
-                            heroTag: null,
-                            elevation: 0,
-                            highlightElevation: 0,
-                            backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                            label: Text(
-                              L10n.of(context)!.publish,
-                              style: TextStyle(
-                                color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                                        if (!context.mounted) return;
+                                        context.loaderOverlay.hide();
+                                      });
+                                    },
+                              heroTag: null,
+                              elevation: 0,
+                              highlightElevation: 0,
+                              backgroundColor: _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                              label: Text(
+                                L10n.of(context)!.draft,
+                                style: TextStyle(
+                                  color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ] else ...[
+                          Expanded(
+                            child: FloatingActionButton.extended(
+                              onPressed: _isLoading
+                                  ? null
+                                  : () async {
+                                      closeKeyboard();
+                                      if (!_formKey.currentState!.validate()) return;
+                                      context.loaderOverlay.show();
+                                      await updateDeal(context).then((dealId) async {
+                                        if (!_notUpdated && dealId != null) {
+                                          if (!context.mounted) return;
+                                          await Order.publishDeal(
+                                            context,
+                                            id: dealId,
+                                            fromCreate: true,
+                                            edit: widget.order != null,
+                                          );
+
+                                          if (!context.mounted) return;
+                                          Navigator.of(context).pushReplacement(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                            ),
+                                          );
+                                        }
+                                        context.loaderOverlay.hide();
+                                      });
+                                    },
+                              heroTag: null,
+                              elevation: 0,
+                              highlightElevation: 0,
+                              backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                              label: Text(
+                                L10n.of(context)!.publish,
+                                style: TextStyle(
+                                  color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(

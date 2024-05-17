@@ -739,7 +739,7 @@ class L10nEn extends L10n {
   String get dealWarned => 'This deal is warned by the admin as it failed the verification process.';
 
   @override
-  String get dealInvisible => 'This deal is invisible to other users as it failed the verification process.';
+  String get dealWarnedEdit => 'This deal contains inappropriate content, please edit immediately.';
 
   @override
   String get selectLocation => 'Select Location';
@@ -1424,4 +1424,7 @@ class L10nEn extends L10n {
 
   @override
   String get contactCs2 => 'Customer Support';
+
+  @override
+  String get underReview => 'This deal is currently under review.';
 }

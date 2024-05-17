@@ -74,9 +74,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   late final int numberOfImg;
   late final priceHistoryLength = widget.order.priceHistory.length;
   late final bool hasSecondaryButton =
-      widget.secondaryButtonColor != null || widget.secondaryButtonText != null || widget.secondaryButtonAction != null;
+      widget.secondaryButtonColor != null && widget.secondaryButtonText != null && widget.secondaryButtonAction != null;
   late final hasMainFloatingButton =
-      widget.floatingButtonColor != null || widget.floatingButtonText != null || widget.floatingButtonAction != null;
+      widget.floatingButtonColor != null && widget.floatingButtonText != null && widget.floatingButtonAction != null;
   bool mapVisible = true;
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
@@ -102,7 +102,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     });
     Future.delayed(Duration.zero, () {
       popupMenuButtons = [
-        if (widget.floatingButtonText != null) ...[
+        if (widget.floatingButtonAction != null) ...[
           const PopupMenuDivider(
             height: 5,
           ),
@@ -126,7 +126,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             ),
           ),
         ],
-        if (widget.secondaryButtonText != null) ...[
+        if (widget.secondaryButtonAction != null) ...[
           const PopupMenuDivider(
             height: 5,
           ),
@@ -426,7 +426,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                       ],
                       if (widget.order.statusId == 35) ...[
                         Padding(
-                          padding: const EdgeInsets.only(left: 10, bottom: 15),
+                          padding: const EdgeInsets.fromLTRB(10, 0, 0, 15),
                           child: Row(
                             children: [
                               Icon(
@@ -449,7 +449,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                       ] else if (widget.order.verify == VerifyStatus.warning) ...[
                         Padding(
-                          padding: const EdgeInsets.only(left: 10),
+                          padding: const EdgeInsets.fromLTRB(10, 0, 0, 15),
                           child: Row(
                             children: [
                               Icon(
@@ -463,7 +463,30 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               Text(
                                 widget.order.owner?.id != _user.id
                                     ? L10n.of(context)!.dealWarned
-                                    : L10n.of(context)!.dealInvisible,
+                                    : L10n.of(context)!.dealWarnedEdit,
+                                style: TextStyle(
+                                  color: AppColor.warning,
+                                  fontSize: 14,
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                      ] else if (widget.order.verify == VerifyStatus.checking) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 0, 0, 15),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.warning_rounded,
+                                color: AppColor.warning,
+                                size: 20,
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                L10n.of(context)!.underReview,
                                 style: TextStyle(
                                   color: AppColor.warning,
                                   fontSize: 14,
