@@ -12,7 +12,7 @@ class DealNotification {
   final int? cancelId;
   final int noticeId;
   final Translation text;
-  final Order order;
+  final Order? order;
   DateTime? readAt;
   final DateTime createdAt;
 
@@ -33,7 +33,7 @@ class DealNotification {
       text: Translation.fromFieldName('name', json['notice']),
       noticeId: json['notice']['id'],
       readAt: json['read'] == null ? null : toUtc(json['read']),
-      order: Order.fromJson(json['deal']),
+      order: json['deal'] == null ? null : Order.fromJson(json['deal']),
       createdAt: toUtc(json['created_at']),
     );
   }
@@ -57,13 +57,16 @@ class DealNotification {
     return null;
   }
 
-  static Future<int?> read(
-    BuildContext context, {
+  static Future<int?> read({
+    int? id,
     int? dealId,
     int? noticeId,
   }) async {
     var res = await Api().get(
       path: dealId != null && noticeId != null ? '/api/notification/read/$dealId/$noticeId' : '/api/notification/read',
+      queries: {
+        'id': id.toString(),
+      },
     );
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);

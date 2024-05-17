@@ -210,11 +210,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               setState(() {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
-                              if (res!.data!['banned'] == 1) {
+                              if (res!.data!['ban'] == 1) {
                                 if (!context.mounted) return;
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (context) => UserInactiveScreen(details: res.data!['details']),
+                                    builder: (context) => UserInactiveScreen(
+                                      details: res.data!['declined'],
+                                    ),
                                   ),
                                 );
                               }

@@ -19,6 +19,7 @@ import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/icon_text_button.dart';
@@ -336,6 +337,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                       width: MediaQuery.of(context).size.width * 0.29,
                       child: TextButton(
                         onPressed: () async {
+                          await _user.updateUserStatus();
+                          if (!context.mounted) return;
+                          if (!_user.active) {
+                            genericDialog(
+                              context: context,
+                              title: L10n.of(context)!.cannotCreate,
+                              msg: L10n.of(context)!.inactiveUser,
+                            );
+                            return;
+                          }
                           await Api().get(
                             path: '/api/order/check-limit',
                             queries: {

@@ -465,5 +465,9 @@
   "all": "全部",
   "thisMonth": "本月",
   "contactCs2": "聯絡客服",
-  "underReview": "此任務審核中。"
+  "underReview": "此任務審核中。",
+  "inactiveUser": "尚未完成個人資料和認證帳戶",
+  "cannotApply2": "無法提出申請",
+  "cannotCreate": "無法創建任務",
+  "cannotPublish": "無法發佈任務"
 }

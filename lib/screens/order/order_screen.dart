@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
@@ -18,6 +19,7 @@ import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
 import '../../models/tag.dart';
+import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
@@ -46,6 +48,7 @@ class OrderScreen extends StatefulWidget {
 
 class _OrderScreenState extends State<OrderScreen> {
   final _formKey = GlobalKey<FormState>();
+  final User user = GetIt.instance.get<User>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
@@ -327,6 +330,16 @@ class _OrderScreenState extends State<OrderScreen> {
                                     : () async {
                                         closeKeyboard();
                                         if (!_formKey.currentState!.validate()) return;
+                                        await user.updateUserStatus();
+                                        if (!context.mounted) return;
+                                        if (!user.active) {
+                                          genericDialog(
+                                            context: context,
+                                            title: L10n.of(context)!.cannotCreate,
+                                            msg: L10n.of(context)!.inactiveUser,
+                                          );
+                                          return;
+                                        }
                                         context.loaderOverlay.show();
                                         await updateDeal(context).then((dealId) async {
                                           if (!context.mounted) return;
@@ -362,6 +375,16 @@ class _OrderScreenState extends State<OrderScreen> {
                                   : () async {
                                       closeKeyboard();
                                       if (!_formKey.currentState!.validate()) return;
+                                      await user.updateUserStatus();
+                                      if (!context.mounted) return;
+                                      if (!user.active) {
+                                        genericDialog(
+                                          context: context,
+                                          title: L10n.of(context)!.cannotCreate,
+                                          msg: L10n.of(context)!.inactiveUser,
+                                        );
+                                        return;
+                                      }
                                       context.loaderOverlay.show();
                                       await updateDeal(context).then((dealId) async {
                                         if (!context.mounted) return;
@@ -395,6 +418,16 @@ class _OrderScreenState extends State<OrderScreen> {
                                   : () async {
                                       closeKeyboard();
                                       if (!_formKey.currentState!.validate()) return;
+                                      await user.updateUserStatus();
+                                      if (!context.mounted) return;
+                                      if (!user.active) {
+                                        genericDialog(
+                                          context: context,
+                                          title: L10n.of(context)!.cannotCreate,
+                                          msg: L10n.of(context)!.inactiveUser,
+                                        );
+                                        return;
+                                      }
                                       context.loaderOverlay.show();
                                       await updateDeal(context).then((dealId) async {
                                         if (!_notUpdated && dealId != null) {

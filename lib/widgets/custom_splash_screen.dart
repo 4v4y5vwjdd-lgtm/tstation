@@ -1,10 +1,8 @@
-import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../config/definition.dart';
 import '../main.dart';
-import '../utils/network.dart';
 
 class CustomSplashScreen extends StatefulWidget {
   /// Logo of the splash view.

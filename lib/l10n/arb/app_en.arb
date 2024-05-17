@@ -467,5 +467,9 @@
   "all": "All",
   "thisMonth": "This Month",
   "contactCs2": "Customer Support",
-  "underReview": "This deal is currently under review."
+  "underReview": "This deal is currently under review.",
+  "inactiveUser": "Your account is inactive as it is not verified.",
+  "cannotApply2": "Cannot Apply",
+  "cannotCreate": "Cannot Create",
+  "cannotPublish": "Cannot Publish"
 }

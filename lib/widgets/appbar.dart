@@ -170,7 +170,7 @@ AppBar buildAppBar(
       actions: [
         TextButton(
           onPressed: () async {
-            await DealNotification.read(navigatorKey.currentContext!).then((value) {
+            await DealNotification.read().then((value) {
               Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
                 PageRouteBuilder(
                   pageBuilder: (context, animation, secondaryAnimation) => const DealAppLayout(index: 3),

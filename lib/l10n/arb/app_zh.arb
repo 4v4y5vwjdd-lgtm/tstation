@@ -465,5 +465,9 @@
   "all": "全部",
   "thisMonth": "本月",
   "contactCs2": "联络客服",
-  "underReview": "此任务审核中。"
+  "underReview": "此任务审核中。",
+  "inactiveUser": "尚未完成个人资料和认证帐户",
+  "cannotApply2": "无法提出申请",
+  "cannotCreate": "无法创建任务",
+  "cannotPublish": "无法发布任务"
 }

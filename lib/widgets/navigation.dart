@@ -99,11 +99,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_user.isLoggedIn) {
         if (_user.banned) {
-          Map<String, dynamic> details = await _user.fetchDeclinedDetails();
+          Map<String, dynamic> resData = await _user.fetchDeclinedDetails();
           if (!mounted) return;
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (context) => UserInactiveScreen(details: details),
+              builder: (context) => UserInactiveScreen(
+                details: resData['declined'],
+              ),
             ),
           );
         }
@@ -379,6 +381,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                         );
                       } else {
+                        await _user.updateUserStatus();
+                        if (!context.mounted) return;
+                        if (!_user.active) {
+                          genericDialog(
+                            context: context,
+                            title: L10n.of(context)!.cannotCreate,
+                            msg: L10n.of(context)!.inactiveUser,
+                          );
+                          return;
+                        }
                         await Api().get(
                           path: '/api/order/check-limit',
                           queries: {
@@ -606,6 +618,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           );
           break;
         case 2:
+          await _user.updateUserStatus();
+          if (!mounted) return;
+          if (!_user.active) {
+            genericDialog(
+              context: context,
+              title: L10n.of(context)!.cannotCreate,
+              msg: L10n.of(context)!.inactiveUser,
+            );
+            return;
+          }
           if (!context.mounted) return;
           await Api().get(
             path: '/api/order/check-limit',

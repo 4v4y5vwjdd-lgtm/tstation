@@ -399,6 +399,16 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                 );
                                                               },
                                                               () async {
+                                                                await user.updateUserStatus();
+                                                                if (!context.mounted) return;
+                                                                if (!user.active) {
+                                                                  genericDialog(
+                                                                    context: context,
+                                                                    title: L10n.of(context)!.cannotPublish,
+                                                                    msg: L10n.of(context)!.inactiveUser,
+                                                                  );
+                                                                  return;
+                                                                }
                                                                 await Order.publishDeal(
                                                                   context,
                                                                   id: order.id,
@@ -496,6 +506,16 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                   !(order.verify == VerifyStatus.checking ||
                                                                           order.verify == VerifyStatus.warning)
                                                                       ? () async {
+                                                                          await user.updateUserStatus();
+                                                                          if (!context.mounted) return;
+                                                                          if (!user.active) {
+                                                                            genericDialog(
+                                                                              context: context,
+                                                                              title: L10n.of(context)!.cannotPublish,
+                                                                              msg: L10n.of(context)!.inactiveUser,
+                                                                            );
+                                                                            return;
+                                                                          }
                                                                           await Order.publishDeal(
                                                                             context,
                                                                             id: order.id,
@@ -506,7 +526,8 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                               MaterialPageRoute(
                                                                                 builder: (context) =>
                                                                                     const PostDealRecordsScreen(
-                                                                                        tabIndex: 1),
+                                                                                  tabIndex: 1,
+                                                                                ),
                                                                               ),
                                                                             );
                                                                           }

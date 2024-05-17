@@ -236,6 +236,16 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                 ? apply || cancelledDeal
                     ? null
                     : () async {
+                        await _user.updateUserStatus();
+                        if (!context.mounted) return;
+                        if (!_user.active) {
+                          genericDialog(
+                            context: context,
+                            title: L10n.of(context)!.cannotApply2,
+                            msg: L10n.of(context)!.inactiveUser,
+                          );
+                          return;
+                        }
                         if (!_user.isLoggedIn) {
                           Navigator.of(context).push(
                             MaterialPageRoute(

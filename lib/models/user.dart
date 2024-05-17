@@ -57,6 +57,7 @@ class User {
   bool? hasPassword;
   double balance = 0;
   bool banned = false;
+  bool active = true;
 
   String? _token;
   late bool _loggedIn;
@@ -103,9 +104,21 @@ class User {
       path: '/api/report/declined/user/$id',
     );
     if (res?.success ?? false) {
-      return res!.data!['declined'];
+      banned = res!.data!['ban'] == 1;
+      active = res.data!['status'] == 1;
+      return res.data!;
     }
     return {};
+  }
+
+  Future<void> updateUserStatus() async {
+    var res = await Api().get(
+      path: '/api/user/status/$id',
+    );
+    if (res?.success ?? false) {
+      banned = res!.data!['ban'] == 1;
+      active = res.data!['status'] == 1;
+    }
   }
 
   Future<void> fetchUserData(
@@ -135,6 +148,7 @@ class User {
       hasPassword = userData['has_password'];
       balance = double.parse((userData['balance'] ?? 0).toString());
       banned = userData['ban'] == 1;
+      active = userData['status'] == 1;
       avatarImage = await networkImageToTempFile(
         userData['photo_url'],
         userData['photo'],

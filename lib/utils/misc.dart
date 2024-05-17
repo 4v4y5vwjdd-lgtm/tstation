@@ -164,7 +164,7 @@ bool checkWidgetOverlap(GlobalKey widgetKey, GlobalKey otherKey) {
 }
 
 /// Wait for the bool to become true
-Future waitWhile(bool Function() variable, [Duration pollInterval = Duration.zero]) {
+Future waitUntil(bool Function() variable, [Duration pollInterval = Duration.zero]) {
   var completer = Completer();
   void check() {
     if (variable()) {

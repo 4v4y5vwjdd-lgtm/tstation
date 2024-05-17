@@ -1408,6 +1408,18 @@ class L10nZh extends L10n {
 
   @override
   String get underReview => '此任务审核中。';
+
+  @override
+  String get inactiveUser => '尚未完成个人资料和认证帐户';
+
+  @override
+  String get cannotApply2 => '无法提出申请';
+
+  @override
+  String get cannotCreate => '无法创建任务';
+
+  @override
+  String get cannotPublish => '无法发布任务';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2816,4 +2828,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get underReview => '此任務審核中。';
+
+  @override
+  String get inactiveUser => '尚未完成個人資料和認證帳戶';
+
+  @override
+  String get cannotApply2 => '無法提出申請';
+
+  @override
+  String get cannotCreate => '無法創建任務';
+
+  @override
+  String get cannotPublish => '無法發佈任務';
 }

@@ -2799,6 +2799,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'This deal is currently under review.'**
   String get underReview;
+
+  /// No description provided for @inactiveUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is inactive as it is not verified.'**
+  String get inactiveUser;
+
+  /// No description provided for @cannotApply2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Apply'**
+  String get cannotApply2;
+
+  /// No description provided for @cannotCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Create'**
+  String get cannotCreate;
+
+  /// No description provided for @cannotPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Publish'**
+  String get cannotPublish;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

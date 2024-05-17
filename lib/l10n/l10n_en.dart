@@ -1427,4 +1427,16 @@ class L10nEn extends L10n {
 
   @override
   String get underReview => 'This deal is currently under review.';
+
+  @override
+  String get inactiveUser => 'Your account is inactive as it is not verified.';
+
+  @override
+  String get cannotApply2 => 'Cannot Apply';
+
+  @override
+  String get cannotCreate => 'Cannot Create';
+
+  @override
+  String get cannotPublish => 'Cannot Publish';
 }

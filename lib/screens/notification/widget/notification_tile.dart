@@ -15,6 +15,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/layout_box.dart';
 import '../../user_profile/deal_record/review_screen.dart';
+import '../../user_profile/deal_record/user_inactive_screen.dart';
 
 class NotificationTile extends StatefulWidget {
   final DealNotification notification;
@@ -32,63 +33,80 @@ class NotificationTile extends StatefulWidget {
 class _NotificationTileState extends State<NotificationTile> {
   @override
   Widget build(BuildContext context) {
-    final bool hasImage = widget.notification.order.imageUrls.isNotEmpty;
+    final bool hasImage = widget.notification.order?.imageUrls.isNotEmpty ?? false;
     final User user = GetIt.instance.get<User>();
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
         onTap: () async {
-          Review? review = await Order.getReview(recipientId: user.id!, dealId: widget.notification.order.id);
-          if ((widget.notification.order.acceptStatusId == 29 || widget.notification.order.statusId == 18) &&
-              !(review?.published ?? true)) {
-            if (!context.mounted) return;
+          if (widget.notification.order != null) {
             context.loaderOverlay.show();
-            Partner doer = widget.notification.order.finalApplicant!;
-            Partner dealer = widget.notification.order.owner!;
-            bool isOwner = user.id == dealer.id;
-            if (!context.mounted) return;
-            context.loaderOverlay.hide();
-            genericDialog(
-              context: context,
-              title: L10n.of(context)!.reviewFirst,
-              msg: L10n.of(context)!.checkAfterReview,
-              buttonText: L10n.of(context)!.goToReview,
-              onDismissed: () {
+            Review? review = await Order.getReview(recipientId: user.id!, dealId: widget.notification.order!.id);
+            if ((widget.notification.order?.acceptStatusId == 29 || widget.notification.order?.statusId == 18) &&
+                !(review?.published ?? true)) {
+              Partner doer = widget.notification.order!.finalApplicant!;
+              Partner dealer = widget.notification.order!.owner!;
+              bool isOwner = user.id == dealer.id;
+              if (!context.mounted) return;
+              context.loaderOverlay.hide();
+              genericDialog(
+                context: context,
+                title: L10n.of(context)!.reviewFirst,
+                msg: L10n.of(context)!.checkAfterReview,
+                buttonText: L10n.of(context)!.goToReview,
+                onDismissed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => ReviewScreen(
+                        order: widget.notification.order!,
+                        partner: isOwner ? doer : dealer,
+                        payment: widget.notification.order!.payment,
+                        isOwner: isOwner,
+                      ),
+                    ),
+                  );
+                },
+              );
+            } else {
+              if (!context.mounted) return;
+              Widget page = await pagePresetByStatus(
+                order: widget.notification.order!,
+                user: user,
+                cancelId: widget.notification.cancelId,
+                context: context,
+              );
+              if (!context.mounted) return;
+              context.loaderOverlay.hide();
+              if (page is! Container) {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => ReviewScreen(
-                      order: widget.notification.order,
-                      partner: isOwner ? doer : dealer,
-                      payment: widget.notification.order.payment,
-                      isOwner: isOwner,
-                    ),
+                    builder: (context) => page,
                   ),
                 );
-              },
-            );
-          } else {
-            if (!context.mounted) return;
-            Widget page = await pagePresetByStatus(
-              order: widget.notification.order,
-              user: user,
-              cancelId: widget.notification.cancelId,
-              context: context,
-            );
-            if (!context.mounted) return;
-            if (page is! Container) {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => page,
-                ),
-              );
+              }
             }
+          } else {
+            context.loaderOverlay.show();
+            Map<String, dynamic> resData = await user.fetchDeclinedDetails();
+            if (!context.mounted) return;
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => UserInactiveScreen(
+                  details: resData['declined'],
+                ),
+              ),
+            );
+            context.loaderOverlay.hide();
           }
           widget.onRead?.call(
-            await DealNotification.read(
-              context,
-              dealId: widget.notification.order.id,
-              noticeId: widget.notification.noticeId,
-            ),
+            widget.notification.order != null
+                ? await DealNotification.read(
+                    dealId: widget.notification.order!.id,
+                    noticeId: widget.notification.noticeId,
+                  )
+                : await DealNotification.read(
+                    id: widget.notification.id,
+                  ),
           );
           widget.notification.readAt = DateTime.now();
           setState(() {});
@@ -138,9 +156,9 @@ class _NotificationTileState extends State<NotificationTile> {
                             decoration: BoxDecoration(
                               image: DecorationImage(
                                 image: NetworkImage(
-                                  widget.notification.order.thumbUrls.isEmpty
-                                      ? widget.notification.order.imageUrls[0].toString()
-                                      : widget.notification.order.thumbUrls[0].toString(),
+                                  widget.notification.order!.thumbUrls.isEmpty
+                                      ? widget.notification.order!.imageUrls[0].toString()
+                                      : widget.notification.order!.thumbUrls[0].toString(),
                                 ),
                                 fit: BoxFit.cover,
                               ),
@@ -151,15 +169,16 @@ class _NotificationTileState extends State<NotificationTile> {
                               ),
                             ),
                           ),
-                        Expanded(
-                          child: Text(
-                            widget.notification.order.title,
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 12,
+                        if (widget.notification.order != null)
+                          Expanded(
+                            child: Text(
+                              widget.notification.order!.title,
+                              style: TextStyle(
+                                color: AppColor.paragraph,
+                                fontSize: 12,
+                              ),
                             ),
-                          ),
-                        )
+                          )
                       ],
                     ),
                   ],

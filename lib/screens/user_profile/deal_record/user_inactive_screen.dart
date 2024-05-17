@@ -15,22 +15,32 @@ import '../../../widgets/navigation.dart';
 
 class UserInactiveScreen extends StatelessWidget {
   final Map<String, dynamic> details;
-  const UserInactiveScreen({super.key, required this.details});
+  const UserInactiveScreen({
+    super.key,
+    required this.details,
+  });
 
   @override
   Widget build(BuildContext context) {
     final User user = GetIt.instance.get<User>();
     return CustomWillPopScope(
       onWillPop: () async {
-        return false;
+        return !user.banned;
       },
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppColor.primary,
           elevation: 0.0,
-          leading: Container(),
+          leading: user.banned
+              ? Container()
+              : IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios,
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
           title: const Text(
-            '違規賬戶',
+            '審核結果',
             style: TextStyle(
               fontSize: 18.0,
               color: Colors.white,
@@ -43,15 +53,17 @@ class UserInactiveScreen extends StatelessWidget {
           width: MediaQuery.of(context).size.width * 0.8,
           child: FloatingActionButton.extended(
             onPressed: () {
-              if (user.isLoggedIn) {
+              if (user.isLoggedIn && user.banned) {
                 user.logout();
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const DealAppLayout(index: 0),
+                  ),
+                  (route) => false,
+                );
+              } else {
+                Navigator.of(context).pop();
               }
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => const DealAppLayout(index: 0),
-                ),
-                (route) => false,
-              );
             },
             heroTag: null,
             elevation: 0,
@@ -59,7 +71,7 @@ class UserInactiveScreen extends StatelessWidget {
             backgroundColor: AppColor.primary.withOpacity(0.7),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
             label: Text(
-              user.isLoggedIn ? '確定並登出' : '確定',
+              user.isLoggedIn && user.banned ? '確定並登出' : '確定',
               style: const TextStyle(color: Colors.white),
             ),
           ),
@@ -73,44 +85,62 @@ class UserInactiveScreen extends StatelessWidget {
               child: Column(
                 children: [
                   LayoutBox(
-                    title: '您的帳戶已因違規而被禁用',
-                    subtitleWidget: TextButton(
-                      onPressed: () {
-                        userDeclinedCsDialog(
-                          context: context,
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: const Size(0, 0),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Symbols.support_agent,
-                            color: AppColor.primary,
-                            size: 20,
-                          ),
-                          const SizedBox(
-                            width: 3,
-                          ),
-                          Text(
-                            L10n.of(context)!.contactCs2,
-                            style: TextStyle(
-                              color: AppColor.primary,
-                              fontSize: 13,
+                    title: user.banned ? '封鎖賬戶' : '禁用賬戶',
+                    subtitleWidget: user.banned
+                        ? TextButton(
+                            onPressed: () {
+                              userDeclinedCsDialog(
+                                context: context,
+                              );
+                            },
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              minimumSize: const Size(0, 0),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Symbols.support_agent,
+                                  color: AppColor.primary,
+                                  size: 20,
+                                ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
+                                Text(
+                                  L10n.of(context)!.contactCs2,
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                    fontSize: 13,
+                                  ),
+                                )
+                              ],
                             ),
                           )
-                        ],
-                      ),
-                    ),
+                        : null,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                       child: Column(
                         children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  user.banned ? '您的帳戶已被封鎖，如有任何問題，請聯絡客服。' : '您的帳戶已被禁用',
+                                  style: TextStyle(
+                                    color: AppColor.secondary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 5,
+                          ),
                           Row(
                             children: [
                               Flexible(
