@@ -168,7 +168,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => PresetAddressSelectionScreen(
-                          countryCode: int.tryParse(AppLocalization.currentCountryCode!)!,
+                          countryCode: AppLocalization.currentCountryCode!,
                           max: 1,
                           initialValue: _initialValue(),
                           onChanged: (options) {

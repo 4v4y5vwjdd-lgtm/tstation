@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -11,7 +13,6 @@ import '../models/optional.dart';
 import '../models/search_query.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
-import '../screens/settings/location_screen.dart';
 import '../screens/settings/setting_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
@@ -19,6 +20,7 @@ import '../utils/deal.dart';
 import 'keyword_box.dart';
 import 'navigation.dart';
 import 'popup_menu.dart';
+import 'preset_address/preset_address_selection_screen.dart';
 
 /// TODO: refactor
 AppBar buildAppBar(
@@ -35,9 +37,35 @@ AppBar buildAppBar(
       titleSpacing: 0,
       leading: GestureDetector(
         onTap: () {
+          LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
           Navigator.of(navigatorKey.currentContext!).push(
             MaterialPageRoute(
-              builder: (context) => const LocationScreen(),
+              builder: (context) => PresetAddressSelectionScreen(
+                max: 1,
+                countryCode: AppLocalization.currentCountryCode!,
+                submitType: SubmitType.appLocation,
+                onSubmit: (option) async {
+                  if (option != null) {
+                    // Store country code and selected location
+                    lstorage.write(key: 'location', value: jsonEncode(option.toJson()));
+                    lstorage.write(key: 'country', value: option.countryCode.toString());
+                    AppLocalization.currentCountryCode = option.countryCode.toString();
+                    AppLocalization.locationMap = option.toJson();
+                  } else {
+                    if (await lstorage.read(key: 'location') != null) {
+                      lstorage.delete(key: 'location');
+                    }
+                    AppLocalization.locationMap = null;
+                    if (!context.mounted) return;
+                  }
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => const DealAppLayout(index: 0),
+                    ),
+                    (route) => false,
+                  );
+                },
+              ),
             ),
           );
         },

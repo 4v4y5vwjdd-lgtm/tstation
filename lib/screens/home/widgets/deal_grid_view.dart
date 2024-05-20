@@ -74,6 +74,12 @@ class _DealGridViewState extends State<DealGridView> {
         if (AppLocalization.locationMap?['city_code'] != null) {
           query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
         }
+        if (AppLocalization.locationMap?['area_code'] != null) {
+          query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
+        }
+        if (AppLocalization.locationMap?['street_code'] != null) {
+          query_['street_code'] = AppLocalization.locationMap!['street_code'].toString();
+        }
         query['address'] = jsonEncode(query_);
       }
       if (_user.isLoggedIn) {

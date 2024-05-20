@@ -22,6 +22,12 @@ import '../../utils/toast.dart';
 import '../custom_search_delegate.dart';
 import '../layout_box.dart';
 
+// Purpose of the page on submit
+enum SubmitType {
+  order,
+  appLocation,
+}
+
 class PresetAddressSelectionScreen extends StatefulWidget {
   const PresetAddressSelectionScreen({
     super.key,
@@ -30,17 +36,21 @@ class PresetAddressSelectionScreen extends StatefulWidget {
     this.initialValue,
     this.presetList,
     this.onChanged,
+    this.onSubmit,
+    this.submitType = SubmitType.order,
   });
 
-  final int countryCode;
+  final String countryCode;
 
   /// Maximum amount of selection
   final int max;
+  final SubmitType submitType;
 
   final PresetAddress? initialValue;
   final List<PresetAddress>? presetList;
 
   final Function(PresetAddress? options)? onChanged;
+  final Function(PresetAddress? options)? onSubmit;
 
   @override
   State<PresetAddressSelectionScreen> createState() => _PresetAddressSelectionScreenState();
@@ -50,6 +60,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
   PresetAddress? _selectedOption;
   List<PresetAddress> _popularAreaList = [];
   List<PresetAddress> _allList = [];
+  PresetAddress? _country;
   bool _isFetching = true;
   final Map<PresetAddressType, List<PresetAddress>> _address = {
     PresetAddressType.province: [],
@@ -73,9 +84,9 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
   Timer? _debounce;
   final int _debouncetime = 250;
 
-  void _onOptionChanged(PresetAddressType? childType) async {
+  Future<void> _onOptionChanged(PresetAddressType? childType) async {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
-    _debounce = Timer(Duration(milliseconds: _debouncetime), () async {
+    _debounce = Timer(Duration(milliseconds: _isFetching ? 0 : _debouncetime), () async {
       if (childType == PresetAddressType.street) {
         _address[PresetAddressType.street] = await fetchLocationPreset(
               PresetAddressType.street,
@@ -111,6 +122,31 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
             popular: true,
           ) ??
           [];
+      _country = _allList.where((e) => e.type == PresetAddressType.country).firstOrNull;
+      if (AppLocalization.locationMap != null && widget.submitType == SubmitType.appLocation) {
+        _selectedOption = _allList
+            .where((e) => e.type == PresetAddressType.area)
+            .where((e) => e.areaCode.toString() == AppLocalization.locationMap!['area_code'].toString())
+            .firstOrNull;
+        _selectedOption ??= _allList
+            .where((e) => e.type == PresetAddressType.city)
+            .where((e) => e.cityCode.toString() == AppLocalization.locationMap!['city_code'].toString())
+            .firstOrNull;
+        _selectedOption ??= _allList
+            .where((e) => e.type == PresetAddressType.province)
+            .where((e) => e.provinceCode.toString() == AppLocalization.locationMap!['province_code'].toString())
+            .firstOrNull;
+        _onOptionChanged(PresetAddressType.street);
+        await Future.delayed(const Duration(milliseconds: 500));
+        PresetAddress? str = _address[PresetAddressType.street]
+            ?.where(
+              (e) => e.streetCode.toString() == AppLocalization.locationMap!['street_code'].toString(),
+            )
+            .firstOrNull;
+        if (str != null) {
+          _selectedOption = str;
+        }
+      }
       setState(() {
         if (widget.initialValue != null) {
           _selectedOption = widget.initialValue;
@@ -213,8 +249,12 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
           width: 300,
           child: FloatingActionButton.extended(
             onPressed: () {
-              widget.onChanged?.call(_selectedOption);
-              Navigator.of(context).pop();
+              if (widget.onSubmit != null) {
+                widget.onSubmit?.call(_selectedOption);
+              } else {
+                widget.onChanged?.call(_selectedOption);
+                Navigator.of(context).pop();
+              }
             },
             label: Text(
               L10n.of(context)!.confirm,
@@ -263,7 +303,9 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                   SizedBox(
                                     width: MediaQuery.of(context).size.width * 0.6,
                                     child: Text(
-                                      '${L10n.of(context)!.currentSelection}: ${_selectedOption != null ? _selectedOption!.name.get(AppLocalization.currentLocale!) : '無'}',
+                                      widget.submitType == SubmitType.appLocation
+                                          ? '${L10n.of(context)!.currentSelection}: ${_selectedOption != null ? _selectedOption!.name.get(AppLocalization.currentLocale!) : L10n.of(context)!.all2 + _country!.name.get(AppLocalization.currentLocale!)}'
+                                          : '${L10n.of(context)!.currentSelection}: ${_selectedOption != null ? _selectedOption!.name.get(AppLocalization.currentLocale!) : '無'}',
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: AppColor.title,
@@ -335,6 +377,20 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    if (widget.submitType == SubmitType.appLocation)
+                                      Container(
+                                        margin: const EdgeInsets.only(bottom: 5),
+                                        height: 35.0,
+                                        child: LocationOptionButton(
+                                          option: _country!,
+                                          onPressed: (addr) {
+                                            setState(() {
+                                              _selectedOption = null;
+                                            });
+                                          },
+                                          selected: _selectedOption == null,
+                                        ),
+                                      ),
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: 5.0),
                                       child: Text(

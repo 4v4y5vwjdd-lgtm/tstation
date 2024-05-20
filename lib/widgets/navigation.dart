@@ -97,7 +97,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future.delayed(const Duration(milliseconds: 250));
       if (_user.isLoggedIn) {
+        await _user.updateUserStatus();
         if (_user.banned) {
           Map<String, dynamic> resData = await _user.fetchDeclinedDetails();
           if (!mounted) return;
@@ -111,7 +113,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         }
       }
       if (!(_user.hasPassword ?? false) && _user.isLoggedIn) {
-        await Future.delayed(const Duration(milliseconds: 500), () {
+        await Future.delayed(const Duration(milliseconds: 250), () {
           AppToast.warn(L10n.of(context)!.noPassword);
           if (!mounted) return;
           Navigator.of(context).push(
@@ -590,6 +592,21 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   void _onItemClick(int index) async {
     closeKeyboard();
+    if (_user.isLoggedIn) {
+      await _user.updateUserStatus();
+      if (_user.banned) {
+        Map<String, dynamic> resData = await _user.fetchDeclinedDetails();
+        if (!mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => UserInactiveScreen(
+              details: resData['declined'],
+            ),
+          ),
+        );
+      }
+    }
+    if (!mounted) return;
     if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
       Navigator.of(context).push(
         MaterialPageRoute(

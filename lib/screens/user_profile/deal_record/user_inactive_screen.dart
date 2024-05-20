@@ -15,12 +15,10 @@ import '../../../widgets/navigation.dart';
 class UserInactiveScreen extends StatelessWidget {
   final Map<String, dynamic> details;
   final bool? cantLogin;
-  final Map<String, dynamic>? text;
   const UserInactiveScreen({
     super.key,
     required this.details,
     this.cantLogin,
-    this.text,
   });
 
   @override
@@ -68,9 +66,7 @@ class UserInactiveScreen extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  banned
-                                      ? Translation.fromFieldName('name', text!).get(AppLocalization.currentLocale!)
-                                      : '你的帳戶已被禁用，詳細內容如下：',
+                                  banned ? '您的帳戶已被封鎖，詳細內容如下。如有任何問題，請聯絡客服。' : '您的帳戶已被禁用，詳細內容如下：',
                                   style: const TextStyle(
                                     color: Colors.black,
                                     fontSize: 14,

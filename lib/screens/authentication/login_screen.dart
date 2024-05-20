@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
@@ -216,7 +217,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                   MaterialPageRoute(
                                     builder: (context) => UserInactiveScreen(
                                       details: res.data!['declined'],
-                                      text: res.data!['text'],
                                       cantLogin: true,
                                     ),
                                   ),
@@ -226,7 +226,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               User user = _getIt.get<User>();
                               user.login(token: res!.data!['token']);
                               if (context.mounted) {
-                                user.fetchUserData(context).then((_) {
+                                context.loaderOverlay.show();
+                                await user.fetchUserData(context).then((_) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
                                       builder: (context) => const DealAppLayout(index: 4),
@@ -234,6 +235,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     (route) => false,
                                   );
                                 });
+                                if (context.mounted) context.loaderOverlay.hide();
                               }
                             }
                           },

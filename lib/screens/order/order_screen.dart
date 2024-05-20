@@ -317,9 +317,9 @@ class _OrderScreenState extends State<OrderScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        if ((widget.order?.statusId == 11 || widget.order == null) &&
-                            !(widget.order?.verify == VerifyStatus.warning ||
-                                widget.order?.verify == VerifyStatus.checking))
+                        if ((widget.order?.statusId == 11 || widget.order == null) ||
+                            widget.order?.verify == VerifyStatus.warning ||
+                            widget.order?.verify == VerifyStatus.checking)
                           Padding(
                             padding: const EdgeInsets.only(right: 5.0),
                             child: SizedBox(
@@ -366,103 +366,57 @@ class _OrderScreenState extends State<OrderScreen> {
                               ),
                             ),
                           ),
-                        if (widget.order?.verify == VerifyStatus.warning ||
-                            widget.order?.verify == VerifyStatus.checking) ...[
-                          Expanded(
-                            child: FloatingActionButton.extended(
-                              onPressed: _isLoading
-                                  ? null
-                                  : () async {
-                                      closeKeyboard();
-                                      if (!_formKey.currentState!.validate()) return;
-                                      await user.updateUserStatus();
-                                      if (!context.mounted) return;
-                                      if (!user.active) {
-                                        genericDialog(
-                                          context: context,
-                                          title: L10n.of(context)!.cannotCreate,
-                                          msg: L10n.of(context)!.inactiveUser,
+                        Expanded(
+                          child: FloatingActionButton.extended(
+                            onPressed: _isLoading
+                                ? null
+                                : () async {
+                                    closeKeyboard();
+                                    if (!_formKey.currentState!.validate()) return;
+                                    await user.updateUserStatus();
+                                    if (!context.mounted) return;
+                                    if (!user.active) {
+                                      genericDialog(
+                                        context: context,
+                                        title: L10n.of(context)!.cannotCreate,
+                                        msg: L10n.of(context)!.inactiveUser,
+                                      );
+                                      return;
+                                    }
+                                    context.loaderOverlay.show();
+                                    await updateDeal(context).then((dealId) async {
+                                      if (!_notUpdated && dealId != null) {
+                                        if (!context.mounted) return;
+                                        await Order.publishDeal(
+                                          context,
+                                          id: dealId,
+                                          fromCreate: true,
+                                          edit: widget.order != null,
                                         );
-                                        return;
-                                      }
-                                      context.loaderOverlay.show();
-                                      await updateDeal(context).then((dealId) async {
+
                                         if (!context.mounted) return;
                                         Navigator.of(context).pushReplacement(
                                           MaterialPageRoute(
-                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
                                           ),
                                         );
-                                        if (!context.mounted) return;
-                                        context.loaderOverlay.hide();
-                                      });
-                                    },
-                              heroTag: null,
-                              elevation: 0,
-                              highlightElevation: 0,
-                              backgroundColor: _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                              label: Text(
-                                L10n.of(context)!.draft,
-                                style: TextStyle(
-                                  color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ] else ...[
-                          Expanded(
-                            child: FloatingActionButton.extended(
-                              onPressed: _isLoading
-                                  ? null
-                                  : () async {
-                                      closeKeyboard();
-                                      if (!_formKey.currentState!.validate()) return;
-                                      await user.updateUserStatus();
-                                      if (!context.mounted) return;
-                                      if (!user.active) {
-                                        genericDialog(
-                                          context: context,
-                                          title: L10n.of(context)!.cannotCreate,
-                                          msg: L10n.of(context)!.inactiveUser,
-                                        );
-                                        return;
                                       }
-                                      context.loaderOverlay.show();
-                                      await updateDeal(context).then((dealId) async {
-                                        if (!_notUpdated && dealId != null) {
-                                          if (!context.mounted) return;
-                                          await Order.publishDeal(
-                                            context,
-                                            id: dealId,
-                                            fromCreate: true,
-                                            edit: widget.order != null,
-                                          );
-
-                                          if (!context.mounted) return;
-                                          Navigator.of(context).pushReplacement(
-                                            MaterialPageRoute(
-                                              builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                                            ),
-                                          );
-                                        }
-                                        context.loaderOverlay.hide();
-                                      });
-                                    },
-                              heroTag: null,
-                              elevation: 0,
-                              highlightElevation: 0,
-                              backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                              label: Text(
-                                L10n.of(context)!.publish,
-                                style: TextStyle(
-                                  color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
-                                ),
+                                      context.loaderOverlay.hide();
+                                    });
+                                  },
+                            heroTag: null,
+                            elevation: 0,
+                            highlightElevation: 0,
+                            backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                            label: Text(
+                              L10n.of(context)!.publish,
+                              style: TextStyle(
+                                color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
                               ),
                             ),
                           ),
-                        ],
+                        ),
                       ],
                     ),
                     const SizedBox(
