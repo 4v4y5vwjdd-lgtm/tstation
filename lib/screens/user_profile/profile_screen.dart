@@ -310,7 +310,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                                     color: AppColor.title,
                                                   ),
                                                   maxLines: 1,
-                                                  overflow: TextOverflow.fade,
+                                                  overflow: TextOverflow.clip,
                                                   softWrap: false,
                                                 ),
                                               ),

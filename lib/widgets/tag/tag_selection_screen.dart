@@ -318,7 +318,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 5.0),
                                   child: Text(
-                                    L10n.of(context)!.tags,
+                                    L10n.of(context)!.popularTags,
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: AppColor.title,

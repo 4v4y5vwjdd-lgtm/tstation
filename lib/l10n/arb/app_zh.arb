@@ -469,5 +469,7 @@
   "inactiveUser": "尚未完成个人资料和认证帐户",
   "cannotApply2": "无法提出申请",
   "cannotCreate": "无法创建任务",
-  "cannotPublish": "无法发布任务"
+  "cannotPublish": "无法发布任务",
+  "all2": "全",
+  "popularTags": "热门标签"
 }

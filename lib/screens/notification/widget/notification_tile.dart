@@ -39,6 +39,7 @@ class _NotificationTileState extends State<NotificationTile> {
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
         onTap: () async {
+          if (widget.notification.noticeId == 9 || widget.notification.noticeId == 13) return;
           if (widget.notification.order != null) {
             context.loaderOverlay.show();
             Review? review = await Order.getReview(recipientId: user.id!, dealId: widget.notification.order!.id);

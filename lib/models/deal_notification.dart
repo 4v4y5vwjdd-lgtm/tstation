@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 import '../services/api.dart';
 import '../utils/misc.dart';
@@ -62,11 +61,15 @@ class DealNotification {
     int? dealId,
     int? noticeId,
   }) async {
+    Map<String, String>? query;
+    if (id != null) {
+      query = {
+        'id': id.toString(),
+      };
+    }
     var res = await Api().get(
       path: dealId != null && noticeId != null ? '/api/notification/read/$dealId/$noticeId' : '/api/notification/read',
-      queries: {
-        'id': id.toString(),
-      },
+      queries: query,
     );
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);

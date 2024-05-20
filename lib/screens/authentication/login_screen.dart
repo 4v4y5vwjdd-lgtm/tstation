@@ -216,6 +216,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   MaterialPageRoute(
                                     builder: (context) => UserInactiveScreen(
                                       details: res.data!['declined'],
+                                      text: res.data!['text'],
+                                      cantLogin: true,
                                     ),
                                   ),
                                 );

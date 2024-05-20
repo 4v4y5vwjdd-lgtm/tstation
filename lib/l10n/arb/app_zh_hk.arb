@@ -469,5 +469,7 @@
   "inactiveUser": "尚未完成個人資料和認證帳戶",
   "cannotApply2": "無法提出申請",
   "cannotCreate": "無法創建任務",
-  "cannotPublish": "無法發佈任務"
+  "cannotPublish": "無法發佈任務",
+  "all2": "全",
+  "popularTags": "熱門標籤"
 }

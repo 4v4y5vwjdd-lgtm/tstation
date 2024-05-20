@@ -202,66 +202,60 @@ class _DealGridViewState extends State<DealGridView> {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => ViewOrderScreen(
+                                    enableShare: true,
                                     order: deal,
-                                    floatingButtonColor: !isOwner
-                                        ? apply || cancelledDeal
-                                            ? AppColor.paragraph.withOpacity(0.2)
-                                            : AppColor.primary
-                                        : null,
+                                    floatingButtonColor:
+                                        apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
                                     reportable: true,
-                                    floatingButtonText: !isOwner
-                                        ? apply
+                                    floatingButtonText: apply
+                                        ? Text(
+                                            L10n.of(context)!.applied,
+                                            style: TextStyle(
+                                              color: AppColor.paragraph.withOpacity(0.5),
+                                              fontSize: 14,
+                                            ),
+                                          )
+                                        : cancelledDeal
                                             ? Text(
-                                                L10n.of(context)!.applied,
+                                                L10n.of(context)!.cannotApply,
                                                 style: TextStyle(
                                                   color: AppColor.paragraph.withOpacity(0.5),
                                                   fontSize: 14,
                                                 ),
                                               )
-                                            : cancelledDeal
-                                                ? Text(
-                                                    L10n.of(context)!.cannotApply,
-                                                    style: TextStyle(
-                                                      color: AppColor.paragraph.withOpacity(0.5),
-                                                      fontSize: 14,
-                                                    ),
-                                                  )
-                                                : Text(
-                                                    L10n.of(context)!.apply,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 14,
-                                                    ),
-                                                  )
-                                        : null,
-                                    floatingButtonAction: !isOwner
-                                        ? apply || cancelledDeal
-                                            ? null
-                                            : () async {
-                                                await _user.updateUserStatus();
-                                                if (!context.mounted) return;
-                                                if (!_user.active) {
-                                                  genericDialog(
-                                                    context: context,
-                                                    title: L10n.of(context)!.cannotApply2,
-                                                    msg: L10n.of(context)!.inactiveUser,
-                                                  );
-                                                  return;
-                                                }
-                                                if (!_user.isLoggedIn) {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => const AuthenticationScreen(),
-                                                    ),
-                                                  );
-                                                  return;
-                                                }
-                                                applyConfirmationDialog(
-                                                  context: context,
-                                                  order: order,
-                                                );
-                                              }
-                                        : null,
+                                            : Text(
+                                                L10n.of(context)!.apply,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                    floatingButtonAction: apply || cancelledDeal
+                                        ? () {}
+                                        : () async {
+                                            await _user.updateUserStatus();
+                                            if (!context.mounted) return;
+                                            if (!_user.active) {
+                                              genericDialog(
+                                                context: context,
+                                                title: L10n.of(context)!.cannotApply2,
+                                                msg: L10n.of(context)!.inactiveUser,
+                                              );
+                                              return;
+                                            }
+                                            if (!_user.isLoggedIn) {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => const AuthenticationScreen(),
+                                                ),
+                                              );
+                                              return;
+                                            }
+                                            applyConfirmationDialog(
+                                              context: context,
+                                              order: order,
+                                            );
+                                          },
                                     btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
                                   ),
                                 ),

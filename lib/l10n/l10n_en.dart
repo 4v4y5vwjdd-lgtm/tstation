@@ -1439,4 +1439,10 @@ class L10nEn extends L10n {
 
   @override
   String get cannotPublish => 'Cannot Publish';
+
+  @override
+  String get all2 => 'All of ';
+
+  @override
+  String get popularTags => 'Popular Tags';
 }

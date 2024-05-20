@@ -471,5 +471,7 @@
   "inactiveUser": "Your account is inactive as it is not verified.",
   "cannotApply2": "Cannot Apply",
   "cannotCreate": "Cannot Create",
-  "cannotPublish": "Cannot Publish"
+  "cannotPublish": "Cannot Publish",
+  "all2": "All of ",
+  "popularTags": "Popular Tags"
 }

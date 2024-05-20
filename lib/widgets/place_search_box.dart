@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../config/definition.dart';
+import '../enums/preset_address_type.dart';
 import '../exceptions/google_map_api_disabled_exception.dart';
 import '../l10n/l10n.dart';
 import '../models/address.dart';
@@ -84,6 +85,7 @@ class PlaceSearchBox extends StatelessWidget {
             return locationSearchAutoComplete(
               context,
               textEditingValue.text,
+              PresetAddressType.street,
             );
           }
         },

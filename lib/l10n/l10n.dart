@@ -2823,6 +2823,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Cannot Publish'**
   String get cannotPublish;
+
+  /// No description provided for @all2.
+  ///
+  /// In en, this message translates to:
+  /// **'All of '**
+  String get all2;
+
+  /// No description provided for @popularTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Tags'**
+  String get popularTags;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

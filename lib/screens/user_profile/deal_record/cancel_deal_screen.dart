@@ -1,12 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
@@ -47,6 +47,7 @@ class CancelDealScreen extends StatefulWidget {
 
 class _CancelDealScreenState extends State<CancelDealScreen> {
   final TextEditingController _controller = TextEditingController();
+  final GlobalKey _formKey = GlobalKey<FormState>();
   bool validateReason = true;
   final User _user = _getIt.get<User>();
 
@@ -181,105 +182,113 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
-                            ),
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          height: 125,
-                          child: FutureBuilder(
-                              future: future,
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState == ConnectionState.done) {
-                                  return GridView.count(
-                                    primary: false,
-                                    crossAxisCount: 3,
-                                    mainAxisSpacing: 10,
-                                    crossAxisSpacing: 10,
-                                    childAspectRatio: (MediaQuery.of(context).size.width * 0.3) /
-                                        (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
-                                    padding: EdgeInsets.zero,
-                                    children: reasonText.map((text) {
-                                      int index = reasonText.indexOf(text);
-                                      return Container(
-                                        decoration: BoxDecoration(
-                                          color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                          border: Border.all(color: AppColor.primary),
-                                          borderRadius: BorderRadius.circular(5),
+                        FutureBuilder(
+                            future: future,
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState == ConnectionState.done) {
+                                return AlignedGridView.count(
+                                  primary: false,
+                                  shrinkWrap: true,
+                                  padding: EdgeInsets.zero,
+                                  itemCount: reasonText.length,
+                                  crossAxisCount: 3,
+                                  itemBuilder: (context, index) {
+                                    return Container(
+                                      margin: const EdgeInsets.all(5),
+                                      decoration: BoxDecoration(
+                                        color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                        border: Border.all(
+                                          color: validateReason ? AppColor.primary : AppColor.error,
+                                          width: validateReason ? 1 : 1.5,
                                         ),
-                                        child: TextButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              if (selectedReason[index]) {
-                                                selectedReasonIds.remove(reasonId[index]);
-                                              } else {
-                                                selectedReasonIds.add(reasonId[index]);
-                                              }
-                                              selectedReason[index] = !selectedReason[index];
-                                            });
-                                          },
-                                          child: Text(
-                                            text,
-                                            style: TextStyle(
-                                              color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                            textAlign: TextAlign.center,
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: TextButton(
+                                        style: TextButton.styleFrom(
+                                          padding: const EdgeInsets.all(8),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            validateReason = true;
+                                            if (selectedReason[index]) {
+                                              selectedReasonIds.remove(reasonId[index]);
+                                            } else {
+                                              selectedReasonIds.add(reasonId[index]);
+                                            }
+                                            selectedReason[index] = !selectedReason[index];
+                                          });
+                                        },
+                                        child: Text(
+                                          reasonText[index],
+                                          style: TextStyle(
+                                            color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                            fontSize: 14,
                                           ),
+                                          textAlign: TextAlign.center,
                                         ),
-                                      );
-                                    }).toList(),
-                                  );
-                                } else {
-                                  return const Center(
+                                      ),
+                                    );
+                                  },
+                                );
+                              } else {
+                                return const SizedBox(
+                                  height: 100,
+                                  child: Center(
                                     child: CircularProgressIndicator(),
-                                  );
-                                }
-                              }),
-                        ),
+                                  ),
+                                );
+                              }
+                            }),
                         validateReason
                             ? Container()
-                            : Padding(
-                                padding: const EdgeInsets.only(bottom: 8.0),
-                                child: Text(
-                                  L10n.of(context)!.selectReasonException,
-                                  style: const TextStyle(
-                                    color: Color.fromARGB(255, 212, 58, 47),
-                                    fontSize: 13,
-                                  ),
+                            : Text(
+                                L10n.of(context)!.selectReasonException,
+                                style: const TextStyle(
+                                  color: Color.fromARGB(255, 212, 58, 47),
+                                  fontSize: 13,
                                 ),
                               ),
-                        TextFormField(
-                          maxLength: 500,
-                          controller: _controller,
-                          onChanged: (_) => setState(() {
-                            // to update the counterText
-                          }),
-                          maxLines: 5,
-                          keyboardType: TextInputType.multiline,
-                          decoration: OlDealInputDecoration(
-                            counterText: '${_controller.text.length} / 500',
-                            counterStyle: TextStyle(
-                              color: AppColor.paragraph,
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Form(
+                          key: _formKey,
+                          child: TextFormField(
+                            autovalidateMode: AutovalidateMode.onUserInteraction,
+                            maxLength: 500,
+                            controller: _controller,
+                            onChanged: (_) => setState(() {
+                              // to update the counterText
+                            }),
+                            maxLines: 5,
+                            keyboardType: TextInputType.multiline,
+                            decoration: OlDealInputDecoration(
+                              counterText: '${_controller.text.length} / 500',
+                              counterStyle: TextStyle(
+                                color: AppColor.paragraph,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10.0,
+                                horizontal: 10.0,
+                              ),
+                              hintText: L10n.of(context)!.comment,
+                              hintStyle: const TextStyle(
+                                fontSize: 15,
+                              ),
                             ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 10.0,
-                              horizontal: 10.0,
-                            ),
-                            hintText: L10n.of(context)!.comment,
-                            hintStyle: const TextStyle(
+                            style: const TextStyle(
                               fontSize: 15,
                             ),
+                            minLines: 5,
+                            validator: (value) {
+                              if (value == null || value.isEmpty || value.length < 10) {
+                                return L10n.of(context)!.commentLimit;
+                              }
+                              return null;
+                            },
                           ),
-                          style: const TextStyle(
-                            fontSize: 15,
-                          ),
-                          minLines: 5,
-                          validator: (String? value) => null,
                         ),
                       ],
                     ),
@@ -327,6 +336,9 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         setState(() {
                           validateReason = selectedReason.contains(true);
                         });
+                        if (!((_formKey.currentState as FormState).validate())) {
+                          return;
+                        }
                         if (!validateReason) {
                           return;
                         }

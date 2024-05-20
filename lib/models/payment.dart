@@ -36,7 +36,7 @@ class Payment {
       paymentMethod: Translation.fromFieldName('name', json['payment_method']).get(AppLocalization.currentLocale!),
       paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
       refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,
-      refundAmount: json['refund_amount'],
+      refundAmount: double.tryParse(json['refund_amount'].toString()),
       refundTxid: json['refund_txid'],
     );
   }

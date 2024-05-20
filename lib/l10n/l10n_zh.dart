@@ -1420,6 +1420,12 @@ class L10nZh extends L10n {
 
   @override
   String get cannotPublish => '无法发布任务';
+
+  @override
+  String get all2 => '全';
+
+  @override
+  String get popularTags => '热门标签';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2840,4 +2846,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get cannotPublish => '無法發佈任務';
+
+  @override
+  String get all2 => '全';
+
+  @override
+  String get popularTags => '熱門標籤';
 }

@@ -50,16 +50,22 @@ Future<Position?> getCurrentPosition() async {
   }
 }
 
-Future<Iterable<PresetAddress>> locationSearchAutoComplete(BuildContext context, String query) async {
+Future<Iterable<PresetAddress>> locationSearchAutoComplete(
+  BuildContext context,
+  String query,
+  PresetAddressType type,
+) async {
+  Map<String, String?> queries = {
+    'name': query,
+    'type': type.toString(),
+    'country_code': AppLocalization.currentCountryCode,
+  }..removeWhere((key, value) => value == null);
   return http
       .get(
     Uri.https(
       'app.udealideal.com',
       '/api/location/search/auto-complete',
-      {
-        'name': query,
-        'country_code': AppLocalization.currentCountryCode,
-      }..removeWhere((key, value) => value == null),
+      queries,
     ),
     headers: Api().defaultHeaders,
   )
@@ -116,7 +122,8 @@ Future<List<PresetAddress>?> fetchLocationPreset(
           (addr) => PresetAddress(
             name: Translation.fromFieldName('name', addr),
             type: locationType,
-            countryCode: int.tryParse(addr['country_code'].toString()),
+            countryCode: int.tryParse(
+                locationType == PresetAddressType.country ? addr['code'].toString() : addr['country_code'].toString()),
             provinceCode: int.tryParse(locationType == PresetAddressType.province
                 ? addr['code'].toString()
                 : addr['province_code'].toString()),

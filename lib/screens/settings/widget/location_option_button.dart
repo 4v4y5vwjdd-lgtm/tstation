@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/preset_address_type.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../styles/color.dart';
 
@@ -42,7 +44,9 @@ class _LocationOptionButtonState extends State<LocationOptionButton> {
           widget.onPressed?.call(widget.option);
         },
         child: Text(
-          widget.option.name.get(AppLocalization.currentLocale!),
+          widget.option.type == PresetAddressType.country
+              ? L10n.of(context)!.all2 + widget.option.name.get(AppLocalization.currentLocale!)
+              : widget.option.name.get(AppLocalization.currentLocale!),
           style: TextStyle(
             color: widget.selected ? Colors.white : AppColor.primary,
             fontSize: 14,
