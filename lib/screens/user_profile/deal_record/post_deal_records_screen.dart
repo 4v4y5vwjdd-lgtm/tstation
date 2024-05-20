@@ -380,92 +380,58 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                     DealRecord(
                                                       order: order,
                                                       showBorder: true,
-                                                      buttonsOnPressed: !(order.verify == VerifyStatus.checking ||
-                                                              order.verify == VerifyStatus.warning)
-                                                          ? [
-                                                              () {
-                                                                deleteDealDialog(
-                                                                  context: context,
-                                                                  order: order,
-                                                                );
-                                                              },
-                                                              () {
-                                                                Navigator.of(context).push(
-                                                                  MaterialPageRoute(
-                                                                    builder: (context) => OrderScreen(
-                                                                      order: order,
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                              () async {
-                                                                await user.updateUserStatus();
-                                                                if (!context.mounted) return;
-                                                                if (!user.active) {
-                                                                  genericDialog(
-                                                                    context: context,
-                                                                    title: L10n.of(context)!.cannotPublish,
-                                                                    msg: L10n.of(context)!.inactiveUser,
-                                                                  );
-                                                                  return;
-                                                                }
-                                                                await Order.publishDeal(
-                                                                  context,
-                                                                  id: order.id,
-                                                                  fromCreate: false,
-                                                                );
-                                                                if (context.mounted) {
-                                                                  Navigator.of(context).pushReplacement(
-                                                                    MaterialPageRoute(
-                                                                      builder: (context) =>
-                                                                          const PostDealRecordsScreen(tabIndex: 1),
-                                                                    ),
-                                                                  );
-                                                                }
-                                                              },
-                                                            ]
-                                                          : [
-                                                              () {
-                                                                deleteDealDialog(
-                                                                  context: context,
-                                                                  order: order,
-                                                                );
-                                                              },
-                                                              null,
-                                                              () {
-                                                                Navigator.of(context).push(
-                                                                  MaterialPageRoute(
-                                                                    builder: (context) => OrderScreen(
-                                                                      order: order,
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                            ],
-                                                      buttonsTexts: !(order.verify == VerifyStatus.checking ||
-                                                              order.verify == VerifyStatus.warning)
-                                                          ? [
-                                                              L10n.of(context)!.deleteDeal,
-                                                              L10n.of(context)!.editDeal,
-                                                              L10n.of(context)!.publish,
-                                                            ]
-                                                          : [
-                                                              L10n.of(context)!.deleteDeal,
-                                                              '',
-                                                              L10n.of(context)!.editDeal,
-                                                            ],
-                                                      buttonsColors: !(order.verify == VerifyStatus.checking ||
-                                                              order.verify == VerifyStatus.warning)
-                                                          ? [
-                                                              AppColor.paragraph,
-                                                              AppColor.paragraph,
-                                                              AppColor.primary,
-                                                            ]
-                                                          : [
-                                                              AppColor.paragraph,
-                                                              Colors.transparent,
-                                                              AppColor.paragraph,
-                                                            ],
+                                                      buttonsOnPressed: [
+                                                        () {
+                                                          deleteDealDialog(
+                                                            context: context,
+                                                            order: order,
+                                                          );
+                                                        },
+                                                        () {
+                                                          Navigator.of(context).push(
+                                                            MaterialPageRoute(
+                                                              builder: (context) => OrderScreen(
+                                                                order: order,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        },
+                                                        () async {
+                                                          await user.updateUserStatus();
+                                                          if (!context.mounted) return;
+                                                          if (!user.active) {
+                                                            genericDialog(
+                                                              context: context,
+                                                              title: L10n.of(context)!.cannotPublish,
+                                                              msg: L10n.of(context)!.inactiveUser,
+                                                            );
+                                                            return;
+                                                          }
+                                                          await Order.publishDeal(
+                                                            context,
+                                                            id: order.id,
+                                                            fromCreate: false,
+                                                          );
+                                                          if (context.mounted) {
+                                                            Navigator.of(context).pushReplacement(
+                                                              MaterialPageRoute(
+                                                                builder: (context) =>
+                                                                    const PostDealRecordsScreen(tabIndex: 1),
+                                                              ),
+                                                            );
+                                                          }
+                                                        },
+                                                      ],
+                                                      buttonsTexts: [
+                                                        L10n.of(context)!.deleteDeal,
+                                                        L10n.of(context)!.editDeal,
+                                                        L10n.of(context)!.publish,
+                                                      ],
+                                                      buttonsColors: [
+                                                        AppColor.paragraph,
+                                                        AppColor.paragraph,
+                                                        AppColor.primary,
+                                                      ],
                                                       buttonOutlined: const [
                                                         true,
                                                         false,
@@ -502,37 +468,32 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                                                 ),
                                                               ),
                                                               secondaryButtonColor: AppColor.primary,
-                                                              secondaryButtonAction:
-                                                                  !(order.verify == VerifyStatus.checking ||
-                                                                          order.verify == VerifyStatus.warning)
-                                                                      ? () async {
-                                                                          await user.updateUserStatus();
-                                                                          if (!context.mounted) return;
-                                                                          if (!user.active) {
-                                                                            genericDialog(
-                                                                              context: context,
-                                                                              title: L10n.of(context)!.cannotPublish,
-                                                                              msg: L10n.of(context)!.inactiveUser,
-                                                                            );
-                                                                            return;
-                                                                          }
-                                                                          await Order.publishDeal(
-                                                                            context,
-                                                                            id: order.id,
-                                                                            fromCreate: false,
-                                                                          );
-                                                                          if (context.mounted) {
-                                                                            Navigator.of(context).pushReplacement(
-                                                                              MaterialPageRoute(
-                                                                                builder: (context) =>
-                                                                                    const PostDealRecordsScreen(
-                                                                                  tabIndex: 1,
-                                                                                ),
-                                                                              ),
-                                                                            );
-                                                                          }
-                                                                        }
-                                                                      : null,
+                                                              secondaryButtonAction: () async {
+                                                                await user.updateUserStatus();
+                                                                if (!context.mounted) return;
+                                                                if (!user.active) {
+                                                                  genericDialog(
+                                                                    context: context,
+                                                                    title: L10n.of(context)!.cannotPublish,
+                                                                    msg: L10n.of(context)!.inactiveUser,
+                                                                  );
+                                                                  return;
+                                                                }
+                                                                await Order.publishDeal(
+                                                                  context,
+                                                                  id: order.id,
+                                                                  fromCreate: false,
+                                                                );
+                                                                if (context.mounted) {
+                                                                  Navigator.of(context).pushReplacement(
+                                                                    MaterialPageRoute(
+                                                                      builder: (context) => const PostDealRecordsScreen(
+                                                                        tabIndex: 1,
+                                                                      ),
+                                                                    ),
+                                                                  );
+                                                                }
+                                                              },
                                                             );
                                                           }),
                                                         );
