@@ -14,6 +14,7 @@ import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/layout_box.dart';
+import '../../../widgets/navigation.dart';
 import '../../user_profile/deal_record/review_screen.dart';
 import '../../user_profile/deal_record/user_inactive_screen.dart';
 
@@ -99,6 +100,13 @@ class _NotificationTileState extends State<NotificationTile> {
               );
               context.loaderOverlay.hide();
             }
+          } else {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const DealAppLayout(index: 0),
+              ),
+              (route) => false,
+            );
           }
           widget.onRead?.call(
             widget.notification.order != null

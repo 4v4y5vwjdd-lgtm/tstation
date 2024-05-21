@@ -88,7 +88,7 @@ class DealRecord extends StatelessWidget {
                           ? MainAxisAlignment.spaceBetween
                           : MainAxisAlignment.end,
                   children: [
-                    if ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify))
+                    if ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) && displayStatus == null)
                       Text(
                         order.verify == VerifyStatus.checking
                             ? L10n.of(context)!.underReview

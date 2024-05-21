@@ -45,7 +45,6 @@ Future<Widget> pagePresetByStatus({
   }
   // cancel deal case
   if ((isOwner && order.statusId != 12) || !isOwner || cancelId != null) {
-    print('enter');
     if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && (cancelId_ != null || cancelId != null)) {
       context.loaderOverlay.show();
       Cancellation? cancellation = await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
@@ -93,6 +92,9 @@ Future<Widget> pagePresetByStatus({
       );
     }
   }
+
+  if (user.id != order.owner?.id && user.id != order.finalApplicant?.id) return Container();
+
   switch (statusId) {
     case 11:
       return ViewOrderScreen(
