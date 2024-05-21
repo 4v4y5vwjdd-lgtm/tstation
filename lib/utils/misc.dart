@@ -32,10 +32,10 @@ NumberFormat currency = NumberFormat('#,##0.##', 'en_US');
 
 String priceFormat({
   required num price,
-  required String locale,
+  required SupportedLocale locale,
   required BuildContext context,
 }) {
-  if (locale == 'en') {
+  if (locale == SupportedLocale.en) {
     if (price >= 10000) {
       int k = price ~/ 1000;
       return '${L10n.of(context)!.around}\$$k${L10n.of(context)!.k}';

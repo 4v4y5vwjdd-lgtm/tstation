@@ -39,65 +39,66 @@ class _NotificationTileState extends State<NotificationTile> {
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
         onTap: () async {
-          if (widget.notification.noticeId == 9 || widget.notification.noticeId == 13) return;
-          if (widget.notification.order != null) {
-            context.loaderOverlay.show();
-            Review? review = await Order.getReview(recipientId: user.id!, dealId: widget.notification.order!.id);
-            if ((widget.notification.order?.acceptStatusId == 29 || widget.notification.order?.statusId == 18) &&
-                !(review?.published ?? true)) {
-              Partner doer = widget.notification.order!.finalApplicant!;
-              Partner dealer = widget.notification.order!.owner!;
-              bool isOwner = user.id == dealer.id;
-              if (!context.mounted) return;
-              context.loaderOverlay.hide();
-              genericDialog(
-                context: context,
-                title: L10n.of(context)!.reviewFirst,
-                msg: L10n.of(context)!.checkAfterReview,
-                buttonText: L10n.of(context)!.goToReview,
-                onDismissed: () {
+          if (!(widget.notification.noticeId == 9 || widget.notification.noticeId == 13)) {
+            if (widget.notification.order != null) {
+              context.loaderOverlay.show();
+              Review? review = await Order.getReview(recipientId: user.id!, dealId: widget.notification.order!.id);
+              if ((widget.notification.order?.acceptStatusId == 29 || widget.notification.order?.statusId == 18) &&
+                  !(review?.published ?? true)) {
+                Partner doer = widget.notification.order!.finalApplicant!;
+                Partner dealer = widget.notification.order!.owner!;
+                bool isOwner = user.id == dealer.id;
+                if (!context.mounted) return;
+                context.loaderOverlay.hide();
+                genericDialog(
+                  context: context,
+                  title: L10n.of(context)!.reviewFirst,
+                  msg: L10n.of(context)!.checkAfterReview,
+                  buttonText: L10n.of(context)!.goToReview,
+                  onDismissed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ReviewScreen(
+                          order: widget.notification.order!,
+                          partner: isOwner ? doer : dealer,
+                          payment: widget.notification.order!.payment,
+                          isOwner: isOwner,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              } else {
+                if (!context.mounted) return;
+                Widget page = await pagePresetByStatus(
+                  order: widget.notification.order!,
+                  user: user,
+                  cancelId: widget.notification.cancelId,
+                  context: context,
+                );
+                if (!context.mounted) return;
+                context.loaderOverlay.hide();
+                if (page is! Container) {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => ReviewScreen(
-                        order: widget.notification.order!,
-                        partner: isOwner ? doer : dealer,
-                        payment: widget.notification.order!.payment,
-                        isOwner: isOwner,
-                      ),
+                      builder: (context) => page,
                     ),
                   );
-                },
-              );
-            } else {
-              if (!context.mounted) return;
-              Widget page = await pagePresetByStatus(
-                order: widget.notification.order!,
-                user: user,
-                cancelId: widget.notification.cancelId,
-                context: context,
-              );
-              if (!context.mounted) return;
-              context.loaderOverlay.hide();
-              if (page is! Container) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => page,
-                  ),
-                );
+                }
               }
-            }
-          } else {
-            context.loaderOverlay.show();
-            Map<String, dynamic> resData = await user.fetchDeclinedDetails();
-            if (!context.mounted) return;
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => UserInactiveScreen(
-                  details: resData['declined'],
+            } else {
+              context.loaderOverlay.show();
+              Map<String, dynamic> resData = await user.fetchDeclinedDetails();
+              if (!context.mounted) return;
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => UserInactiveScreen(
+                    details: resData['declined'],
+                  ),
                 ),
-              ),
-            );
-            context.loaderOverlay.hide();
+              );
+              context.loaderOverlay.hide();
+            }
           }
           widget.onRead?.call(
             widget.notification.order != null

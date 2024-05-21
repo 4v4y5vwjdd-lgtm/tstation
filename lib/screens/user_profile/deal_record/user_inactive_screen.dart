@@ -62,6 +62,7 @@ class UserInactiveScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
@@ -81,10 +82,11 @@ class UserInactiveScreen extends StatelessWidget {
                             height: 8,
                           ),
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Flexible(
                                 child: Wrap(
-                                  runSpacing: 5,
+                                  runSpacing: 2,
                                   children: [
                                     Text(
                                       '${L10n.of(context)!.reason}: ',
@@ -111,22 +113,24 @@ class UserInactiveScreen extends StatelessWidget {
                           const SizedBox(
                             height: 8,
                           ),
-                          Row(
-                            children: [
-                              Text(
-                                '${L10n.of(context)!.comment.replaceAll(RegExp(r'\.'), '')}: ',
-                                style: const TextStyle(
-                                  fontSize: 14,
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${L10n.of(context)!.comment.replaceAll(RegExp(r'\.'), '')}: ',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                details['comment'],
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
+                                TextSpan(
+                                  text: details['comment'],
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           )
                         ],
                       ),

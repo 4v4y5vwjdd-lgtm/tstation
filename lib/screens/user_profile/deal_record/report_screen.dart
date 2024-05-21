@@ -242,6 +242,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         child: DealRecord(
                           order: widget.order!,
                           showBorder: false,
+                          disableDate: true,
                         ),
                       ),
                 const SizedBox(

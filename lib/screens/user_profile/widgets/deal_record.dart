@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../../../config/definition.dart';
+import '../../../enums/verify_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
@@ -81,8 +83,21 @@ class DealRecord extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: displayStatus != null ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
+                  mainAxisAlignment:
+                      (displayStatus != null || [VerifyStatus.checking, VerifyStatus.warning].contains(order.verify))
+                          ? MainAxisAlignment.spaceBetween
+                          : MainAxisAlignment.end,
                   children: [
+                    if ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify))
+                      Text(
+                        order.verify == VerifyStatus.checking
+                            ? L10n.of(context)!.underReview
+                            : L10n.of(context)!.dealWarnedEdit,
+                        style: TextStyle(
+                          color: AppColor.warning,
+                          fontSize: 12,
+                        ),
+                      ),
                     if (!disableDate)
                       Text(
                         customTime != null
@@ -226,7 +241,7 @@ class DealRecord extends StatelessWidget {
                                   priceFormat(
                                     context: context,
                                     price: order.price,
-                                    locale: Localizations.localeOf(context).toString(),
+                                    locale: AppLocalization.currentLocale!,
                                   ),
                                   style: TextStyle(
                                     fontSize: 16,
@@ -237,6 +252,9 @@ class DealRecord extends StatelessWidget {
                               ],
                             ),
                           ] else ...[
+                            const SizedBox(
+                              height: 5,
+                            ),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -386,7 +404,7 @@ class DealRecord extends StatelessWidget {
                                               priceFormat(
                                                 context: context,
                                                 price: order.price,
-                                                locale: Localizations.localeOf(context).toString(),
+                                                locale: AppLocalization.currentLocale!,
                                               ),
                                               style: TextStyle(
                                                 fontSize: 16,

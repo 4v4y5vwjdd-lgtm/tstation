@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/user.dart';
@@ -301,7 +302,7 @@ class DealList extends StatelessWidget {
                                       priceFormat(
                                         context: context,
                                         price: order.price,
-                                        locale: Localizations.localeOf(context).toString(),
+                                        locale: AppLocalization.currentLocale!,
                                       ),
                                       style: TextStyle(
                                         fontSize: 16,
