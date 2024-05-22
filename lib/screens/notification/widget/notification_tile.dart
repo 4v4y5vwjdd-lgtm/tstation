@@ -13,10 +13,11 @@ import '../../../styles/color.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../user_profile/deal_record/review_screen.dart';
-import '../../user_profile/deal_record/user_inactive_screen.dart';
+import '../../user_profile/user_inactive_screen.dart';
 
 class NotificationTile extends StatefulWidget {
   final DealNotification notification;
@@ -34,17 +35,23 @@ class NotificationTile extends StatefulWidget {
 class _NotificationTileState extends State<NotificationTile> {
   @override
   Widget build(BuildContext context) {
-    final bool hasImage = widget.notification.order?.imageUrls.isNotEmpty ?? false;
+    final bool hasImage =
+        widget.notification.order?.imageUrls.isNotEmpty ?? false;
     final User user = GetIt.instance.get<User>();
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
         onTap: () async {
-          if (!(widget.notification.noticeId == 9 || widget.notification.noticeId == 13)) {
+          // TODO update to identify with noticeId instead, current logic is difficult to read
+          if (!(widget.notification.noticeId == 9 ||
+              widget.notification.noticeId == 13)) {
             if (widget.notification.order != null) {
               context.loaderOverlay.show();
-              Review? review = await Order.getReview(recipientId: user.id!, dealId: widget.notification.order!.id);
-              if ((widget.notification.order?.acceptStatusId == 29 || widget.notification.order?.statusId == 18) &&
+              // check for unpublished review
+              Review? review = await Order.getReview(
+                  recipientId: user.id!, dealId: widget.notification.order!.id);
+              if ((widget.notification.order?.acceptStatusId == 29 ||
+                      widget.notification.order?.statusId == 18) &&
                   !(review?.published ?? true)) {
                 Partner doer = widget.notification.order!.finalApplicant!;
                 Partner dealer = widget.notification.order!.owner!;
@@ -70,6 +77,12 @@ class _NotificationTileState extends State<NotificationTile> {
                   },
                 );
               } else {
+                // non-review case
+                if (widget.notification.noticeId == 6 &&
+                    !applied(
+                        widget.notification.order?.applicantsId, user.id)) {
+                  AppToast.alert('您已經取消申請');
+                }
                 if (!context.mounted) return;
                 Widget page = await pagePresetByStatus(
                   order: widget.notification.order!,
@@ -88,6 +101,7 @@ class _NotificationTileState extends State<NotificationTile> {
                 }
               }
             } else {
+              // user status case
               context.loaderOverlay.show();
               Map<String, dynamic> resData = await user.fetchDeclinedDetails();
               if (!context.mounted) return;
@@ -101,6 +115,7 @@ class _NotificationTileState extends State<NotificationTile> {
               context.loaderOverlay.hide();
             }
           } else {
+            // go to homepage case
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                 builder: (context) => const DealAppLayout(index: 0),
@@ -136,7 +151,8 @@ class _NotificationTileState extends State<NotificationTile> {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: Text(
-                              widget.notification.text.get(AppLocalization.currentLocale!),
+                              widget.notification.text
+                                  .get(AppLocalization.currentLocale!),
                               style: const TextStyle(
                                 fontSize: 17,
                               ),
@@ -167,8 +183,10 @@ class _NotificationTileState extends State<NotificationTile> {
                               image: DecorationImage(
                                 image: NetworkImage(
                                   widget.notification.order!.thumbUrls.isEmpty
-                                      ? widget.notification.order!.imageUrls[0].toString()
-                                      : widget.notification.order!.thumbUrls[0].toString(),
+                                      ? widget.notification.order!.imageUrls[0]
+                                          .toString()
+                                      : widget.notification.order!.thumbUrls[0]
+                                          .toString(),
                                 ),
                                 fit: BoxFit.cover,
                               ),

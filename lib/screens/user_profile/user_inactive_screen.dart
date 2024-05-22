@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-import '../../../config/definition.dart';
-import '../../../l10n/l10n.dart';
-import '../../../models/translation.dart';
-import '../../../models/user.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../../../utils/dialog.dart';
-import '../../../widgets/layout_box.dart';
-import '../../../widgets/navigation.dart';
+import '../../config/definition.dart';
+import '../../l10n/l10n.dart';
+import '../../models/translation.dart';
+import '../../models/user.dart';
+import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
+import '../../widgets/layout_box.dart';
+import '../../widgets/navigation.dart';
 
 class UserInactiveScreen extends StatelessWidget {
   final Map<String, dynamic> details;
@@ -68,7 +68,9 @@ class UserInactiveScreen extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  banned ? '您的帳戶已被封鎖，詳細內容如下。如有任何問題，請聯絡客服。' : '您的帳戶已被禁用，詳細內容如下：',
+                                  banned
+                                      ? '您的帳戶已被封鎖，詳細內容如下。如有任何問題，請聯絡客服。'
+                                      : '您的帳戶已被禁用，詳細內容如下：',
                                   style: const TextStyle(
                                     color: Colors.black,
                                     fontSize: 14,
@@ -117,7 +119,8 @@ class UserInactiveScreen extends StatelessWidget {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: '${L10n.of(context)!.comment.replaceAll(RegExp(r'\.'), '')}: ',
+                                  text:
+                                      '${L10n.of(context)!.comment.replaceAll(RegExp(r'\.'), '')}: ',
                                   style: const TextStyle(
                                     fontSize: 14,
                                   ),
@@ -183,7 +186,8 @@ class UserInactiveScreen extends StatelessWidget {
                           user.logout();
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
-                              builder: (context) => const DealAppLayout(index: 0),
+                              builder: (context) =>
+                                  const DealAppLayout(index: 0),
                             ),
                             (route) => false,
                           );
@@ -195,7 +199,8 @@ class UserInactiveScreen extends StatelessWidget {
                       elevation: 0,
                       highlightElevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5)),
                       label: const Text(
                         '知道了',
                         style: TextStyle(color: Colors.white),

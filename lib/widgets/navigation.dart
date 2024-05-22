@@ -22,7 +22,7 @@ import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_screen.dart';
-import '../screens/user_profile/deal_record/user_inactive_screen.dart';
+import '../screens/user_profile/user_inactive_screen.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/settings/setting_screen.dart';
 import '../services/api.dart';
@@ -90,8 +90,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int lastTime = 0;
   DateTime? currentBackPressTime;
   final User _user = _getIt.get<User>();
-  late final currentCountry =
-      AppLocalization.countries!.where((country) => country['code'] == AppLocalization.currentCountryCode).first;
+  late final currentCountry = AppLocalization.countries!
+      .where((country) => country['code'] == AppLocalization.currentCountryCode)
+      .first;
   List<PopupMenuEntry> popupMenuItems = [];
 
   @override
@@ -126,7 +127,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       Global.notificationCount = await DealNotification.count();
       setState(() {});
     });
-    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
+    AppLocalization.currentLocale =
+        AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
     _currentIndex = widget.index;
     super.initState();
   }
@@ -339,7 +341,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         if (widget.lastIndex != null) {
           Navigator.of(context).pushAndRemoveUntil(
             PageRouteBuilder(
-              pageBuilder: (context, animation1, animation2) => DealAppLayout(index: widget.lastIndex!),
+              pageBuilder: (context, animation1, animation2) =>
+                  DealAppLayout(index: widget.lastIndex!),
               transitionDuration: Duration.zero,
               reverseTransitionDuration: Duration.zero,
             ),
@@ -348,7 +351,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           return true;
         } else {
           DateTime now = DateTime.now();
-          if (currentBackPressTime == null || now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
+          if (currentBackPressTime == null ||
+              now.difference(currentBackPressTime!) >
+                  const Duration(seconds: 2)) {
             currentBackPressTime = now;
             AppToast.warn(L10n.of(context)!.pressAgainToQuit);
             return false;
@@ -498,7 +503,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                       ),
                     ),
-                    if (Global.notificationCount != null && Global.notificationCount! > 0)
+                    if (Global.notificationCount != null &&
+                        Global.notificationCount! > 0)
                       Transform.translate(
                         offset: const Offset(14, -6),
                         child: Container(
@@ -513,8 +519,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            (Global.notificationCount ?? 0) > 99 ? '99+' : Global.notificationCount.toString(),
-                            style: const TextStyle(color: Colors.white, fontSize: 9),
+                            (Global.notificationCount ?? 0) > 99
+                                ? '99+'
+                                : Global.notificationCount.toString(),
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -533,7 +542,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                       ),
                     ),
-                    if (Global.notificationCount != null && Global.notificationCount! > 0)
+                    if (Global.notificationCount != null &&
+                        Global.notificationCount! > 0)
                       Transform.translate(
                         offset: const Offset(14, -6),
                         child: Container(
@@ -548,8 +558,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            (Global.notificationCount ?? 0) > 99 ? '99+' : Global.notificationCount.toString(),
-                            style: const TextStyle(color: Colors.white, fontSize: 9),
+                            (Global.notificationCount ?? 0) > 99
+                                ? '99+'
+                                : Global.notificationCount.toString(),
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -607,7 +620,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       }
     }
     if (!mounted) return;
-    if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
+    if (!_getIt<User>().isLoggedIn &&
+        pages[index] is! HomeScreen &&
+        pages[index] is! SearchScreen) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),
