@@ -53,7 +53,8 @@ class _ReportScreenState extends State<ReportScreen> {
 
   List<String> reasonText = [];
   List<int> reasonId = [];
-  late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
+  late List<bool> selectedReason =
+      List.generate(reasonText.length, (index) => false);
   List<int> selectedReasonIds = [];
 
   late DateTime _startTime;
@@ -74,7 +75,8 @@ class _ReportScreenState extends State<ReportScreen> {
         ? await Partner.getReportReason(context)
         : await Order.getReportReason())) {
       reasonText.add(
-        Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
+        Translation.fromFieldName('name', reason)
+            .get(AppLocalization.currentLocale!),
       );
       reasonId.add(reason['id']);
     }
@@ -134,7 +136,8 @@ class _ReportScreenState extends State<ReportScreen> {
                                 width: MediaQuery.of(context).size.width * 0.28,
                                 child: CircleAvatar(
                                   radius: 42.0,
-                                  backgroundImage: NetworkImage(widget.partner!.avatar),
+                                  backgroundImage:
+                                      NetworkImage(widget.partner!.avatar),
                                   backgroundColor: Colors.transparent,
                                 ),
                               ),
@@ -156,23 +159,29 @@ class _ReportScreenState extends State<ReportScreen> {
                                     children: [
                                       Text(
                                         '${L10n.of(context)!.registerDate}: ',
-                                        style: const TextStyle(color: Colors.black),
+                                        style: const TextStyle(
+                                            color: Colors.black),
                                         strutStyle: const StrutStyle(
                                           height: 1.4,
                                         ),
                                       ),
                                       Text(
                                         DateFormat('yyyy-MM-dd')
-                                            .format(DateTime.parse(widget.partner!.registerDate))
+                                            .format(DateTime.parse(
+                                                widget.partner!.registerDate))
                                             .toString(),
-                                        style: TextStyle(color: AppColor.primary),
+                                        style:
+                                            TextStyle(color: AppColor.primary),
                                         strutStyle: const StrutStyle(
                                           height: 1.4,
                                         ),
                                       ),
                                     ],
                                   ),
-                                  widget.partner!.description == null || (widget.partner!.description?.isEmpty ?? true)
+                                  widget.partner!.description == null ||
+                                          (widget.partner!.description
+                                                  ?.isEmpty ??
+                                              true)
                                       ? Container()
                                       : InfoPopupWidget(
                                           onControllerCreated: (controller) {
@@ -181,25 +190,34 @@ class _ReportScreenState extends State<ReportScreen> {
                                             });
                                           },
                                           contentOffset: Offset(
-                                            -MediaQuery.of(context).size.width * 0.1,
+                                            -MediaQuery.of(context).size.width *
+                                                0.1,
                                             3,
                                           ),
                                           indicatorOffset: Offset(
-                                            -MediaQuery.of(context).size.width * 0.165,
+                                            -MediaQuery.of(context).size.width *
+                                                0.165,
                                             3,
                                           ),
-                                          dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                          dismissTriggerBehavior:
+                                              PopupDismissTriggerBehavior
+                                                  .manuel,
                                           customContent: () => Container(
-                                            width: MediaQuery.of(context).size.width * 0.9,
+                                            width: MediaQuery.of(context)
+                                                    .size
+                                                    .width *
+                                                0.9,
                                             decoration: BoxDecoration(
                                               color: Colors.white,
-                                              borderRadius: BorderRadius.circular(8),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
                                               border: Border.all(
                                                 color: Colors.grey,
                                               ),
                                             ),
                                             padding: const EdgeInsets.all(8),
-                                            child: Text(widget.partner!.description!),
+                                            child: Text(
+                                                widget.partner!.description!),
                                           ),
                                           arrowTheme: InfoPopupArrowTheme(
                                             color: AppColor.primary,
@@ -207,7 +225,8 @@ class _ReportScreenState extends State<ReportScreen> {
                                           child: GestureDetector(
                                             onTap: () {
                                               _popupController.isShowing
-                                                  ? _popupController.dismissInfoPopup()
+                                                  ? _popupController
+                                                      .dismissInfoPopup()
                                                   : _popupController.show();
                                             },
                                             child: SizedBox(
@@ -216,9 +235,11 @@ class _ReportScreenState extends State<ReportScreen> {
                                                 children: [
                                                   Expanded(
                                                     child: Text(
-                                                      widget.partner!.description!,
+                                                      widget.partner!
+                                                          .description!,
                                                       maxLines: 1,
-                                                      overflow: TextOverflow.fade,
+                                                      overflow:
+                                                          TextOverflow.fade,
                                                       softWrap: false,
                                                     ),
                                                   ),
@@ -268,7 +289,8 @@ class _ReportScreenState extends State<ReportScreen> {
                         FutureBuilder(
                           future: future,
                           builder: (context, snapshot) {
-                            if (snapshot.connectionState == ConnectionState.done) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.done) {
                               return AlignedGridView.count(
                                 primary: false,
                                 shrinkWrap: true,
@@ -279,9 +301,13 @@ class _ReportScreenState extends State<ReportScreen> {
                                   return Container(
                                     margin: const EdgeInsets.all(5),
                                     decoration: BoxDecoration(
-                                      color: selectedReason[index] ? AppColor.primary : Colors.white,
+                                      color: selectedReason[index]
+                                          ? AppColor.primary
+                                          : Colors.white,
                                       border: Border.all(
-                                        color: validateReason ? AppColor.primary : AppColor.error,
+                                        color: validateReason
+                                            ? AppColor.primary
+                                            : AppColor.error,
                                         width: validateReason ? 1 : 1.5,
                                       ),
                                       borderRadius: BorderRadius.circular(5),
@@ -290,23 +316,29 @@ class _ReportScreenState extends State<ReportScreen> {
                                       style: TextButton.styleFrom(
                                         padding: const EdgeInsets.all(8),
                                         minimumSize: Size.zero,
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
                                       ),
                                       onPressed: () {
                                         setState(() {
                                           validateReason = true;
                                           if (selectedReason[index]) {
-                                            selectedReasonIds.remove(reasonId[index]);
+                                            selectedReasonIds
+                                                .remove(reasonId[index]);
                                           } else {
-                                            selectedReasonIds.add(reasonId[index]);
+                                            selectedReasonIds
+                                                .add(reasonId[index]);
                                           }
-                                          selectedReason[index] = !selectedReason[index];
+                                          selectedReason[index] =
+                                              !selectedReason[index];
                                         });
                                       },
                                       child: Text(
                                         reasonText[index],
                                         style: TextStyle(
-                                          color: selectedReason[index] ? Colors.white : AppColor.primary,
+                                          color: selectedReason[index]
+                                              ? Colors.white
+                                              : AppColor.primary,
                                           fontSize: 14,
                                         ),
                                         textAlign: TextAlign.center,
@@ -325,7 +357,8 @@ class _ReportScreenState extends State<ReportScreen> {
                         validateReason
                             ? Container()
                             : Padding(
-                                padding: const EdgeInsets.only(bottom: 8.0, left: 8),
+                                padding:
+                                    const EdgeInsets.only(bottom: 8.0, left: 8),
                                 child: Text(
                                   L10n.of(context)!.selectReasonException,
                                   style: const TextStyle(
@@ -370,7 +403,8 @@ class _ReportScreenState extends State<ReportScreen> {
                           child: TextFormField(
                             maxLength: 500,
                             controller: _controller,
-                            autovalidateMode: AutovalidateMode.onUserInteraction,
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
                             onChanged: (_) => setState(() {
                               // to update the counterText
                             }),
@@ -396,8 +430,10 @@ class _ReportScreenState extends State<ReportScreen> {
                             ),
                             minLines: 5,
                             validator: (String? value) {
-                              if (value == null || value.isEmpty) {
-                                return L10n.of(context)!.noCommentException;
+                              if (value == null ||
+                                  value.isEmpty ||
+                                  value.length < 10) {
+                                return L10n.of(context)!.commentLimit;
                               }
                               return null;
                             },
@@ -420,7 +456,8 @@ class _ReportScreenState extends State<ReportScreen> {
                       elevation: 0,
                       highlightElevation: 0,
                       backgroundColor: AppColor.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5)),
                       label: Text(
                         L10n.of(context)!.submit,
                         style: const TextStyle(
@@ -432,7 +469,8 @@ class _ReportScreenState extends State<ReportScreen> {
                         setState(() {
                           validateReason = selectedReason.contains(true);
                         });
-                        if (!((_formKey.currentState as FormState).validate())) {
+                        if (!((_formKey.currentState as FormState)
+                            .validate())) {
                           return;
                         }
                         if (!validateReason) {
@@ -448,7 +486,10 @@ class _ReportScreenState extends State<ReportScreen> {
                                 userId: user.isLoggedIn ? user.id : null,
                                 comment: _controller.text,
                                 reasonId: json.encode(selectedReasonIds),
-                                images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
+                                images: _selectedImages
+                                    ?.map((e) =>
+                                        base64Encode((e.readAsBytesSync())))
+                                    .toList(),
                               ).then((success) {
                                 Navigator.of(context).pop();
                                 if (success) {
@@ -472,7 +513,10 @@ class _ReportScreenState extends State<ReportScreen> {
                                 id: widget.partner!.id,
                                 comment: _controller.text,
                                 reasonId: json.encode(selectedReasonIds),
-                                images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
+                                images: _selectedImages
+                                    ?.map((e) =>
+                                        base64Encode((e.readAsBytesSync())))
+                                    .toList(),
                               ).then((success) {
                                 Navigator.of(context).pop();
                                 if (success) {
