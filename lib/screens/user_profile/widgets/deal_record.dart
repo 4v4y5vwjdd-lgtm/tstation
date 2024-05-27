@@ -83,16 +83,13 @@ class DealRecord extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment:
-                      (displayStatus != null || [VerifyStatus.checking, VerifyStatus.warning].contains(order.verify))
-                          ? MainAxisAlignment.spaceBetween
-                          : MainAxisAlignment.end,
+                  mainAxisAlignment: ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) || displayStatus != null)
+                      ? MainAxisAlignment.spaceBetween
+                      : MainAxisAlignment.end,
                   children: [
                     if ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) && displayStatus == null)
                       Text(
-                        order.verify == VerifyStatus.checking
-                            ? L10n.of(context)!.underReview
-                            : L10n.of(context)!.dealWarnedEdit,
+                        order.verify == VerifyStatus.checking ? L10n.of(context)!.underReview : L10n.of(context)!.dealWarnedEdit,
                         style: TextStyle(
                           color: AppColor.warning,
                           fontSize: 12,
@@ -126,7 +123,7 @@ class DealRecord extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (!disableDate)
+                if (!disableDate || [VerifyStatus.checking, VerifyStatus.warning].contains(order.verify))
                   const SizedBox(
                     height: 5,
                   ),
@@ -269,9 +266,7 @@ class DealRecord extends StatelessWidget {
                                           image: order.imageUrls.isEmpty
                                               ? const AssetImage('assets/images/default_post_icon.png')
                                               : NetworkImage(
-                                                  order.thumbUrls.isEmpty
-                                                      ? order.imageUrls[0].toString()
-                                                      : order.thumbUrls[0].toString(),
+                                                  order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
                                                 ) as ImageProvider,
                                           fit: BoxFit.cover,
                                         ),
@@ -417,10 +412,7 @@ class DealRecord extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    order.statusId == 14 &&
-                                            order.remindedTime != null &&
-                                            order.owner?.id == user.id &&
-                                            enableReminder
+                                    order.statusId == 14 && order.remindedTime != null && order.owner?.id == user.id && enableReminder
                                         ? Container(
                                             padding: const EdgeInsets.only(top: 10),
                                             width: MediaQuery.of(context).size.width * 0.62,
@@ -446,9 +438,7 @@ class DealRecord extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                if (applied(order.applicantsId, user.id) &&
-                                    order.finalApplicant != null &&
-                                    order.finalApplicant!.id != user.id) ...[
+                                if (applied(order.applicantsId, user.id) && order.finalApplicant != null && order.finalApplicant!.id != user.id) ...[
                                   Text(
                                     L10n.of(context)!.waitingCandidate,
                                     style: TextStyle(

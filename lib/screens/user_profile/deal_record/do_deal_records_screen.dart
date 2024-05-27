@@ -400,8 +400,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                 MaterialPageRoute(builder: (context) {
                                                   return ViewOrderScreen(
                                                     enableShare: !notSelected,
-                                                    btnDescription:
-                                                        notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
+                                                    btnDescription: notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
                                                     order: _orders[OrderStatus.doerApplying]![index],
                                                     floatingButtonText: Text(
                                                       L10n.of(context)!.cancelApply,
@@ -457,9 +456,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
                                           bool canFinish = DateTime.now().millisecondsSinceEpoch >= endTime;
                                           Duration timeRemaining = Duration(
-                                              milliseconds: DateTime.now()
-                                                  .difference(DateTime.fromMillisecondsSinceEpoch(endTime))
-                                                  .inMilliseconds);
+                                              milliseconds: DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(endTime)).inMilliseconds);
 
                                           return DealRecord(
                                             order: order,
@@ -542,8 +539,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                             showBorder: true,
                                             buttonsOnPressed: [
                                               () async {
-                                                await Order.getDealById(context: context, ids: order.id)
-                                                    .then((deal) async {
+                                                await Order.getDealById(context: context, ids: order.id).then((deal) async {
                                                   if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                                                     await Order.finishDealreminder(id: deal.id).then(
                                                       (res) => genericDialog(
@@ -553,8 +549,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                                       ),
                                                     );
                                                   } else if (deal.acceptStatusId == 32) {
-                                                    NotCompleted? notCompleted =
-                                                        await Order.fetchNotCompleted(id: deal.id);
+                                                    NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
 
                                                     if (!context.mounted) return;
                                                     genericDialog(
@@ -713,6 +708,43 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                               context.loaderOverlay.show();
                                               NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
                                               if (context.mounted) {
+                                                if (notCompleted?.agree ?? false) {
+                                                  context.loaderOverlay.hide();
+                                                  genericDialog(
+                                                    context: context,
+                                                    title: '對方已接受任務完成',
+                                                    msg: '任務狀態已轉爲待評價',
+                                                    buttonText: L10n.of(context)!.goToReview,
+                                                    onDismissed: () async {
+                                                      context.loaderOverlay.show();
+                                                      await Order.getDealById(
+                                                        context: context,
+                                                        ids: order.id,
+                                                      ).then((deal) {
+                                                        context.loaderOverlay.hide();
+                                                        Navigator.of(context)
+                                                            .push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) => ReviewScreen(
+                                                              order: deal,
+                                                              partner: order.owner!,
+                                                              payment: order.payment,
+                                                              isOwner: false,
+                                                            ),
+                                                          ),
+                                                        )
+                                                            .then((value) {
+                                                          Navigator.of(context).pushReplacement(
+                                                            MaterialPageRoute(
+                                                              builder: (context) => const DoDealRecordsScreen(tabIndex: 4),
+                                                            ),
+                                                          );
+                                                        });
+                                                      });
+                                                    },
+                                                  );
+                                                  return;
+                                                }
                                                 Navigator.of(context).push(
                                                   MaterialPageRoute(
                                                     builder: (context) {

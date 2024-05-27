@@ -152,32 +152,27 @@ class _RatingRecordState extends State<RatingRecord> {
               const SizedBox(
                 height: 10,
               ),
-              Row(
-                children: [
-                  Text(
-                    '${L10n.of(context)!.rComment}: ',
-                    style: TextStyle(
-                      color: AppColor.primary,
-                      fontSize: 14,
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${L10n.of(context)!.rComment}: ',
+                      style: TextStyle(
+                        color: AppColor.primary,
+                        fontSize: 14,
+                      ),
                     ),
-                    strutStyle: const StrutStyle(
-                      height: 1.5,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      widget.review.description!,
+                    TextSpan(
+                      text: widget.review.description!,
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 14,
                       ),
-                      overflow: TextOverflow.ellipsis,
-                      strutStyle: const StrutStyle(
-                        height: 1.5,
-                      ),
                     ),
-                  )
-                ],
+                  ],
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ],

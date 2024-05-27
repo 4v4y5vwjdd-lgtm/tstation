@@ -52,7 +52,8 @@ class SearchResultScreen extends StatefulWidget {
   });
 
   final SearchQuery query;
-  final void Function(SortingOption option, SortingOrder ordering)? onQueryChanged;
+  final void Function(SortingOption option, SortingOrder ordering)?
+      onQueryChanged;
   final void Function()? onWillPop;
   final void Function()? onFilter;
 
@@ -70,14 +71,16 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   PaginatedData<List<Order>>? _response;
   late SearchQuery _query;
   bool _isFetching = false;
-  final RefreshController _refreshController = RefreshController(initialRefresh: false);
+  final RefreshController _refreshController =
+      RefreshController(initialRefresh: false);
   bool listView = false;
   final ScrollController _scrollController = ScrollController();
   bool canScroll = true;
 
   void _updateSortingOption(SortingOption option, SortingOrder ordering) {
     for (SortingOption key in _query.sortingOptions!.keys) {
-      _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+      _query.sortingOptions![key] =
+          option == key ? ordering : SortingOrder.none;
     }
   }
 
@@ -97,25 +100,30 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     PaginatedData<List<Order>>? response;
     try {
       if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
-        _query = _query.copyWith(position: Optional(await getCurrentPosition()));
+        _query =
+            _query.copyWith(position: Optional(await getCurrentPosition()));
       }
       GetIt.instance.get<Logger>().d(_query.toQuery().toString());
       Map<String, String?> query = _query.toQuery();
-      if (AppLocalization.locationMap != null && (_query.address == null || _query.address!.isEmpty)) {
+      if (AppLocalization.locationMap != null &&
+          (_query.address == null || _query.address!.isEmpty)) {
         Map<String, String> query_ = {
-          'province_code': AppLocalization.locationMap!['province_code'].toString(),
+          'province_code':
+              AppLocalization.locationMap!['province_code'].toString(),
         };
         if (AppLocalization.locationMap?['city_code'] != null) {
-          query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
+          query_['city_code'] =
+              AppLocalization.locationMap!['city_code'].toString();
         }
         if (AppLocalization.locationMap?['area_code'] != null) {
-          query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
+          query_['area_code'] =
+              AppLocalization.locationMap!['area_code'].toString();
         }
         if (AppLocalization.locationMap?['street_code'] != null) {
-          query_['street_code'] = AppLocalization.locationMap!['street_code'].toString();
+          query_['street_code'] =
+              AppLocalization.locationMap!['street_code'].toString();
         }
         query['address'] = jsonEncode(query_);
-        query['show_any'] = '1';
       }
       if (_user.isLoggedIn) {
         query['user_id'] = _user.id!.toString();
@@ -126,6 +134,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             {
               'page': _page.toString(),
               'filter_post': '0',
+              'show_any': '1',
             },
           ),
       );
@@ -148,7 +157,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     } on LocationDisabledException {
       if (mounted) locationServiceDisabledDialog(context);
     } catch (e, s) {
-      GetIt.instance.get<Logger>().e('Failed to search.', error: e, stackTrace: s);
+      GetIt.instance
+          .get<Logger>()
+          .e('Failed to search.', error: e, stackTrace: s);
       if (mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
     } finally {
       if (mounted) context.loaderOverlay.hide();
@@ -178,7 +189,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   }
 
   void _scrollListener() {
-    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+    if (_scrollController.hasClients &&
+        _scrollController.position.maxScrollExtent > 0) {
       canScroll = true;
     } else {
       canScroll = false;
@@ -210,7 +222,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             order: order,
             enableShare: true,
             reportable: true,
-            floatingButtonColor: apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+            floatingButtonColor: apply || cancelledDeal
+                ? AppColor.paragraph.withOpacity(0.2)
+                : AppColor.primary,
             floatingButtonText: apply
                 ? Text(
                     L10n.of(context)!.applied,
@@ -261,7 +275,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                       query: _query,
                     );
                   },
-            btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+            btnDescription:
+                cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
           ),
         ),
       );
@@ -280,7 +295,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           backgroundColor: AppColor.primary,
           elevation: 0.0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
+            icon:
+                const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
             onPressed: () {
               widget.onWillPop?.call();
               Navigator.of(context).pop();
@@ -321,7 +337,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                           EdgeInsets.zero,
                         ),
                       ),
-                      onPressed: () => widget.onFilter != null ? widget.onFilter!.call() : Navigator.of(context).pop(),
+                      onPressed: () => widget.onFilter != null
+                          ? widget.onFilter!.call()
+                          : Navigator.of(context).pop(),
                       child: Text(
                         '${L10n.of(context)!.filter} ${_filterCount()}',
                         style: const TextStyle(
@@ -336,14 +354,16 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                   child: SortingToggleButton(
                     values: _query.sortingOptions!,
                     onChanged: (option, ordering) async {
-                      if (option == SortingOption.distance && !(await Geolocator.isLocationServiceEnabled())) {
+                      if (option == SortingOption.distance &&
+                          !(await Geolocator.isLocationServiceEnabled())) {
                         if (!context.mounted) return;
                         locationServiceDisabledDialog(context);
                       } else {
                         _updateSortingOption(option, ordering);
                         widget.onQueryChanged?.call(option, ordering);
                         for (SortingOption key in _query.sortingOptions!.keys) {
-                          _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+                          _query.sortingOptions![key] =
+                              option == key ? ordering : SortingOrder.none;
                         }
                         setState(() {
                           _page = 1;
@@ -371,7 +391,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                       splashFactory: NoSplash.splashFactory,
                     ),
                     child: Icon(
-                      listView ? Symbols.grid_view : Symbols.format_list_bulleted,
+                      listView
+                          ? Symbols.grid_view
+                          : Symbols.format_list_bulleted,
                       color: AppColor.primary,
                       size: 25,
                     ),
@@ -392,7 +414,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     child: ScrollConfiguration(
                       behavior: DisableScrollGlow(),
                       child: StreamProvider<NetworkStatus>(
-                        create: (context) => NetworkStatusService.instance.networkStream,
+                        create: (context) =>
+                            NetworkStatusService.instance.networkStream,
                         initialData: NetworkStatus.online,
                         child: NetworkAware(
                           onlineChild: SmartRefresher(
@@ -410,7 +433,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                     itemCount: _orders.length,
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
-                                      bool isOwner = order.owner?.id == _user.id;
+                                      bool isOwner =
+                                          order.owner?.id == _user.id;
                                       bool apply = applied(
                                         order.applicantsId,
                                         _user.id,
@@ -446,12 +470,14 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                 : MasonryGridView.builder(
                                     controller: _scrollController,
                                     itemCount: _orders.length,
-                                    gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+                                    gridDelegate:
+                                        const SliverSimpleGridDelegateWithFixedCrossAxisCount(
                                       crossAxisCount: 2,
                                     ),
                                     itemBuilder: (context, index) {
                                       Order order = _orders[index];
-                                      bool isOwner = order.owner?.id == _user.id;
+                                      bool isOwner =
+                                          order.owner?.id == _user.id;
                                       bool apply = applied(
                                         order.applicantsId,
                                         _user.id,

@@ -103,9 +103,9 @@ Future<Widget> pagePresetByStatus({
   }
 
   // after cancelling applications as a candidate + safeguard for user accessing non-participating deals
-  if (user.id != order.owner?.id && user.id != order.finalApplicant?.id) {
-    return Container();
-  }
+  // if (user.id != order.owner?.id && user.id != order.finalApplicant?.id) {
+  //   return Container();
+  // }
 
   switch (statusId) {
     case 11:

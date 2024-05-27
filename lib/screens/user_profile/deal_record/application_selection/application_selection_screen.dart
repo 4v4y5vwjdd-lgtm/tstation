@@ -20,7 +20,6 @@ import '../../../../utils/toast.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/network_aware.dart';
 import '../../widgets/deal_record.dart';
-import '../../widgets/no_record.dart';
 import 'accept_application_screen.dart';
 import '../partner_details_screen.dart';
 
@@ -71,9 +70,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
       _scrollListener();
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
-    } catch (e, s) {
-      print(e);
-      print(s);
+    } catch (e) {
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }
@@ -101,6 +98,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch();
+      print(_applicants);
       if (mounted) context.loaderOverlay.hide();
     });
     super.initState();
@@ -148,9 +146,9 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                     initialData: NetworkStatus.online,
                     child: NetworkAware(
                       onlineChild: SizedBox(
-                        height: _applicants.length < 7 && !_isFetching
+                        height: _applicants.isNotEmpty && _applicants.length < 7 && !_isFetching
                             ? _applicants.length * 70
-                            : MediaQuery.of(context).size.height * 0.5,
+                            : MediaQuery.of(context).size.height * 0.2,
                         child: ptr.SmartRefresher(
                           enablePullDown: true,
                           enablePullUp: true,
@@ -164,7 +162,18 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                           child: _isFetching
                               ? Container()
                               : _applicants.isEmpty
-                                  ? const NoRecord()
+                                  ? SizedBox(
+                                      height: MediaQuery.of(context).size.height * 0.2,
+                                      child: Center(
+                                        child: Text(
+                                          '未有申請者',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    )
                                   : ListView.builder(
                                       controller: _scrollController,
                                       padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
@@ -192,10 +201,9 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                   },
                                                   style: ElevatedButton.styleFrom(
                                                     elevation: 0,
-                                                    backgroundColor:
-                                                        _applicants[index].applyStatus == ApplyStatus.applying
-                                                            ? AppColor.secondary
-                                                            : AppColor.paragraph.withOpacity(0.3),
+                                                    backgroundColor: _applicants[index].applyStatus == ApplyStatus.applying
+                                                        ? AppColor.secondary
+                                                        : AppColor.paragraph.withOpacity(0.3),
                                                     shape: RoundedRectangleBorder(
                                                       borderRadius: BorderRadius.circular(5),
                                                     ),
@@ -208,9 +216,8 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                         ? L10n.of(context)!.accept
                                                         : L10n.of(context)!.cancelled,
                                                     style: TextStyle(
-                                                      color: _applicants[index].applyStatus == ApplyStatus.applying
-                                                          ? Colors.white
-                                                          : AppColor.paragraph,
+                                                      color:
+                                                          _applicants[index].applyStatus == ApplyStatus.applying ? Colors.white : AppColor.paragraph,
                                                       fontSize: 12,
                                                       fontWeight: FontWeight.w400,
                                                     ),
@@ -222,8 +229,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                 onTap: () {
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
-                                                      builder: (context) =>
-                                                          PartnerDetailsScreen(partner: _applicants[index]),
+                                                      builder: (context) => PartnerDetailsScreen(partner: _applicants[index]),
                                                     ),
                                                   );
                                                 },
@@ -233,8 +239,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                   child: Row(
                                                     children: [
                                                       Container(
-                                                        margin: EdgeInsets.only(
-                                                            right: MediaQuery.of(context).size.width * 0.09),
+                                                        margin: EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.09),
                                                         width: MediaQuery.of(context).size.width * 0.4,
                                                         child: Column(
                                                           children: [
@@ -277,8 +282,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                                           child: SizedBox(width: 2),
                                                                         ),
                                                                         TextSpan(
-                                                                          text: countEstimate(_applicants[index]
-                                                                              .scores?['accept']['good']),
+                                                                          text: countEstimate(_applicants[index].scores?['accept']['good']),
                                                                           style: TextStyle(
                                                                             color: AppColor.primary,
                                                                           ),
@@ -302,8 +306,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                                           child: SizedBox(width: 2),
                                                                         ),
                                                                         TextSpan(
-                                                                          text: countEstimate(_applicants[index]
-                                                                              .scores?['accept']['mid']),
+                                                                          text: countEstimate(_applicants[index].scores?['accept']['mid']),
                                                                           style: TextStyle(
                                                                             color: AppColor.primary,
                                                                           ),
@@ -327,8 +330,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                                           child: SizedBox(width: 2),
                                                                         ),
                                                                         TextSpan(
-                                                                          text: countEstimate(_applicants[index]
-                                                                              .scores?['accept']['bad']),
+                                                                          text: countEstimate(_applicants[index].scores?['accept']['bad']),
                                                                           style: TextStyle(
                                                                             color: AppColor.primary,
                                                                           ),

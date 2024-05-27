@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/verify_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/deal_notification.dart';
 import '../../../models/order.dart';
@@ -17,6 +18,7 @@ import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../user_profile/deal_record/review_screen.dart';
+import '../../user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../../user_profile/user_inactive_screen.dart';
 
 class NotificationTile extends StatefulWidget {
@@ -35,24 +37,19 @@ class NotificationTile extends StatefulWidget {
 class _NotificationTileState extends State<NotificationTile> {
   @override
   Widget build(BuildContext context) {
-    final bool hasImage =
-        widget.notification.order?.imageUrls.isNotEmpty ?? false;
+    final bool hasImage = widget.notification.order?.imageUrls.isNotEmpty ?? false;
     final User user = GetIt.instance.get<User>();
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: GestureDetector(
         onTap: () async {
           // TODO update to identify with noticeId instead, current logic is difficult to read
-          if (!(widget.notification.noticeId == 9 ||
-              widget.notification.noticeId == 13)) {
+          if (!(widget.notification.noticeId == 9 || widget.notification.noticeId == 13)) {
             if (widget.notification.order != null) {
               context.loaderOverlay.show();
               // check for unpublished review
-              Review? review = await Order.getReview(
-                  recipientId: user.id!, dealId: widget.notification.order!.id);
-              if ((widget.notification.order?.acceptStatusId == 29 ||
-                      widget.notification.order?.statusId == 18) &&
-                  !(review?.published ?? true)) {
+              Review? review = await Order.getReview(recipientId: user.id!, dealId: widget.notification.order!.id);
+              if ((widget.notification.order?.acceptStatusId == 29 || widget.notification.order?.statusId == 18) && !(review?.published ?? true)) {
                 Partner doer = widget.notification.order!.finalApplicant!;
                 Partner dealer = widget.notification.order!.owner!;
                 bool isOwner = user.id == dealer.id;
@@ -78,12 +75,25 @@ class _NotificationTileState extends State<NotificationTile> {
                 );
               } else {
                 // non-review case
-                if (widget.notification.noticeId == 6 &&
-                    !applied(
-                        widget.notification.order?.applicantsId, user.id)) {
+                if (widget.notification.noticeId == 6 && !applied(widget.notification.order?.applicantsId, user.id)) {
                   AppToast.alert('您已經取消申請');
                 }
                 if (!context.mounted) return;
+                if (widget.notification.order?.verify == VerifyStatus.warning) {
+                  await Order.getDeclinedDetails(id: widget.notification.order!.id).then((details) {
+                    context.loaderOverlay.hide();
+                    print(details);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ClosedDealScreen(
+                          order: widget.notification.order!,
+                          declinedDetails: details,
+                        ),
+                      ),
+                    );
+                  });
+                  return;
+                }
                 Widget page = await pagePresetByStatus(
                   order: widget.notification.order!,
                   user: user,
@@ -151,8 +161,7 @@ class _NotificationTileState extends State<NotificationTile> {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: Text(
-                              widget.notification.text
-                                  .get(AppLocalization.currentLocale!),
+                              widget.notification.text.get(AppLocalization.currentLocale!),
                               style: const TextStyle(
                                 fontSize: 17,
                               ),
@@ -183,10 +192,8 @@ class _NotificationTileState extends State<NotificationTile> {
                               image: DecorationImage(
                                 image: NetworkImage(
                                   widget.notification.order!.thumbUrls.isEmpty
-                                      ? widget.notification.order!.imageUrls[0]
-                                          .toString()
-                                      : widget.notification.order!.thumbUrls[0]
-                                          .toString(),
+                                      ? widget.notification.order!.imageUrls[0].toString()
+                                      : widget.notification.order!.thumbUrls[0].toString(),
                                 ),
                                 fit: BoxFit.cover,
                               ),

@@ -226,40 +226,42 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       const PopupMenuDivider(
         height: 5,
       ),
-      PopupMenuItem(
-        value: 2,
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const SettingScreen(),
-            ),
-          );
-        },
-        child: Row(
-          children: [
-            Icon(
-              Icons.settings,
-              color: AppColor.paragraph,
-              size: 15,
-            ),
-            const SizedBox(
-              width: 5,
-            ),
-            Text.rich(
-              TextSpan(
-                text: L10n.of(context)!.setting,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
+      if (_user.isLoggedIn) ...[
+        PopupMenuItem(
+          value: 2,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const SettingScreen(),
+              ),
+            );
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.settings,
+                color: AppColor.paragraph,
+                size: 15,
+              ),
+              const SizedBox(
+                width: 5,
+              ),
+              Text.rich(
+                TextSpan(
+                  text: L10n.of(context)!.setting,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      const PopupMenuDivider(
-        height: 5,
-      ),
+        const PopupMenuDivider(
+          height: 5,
+        ),
+      ],
       PopupMenuItem(
         value: 3,
         onTap: () {

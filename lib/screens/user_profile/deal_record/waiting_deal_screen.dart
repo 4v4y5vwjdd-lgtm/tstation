@@ -2,6 +2,7 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:flutter_countdown_timer/index.dart';
+import 'package:get_it/get_it.dart';
 import 'package:photo_view/photo_view.dart';
 
 import 'package:url_launcher/url_launcher.dart' as broswer;
@@ -13,17 +14,20 @@ import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
+import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
 import 'doer_finish_screen.dart';
+import 'partner_post_deal_screen.dart';
 import 'post_deal_records_screen.dart';
 import 'partner_details_screen.dart';
 import 'reply_screen.dart';
@@ -63,6 +67,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
 
   final bodyKey = GlobalKey();
   final floatingButtonKey = GlobalKey();
+  final User user = GetIt.instance.get<User>();
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
     return widget.enableReminder
@@ -168,8 +173,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                 const PopupMenuDivider(
                   height: 0,
                 ),
-              ],
-              if (widget.order.acceptStatusId != 22) ...[
+              ] else ...[
                 PopupMenuItem(
                   value: 1,
                   onTap: () {
@@ -197,7 +201,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                 const PopupMenuDivider(
                   height: 0,
                 ),
-              ]
+              ],
             ],
             PopupMenuItem(
               value: 2,
@@ -211,12 +215,23 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             title: L10n.of(context)!.cannotFinishDeal,
                             msg: L10n.of(context)!.doerCancelled,
                             onDismissed: () {
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pushReplacement(
+                              Navigator.of(context)
+                                  .push(
                                 MaterialPageRoute(
-                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
+                                  builder: (context) => PartnerPostDealScreen(
+                                    tabIndex: 1,
+                                    partnerId: user.id!,
+                                  ),
                                 ),
-                              );
+                              )
+                                  .then((value) {
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (context) => const DealAppLayout(index: 4),
+                                  ),
+                                  (route) => false,
+                                );
+                              });
                             },
                           );
                         } else {
@@ -265,8 +280,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
 
   @override
   void initState() {
-    endTime = (widget.order.startTime!.millisecondsSinceEpoch +
-        (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
+    endTime = (widget.order.startTime!.millisecondsSinceEpoch + (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.id;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
@@ -495,9 +509,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       height: 5,
                                     ),
                                     Text(
-                                      widget.isOwner
-                                          ? L10n.of(context)!.doerFinishTip
-                                          : L10n.of(context)!.doerFinishTip2,
+                                      widget.isOwner ? L10n.of(context)!.doerFinishTip : L10n.of(context)!.doerFinishTip2,
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: AppColor.secondary,
@@ -883,9 +895,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                 minimumSize: WidgetStateProperty.all(Size.zero),
                                                 side: WidgetStateProperty.all(
                                                   BorderSide(
-                                                    color: time == null
-                                                        ? AppColor.paragraph
-                                                        : AppColor.paragraph.withOpacity(0.2),
+                                                    color: time == null ? AppColor.paragraph : AppColor.paragraph.withOpacity(0.2),
                                                   ),
                                                 ),
                                                 shape: WidgetStateProperty.all(
@@ -917,9 +927,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                       : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
                                                   style: TextStyle(
                                                     fontSize: 12,
-                                                    color: time != null
-                                                        ? AppColor.paragraph.withOpacity(0.5)
-                                                        : AppColor.paragraph,
+                                                    color: time != null ? AppColor.paragraph.withOpacity(0.5) : AppColor.paragraph,
                                                   ),
                                                 ),
                                               ),

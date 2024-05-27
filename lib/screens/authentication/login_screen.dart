@@ -5,7 +5,6 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
@@ -156,9 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             errorText: errorMsg?['password'],
                             label: Text(L10n.of(context)!.pwd),
                             suffixIconColor: WidgetStateColor.resolveWith(
-                              (states) => states.contains(WidgetState.focused)
-                                  ? AppColor.primary
-                                  : AppColor.paragraph,
+                              (states) => states.contains(WidgetState.focused) ? AppColor.primary : AppColor.paragraph,
                             ),
                             suffixIcon: IconButton(
                               icon: _pwdObscure
@@ -193,8 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           elevation: 0,
                           highlightElevation: 0,
                           backgroundColor: AppColor.primary,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(5)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () async {
                             if (!_formKey.currentState!.validate()) return;
                             closeKeyboard();
@@ -203,8 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               path: '/api/auth/login',
                               payload: {
                                 'phone': {
-                                  'country': _phoneNumber.countryCode
-                                      .replaceAll(RegExp(r'\D'), ''),
+                                  'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                                   'number': _phoneNumber.number,
                                 },
                                 'password': _pwdController.text,
@@ -213,8 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             if (!(res?.success ?? false)) {
                               setState(() {
-                                errorMsg =
-                                    formatErrorMap(res?.validationErrors());
+                                errorMsg = formatErrorMap(res?.validationErrors());
                               });
                               if (res!.data!['ban'] == 1) {
                                 if (!context.mounted) return;
@@ -235,14 +229,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 await user.fetchUserData(context).then((_) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
-                                      builder: (context) =>
-                                          const DealAppLayout(index: 4),
+                                      builder: (context) => const DealAppLayout(index: 4),
                                     ),
                                     (route) => false,
                                   );
                                 });
-                                if (context.mounted)
-                                  context.loaderOverlay.hide();
+                                if (context.mounted) context.loaderOverlay.hide();
                               }
                             }
                           },
@@ -273,8 +265,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     path: '/api/auth/login',
                                     payload: {
                                       'phone': {
-                                        'country': _phoneNumber.countryCode
-                                            .replaceAll(RegExp(r'\D'), ''),
+                                        'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                                         'number': _phoneNumber.number,
                                       },
                                       'otp': pin,
@@ -287,13 +278,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   user.login(token: res.data!['token']);
                                   if (context.mounted) {
                                     user.fetchUserData(context).then((_) {
-                                      AppLocalization.currentCountryCode =
-                                          AppLocalization.countryMap![
-                                              user.phoneCountryCode];
                                       Navigator.of(context).pushAndRemoveUntil(
                                         MaterialPageRoute(
-                                          builder: (context) =>
-                                              const DealAppLayout(index: 4),
+                                          builder: (context) => const DealAppLayout(index: 4),
                                         ),
                                         (route) => false,
                                       );
@@ -306,15 +293,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                       );
                     },
-                    style: TextButton.styleFrom(
-                        foregroundColor: AppColor.paragraph),
-                    child:
-                        Text(_loginMode.nextMode().toLocalizedString(context)),
+                    style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
+                    child: Text(_loginMode.nextMode().toLocalizedString(context)),
                   ),
                   TextButton(
                     onPressed: () {},
-                    style: TextButton.styleFrom(
-                        foregroundColor: AppColor.paragraph),
+                    style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
                     child: Text(L10n.of(context)!.encounteredProblem),
                   )
                 ],

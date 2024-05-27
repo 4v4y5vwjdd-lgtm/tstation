@@ -10,6 +10,7 @@ class NotCompleted {
   final List<dynamic> reasons;
   final int? lastResponseId;
   final bool csSupport;
+  final bool agree;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -20,6 +21,7 @@ class NotCompleted {
     this.responses,
     this.lastResponseId,
     required this.csSupport,
+    required this.agree,
     required this.createTime,
     required this.updateTime,
   });
@@ -38,6 +40,7 @@ class NotCompleted {
                 },
               )
               .toList(),
+      agree: json['agree'] == 1,
       csSupport: json['cs_support'] == 1,
       lastResponseId: json['last_response_id'],
       createTime: toUtc(json['created_at']),

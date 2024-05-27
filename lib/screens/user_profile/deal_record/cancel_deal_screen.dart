@@ -369,7 +369,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 );
                               },
                             );
-                          } else if (deal.acceptStatusId == null) {
+                          } else if (deal.acceptStatusId == null || deal.acceptStatusId == 25) {
                             genericDialog(
                               context: context,
                               title: L10n.of(context)!.cannotCancel,
@@ -377,13 +377,10 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                               buttonText: L10n.of(context)!.checkNow,
                               onDismissed: () async {
                                 await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {
-                                  Cancellation? cancellation =
-                                      await Cancellation.fetchById(id: (newOrder as Order).cancelRecord!.last['id']);
+                                  Cancellation? cancellation = await Cancellation.fetchById(id: (newOrder as Order).cancelRecord!.last['id']);
                                   Payment? payment = await Payment.fetchPaymentDetails(
                                     dealId: newOrder.id,
-                                    doerId: _user.id == newOrder.owner?.id
-                                        ? cancellation!.cancelUser.id
-                                        : cancellation!.partner.id,
+                                    doerId: _user.id == newOrder.owner?.id ? cancellation!.cancelUser.id : cancellation!.partner.id,
                                   );
                                   if (!context.mounted) return;
                                   Navigator.of(context).pushReplacement(

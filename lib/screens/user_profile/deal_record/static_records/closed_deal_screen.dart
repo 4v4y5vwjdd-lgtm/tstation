@@ -78,7 +78,7 @@ class ClosedDealScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (declinedDetails != null && order.statusId == 34 && order.owner?.id == user.id) ...[
+                if (declinedDetails != null && order.owner?.id == user.id) ...[
                   const SizedBox(
                     height: 10,
                   ),
@@ -136,8 +136,7 @@ class ClosedDealScreen extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: declinedDetails!['comment'] ??
-                                      L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
+                                  text: declinedDetails!['comment'] ?? L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.paragraph,
@@ -171,7 +170,7 @@ class ClosedDealScreen extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                 ),
-                if (order.verify == VerifyStatus.warning && order.owner?.id == user.id && order.statusId != 17)
+                if (order.verify == VerifyStatus.warning && order.owner?.id == user.id)
                   SizedBox(
                     width: 300,
                     child: Padding(
