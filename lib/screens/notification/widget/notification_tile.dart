@@ -79,10 +79,9 @@ class _NotificationTileState extends State<NotificationTile> {
                   AppToast.alert('您已經取消申請');
                 }
                 if (!context.mounted) return;
-                if (widget.notification.order?.verify == VerifyStatus.warning) {
+                if (widget.notification.order?.verify == VerifyStatus.warning || widget.notification.order?.verify == VerifyStatus.checking) {
                   await Order.getDeclinedDetails(id: widget.notification.order!.id).then((details) {
                     context.loaderOverlay.hide();
-                    print(details);
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => ClosedDealScreen(

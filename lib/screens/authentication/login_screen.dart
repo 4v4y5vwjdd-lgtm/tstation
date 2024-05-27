@@ -194,6 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: () async {
                             if (!_formKey.currentState!.validate()) return;
                             closeKeyboard();
+                            context.loaderOverlay.show();
 
                             var res = await Api().post(
                               path: '/api/auth/login',
@@ -207,6 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             );
 
                             if (!(res?.success ?? false)) {
+                              if (context.mounted) context.loaderOverlay.hide();
                               setState(() {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
@@ -225,7 +227,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               User user = _getIt.get<User>();
                               user.login(token: res!.data!['token']);
                               if (context.mounted) {
-                                context.loaderOverlay.show();
                                 await user.fetchUserData(context).then((_) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
