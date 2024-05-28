@@ -1,11 +1,12 @@
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
@@ -22,14 +23,14 @@ import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_screen.dart';
-import '../screens/user_profile/user_inactive_screen.dart';
-import '../screens/user_profile/profile_screen.dart';
 import '../screens/settings/setting_screen.dart';
+import '../screens/user_profile/profile_screen.dart';
+import '../screens/user_profile/user_inactive_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
 import '../utils/dialog.dart';
-import '../../../utils/toast.dart';
 import '../utils/misc.dart';
+
 import 'appbar.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -90,9 +91,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int lastTime = 0;
   DateTime? currentBackPressTime;
   final User _user = _getIt.get<User>();
-  late final currentCountry = AppLocalization.countries!
-      .where((country) => country['code'] == AppLocalization.currentCountryCode)
-      .first;
+  late final currentCountry = AppLocalization.countries!.where((country) => country['code'] == AppLocalization.currentCountryCode).first;
   List<PopupMenuEntry> popupMenuItems = [];
 
   @override
@@ -127,8 +126,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       Global.notificationCount = await DealNotification.count();
       setState(() {});
     });
-    AppLocalization.currentLocale =
-        AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
+    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
     _currentIndex = widget.index;
     super.initState();
   }
@@ -140,6 +138,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         PopupMenuItem(
           value: 0,
           onTap: () async {
+            await _user.updateUserStatus();
+            if (!mounted) return;
+            if (!_user.active) {
+              genericDialog(
+                context: context,
+                title: L10n.of(context)!.cannotCreate,
+                msg: L10n.of(context)!.inactiveUser,
+              );
+              return;
+            }
             await Api().get(
               path: '/api/order/check-limit',
               queries: {
@@ -343,8 +351,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         if (widget.lastIndex != null) {
           Navigator.of(context).pushAndRemoveUntil(
             PageRouteBuilder(
-              pageBuilder: (context, animation1, animation2) =>
-                  DealAppLayout(index: widget.lastIndex!),
+              pageBuilder: (context, animation1, animation2) => DealAppLayout(index: widget.lastIndex!),
               transitionDuration: Duration.zero,
               reverseTransitionDuration: Duration.zero,
             ),
@@ -353,9 +360,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           return true;
         } else {
           DateTime now = DateTime.now();
-          if (currentBackPressTime == null ||
-              now.difference(currentBackPressTime!) >
-                  const Duration(seconds: 2)) {
+          if (currentBackPressTime == null || now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
             currentBackPressTime = now;
             AppToast.warn(L10n.of(context)!.pressAgainToQuit);
             return false;
@@ -505,8 +510,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                       ),
                     ),
-                    if (Global.notificationCount != null &&
-                        Global.notificationCount! > 0)
+                    if (Global.notificationCount != null && Global.notificationCount! > 0)
                       Transform.translate(
                         offset: const Offset(14, -6),
                         child: Container(
@@ -521,11 +525,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            (Global.notificationCount ?? 0) > 99
-                                ? '99+'
-                                : Global.notificationCount.toString(),
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 9),
+                            (Global.notificationCount ?? 0) > 99 ? '99+' : Global.notificationCount.toString(),
+                            style: const TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -544,8 +545,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                         ),
                       ),
                     ),
-                    if (Global.notificationCount != null &&
-                        Global.notificationCount! > 0)
+                    if (Global.notificationCount != null && Global.notificationCount! > 0)
                       Transform.translate(
                         offset: const Offset(14, -6),
                         child: Container(
@@ -560,11 +560,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            (Global.notificationCount ?? 0) > 99
-                                ? '99+'
-                                : Global.notificationCount.toString(),
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 9),
+                            (Global.notificationCount ?? 0) > 99 ? '99+' : Global.notificationCount.toString(),
+                            style: const TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -622,9 +619,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       }
     }
     if (!mounted) return;
-    if (!_getIt<User>().isLoggedIn &&
-        pages[index] is! HomeScreen &&
-        pages[index] is! SearchScreen) {
+    if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),

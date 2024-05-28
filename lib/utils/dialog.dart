@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:app_settings/app_settings.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
+import 'package:app_settings/app_settings.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
-import 'package:slider_captcha/slider_captcha.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:material_dialogs/shared/types.dart';
+import 'package:slider_captcha/slider_captcha.dart';
 
 import '../../../models/order.dart';
 import '../../../utils/misc.dart';
@@ -42,8 +42,8 @@ import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
-
 import '../widgets/screen/view_order_screen.dart';
+
 import 'location.dart';
 
 /// Dialogs / modals used in this project
@@ -798,8 +798,7 @@ void applyConfirmationDialog({
                         ids: order.id,
                       ).then((deal) async {
                         context.loaderOverlay.hide();
-                        if (Global.dealUpdateTime != null &&
-                            ((deal as Order).updateTime).isAfter(Global.dealUpdateTime!)) {
+                        if (Global.dealUpdateTime != null && ((deal as Order).updateTime).isAfter(Global.dealUpdateTime!)) {
                           genericDialog(
                             context: context,
                             title: L10n.of(context)!.newVersionDeal,
@@ -974,8 +973,7 @@ void applyConfirmationDialog({
                       ids: order.id,
                     ).then((deal) async {
                       context.loaderOverlay.hide();
-                      if (Global.dealUpdateTime != null &&
-                          ((deal as Order).updateTime).isAfter(Global.dealUpdateTime!)) {
+                      if (Global.dealUpdateTime != null && ((deal as Order).updateTime).isAfter(Global.dealUpdateTime!)) {
                         genericDialog(
                           context: context,
                           title: L10n.of(context)!.newVersionDeal,
@@ -1276,11 +1274,10 @@ void dealDisputeDialog({
   required bool notComplete,
   required BuildContext context,
 }) {
+  final User user = GetIt.instance.get<User>();
   Dialogs.materialDialog(
     context: context,
-    title: (notComplete && isOwner)
-        ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
-        : L10n.of(context)!.proposeCancelDeal,
+    title: (notComplete && isOwner) ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}' : L10n.of(context)!.proposeCancelDeal,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
@@ -1364,6 +1361,41 @@ void dealDisputeDialog({
                               ),
                             ),
                           );
+                        },
+                      );
+                    } else if (deal.acceptStatusId == null || deal.acceptStatusId == 25) {
+                      genericDialog(
+                        context: context,
+                        title: L10n.of(context)!.cannotCancel,
+                        msg: L10n.of(context)!.partnerCancelled,
+                        buttonText: L10n.of(context)!.checkNow,
+                        onDismissed: () async {
+                          await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {
+                            Cancellation? cancellation = await Cancellation.fetchById(id: (newOrder as Order).cancelRecord!.last['id']);
+                            Payment? payment = await Payment.fetchPaymentDetails(
+                              dealId: newOrder.id,
+                              doerId: user.id == newOrder.owner?.id ? cancellation!.cancelUser.id : cancellation!.partner.id,
+                            );
+                            if (!context.mounted) return;
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => CancelledDealScreen(
+                                  order: newOrder,
+                                  payment: payment,
+                                  cancellation: cancellation,
+                                  userId: user.id!,
+                                  onWillPop: () {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (context) => const DealAppLayout(index: 4),
+                                      ),
+                                      (route) => false,
+                                    );
+                                  },
+                                ),
+                              ),
+                            );
+                          });
                         },
                       );
                     } else {
@@ -1630,8 +1662,7 @@ void countrySwitch(BuildContext context) {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      Translation.fromFieldName('name', AppLocalization.countries![index])
-                          .get(AppLocalization.currentLocale!),
+                      Translation.fromFieldName('name', AppLocalization.countries![index]).get(AppLocalization.currentLocale!),
                       style: const TextStyle(
                         color: Colors.black,
                         fontWeight: FontWeight.w400,

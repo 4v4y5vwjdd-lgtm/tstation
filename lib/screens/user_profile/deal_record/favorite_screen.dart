@@ -1,5 +1,6 @@
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
+
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_dialogs/dialogs.dart';
@@ -16,11 +17,14 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/deal.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
+import '../../../widgets/screen/view_order_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
@@ -76,8 +80,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
         }
       }
       if (_orders.isNotEmpty) {
-        _orders.removeWhere((order) =>
-            order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
+        _orders.removeWhere((order) => order.statusId != 12 || (order.verify != VerifyStatus.pending && order.verify != VerifyStatus.verified));
       }
       if (!_response!.hasNextPage()) {
         _refreshController.loadNoData();
@@ -242,9 +245,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                                   ? () {
                                                                       String id = order.id.toString();
                                                                       setState(() {
-                                                                        selected.contains(id)
-                                                                            ? selected.remove(id)
-                                                                            : selected.add(id);
+                                                                        selected.contains(id) ? selected.remove(id) : selected.add(id);
                                                                       });
                                                                     }
                                                                   : null,
@@ -259,20 +260,6 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                                     selected.clear();
                                                                   });
                                                                 },
-                                                                onTap: () async {
-                                                                  Widget page = await pagePresetByStatus(
-                                                                    context: context,
-                                                                    order: order,
-                                                                    user: user,
-                                                                  );
-                                                                  if (context.mounted) {
-                                                                    Navigator.of(context).push(
-                                                                      MaterialPageRoute(
-                                                                        builder: (context) => page,
-                                                                      ),
-                                                                    );
-                                                                  }
-                                                                },
                                                               ),
                                                             ),
                                                             if (selectMode)
@@ -283,11 +270,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                                   onPressed: () {
                                                                     String id = order.id.toString();
                                                                     setState(() {
-                                                                      selected.contains(id)
-                                                                          ? selected.remove(id)
-                                                                          : selected.add(id);
-                                                                      if (selected.length ==
-                                                                          _orders.length + _inactiveOrders.length) {
+                                                                      selected.contains(id) ? selected.remove(id) : selected.add(id);
+                                                                      if (selected.length == _orders.length + _inactiveOrders.length) {
                                                                         selectedAll = true;
                                                                       } else {
                                                                         selectedAll = false;
@@ -302,16 +286,12 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                                     minimumSize: const Size(0, 0),
                                                                     padding: const EdgeInsets.all(3),
                                                                     backgroundColor:
-                                                                        selected.contains(order.id.toString())
-                                                                            ? AppColor.primary
-                                                                            : Colors.white,
+                                                                        selected.contains(order.id.toString()) ? AppColor.primary : Colors.white,
                                                                   ),
                                                                   child: Icon(
                                                                     Icons.check,
                                                                     size: 12,
-                                                                    color: selected.contains(order.id.toString())
-                                                                        ? Colors.white
-                                                                        : AppColor.primary,
+                                                                    color: selected.contains(order.id.toString()) ? Colors.white : AppColor.primary,
                                                                   ),
                                                                 ),
                                                               ),
@@ -335,17 +315,98 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                   order: order,
                                                   showBorder: true,
                                                   onTap: () async {
-                                                    Widget page = await pagePresetByStatus(
-                                                      context: context,
-                                                      order: order,
-                                                      user: user,
-                                                    );
-                                                    if (context.mounted) {
-                                                      Navigator.of(context).push(
-                                                        MaterialPageRoute(
-                                                          builder: (context) => page,
-                                                        ),
+                                                    if (user.id == order.owner?.id) {
+                                                      await pagePresetByStatus(
+                                                        order: order,
+                                                        user: user,
+                                                        context: context,
+                                                      ).then((page) {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) => page,
+                                                          ),
+                                                        );
+                                                      });
+                                                    } else {
+                                                      context.loaderOverlay.show();
+                                                      bool apply = applied(
+                                                        order.applicantsId,
+                                                        user.id,
                                                       );
+                                                      bool cancelledDeal = cannotApply(
+                                                        order.cancelRecord,
+                                                        order.cancelApplicantsId,
+                                                        user.id,
+                                                      );
+                                                      await Order.viewDeal(
+                                                        order: order,
+                                                        context: context,
+                                                      ).then((deal) {
+                                                        if (deal != null) {
+                                                          Navigator.of(context).push(
+                                                            MaterialPageRoute(
+                                                              builder: (context) => ViewOrderScreen(
+                                                                enableShare: true,
+                                                                order: deal,
+                                                                floatingButtonColor:
+                                                                    apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                                                                reportable: true,
+                                                                floatingButtonText: apply
+                                                                    ? Text(
+                                                                        L10n.of(context)!.applied,
+                                                                        style: TextStyle(
+                                                                          color: AppColor.paragraph.withOpacity(0.5),
+                                                                          fontSize: 14,
+                                                                        ),
+                                                                      )
+                                                                    : cancelledDeal
+                                                                        ? Text(
+                                                                            L10n.of(context)!.cannotApply,
+                                                                            style: TextStyle(
+                                                                              color: AppColor.paragraph.withOpacity(0.5),
+                                                                              fontSize: 14,
+                                                                            ),
+                                                                          )
+                                                                        : Text(
+                                                                            L10n.of(context)!.apply,
+                                                                            style: const TextStyle(
+                                                                              color: Colors.white,
+                                                                              fontSize: 14,
+                                                                            ),
+                                                                          ),
+                                                                floatingButtonAction: apply || cancelledDeal
+                                                                    ? () {}
+                                                                    : () async {
+                                                                        await user.updateUserStatus();
+                                                                        if (!context.mounted) return;
+                                                                        if (!user.active) {
+                                                                          genericDialog(
+                                                                            context: context,
+                                                                            title: L10n.of(context)!.cannotApply2,
+                                                                            msg: L10n.of(context)!.inactiveUser,
+                                                                          );
+                                                                          return;
+                                                                        }
+                                                                        if (!user.isLoggedIn) {
+                                                                          Navigator.of(context).push(
+                                                                            MaterialPageRoute(
+                                                                              builder: (context) => const AuthenticationScreen(),
+                                                                            ),
+                                                                          );
+                                                                          return;
+                                                                        }
+                                                                        applyConfirmationDialog(
+                                                                          context: context,
+                                                                          order: order,
+                                                                        );
+                                                                      },
+                                                                btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                        context.loaderOverlay.hide();
+                                                      });
                                                     }
                                                   },
                                                 ),
@@ -357,11 +418,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                       onPressed: () {
                                                         String id = order.id.toString();
                                                         setState(() {
-                                                          selected.contains(id)
-                                                              ? selected.remove(id)
-                                                              : selected.add(id);
-                                                          if (selected.length ==
-                                                              _orders.length + _inactiveOrders.length) {
+                                                          selected.contains(id) ? selected.remove(id) : selected.add(id);
+                                                          if (selected.length == _orders.length + _inactiveOrders.length) {
                                                             selectedAll = true;
                                                           } else {
                                                             selectedAll = false;
@@ -375,16 +433,12 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                                                         ),
                                                         minimumSize: const Size(0, 0),
                                                         padding: const EdgeInsets.all(3),
-                                                        backgroundColor: selected.contains(order.id.toString())
-                                                            ? AppColor.primary
-                                                            : Colors.white,
+                                                        backgroundColor: selected.contains(order.id.toString()) ? AppColor.primary : Colors.white,
                                                       ),
                                                       child: Icon(
                                                         Icons.check,
                                                         size: 12,
-                                                        color: selected.contains(order.id.toString())
-                                                            ? Colors.white
-                                                            : AppColor.primary,
+                                                        color: selected.contains(order.id.toString()) ? Colors.white : AppColor.primary,
                                                       ),
                                                     ),
                                                   ),

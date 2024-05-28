@@ -1,6 +1,7 @@
+import 'package:flutter/material.dart';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
-import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view_gallery.dart';
@@ -19,6 +20,7 @@ import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/search/enums/sorting_option.dart';
 import '../../screens/search/search_result_screen.dart';
+import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
@@ -29,9 +31,8 @@ import '../../utils/package.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';
-import '../../screens/user_profile/deal_record/partner_details_screen.dart';
-import '../view_order_map.dart';
 import '../small_icon_text_button.dart';
+import '../view_order_map.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -75,8 +76,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   late final priceHistoryLength = widget.order.priceHistory.length;
   late final bool hasSecondaryButton =
       widget.secondaryButtonColor != null && widget.secondaryButtonText != null && widget.secondaryButtonAction != null;
-  late final hasMainFloatingButton =
-      widget.floatingButtonColor != null && widget.floatingButtonText != null && widget.floatingButtonAction != null;
+  late final hasMainFloatingButton = widget.floatingButtonColor != null && widget.floatingButtonText != null && widget.floatingButtonAction != null;
   bool mapVisible = true;
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
@@ -229,7 +229,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             onTap: () async {
               final formKey = GlobalKey<FormState>();
 
-              if (applied) {
+              if (applied || (widget.order.cancelRecord?.isNotEmpty ?? false)) {
                 final TextEditingController controller = TextEditingController();
                 closeDealDialog(
                   context: context,
@@ -246,15 +246,21 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             },
             child: Row(
               children: [
-                Text.rich(TextSpan(children: [
+                Text.rich(
                   TextSpan(
-                    text: applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                    ),
+                    children: [
+                      TextSpan(
+                        text: applied || (widget.order.cancelRecord?.isNotEmpty ?? false)
+                            ? L10n.of(context)!.userCloseDeal
+                            : L10n.of(context)!.unpublish,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
                   ),
-                ])),
+                ),
               ],
             ),
           ),
@@ -461,9 +467,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 width: 3,
                               ),
                               Text(
-                                widget.order.owner?.id != _user.id
-                                    ? L10n.of(context)!.dealWarned
-                                    : L10n.of(context)!.dealWarnedEdit,
+                                widget.order.owner?.id != _user.id ? L10n.of(context)!.dealWarned : L10n.of(context)!.dealWarnedEdit,
                                 style: TextStyle(
                                   color: AppColor.warning,
                                   fontSize: 14,
@@ -507,9 +511,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 width: MediaQuery.of(context).size.width * 0.68,
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: priceHistoryLength > 1 &&
-                                          widget.order.priceHistory[priceHistoryLength - 2]['price']! <
-                                              widget.order.price
+                                  children: priceHistoryLength > 1 && widget.order.priceHistory[priceHistoryLength - 2]['price']! < widget.order.price
                                       ? [
                                           Text(
                                             L10n.of(context)!.taskFee,
@@ -1058,21 +1060,17 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ),
                           ],
                           SizedBox(
-                            width: widget.enableShare
-                                ? MediaQuery.of(context).size.width * 0.54
-                                : MediaQuery.of(context).size.width * 0.93,
+                            width: widget.enableShare ? MediaQuery.of(context).size.width * 0.54 : MediaQuery.of(context).size.width * 0.93,
                             child: Column(
                               children: [
                                 Row(
                                   // XOR -> only return true when there is exactly one button
-                                  mainAxisAlignment: hasMainFloatingButton ^ hasSecondaryButton
-                                      ? MainAxisAlignment.center
-                                      : MainAxisAlignment.spaceEvenly,
+                                  mainAxisAlignment:
+                                      hasMainFloatingButton ^ hasSecondaryButton ? MainAxisAlignment.center : MainAxisAlignment.spaceEvenly,
                                   children: [
                                     hasMainFloatingButton
                                         ? Padding(
-                                            padding:
-                                                widget.enableShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
+                                            padding: widget.enableShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
                                             child: SizedBox(
                                               width: widget.enableShare
                                                   ? hasSecondaryButton
@@ -1087,8 +1085,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 heroTag: null,
                                                 elevation: 0,
                                                 highlightElevation: 0,
-                                                backgroundColor:
-                                                    widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                                                backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                                 label: widget.floatingButtonText ?? Container(),
                                                 onPressed: widget.floatingButtonAction,
@@ -1098,8 +1095,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                         : Container(),
                                     hasSecondaryButton
                                         ? Padding(
-                                            padding:
-                                                widget.enableShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
+                                            padding: widget.enableShare ? const EdgeInsets.only(left: 5) : EdgeInsets.zero,
                                             child: SizedBox(
                                               width: widget.enableShare
                                                   ? hasMainFloatingButton
@@ -1114,8 +1110,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 heroTag: null,
                                                 elevation: 0,
                                                 highlightElevation: 0,
-                                                backgroundColor:
-                                                    widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
+                                                backgroundColor: widget.secondaryButtonColor ?? AppColor.primary.withOpacity(0.7),
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                                 label: widget.secondaryButtonText ?? Container(),
                                                 onPressed: widget.secondaryButtonAction,

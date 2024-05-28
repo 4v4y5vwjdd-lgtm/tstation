@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -91,22 +92,22 @@ class _NotificationTileState extends State<NotificationTile> {
                       ),
                     );
                   });
-                  return;
-                }
-                Widget page = await pagePresetByStatus(
-                  order: widget.notification.order!,
-                  user: user,
-                  cancelId: widget.notification.cancelId,
-                  context: context,
-                );
-                if (!context.mounted) return;
-                context.loaderOverlay.hide();
-                if (page is! Container) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => page,
-                    ),
+                } else {
+                  Widget page = await pagePresetByStatus(
+                    order: widget.notification.order!,
+                    user: user,
+                    cancelId: widget.notification.cancelId,
+                    context: context,
                   );
+                  if (!context.mounted) return;
+                  context.loaderOverlay.hide();
+                  if (page is! Container) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => page,
+                      ),
+                    );
+                  }
                 }
               }
             } else {

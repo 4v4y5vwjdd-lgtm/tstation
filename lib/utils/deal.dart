@@ -1,5 +1,6 @@
-import 'package:acronym/acronym.dart';
 import 'package:flutter/material.dart';
+
+import 'package:acronym/acronym.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -18,7 +19,6 @@ import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
-import '../widgets/screen/view_order_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
@@ -28,6 +28,8 @@ import '../screens/user_profile/deal_record/static_records/completed_deal_screen
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
+import '../widgets/screen/view_order_screen.dart';
+
 import 'dialog.dart';
 
 /// Get corresponding page according to the deal's status
@@ -41,24 +43,18 @@ Future<Widget> pagePresetByStatus({
   int? statusId = isOwner ? order.statusId : order.acceptStatusId;
   int? cancelId_;
   if (cancelId == null && !isOwner) {
-    cancelId_ = order.cancelRecord
-        ?.where((e) => e.toString().contains('doer_id: ${user.id}'))
-        .firstOrNull?['id'];
+    cancelId_ = order.cancelRecord?.where((e) => e.toString().contains('doer_id: ${user.id}')).firstOrNull?['id'];
   }
 
   /// cancel deal case
   /// TODO tidy up the logic, should not be this complicated
   if ((isOwner && order.statusId != 12) || !isOwner || cancelId != null) {
-    if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) &&
-        (cancelId_ != null || cancelId != null)) {
+    if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && (cancelId_ != null || cancelId != null)) {
       context.loaderOverlay.show();
-      Cancellation? cancellation =
-          await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
+      Cancellation? cancellation = await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
       Payment? payment;
       if (isOwner) {
-        int doerId = user.id == cancellation!.cancelUser.id
-            ? cancellation.partner.id
-            : cancellation.cancelUser.id;
+        int doerId = user.id == cancellation!.cancelUser.id ? cancellation.partner.id : cancellation.cancelUser.id;
         payment = await Payment.fetchPaymentDetails(
           dealId: order.id,
           doerId: doerId,
@@ -103,9 +99,9 @@ Future<Widget> pagePresetByStatus({
   }
 
   // after cancelling applications as a candidate + safeguard for user accessing non-participating deals
-  // if (user.id != order.owner?.id && user.id != order.finalApplicant?.id) {
-  //   return Container();
-  // }
+  if (user.id != order.owner?.id && user.id != order.finalApplicant?.id) {
+    return Container();
+  }
 
   switch (statusId) {
     case 11:
@@ -137,8 +133,7 @@ Future<Widget> pagePresetByStatus({
           ),
         ),
         secondaryButtonColor: AppColor.primary,
-        secondaryButtonAction: !(order.verify == VerifyStatus.checking ||
-                order.verify == VerifyStatus.warning)
+        secondaryButtonAction: !(order.verify == VerifyStatus.checking || order.verify == VerifyStatus.warning)
             ? () async {
                 await Order.publishDeal(
                   context,
@@ -148,8 +143,7 @@ Future<Widget> pagePresetByStatus({
                 if (context.mounted) {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder: (context) =>
-                          const PostDealRecordsScreen(tabIndex: 1),
+                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
                     ),
                   );
                 }
@@ -157,8 +151,7 @@ Future<Widget> pagePresetByStatus({
             : null,
       );
     case 12:
-      bool applied =
-          order.applicantsId != null && order.applicantsId!.isNotEmpty;
+      bool applied = (order.applicantsId != null && order.applicantsId!.isNotEmpty) || (order.cancelRecord?.isNotEmpty ?? false);
       return ViewOrderScreen(
         order: order,
         floatingButtonText: applied
@@ -174,10 +167,8 @@ Future<Widget> pagePresetByStatus({
         floatingButtonAction: applied
             ? null
             : () async {
-                await Order.getDealById(context: context, ids: order.id)
-                    .then((deal) {
-                  if ((deal as Order).applicantsId != null &&
-                      deal.applicantsId!.isNotEmpty) {
+                await Order.getDealById(context: context, ids: order.id).then((deal) {
+                  if ((deal as Order).applicantsId != null && deal.applicantsId!.isNotEmpty) {
                     genericDialog(
                       context: context,
                       title: L10n.of(context)!.cantEdit,
@@ -276,8 +267,7 @@ Future<Widget> pagePresetByStatus({
     case 25:
     case 34:
       context.loaderOverlay.show();
-      Map<String, dynamic>? declinedDetails =
-          await Order.getDeclinedDetails(id: order.id);
+      Map<String, dynamic>? declinedDetails = await Order.getDeclinedDetails(id: order.id);
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
@@ -291,8 +281,7 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
 
-      Review? review =
-          (await Order.getReview(recipientId: user.id!, dealId: order.id));
+      Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
@@ -303,13 +292,10 @@ Future<Widget> pagePresetByStatus({
       );
 
     case 20:
-      bool notSelected = applied(order.applicantsId, user.id) &&
-          order.finalApplicant != null &&
-          order.finalApplicant!.id != user.id;
+      bool notSelected = applied(order.applicantsId, user.id) && order.finalApplicant != null && order.finalApplicant!.id != user.id;
       return ViewOrderScreen(
         enableShare: !notSelected,
-        btnDescription:
-            notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
+        btnDescription: notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
         order: order,
         floatingButtonText: Text(
           L10n.of(context)!.cancelApply,
@@ -372,8 +358,7 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
 
-      Review? review =
-          (await Order.getReview(recipientId: user.id!, dealId: order.id));
+      Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
 
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -436,9 +421,7 @@ Future<Widget> pagePresetByStatus({
       if (!context.mounted) return Container();
       return ViewOrderScreen(
         order: order,
-        floatingButtonColor: apply || cancelledDeal
-            ? AppColor.paragraph.withOpacity(0.3)
-            : AppColor.primary,
+        floatingButtonColor: apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.3) : AppColor.primary,
         reportable: true,
         floatingButtonText: apply
             ? Text(
@@ -479,8 +462,7 @@ Future<Widget> pagePresetByStatus({
                   order: order,
                 );
               },
-        btnDescription:
-            cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+        btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
       );
   }
   return Container();
@@ -494,19 +476,14 @@ bool applied(List<Map<String, num>>? applicantsId, int? userId) {
   return applicantsId.any((applicantId) => applicantId.containsValue(userId));
 }
 
-bool cannotApply(List<Map<String, dynamic>>? cancelRecord,
-    List<Map<String, num>>? cancelapplicantsId, int? userId) {
-  int count = (cancelapplicantsId ?? [])
-      .where((cancelapplicantId) =>
-          cancelapplicantId.containsKey('id') &&
-          cancelapplicantId['id'] == userId)
-      .length;
+bool cannotApply(List<Map<String, dynamic>>? cancelRecord, List<Map<String, num>>? cancelapplicantsId, int? userId) {
+  int count =
+      (cancelapplicantsId ?? []).where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId).length;
   bool cancelled = cancelledBefore(cancelRecord, userId);
   return count >= 2 || cancelled;
 }
 
-bool cancelledBefore(List<Map<String, dynamic>>? cancelRecord, int? userId,
-    {bool isOwner = false}) {
+bool cancelledBefore(List<Map<String, dynamic>>? cancelRecord, int? userId, {bool isOwner = false}) {
   bool cancelled = false;
   if (cancelRecord != null) {
     if (isOwner) {
@@ -522,16 +499,14 @@ bool cancelledBefore(List<Map<String, dynamic>>? cancelRecord, int? userId,
 
 String displayCountryName(Map<String, dynamic> country) {
   if (AppLocalization.currentLocale != SupportedLocale.en) {
-    return Translation.fromFieldName('name', country)
-        .get(AppLocalization.currentLocale!);
+    return Translation.fromFieldName('name', country).get(AppLocalization.currentLocale!);
   } else {
     return country['iso_code'];
   }
 }
 
 String locationName(Map<String, dynamic> json) {
-  String name = Translation.fromFieldName('name', json)
-      .get(AppLocalization.currentLocale!);
+  String name = Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!);
   if (AppLocalization.currentLocale == SupportedLocale.en) {
     name = name.toAcronym(stopWords: []);
   } else {
