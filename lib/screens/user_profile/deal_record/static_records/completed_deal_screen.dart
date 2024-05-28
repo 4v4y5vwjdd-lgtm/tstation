@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -113,8 +113,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => PartnerDetailsScreen(
-                                              partner:
-                                                  (widget.doRecord ? widget.order.owner : widget.order.finalApplicant)!,
+                                              partner: (widget.doRecord ? widget.order.owner : widget.order.finalApplicant)!,
                                             ),
                                           ),
                                         );
@@ -133,9 +132,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                             size: 18,
                                           ),
                                           Text(
-                                            (widget.doRecord
-                                                ? widget.order.owner?.username
-                                                : widget.order.finalApplicant?.username)!,
+                                            (widget.doRecord ? widget.order.owner?.username : widget.order.finalApplicant?.username)!,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 14,
@@ -196,9 +193,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) => PartnerDetailsScreen(
-                                                    partner: (widget.doRecord
-                                                        ? widget.order.owner
-                                                        : widget.order.finalApplicant)!,
+                                                    partner: (widget.doRecord ? widget.order.owner : widget.order.finalApplicant)!,
                                                   ),
                                                 ),
                                               );
@@ -217,9 +212,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                                   size: 18,
                                                 ),
                                                 Text(
-                                                  (widget.doRecord
-                                                      ? widget.order.owner?.username
-                                                      : widget.order.finalApplicant?.username)!,
+                                                  (widget.doRecord ? widget.order.owner?.username : widget.order.finalApplicant?.username)!,
                                                   style: TextStyle(
                                                     color: AppColor.paragraph,
                                                     fontSize: 14,

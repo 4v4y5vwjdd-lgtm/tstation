@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 
 import '../../../../config/definition.dart';
@@ -13,6 +14,7 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
+import '../partner_details_screen.dart';
 
 class FailedDealScreen extends StatelessWidget {
   final Order? order;
@@ -60,6 +62,61 @@ class FailedDealScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.doer}:',
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            SizedBox(
+                              height: 26,
+                              child: TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => PartnerDetailsScreen(
+                                        partner: order!.finalApplicant!,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                                  minimumSize: const Size(0, 0),
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.person_sharp,
+                                      color: AppColor.paragraph,
+                                      size: 18,
+                                    ),
+                                    Text(
+                                      order!.finalApplicant!.username,
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
                         Row(
                           children: [
                             Text(
@@ -159,8 +216,7 @@ class FailedDealScreen extends StatelessWidget {
                         const SizedBox(
                           height: 5,
                         ),
-                        if (notCompleted.responses != null &&
-                            (user.id == order?.owner?.id || user.id == order?.finalApplicant?.id)) ...[
+                        if (notCompleted.responses != null && (user.id == order?.owner?.id || user.id == order?.finalApplicant?.id)) ...[
                           for (int i = 0; i < (notCompleted.responses ?? []).length; i++) ...[
                             if (i.isEven) ...[
                               Divider(
@@ -174,9 +230,8 @@ class FailedDealScreen extends StatelessWidget {
                               TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: notCompleted.responses?[i]['id'] != user.id
-                                        ? '${L10n.of(context)!.partner}: '
-                                        : '${L10n.of(context)!.you}: ',
+                                    text:
+                                        notCompleted.responses?[i]['id'] != user.id ? '${L10n.of(context)!.partner}: ' : '${L10n.of(context)!.you}: ',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: AppColor.primary,
