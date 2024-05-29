@@ -602,6 +602,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     );
   }
 
+  /// Bottom nav actions
   void _onItemClick(int index) async {
     closeKeyboard();
     if (_user.isLoggedIn) {

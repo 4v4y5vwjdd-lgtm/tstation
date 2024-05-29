@@ -72,6 +72,7 @@ Uri buildAppUri({
   );
 }
 
+/// Deep Linking
 void handleDeepLink(Uri deepLink) async {
   final User user = _getIt.get<User>();
   final path = deepLink.path;
