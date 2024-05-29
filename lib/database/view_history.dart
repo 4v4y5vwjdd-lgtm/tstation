@@ -1,6 +1,7 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
+/// Local database for viewing history, currently not implemented.
 class ViewHistory {
   final int userId;
   final String? dealId;

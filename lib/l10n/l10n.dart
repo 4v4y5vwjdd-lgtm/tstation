@@ -94,7 +94,7 @@ abstract class L10n {
     Locale('zh', 'HK')
   ];
 
-  /// Navagation bar description
+  /// No description provided for @homePage.
   ///
   /// In en, this message translates to:
   /// **'Home'**
@@ -1814,7 +1814,7 @@ abstract class L10n {
   ///
   /// In en, this message translates to:
   /// **'Waiting for {by}\'s reply...'**
-  String waitForRespond(String by);
+  String waitForRespond(Object by);
 
   /// No description provided for @cantComplete.
   ///
@@ -2018,7 +2018,7 @@ abstract class L10n {
   ///
   /// In en, this message translates to:
   /// **'You can draft or publish at most {count} deals.'**
-  String createTip(String count);
+  String createTip(Object count);
 
   /// No description provided for @chooseInterest.
   ///

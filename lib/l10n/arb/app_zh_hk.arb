@@ -288,13 +288,6 @@
   "toBeAccepted": "待接受",
   "remindConfirm": "提醒確認",
   "waitForRespond": "等待{by}回應...",
-  "@waitForRespond": {
-    "placeholders": {
-      "by": {
-        "type": "String"
-      }
-    }
-  },
   "cantComplete": "尚未能完成",
   "waitForDealerConfirm": "等待發者確認...",
   "dealerNotConfirmTip": "如發者3天內沒有確認系統將會為你自動確認任務完成",
@@ -329,13 +322,6 @@
   "unpublished": "已取消刊登",
   "published": "已刊登",
   "createTip": "您最多可以起草或發佈{count}個任務",
-  "@createTip": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "chooseInterest": "選擇興趣",
   "maxInterest": "最多可選{count}項興趣",
   "skip": "略過",

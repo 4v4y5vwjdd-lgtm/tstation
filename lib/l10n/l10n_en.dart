@@ -902,7 +902,7 @@ class L10nEn extends L10n {
   String get remindConfirm => 'Remind Dealer';
 
   @override
-  String waitForRespond(String by) {
+  String waitForRespond(Object by) {
     return 'Waiting for $by\'s reply...';
   }
 
@@ -1006,7 +1006,7 @@ class L10nEn extends L10n {
   String get published => 'Published';
 
   @override
-  String createTip(String count) {
+  String createTip(Object count) {
     return 'You can draft or publish at most $count deals.';
   }
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 
 import '../config/definition.dart';
@@ -17,6 +18,7 @@ import '../screens/settings/setting_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../utils/deal.dart';
+
 import 'keyword_box.dart';
 import 'navigation.dart';
 import 'popup_menu.dart';
@@ -29,7 +31,6 @@ AppBar buildAppBar(
   Map<String, dynamic> currentCountry, {
   int? lastIndex,
 }) {
-  GetIt.instance.get<LocalStorage>();
   Map<int, AppBar> appbar = {
     0: AppBar(
       elevation: 2,
@@ -74,9 +75,7 @@ AppBar buildAppBar(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              AppLocalization.locationMap == null
-                  ? displayCountryName(currentCountry)
-                  : locationName(AppLocalization.locationMap!),
+              AppLocalization.locationMap == null ? displayCountryName(currentCountry) : locationName(AppLocalization.locationMap!),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,

@@ -14,13 +14,14 @@ class CustomSplashScreen extends StatefulWidget {
   /// Show and hide app status/navigation bar on the splash view.
   final bool showStatusBar;
 
+  /// The future to call for initialization
   final Future future;
 
+  /// For google font to correctly identify the initial app language
   final Locale locale;
 
+  /// Page to be pushed after initialization
   final Widget done;
-
-  final Widget? redirect;
 
   const CustomSplashScreen({
     super.key,
@@ -29,7 +30,6 @@ class CustomSplashScreen extends StatefulWidget {
     required this.future,
     required this.done,
     this.showStatusBar = true,
-    this.redirect,
     required this.locale,
   });
 

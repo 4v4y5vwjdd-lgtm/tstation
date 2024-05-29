@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -14,12 +15,12 @@ import '../l10n/l10n.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/search/search_result_screen.dart';
 import '../services/api.dart';
-
 import '../styles/color.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/view_order_screen.dart';
+
 import 'not_completed.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
@@ -125,25 +126,21 @@ class Order {
       applicantsId: json['deal_applicants'] == null || json['deal_applicants'] == []
           ? null
           : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      cancelApplicantsId: json['cancel_applications'] == null
-          ? null
-          : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
+      cancelApplicantsId:
+          json['cancel_applications'] == null ? null : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
       statusId: json['deal_status_id'] ?? (json['status'] == null ? null : json['status']['id']),
-      statusName: json['status'] == null
-          ? null
-          : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+      statusName:
+          json['status'] == null ? null : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
       acceptStatusId: json['accept_status_id'] ?? (json['accept_status'] == null ? null : json['accept_status']['id']),
       acceptStatusName: json['accept_status'] == null
           ? null
-          : Translation.fromFieldName('name', json['accept_status'])
-              .get(AppLocalization.currentLocale ?? SupportedLocale.en),
+          : Translation.fromFieldName('name', json['accept_status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
       details: json['details'],
       thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
           ? []
           : (json['thumb'] as List).map((img) => Uri.parse(img['url'].toString())).toList()),
-      thumbNames: json['thumb'] == null || (json['thumb'] as List).isEmpty
-          ? []
-          : (json['thumb'] as List).map((img) => img['name'].toString()).toList(),
+      thumbNames:
+          json['thumb'] == null || (json['thumb'] as List).isEmpty ? [] : (json['thumb'] as List).map((img) => img['name'].toString()).toList(),
       imageUrls: json['images'] == null || (json['images'] as List).isEmpty
           ? []
           : (json['images'] as List)
@@ -152,10 +149,7 @@ class Order {
               .toList(),
       imageNames: json['images'] == null || (json['images'] as List).isEmpty
           ? []
-          : (json['images'] as List)
-              .map((img) => img['name'].toString())
-              .where((name) => !name.toLowerCase().startsWith('evident'))
-              .toList(),
+          : (json['images'] as List).map((img) => img['name'].toString()).where((name) => !name.toLowerCase().startsWith('evident')).toList(),
       evident: json['images'] != null && (json['images'] as List).isNotEmpty
           ? (json['images'] as List)
               .map((img) => {
@@ -172,8 +166,7 @@ class Order {
       verify: VerifyStatus.fromFieldName(json['verify']),
       views: json['views'],
       payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
-      cancelRecord:
-          json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
+      cancelRecord: json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
       cancelId: json['cancel_id'],
       cancelUserId: json['cancel_user_id'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
@@ -237,11 +230,12 @@ class Order {
   }
 
   static Future<PaginatedData<List<Order>>?> search({Map<String, String?>? query}) async {
-    var res = await Api().get(path: '/api/order', queries: query);
+    var res = await Api().get(
+      path: '/api/order',
+      queries: query,
+    );
 
-    if (res == null) {
-      return null;
-    }
+    if (res == null) return null;
 
     return PaginatedData.fromDealResponse(
       res.data!['deals'],

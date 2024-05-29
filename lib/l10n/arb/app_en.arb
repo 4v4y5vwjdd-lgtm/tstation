@@ -1,9 +1,6 @@
 {
   "@@locale": "en",
   "homePage": "Home",
-  "@homePage": {
-    "description": "Navagation bar description"
-  },
   "price": "Price",
   "taskFee": "Task Fee",
   "withinCircle": "You must be within the circle on the map to apply for this deal",
@@ -290,13 +287,6 @@
   "toBeAccepted": "To Be Accepted",
   "remindConfirm": "Remind Dealer",
   "waitForRespond": "Waiting for {by}'s reply...",
-  "@waitForRespond": {
-    "placeholders": {
-      "by": {
-        "type": "String"
-      }
-    }
-  },
   "cantComplete": "Cannot Complete",
   "waitForDealerConfirm": "Waiting for dealer to confirm...",
   "dealerNotConfirmTip": "If dealer does not confirm within 3 days, the system will automatically confirm that the deal has been completed.",
@@ -331,13 +321,6 @@
   "unpublished": "Unpublished",
   "published": "Published",
   "createTip": "You can draft or publish at most {count} deals.",
-  "@createTip": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "chooseInterest": "Choose Interest",
   "maxInterest": "You can choose {count} interests at maximum",
   "skip": "Skip",

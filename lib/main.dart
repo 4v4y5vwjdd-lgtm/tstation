@@ -1,20 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 
+import 'package:app_links/app_links.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
-import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
-import 'package:intl_phone_field/countries.dart' as intl_phone;
+import 'package:timezone/data/latest.dart' as tz;
 
 import 'config/definition.dart';
 import 'config/package.dart';
@@ -32,15 +33,13 @@ import 'utils/network.dart';
 import 'utils/package.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
-import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final GoogleMapsFlutterPlatform mapsImplementation =
-      GoogleMapsFlutterPlatform.instance;
+  final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
   if (mapsImplementation is GoogleMapsFlutterAndroid) {
     mapsImplementation.useAndroidViewSurface = true;
     mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
@@ -48,8 +47,7 @@ Future<void> main() async {
 
   await dotenv.load(fileName: '.env');
   _getIt.registerSingleton<Logger>(Logger(
-    printer:
-        PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
+    printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
   _getIt.registerSingleton<Logger>(
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
@@ -64,9 +62,7 @@ Future<void> main() async {
   if (primary != null) {
     AppColor.setProperty('primary', Color(int.parse(primary, radix: 16)));
   }
-  Locale locale = localeFromLocal(
-          await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
-      AppLocalization.defaultLocale.locale;
+  Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ?? AppLocalization.defaultLocale.locale;
   runApp(
     DealApp(
       locale: locale,
@@ -109,77 +105,62 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
       if (await lstorage.read(key: 'location') != null) {
-        AppLocalization.locationMap =
-            jsonDecode((await lstorage.read(key: 'location'))!);
+        AppLocalization.locationMap = jsonDecode((await lstorage.read(key: 'location'))!);
       }
 
       // Generic app settings that are managed via CMS
       var res = await Api().get(path: '/api/settings');
       Global.settings = res!.data!['settings'];
       try {
-        _customTextTheme =
-            GoogleFonts.getTextTheme(Global.settings['google_font_family']);
+        _customTextTheme = GoogleFonts.getTextTheme(Global.settings['google_font_family']);
       } catch (e) {
         _customTextTheme = GoogleFonts.getTextTheme('Montserrat');
       }
       AppLocalization.currentCountryCode = Global.settings['country_code'];
-      if (AppLocalization.locationMap?['country_code'].toString() !=
-          AppLocalization.currentCountryCode.toString()) {
+      if (AppLocalization.locationMap?['country_code'].toString() != AppLocalization.currentCountryCode.toString()) {
         AppLocalization.locationMap = null;
       }
 
       final newColor = AppColor.key.map((name) {
-        final colorValue = Global.settings['${name}_color']
-            ?.toString()
-            .replaceFirst(RegExp(r'#'), 'ff');
+        final colorValue = Global.settings['${name}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
         final colorInt = int.parse(colorValue!, radix: 16);
         return Color(colorInt);
       }).toList();
 
       AppColor.key.asMap().forEach((index, key) {
         if (key == 'primary') {
-          lstorage.write(
-              key: 'primary_color',
-              value: newColor[index].value.toRadixString(16));
+          lstorage.write(key: 'primary_color', value: newColor[index].value.toRadixString(16));
         }
         if (index < newColor.length) {
           AppColor.setProperty(key, newColor[index]);
         }
       });
 
-      var paymentPage = (res.data!['pages'] as List)
-          .where((e) => e['remark'] == 'Price Info')
-          .firstOrNull;
+      var paymentPage = (res.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
       Global.settings['payment_page'] = <PageComponent, Translation>{
         PageComponent.title: Translation.fromFieldName('page', paymentPage),
-        PageComponent.details:
-            Translation.fromFieldName('details', paymentPage),
+        PageComponent.details: Translation.fromFieldName('details', paymentPage),
       };
       AppConnectivity.shareUrl = Global.settings['share_url'];
       AppLocalization.countries = res.data!['countries'];
-      AppLocalization.countryMap = {
-        for (var country in AppLocalization.countries!)
-          country['dialing_code'].toString(): country['code'].toString()
-      };
-      List countryCodes =
-          AppLocalization.countries!.map((e) => e['dialing_code']).toList();
-      AppLocalization.supportedCountries = intl_phone.countries
-          .where((e) => countryCodes.contains(e.dialCode))
-          .toList();
+      AppLocalization.countryMap = {for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()};
+      List countryCodes = AppLocalization.countries!.map((e) => e['dialing_code']).toList();
+      AppLocalization.supportedCountries = intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
 
       // Get the text for review's criteria
       if (mounted) await Review.getCriteria(context);
 
+      // Set timezone
       tz.initializeTimeZones();
+      AppLocalization.currentTimeZone = await FlutterTimezone.getLocalTimezone();
 
+      // Localization for timeago
       timeago.setLocaleMessages('en', CustomEnMessages());
       timeago.setLocaleMessages('zh', CustomZhHKMessages());
       timeago.setLocaleMessages('zh_CN', CustomZhMessages());
 
-      AppLocalization.currentTimeZone =
-          await FlutterTimezone.getLocalTimezone();
-
       if (!mounted) return;
+      // Precache to optimize loading these images
       await precacheImage(
         NetworkImage(
           Global.settings['captcha_image'],
@@ -197,6 +178,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     }
   }
 
+  /// Initialization for Deep Linking
   Future<void> initDeepLinks() async {
     _appLinks = AppLinks();
 
@@ -225,6 +207,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    // Config for loader overlay
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
       useDefaultLoading: false,
@@ -233,6 +216,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
         ),
       ),
+      // Config for SmartRefresher
       child: RefreshConfiguration(
         headerBuilder: () => customHeader(),
         maxUnderScrollExtent: 100,
@@ -249,8 +233,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           supportedLocales: L10n.supportedLocales,
           theme: ThemeData(
             primaryColor: AppColor.primary,
-            colorScheme:
-                const ColorScheme.light().copyWith(primary: AppColor.primary),
+            colorScheme: const ColorScheme.light().copyWith(primary: AppColor.primary),
             useMaterial3: false,
             textTheme: _customTextTheme,
           ),

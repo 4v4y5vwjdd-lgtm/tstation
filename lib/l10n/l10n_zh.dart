@@ -895,7 +895,7 @@ class L10nZh extends L10n {
   String get remindConfirm => '提醒确认';
 
   @override
-  String waitForRespond(String by) {
+  String waitForRespond(Object by) {
     return '等待$by回应...';
   }
 
@@ -999,7 +999,7 @@ class L10nZh extends L10n {
   String get published => '已刊登';
 
   @override
-  String createTip(String count) {
+  String createTip(Object count) {
     return '您最多可以起草或发布$count个任务';
   }
 
@@ -2321,7 +2321,7 @@ class L10nZhHk extends L10nZh {
   String get remindConfirm => '提醒確認';
 
   @override
-  String waitForRespond(String by) {
+  String waitForRespond(Object by) {
     return '等待$by回應...';
   }
 
@@ -2425,7 +2425,7 @@ class L10nZhHk extends L10nZh {
   String get published => '已刊登';
 
   @override
-  String createTip(String count) {
+  String createTip(Object count) {
     return '您最多可以起草或發佈$count個任務';
   }
 

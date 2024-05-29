@@ -21,7 +21,6 @@ import '../widgets/screen/view_order_screen.dart';
 import 'deal.dart';
 import 'dialog.dart';
 import 'misc.dart';
-import 'toast.dart';
 
 GetIt _getIt = GetIt.instance;
 
