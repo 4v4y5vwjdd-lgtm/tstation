@@ -8,6 +8,8 @@ import '../styles/scroll_behavior.dart';
 import '../utils/location.dart';
 import '../utils/misc.dart';
 
+/// Search screen that popped up when tap on a widget
+/// Used in location search text field in the address selecting screens
 class CustomSearchDelegate extends SearchDelegate<String> {
   final Function(PresetAddress addr)? onPressed;
   final String hintText;

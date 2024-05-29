@@ -15,6 +15,7 @@ class NotCompleted {
   final DateTime updateTime;
 
   /// Not completed deal record
+  /// Reply/Fail status
   NotCompleted({
     this.comment,
     required this.reasons,

@@ -61,6 +61,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     for (var status in OrderStatus.values) status: [],
   };
 
+  /// Pagination page number
   final Map<OrderStatus, int> _page = Map.fromEntries(
     OrderStatus.partnerDoStatuses.map((status) => MapEntry(status, 1)),
   );
@@ -72,6 +73,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
   final Map<OrderStatus, ptr.RefreshController> _refreshController = Map.fromEntries(
     OrderStatus.partnerDoStatuses.map((status) => MapEntry(status, ptr.RefreshController(initialRefresh: false))),
   );
+
+  /// Fetching status for each tab
   final Map<OrderStatus, bool> _isFetching = Map.fromEntries(
     OrderStatus.partnerDoStatuses.map((status) => MapEntry(status, false)),
   );
@@ -339,16 +342,12 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         return DealRecord(
                                           order: order,
                                           showBorder: true,
-                                          customTime: order.reviews
-                                                  .where((e) => e.recipientId == widget.partnerId)
-                                                  .firstOrNull
-                                                  ?.createTime ??
+                                          customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
                                               DateTime(1980, 1, 1),
                                           onTap: () async {
                                             context.loaderOverlay.show();
                                             Partner doer = order.finalApplicant!;
-                                            Review? review =
-                                                await Order.getReview(recipientId: doer.id, dealId: order.id);
+                                            Review? review = await Order.getReview(recipientId: doer.id, dealId: order.id);
                                             if ((review?.published ?? true) ||
                                                 user.id == review?.reviewerId ||
                                                 (user.id != review?.reviewerId && user.id != review?.recipientId)) {

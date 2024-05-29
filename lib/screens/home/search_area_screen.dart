@@ -14,6 +14,7 @@ import '../order/widgets/titled_form_field.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
 
+/// Search page for area from home page
 class SearchAreaScreen extends StatefulWidget {
   const SearchAreaScreen({super.key});
 

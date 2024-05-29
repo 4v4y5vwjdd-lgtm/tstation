@@ -55,6 +55,7 @@ class _UnderlineTextState extends State<UnderlineText> {
     super.didUpdateWidget(oldWidget);
   }
 
+  /// Get text size for rendering the underline
   void _updateTextSize() {
     final RenderBox? renderBox = _textKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox != null && renderBox.hasSize) {

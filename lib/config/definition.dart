@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:intl_phone_field/countries.dart';
+
 import '../enums/supported_locale.dart';
 import '../main.dart';
 
@@ -20,6 +20,7 @@ class AppLocalization {
 
   static String? currentTimeZone;
 
+  /// To get the new locale when user select a new language
   static SupportedLocale getCurrentLocale(BuildContext context) {
     Map<String, SupportedLocale> locale = {
       'en': SupportedLocale.en,
@@ -35,17 +36,19 @@ class AppLocalization {
     'zh_HK': 'yue',
   };
   static Map<String, String>? countryMap;
+
+  /// User's selected location
   static Map<String, dynamic>? locationMap;
 
   static String? currentCountryCode;
-  static String currentLanguageCode =
-      AppLocalization.languageCode[Localizations.localeOf(navigatorKey.currentContext!).toString()]!;
+
+  /// Variable for `intl_phone` to get the correct language
+  static String currentLanguageCode = AppLocalization.languageCode[Localizations.localeOf(navigatorKey.currentContext!).toString()]!;
 }
 
 class AppConnectivity {
   /// URL `host name` of the API server
-  static final String appHost =
-      dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
+  static final String appHost = dotenv.env['ENV'] == 'production' ? dotenv.env['APP_HOST']! : dotenv.env['APP_DEV_HOST']!;
   static String? shareUrl;
 }
 
@@ -57,6 +60,5 @@ class Global {
   static int? lastIndex;
   static DateTime? dealUpdateTime;
   static int? notificationCount;
-
   static bool initialized = false;
 }

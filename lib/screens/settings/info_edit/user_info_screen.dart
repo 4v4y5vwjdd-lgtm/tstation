@@ -1,15 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../config/definition.dart';
@@ -23,8 +24,8 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
-import 'package:path/path.dart' as path;
 import '../setting_screen.dart';
+
 import 'title_change_screen.dart';
 import 'widget/text_field_edit_screen.dart';
 
@@ -158,10 +159,10 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
+                  // Avatar
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Avatar
                       GestureDetector(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(22, 15, 0, 0),
@@ -192,6 +193,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                   const SizedBox(
                     height: 35,
                   ),
+                  // Username
                   GestureDetector(
                     onTap: () {
                       Navigator.of(context).push(
@@ -213,8 +215,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                                 return L10n.of(context)!.usernameNoSpace;
                               }
                               if (value.contains(
-                                RegExp(
-                                    r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
+                                RegExp(r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
                               )) {
                                 return L10n.of(context)!.usernameNoEmoji;
                               }
@@ -269,15 +270,14 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       ),
                     ),
                   ),
+                  // Date of birth
                   GestureDetector(
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) => TextFieldEditScreen(
                             fieldType: AccountSettings.dob,
-                            initialValue: _user.dob != null
-                                ? DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob!)).toString()
-                                : null,
+                            initialValue: _user.dob != null ? DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.dob!)).toString() : null,
                           ),
                         ),
                       );
@@ -328,6 +328,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       ),
                     ),
                   ),
+                  // Title
                   GestureDetector(
                     onTap: () {
                       Navigator.of(context).push(
@@ -383,6 +384,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       ),
                     ),
                   ),
+                  // Firstname
                   GestureDetector(
                     onTap: () {
                       Navigator.of(context).push(
@@ -439,6 +441,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       ),
                     ),
                   ),
+                  // Lastname
                   GestureDetector(
                     onTap: () {
                       Navigator.of(context).push(
@@ -495,6 +498,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       ),
                     ),
                   ),
+                  // Email
                   GestureDetector(
                     onTap: () {
                       Navigator.of(context).push(
@@ -560,6 +564,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       ),
                     ),
                   ),
+                  // Description
                   GestureDetector(
                     onTap: () {
                       Navigator.of(context).push(

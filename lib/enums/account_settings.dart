@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 
+/// Field names for accounting settings
 enum AccountSettings {
   username('username'),
   dob('dob'),

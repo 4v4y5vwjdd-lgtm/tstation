@@ -64,6 +64,8 @@ class User {
   late bool _loggedIn;
   late final LocalStorage _lstorage;
 
+  /// User actions
+
   void login({required String token, bool remember = true}) {
     _token = token;
     _loggedIn = true;

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
 import '../config/definition.dart';
@@ -14,7 +15,6 @@ import '../exceptions/location_perm_exception.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
-import 'package:http/http.dart' as http;
 import '../models/translation.dart';
 import '../services/api.dart';
 
@@ -50,6 +50,7 @@ Future<Position?> getCurrentPosition() async {
   }
 }
 
+/// Searching for preset address
 Future<Iterable<PresetAddress>> locationSearchAutoComplete(
   BuildContext context,
   String query,
@@ -122,11 +123,8 @@ Future<List<PresetAddress>?> fetchLocationPreset(
           (addr) => PresetAddress(
             name: Translation.fromFieldName('name', addr),
             type: locationType,
-            countryCode: int.tryParse(
-                locationType == PresetAddressType.country ? addr['code'].toString() : addr['country_code'].toString()),
-            provinceCode: int.tryParse(locationType == PresetAddressType.province
-                ? addr['code'].toString()
-                : addr['province_code'].toString()),
+            countryCode: int.tryParse(locationType == PresetAddressType.country ? addr['code'].toString() : addr['country_code'].toString()),
+            provinceCode: int.tryParse(locationType == PresetAddressType.province ? addr['code'].toString() : addr['province_code'].toString()),
             cityCode: int.tryParse(
               locationType == PresetAddressType.city ? addr['code'].toString() : addr['city_code'].toString(),
             ),

@@ -12,6 +12,7 @@ import '../styles/scroll_behavior.dart';
 import '../utils/location.dart';
 import '../utils/toast.dart';
 
+/// Search text field with auto complete
 class PlaceSearchBox extends StatelessWidget {
   const PlaceSearchBox({
     super.key,
@@ -140,8 +141,7 @@ class PlaceSearchBox extends StatelessWidget {
             ),
           );
         },
-        optionsViewBuilder:
-            (BuildContext context, AutocompleteOnSelected<Address> onSelected, Iterable<Address> options) {
+        optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<Address> onSelected, Iterable<Address> options) {
           return Align(
             alignment: Alignment.topLeft,
             child: ConstrainedBox(

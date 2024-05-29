@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
@@ -20,9 +21,11 @@ import '../../../../utils/toast.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/network_aware.dart';
 import '../../widgets/deal_record.dart';
-import 'accept_application_screen.dart';
 import '../partner_details_screen.dart';
 
+import 'accept_application_screen.dart';
+
+/// Application list screen
 class ApplicationSelectionScreen extends StatefulWidget {
   final Order order;
   const ApplicationSelectionScreen({super.key, required this.order});

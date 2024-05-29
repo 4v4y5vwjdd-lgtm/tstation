@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart';
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -28,6 +28,7 @@ import '../../../../widgets/place_search_box.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
+/// Full screen map
 class FullMapScreen extends StatefulWidget {
   const FullMapScreen({
     super.key,

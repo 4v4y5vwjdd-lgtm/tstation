@@ -1,3 +1,4 @@
+/// Applicants apply status
 enum ApplyStatus {
   applying,
   cancelled,

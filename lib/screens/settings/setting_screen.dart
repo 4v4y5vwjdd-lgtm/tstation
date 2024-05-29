@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -16,6 +17,7 @@ import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
+
 import 'info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';
@@ -61,21 +63,20 @@ class _SettingScreenState extends State<SettingScreen> {
                     children: [
                       TextButton(
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 16, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           minimumSize: const Size(0, 0),
                           splashFactory: NoSplash.splashFactory,
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () async {
-                          // For avatar edit display
                           try {
                             setState(() {});
                             if (context.mounted) {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => UserInfoScreen(
+                                    // For avatar edit display when it's updated
                                     passedInAvatar: _user.avatarImage!,
                                   ),
                                 ),
@@ -89,8 +90,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 action: () {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
-                                      builder: (context) =>
-                                          const DealAppLayout(index: 4),
+                                      builder: (context) => const DealAppLayout(index: 4),
                                     ),
                                     (route) => false,
                                   );
@@ -124,8 +124,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       ),
                       TextButton(
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 16, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           minimumSize: const Size(0, 0),
                           splashFactory: NoSplash.splashFactory,
@@ -163,8 +162,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       ),
                       TextButton(
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 16, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           minimumSize: const Size(0, 0),
                           splashFactory: NoSplash.splashFactory,
@@ -175,17 +173,12 @@ class _SettingScreenState extends State<SettingScreen> {
                             MaterialPageRoute(
                               builder: (context) => TagSelectionScreen(
                                 canCreate: false,
-                                capacity: int.tryParse(
-                                        Global.settings['tag_capacity']) ??
-                                    10,
+                                capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                                 initialOptions: _user.interest,
                                 title: L10n.of(context)!.chooseInterest,
                                 description: L10n.of(context)!.maxInterest(10),
                                 onSubmitted: (selectedOptions) async {
-                                  String interest = selectedOptions
-                                      .map((e) => jsonEncode(e.text))
-                                      .toList()
-                                      .toString();
+                                  String interest = selectedOptions.map((e) => jsonEncode(e.text)).toList().toString();
                                   var res = await Api().put(
                                     path: '/api/user',
                                     payload: {
@@ -193,16 +186,14 @@ class _SettingScreenState extends State<SettingScreen> {
                                     },
                                   );
                                   if (!(res?.success ?? false)) {
-                                    AppToast.alert(
-                                        res?.validationErrors()['interest']);
+                                    AppToast.alert(res?.validationErrors()['interest']);
                                   } else {
                                     if (context.mounted) {
                                       await _user.fetchUserData(context);
                                     }
                                     setState(() {});
                                     if (context.mounted) {
-                                      AppToast.success(
-                                          L10n.of(context)!.userProfUpdated);
+                                      AppToast.success(L10n.of(context)!.userProfUpdated);
                                       Navigator.of(context).pop();
                                     }
                                   }
@@ -238,8 +229,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 decoration: roundedBoxWithShadow,
                 child: TextButton(
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 16, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     minimumSize: const Size(0, 0),
                     splashFactory: NoSplash.splashFactory,
@@ -280,8 +270,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     children: [
                       TextButton(
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 16, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           minimumSize: const Size(0, 0),
                           splashFactory: NoSplash.splashFactory,
@@ -292,8 +281,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           await _user.logout().then((value) {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    const DealAppLayout(index: 0),
+                                builder: (context) => const DealAppLayout(index: 0),
                               ),
                               (route) => false,
                             );

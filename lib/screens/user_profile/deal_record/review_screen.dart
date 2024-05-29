@@ -99,8 +99,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       onWillPop: () async {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (context) =>
-                widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
+            builder: (context) => widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
           ),
         );
         return true;
@@ -114,9 +113,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             onPressed: () {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(builder: (context) {
-                  return widget.isOwner
-                      ? const PostDealRecordsScreen(tabIndex: 3)
-                      : const DoDealRecordsScreen(tabIndex: 3);
+                  return widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3);
                 }),
               );
             },
@@ -315,8 +312,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     height: 10,
                   ),
                   LayoutBox(
-                    title:
-                        '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer}',
+                    title: '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer}',
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(0, 5, 0, 8),
                       child: Column(
@@ -386,7 +382,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                             ),
                                           ),
                                         ),
-                                        RatingLevelButton(
+                                        HorizontalIconTextButton(
                                           text: L10n.of(context)!.good,
                                           isSelected: _good,
                                           onTap: () {
@@ -400,7 +396,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                         const SizedBox(
                                           width: 8,
                                         ),
-                                        RatingLevelButton(
+                                        HorizontalIconTextButton(
                                           text: L10n.of(context)!.mid,
                                           isSelected: _mid,
                                           onTap: () {
@@ -414,7 +410,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                         const SizedBox(
                                           width: 8,
                                         ),
-                                        RatingLevelButton(
+                                        HorizontalIconTextButton(
                                           text: L10n.of(context)!.bad,
                                           isSelected: _bad,
                                           onTap: () {
@@ -553,9 +549,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   onDismissed: () {
                                     Navigator.of(context).pushReplacement(
                                       MaterialPageRoute(
-                                        builder: (context) => widget.isOwner
-                                            ? const PostDealRecordsScreen(tabIndex: 3)
-                                            : const DoDealRecordsScreen(tabIndex: 3),
+                                        builder: (context) =>
+                                            widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
                                       ),
                                     );
                                   },
@@ -564,9 +559,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 AppToast.success(L10n.of(context)!.reviewSubmitted);
                                 Navigator.of(context).pushReplacement(
                                   MaterialPageRoute(
-                                    builder: (context) => widget.isOwner
-                                        ? const PostDealRecordsScreen(tabIndex: 3)
-                                        : const DoDealRecordsScreen(tabIndex: 3),
+                                    builder: (context) =>
+                                        widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
                                   ),
                                 );
                               }

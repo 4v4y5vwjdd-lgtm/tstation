@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -21,8 +22,10 @@ import '../../utils/toast.dart';
 import '../../widgets/custom_search_delegate.dart';
 import '../../widgets/layout_box.dart';
 import '../../widgets/navigation.dart';
+
 import 'widget/location_option_button.dart';
 
+/// User location selection
 class LocationScreen extends StatefulWidget {
   const LocationScreen({super.key});
 
@@ -61,13 +64,12 @@ class _LocationScreenState extends State<LocationScreen> {
   Timer? _debounce;
   final int _debouncetime = 250;
 
+  /// Debounce time used to space out the repeated API call
   void _onOptionChanged() async {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(Duration(milliseconds: _debouncetime), () async {
       if (_selectedOption != null) {
-        _relatedList =
-            await fetchLocationPreset(PresetAddressType.city, parentCode: _selectedOption!.provinceCode.toString()) ??
-                [];
+        _relatedList = await fetchLocationPreset(PresetAddressType.city, parentCode: _selectedOption!.provinceCode.toString()) ?? [];
       } else {
         _relatedList = [];
       }
@@ -330,8 +332,7 @@ class _LocationScreenState extends State<LocationScreen> {
                                                   child: LocationOptionButton(
                                                     option: province,
                                                     onPressed: _onPressed,
-                                                    selected: _selectedOption == province ||
-                                                        _selectedOption?.provinceCode == province.provinceCode,
+                                                    selected: _selectedOption == province || _selectedOption?.provinceCode == province.provinceCode,
                                                   ),
                                                 ),
                                             ],
@@ -435,9 +436,7 @@ class _LocationScreenState extends State<LocationScreen> {
                                                 ),
                                               ),
                                               Divider(
-                                                color: _provinceList.last != p
-                                                    ? AppColor.paragraph.withOpacity(0.5)
-                                                    : Colors.transparent,
+                                                color: _provinceList.last != p ? AppColor.paragraph.withOpacity(0.5) : Colors.transparent,
                                               )
                                             ],
                                           ),

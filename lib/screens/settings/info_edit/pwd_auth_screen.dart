@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 
 import '../../../l10n/l10n.dart';
@@ -9,8 +10,10 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../widgets/screen/otp_input_screen.dart';
+
 import 'pwd_change_screen.dart';
 
+/// Authentication screen when changing password
 class PwdAuthScreen extends StatelessWidget {
   const PwdAuthScreen({super.key});
 

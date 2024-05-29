@@ -1,10 +1,10 @@
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
+
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:flutter_countdown_timer/index.dart';
 import 'package:get_it/get_it.dart';
 import 'package:photo_view/photo_view.dart';
-
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../config/definition.dart';
@@ -27,12 +27,13 @@ import '../widgets/deal_record.dart';
 
 import 'do_deal_records_screen.dart';
 import 'doer_finish_screen.dart';
+import 'partner_details_screen.dart';
 import 'partner_post_deal_screen.dart';
 import 'post_deal_records_screen.dart';
-import 'partner_details_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
 
+/// For status: 14 (dealer waiting), 22 (doer doing), 23 (doer waiting confirmation) -- processing deal
 class WaitingDealScreen extends StatefulWidget {
   final Order order;
   final Partner partner;

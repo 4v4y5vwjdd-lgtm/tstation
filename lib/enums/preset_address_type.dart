@@ -1,3 +1,4 @@
+/// Select 區域 when creating deals
 enum PresetAddressType {
   country,
   province,

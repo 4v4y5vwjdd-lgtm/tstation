@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:humanize_duration/humanize_duration.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as timezone;
+
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
@@ -145,6 +147,7 @@ String countEstimate(int? count) {
   return '${k}K';
 }
 
+// Used for extending the page height to make sure the floating button don't overlap with the content
 bool checkWidgetOverlap(GlobalKey widgetKey, GlobalKey otherKey) {
   RenderBox box1 = widgetKey.currentContext!.findRenderObject() as RenderBox;
   RenderBox box2 = otherKey.currentContext!.findRenderObject() as RenderBox;

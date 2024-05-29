@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
+
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 
 import '../../enums/network_status.dart';
 import '../../l10n/l10n.dart';
-
 import '../../models/tag.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
@@ -18,9 +18,11 @@ import '../../utils/toast.dart';
 import '../../utils/validation.dart';
 import '../navigation.dart';
 import '../network_aware.dart';
+
 import 'component/tag_option_button.dart';
 import 'component/tag_selection_display.dart';
 
+/// Create order, update user interest, and search tag in home page
 class TagSelectionScreen extends StatefulWidget {
   const TagSelectionScreen({
     super.key,
@@ -219,8 +221,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                     counterStyle: TextStyle(
                                       color: AppColor.paragraph,
                                     ),
-                                    suffixIcon: !(_currentOptions?.length == 1 &&
-                                                _searchTagController.text == _currentOptions?.first.text) &&
+                                    suffixIcon: !(_currentOptions?.length == 1 && _searchTagController.text == _currentOptions?.first.text) &&
                                             widget.canCreate &&
                                             _searchTagController.text.isNotEmpty &&
                                             _searchTagController.text.length > 1 &&

@@ -6,6 +6,7 @@ import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../models/tag.dart';
 
+/// Temp order when creating
 class NewOrder {
   NewOrder({
     this.title,

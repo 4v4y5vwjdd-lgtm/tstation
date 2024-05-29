@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
@@ -10,6 +11,7 @@ import '../services/api.dart';
 import '../services/google_map_api.dart';
 import '../utils/location.dart';
 import '../utils/toast.dart';
+
 import 'optional.dart';
 import 'translation.dart';
 
@@ -37,6 +39,7 @@ abstract class Address<T> {
 
 @immutable
 class MapAddress extends Address {
+  /// Select 地圖 when creating deals
   MapAddress({
     required this.name,
     required this.formattedAddress,
@@ -108,10 +111,7 @@ class MapAddress extends Address {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    return other is MapAddress &&
-        other.googleMapId == googleMapId &&
-        other.latitude == latitude &&
-        other.longitude == longitude;
+    return other is MapAddress && other.googleMapId == googleMapId && other.latitude == latitude && other.longitude == longitude;
   }
 
   @override
@@ -120,6 +120,7 @@ class MapAddress extends Address {
 
 @immutable
 class PresetAddress extends Address {
+  /// Select 區域 when creating deals
   PresetAddress({
     required this.name,
     required this.type,
@@ -182,8 +183,7 @@ class PresetAddress extends Address {
       return PresetAddress.fromJson(res!.data!['result']);
     } else {
       AppToast.alert(
-        L10n.of(navigatorKey.currentContext!)!
-            .outOfCountry(Translation.fromFieldName('name', res!.data!).get(AppLocalization.currentLocale!)),
+        L10n.of(navigatorKey.currentContext!)!.outOfCountry(Translation.fromFieldName('name', res!.data!).get(AppLocalization.currentLocale!)),
       );
       return null;
     }
@@ -207,14 +207,11 @@ class PresetAddress extends Address {
     return PresetAddress(
       name: Translation.fromFieldName('name', json),
       type: type,
-      countryCode:
-          int.tryParse(type == PresetAddressType.country ? json['code'].toString() : json['country_code'].toString()),
-      provinceCode:
-          int.tryParse(type == PresetAddressType.province ? json['code'].toString() : json['province_code'].toString()),
+      countryCode: int.tryParse(type == PresetAddressType.country ? json['code'].toString() : json['country_code'].toString()),
+      provinceCode: int.tryParse(type == PresetAddressType.province ? json['code'].toString() : json['province_code'].toString()),
       cityCode: int.tryParse(type == PresetAddressType.city ? json['code'].toString() : json['city_code'].toString()),
       areaCode: int.tryParse(type == PresetAddressType.area ? json['code'].toString() : json['area_code'].toString()),
-      streetCode:
-          int.tryParse(type == PresetAddressType.street ? json['code'].toString() : json['street_code'].toString()),
+      streetCode: int.tryParse(type == PresetAddressType.street ? json['code'].toString() : json['street_code'].toString()),
     );
   }
 

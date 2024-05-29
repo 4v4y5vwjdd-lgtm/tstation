@@ -39,13 +39,18 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  /// Init Google Map
   final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
   if (mapsImplementation is GoogleMapsFlutterAndroid) {
     mapsImplementation.useAndroidViewSurface = true;
     mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
   }
 
+  /// Load .env
   await dotenv.load(fileName: '.env');
+
+  /// Singletons
   _getIt.registerSingleton<Logger>(Logger(
     printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
@@ -58,10 +63,15 @@ Future<void> main() async {
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+
+  /// Get app main color from local
+  /// As the loader overlay uses the primary color it need to be retrieved before initialize()
   String? primary = (await lstorage.read(key: 'primary_color'));
   if (primary != null) {
     AppColor.setProperty('primary', Color(int.parse(primary, radix: 16)));
   }
+
+  /// Get app locale from local
   Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ?? AppLocalization.defaultLocale.locale;
   runApp(
     DealApp(

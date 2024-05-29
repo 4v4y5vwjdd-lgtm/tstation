@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../config/definition.dart';
 import '../main.dart';
 
+/// The page that is shown when the app's initialization is in progress
 class CustomSplashScreen extends StatefulWidget {
   /// Logo of the splash view.
   final Widget logo;

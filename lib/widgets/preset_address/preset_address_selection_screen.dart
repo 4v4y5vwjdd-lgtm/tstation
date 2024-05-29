@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
+
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -11,7 +12,6 @@ import '../../exceptions/location_disabled_exception.dart';
 import '../../exceptions/location_perm_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
-
 import '../../screens/settings/widget/location_option_button.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
@@ -84,6 +84,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
   Timer? _debounce;
   final int _debouncetime = 250;
 
+  /// Debounce time used to space out the repeated API call
   Future<void> _onOptionChanged(PresetAddressType? childType) async {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(Duration(milliseconds: _isFetching ? 0 : _debouncetime), () async {
@@ -449,8 +450,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                         ),
                                       ),
                                     ],
-                                    if ([PresetAddressType.city, PresetAddressType.area, PresetAddressType.street]
-                                            .contains(_selectedOption?.type) &&
+                                    if ([PresetAddressType.city, PresetAddressType.area, PresetAddressType.street].contains(_selectedOption?.type) &&
                                         _address[PresetAddressType.area]!.isNotEmpty) ...[
                                       Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -481,8 +481,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                         ),
                                       ),
                                     ],
-                                    if ((_selectedOption?.type == PresetAddressType.area ||
-                                            _selectedOption?.type == PresetAddressType.street) &&
+                                    if ((_selectedOption?.type == PresetAddressType.area || _selectedOption?.type == PresetAddressType.street) &&
                                         _address[PresetAddressType.street]!.isNotEmpty) ...[
                                       Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 5.0),

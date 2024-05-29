@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,14 +27,14 @@ import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
-import '../../order/order_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
+import '../../order/order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 
+import 'application_selection/application_selection_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
-import 'application_selection/application_selection_screen.dart';
 import 'static_records/failed_deal_screen.dart';
 import 'waiting_deal_screen.dart';
 
@@ -64,6 +64,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
     for (var status in OrderStatus.values) status: [],
   };
 
+  /// Pagination page number
   final Map<OrderStatus, int> _page = Map.fromEntries(
     OrderStatus.postStatuses.map((status) => MapEntry(status, 1)),
   );
@@ -82,6 +83,8 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   final GlobalKey formKey = GlobalKey<FormState>();
 
   final List<bool> _canScroll = List.filled(5, false);
+
+  /// Fetching status for each tab
   final Map<OrderStatus, bool> _isFetching = Map.fromEntries(
     OrderStatus.postStatuses.map((status) => MapEntry(status, false)),
   );

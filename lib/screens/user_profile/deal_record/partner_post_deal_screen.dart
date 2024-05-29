@@ -62,6 +62,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
     for (var status in OrderStatus.values) status: [],
   };
 
+  /// Pagination page number
   final Map<OrderStatus, int> _page = Map.fromEntries(
     OrderStatus.partnerPostStatuses.map((status) => MapEntry(status, 1)),
   );
@@ -73,6 +74,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   final Map<OrderStatus, ptr.RefreshController> _refreshController = Map.fromEntries(
     OrderStatus.partnerPostStatuses.map((status) => MapEntry(status, ptr.RefreshController(initialRefresh: false))),
   );
+
+  /// Fetching status for each tab
   final Map<OrderStatus, bool> _isFetching = Map.fromEntries(
     OrderStatus.partnerPostStatuses.map((status) => MapEntry(status, false)),
   );

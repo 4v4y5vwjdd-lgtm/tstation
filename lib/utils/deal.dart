@@ -468,6 +468,7 @@ Future<Widget> pagePresetByStatus({
   return Container();
 }
 
+/// Check if user applied
 bool applied(List<Map<String, num>>? applicantsId, int? userId) {
   if (applicantsId == null) {
     return false;
@@ -476,6 +477,7 @@ bool applied(List<Map<String, num>>? applicantsId, int? userId) {
   return applicantsId.any((applicantId) => applicantId.containsValue(userId));
 }
 
+/// Check if user can apply
 bool cannotApply(List<Map<String, dynamic>>? cancelRecord, List<Map<String, num>>? cancelapplicantsId, int? userId) {
   int count =
       (cancelapplicantsId ?? []).where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId).length;
@@ -483,6 +485,7 @@ bool cannotApply(List<Map<String, dynamic>>? cancelRecord, List<Map<String, num>
   return count >= 2 || cancelled;
 }
 
+/// Check if user cancelled or got cancelled before
 bool cancelledBefore(List<Map<String, dynamic>>? cancelRecord, int? userId, {bool isOwner = false}) {
   bool cancelled = false;
   if (cancelRecord != null) {
@@ -497,6 +500,7 @@ bool cancelledBefore(List<Map<String, dynamic>>? cancelRecord, int? userId, {boo
   return cancelled;
 }
 
+/// AppBar location display
 String displayCountryName(Map<String, dynamic> country) {
   if (AppLocalization.currentLocale != SupportedLocale.en) {
     return Translation.fromFieldName('name', country).get(AppLocalization.currentLocale!);
@@ -505,6 +509,7 @@ String displayCountryName(Map<String, dynamic> country) {
   }
 }
 
+/// AppBar location display
 String locationName(Map<String, dynamic> json) {
   String name = Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!);
   if (AppLocalization.currentLocale == SupportedLocale.en) {

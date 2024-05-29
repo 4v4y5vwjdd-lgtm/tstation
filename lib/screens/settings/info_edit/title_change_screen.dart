@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -11,10 +12,12 @@ import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
+
 import 'user_info_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
+// User title update
 class TitleChangeScreen extends StatefulWidget {
   final bool initialValue;
   const TitleChangeScreen({

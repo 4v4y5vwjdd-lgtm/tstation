@@ -185,6 +185,8 @@ class Order {
     );
   }
 
+  /// Deal actions
+
   static Future<dynamic> getDealById({
     required BuildContext context,
     required dynamic ids,

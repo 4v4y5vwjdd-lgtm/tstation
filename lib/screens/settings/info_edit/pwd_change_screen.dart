@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../exceptions/no_internet_exception.dart';
@@ -10,7 +11,7 @@ import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 
 class PwdChangeScreen extends StatefulWidget {
-  final bool oldPwd;
+  final bool oldPwd; // If true, there will be an extra field for confirming old password
   const PwdChangeScreen({
     super.key,
     required this.oldPwd,

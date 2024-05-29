@@ -36,6 +36,7 @@ import '../view_order_map.dart';
 
 GetIt _getIt = GetIt.instance;
 
+/// Generic screen for viewing a single order
 class ViewOrderScreen extends StatefulWidget {
   final Order order;
   final Text? floatingButtonText;
@@ -49,7 +50,6 @@ class ViewOrderScreen extends StatefulWidget {
   final bool deletable;
   final bool reportable;
 
-  /// Generic screen for viewing a single order
   const ViewOrderScreen({
     super.key,
     required this.order,

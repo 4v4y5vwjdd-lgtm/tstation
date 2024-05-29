@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
+
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/deal_notification.dart';
@@ -10,6 +12,7 @@ import '../../models/paginated_data.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/package.dart';
 import '../../utils/toast.dart';
+
 import 'widget/notification_tile.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -127,6 +130,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       return NotificationTile(
                         notification: _notifs[index],
                         onRead: (count) {
+                          /// To pass the updated number of notifications to bottom nav and app bar
                           widget.onRead?.call(count);
                         },
                       );

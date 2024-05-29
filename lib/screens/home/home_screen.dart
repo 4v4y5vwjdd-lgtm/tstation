@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-
 import 'package:provider/provider.dart';
 
 import '../../config/definition.dart';
@@ -17,10 +17,10 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/network.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
-
 import '../../widgets/tag/tag_selection_screen.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
+
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
 
@@ -37,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
+        /// Top search bar
         Container(
           height: 50,
           color: AppColor.primary.withOpacity(0.8),
@@ -184,6 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+
+        /// Deals display
         Expanded(
           child: ScrollConfiguration(
             behavior: DisableScrollGlow(),

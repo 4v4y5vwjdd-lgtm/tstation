@@ -22,6 +22,7 @@ import '../../../../widgets/place_search_box.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
+/// The map when creating order
 class CreateOrderMap extends StatefulWidget {
   const CreateOrderMap({
     super.key,

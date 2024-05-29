@@ -16,8 +16,6 @@ class SortingToggleButton extends StatelessWidget {
   final Map<SortingOption, SortingOrder> values;
   final void Function(SortingOption option, SortingOrder ordering)? onChanged;
 
-  // late final Map<SortingOption, SortingOrder> _sortingOptions;
-
   @override
   Widget build(BuildContext context) {
     return Row(

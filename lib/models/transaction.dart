@@ -1,9 +1,11 @@
 import '../enums/transaction_type.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
+
 import 'order.dart';
 import 'paginated_data.dart';
 
+/// Table `user_trans`
 class Transaction {
   final double? flowIn;
   final double? flowOut;
@@ -12,8 +14,8 @@ class Transaction {
   final DateTime createTime;
 
   Transaction({
-    this.flowIn,
-    this.flowOut,
+    this.flowIn, // `in` column
+    this.flowOut, // `out` column
     required this.order,
     required this.type,
     required this.createTime,

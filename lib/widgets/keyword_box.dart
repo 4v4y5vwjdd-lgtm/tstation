@@ -8,6 +8,7 @@ import '../styles/color.dart';
 import '../utils/tag.dart';
 import '../utils/toast.dart';
 
+/// Search text field with auto complete
 class KeywordBox extends StatelessWidget {
   const KeywordBox({
     super.key,

@@ -23,6 +23,7 @@ enum OrderStatus {
     return _idMap[id] ?? OrderStatus.dealerPost;
   }
 
+  /// Statuses used in post deal tabs in user profile
   static List<OrderStatus> postStatuses = [
     OrderStatus.dealerPost,
     OrderStatus.dealerApply,
@@ -30,6 +31,8 @@ enum OrderStatus {
     OrderStatus.dealerRate,
     OrderStatus.dealerReply,
   ];
+
+  /// Statuses used in do deal tabs in user profile
   static List<OrderStatus> doStatuses = [
     OrderStatus.doerApplying,
     OrderStatus.doerProcessing,
@@ -37,14 +40,18 @@ enum OrderStatus {
     OrderStatus.doerRating,
     OrderStatus.doerReplying,
   ];
+
+  /// Statuses used in post deal tabs in partner details
+  static List<OrderStatus> partnerPostStatuses = [
+    OrderStatus.dealerDone,
+    OrderStatus.dealerCancelDealing,
+  ];
+
+  /// Statuses used in do deal tabs in partner details
   static List<OrderStatus> partnerDoStatuses = [
     OrderStatus.doerDone,
     OrderStatus.doerFail,
     OrderStatus.doerCancelDealing,
-  ];
-  static List<OrderStatus> partnerPostStatuses = [
-    OrderStatus.dealerDone,
-    OrderStatus.dealerCancelDealing,
   ];
 
   const OrderStatus(this.id, this.name);

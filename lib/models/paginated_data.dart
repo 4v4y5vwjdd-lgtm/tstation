@@ -10,6 +10,7 @@ class PaginatedData<T> {
   final int currentPage;
   final int lastPage;
 
+  /// Handle paginated data from API
   PaginatedData({
     required this.data,
     required this.firstPageUrl,

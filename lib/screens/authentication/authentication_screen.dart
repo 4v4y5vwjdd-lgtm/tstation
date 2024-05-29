@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/country_picker_dialog.dart';
-
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -16,8 +16,8 @@ import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
-
 import '../../widgets/screen/otp_input_screen.dart';
+
 import 'login_screen.dart';
 import 'register_pwd_screen.dart';
 import 'widgets/terms_form_field.dart';
@@ -199,7 +199,6 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                               number: _phoneNumber.number,
                             );
                           },
-                          // countries: AppLocalization.supportedCountries,
                         ),
                       ),
                       Padding(

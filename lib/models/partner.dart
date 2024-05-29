@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/apply_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
+
 import 'user_title.dart';
-import '../../../utils/toast.dart';
 
 class Partner {
   final int id;
@@ -26,6 +27,7 @@ class Partner {
   final bool showAge;
   final ApplyStatus applyStatus;
 
+  /// Other user, can also be used to passed user's attributes into some screen
   Partner({
     required this.id,
     required this.username,

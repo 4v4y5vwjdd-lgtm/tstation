@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -17,11 +18,12 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
-
 import '../payment_process_detail_screen.dart';
 import '../waiting_deal_screen.dart';
+
 import 'application_selection_screen.dart';
 
+/// Payment screen
 class AcceptApplicationScreen extends StatefulWidget {
   final Order order;
   final Partner partner;
@@ -39,7 +41,6 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   PaymentMethod? _selectedPaymentMethod;
   final GlobalKey<FormState> _formKey = GlobalKey();
   final GlobalKey<FormFieldState> _formFieldKey = GlobalKey();
-  // final TextEditingController _textEditingController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   late final InfoPopupController _controller;
   List<PaymentMethod> methods = [];
@@ -237,9 +238,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     width: 3,
                                   ),
                                   Text(
-                                    DateFormat('yyyy-MM-dd')
-                                        .format(DateTime.parse(widget.partner.registerDate))
-                                        .toString(),
+                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.registerDate)).toString(),
                                     style: const TextStyle(
                                       fontSize: 14,
                                     ),

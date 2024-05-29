@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -17,6 +18,7 @@ import '../user_info_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
+/// User info field update screen
 class TextFieldEditScreen extends StatefulWidget {
   final AccountSettings fieldType;
   final dynamic initialValue;
@@ -202,8 +204,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                     ),
                     errorText: errorMsg?[widget.fieldType.fieldName],
                     contentPadding: EdgeInsets.all(widget.fieldType == AccountSettings.description ? 12 : 8),
-                    counterText:
-                        widget.fieldType == AccountSettings.description ? '${_controller.text.length} / 500' : null,
+                    counterText: widget.fieldType == AccountSettings.description ? '${_controller.text.length} / 500' : null,
                     counterStyle: TextStyle(
                       color: AppColor.paragraph,
                     ),

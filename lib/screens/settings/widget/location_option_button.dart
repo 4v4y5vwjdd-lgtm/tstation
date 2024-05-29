@@ -6,6 +6,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/address.dart';
 import '../../../styles/color.dart';
 
+/// User location selection screen button
 class LocationOptionButton extends StatefulWidget {
   const LocationOptionButton({
     super.key,

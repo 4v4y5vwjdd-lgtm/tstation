@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:collection/collection.dart';
 import 'package:get_it/get_it.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
-
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -37,6 +37,7 @@ import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
 
+/// Create and update order
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key, this.order});
 
@@ -52,7 +53,6 @@ class _OrderScreenState extends State<OrderScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  // final List<CategoryOption> _selectedCategories = [];
   List<Tag>? _selectedTags = [];
   List<File>? _selectedImages = [];
   Address? _selectedAddress;
@@ -63,7 +63,6 @@ class _OrderScreenState extends State<OrderScreen> {
     return NewOrder(
       title: _titleController.text,
       price: double.tryParse(_priceController.text),
-      // categories: _selectedCategories,
       details: _contentController.text,
       images: _selectedImages,
       address: _selectedAddress,

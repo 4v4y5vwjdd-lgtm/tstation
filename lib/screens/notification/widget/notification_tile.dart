@@ -111,7 +111,7 @@ class _NotificationTileState extends State<NotificationTile> {
                 }
               }
             } else {
-              // user status case
+              // User status case
               context.loaderOverlay.show();
               Map<String, dynamic> resData = await user.fetchDeclinedDetails();
               if (!context.mounted) return;
@@ -125,7 +125,7 @@ class _NotificationTileState extends State<NotificationTile> {
               context.loaderOverlay.hide();
             }
           } else {
-            // go to homepage case
+            // Go to homepage case
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                 builder: (context) => const DealAppLayout(index: 0),
@@ -133,6 +133,8 @@ class _NotificationTileState extends State<NotificationTile> {
               (route) => false,
             );
           }
+
+          /// To pass the updated number of notifications to bottom nav and app bar
           widget.onRead?.call(
             widget.notification.order != null
                 ? await DealNotification.read(
@@ -220,6 +222,8 @@ class _NotificationTileState extends State<NotificationTile> {
                 ),
               ),
             ),
+
+            /// Unread dot
             if (widget.notification.readAt == null)
               Positioned(
                 left: 3,

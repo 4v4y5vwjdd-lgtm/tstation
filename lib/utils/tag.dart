@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'package:http/http.dart' as http;
 
 import '../models/tag.dart';
 import '../services/api.dart';
 
+/// Search for tags
 Future<Iterable<Tag>> tagAutoComplete(BuildContext context, String query) async {
   if (query == '' || query.isEmpty) return [];
   return http

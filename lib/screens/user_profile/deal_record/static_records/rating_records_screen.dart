@@ -1,5 +1,6 @@
-import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
+
+import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
@@ -46,11 +47,14 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
     RatingLevel.values.map((level) => MapEntry(level, ptr.RefreshController(initialRefresh: false))),
   );
 
+  /// Fetching status for each tab
   final Map<RatingLevel, bool> _isFetching = Map.fromEntries(
     RatingLevel.values.map((type) => MapEntry(type, false)),
   );
   late int _currentPage = widget.tabIndex;
   Map<RatingLevel, List<dynamic>> _reviews = {};
+
+  /// Pagination page number
   Map<RatingLevel, int> _page = {};
   RatingLevel _getRatingLevelFromIndex(int index) {
     return RatingLevel.values[index.clamp(0, RatingLevel.values.length - 1)];

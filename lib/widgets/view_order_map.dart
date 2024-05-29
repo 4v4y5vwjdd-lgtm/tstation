@@ -13,6 +13,7 @@ import '../styles/color.dart';
 import '../utils/dialog.dart';
 import '../utils/location.dart';
 
+/// The map that's shown in ViewOrderScreen
 class ViewOrderMap extends StatefulWidget {
   const ViewOrderMap({
     super.key,
