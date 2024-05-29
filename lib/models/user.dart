@@ -222,8 +222,11 @@ class User {
         },
       );
       if (res?.success ?? false) {
+        Global.cancellationCount[0] = res!.data!['all_count'];
+        Global.cancellationCount[1] = res.data!['cancel_count'];
+        Global.cancellationCount[2] = res.data!['got_cancelled_count'];
         return PaginatedData.fromDealResponse(
-          res!.data!['cancellations'],
+          res.data!['cancellations'],
           [for (var cancellation in res.data!['cancellations']['data']) Cancellation.fromJson(cancellation)],
         );
       } else {

@@ -427,7 +427,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                   physics: const AlwaysScrollableScrollPhysics(),
                                   children: [
                                     Container(
-                                      margin: const EdgeInsets.all(8),
+                                      margin: const EdgeInsets.fromLTRB(8, 12, 8, 8),
                                       child: Row(
                                         children: [
                                           TextButton(
@@ -455,7 +455,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                             ),
                                           ),
                                           const SizedBox(
-                                            width: 8,
+                                            width: 15,
                                           ),
                                           TextButton(
                                             onPressed: () {
@@ -473,16 +473,29 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               minimumSize: Size.zero,
                                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                             ),
-                                            child: Text(
-                                              L10n.of(context)!.proposeCancelDeal,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: _selected[1] ? AppColor.secondary : Colors.black,
+                                            child: Text.rich(
+                                              TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: '${L10n.of(context)!.proposeCancelDeal} ',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      color: _selected[1] ? AppColor.secondary : Colors.black,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: '(${Global.cancellationCount[1].toString()})',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      color: _selected[1] ? AppColor.secondary : AppColor.paragraph,
+                                                    ),
+                                                  )
+                                                ],
                                               ),
                                             ),
                                           ),
                                           const SizedBox(
-                                            width: 8,
+                                            width: 15,
                                           ),
                                           TextButton(
                                             onPressed: () {
@@ -500,11 +513,24 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               minimumSize: Size.zero,
                                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                             ),
-                                            child: Text(
-                                              L10n.of(context)!.gotCancelled,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: _selected[2] ? AppColor.secondary : Colors.black,
+                                            child: Text.rich(
+                                              TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: '${L10n.of(context)!.gotCancelled} ',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      color: _selected[2] ? AppColor.secondary : Colors.black,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: '(${Global.cancellationCount[2].toString()})',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      color: _selected[2] ? AppColor.secondary : AppColor.paragraph,
+                                                    ),
+                                                  )
+                                                ],
                                               ),
                                             ),
                                           ),

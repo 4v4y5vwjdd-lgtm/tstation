@@ -72,9 +72,6 @@ class FailedDealScreen extends StatelessWidget {
                                 fontSize: 14,
                               ),
                             ),
-                            const SizedBox(
-                              width: 5,
-                            ),
                             SizedBox(
                               height: 26,
                               child: TextButton(

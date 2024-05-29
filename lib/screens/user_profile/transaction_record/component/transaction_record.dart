@@ -54,10 +54,12 @@ class TransactionRecord extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        tran.order.title,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
+                      Expanded(
+                        child: Text(
+                          tran.order.title,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
+                        ),
                       ),
                       Text(
                         '${tran.flowIn == null ? '-' : '+'}\$${tran.flowIn ?? tran.flowOut!}',

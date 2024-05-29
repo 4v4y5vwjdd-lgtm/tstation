@@ -61,4 +61,6 @@ class Global {
   static DateTime? dealUpdateTime;
   static int? notificationCount;
   static bool initialized = false;
+  // TODO update this to a callback from the `User.fetchCancellationHistory` function instead of global variable
+  static final List<int> cancellationCount = [0, 0, 0];
 }
