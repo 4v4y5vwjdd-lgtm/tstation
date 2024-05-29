@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -12,8 +13,8 @@ import '../enums/payment_type.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
-
 import '../utils/fileio.dart';
+
 import 'cancellation.dart';
 import 'order.dart';
 import 'paginated_data.dart';
@@ -203,6 +204,7 @@ class User {
   static Future<PaginatedData<List<Cancellation>>?> fetchCancellationHistory(
     BuildContext context, {
     bool isPost = true,
+    String filter = 'all',
     required int userId,
     required int page,
   }) async {
@@ -214,6 +216,7 @@ class User {
           'post': isPost ? '1' : '0',
           'user_id': userId.toString(),
           'page': page.toString(),
+          'filter': filter,
         },
       );
       if (res?.success ?? false) {

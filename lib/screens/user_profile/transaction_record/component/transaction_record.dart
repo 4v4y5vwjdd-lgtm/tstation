@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -48,38 +49,47 @@ class TransactionRecord extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tran.order.title,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 2,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        tran.order.title,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                      ),
+                      Text(
+                        '${tran.flowIn == null ? '-' : '+'}\$${tran.flowIn ?? tran.flowOut!}',
+                        style: TextStyle(
+                          color: tran.flowIn == null ? AppColor.primary : AppColor.secondary,
+                          fontWeight: FontWeight.w600,
                         ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        Text(
-                          localTimezone(tran.createTime)!,
-                          style: TextStyle(
-                            color: AppColor.paragraph,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
+                        textAlign: TextAlign.end,
+                      ),
+                    ],
                   ),
-                  Text(
-                    '${tran.flowIn == null ? '-' : '+'}\$${tran.flowIn ?? tran.flowOut!}',
-                    style: TextStyle(
-                      color: tran.flowIn == null ? AppColor.primary : AppColor.secondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.end,
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        localTimezone(tran.createTime)!,
+                        style: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        tran.type.localizedName(),
+                        style: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -1,37 +1,39 @@
-import 'package:expandable_page_view/expandable_page_view.dart';
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
+
+import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
-import 'dart:collection';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
 import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
-import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
+import '../../../styles/color.dart';
+import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
 import '../../../widgets/network_aware.dart';
 import '../widgets/cancel_record.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
+
 import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'static_records/completed_deal_screen.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
 class PartnerPostDealScreen extends StatefulWidget {
   final int tabIndex;
@@ -86,7 +88,9 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   final User user = GetIt.instance.get<User>();
   Partner? partner;
 
-  Future<void> _fetch(OrderStatus status) async {
+  final List<bool> _selected = [true, false, false];
+
+  Future<void> _fetch(OrderStatus status, {String? filter}) async {
     if (_isFetching[status]!) return;
     _isFetching[status] = true;
     PaginatedData<List<dynamic>>? response;
@@ -97,6 +101,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                 context,
                 userId: widget.partnerId,
                 page: _page[status]!,
+                filter: filter ?? 'all',
               )
             : await User.fetchUserDealHistory(
                 context,
@@ -134,6 +139,9 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
 
   Future<void> _refresh() async {
     setState(() {
+      _selected[0] = true;
+      _selected[1] = false;
+      _selected[2] = false;
       _records[_currentPageStatus]!.clear();
       _isFetching[_currentPageStatus] = false;
       _page.update(
@@ -283,8 +291,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                   action: () {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                        builder: (context) =>
-                            PartnerPostDealScreen(tabIndex: _currentPage, partnerId: widget.partnerId),
+                        builder: (context) => PartnerPostDealScreen(tabIndex: _currentPage, partnerId: widget.partnerId),
                       ),
                     );
                   },
@@ -337,16 +344,12 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               order: order,
                                               showBorder: true,
                                               disableUsername: true,
-                                              customTime: order.reviews
-                                                      .where((e) => e.recipientId == widget.partnerId)
-                                                      .firstOrNull
-                                                      ?.createTime ??
+                                              customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
                                                   DateTime(1980, 1, 1, 0, 0),
                                               onTap: () async {
                                                 context.loaderOverlay.show();
                                                 Partner doer = order.finalApplicant!;
-                                                Review? review = await Order.getReview(
-                                                    recipientId: order.owner!.id, dealId: order.id);
+                                                Review? review = await Order.getReview(recipientId: order.owner!.id, dealId: order.id);
                                                 // No review will be displayed in completed deal page
                                                 if ((review?.published ?? true) ||
                                                     user.id == review?.reviewerId ||
@@ -399,7 +402,16 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                           enablePullUp: true,
                           onRefresh: _refresh,
                           onLoading: () {
-                            _fetch(OrderStatus.dealerCancelDealing);
+                            String filter = 'all';
+                            if (_selected[1]) {
+                              filter = 'cancel';
+                            } else if (_selected[1]) {
+                              filter = 'gotCancelled';
+                            }
+                            _fetch(
+                              OrderStatus.dealerCancelDealing,
+                              filter: filter,
+                            );
                           },
                           footer: customFooter(
                             hide: !_canScroll[1],
@@ -407,47 +419,130 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                           controller: _refreshController[OrderStatus.dealerCancelDealing]!,
                           child: _isFetching[OrderStatus.dealerCancelDealing]!
                               ? Container()
-                              : _records[OrderStatus.dealerCancelDealing]!.isEmpty
-                                  ? const NoRecord()
-                                  : ListView.builder(
-                                      controller: _scrollController[1],
-                                      physics: const AlwaysScrollableScrollPhysics(),
-                                      itemCount: _records[OrderStatus.dealerCancelDealing]!.length,
-                                      itemBuilder: (context, index) {
-                                        Cancellation cancellation = _records[OrderStatus.dealerCancelDealing]![index];
-                                        return partner != null
-                                            ? CancelRecord(
-                                                cancellation: cancellation,
-                                                user: partner!,
-                                                onTap: () async {
-                                                  context.loaderOverlay.show();
-                                                  Order? order = await Order.getDealById(
-                                                    context: context,
-                                                    ids: cancellation.dealId,
-                                                  );
-                                                  Payment? payment = await Payment.fetchPaymentDetails(
-                                                    dealId: order!.id,
-                                                    doerId: widget.partnerId == cancellation.cancelUser.id
-                                                        ? cancellation.partner.id
-                                                        : cancellation.cancelUser.id,
-                                                  );
-                                                  if (!context.mounted) return;
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => CancelledDealScreen(
-                                                        order: order,
-                                                        payment: payment,
-                                                        cancellation: cancellation,
-                                                        userId: widget.partnerId,
-                                                      ),
-                                                    ),
-                                                  );
-                                                  context.loaderOverlay.hide();
-                                                },
-                                              )
-                                            : Container();
-                                      },
+                              : ListView(
+                                  controller: _scrollController[1],
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  children: [
+                                    Container(
+                                      margin: const EdgeInsets.all(8),
+                                      child: Row(
+                                        children: [
+                                          TextButton(
+                                            onPressed: () {
+                                              if (!_selected[0]) {
+                                                _selected[0] = true;
+                                                _selected[1] = false;
+                                                _selected[2] = false;
+                                                _page[OrderStatus.dealerCancelDealing] = 1;
+                                                _records[OrderStatus.dealerCancelDealing]!.clear();
+                                                _fetch(OrderStatus.dealerCancelDealing, filter: 'all');
+                                              }
+                                            },
+                                            style: TextButton.styleFrom(
+                                              padding: EdgeInsets.zero,
+                                              minimumSize: Size.zero,
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            ),
+                                            child: Text(
+                                              L10n.of(context)!.all,
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: _selected[0] ? AppColor.secondary : Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 8,
+                                          ),
+                                          TextButton(
+                                            onPressed: () {
+                                              if (!_selected[1]) {
+                                                _selected[0] = false;
+                                                _selected[1] = true;
+                                                _selected[2] = false;
+                                                _page[OrderStatus.dealerCancelDealing] = 1;
+                                                _records[OrderStatus.dealerCancelDealing]!.clear();
+                                                _fetch(OrderStatus.dealerCancelDealing, filter: 'cancel');
+                                              }
+                                            },
+                                            style: TextButton.styleFrom(
+                                              padding: EdgeInsets.zero,
+                                              minimumSize: Size.zero,
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            ),
+                                            child: Text(
+                                              L10n.of(context)!.proposeCancelDeal,
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: _selected[1] ? AppColor.secondary : Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 8,
+                                          ),
+                                          TextButton(
+                                            onPressed: () {
+                                              if (!_selected[2]) {
+                                                _selected[0] = false;
+                                                _selected[1] = false;
+                                                _selected[2] = true;
+                                                _page[OrderStatus.dealerCancelDealing] = 1;
+                                                _records[OrderStatus.dealerCancelDealing]!.clear();
+                                                _fetch(OrderStatus.dealerCancelDealing, filter: 'gotCancelled');
+                                              }
+                                            },
+                                            style: TextButton.styleFrom(
+                                              padding: EdgeInsets.zero,
+                                              minimumSize: Size.zero,
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            ),
+                                            child: Text(
+                                              L10n.of(context)!.gotCancelled,
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: _selected[2] ? AppColor.secondary : Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
+                                    for (var cancellation in _records[OrderStatus.dealerCancelDealing]!) ...[
+                                      partner != null
+                                          ? CancelRecord(
+                                              cancellation: cancellation,
+                                              user: partner!,
+                                              onTap: () async {
+                                                context.loaderOverlay.show();
+                                                Order? order = await Order.getDealById(
+                                                  context: context,
+                                                  ids: cancellation.dealId,
+                                                );
+                                                Payment? payment = await Payment.fetchPaymentDetails(
+                                                  dealId: order!.id,
+                                                  doerId: widget.partnerId == cancellation.cancelUser.id
+                                                      ? cancellation.partner.id
+                                                      : cancellation.cancelUser.id,
+                                                );
+                                                if (!context.mounted) return;
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) => CancelledDealScreen(
+                                                      order: order,
+                                                      payment: payment,
+                                                      cancellation: cancellation,
+                                                      userId: widget.partnerId,
+                                                    ),
+                                                  ),
+                                                );
+                                                context.loaderOverlay.hide();
+                                              },
+                                            )
+                                          : Container()
+                                    ]
+                                  ],
+                                ),
                         ),
                       )
                     ],
