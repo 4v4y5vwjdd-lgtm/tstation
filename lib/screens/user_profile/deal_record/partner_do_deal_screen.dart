@@ -12,7 +12,6 @@ import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
-import '../../../models/cancellation.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
@@ -603,8 +602,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                                 Payment? payment = await Payment.fetchPaymentDetails(
                                                   dealId: order!.id,
                                                   doerId: widget.partnerId == cancellation.cancelUser.id
-                                                      ? cancellation.partner.id
-                                                      : cancellation.cancelUser.id,
+                                                      ? cancellation.cancelUser.id
+                                                      : cancellation.partner.id,
                                                 );
                                                 if (!context.mounted) return;
                                                 Navigator.of(context).push(
