@@ -16,7 +16,7 @@ class L10nEn extends L10n {
   String get taskFee => 'Task Fee';
 
   @override
-  String get blueCircle => 'You must be within the blue circle on the map to apply for this deal';
+  String get withinCircle => 'You must be within the circle on the map to apply for this deal';
 
   @override
   String get location => 'Location';
@@ -97,7 +97,7 @@ class L10nEn extends L10n {
   String get publish => 'Publish';
 
   @override
-  String get pReply => 'Reply';
+  String get pReply => 'Reply/Cancel';
 
   @override
   String get pComplete => 'Ongoing';
@@ -154,7 +154,7 @@ class L10nEn extends L10n {
   String get username10Char => 'Username cannot exceed 10 characters';
 
   @override
-  String get username5Char => 'Username must contain at least 5 characters';
+  String get username2Char => 'Username must contain at least 2 characters';
 
   @override
   String get usernameNoSpace => 'Username cannot contain spaces';
@@ -271,7 +271,7 @@ class L10nEn extends L10n {
   String get phoneNumber => 'Phone Number';
 
   @override
-  String get transactionNumber => 'Transaction Number';
+  String get transactionNumber => 'Deal ID';
 
   @override
   String get createdAt => 'Created At';
@@ -292,7 +292,9 @@ class L10nEn extends L10n {
   String get doerFinishTip2 => 'If you\'ve completed the deal press <Complete deal>';
 
   @override
-  String get finishTimeLimit => 'You need to wait for at least 30 minutes to confirm <Complete deal>. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.';
+  String finishTimeLimit(Object mins) {
+    return 'The <Complete deal> button will only be available after $mins minutes. If you\'ve completed the deal within $mins minutes please contact the dealer to confirm.';
+  }
 
   @override
   String get proposeCancelDeal => 'Propose Cancel deal';
@@ -310,7 +312,7 @@ class L10nEn extends L10n {
   String get yes => 'Yes';
 
   @override
-  String get afterCancelDealTip => 'After cancelling the deal, its status will be changed to <To Be Applied>';
+  String get afterCancelDealTip => 'After cancelling the deal, the full payment amount will be refunded to your account.';
 
   @override
   String get cancelReasons => 'Cancel Reasons';
@@ -352,7 +354,7 @@ class L10nEn extends L10n {
   String get detailResponse => 'Detail Response';
 
   @override
-  String get disagree => 'Disagree';
+  String get reject => 'Reject';
 
   @override
   String get propose => 'Propose ';
@@ -624,7 +626,7 @@ class L10nEn extends L10n {
   String get view => 'View ';
 
   @override
-  String get total => 'Total ';
+  String get total => 'Total';
 
   @override
   String get acceptApplication => 'Accept Application';
@@ -636,7 +638,7 @@ class L10nEn extends L10n {
   String get finishForYou => 'Will finish the task for you!';
 
   @override
-  String get selectPaymentMethod => 'Select the payment method: ';
+  String get selectPaymentMethod => 'Select the payment method';
 
   @override
   String get userTitle2 => 'User\'s title';
@@ -680,9 +682,6 @@ class L10nEn extends L10n {
   String get notLoggedIn => 'You are not logged in';
 
   @override
-  String get agree => 'Agree';
-
-  @override
   String get reason => 'Reason(s)';
 
   @override
@@ -698,7 +697,7 @@ class L10nEn extends L10n {
   String get confirmPwdException => 'Entered password is not the same as the new password';
 
   @override
-  String get pwdRequirement => 'Password must compose of at least 6 characters that are alphabets, numbers, or special characters';
+  String get pwdRequirement => 'Password must compose of 6-16 characters';
 
   @override
   String get pwdSetting => 'Password Setting';
@@ -713,7 +712,7 @@ class L10nEn extends L10n {
   String get cannotApply => 'Cannot Apply';
 
   @override
-  String get cannotApplyTip => 'You have already applied for this deal twice / You or the dealer have cooperated and cancelled this deal before';
+  String get cannotApplyTip => 'You have already applied for this deal twice or cancelled this deal before';
 
   @override
   String get priceLimit => 'Price must be at least \$1';
@@ -740,7 +739,7 @@ class L10nEn extends L10n {
   String get dealWarned => 'This deal is warned by the admin as it failed the verification process.';
 
   @override
-  String get dealInvisible => 'This deal is invisible to other users as it failed the verification process.';
+  String get dealWarnedEdit => 'This deal contains inappropriate content, please edit immediately.';
 
   @override
   String get selectLocation => 'Select Location';
@@ -853,16 +852,30 @@ class L10nEn extends L10n {
   String get changeToApply => 'The deal status will be automatically changed to <To Be Applied>';
 
   @override
-  String get proposeNotCompleteCount => 'Not complete count';
+  String get proposeTime => 'Propose Time';
 
   @override
-  String get noRespondTip => 'If you failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.';
+  String get dealerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has been completed.';
 
   @override
-  String get noRespondTip2 => 'If doer failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.';
+  String get doerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.';
 
   @override
-  String get agreeNotCompleteTip => 'Agreeing means that the deal has not been completed and therefore no task fee will be paid.';
+  String get dealerWaitingRespondTip => 'Please wait patiently for the doer\'s response. If the doer does not respond, the system will automatically confirm that the deal has failed.';
+
+  @override
+  String get doerWaitingRespondTip => 'Please wait patiently for the dealer\'s response. If the dealer does not respond, the system will automatically confirm that the deal is completed.';
+
+  @override
+  String waitingRespond(Object partner) {
+    return 'Please wait for $partner\'s response';
+  }
+
+  @override
+  String get doerAgreeNotCompleteTip => 'Accepting means that the deal has not been completed and therefore no task fee will be paid.';
+
+  @override
+  String get dealerAgreeNotCompleteTip => 'Accepting means that the deal has been completed.';
 
   @override
   String get selectRatingException => 'Please select ratings';
@@ -889,7 +902,7 @@ class L10nEn extends L10n {
   String get remindConfirm => 'Remind Dealer';
 
   @override
-  String waitForRespond(String by) {
+  String waitForRespond(Object by) {
     return 'Waiting for $by\'s reply...';
   }
 
@@ -906,7 +919,7 @@ class L10nEn extends L10n {
   String get waitingReply => 'Waiting for reply...';
 
   @override
-  String get findSomeGoodStuff => 'Find some good stuff...';
+  String get findSomeGoodStuff => 'What to pick up today...';
 
   @override
   String get noMore => 'You\'ve reached the end';
@@ -981,6 +994,9 @@ class L10nEn extends L10n {
   String get sureToUnfavorite => 'Are you sure you want to unfavorite?';
 
   @override
+  String get sureUnpublish => 'The deal will be saved in draft, and the status will be updated to To Be Published.';
+
+  @override
   String get selectAll => 'Select All';
 
   @override
@@ -990,7 +1006,7 @@ class L10nEn extends L10n {
   String get published => 'Published';
 
   @override
-  String createTip(String count) {
+  String createTip(Object count) {
     return 'You can draft or publish at most $count deals.';
   }
 
@@ -998,7 +1014,9 @@ class L10nEn extends L10n {
   String get chooseInterest => 'Choose Interest';
 
   @override
-  String get maxInterest => 'You can choose 5 interests at maximum';
+  String maxInterest(Object count) {
+    return 'You can choose $count interests at maximum';
+  }
 
   @override
   String get skip => 'Skip';
@@ -1040,9 +1058,7 @@ class L10nEn extends L10n {
   String get totalRefund => 'Total Refund Amount';
 
   @override
-  String reviewPublish(Object count, Object user) {
-    return 'Your review will be published after $count days, or once the $user leaves you a review.';
-  }
+  String get reviewPublish => 'The user needs to leave you a review first, or wait 3 to 14 days before publishing it on their personal profile.';
 
   @override
   String receiveReview(Object user) {
@@ -1055,7 +1071,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get goToReview => 'Review';
+  String get goToReview => 'Review Now';
 
   @override
   String get youReceive => 'You have received a review from ';
@@ -1076,23 +1092,357 @@ class L10nEn extends L10n {
   String get yourLocation => 'Your Location';
 
   @override
-  String get dealer2 => 'Dealer';
-
-  @override
-  String get doer2 => 'Doer';
-
-  @override
   String get failedTime => 'Failed Time';
 
   @override
   String get dealDeleted => 'This deal is deleted';
 
   @override
-  String get publishedDeal => 'Published Deals';
+  String get publishedDeal => 'Published';
 
   @override
   String get waitForRespond2 => 'Waiting for response...';
 
   @override
   String get dealStatus => 'Deal Status';
+
+  @override
+  String totalApplication(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Total: $count applications',
+      one: 'Total: 1 application',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dealer2 => 'Dealer';
+
+  @override
+  String get doer2 => 'Doer';
+
+  @override
+  String get paymentDetails => 'Payment Details';
+
+  @override
+  String get selectDoer => 'Select Doer';
+
+  @override
+  String get createNewTag => 'Create New Tag';
+
+  @override
+  String get selectTags => 'Select Tags';
+
+  @override
+  String maxTags(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can select $count tags at maximum',
+      one: 'You can select 1 tag at maximum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tags => 'Tags';
+
+  @override
+  String get selectedTags => 'Selected Tags';
+
+  @override
+  String get searchTag => 'Search or Create Tag...';
+
+  @override
+  String get selectTagOrCategory => 'Select Tags/Categories';
+
+  @override
+  String get maxTagsException => 'Number of tags selected has reached the maximum.';
+
+  @override
+  String get tagNoSpecialChar => 'Tag cannot contain any special character or emoji.';
+
+  @override
+  String get confirmPayment => 'Confirm Payment';
+
+  @override
+  String get paymentDetails2 => 'Payment Details';
+
+  @override
+  String get paymentProcess => 'Payment process details';
+
+  @override
+  String get confirming => 'Confirm';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get dealInactive => 'This deal is inactive or has been deleted.';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get newVersionDeal => 'This deal has a newer version';
+
+  @override
+  String get dealerEdited => 'The dealer has edited the deal.';
+
+  @override
+  String get cantEdit => 'Cannot Edit';
+
+  @override
+  String get userApplying => 'There are users applying for this deal.';
+
+  @override
+  String get checkNow => 'Check Now';
+
+  @override
+  String get turnOnLocation => 'Please enable device\'s location permission';
+
+  @override
+  String get loginRegister => 'Login / Register';
+
+  @override
+  String get unregisterPhoneNumber => 'Unregistered phone number will be registered automatically once it is authenticated.';
+
+  @override
+  String get notification => 'Notifications';
+
+  @override
+  String get reviewFirst => 'Please leave the other user a review before viewing';
+
+  @override
+  String get checkAfterReview => 'After you review the other user, your review of this deal will be published in your personal profile.';
+
+  @override
+  String get cannotCancelApply => 'Cannot Cancel Application';
+
+  @override
+  String get selectedAsDoer => 'You have been selected as the doer.';
+
+  @override
+  String get cannotFinishDeal => 'Cannot Finish Deal';
+
+  @override
+  String get doerCancelled => 'The doer has cancelled the deal.';
+
+  @override
+  String get entire => 'Entire ';
+
+  @override
+  String notCompleteTimeLimit(Object mins) {
+    return 'The <Not Completed> button will only be available after $mins minutes.';
+  }
+
+  @override
+  String get overallRating => 'Overall Rating';
+
+  @override
+  String get reviewer => 'Reviewer';
+
+  @override
+  String get notSelectedTip => 'Deal is in progress. You are currently a pending candidate and you can cancel your application during this period.';
+
+  @override
+  String get waitingCandidate => 'Waiting Candidate...';
+
+  @override
+  String get dealIsClosed => 'The deal is closed.';
+
+  @override
+  String get noPassword => 'You haven\'t set the password.';
+
+  @override
+  String get markAllAsRead => 'Mark All As Read';
+
+  @override
+  String get passwordRule => 'Password must contains both alphabets and number';
+
+  @override
+  String get pwdTip => '6-16 charatcers, must contains both alphabets and number';
+
+  @override
+  String get serviceFee => 'Service Fee';
+
+  @override
+  String get totalAmount => 'Total Amount';
+
+  @override
+  String get refundTip => 'The refund will be transferred to your payment account within 2 to 5 business days.';
+
+  @override
+  String get refundAmount => 'Refund Amount';
+
+  @override
+  String get refundId => 'Refund ID';
+
+  @override
+  String get cannotCancel => 'Cannot cancel deal';
+
+  @override
+  String get doerFinished => 'Doer has finished';
+
+  @override
+  String get dealerConfirmed => 'Dealer has confirmed';
+
+  @override
+  String get partnerCancelled => 'Your partner has cancelled the deal';
+
+  @override
+  String get cannotRemind => 'Cannot Remind';
+
+  @override
+  String get dealerNotComplete => 'Dealer has complained not completed';
+
+  @override
+  String get goToReply => 'Reply now';
+
+  @override
+  String get auth => 'Authentication';
+
+  @override
+  String get phoneAuth => 'Phone Number Authentication';
+
+  @override
+  String get pwdAuth => 'Password Authentication';
+
+  @override
+  String get noReview => 'No Review Yet';
+
+  @override
+  String get cancelSuccess => 'Sucessfully cancelled deal';
+
+  @override
+  String get contPublishOrClose => 'Please select to continue publishing or close the deal';
+
+  @override
+  String get contPublish => 'Continue Publishing';
+
+  @override
+  String get cannotNotComplete => 'Cannot propose not complete';
+
+  @override
+  String get proposedReasons2 => 'Proposed Reasons';
+
+  @override
+  String get responseLimit => 'The response cannot be shorter than 10 characters.';
+
+  @override
+  String get commentLimit => 'The comment cannot be shorter than 10 characters.';
+
+  @override
+  String get respondNow => 'Please respond now';
+
+  @override
+  String timeLeft(Object time) {
+    return '$time left';
+  }
+
+  @override
+  String get proposer => 'Proposer';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get partner => 'Partner';
+
+  @override
+  String get goToSettings => 'Go To Settings';
+
+  @override
+  String get cancelledPartner => 'Cancelled Partner';
+
+  @override
+  String get gotCancelled => 'Got Cancelled';
+
+  @override
+  String get completedDeal2 => 'Completed';
+
+  @override
+  String get cancelDeal2 => 'Cancelled';
+
+  @override
+  String get failedDeal2 => 'Failed';
+
+  @override
+  String get confirmSubmit => 'Submit';
+
+  @override
+  String get requestCsTip => 'Request customer service to review the dispute on this deal. Please note that customer service will contact you during the process.';
+
+  @override
+  String get customerService => 'Customer Service';
+
+  @override
+  String get csProcessing => 'Customer service is reviewing the dispute for this deal.';
+
+  @override
+  String get csProcessingTip => 'During this period, it is recommended that both parties negotiate and reach an agreement to reduce costs and time for both parties.';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get noDetail => 'No Detail';
+
+  @override
+  String get acceptResponse => 'Accept Response';
+
+  @override
+  String get searchArea => 'Search Location...';
+
+  @override
+  String get popularArea => 'Popular Locations';
+
+  @override
+  String get currentSelection => 'Current Selection';
+
+  @override
+  String outOfCountry(Object country) {
+    return 'You are currently not in $country.';
+  }
+
+  @override
+  String get balance => 'Total Balance';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get topUp => 'Top Up';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get thisMonth => 'This Month';
+
+  @override
+  String get contactCs2 => 'Customer Support';
+
+  @override
+  String get underReview => 'This deal is currently under review.';
+
+  @override
+  String get inactiveUser => 'Your account is inactive as it is not verified.';
+
+  @override
+  String get cannotApply2 => 'Cannot Apply';
+
+  @override
+  String get cannotCreate => 'Cannot Create';
+
+  @override
+  String get cannotPublish => 'Cannot Publish';
+
+  @override
+  String get all2 => 'All of ';
+
+  @override
+  String get popularTags => 'Popular Tags';
 }

@@ -1,7 +1,17 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+
 import '../config/definition.dart';
 import '../enums/preset_address_type.dart';
+import '../l10n/l10n.dart';
+import '../main.dart';
+import '../services/api.dart';
+import '../services/google_map_api.dart';
+import '../utils/location.dart';
+import '../utils/toast.dart';
+
 import 'optional.dart';
 import 'translation.dart';
 
@@ -29,6 +39,7 @@ abstract class Address<T> {
 
 @immutable
 class MapAddress extends Address {
+  /// Select 地圖 when creating deals
   MapAddress({
     required this.name,
     required this.formattedAddress,
@@ -100,10 +111,7 @@ class MapAddress extends Address {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    return other is MapAddress &&
-        other.googleMapId == googleMapId &&
-        other.latitude == latitude &&
-        other.longitude == longitude;
+    return other is MapAddress && other.googleMapId == googleMapId && other.latitude == latitude && other.longitude == longitude;
   }
 
   @override
@@ -112,6 +120,7 @@ class MapAddress extends Address {
 
 @immutable
 class PresetAddress extends Address {
+  /// Select 區域 when creating deals
   PresetAddress({
     required this.name,
     required this.type,
@@ -125,7 +134,7 @@ class PresetAddress extends Address {
   });
 
   @override
-  final String name;
+  final Translation name;
   final PresetAddressType type;
   final int? countryCode;
   final int? provinceCode;
@@ -137,7 +146,7 @@ class PresetAddress extends Address {
 
   @override
   PresetAddress copyWith({
-    String? name,
+    Translation? name,
     PresetAddressType? type,
     Optional<int>? countryCode,
     Optional<int>? provinceCode,
@@ -160,6 +169,26 @@ class PresetAddress extends Address {
     );
   }
 
+  static Future<PresetAddress?> currentLocation() async {
+    Position? pos = await getCurrentPosition();
+    LatLng latlng = LatLng(pos!.latitude, pos.longitude);
+    MapAddress addr = (await rGeocoding(latlng)).first;
+    var res = await Api().get(
+      path: '/api/location/current/${addr.googleMapId}',
+      queries: {
+        'country_code': AppLocalization.currentCountryCode,
+      },
+    );
+    if (res?.success ?? false) {
+      return PresetAddress.fromJson(res!.data!['result']);
+    } else {
+      AppToast.alert(
+        L10n.of(navigatorKey.currentContext!)!.outOfCountry(Translation.fromFieldName('name', res!.data!).get(AppLocalization.currentLocale!)),
+      );
+      return null;
+    }
+  }
+
   static PresetAddress fromJson(Map<String, dynamic> json) {
     PresetAddressType type;
 
@@ -176,23 +205,42 @@ class PresetAddress extends Address {
     }
 
     return PresetAddress(
-      name: Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!),
+      name: Translation.fromFieldName('name', json),
       type: type,
-      countryCode:
-          int.tryParse(type == PresetAddressType.country ? json['code'].toString() : json['country_code'].toString()),
-      provinceCode:
-          int.tryParse(type == PresetAddressType.province ? json['code'].toString() : json['province_code'].toString()),
+      countryCode: int.tryParse(type == PresetAddressType.country ? json['code'].toString() : json['country_code'].toString()),
+      provinceCode: int.tryParse(type == PresetAddressType.province ? json['code'].toString() : json['province_code'].toString()),
       cityCode: int.tryParse(type == PresetAddressType.city ? json['code'].toString() : json['city_code'].toString()),
       areaCode: int.tryParse(type == PresetAddressType.area ? json['code'].toString() : json['area_code'].toString()),
-      streetCode:
-          int.tryParse(type == PresetAddressType.street ? json['code'].toString() : json['street_code'].toString()),
+      streetCode: int.tryParse(type == PresetAddressType.street ? json['code'].toString() : json['street_code'].toString()),
     );
+  }
+
+  int? typeToCode() {
+    Map<PresetAddressType, int?> code = {
+      PresetAddressType.country: countryCode,
+      PresetAddressType.province: provinceCode,
+      PresetAddressType.city: cityCode,
+      PresetAddressType.area: areaCode,
+      PresetAddressType.street: streetCode,
+    };
+    return code[type];
+  }
+
+  int? parentCode() {
+    Map<PresetAddressType, int?> code = {
+      PresetAddressType.country: countryCode,
+      PresetAddressType.province: countryCode,
+      PresetAddressType.city: provinceCode,
+      PresetAddressType.area: cityCode,
+      PresetAddressType.street: areaCode,
+    };
+    return code[type];
   }
 
   @override
   Map<String, dynamic> toJson({bool removeNull = true}) {
     return {
-      'name': name,
+      'name': name.toJson(),
       'country_code': countryCode,
       'province_code': provinceCode,
       'city_code': cityCode,

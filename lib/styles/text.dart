@@ -11,7 +11,7 @@ mixin GreyTextMixin {
 }
 
 mixin HintTextMixin {
-  TextStyle? get style => TextStyle(color: AppColor.hint);
+  TextStyle? get style => TextStyle(color: AppColor.paragraph);
 }
 
 class WhiteText = Text with WhiteTextMixin;
@@ -55,6 +55,7 @@ class _UnderlineTextState extends State<UnderlineText> {
     super.didUpdateWidget(oldWidget);
   }
 
+  /// Get text size for rendering the underline
   void _updateTextSize() {
     final RenderBox? renderBox = _textKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox != null && renderBox.hasSize) {

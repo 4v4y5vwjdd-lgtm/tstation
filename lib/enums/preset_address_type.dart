@@ -1,3 +1,4 @@
+/// Select 區域 when creating deals
 enum PresetAddressType {
   country,
   province,
@@ -18,7 +19,7 @@ enum PresetAddressType {
     return addresstype[this] ?? 'Invalid Type';
   }
 
-  String toParentCode() {
+  String toParentType() {
     Map<PresetAddressType, String> parentCodes = {
       PresetAddressType.country: 'country_code',
       PresetAddressType.province: 'country_code',
@@ -28,5 +29,17 @@ enum PresetAddressType {
     };
 
     return parentCodes[this] ?? 'Invalid Type';
+  }
+
+  PresetAddressType? toChildrenType() {
+    Map<PresetAddressType, PresetAddressType?> childrenType = {
+      PresetAddressType.country: PresetAddressType.province,
+      PresetAddressType.province: PresetAddressType.city,
+      PresetAddressType.city: PresetAddressType.area,
+      PresetAddressType.area: PresetAddressType.street,
+      PresetAddressType.street: PresetAddressType.street,
+    };
+
+    return childrenType[this];
   }
 }

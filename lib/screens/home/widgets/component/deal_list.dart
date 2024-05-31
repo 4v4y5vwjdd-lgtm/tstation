@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../config/definition.dart';
-import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/text.dart';
-import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/package.dart';
 import '../../../../widgets/colored_corner.dart';
 
 class DealList extends StatelessWidget {
@@ -44,10 +43,10 @@ class DealList extends StatelessWidget {
           content: Text.rich(
             TextSpan(
               text: isPriceUpdated ? L10n.of(context)!.extra : '',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: AppColor.paragraph,
+                color: Colors.white,
               ),
             ),
           ),
@@ -73,7 +72,7 @@ class DealList extends StatelessWidget {
                               text: order.statusId == 12 &&
                                       order.applicantsId?.length != null &&
                                       order.applicantsId!.isNotEmpty &&
-                                      GetIt.instance.get<User>().id == order.ownerId
+                                      GetIt.instance.get<User>().id == order.owner?.id
                                   ? L10n.of(context)!.toBeAccepted
                                   : displayStatus!.replaceAll(RegExp(r'\.'), ''),
                               style: TextStyle(
@@ -133,7 +132,7 @@ class DealList extends StatelessWidget {
                                 ),
                                 Flexible(
                                   child: Text(
-                                    order.ownerUsername,
+                                    order.owner?.username ?? '',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColor.paragraph,
@@ -167,7 +166,6 @@ class DealList extends StatelessWidget {
                                           fontWeight: FontWeight.w500,
                                           fontSize: 20,
                                         ),
-                                        textAlign: TextAlign.end,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -188,39 +186,17 @@ class DealList extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                              if (order.categories.isNotEmpty) ...[
+                              if (order.details != null) ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
                                 SizedBox(
                                   width: noImage ? null : MediaQuery.of(context).size.width * 0.7,
-                                  child: Wrap(
-                                    runSpacing: 4,
-                                    children: List.generate(
-                                      order.categories.length,
-                                      (index) {
-                                        return Container(
-                                          decoration: BoxDecoration(
-                                            color: AppColor.secondary,
-                                            borderRadius: BorderRadius.circular(5),
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 4,
-                                            horizontal: 6,
-                                          ),
-                                          margin: const EdgeInsets.only(right: 4),
-                                          child: Text(
-                                            order.categories[index].name.get(
-                                              AppLocalization.currentLocale ?? SupportedLocale.en,
-                                            ),
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              color: AppColor.paragraph,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
+                                  child: Text(
+                                    order.details!,
+                                    style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],
@@ -238,7 +214,7 @@ class DealList extends StatelessWidget {
                                     size: 16,
                                   ),
                                   Text(
-                                    order.ownerUsername,
+                                    order.owner?.username ?? '',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColor.paragraph,
@@ -263,7 +239,7 @@ class DealList extends StatelessWidget {
                                   if (order.address?.radius != 0 && order.address != null) ...[
                                     ColorFiltered(
                                       colorFilter: ColorFilter.mode(
-                                        AppColor.secondary,
+                                        AppColor.primary,
                                         BlendMode.srcIn,
                                       ),
                                       child: Image.asset(
@@ -274,7 +250,7 @@ class DealList extends StatelessWidget {
                                   ] else ...[
                                     Icon(
                                       Icons.location_pin,
-                                      color: AppColor.secondary,
+                                      color: AppColor.primary,
                                       size: 14,
                                     ),
                                   ],
@@ -302,37 +278,37 @@ class DealList extends StatelessWidget {
                               order.price < 10000
                                   ? Row(
                                       children: [
-                                        UnderlineText(
-                                          text: ('\$${currency.format(order.price)}').split('.')[0],
+                                        Text(
+                                          ('\$${currency.format(order.price)}').split('.')[0],
                                           style: TextStyle(
                                             fontSize: 16,
-                                            color: AppColor.primary,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColor.secondary,
                                           ),
-                                          color: AppColor.secondary,
                                         ),
                                         if (('\$${currency.format(order.price)}').split('.').length > 1)
-                                          UnderlineText(
-                                            text: '.${('\$${currency.format(order.price)}').split('.')[1]}',
+                                          Text(
+                                            '.${('\$${currency.format(order.price)}').split('.')[1]}',
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: AppColor.primary,
-                                              height: 1.65,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColor.secondary,
+                                              height: 1.5,
                                             ),
-                                            color: AppColor.secondary,
                                           ),
                                       ],
                                     )
-                                  : UnderlineText(
-                                      text: priceFormat(
+                                  : Text(
+                                      priceFormat(
                                         context: context,
                                         price: order.price,
-                                        locale: Localizations.localeOf(context).toString(),
+                                        locale: AppLocalization.currentLocale!,
                                       ),
                                       style: TextStyle(
                                         fontSize: 16,
-                                        color: AppColor.primary,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColor.secondary,
                                       ),
-                                      color: AppColor.secondary,
                                     )
                             ],
                           ),

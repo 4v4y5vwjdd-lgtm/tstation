@@ -2,6 +2,7 @@ plugins {
     id "com.android.application"
     id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
+    id 'com.google.android.libraries.mapsplatform.secrets-gradle-plugin'
 }
 
 
@@ -51,7 +52,7 @@ android {
         // Storage permission for Android 13 or higher
         // See: https://github.com/flutter-package/images_picker/issues/92#issuecomment-1291927993
         targetSdkVersion 32
-        compileSdkVersion 33
+        compileSdkVersion 34
         
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
@@ -68,6 +69,21 @@ android {
 
 flutter {
     source '../..'
+}
+
+secrets {
+    // Optionally specify a different file name containing your secrets.
+    // The plugin defaults to "local.properties"
+    propertiesFileName = "secrets.properties"
+
+    // A properties file containing default secret values. This file can be
+    // checked in version control.
+    defaultPropertiesFileName = "local.defaults.properties"
+
+    // Configure which keys should be ignored by the plugin by providing regular expressions.
+    // "sdk.dir" is ignored by default.
+    ignoreList.add("keyToIgnore") // Ignore the key "keyToIgnore"
+    ignoreList.add("sdk.*")       // Ignore all keys matching the regexp "sdk.*"
 }
 
 dependencies {

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../styles/color.dart';
+
+/// Price range slider
 class TitledRangeSlider extends StatefulWidget {
   const TitledRangeSlider(
     this.range, {
@@ -28,12 +31,8 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
   late RangeValues _priceRange;
 
   String _rangeText() {
-    var start = widget.lowerCap != null && _priceRange.start <= widget.lowerCap!
-        ? '<${widget.lowerCap}'
-        : _priceRange.start.round().toString();
-    var end = widget.upperCap != null && _priceRange.end >= widget.upperCap!
-        ? '${widget.upperCap?.round()}+'
-        : _priceRange.end.round().toString();
+    var start = widget.lowerCap != null && _priceRange.start <= widget.lowerCap! ? '<${widget.lowerCap}' : _priceRange.start.round().toString();
+    var end = widget.upperCap != null && _priceRange.end >= widget.upperCap! ? '${widget.upperCap?.round()}+' : _priceRange.end.round().toString();
     return '$start - $end';
   }
 
@@ -50,24 +49,30 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
       children: [
         if (widget.textDisplay)
           Text.rich(
-            TextSpan(children: [if (widget.title != null) TextSpan(text: widget.title), TextSpan(text: _rangeText())]),
+            TextSpan(
+              children: [
+                if (widget.title != null)
+                  TextSpan(
+                    text: widget.title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
+                TextSpan(
+                  text: _rangeText(),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: AppColor.title,
+                  ),
+                ),
+              ],
+            ),
           ),
         RangeSlider(
           values: _priceRange,
           max: widget.range.end,
           divisions: widget.division,
-          // labels: widget.textDisplay
-          //     ? RangeLabels(
-          //         widget.lowerLimit != null &&
-          //                 _priceRange.start <= widget.lowerLimit!
-          //             ? '${widget.lowerLimit}-'
-          //             : _priceRange.start.round().toString(),
-          //         widget.upperLimit != null &&
-          //                 _priceRange.end >= widget.upperLimit!
-          //             ? '${widget.upperLimit}+'
-          //             : _priceRange.end.round().toString(),
-          //       )
-          //     : null,
           onChanged: (RangeValues values) {
             setState(() {
               _priceRange = values;

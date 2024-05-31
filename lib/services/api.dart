@@ -7,12 +7,12 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:requests/requests.dart';
 
+import '../../../utils/toast.dart';
 import '../../config/definition.dart';
 import '../exceptions/no_internet_exception.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/user.dart';
-import '../../../utils/toast.dart';
 
 class Api {
   final Logger _logger = GetIt.instance.get<Logger>();
@@ -124,8 +124,8 @@ class Api {
     Map<String, dynamic>? queries,
     Map<String, dynamic>? payload,
   }) async {
-    ConnectivityResult status = await Connectivity().checkConnectivity();
-    if (status == ConnectivityResult.none) {
+    List<ConnectivityResult> status = await Connectivity().checkConnectivity();
+    if (status.contains(ConnectivityResult.none)) {
       throw InternetConnectionException();
     }
     var uri = Uri.https(host, pathPrefix + path, queries);

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../services/api.dart';
 
 import '../utils/toast.dart';
-import 'order.dart';
 import 'paginated_data.dart';
 
 class Review {
@@ -13,8 +12,9 @@ class Review {
   final String reviewerName;
   final int recipientId;
   final String? rating;
-  final List<int>? criteria;
+  final List<int>? criteriaScores;
   final String? description;
+  final bool published;
   final DateTime createTime;
   final DateTime updateTime;
 
@@ -25,8 +25,9 @@ class Review {
     required this.reviewerName,
     required this.recipientId,
     required this.rating,
-    required this.criteria,
+    required this.criteriaScores,
     required this.description,
+    required this.published,
     required this.createTime,
     required this.updateTime,
   });
@@ -39,12 +40,15 @@ class Review {
       reviewerName: json['reviewer_name'],
       recipientId: json['recipient_id'],
       rating: json['rating'],
-      criteria: [json['criteria1'], json['criteria2'], json['criteria3'], json['criteria4']],
+      criteriaScores: [json['criteria1'], json['criteria2'], json['criteria3'], json['criteria4']],
       description: json['des'],
+      published: json['published'] == 1,
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
     );
   }
+
+  static Map<String, List<dynamic>>? criteriaNames;
 
   static Future<PaginatedData<List<Review>>?> fetchPartnerReviews(
     BuildContext context, {
@@ -66,24 +70,19 @@ class Review {
     );
   }
 
-  static Future<Map<String, List<dynamic>>> getCriteria(
+  static Future<void> getCriteria(
     BuildContext context,
   ) async {
     var res = await Api().get(
       path: '/api/review/criteria',
     );
     if (res?.success ?? false) {
-      return {
+      criteriaNames = {
         'post': res?.data!['post'],
         'do': res?.data!['do'],
       };
     } else {
       AppToast.alert(res?.message ?? '');
-      return {};
     }
-  }
-
-  Future<Order?> deal(BuildContext context) async {
-    return (await Order.getDealById(context: context, ids: dealId));
   }
 }

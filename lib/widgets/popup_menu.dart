@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../config/definition.dart';
 import '../styles/color.dart';
@@ -15,11 +16,13 @@ class PopupMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: ThemeData(
+      data: Theme.of(context).copyWith(
         dividerColor: AppColor.paragraph.withOpacity(0.4),
-        textTheme: Global.customTextTheme,
+        canvasColor: Colors.white,
+        textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']),
       ),
       child: PopupMenuButton(
+        surfaceTintColor: Colors.white,
         elevation: 0,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(

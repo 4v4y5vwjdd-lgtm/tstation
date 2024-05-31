@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'color.dart';
 
 mixin UlInputDecorationMixin {
-  TextStyle? get labelStyle => TextStyle(color: AppColor.hint);
+  TextStyle? get labelStyle => TextStyle(color: AppColor.paragraph);
 
   Color? get fillColor => Colors.white;
 
@@ -27,7 +27,7 @@ mixin UlInputDecorationMixin {
 class UlDealInputDecoration = InputDecoration with UlInputDecorationMixin;
 
 mixin OlInputDecorationMixin {
-  TextStyle? get labelStyle => TextStyle(color: AppColor.hint);
+  TextStyle? get labelStyle => TextStyle(color: AppColor.paragraph);
 
   Color? get fillColor => Colors.white;
 

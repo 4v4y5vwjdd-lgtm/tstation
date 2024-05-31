@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/phone_number.dart';
 import 'package:logger/logger.dart';
 
 import '../../../utils/toast.dart';
@@ -13,13 +13,13 @@ import '../enums/payment_type.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
-
 import '../utils/fileio.dart';
-import '../widgets/category/components/category_option.dart';
-import 'category.dart';
+
+import 'cancellation.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 import 'payment.dart';
+import 'tag.dart';
 import 'user_title.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
@@ -49,16 +49,22 @@ class User {
   String? description;
   String avatar = '';
   File? avatarImage;
-  List<CategoryOption>? interest;
+  List<Tag>? interest;
   Map<String, dynamic> statusCount = {};
   String phoneCountryCode = '';
   String phoneNumber = '';
   bool showAge = false;
   bool showTitle = false;
+  bool? hasPassword;
+  double balance = 0;
+  bool banned = false;
+  bool active = true;
 
   String? _token;
   late bool _loggedIn;
   late final LocalStorage _lstorage;
+
+  /// User actions
 
   void login({required String token, bool remember = true}) {
     _token = token;
@@ -66,7 +72,7 @@ class User {
     if (remember) _lstorage.write(key: 'userToken', value: token);
   }
 
-  void logout() async {
+  Future<void> logout() async {
     await Api()
         .get(
       path: '/api/user/logout',
@@ -78,6 +84,9 @@ class User {
     id = null;
     _loggedIn = false;
     _lstorage.delete(key: 'userToken');
+    await Future.delayed(
+      const Duration(milliseconds: 500),
+    );
   }
 
   static Future<void> initialize(
@@ -87,22 +96,31 @@ class User {
     if (user.isLoggedIn) {
       try {
         await user.fetchUserData(context);
-        if (context.mounted) {
-          await Api().post(
-            path: '/api/auth/check-registration',
-            payload: {
-              'country': user.phoneCountryCode,
-              'number': user.phoneNumber,
-            },
-          )?.then((res) {
-            if (!res.data!['is_registered']) {
-              user.logout();
-            }
-          });
-        }
       } catch (_) {
         return;
       }
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchDeclinedDetails() async {
+    var res = await Api().get(
+      path: '/api/report/declined/user/$id',
+    );
+    if (res?.success ?? false) {
+      banned = res!.data!['ban'] == 1;
+      active = res.data!['status'] == 1;
+      return res.data!;
+    }
+    return {};
+  }
+
+  Future<void> updateUserStatus() async {
+    var res = await Api().get(
+      path: '/api/user/status/$id',
+    );
+    if (res?.success ?? false) {
+      banned = res!.data!['ban'] == 1;
+      active = res.data!['status'] == 1;
     }
   }
 
@@ -130,6 +148,10 @@ class User {
       phoneNumber = userData['phone']['number'];
       description = userData['des'];
       avatar = userData['photo_url'];
+      hasPassword = userData['has_password'];
+      balance = double.parse((userData['balance'] ?? 0).toString());
+      banned = userData['ban'] == 1;
+      active = userData['status'] == 1;
       avatarImage = await networkImageToTempFile(
         userData['photo_url'],
         userData['photo'],
@@ -137,13 +159,9 @@ class User {
       if (userData['interest'] == null) {
         interest = null;
       } else {
-        interest = userData['interest']
-            .map<CategoryOption>((e) => e['category_id'] == null
-                ? CategoryOption.fromCategory(MainCategory.fromJson(e))
-                : CategoryOption.fromSubcategory(SubCategory.fromJson(e)))
-            .toList();
+        interest = userData['interest'].map<Tag>((e) => Tag.fromJson(e)).toList();
       }
-      statusCount = await Order.getStatusCount(id: id!);
+      statusCount = await User.getStatusCount(id: id!);
       registerDate = userData['created_at'];
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
@@ -180,7 +198,42 @@ class User {
         AppToast.alert(res?.message ?? '');
         return null;
       }
-    } catch (_) {
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Future<PaginatedData<List<Cancellation>>?> fetchCancellationHistory(
+    BuildContext context, {
+    bool isPost = true,
+    String filter = 'all',
+    required int userId,
+    required int page,
+  }) async {
+    try {
+      var res = await Api().get(
+        path: '/api/user/cancellations',
+        queries: {
+          'country_code': AppLocalization.currentCountryCode,
+          'post': isPost ? '1' : '0',
+          'user_id': userId.toString(),
+          'page': page.toString(),
+          'filter': filter,
+        },
+      );
+      if (res?.success ?? false) {
+        Global.cancellationCount[0] = res!.data!['all_count'];
+        Global.cancellationCount[1] = res.data!['cancel_count'];
+        Global.cancellationCount[2] = res.data!['got_cancelled_count'];
+        return PaginatedData.fromDealResponse(
+          res.data!['cancellations'],
+          [for (var cancellation in res.data!['cancellations']['data']) Cancellation.fromJson(cancellation)],
+        );
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return null;
+      }
+    } catch (e) {
       return null;
     }
   }
@@ -215,6 +268,21 @@ class User {
     } else {
       AppToast.alert(res?.message ?? '');
       return null;
+    }
+  }
+
+  static Future<Map<String, dynamic>> getStatusCount({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/user/count/$id',
+      queries: {'country_code': AppLocalization.currentCountryCode},
+    );
+    if (res?.success ?? false) {
+      return res?.data!['counts'];
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return {};
     }
   }
 
@@ -255,6 +323,23 @@ class User {
     );
   }
 
+  static Future<void> checkFailedOrCompleted(
+    BuildContext context,
+  ) async {
+    try {
+      var res = await Api().get(
+        path: '/api/user/check-reply',
+      );
+      if (!(res?.success ?? false)) {
+        if (!context.mounted) return;
+        AppToast.alert(res!.message);
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      AppToast.alert(L10n.of(context)!.unknownError);
+    }
+  }
+
   static Future<void> massRemoveFavorites(
     BuildContext context,
     List<String> ids,
@@ -278,14 +363,17 @@ class User {
     }
   }
 
-  static Future<bool> getOtp(PhoneNumber phoneNumber) async {
+  static Future<bool> getOtp({
+    required String countryCode,
+    required String number,
+  }) async {
     try {
       var res = await Api().post(
         path: '/api/auth/otp',
         payload: {
           'phone': {
-            'country': phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
-            'number': phoneNumber.number,
+            'country': countryCode.replaceAll(RegExp(r'\D'), ''),
+            'number': number,
           },
         },
       );

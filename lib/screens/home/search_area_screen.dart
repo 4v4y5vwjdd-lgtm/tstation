@@ -14,6 +14,7 @@ import '../order/widgets/titled_form_field.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
 
+/// Search page for area from home page
 class SearchAreaScreen extends StatefulWidget {
   const SearchAreaScreen({super.key});
 
@@ -39,6 +40,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         titleSpacing: 0,
         automaticallyImplyLeading: false,
         leading: IconButton(
@@ -104,12 +106,17 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                       title: Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: L10n.of(context)!.specifyRange),
+                            TextSpan(
+                              text: L10n.of(context)!.specifyRange,
+                              style: const TextStyle(
+                                fontSize: 15,
+                              ),
+                            ),
                             TextSpan(
                               text: '\n${L10n.of(context)!.mapRangeSearch}',
                               style: TextStyle(
-                                color: AppColor.hint,
-                                fontSize: 12,
+                                color: AppColor.paragraph,
+                                fontSize: 13,
                               ),
                             ),
                           ],
@@ -135,7 +142,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                   heroTag: null,
                   elevation: 0,
                   highlightElevation: 0,
-                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                  backgroundColor: AppColor.primary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                   onPressed: () async {
                     Navigator.of(context).push(

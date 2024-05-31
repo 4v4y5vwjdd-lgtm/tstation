@@ -1,0 +1,91 @@
+
+import '../services/api.dart';
+import '../utils/misc.dart';
+import '../utils/toast.dart';
+import 'order.dart';
+import 'paginated_data.dart';
+import 'translation.dart';
+
+class DealNotification {
+  final int id;
+  final int? cancelId;
+  final int noticeId;
+  final Translation text;
+  final Order? order;
+  DateTime? readAt;
+  final DateTime createdAt;
+
+  DealNotification({
+    required this.id,
+    this.cancelId,
+    required this.noticeId,
+    required this.text,
+    this.readAt,
+    required this.order,
+    required this.createdAt,
+  });
+
+  static DealNotification fromJson(Map<String, dynamic> json) {
+    return DealNotification(
+      id: json['id'],
+      cancelId: json['cancel_id'],
+      text: Translation.fromFieldName('name', json['notice']),
+      noticeId: json['notice']['id'],
+      readAt: json['read'] == null ? null : toUtc(json['read']),
+      order: json['deal'] == null ? null : Order.fromJson(json['deal']),
+      createdAt: toUtc(json['created_at']),
+    );
+  }
+
+  static Future<PaginatedData<List<DealNotification>>?> fetch({
+    int page = 1,
+  }) async {
+    var res = await Api().get(
+      path: '/api/notification',
+      queries: {
+        'page': page.toString(),
+      },
+    );
+
+    if (res?.success ?? false) {
+      return PaginatedData.fromDealResponse(
+        res!.data!,
+        [for (var notif in res.data!['data']) DealNotification.fromJson(notif)],
+      );
+    }
+    return null;
+  }
+
+  static Future<int?> read({
+    int? id,
+    int? dealId,
+    int? noticeId,
+  }) async {
+    Map<String, String>? query;
+    if (id != null) {
+      query = {
+        'id': id.toString(),
+      };
+    }
+    var res = await Api().get(
+      path: dealId != null && noticeId != null ? '/api/notification/read/$dealId/$noticeId' : '/api/notification/read',
+      queries: query,
+    );
+    if (!(res?.success ?? true)) {
+      AppToast.alert(res!.message);
+    } else {
+      return res!.data!['counts'];
+    }
+    return null;
+  }
+
+  static Future<int> count() async {
+    var res = await Api().get(
+      path: '/api/notification/count',
+    );
+    if (res?.success ?? false) {
+      return res!.data!['counts'];
+    }
+    return 0;
+  }
+}

@@ -10,15 +10,19 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../../../exceptions/google_map_api_disabled_exception.dart';
+import '../../../../exceptions/location_disabled_exception.dart';
+import '../../../../exceptions/location_perm_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/address.dart';
 import '../../../../services/google_map_api.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/location.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/place_search_box.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
+/// The map when creating order
 class CreateOrderMap extends StatefulWidget {
   const CreateOrderMap({
     super.key,
@@ -54,10 +58,11 @@ class CreateOrderMapState extends State<CreateOrderMap> {
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
-      AppToast.info(error.toString());
-      if (kDebugMode) {
-        // fake position for debuging
-        moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
+      if (error is LocationDisabledException) {
+        locationServiceDisabledDialog(context);
+      }
+      if (error is LocationPermException) {
+        AppToast.alert(L10n.of(context)!.locationDenied);
       }
     });
   }
@@ -175,9 +180,9 @@ class CreateOrderMapState extends State<CreateOrderMap> {
             ),
           ),
         ),
-        Positioned.fill(
-          top: 285.0,
-          right: 10.0,
+        Positioned(
+          bottom: 100,
+          right: 11.0,
           child: Align(
             alignment: Alignment.topRight,
             child: Container(
@@ -185,10 +190,18 @@ class CreateOrderMapState extends State<CreateOrderMap> {
               width: 40.0,
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.8),
-                borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.18),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 0),
+                  ),
+                ],
+                borderRadius: const BorderRadius.all(Radius.circular(5.0)),
               ),
-              child: IconButton(
-                icon: const Icon(Icons.person),
+              child: TextButton(
+                child: Image.asset('assets/images/myicon.png'),
                 onPressed: () async {
                   context.loaderOverlay.show();
                   await moveCurrentPosition(

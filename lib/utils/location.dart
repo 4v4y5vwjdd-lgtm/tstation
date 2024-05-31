@@ -1,64 +1,72 @@
 import 'dart:convert';
+import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../config/definition.dart';
-import '../exceptions/location_service_exception.dart';
+import '../enums/preset_address_type.dart';
+import '../exceptions/location_disabled_exception.dart';
+import '../exceptions/location_perm_exception.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
-import 'package:http/http.dart' as http;
+import '../models/translation.dart';
 import '../services/api.dart';
-import 'permission.dart';
 
 Logger _logger = GetIt.instance.get<Logger>();
 
 Future<Position?> getCurrentPosition() async {
-  if (!(await Geolocator.isLocationServiceEnabled())) {
-    // Location services are not enabled don't continue
-    // accessing the position and request users of the
-    // App to enable the location services.
-    _logger.w(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
-    return Future.error(LocationServiceException(L10n.of(navigatorKey.currentContext!)!.locationDisabled));
-  }
-
-  if (!kIsWeb) {
-    switch (await requestLocationPerm(openSetting: false)) {
-      case PermissionStatus.denied:
-        return Future.error(LocationServiceException(L10n.of(navigatorKey.currentContext!)!.locationDisabled));
-      case PermissionStatus.permanentlyDenied:
-        return Future.error(LocationServiceException(L10n.of(navigatorKey.currentContext!)!.locationDenied));
+  if (Platform.isIOS) {
+    if (!(await Geolocator.isLocationServiceEnabled())) {
+      _logger.w(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
+      return Future.error(LocationDisabledException());
+    }
+    switch (await Geolocator.requestPermission()) {
+      case LocationPermission.denied:
+        return Future.error(LocationPermException());
+      case LocationPermission.deniedForever:
+        return Future.error(LocationPermException());
       default:
         return await Geolocator.getCurrentPosition();
     }
   } else {
     switch (await Geolocator.requestPermission()) {
       case LocationPermission.denied:
-        return Future.error(LocationServiceException(L10n.of(navigatorKey.currentContext!)!.locationDisabled));
+        return Future.error(LocationPermException());
       case LocationPermission.deniedForever:
-        return Future.error(LocationServiceException(L10n.of(navigatorKey.currentContext!)!.locationDenied));
+        return Future.error(LocationPermException());
       default:
+        if (!(await Geolocator.isLocationServiceEnabled())) {
+          _logger.w(L10n.of(navigatorKey.currentContext!)!.locationDisabled);
+          return Future.error(LocationDisabledException());
+        }
         return await Geolocator.getCurrentPosition();
     }
   }
 }
 
-Future<Iterable<PresetAddress>> locationSearchAutoComplete(BuildContext context, String query) async {
+/// Searching for preset address
+Future<Iterable<PresetAddress>> locationSearchAutoComplete(
+  BuildContext context,
+  String query,
+  PresetAddressType type,
+) async {
+  Map<String, String?> queries = {
+    'name': query,
+    'type': type.toString(),
+    'country_code': AppLocalization.currentCountryCode,
+  }..removeWhere((key, value) => value == null);
   return http
       .get(
     Uri.https(
       'app.udealideal.com',
       '/api/location/search/auto-complete',
-      {
-        'name': query,
-        'country_code': AppLocalization.currentCountryCode,
-      }..removeWhere((key, value) => value == null),
+      queries,
     ),
     headers: Api().defaultHeaders,
   )
@@ -68,4 +76,67 @@ Future<Iterable<PresetAddress>> locationSearchAutoComplete(BuildContext context,
       (addr) => PresetAddress.fromJson(addr),
     );
   });
+}
+
+Future<List<PresetAddress>?> fetchAllPresets({
+  String? countryCode,
+}) async {
+  Map<String, String> query = {};
+  if (countryCode != null) {
+    query['country_code'] = countryCode;
+  }
+  var res = await Api().get(
+    path: '/api/location/all',
+    queries: query,
+  );
+
+  if (res?.data?['location'].isNotEmpty) {
+    return res?.data?['location'].map<PresetAddress>((addr) => PresetAddress.fromJson(addr)).toList();
+  }
+  return [];
+}
+
+Future<List<PresetAddress>?> fetchLocationPreset(
+  PresetAddressType locationType, {
+  String? parentCode,
+  bool? popular,
+}) async {
+  Map<String, String> query = {
+    'country_code': AppLocalization.currentCountryCode!,
+  };
+  if (parentCode != null) {
+    query[locationType.toParentType()] = parentCode;
+  }
+  if (popular != null) {
+    query['popular'] = popular ? '1' : '0';
+  }
+  var res = await Api().get(
+    path: '/api/location/preset/${locationType.toString()}',
+    queries: query,
+  );
+  if (res?.data?['location'].isNotEmpty) {
+    return res?.data?['location']
+        .where(
+          (addr) => addr['name'] != null,
+        )
+        .map<PresetAddress>(
+          (addr) => PresetAddress(
+            name: Translation.fromFieldName('name', addr),
+            type: locationType,
+            countryCode: int.tryParse(locationType == PresetAddressType.country ? addr['code'].toString() : addr['country_code'].toString()),
+            provinceCode: int.tryParse(locationType == PresetAddressType.province ? addr['code'].toString() : addr['province_code'].toString()),
+            cityCode: int.tryParse(
+              locationType == PresetAddressType.city ? addr['code'].toString() : addr['city_code'].toString(),
+            ),
+            areaCode: int.tryParse(
+              locationType == PresetAddressType.area ? addr['code'].toString() : addr['area_code'].toString(),
+            ),
+            streetCode: int.tryParse(
+              locationType == PresetAddressType.street ? addr['code'].toString() : 'null',
+            ),
+          ),
+        )
+        .toList();
+  }
+  return [];
 }

@@ -28,13 +28,14 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  app_links: ^3.5.0
+  acronym: ^0.5.1
+  app_links: ^6.0.1
+  app_settings: ^5.1.1
   badges: ^3.1.1
   cached_network_image: ^3.3.0
   collection: ^1.18.0
-  connectivity_plus: ^5.0.2
+  connectivity_plus: ^6.0.1
   custom_will_pop_scope: ^2.1.1
-  delete_un_used_assets: ^1.0.1
   email_validator: ^2.1.17
   expandable_page_view: ^1.0.17
   flutter:
@@ -45,42 +46,52 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_native_splash: ^2.3.5
-  flutter_pannable_rating_bar: ^2.7.2+1
-  flutter_secure_storage: ^9.0.0
+  flutter_rating_bar: ^4.0.1
+  flutter_secure_storage: ^9.2.0
   flutter_staggered_grid_view: ^0.7.0
+  flutter_timezone: ^1.0.8
   fluttertoast: ^8.2.1
-  geolocator: ^10.1.0
+  geolocator: ^11.0.0
   get_it: ^7.2.0
+  global_configuration: ^2.0.0-nullsafety.1
   google_fonts: ^4.0.4
   google_maps_flutter: ^2.5.3
   google_maps_flutter_android: ^2.6.2
   google_maps_flutter_platform_interface: ^2.4.3
-  hl_image_picker: ^1.2.6
+  hl_image_picker: ^1.2.12
   http: ^0.13.6
+  humanize_duration: ^0.0.2
   info_popup: ^4.3.1
   intl: ^0.18.1
   intl_phone_field: ^3.2.0
+  keyboard_detection: ^0.7.0
   loader_overlay: ^4.0.0
   logger: ^2.0.1
   material_dialogs: ^1.1.4
+  material_symbols_icons: ^4.2719.1
   path: ^1.8.3
   path_provider: ^2.0.15
   permission_handler: ^11.2.0
-  photo_view: ^0.14.0
-  pinput: ^3.0.1
+  photo_view: ^0.15.0
+  pinput: ^4.0.0
   provider: ^6.0.5
   pull_to_refresh_flutter3: ^2.0.2
   requests: ^4.7.0
-  share_plus: ^7.2.1
+  share_plus: ^9.0.0
   slider_captcha: ^1.0.0
+  sqflite: ^2.3.2
   timeago: ^3.6.0
   timezone: ^0.9.2
+  translations_cleaner: ^0.0.5
   url_launcher: ^6.1.10
+  workmanager: ^0.5.2
 
 dev_dependencies:
-  dependency_validator: ^3.2.3
-  flutter_lints: ^3.0.1
+  dependency_validator: ^4.0.0
+  flutter_lints: ^4.0.0
 
+dependency_overrides:
+  intl: 0.19.0
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
@@ -98,4 +109,3 @@ flutter:
     - .env
     - assets/images/
     - assets/images/btn/
-    - assets/images/icon/default.png

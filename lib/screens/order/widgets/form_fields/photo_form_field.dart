@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:hl_image_picker/hl_image_picker.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../utils/fileio.dart';
 
+import '../../../../utils/misc.dart';
 import '../../../../utils/toast.dart';
 import 'photo_selection_display.dart';
 import 'package:path/path.dart' as path;
@@ -24,6 +26,7 @@ class PhotoFormField extends StatefulWidget {
     this.onSaved,
     this.onLoaded,
     this.thumbnails,
+    this.keyboardController,
   });
 
   final double? boxWidth;
@@ -35,6 +38,7 @@ class PhotoFormField extends StatefulWidget {
   final String? Function(List<File>? images)? validator;
   final void Function(List<File>? images)? onSaved;
   final void Function(bool isLoading)? onLoaded;
+  final KeyboardDetectionController? keyboardController;
 
   @override
   State<PhotoFormField> createState() => _PhotoFormFieldState();
@@ -46,7 +50,8 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   bool isLoading = true;
 
   void _openPicker(FormFieldState<List<File>> state) async {
-    final images = await _picker.openPicker(
+    await _picker
+        .openPicker(
       pickerOptions: HLPickerOptions(
         maxSelectedAssets: widget.capacity - _selectedImages.length,
         mediaType: MediaType.image,
@@ -60,22 +65,25 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         tapHereToChangeText: L10n.of(context)!.changeAlbum,
         cancelText: L10n.of(context)!.cancel,
       ),
+    )
+        .then(
+      (images) async {
+        // Fix orientation
+        Directory tempDir = await getTemporaryDirectory();
+        for (var image in images) {
+          String filename = DateTime.timestamp().toString();
+          String extension = path.extension(image.path).substring(1);
+          File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
+          imageCopied.writeAsBytesSync(File(image.path).readAsBytesSync());
+          File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
+          _selectedImages.add(finalImg);
+        }
+        setState(() {
+          widget.onChanged?.call(_selectedImages);
+          state.didChange(_selectedImages);
+        });
+      },
     );
-
-    // Fix orientation
-    Directory tempDir = await getTemporaryDirectory();
-    for (var image in images) {
-      String filename = DateTime.timestamp().toString();
-      String extension = path.extension(image.path).substring(1);
-      File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-      imageCopied.writeAsBytesSync(File(image.path).readAsBytesSync());
-      File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-      _selectedImages.add(finalImg);
-    }
-    setState(() {
-      widget.onChanged?.call(_selectedImages);
-      state.didChange(_selectedImages);
-    });
   }
 
   List<Uri?>? thumbnails;
@@ -97,7 +105,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
           widget.onChanged?.call(null);
         }
       } on SocketException catch (_) {
-        if (context.mounted) {
+        if (mounted) {
           AppToast.alert(L10n.of(context)!.noConnection);
         }
       }
@@ -160,7 +168,15 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                           child: IconButton(
                             icon: const Icon(Icons.add),
                             onPressed: () async {
-                              _openPicker(state);
+                              // Fix IOS keyboard not closed when opened picker
+                              if (widget.keyboardController?.state != KeyboardState.hidden) {
+                                closeKeyboard();
+                                await Future.delayed(const Duration(milliseconds: 200), () {
+                                  _openPicker(state);
+                                });
+                              } else {
+                                _openPicker(state);
+                              }
                             },
                           ),
                         ),

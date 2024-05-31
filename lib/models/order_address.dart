@@ -1,9 +1,8 @@
-import '../config/definition.dart';
 import '../enums/preset_address_type.dart';
 import 'address.dart';
 import 'translation.dart';
 
-/// A dataclass representing table "deal_address".
+/// A dataclass representing table `deal_address`.
 class OrderAddress extends Address {
   final int id;
   final String? googleMapId;
@@ -39,6 +38,7 @@ class OrderAddress extends Address {
         'full_address',
         en: json['full_address_en'],
         zhHk: json['full_address_zh-Hant'],
+        zhCn: json['full_address_zh'],
       ),
       latitude: json['latitude'],
       longitude: json['longitude'],
@@ -94,7 +94,7 @@ class OrderAddress extends Address {
       type = PresetAddressType.country;
     }
     return PresetAddress(
-      name: name.get(AppLocalization.currentLocale!),
+      name: name,
       type: type,
       countryCode: int.tryParse(countryCode.toString()),
       provinceCode: int.tryParse(provinceCode.toString()),

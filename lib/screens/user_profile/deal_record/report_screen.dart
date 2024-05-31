@@ -2,37 +2,43 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
-import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/translation.dart';
 import '../../../models/user.dart';
-import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../widgets/layout_box.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
-import 'partner_details_screen.dart';
 
 GetIt _getIt = GetIt.instance;
+
+enum ReportType {
+  deal,
+  user,
+}
 
 class ReportScreen extends StatefulWidget {
   final Order? order;
   final Partner? partner;
+  final ReportType type;
   const ReportScreen({
     super.key,
     this.order,
     this.partner,
+    required this.type,
   });
 
   @override
@@ -47,7 +53,8 @@ class _ReportScreenState extends State<ReportScreen> {
 
   List<String> reasonText = [];
   List<int> reasonId = [];
-  late List<bool> selectedReason = List.generate(reasonText.length, (index) => false);
+  late List<bool> selectedReason =
+      List.generate(reasonText.length, (index) => false);
   List<int> selectedReasonIds = [];
 
   late DateTime _startTime;
@@ -64,11 +71,12 @@ class _ReportScreenState extends State<ReportScreen> {
     });
     reasonText.clear();
     reasonId.clear();
-    for (var reason in (widget.partner != null && context.mounted
+    for (var reason in (widget.type == ReportType.user && mounted
         ? await Partner.getReportReason(context)
         : await Order.getReportReason())) {
       reasonText.add(
-        Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!),
+        Translation.fromFieldName('name', reason)
+            .get(AppLocalization.currentLocale!),
       );
       reasonId.add(reason['id']);
     }
@@ -92,6 +100,7 @@ class _ReportScreenState extends State<ReportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -115,373 +124,323 @@ class _ReportScreenState extends State<ReportScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: widget.partner != null
-                      ? Column(
-                          children: [
-                            Row(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(10),
-                                  child: Text(
-                                    L10n.of(context)!.userInfo,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      color: Colors.black,
-                                    ),
-                                  ),
+                widget.type == ReportType.user
+                    ? LayoutBox(
+                        title: L10n.of(context)!.userInfo,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.28,
+                                child: CircleAvatar(
+                                  radius: 42.0,
+                                  backgroundImage:
+                                      NetworkImage(widget.partner!.avatar),
+                                  backgroundColor: Colors.transparent,
                                 ),
-                              ],
-                            ),
-                            Container(
-                              width: MediaQuery.of(context).size.width * 0.9,
-                              height: 1.2,
-                              color: AppColor.secondary,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  SizedBox(
-                                    width: MediaQuery.of(context).size.width * 0.28,
-                                    child: CircleAvatar(
-                                      radius: 50.0,
-                                      backgroundImage: NetworkImage(widget.partner!.avatar),
-                                    ),
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                  Row(
                                     children: [
-                                      Row(
-                                        children: [
-                                          Text('${L10n.of(context)!.username}: '),
-                                          Text(
-                                            widget.partner!.username,
-                                            style: TextStyle(
-                                              color: AppColor.primary,
-                                            ),
-                                          ),
-                                        ],
+                                      Text('${L10n.of(context)!.username}: '),
+                                      Text(
+                                        widget.partner!.username,
+                                        style: TextStyle(
+                                          color: AppColor.primary,
+                                        ),
                                       ),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            '${L10n.of(context)!.registerDate}: ',
-                                            style: const TextStyle(color: Colors.black),
-                                            strutStyle: const StrutStyle(
-                                              height: 1.4,
-                                            ),
-                                          ),
-                                          Text(
-                                            DateFormat('yyyy-MM-dd')
-                                                .format(DateTime.parse(widget.partner!.registerDate))
-                                                .toString(),
-                                            style: TextStyle(color: AppColor.primary),
-                                            strutStyle: const StrutStyle(
-                                              height: 1.4,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      widget.partner!.description == null ||
-                                              (widget.partner!.description?.isEmpty ?? true)
-                                          ? Container()
-                                          : InfoPopupWidget(
-                                              onControllerCreated: (controller) {
-                                                setState(() {
-                                                  _popupController = controller;
-                                                });
-                                              },
-                                              contentOffset: Offset(
-                                                -MediaQuery.of(context).size.width * 0.1,
-                                                3,
-                                              ),
-                                              indicatorOffset: Offset(
-                                                -MediaQuery.of(context).size.width * 0.165,
-                                                3,
-                                              ),
-                                              dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                              customContent: () => Container(
-                                                width: MediaQuery.of(context).size.width * 0.9,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  border: Border.all(
-                                                    color: Colors.grey,
-                                                  ),
-                                                ),
-                                                padding: const EdgeInsets.all(8),
-                                                child: Text(widget.partner!.description!),
-                                              ),
-                                              arrowTheme: InfoPopupArrowTheme(
-                                                color: AppColor.theme,
-                                              ),
-                                              child: GestureDetector(
-                                                onTap: () {
-                                                  _popupController.isShowing
-                                                      ? _popupController.dismissInfoPopup()
-                                                      : _popupController.show();
-                                                },
-                                                child: SizedBox(
-                                                  width: 200,
-                                                  child: Row(
-                                                    children: [
-                                                      Expanded(
-                                                        child: Text(
-                                                          widget.partner!.description!,
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow.fade,
-                                                          softWrap: false,
-                                                        ),
-                                                      ),
-                                                      Icon(
-                                                        Icons.arrow_drop_down,
-                                                        color: AppColor.theme,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
                                     ],
                                   ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.registerDate}: ',
+                                        style: const TextStyle(
+                                            color: Colors.black),
+                                        strutStyle: const StrutStyle(
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                      Text(
+                                        DateFormat('yyyy-MM-dd')
+                                            .format(DateTime.parse(
+                                                widget.partner!.registerDate))
+                                            .toString(),
+                                        style:
+                                            TextStyle(color: AppColor.primary),
+                                        strutStyle: const StrutStyle(
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  widget.partner!.description == null ||
+                                          (widget.partner!.description
+                                                  ?.isEmpty ??
+                                              true)
+                                      ? Container()
+                                      : InfoPopupWidget(
+                                          onControllerCreated: (controller) {
+                                            setState(() {
+                                              _popupController = controller;
+                                            });
+                                          },
+                                          contentOffset: Offset(
+                                            -MediaQuery.of(context).size.width *
+                                                0.1,
+                                            3,
+                                          ),
+                                          indicatorOffset: Offset(
+                                            -MediaQuery.of(context).size.width *
+                                                0.165,
+                                            3,
+                                          ),
+                                          dismissTriggerBehavior:
+                                              PopupDismissTriggerBehavior
+                                                  .manuel,
+                                          customContent: () => Container(
+                                            width: MediaQuery.of(context)
+                                                    .size
+                                                    .width *
+                                                0.9,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: Colors.grey,
+                                              ),
+                                            ),
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text(
+                                                widget.partner!.description!),
+                                          ),
+                                          arrowTheme: InfoPopupArrowTheme(
+                                            color: AppColor.primary,
+                                          ),
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              _popupController.isShowing
+                                                  ? _popupController
+                                                      .dismissInfoPopup()
+                                                  : _popupController.show();
+                                            },
+                                            child: SizedBox(
+                                              width: 200,
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      widget.partner!
+                                                          .description!,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.fade,
+                                                      softWrap: false,
+                                                    ),
+                                                  ),
+                                                  Icon(
+                                                    Icons.arrow_drop_down,
+                                                    color: AppColor.primary,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                 ],
                               ),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          children: [
-                            Row(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Text(
-                                    L10n.of(context)!.dealDetail,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              width: MediaQuery.of(context).size.width * 0.9,
-                              height: 1.2,
-                              color: AppColor.secondary,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              child: DealRecord(
-                                order: widget.order!,
-                                disableDate: true,
-                              ),
-                            )
-                          ],
+                            ],
+                          ),
                         ),
-                ),
+                      )
+                    : LayoutBox(
+                        title: L10n.of(context)!.dealDetail,
+                        child: DealRecord(
+                          order: widget.order!,
+                          showBorder: false,
+                          disableDate: true,
+                        ),
+                      ),
                 const SizedBox(
                   height: 10,
                 ),
-                Container(
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              L10n.of(context)!.report,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                              ),
-                            ),
+                LayoutBox(
+                  title: L10n.of(context)!.report,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          L10n.of(context)!.reportReason,
+                          style: TextStyle(
+                            color: AppColor.title,
+                            fontSize: 14,
                           ),
-                        ],
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.9,
-                        height: 1.2,
-                        color: AppColor.secondary,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(left: 8.0),
-                              child: Text(
-                                L10n.of(context)!.reportReason,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: validateReason ? Colors.transparent : const Color.fromARGB(255, 212, 58, 47),
-                                ),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              height: widget.order != null && widget.partner == null
-                                  ? AppLocalization.currentLocale == SupportedLocale.en
-                                      ? 240
-                                      : 200
-                                  : AppLocalization.currentLocale == SupportedLocale.en
-                                      ? 185
-                                      : 150,
-
-                              /// Fix when loading is needed,
-                              /// but the time is too short for the loader's animation to be played out
-                              child: FutureBuilder(
-                                future: future,
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.done) {
-                                    return GridView.builder(
-                                      primary: false,
-                                      shrinkWrap: true,
-                                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 3,
-                                        mainAxisSpacing: 10,
-                                        crossAxisSpacing: 10,
-                                        childAspectRatio: MediaQuery.of(context).size.width *
-                                            0.3 /
-                                            (AppLocalization.currentLocale == SupportedLocale.en ? 53 : 40),
-                                      ),
-                                      padding: EdgeInsets.zero,
-                                      itemCount: reasonText.length,
-                                      itemBuilder: (context, index) {
-                                        return Container(
-                                          decoration: BoxDecoration(
-                                            color: selectedReason[index] ? AppColor.primary : Colors.white,
-                                            border: Border.all(color: AppColor.primary),
-                                            borderRadius: BorderRadius.circular(5),
-                                          ),
-                                          child: TextButton(
-                                            onPressed: () {
-                                              setState(() {
-                                                if (selectedReason[index]) {
-                                                  selectedReasonIds.remove(reasonId[index]);
-                                                } else {
-                                                  selectedReasonIds.add(reasonId[index]);
-                                                }
-                                                selectedReason[index] = !selectedReason[index];
-                                              });
-                                            },
-                                            child: Text(
-                                              reasonText[index],
-                                              style: TextStyle(
-                                                color: selectedReason[index] ? Colors.white : AppColor.primary,
-                                                fontSize: 12,
-                                              ),
-                                              textAlign: TextAlign.center,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    );
-                                  } else {
-                                    return const Center(
-                                      child: CircularProgressIndicator(),
-                                    );
-                                  }
-                                },
-                              ),
-                            ),
-                            validateReason
-                                ? Container()
-                                : Padding(
-                                    padding: const EdgeInsets.only(bottom: 8.0),
-                                    child: Text(
-                                      L10n.of(context)!.selectReasonException,
-                                      style: const TextStyle(
-                                        color: Color.fromARGB(255, 212, 58, 47),
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                L10n.of(context)!.reportEvident,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 8.0),
-                              child: PhotoFormField(
-                                boxWidth: 120,
-                                boxHeight: 120,
-                                onChanged: (images) => _selectedImages = images,
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                L10n.of(context)!.detailComment,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                              child: Form(
-                                key: _formKey,
-                                child: TextFormField(
-                                  maxLength: 800,
-                                  controller: _controller,
-                                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                                  onChanged: (_) => setState(() {
-                                    // to update the counterText
-                                  }),
-                                  maxLines: 5,
-                                  keyboardType: TextInputType.multiline,
-                                  decoration: OlDealInputDecoration(
-                                    counterText: '${_controller.text.length} / 800',
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      vertical: 10.0,
-                                      horizontal: 10.0,
-                                    ),
-                                    hintText: L10n.of(context)!.comment,
-                                    hintStyle: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.paragraph.withOpacity(0.8),
-                                    ),
-                                  ),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                  minLines: 5,
-                                  validator: (String? value) {
-                                    if (value == null || value.isEmpty) {
-                                      return L10n.of(context)!.noCommentException;
-                                    }
-                                    return null;
-                                  },
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        FutureBuilder(
+                          future: future,
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.done) {
+                              return AlignedGridView.count(
+                                primary: false,
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                itemCount: reasonText.length,
+                                crossAxisCount: 3,
+                                itemBuilder: (context, index) {
+                                  return Container(
+                                    margin: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                                      color: selectedReason[index]
+                                          ? AppColor.primary
+                                          : Colors.white,
+                                      border: Border.all(
+                                        color: validateReason
+                                            ? AppColor.primary
+                                            : AppColor.error,
+                                        width: validateReason ? 1 : 1.5,
+                                      ),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.all(8),
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          validateReason = true;
+                                          if (selectedReason[index]) {
+                                            selectedReasonIds
+                                                .remove(reasonId[index]);
+                                          } else {
+                                            selectedReasonIds
+                                                .add(reasonId[index]);
+                                          }
+                                          selectedReason[index] =
+                                              !selectedReason[index];
+                                        });
+                                      },
+                                      child: Text(
+                                        reasonText[index],
+                                        style: TextStyle(
+                                          color: selectedReason[index]
+                                              ? Colors.white
+                                              : AppColor.primary,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            } else {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+                          },
+                        ),
+                        validateReason
+                            ? Container()
+                            : Padding(
+                                padding:
+                                    const EdgeInsets.only(bottom: 8.0, left: 8),
+                                child: Text(
+                                  L10n.of(context)!.selectReasonException,
+                                  style: const TextStyle(
+                                    color: Color.fromARGB(255, 212, 58, 47),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Text(
+                          L10n.of(context)!.reportEvident,
+                          style: TextStyle(
+                            color: AppColor.title,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        PhotoFormField(
+                          boxWidth: 120,
+                          boxHeight: 120,
+                          onChanged: (images) => _selectedImages = images,
+                        ),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Text(
+                          L10n.of(context)!.detailComment,
+                          style: TextStyle(
+                            color: AppColor.title,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Form(
+                          key: _formKey,
+                          child: TextFormField(
+                            maxLength: 500,
+                            controller: _controller,
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
+                            onChanged: (_) => setState(() {
+                              // to update the counterText
+                            }),
+                            maxLines: 5,
+                            keyboardType: TextInputType.multiline,
+                            decoration: OlDealInputDecoration(
+                              counterText: '${_controller.text.length} / 500',
+                              counterStyle: TextStyle(
+                                color: AppColor.paragraph,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10.0,
+                                horizontal: 10.0,
+                              ),
+                              hintText: L10n.of(context)!.comment,
+                              hintStyle: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph.withOpacity(0.8),
+                              ),
+                            ),
+                            style: const TextStyle(
+                              fontSize: 14,
+                            ),
+                            minLines: 5,
+                            validator: (String? value) {
+                              if (value == null ||
+                                  value.isEmpty ||
+                                  value.length < 10) {
+                                return L10n.of(context)!.commentLimit;
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(
@@ -496,8 +455,9 @@ class _ReportScreenState extends State<ReportScreen> {
                       heroTag: null,
                       elevation: 0,
                       highlightElevation: 0,
-                      backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      backgroundColor: AppColor.primary,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5)),
                       label: Text(
                         L10n.of(context)!.submit,
                         style: const TextStyle(
@@ -509,7 +469,8 @@ class _ReportScreenState extends State<ReportScreen> {
                         setState(() {
                           validateReason = selectedReason.contains(true);
                         });
-                        if (!((_formKey.currentState as FormState).validate())) {
+                        if (!((_formKey.currentState as FormState)
+                            .validate())) {
                           return;
                         }
                         if (!validateReason) {
@@ -525,11 +486,18 @@ class _ReportScreenState extends State<ReportScreen> {
                                 userId: user.isLoggedIn ? user.id : null,
                                 comment: _controller.text,
                                 reasonId: json.encode(selectedReasonIds),
-                                images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
-                              ).then((value) {
+                                images: _selectedImages
+                                    ?.map((e) =>
+                                        base64Encode((e.readAsBytesSync())))
+                                    .toList(),
+                              ).then((success) {
                                 Navigator.of(context).pop();
-                                if (value) {
-                                  reportDialog(context);
+                                if (success) {
+                                  genericDialog(
+                                    context: context,
+                                    title: L10n.of(context)!.reportSubmitted,
+                                    msg: L10n.of(context)!.reportTip,
+                                  );
                                 }
                                 context.loaderOverlay.hide();
                               });
@@ -545,11 +513,18 @@ class _ReportScreenState extends State<ReportScreen> {
                                 id: widget.partner!.id,
                                 comment: _controller.text,
                                 reasonId: json.encode(selectedReasonIds),
-                                images: _selectedImages?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
-                              ).then((value) {
+                                images: _selectedImages
+                                    ?.map((e) =>
+                                        base64Encode((e.readAsBytesSync())))
+                                    .toList(),
+                              ).then((success) {
                                 Navigator.of(context).pop();
-                                if (value) {
-                                  reportDialog(context);
+                                if (success) {
+                                  genericDialog(
+                                    context: context,
+                                    title: L10n.of(context)!.reportSubmitted,
+                                    msg: L10n.of(context)!.reportTip,
+                                  );
                                 }
                                 context.loaderOverlay.hide();
                               });

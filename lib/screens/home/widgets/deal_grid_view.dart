@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:geolocator/geolocator.dart';
@@ -62,7 +64,27 @@ class _DealGridViewState extends State<DealGridView> {
       Map<String, String> query = {
         'page': _page.toString(),
         'country_code': AppLocalization.currentCountryCode!,
+        'filter_post': '1',
+        'show_any': '1',
       };
+      if (AppLocalization.locationMap != null) {
+        Map<String, String> query_ = {
+          'province_code': AppLocalization.locationMap!['province_code'].toString(),
+        };
+        if (AppLocalization.locationMap?['city_code'] != null) {
+          query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
+        }
+        if (AppLocalization.locationMap?['area_code'] != null) {
+          query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
+        }
+        if (AppLocalization.locationMap?['street_code'] != null) {
+          query_['street_code'] = AppLocalization.locationMap!['street_code'].toString();
+        }
+        query['address'] = jsonEncode(query_);
+      }
+      if (_user.isLoggedIn) {
+        query['user_id'] = _user.id.toString();
+      }
       if (widget.option == SortingOption.distance) {
         query['sort_distance'] = 'ASC';
         Position? currentPosition = await getCurrentPosition().onError(
@@ -93,10 +115,12 @@ class _DealGridViewState extends State<DealGridView> {
       await Future.delayed(const Duration(milliseconds: 50));
       _scrollListener();
     } on InternetConnectionException catch (_) {
-    } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+    } catch (e, s) {
+      print(e);
+      print(s);
+      if (mounted) locationServiceDisabledDialog(context);
     } finally {
-      if (context.mounted) {
+      if (mounted) {
         context.loaderOverlay.hide();
       }
     }
@@ -147,12 +171,13 @@ class _DealGridViewState extends State<DealGridView> {
               itemCount: _orders.length,
               itemBuilder: (context, index) {
                 Order order = _orders[index];
-                bool isOwner = order.ownerId == _user.id;
-                bool apply = isApplying(
+                bool isOwner = order.owner?.id == _user.id;
+                bool apply = applied(
                   order.applicantsId,
                   _user.id,
                 );
-                bool cancelledDeal = isCancelledDeal(
+                bool cancelledDeal = cannotApply(
+                  order.cancelRecord,
                   order.cancelApplicantsId,
                   _user.id,
                 );
@@ -165,7 +190,6 @@ class _DealGridViewState extends State<DealGridView> {
                             context: context,
                             order: order,
                             user: _user,
-                            isCreatedDeals: true,
                           ).then((page) {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -174,20 +198,22 @@ class _DealGridViewState extends State<DealGridView> {
                             );
                           });
                         }
-                      : () {
-                          Order.viewDeal(id: order.id);
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => ViewOrderScreen(
-                                order: order,
-                                floatingButtonColor: !isOwner
-                                    ? apply || cancelledDeal
-                                        ? AppColor.paragraph.withOpacity(0.2)
-                                        : AppColor.primary
-                                    : null,
-                                reportable: true,
-                                floatingButtonText: !isOwner
-                                    ? apply
+                      : () async {
+                          context.loaderOverlay.show();
+                          await Order.viewDeal(
+                            order: order,
+                            context: context,
+                          ).then((deal) {
+                            if (deal != null) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ViewOrderScreen(
+                                    enableShare: true,
+                                    order: deal,
+                                    floatingButtonColor:
+                                        apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                                    reportable: true,
+                                    floatingButtonText: apply
                                         ? Text(
                                             L10n.of(context)!.applied,
                                             style: TextStyle(
@@ -209,14 +235,21 @@ class _DealGridViewState extends State<DealGridView> {
                                                   color: Colors.white,
                                                   fontSize: 14,
                                                 ),
-                                              )
-                                    : null,
-                                floatingButtonAction: !isOwner
-                                    ? apply || cancelledDeal
-                                        ? null
+                                              ),
+                                    floatingButtonAction: apply || cancelledDeal
+                                        ? () {}
                                         : () async {
+                                            await _user.updateUserStatus();
+                                            if (!context.mounted) return;
+                                            if (!_user.active) {
+                                              genericDialog(
+                                                context: context,
+                                                title: L10n.of(context)!.cannotApply2,
+                                                msg: L10n.of(context)!.inactiveUser,
+                                              );
+                                              return;
+                                            }
                                             if (!_user.isLoggedIn) {
-                                              AppToast.warn(L10n.of(context)!.notLoggedIn);
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) => const AuthenticationScreen(),
@@ -228,12 +261,14 @@ class _DealGridViewState extends State<DealGridView> {
                                               context: context,
                                               order: order,
                                             );
-                                          }
-                                    : null,
-                                btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
-                              ),
-                            ),
-                          );
+                                          },
+                                    btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                  ),
+                                ),
+                              );
+                            }
+                            context.loaderOverlay.hide();
+                          });
                         },
                 );
               },

@@ -10,9 +10,10 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../models/order.dart';
 import '../screens/order/widgets/map/fullmap_screen.dart';
 import '../styles/color.dart';
+import '../utils/dialog.dart';
 import '../utils/location.dart';
-import '../utils/toast.dart';
 
+/// The map that's shown in ViewOrderScreen
 class ViewOrderMap extends StatefulWidget {
   const ViewOrderMap({
     super.key,
@@ -33,7 +34,7 @@ class ViewOrderMapState extends State<ViewOrderMap> {
       if (position == null) return;
       moveCamera(updateLocation, position.latitude, position.longitude, 16.0);
     }).onError((error, stackTrace) {
-      AppToast.info(error.toString());
+      if (context.mounted) locationServiceDisabledDialog(context);
       if (kDebugMode) {
         // fake position for debuging
         moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
@@ -122,8 +123,8 @@ class ViewOrderMapState extends State<ViewOrderMap> {
                 center: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
                 radius: widget.order.address!.radius!.toDouble(),
                 strokeWidth: 2,
-                strokeColor: AppColor.primary,
-                fillColor: AppColor.primary.withOpacity(0.2),
+                strokeColor: AppColor.secondary,
+                fillColor: AppColor.secondary.withOpacity(0.2),
               )
             },
             // onCameraIdle: _onCameraIdle,

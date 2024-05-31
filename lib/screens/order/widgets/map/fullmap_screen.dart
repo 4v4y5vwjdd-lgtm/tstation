@@ -1,29 +1,34 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../../../exceptions/google_map_api_disabled_exception.dart';
+import '../../../../exceptions/location_disabled_exception.dart';
+import '../../../../exceptions/location_perm_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/address.dart';
 import '../../../../models/order.dart';
 import '../../../../services/google_map_api.dart';
 import '../../../../styles/color.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/location.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/place_search_box.dart';
 
 var logger = GetIt.instance.get<Logger>();
 
+/// Full screen map
 class FullMapScreen extends StatefulWidget {
   const FullMapScreen({
     super.key,
@@ -64,11 +69,12 @@ class FullMapScreenState extends State<FullMapScreen> {
       context.loaderOverlay.hide();
     }).onError((error, stackTrace) {
       context.loaderOverlay.hide();
-      AppToast.info(error.toString());
-      // fake position for debuging
-      // if (kDebugMode) {
-      //   moveCamera(updateLocation, 22.3027, 114.1772, 16.0);
-      // }
+      if (error is LocationDisabledException) {
+        locationServiceDisabledDialog(context);
+      }
+      if (error is LocationPermException) {
+        AppToast.alert(L10n.of(context)!.locationDenied);
+      }
     });
   }
 
@@ -177,8 +183,8 @@ class FullMapScreenState extends State<FullMapScreen> {
                     center: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
                     radius: widget.order.address!.radius!.toDouble(),
                     strokeWidth: 2,
-                    strokeColor: AppColor.primary,
-                    fillColor: AppColor.primary.withOpacity(0.2),
+                    strokeColor: AppColor.secondary,
+                    fillColor: AppColor.secondary.withOpacity(0.2),
                   )
                 },
                 gestureRecognizers: {
@@ -192,8 +198,8 @@ class FullMapScreenState extends State<FullMapScreen> {
                 onCameraIdle: _onCameraIdle,
               ),
               Positioned(
-                top: MediaQuery.of(context).size.height * 0.825,
-                right: 10.0,
+                bottom: 105,
+                right: 11.0,
                 child: Align(
                   alignment: Alignment.topRight,
                   child: Container(
@@ -201,19 +207,28 @@ class FullMapScreenState extends State<FullMapScreen> {
                     width: 40.0,
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.8),
-                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                      borderRadius: const BorderRadius.all(Radius.circular(5.0)),
                     ),
-                    child: IconButton(
-                        icon: const Icon(Icons.person),
-                        onPressed: () async {
-                          await moveCurrentPosition(updateLocation: false);
-                        }),
+                    child: TextButton(
+                      child: Image.asset('assets/images/myicon.png'),
+                      onPressed: () async {
+                        await moveCurrentPosition(updateLocation: false);
+                      },
+                    ),
                   ),
                 ),
               ),
               Positioned(
-                top: MediaQuery.of(context).size.height * 0.77,
-                right: 10.0,
+                bottom: 150,
+                right: 11.0,
                 child: Align(
                   alignment: Alignment.topRight,
                   child: Container(
@@ -221,10 +236,18 @@ class FullMapScreenState extends State<FullMapScreen> {
                     width: 40.0,
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.8),
-                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      borderRadius: const BorderRadius.all(Radius.circular(5.0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
                     ),
-                    child: IconButton(
-                      icon: const Icon(Icons.location_on),
+                    child: TextButton(
+                      child: Image.asset('assets/images/dealicon.png'),
                       onPressed: () {
                         _mapController.animateCamera(
                           CameraUpdate.newLatLng(
@@ -270,26 +293,31 @@ class FullMapScreenState extends State<FullMapScreen> {
   Future<void> _generateMarkers() async {
     _markers['1'] = widget.orderMarker;
     setState(() {});
-    final currentposition = await getCurrentPosition();
-    if (!context.mounted) return;
-    Map<String, dynamic> data = {
-      'id': '2',
-      'position': LatLng(currentposition!.latitude, currentposition.longitude),
-      'assetPath': 'assets/images/myicon.png',
-      'infoWindow': InfoWindow(title: L10n.of(context)!.yourLocation)
-    };
+    try {
+      final currentposition = await getCurrentPosition();
 
-    Uint8List markerIconBytes = await getBytesFromAsset(data['assetPath'], 80);
-    BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
+      if (!mounted) return;
+      Map<String, dynamic> data = {
+        'id': '2',
+        'position': LatLng(currentposition!.latitude, currentposition.longitude),
+        'assetPath': 'assets/images/myicon.png',
+        'infoWindow': InfoWindow(title: L10n.of(context)!.yourLocation)
+      };
 
-    _markers['2'] = Marker(
-      markerId: const MarkerId('2'),
-      position: data['position'],
-      infoWindow: data['infoWindow'],
-      icon: markerIcon,
-      zIndex: 1,
-    );
-    setState(() {});
+      Uint8List markerIconBytes = await getBytesFromAsset(data['assetPath'], 80);
+      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
+
+      _markers['2'] = Marker(
+        markerId: const MarkerId('2'),
+        position: data['position'],
+        infoWindow: data['infoWindow'],
+        icon: markerIcon,
+        zIndex: 1,
+      );
+      setState(() {});
+    } on LocationServiceDisabledException {
+      if (mounted) locationServiceDisabledDialog(context);
+    }
   }
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {

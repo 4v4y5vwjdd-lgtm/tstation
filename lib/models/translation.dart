@@ -38,14 +38,20 @@ class Translation {
   /// Set [fallbackEn] to `false` to return an empty string when [locale] translation is not available,
   /// otherwise it will return the translation text with English
   String get(SupportedLocale locale, {bool fallbackEn = true}) {
-    switch (locale) {
-      case SupportedLocale.en:
-        return en;
-      case SupportedLocale.zhCn:
-        return zhCn ?? (fallbackEn ? en : '');
-      case SupportedLocale.zhHk:
-        return zhHk ?? (fallbackEn ? en : '');
-    }
+    Map<SupportedLocale, String?> str = {
+      SupportedLocale.en: en,
+      SupportedLocale.zhCn: zhCn,
+      SupportedLocale.zhHk: zhHk,
+    };
+    return str[locale] ?? (fallbackEn ? en : '');
+  }
+
+  Map<String, dynamic> toJson({bool removeNull = true}) {
+    return {
+      'en': en,
+      'zh': zhCn,
+      'zh-Hant': zhHk,
+    };
   }
 
   @override

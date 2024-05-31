@@ -1,6 +1,7 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -22,13 +23,14 @@ import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../styles/text.dart';
 import '../../../utils/deal.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/view_order_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../home/widgets/component/deal_list.dart';
 import '../widgets/no_record.dart';
 import 'partner_do_deal_screen.dart';
@@ -53,7 +55,7 @@ class PartnerDetailsScreen extends StatefulWidget {
 
 class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
-    length: 3,
+    length: 2,
     vsync: this,
   );
   late final PageController _pageController = PageController();
@@ -65,18 +67,14 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
-  final List<RefreshController> _refreshController = [
-    RefreshController(initialRefresh: false),
-    RefreshController(initialRefresh: false),
-    RefreshController(initialRefresh: false),
-  ];
+  final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool _isFetching = false; // to avoid duplicate attemps at fetching from api
 
   int _page = 1;
   final List<Order> _orders = [];
   PaginatedData<List<Order>>? _response;
   final ScrollController _scrollController = ScrollController();
-  bool canScroll = true;
+  bool _canScroll = true;
 
   Future<void> _refresh() async {
     setState(() {
@@ -85,7 +83,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       _page = 1;
     });
     await _fetch();
-    _refreshController[_currentPage].refreshCompleted(resetFooterState: false);
+    _refreshController.refreshCompleted(resetFooterState: false);
   }
 
   Future<void> _fetch() async {
@@ -98,6 +96,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
           context,
           userId: widget.partner.id,
           page: _page,
+          status: OrderStatus.dealerApply,
         );
       }
       _response = response;
@@ -107,13 +106,16 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         _isFetching = false;
       });
       if (!_response!.hasNextPage()) {
-        _refreshController[_currentPage].loadNoData();
+        _refreshController.loadNoData();
       } else {
-        _refreshController[_currentPage].loadComplete();
+        _refreshController.loadComplete();
       }
+      // Wait for scroll controller to get the max extent of the page
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }
 
@@ -122,8 +124,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch();
-      if (!context.mounted) return;
-      Map<String, List<dynamic>> criteria = (await Review.getCriteria(context));
+      if (!mounted) return;
+      Map<String, List<dynamic>> criteria = Review.criteriaNames!;
       for (var reason in criteria['post'] ?? []) {
         postCriteria.add(
           Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
@@ -135,10 +137,10 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         );
       }
       await Future.delayed(Duration.zero, () async {
-        count = await Order.getStatusCount(id: widget.partner.id);
-        if (context.mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
+        count = await User.getStatusCount(id: widget.partner.id);
+        if (mounted) score = await Partner.fetchPartnerScores(context, id: widget.partner.id);
       });
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
       setState(() {
         isFetching = false;
       });
@@ -164,10 +166,19 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
     super.initState();
   }
 
+  void _scrollListener() {
+    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      _canScroll = true;
+    } else {
+      _canScroll = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios,
@@ -184,33 +195,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   items: [
                     PopupMenuItem(
                       value: 0,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => ReportScreen(
-                              partner: widget.partner,
-                            ),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          Text(
-                            L10n.of(context)!.report,
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuDivider(
-                      height: 5,
-                    ),
-                    PopupMenuItem(
-                      value: 1,
                       onTap: () async {
                         await Share.shareUri(
                           Uri(
@@ -226,7 +210,35 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             L10n.of(context)!.share,
                             style: const TextStyle(
                               color: Colors.black,
-                              fontSize: 15,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuDivider(
+                      height: 5,
+                    ),
+                    PopupMenuItem(
+                      value: 1,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => ReportScreen(
+                              partner: widget.partner,
+                              type: ReportType.user,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Text(
+                            L10n.of(context)!.report,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 13,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -236,17 +248,16 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   ],
                 ),
               ],
-        title: Global.logoImagePath != null
-            ? Image.network(
-                Global.logoImagePath!,
-                width: 40,
-                height: 40,
-              )
-            : Image.asset(
-                'assets/images/icon_100.png',
-                width: 40,
-                height: 40,
-              ),
+        title: Image.network(
+          'https://app.udealideal.com/cms/images/app_logo.png',
+          width: 35,
+          height: 35,
+          errorBuilder: (context, error, stackTrace) => Image.asset(
+            'assets/images/icon_100.png',
+            width: 35,
+            height: 35,
+          ),
+        ),
         centerTitle: true,
       ),
       // Dismiss popup when tap anywhere on screen other than the popup content
@@ -310,6 +321,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           child: CircleAvatar(
                             radius: 50.0,
                             backgroundImage: NetworkImage(widget.partner.avatar),
+                            backgroundColor: Colors.transparent,
                           ),
                         ),
                       ),
@@ -321,20 +333,19 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           children: [
                             Row(
                               children: [
-                                UnderlineText(
-                                  text: widget.partner.username,
+                                Text(
+                                  widget.partner.username,
                                   style: TextStyle(
                                     height: 1.3,
                                     fontSize: 18,
                                     color: AppColor.primary,
                                   ),
-                                  color: AppColor.secondary,
                                 ),
                                 if (widget.partner.showTitle)
                                   widget.partner.title.id == 1
-                                      ? Icon(
+                                      ? const Icon(
                                           Icons.male,
-                                          color: AppColor.primary,
+                                          color: Color(0xff00affa),
                                           size: 20,
                                         )
                                       : Icon(
@@ -343,9 +354,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           size: 20,
                                         ),
                               ],
-                            ),
-                            const SizedBox(
-                              height: 5,
                             ),
                             if (widget.partner.showAge && widget.partner.dob != null)
                               Row(
@@ -394,9 +402,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                   width: 3,
                                 ),
                                 Text(
-                                  DateFormat('yyyy-MM-dd')
-                                      .format(DateTime.parse(widget.partner.registerDate))
-                                      .toString(),
+                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.registerDate)).toString(),
                                   style: const TextStyle(
                                     fontSize: 14,
                                   ),
@@ -439,7 +445,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           )),
                                     ),
                                     arrowTheme: InfoPopupArrowTheme(
-                                      color: AppColor.theme,
+                                      color: AppColor.primary,
                                     ),
                                     child: GestureDetector(
                                       onTap: () {
@@ -460,7 +466,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           ),
                                           Icon(
                                             Icons.arrow_drop_down,
-                                            color: AppColor.theme,
+                                            color: AppColor.primary,
                                           ),
                                         ],
                                       ),
@@ -479,13 +485,23 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.18),
+                            spreadRadius: 1,
+                            blurRadius: 2,
+                            offset: const Offset(0, 0),
+                          ),
+                        ],
+                      ),
                       width: MediaQuery.of(context).size.width,
                       height: 40,
                       alignment: Alignment.center,
                       child: Theme(
                         data: ThemeData(
-                          textTheme: Global.customTextTheme?.merge(
+                          textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
                             const TextTheme(
                               bodySmall: TextStyle(letterSpacing: -0.3),
                               bodyMedium: TextStyle(letterSpacing: -0.3),
@@ -533,17 +549,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                 overflow: TextOverflow.fade,
                               ),
                             ),
-                            Tab(
-                              child: Text(
-                                '其他任務',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
-                                softWrap: false,
-                                overflow: TextOverflow.fade,
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -555,6 +560,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                         // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                         setState(() {
                           _currentPage = value;
+                          _scrollListener();
                           _tabController.animateTo(
                             _currentPage,
                             duration: const Duration(
@@ -620,37 +626,38 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             },
                                             child: Column(
                                               children: [
-                                                Row(
-                                                  children: [
-                                                    Image.asset(
-                                                      'assets/images/btn/king.png',
-                                                      height: 30,
-                                                    ),
-                                                    Text(
-                                                      '${!isFetching ? countEstimate(score['create']['good']) : 0}',
-                                                      style: TextStyle(
-                                                        color: AppColor.primary,
-                                                        fontSize: 20,
-                                                      ),
-                                                    ),
-                                                  ],
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['create']['good']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.secondary,
+                                                    fontSize: 20,
+                                                  ),
                                                 ),
                                                 const SizedBox(
                                                   height: 3,
                                                 ),
-                                                Text(
-                                                  L10n.of(context)!.good,
-                                                  style: TextStyle(
+                                                Container(
+                                                  decoration: BoxDecoration(
                                                     color: AppColor.primary,
-                                                    fontSize: 14,
+                                                    borderRadius: BorderRadius.circular(5),
+                                                  ),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                  child: Text(
+                                                    L10n.of(context)!.good,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 14,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
                                             ),
                                           ),
                                           VerticalDivider(
-                                            thickness: 1.2,
-                                            color: AppColor.secondary,
+                                            thickness: 0.5,
+                                            indent: 15,
+                                            endIndent: 15,
+                                            color: AppColor.paragraph.withOpacity(0.7),
                                             width: 0,
                                           ),
                                           TextButton(
@@ -667,38 +674,39 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             },
                                             child: Column(
                                               children: [
-                                                Row(
-                                                  children: [
-                                                    Image.asset(
-                                                      'assets/images/btn/pro.png',
-                                                      height: 30,
-                                                    ),
-                                                    Text(
-                                                      '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
-                                                      style: TextStyle(
-                                                        color: AppColor.primary,
-                                                        fontSize: 20,
-                                                      ),
-                                                    ),
-                                                  ],
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.secondary,
+                                                    fontSize: 20,
+                                                  ),
                                                 ),
                                                 const SizedBox(
                                                   height: 3,
                                                 ),
-                                                Text(
-                                                  L10n.of(context)!.mid,
-                                                  style: TextStyle(
+                                                Container(
+                                                  decoration: BoxDecoration(
                                                     color: AppColor.primary,
-                                                    fontSize: 14,
+                                                    borderRadius: BorderRadius.circular(5),
+                                                  ),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                  child: Text(
+                                                    L10n.of(context)!.mid,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 14,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
                                             ),
                                           ),
                                           VerticalDivider(
-                                            thickness: 1.2,
+                                            thickness: 0.5,
+                                            indent: 15,
+                                            endIndent: 15,
+                                            color: AppColor.paragraph.withOpacity(0.7),
                                             width: 0,
-                                            color: AppColor.secondary,
                                           ),
                                           TextButton(
                                             onPressed: () {
@@ -714,29 +722,28 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             },
                                             child: Column(
                                               children: [
-                                                Row(
-                                                  children: [
-                                                    Image.asset(
-                                                      'assets/images/btn/new.png',
-                                                      height: 30,
-                                                    ),
-                                                    Text(
-                                                      '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
-                                                      style: TextStyle(
-                                                        color: AppColor.primary,
-                                                        fontSize: 20,
-                                                      ),
-                                                    ),
-                                                  ],
+                                                Text(
+                                                  '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
+                                                  style: TextStyle(
+                                                    color: AppColor.secondary,
+                                                    fontSize: 20,
+                                                  ),
                                                 ),
                                                 const SizedBox(
                                                   height: 3,
                                                 ),
-                                                Text(
-                                                  L10n.of(context)!.bad,
-                                                  style: TextStyle(
+                                                Container(
+                                                  decoration: BoxDecoration(
                                                     color: AppColor.primary,
-                                                    fontSize: 14,
+                                                    borderRadius: BorderRadius.circular(5),
+                                                  ),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                  child: Text(
+                                                    L10n.of(context)!.bad,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 14,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -757,11 +764,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             children: [
                                               for (int i = 0; i < postCriteria.length; i++)
                                                 SizedBox(
-                                                  width: MediaQuery.of(context).size.width * 0.18,
+                                                  width: MediaQuery.of(context).size.width * 0.2,
                                                   child: Text(
-                                                    '${postCriteria[i]} ${score['create']['c${i + 1}']}',
+                                                    '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
                                                     style: TextStyle(
-                                                      fontSize: 12,
+                                                      fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
                                                       color: AppColor.paragraph,
                                                     ),
                                                     textAlign: TextAlign.center,
@@ -799,11 +806,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['dealer_done'] ?? 0}',
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.completedDeal2} ',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                countEstimate(count['dealer_done'] ?? 0),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.secondary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -831,11 +852,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['dealer_cancel_dealing'] ?? 0}',
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.cancelDeal2} ',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                countEstimate(count['dealer_cancel_dealing'] ?? 0),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.secondary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       )
@@ -898,38 +933,39 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           },
                                           child: Column(
                                             children: [
-                                              Row(
-                                                children: [
-                                                  Image.asset(
-                                                    'assets/images/btn/king.png',
-                                                    height: 30,
-                                                  ),
-                                                  Text(
-                                                    '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
-                                                    style: TextStyle(
-                                                      color: AppColor.primary,
-                                                      fontSize: 20,
-                                                    ),
-                                                  ),
-                                                ],
+                                              Text(
+                                                '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
+                                                style: TextStyle(
+                                                  color: AppColor.secondary,
+                                                  fontSize: 20,
+                                                ),
                                               ),
                                               const SizedBox(
                                                 height: 3,
                                               ),
-                                              Text(
-                                                L10n.of(context)!.good,
-                                                style: TextStyle(
+                                              Container(
+                                                decoration: BoxDecoration(
                                                   color: AppColor.primary,
-                                                  fontSize: 14,
+                                                  borderRadius: BorderRadius.circular(5),
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                child: Text(
+                                                  L10n.of(context)!.good,
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 14,
+                                                  ),
                                                 ),
                                               ),
                                             ],
                                           ),
                                         ),
                                         VerticalDivider(
-                                          thickness: 1.2,
+                                          thickness: 0.5,
+                                          indent: 15,
+                                          endIndent: 15,
+                                          color: AppColor.paragraph.withOpacity(0.7),
                                           width: 0,
-                                          color: AppColor.secondary,
                                         ),
                                         TextButton(
                                           onPressed: () {
@@ -945,38 +981,39 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           },
                                           child: Column(
                                             children: [
-                                              Row(
-                                                children: [
-                                                  Image.asset(
-                                                    'assets/images/btn/pro.png',
-                                                    height: 30,
-                                                  ),
-                                                  Text(
-                                                    '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
-                                                    style: TextStyle(
-                                                      color: AppColor.primary,
-                                                      fontSize: 20,
-                                                    ),
-                                                  ),
-                                                ],
+                                              Text(
+                                                '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
+                                                style: TextStyle(
+                                                  color: AppColor.secondary,
+                                                  fontSize: 20,
+                                                ),
                                               ),
                                               const SizedBox(
                                                 height: 3,
                                               ),
-                                              Text(
-                                                L10n.of(context)!.mid,
-                                                style: TextStyle(
+                                              Container(
+                                                decoration: BoxDecoration(
                                                   color: AppColor.primary,
-                                                  fontSize: 14,
+                                                  borderRadius: BorderRadius.circular(5),
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                child: Text(
+                                                  L10n.of(context)!.mid,
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 14,
+                                                  ),
                                                 ),
                                               ),
                                             ],
                                           ),
                                         ),
                                         VerticalDivider(
-                                          thickness: 1.2,
+                                          thickness: 0.5,
+                                          indent: 15,
+                                          endIndent: 15,
+                                          color: AppColor.paragraph.withOpacity(0.7),
                                           width: 0,
-                                          color: AppColor.secondary,
                                         ),
                                         TextButton(
                                           onPressed: () {
@@ -992,29 +1029,28 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           },
                                           child: Column(
                                             children: [
-                                              Row(
-                                                children: [
-                                                  Image.asset(
-                                                    'assets/images/btn/new.png',
-                                                    height: 30,
-                                                  ),
-                                                  Text(
-                                                    '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
-                                                    style: TextStyle(
-                                                      color: AppColor.primary,
-                                                      fontSize: 20,
-                                                    ),
-                                                  ),
-                                                ],
+                                              Text(
+                                                '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
+                                                style: TextStyle(
+                                                  color: AppColor.secondary,
+                                                  fontSize: 20,
+                                                ),
                                               ),
                                               const SizedBox(
                                                 height: 3,
                                               ),
-                                              Text(
-                                                L10n.of(context)!.bad,
-                                                style: TextStyle(
+                                              Container(
+                                                decoration: BoxDecoration(
                                                   color: AppColor.primary,
-                                                  fontSize: 14,
+                                                  borderRadius: BorderRadius.circular(5),
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                child: Text(
+                                                  L10n.of(context)!.bad,
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 14,
+                                                  ),
                                                 ),
                                               ),
                                             ],
@@ -1034,11 +1070,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             children: [
                                               for (int i = 0; i < doCriteria.length; i++)
                                                 SizedBox(
-                                                  width: MediaQuery.of(context).size.width * 0.18,
+                                                  width: MediaQuery.of(context).size.width * 0.2,
                                                   child: Text(
-                                                    '${doCriteria[i]} ${score['accept']['c${i + 1}']}',
+                                                    '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
                                                     style: TextStyle(
-                                                      fontSize: 12,
+                                                      fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
                                                       color: AppColor.paragraph,
                                                     ),
                                                     textAlign: TextAlign.center,
@@ -1076,12 +1112,26 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.completedDeal.split(RegExp(r' '))[0]} ${count['doer_done'] ?? 0}',
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.completedDeal2} ',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                countEstimate(count['doer_done'] ?? 0),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.secondary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -1109,11 +1159,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.failedDeal.split(RegExp(r' '))[0]} ${count['doer_fail'] ?? 0}',
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.failedDeal2} ',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                countEstimate(count['doer_fail'] ?? 0),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.secondary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -1141,11 +1205,25 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             padding: EdgeInsets.zero,
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                           ),
-                                          child: Text(
-                                            '${L10n.of(context)!.cancelledDeal.split(RegExp(r' '))[0]} ${count['doer_cancel_dealing'] ?? 0}',
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '${L10n.of(context)!.cancelDeal2} ',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                countEstimate(count['doer_cancel_dealing'] ?? 0),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.secondary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -1162,97 +1240,121 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.67,
                           child: SmartRefresher(
-                            controller: _refreshController[1],
+                            controller: _refreshController,
                             enablePullDown: true,
                             enablePullUp: true,
                             onRefresh: _refresh,
-                            onLoading: () {
-                              _fetch();
-                            },
-                            footer: customFooter(),
+                            onLoading: _fetch,
+                            footer: customFooter(
+                              hide: !_canScroll,
+                            ),
                             child: _isFetching
                                 ? Container()
                                 : _orders.isEmpty
                                     ? const NoRecord()
                                     : ListView.builder(
                                         controller: _scrollController,
-                                        itemCount: _orders.where((e) => e.statusId == 12).length,
+                                        itemCount: _orders.length,
                                         itemBuilder: (context, index) {
-                                          Order order = _orders.where((e) => e.statusId == 12).toList()[index];
+                                          Order order = _orders[index];
                                           return DealList(
                                             order: order,
                                             search: false,
-                                            onTap: () async {
-                                              await pagePresetByStatus(
-                                                context: context,
-                                                order: order,
-                                                user: user,
-                                                isCreatedDeals: user.id == widget.partner.id,
-                                              ).then((page) {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => page,
-                                                  ),
-                                                );
-                                              });
-                                            },
-                                          );
-                                        },
-                                      ),
-                          ),
-                        ),
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.67,
-                          child: SmartRefresher(
-                            controller: _refreshController[2],
-                            enablePullDown: true,
-                            enablePullUp: true,
-                            onRefresh: _refresh,
-                            onLoading: () {
-                              _fetch();
-                            },
-                            footer: customFooter(),
-                            child: _isFetching
-                                ? Container()
-                                : _orders.where((e) => e.statusId != 11 && e.statusId != 12 && e.statusId != 35).isEmpty
-                                    ? const NoRecord()
-                                    : ListView.builder(
-                                        controller: _scrollController,
-                                        itemCount: _orders
-                                            .where((e) => e.statusId != 11 && e.statusId != 12 && e.statusId != 35)
-                                            .length,
-                                        itemBuilder: (context, index) {
-                                          Order order = _orders
-                                              .where((e) => e.statusId != 11 && e.statusId != 12 && e.statusId != 35)
-                                              .toList()[index];
-                                          return DealList(
-                                            order: order,
-                                            displayStatus: order.statusName,
-                                            search: false,
-                                            onTap: () async {
-                                              if (order.ownerId == user.id || order.finalApplicant?.id == user.id) {
-                                                await pagePresetByStatus(
-                                                  context: context,
-                                                  order: order,
-                                                  user: user,
-                                                  isCreatedDeals: user.id == widget.partner.id,
-                                                ).then((page) {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => page,
-                                                    ),
-                                                  );
-                                                });
-                                              } else {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => ViewOrderScreen(
+                                            onTap: user.id == order.owner?.id
+                                                ? () async {
+                                                    await pagePresetByStatus(
+                                                      context: context,
                                                       order: order,
-                                                    ),
-                                                  ),
-                                                );
-                                              }
-                                            },
+                                                      user: user,
+                                                    ).then((page) {
+                                                      Navigator.of(context).push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) => page,
+                                                        ),
+                                                      );
+                                                    });
+                                                  }
+                                                : () async {
+                                                    bool apply = applied(
+                                                      order.applicantsId,
+                                                      user.id,
+                                                    );
+                                                    bool cancelledDeal = cannotApply(
+                                                      order.cancelRecord,
+                                                      order.cancelApplicantsId,
+                                                      user.id,
+                                                    );
+                                                    context.loaderOverlay.show();
+                                                    await Order.viewDeal(
+                                                      order: order,
+                                                      context: context,
+                                                    ).then((deal) {
+                                                      if (deal != null) {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) => ViewOrderScreen(
+                                                              enableShare: true,
+                                                              order: deal,
+                                                              floatingButtonColor:
+                                                                  apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                                                              reportable: true,
+                                                              floatingButtonText: apply
+                                                                  ? Text(
+                                                                      L10n.of(context)!.applied,
+                                                                      style: TextStyle(
+                                                                        color: AppColor.paragraph.withOpacity(0.5),
+                                                                        fontSize: 14,
+                                                                      ),
+                                                                    )
+                                                                  : cancelledDeal
+                                                                      ? Text(
+                                                                          L10n.of(context)!.cannotApply,
+                                                                          style: TextStyle(
+                                                                            color: AppColor.paragraph.withOpacity(0.5),
+                                                                            fontSize: 14,
+                                                                          ),
+                                                                        )
+                                                                      : Text(
+                                                                          L10n.of(context)!.apply,
+                                                                          style: const TextStyle(
+                                                                            color: Colors.white,
+                                                                            fontSize: 14,
+                                                                          ),
+                                                                        ),
+                                                              floatingButtonAction: apply || cancelledDeal
+                                                                  ? () {}
+                                                                  : () async {
+                                                                      await user.updateUserStatus();
+                                                                      if (!context.mounted) return;
+                                                                      if (!user.active) {
+                                                                        genericDialog(
+                                                                          context: context,
+                                                                          title: L10n.of(context)!.cannotApply2,
+                                                                          msg: L10n.of(context)!.inactiveUser,
+                                                                        );
+                                                                        return;
+                                                                      }
+                                                                      if (!user.isLoggedIn) {
+                                                                        Navigator.of(context).push(
+                                                                          MaterialPageRoute(
+                                                                            builder: (context) => const AuthenticationScreen(),
+                                                                          ),
+                                                                        );
+                                                                        return;
+                                                                      }
+                                                                      applyConfirmationDialog(
+                                                                        context: context,
+                                                                        order: order,
+                                                                      );
+                                                                    },
+                                                              btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                                            ),
+                                                          ),
+                                                        );
+                                                      }
+                                                      context.loaderOverlay.hide();
+                                                    });
+                                                  },
                                           );
                                         },
                                       ),

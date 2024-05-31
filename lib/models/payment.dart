@@ -1,57 +1,55 @@
 import '../config/definition.dart';
-import '../enums/payment_method.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../../../utils/toast.dart';
+import 'translation.dart';
 
 class Payment {
   final int id;
   final int dealId;
   final int dealerId;
   final int doerId;
-  final double amount;
   final String? paymentMethod;
-  final String? receiveMethod;
   final String? paymentTime;
-  final String? finishTime;
-  final String? confirmTime;
+  final DateTime? refundTime;
+  final double? refundAmount;
+  final String? refundTxid;
 
   Payment({
     required this.id,
     required this.dealId,
     required this.dealerId,
     required this.doerId,
-    required this.amount,
     required this.paymentMethod,
-    required this.receiveMethod,
     required this.paymentTime,
-    required this.finishTime,
-    required this.confirmTime,
+    this.refundTime,
+    this.refundAmount,
+    this.refundTxid,
   });
 
   static Payment fromJson(Map<String, dynamic> json) {
     return Payment(
       id: json['id'],
       dealId: json['deal_id'],
-      dealerId: json['dealer_id'],
+      dealerId: json['user_id'],
       doerId: json['doer_id'],
-      amount: double.parse(json['amount'].toString()),
-      paymentMethod: PaymentGateway.fromId(json['payment_method'])?.get(AppLocalization.currentLocale!),
-      receiveMethod: PaymentGateway.fromId(json['receive_method'])?.get(AppLocalization.currentLocale!),
+      paymentMethod: Translation.fromFieldName('name', json['payment_method']).get(AppLocalization.currentLocale!),
       paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
-      finishTime: localTimezone(DateTime.tryParse(json['finish_deal_at'] ?? '')),
-      confirmTime: localTimezone(DateTime.tryParse(json['confirmed_at'] ?? '')),
+      refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,
+      refundAmount: double.tryParse(json['refund_amount'].toString()),
+      refundTxid: json['refund_txid'],
     );
   }
 
   static Future<Payment?> fetchPaymentDetails({
-    required int id,
+    required int dealId,
+    required int doerId,
   }) async {
     var res = await Api().get(
-      path: '/api/order/payment/$id',
+      path: '/api/payment/record/$dealId/$doerId',
     );
     if (res?.success ?? false) {
-      return fromJson(res!.data!);
+      return fromJson(res!.data!['payment']);
     } else {
       AppToast.alert(res?.message ?? '');
       return null;

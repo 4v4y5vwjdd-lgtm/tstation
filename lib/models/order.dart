@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+
+import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
@@ -8,28 +12,34 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
+import '../screens/authentication/authentication_screen.dart';
+import '../screens/search/search_result_screen.dart';
 import '../services/api.dart';
-
+import '../styles/color.dart';
+import '../utils/dialog.dart';
 import '../utils/misc.dart';
-import 'category.dart';
+import '../widgets/navigation.dart';
+import '../widgets/screen/view_order_screen.dart';
+
+import 'not_completed.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
 import 'partner.dart';
 import 'payment.dart';
 import 'review.dart';
+import 'search_query.dart';
+import 'tag.dart';
+import 'user.dart';
 
 /// A dataclass representing table "deals"/deal JSON response.
 @immutable
 class Order {
   const Order({
     required this.id,
-    required this.ownerId,
-    required this.ownerUsername,
     required this.title,
     required this.priceHistory,
     required this.price,
     required this.finalPrice,
-    required this.categories,
     this.address,
     this.approxAddress,
     this.applicantsId,
@@ -45,25 +55,30 @@ class Order {
     required this.imageNames,
     required this.imageUrls,
     this.evident,
+    this.tags,
     this.verify,
     this.views,
     this.payment,
-    this.replyDetails,
+    this.cancelRecord,
+    this.cancelId,
+    this.cancelUserId,
     this.owner,
     required this.reviews,
     required this.createTime,
     required this.updateTime,
-    required this.reminded,
+    required this.completeTime,
+    required this.confirmedTime,
+    required this.remindedTime,
+    required this.startTime,
+    required this.cancelTime,
+    required this.completedRemarks,
   });
 
   final int id;
-  final int ownerId;
-  final String ownerUsername;
   final String title;
   final num price;
   final num finalPrice;
   final List<Map<String, num>> priceHistory;
-  final List<Category> categories;
   final OrderAddress? address;
   final String? approxAddress;
   final List<Map<String, num>>? applicantsId;
@@ -75,45 +90,35 @@ class Order {
   final String? acceptStatusName;
   final List<String>? thumbNames;
   final List<Uri?> thumbUrls;
-  final bool reminded;
+  final DateTime? remindedTime;
   final List<String>? imageNames;
   final List<Uri?> imageUrls;
   final Uri? evident;
   final VerifyStatus? verify;
   final int? views;
   final Payment? payment;
-  final Map<String, dynamic>? replyDetails;
+  final List<Map<String, dynamic>>? cancelRecord;
+  final int? cancelId;
+  final int? cancelUserId;
   final Partner? finalApplicant;
   final Partner? owner;
+  final List<Tag>? tags;
   final List<Review> reviews;
   final DateTime createTime;
   final DateTime updateTime;
+  final DateTime? completeTime;
+  final DateTime? confirmedTime;
+  final DateTime? startTime;
+  final DateTime? cancelTime;
+  final String? completedRemarks;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
       id: json['id'],
-      ownerId: json['user']['id'],
-      ownerUsername: json['user']['username'],
       title: json['title'],
       price: json['price'],
       priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
       finalPrice: json['price_final'],
-      categories: [
-        ...[
-          for (Map<String, dynamic> category in json['main_categories'])
-            MainCategory(
-              id: category['id'],
-              name: Translation.fromFieldName('name', category),
-            )
-        ],
-        ...[
-          for (Map<String, dynamic> category in json['sub_categories'])
-            SubCategory(
-              id: category['id'],
-              name: Translation.fromFieldName('name', category),
-            )
-        ]
-      ],
       address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
       approxAddress: json['address'] == null || json['address']['approx_address'] == null
           ? null
@@ -121,25 +126,21 @@ class Order {
       applicantsId: json['deal_applicants'] == null || json['deal_applicants'] == []
           ? null
           : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      cancelApplicantsId: json['cancel_applications'] == null
-          ? null
-          : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      statusId: json['status'] == null ? null : json['status']['id'],
-      statusName: json['status'] == null
-          ? null
-          : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-      acceptStatusId: json['accept_status'] == null ? null : json['accept_status']['id'],
+      cancelApplicantsId:
+          json['cancel_applications'] == null ? null : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
+      statusId: json['deal_status_id'] ?? (json['status'] == null ? null : json['status']['id']),
+      statusName:
+          json['status'] == null ? null : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+      acceptStatusId: json['accept_status_id'] ?? (json['accept_status'] == null ? null : json['accept_status']['id']),
       acceptStatusName: json['accept_status'] == null
           ? null
-          : Translation.fromFieldName('name', json['accept_status'])
-              .get(AppLocalization.currentLocale ?? SupportedLocale.en),
+          : Translation.fromFieldName('name', json['accept_status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
       details: json['details'],
       thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
           ? []
           : (json['thumb'] as List).map((img) => Uri.parse(img['url'].toString())).toList()),
-      thumbNames: json['thumb'] == null || (json['thumb'] as List).isEmpty
-          ? []
-          : (json['thumb'] as List).map((img) => img['name'].toString()).toList(),
+      thumbNames:
+          json['thumb'] == null || (json['thumb'] as List).isEmpty ? [] : (json['thumb'] as List).map((img) => img['name'].toString()).toList(),
       imageUrls: json['images'] == null || (json['images'] as List).isEmpty
           ? []
           : (json['images'] as List)
@@ -148,10 +149,7 @@ class Order {
               .toList(),
       imageNames: json['images'] == null || (json['images'] as List).isEmpty
           ? []
-          : (json['images'] as List)
-              .map((img) => img['name'].toString())
-              .where((name) => !name.toLowerCase().startsWith('evident'))
-              .toList(),
+          : (json['images'] as List).map((img) => img['name'].toString()).where((name) => !name.toLowerCase().startsWith('evident')).toList(),
       evident: json['images'] != null && (json['images'] as List).isNotEmpty
           ? (json['images'] as List)
               .map((img) => {
@@ -162,24 +160,38 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
+      tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty
+          ? []
+          : (jsonDecode(json['tags']) as List).map<Tag>((e) => Tag(text: e)).toList(),
       verify: VerifyStatus.fromFieldName(json['verify']),
       views: json['views'],
       payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
-      replyDetails: json['reply'],
+      cancelRecord: json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
+      cancelId: json['cancel_id'],
+      cancelUserId: json['cancel_user_id'],
       owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
       finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
-      reviews: (json['reviews'] as List).isNotEmpty
+      reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
           ? [for (var review in json['reviews'] as List) Review.fromJson(review)]
           : [],
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
-      reminded: json['reminded'] == 1,
+      completeTime: json['completed_at'] != null ? toUtc(json['completed_at']) : null,
+      confirmedTime: json['confirmed_at'] != null ? toUtc(json['confirmed_at']) : null,
+      startTime: json['started_at'] != null ? toUtc(json['started_at']) : null,
+      cancelTime: json['cancelled_at'] != null ? toUtc(json['cancelled_at']) : null,
+      remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
+      completedRemarks: json['completed_remarks'],
     );
   }
+
+  /// Deal actions
 
   static Future<dynamic> getDealById({
     required BuildContext context,
     required dynamic ids,
+    bool cancelled = false,
+    bool disabledCountry = false,
     int? page,
   }) async {
     try {
@@ -193,6 +205,10 @@ class Order {
           for (var id in ids) 'id[${ids.indexOf(id)}]': id.toString(),
           'page': page.toString(),
         };
+      }
+      query['cancelled'] = (cancelled ? 1 : 0).toString();
+      if (!disabledCountry && AppLocalization.currentCountryCode != null) {
+        query['country_code'] = AppLocalization.currentCountryCode!;
       }
       var res = await Api().get(
         path: '/api/order/by-id',
@@ -216,11 +232,12 @@ class Order {
   }
 
   static Future<PaginatedData<List<Order>>?> search({Map<String, String?>? query}) async {
-    var res = await Api().get(path: '/api/order', queries: query);
+    var res = await Api().get(
+      path: '/api/order',
+      queries: query,
+    );
 
-    if (res == null) {
-      return null;
-    }
+    if (res == null) return null;
 
     return PaginatedData.fromDealResponse(
       res.data!['deals'],
@@ -228,31 +245,47 @@ class Order {
     );
   }
 
-  static Future<Map<String, dynamic>> getStatusCount({
-    required int id,
+  static Future<Order?> viewDeal({
+    required BuildContext context,
+    required Order order,
+    SearchQuery? query,
   }) async {
     var res = await Api().get(
-      path: '/api/order/count/$id',
-      queries: {'country_code': AppLocalization.currentCountryCode},
-    );
-    if (res?.success ?? false) {
-      return res?.data!['counts'];
-    } else {
-      AppToast.alert(res?.message ?? '');
-      return {};
-    }
-  }
-
-  static Future<void> viewDeal({
-    required int id,
-  }) async {
-    var res = await Api().get(
-      path: '/api/order/view/$id',
+      path: '/api/order/view/${order.id}',
     );
     if (!(res?.success ?? false)) {
-      /// Error message not useful for frontend user.
-      /// For this particular function, not logged in should be ignored,
-      /// and deal not found will be handled before entering this function.
+      /// Deal not found will be handled before entering this function.
+      if (context.mounted) {
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.cannotApply,
+          msg: L10n.of(context)!.dealInactive,
+          onDismissed: () {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(
+                  lastIndex: Global.lastIndex,
+                  index: query != null ? 1 : 0,
+                  sortingOptions: query?.sortingOptions,
+                ),
+              ),
+              (route) => false,
+            );
+            if (query != null) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => SearchResultScreen(
+                    query: query,
+                  ),
+                ),
+              );
+            }
+          },
+        );
+      }
+      return null;
+    } else {
+      return Order.fromJson(res!.data!['deal']);
     }
   }
 
@@ -271,7 +304,7 @@ class Order {
       },
     );
     if (!(res?.success ?? false)) {
-      AppToast.alert(res?.message ?? '');
+      // AppToast.alert(res?.message ?? '');
     } else {
       if (fromCreate) {
         AppToast.success(res?.message ?? '');
@@ -283,7 +316,7 @@ class Order {
     }
   }
 
-  static Future<void> unpublishDeal(
+  static Future<bool> unpublishDeal(
     BuildContext context, {
     required int id,
     required bool fromCreate,
@@ -298,7 +331,7 @@ class Order {
       },
     );
     if (!(res?.success ?? false)) {
-      AppToast.alert(res?.message ?? '');
+      return false;
     } else {
       if (fromCreate) {
         AppToast.success(res?.message ?? '');
@@ -307,6 +340,7 @@ class Order {
           AppToast.success(L10n.of(context)!.unpublished);
         }
       }
+      return true;
     }
   }
 
@@ -341,17 +375,106 @@ class Order {
     }
   }
 
-  static Future<void> applyDeal({
+  static Future<bool> applyDeal({
+    required BuildContext context,
     required int id,
+    SearchQuery? query,
   }) async {
-    var res = await Api().get(
-      path: '/api/order/do/apply/$id',
-    );
-    if (res?.success ?? false) {
-      AppToast.success(res?.message ?? '');
-    } else {
-      AppToast.alert(res?.message ?? '');
-    }
+    await Order.getDealById(
+      context: context,
+      ids: id,
+    ).then((deal) async {
+      if (Global.dealUpdateTime != null && (deal.updateTime as DateTime).isAfter(Global.dealUpdateTime!)) {
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.newVersionDeal,
+          msg: L10n.of(context)!.dealerEdited,
+          buttonText: L10n.of(context)!.refresh,
+          onDismissed: () {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => DealAppLayout(
+                  lastIndex: Global.lastIndex,
+                  index: query != null ? 1 : 0,
+                  sortingOptions: query?.sortingOptions,
+                ),
+              ),
+              (route) => false,
+            );
+            if (query != null) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => SearchResultScreen(
+                    query: query,
+                  ),
+                ),
+              );
+            }
+            context.loaderOverlay.show();
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => ViewOrderScreen(
+                  order: deal,
+                  floatingButtonColor: AppColor.primary,
+                  reportable: true,
+                  floatingButtonText: Text(
+                    L10n.of(context)!.apply,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                  floatingButtonAction: () async {
+                    if (!GetIt.instance.get<User>().isLoggedIn) {
+                      AppToast.warn(L10n.of(context)!.notLoggedIn);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const AuthenticationScreen(),
+                        ),
+                      );
+                      return;
+                    }
+                    applyConfirmationDialog(
+                      context: context,
+                      order: deal,
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+        );
+        return false;
+      } else {
+        var res = await Api().get(
+          path: '/api/order/do/apply/$id',
+        );
+        if (res?.success ?? false) {
+          AppToast.success(res?.message ?? '');
+          return true;
+        } else {
+          if (context.mounted) Navigator.of(context).pop();
+          if (context.mounted) {
+            genericDialog(
+              context: context,
+              title: L10n.of(context)!.cannotApply,
+              msg: L10n.of(context)!.dealInactive,
+              buttonText: L10n.of(context)!.back,
+              onDismissed: () {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const DealAppLayout(index: 0),
+                  ),
+                  (route) => false,
+                );
+              },
+            );
+          }
+          return false;
+        }
+      }
+    });
+    return true;
   }
 
   static Future<void> closeDeal({
@@ -372,38 +495,29 @@ class Order {
     }
   }
 
-  static Future<List<List<Partner>>> fetchApplicantsData({
+  static Future<PaginatedData<List<Partner>>?> fetchApplicantsData({
     required int id,
+    int page = 1,
   }) async {
     var res = await Api().get(
       path: '/api/order/applicants/$id',
+      queries: {
+        'page': page.toString(),
+        'country_code': AppLocalization.currentCountryCode,
+      },
     );
     if (res?.success ?? false) {
-      return [
-        [for (var user in res?.data!['applicants']) Partner.fromJson(user)],
-        [for (var user in res?.data!['cancel']) Partner.fromJson(user)],
-      ];
+      return PaginatedData.fromDealResponse(
+        res!.data!,
+        [for (var partner in res.data!['data']) Partner.fromJson(partner)],
+      );
     } else {
       AppToast.alert(res?.message ?? '');
-      return [[]];
     }
+    return null;
   }
 
-  static Future<List<Partner>> fetchOwnerData({
-    required int id,
-  }) async {
-    var res = await Api().get(
-      path: '/api/order/owner/$id',
-    );
-    if (res?.success ?? false) {
-      return [Partner.fromJson(res!.data!)];
-    } else {
-      AppToast.alert(res?.message ?? '');
-      return [];
-    }
-  }
-
-  static Future<void> acceptDeal({
+  static Future<bool> acceptDeal({
     required int dealId,
     required int applicantId,
     required int paymentMethod,
@@ -418,8 +532,10 @@ class Order {
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return true;
     } else {
       AppToast.alert(res?.message ?? '');
+      return false;
     }
   }
 
@@ -443,7 +559,7 @@ class Order {
     return null;
   }
 
-  static Future<void> finishDeal({
+  static Future<Order?> finishDeal({
     required int id,
     required String password,
   }) async {
@@ -453,6 +569,7 @@ class Order {
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return Order.fromJson(res!.data!['deal']);
     } else {
       throw Exception(res?.message ?? '');
     }
@@ -466,7 +583,7 @@ class Order {
     var res = await Api().post(path: '/api/order/cancel', payload: {
       'id': id,
       'comment': comment,
-      'reason_id': reasonId,
+      'reason': reasonId,
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
@@ -475,7 +592,7 @@ class Order {
     }
   }
 
-  static Future<void> notCompletedDeal({
+  static Future<NotCompleted?> notCompletedDeal({
     required int id,
     String? comment,
     required String reasonId,
@@ -487,8 +604,10 @@ class Order {
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return NotCompleted.fromJson(res!.data!);
     } else {
       AppToast.alert(res?.message ?? '');
+      return null;
     }
   }
 
@@ -522,15 +641,15 @@ class Order {
 
   static Future<void> doerFinishDeal({
     required int id,
-    required int receiveMethod,
     String? image,
+    String? remarks,
   }) async {
     var res = await Api().post(
-      path: '/api/order/doerFinish',
+      path: '/api/order/doer-finish',
       payload: {
         'id': id,
-        'receive_method': receiveMethod,
         'image': image,
+        'remarks': remarks,
       },
     );
     if (res?.success ?? false) {
@@ -548,8 +667,6 @@ class Order {
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
-    } else {
-      AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -591,14 +708,14 @@ class Order {
     }
   }
 
-  static Future<Map<String, dynamic>?> getDealReplyDetails({
+  static Future<NotCompleted?> fetchNotCompleted({
     required int id,
   }) async {
     var res = await Api().get(
-      path: '/api/order/reply/$id',
+      path: '/api/order/not-completed/$id',
     );
     if (res?.success ?? false) {
-      return res?.data!;
+      return NotCompleted.fromJson(res!.data!);
     } else {
       AppToast.alert(res?.message ?? '');
       return null;
@@ -640,44 +757,46 @@ class Order {
     return null;
   }
 
-  static Future<Map<String, dynamic>?> replyToNotCompleted({
+  static Future<NotCompleted?> replyToNotCompleted({
     required int id,
-    required int agree,
+    required int accept,
     String? response,
+    String? password,
   }) async {
+    Map<String, String> payload = {
+      'id': id.toString(),
+      'agree': accept.toString(),
+    };
+    if (response != null) {
+      payload['response'] = response;
+    }
+    if (password != null) {
+      payload['password'] = password;
+    }
     var res = await Api().post(
       path: '/api/reply/not-completed',
-      payload: {
-        'id': id,
-        'agree': agree,
-        'response': response,
-      },
+      payload: payload,
     );
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
+      return NotCompleted.fromJson(res!.data!);
     } else {
-      AppToast.alert(res?.message ?? '');
+      throw Exception(res?.message);
     }
-    return null;
   }
 
-  static Future<void> finishDealreminder({
+  static Future<String> finishDealreminder({
     required int id,
   }) async {
     var res = await Api().get(
       path: '/api/order/do/reminder/$id',
     );
-    if (res?.success ?? false) {
-      AppToast.success(res?.message ?? '');
-    } else {
-      AppToast.alert(res?.message ?? '');
-    }
+    return res?.message ?? '';
   }
 
   @override
   String toString() {
     return '$runtimeType (id: $id, title: $title, price: $priceHistory, '
-        'categories: ${categories.toString()}), '
         'thumbUrl: ${thumbUrls.toString()},  imageUrls: ${imageUrls.toString()}, '
         'details: $details, createTime: $createTime';
   }

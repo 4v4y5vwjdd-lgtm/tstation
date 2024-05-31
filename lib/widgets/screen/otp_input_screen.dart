@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pinput/pinput.dart';
 
@@ -15,7 +14,8 @@ import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 
 class OtpInputScreen extends StatefulWidget {
-  final PhoneNumber phoneNumber;
+  final String countryCode;
+  final String number;
   final Future<DealResponse?> Function(String pin)? onCompleted;
   final Function(DealResponse res)? onSuccess;
   final String? title;
@@ -26,7 +26,8 @@ class OtpInputScreen extends StatefulWidget {
     this.onSuccess,
     this.title,
     this.successMsg,
-    required this.phoneNumber,
+    required this.countryCode,
+    required this.number,
   });
 
   @override
@@ -54,7 +55,10 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
 
   /// Starts the "retry timer" count down
   void _startTimer() async {
-    bool success = await User.getOtp(widget.phoneNumber);
+    bool success = await User.getOtp(
+      countryCode: widget.countryCode,
+      number: widget.number,
+    );
     if (!success) return;
     _timer = Timer.periodic(
       const Duration(seconds: 1),
@@ -72,6 +76,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -159,7 +164,6 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                         autofocus: true,
                         listenForMultipleSmsOnAndroid: true,
                         androidSmsAutofillMethod: AndroidSmsAutofillMethod.smsUserConsentApi,
-                        obscureText: true,
                         forceErrorState: !validate,
                         length: 6,
                         defaultPinTheme: defaultPinTheme,
@@ -233,7 +237,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                         ? Text(
                             '${L10n.of(context)!.resend}(${30 - _timer!.tick})',
                             style: TextStyle(
-                              color: AppColor.disabled.withOpacity(0.6),
+                              color: AppColor.paragraph.withOpacity(0.4),
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
                             ),
@@ -242,7 +246,7 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                             L10n.of(context)!.sendOtp,
                             style: TextStyle(
                               fontSize: 14,
-                              color: !_isTimerActivated() ? AppColor.primary : AppColor.disabled.withOpacity(0.6),
+                              color: !_isTimerActivated() ? AppColor.primary : AppColor.paragraph.withOpacity(0.4),
                               fontWeight: FontWeight.w400,
                             ),
                           ),

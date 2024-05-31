@@ -16,24 +16,28 @@ class CheckboxFormField extends FormField<bool> {
     super.enabled,
     super.autovalidateMode,
     Function(bool? value)? onChanged,
-  }) : super(builder: (FormFieldState<bool> state) {
-          return CheckboxListTile(
-            dense: state.hasError,
-            title: title,
-            value: state.value,
-            onChanged: (value) {
-              onChanged?.call(value);
-              state.didChange(value);
-            },
-            subtitle: state.hasError
-                ? Builder(
-                    builder: (BuildContext context) => Text(
-                      state.errorText ?? L10n.of(context)!.required,
-                      style: TextStyle(color: AppColor.error),
-                    ),
-                  )
-                : null,
-            controlAffinity: ListTileControlAffinity.leading,
-          );
-        });
+  }) : super(
+          builder: (FormFieldState<bool> state) {
+            return CheckboxListTile(
+              dense: state.hasError,
+              title: title,
+              value: state.value,
+              onChanged: (value) {
+                onChanged?.call(value);
+                state.didChange(value);
+              },
+              activeColor: AppColor.primary,
+              subtitle: state.hasError
+                  ? Builder(
+                      builder: (BuildContext context) => Text(
+                        state.errorText ?? L10n.of(context)!.required,
+                        style: TextStyle(color: AppColor.error),
+                      ),
+                    )
+                  : null,
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+            );
+          },
+        );
 }

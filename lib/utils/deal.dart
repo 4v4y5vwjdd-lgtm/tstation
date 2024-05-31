@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+
+import 'package:acronym/acronym.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_dialogs/dialogs.dart';
-import 'package:material_dialogs/shared/types.dart';
 
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
+import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
+import '../models/cancellation.dart';
+import '../models/not_completed.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
@@ -16,7 +18,7 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/order_screen.dart';
-import '../widgets/screen/view_order_screen.dart';
+import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
@@ -26,29 +28,94 @@ import '../screens/user_profile/deal_record/static_records/completed_deal_screen
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
-import 'dialog.dart';
-import 'toast.dart';
-import 'package:timeago/timeago.dart' as timeago;
+import '../widgets/screen/view_order_screen.dart';
 
+import 'dialog.dart';
+
+/// Get corresponding page according to the deal's status
 Future<Widget> pagePresetByStatus({
   required Order order,
   required User user,
-  required bool isCreatedDeals,
+  int? cancelId,
   required BuildContext context,
 }) async {
-  int? statusId = isCreatedDeals ? order.statusId : order.acceptStatusId;
+  bool isOwner = order.owner?.id == user.id;
+  int? statusId = isOwner ? order.statusId : order.acceptStatusId;
+  int? cancelId_;
+  if (cancelId == null && !isOwner) {
+    cancelId_ = order.cancelRecord?.where((e) => e.toString().contains('doer_id: ${user.id}')).firstOrNull?['id'];
+  }
+
+  /// cancel deal case
+  /// TODO tidy up the logic, should not be this complicated
+  if ((isOwner && order.statusId != 12) || !isOwner || cancelId != null) {
+    if (cancelledBefore(order.cancelRecord, user.id, isOwner: isOwner) && (cancelId_ != null || cancelId != null)) {
+      context.loaderOverlay.show();
+      Cancellation? cancellation = await Cancellation.fetchById(id: (cancelId_ ?? cancelId)!);
+      Payment? payment;
+      if (isOwner) {
+        int doerId = user.id == cancellation!.cancelUser.id ? cancellation.partner.id : cancellation.cancelUser.id;
+        payment = await Payment.fetchPaymentDetails(
+          dealId: order.id,
+          doerId: doerId,
+        );
+      }
+      if (context.mounted) context.loaderOverlay.hide();
+      return CancelledDealScreen(
+        order: order,
+        userId: user.id!,
+        payment: payment ?? order.payment,
+        cancellation: cancellation!,
+      );
+    }
+  }
+
+  /// doer not selected case
+  /// check applied and not inactive
+  if (applied(order.applicantsId, user.id) && order.finalApplicant != null) {
+    if (order.statusId == 15 || order.statusId == 18) {
+      return Container();
+    } else {
+      return ViewOrderScreen(
+        enableShare: false,
+        btnDescription: '*${L10n.of(context)!.notSelectedTip}',
+        order: order,
+        floatingButtonText: Text(
+          L10n.of(context)!.cancelApply,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+          ),
+        ),
+        floatingButtonAction: () {
+          cancelApplyDialog(
+            context: context,
+            order: order,
+          );
+        },
+        floatingButtonColor: AppColor.primary,
+      );
+    }
+  }
+
+  // after cancelling applications as a candidate + safeguard for user accessing non-participating deals
+  if (user.id != order.owner?.id && user.id != order.finalApplicant?.id) {
+    return Container();
+  }
+
   switch (statusId) {
     case 11:
       return ViewOrderScreen(
         order: order,
+        deletable: true,
         floatingButtonText: Text(
-          L10n.of(context)!.edit,
-          style: TextStyle(
-            color: AppColor.paragraph,
+          L10n.of(context)!.editDeal,
+          style: const TextStyle(
+            color: Colors.white,
             fontSize: 14,
           ),
         ),
-        floatingButtonColor: AppColor.secondary.withOpacity(0.7),
+        floatingButtonColor: AppColor.secondary,
         floatingButtonAction: () {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -65,109 +132,107 @@ Future<Widget> pagePresetByStatus({
             fontSize: 14,
           ),
         ),
-        secondaryButtonColor: AppColor.primary.withOpacity(0.7),
-        secondaryButtonAction: () async {
-          await Order.publishDeal(
-            context,
-            id: order.id,
-            fromCreate: false,
-          );
-          if (context.mounted) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-              ),
-            );
-          }
-        },
+        secondaryButtonColor: AppColor.primary,
+        secondaryButtonAction: !(order.verify == VerifyStatus.checking || order.verify == VerifyStatus.warning)
+            ? () async {
+                await Order.publishDeal(
+                  context,
+                  id: order.id,
+                  fromCreate: false,
+                );
+                if (context.mounted) {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                    ),
+                  );
+                }
+              }
+            : null,
       );
     case 12:
-      bool applied = order.applicantsId != null && order.applicantsId!.isNotEmpty;
-      return StatefulBuilder(builder: (context, setState) {
-        return ViewOrderScreen(
-          order: order,
-          floatingButtonText: Text(
-            applied ? L10n.of(context)!.userCloseDeal : L10n.of(context)!.unpublish,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-            ),
-          ),
-          floatingButtonColor: AppColor.paragraph.withOpacity(0.5),
-          floatingButtonAction: () async {
-            if (applied) {
-              final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-              final TextEditingController controller = TextEditingController();
-              closeDealDialog(
-                context: context,
-                controller: controller,
-                formKey: formKey,
-                order: order,
-              );
-            } else {
-              await Order.unpublishDeal(
-                context,
-                id: order.id,
-                fromCreate: false,
-              );
-              if (context.mounted) {
-                Navigator.of(context).pushReplacement(
+      bool applied = (order.applicantsId != null && order.applicantsId!.isNotEmpty) || (order.cancelRecord?.isNotEmpty ?? false);
+      return ViewOrderScreen(
+        order: order,
+        floatingButtonText: applied
+            ? null
+            : Text(
+                L10n.of(context)!.editDeal,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+        floatingButtonColor: applied ? null : AppColor.paragraph,
+        floatingButtonAction: applied
+            ? null
+            : () async {
+                await Order.getDealById(context: context, ids: order.id).then((deal) {
+                  if ((deal as Order).applicantsId != null && deal.applicantsId!.isNotEmpty) {
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cantEdit,
+                      msg: L10n.of(context)!.userApplying,
+                      buttonText: L10n.of(context)!.checkNow,
+                      onDismissed: () async {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => ApplicationSelectionScreen(
+                              order: deal,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  } else {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => OrderScreen(
+                          order: deal,
+                        ),
+                      ),
+                    );
+                  }
+                });
+              },
+        secondaryButtonText: applied
+            ? Text(
+                L10n.of(context)!.application(order.applicantsId?.length ?? 0),
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              )
+            : Text(
+                L10n.of(context)!.extraFee,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+        secondaryButtonAction: applied
+            ? () {
+                Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                    builder: (context) => ApplicationSelectionScreen(
+                      order: order,
+                    ),
                   ),
                 );
               }
-            }
-          },
-          secondaryButtonText: applied
-              ? Text(
-                  '${L10n.of(context)!.view}${L10n.of(context)!.application((order.applicantsId?.length ?? 0) + (order.cancelApplicantsId?.length ?? 0))}',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 14,
-                  ),
-                )
-              : Text(
-                  L10n.of(context)!.extraFee.replaceAll(RegExp(r'Task '), ''),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
-          secondaryButtonAction: applied
-              ? () {
-                  viewApplicationDialog(
-                    context: context,
-                    order: order,
-                  );
-                }
-              : () {
-                  // Apply page bottom modal
-                  showPriceUpdateModal(
-                    context: context,
-                    order: order,
-                    originalPrice: order.price,
-                    formKey: GlobalKey<FormState>(),
-                  );
-                },
-          secondaryButtonColor: applied ? AppColor.secondary.withOpacity(0.7) : AppColor.primary.withOpacity(0.7),
-        );
-      });
+            : () {
+                // Apply page bottom modal
+                showPriceUpdateModal(
+                  context: context,
+                  order: order,
+                  originalPrice: order.price,
+                  formKey: GlobalKey<FormState>(),
+                );
+              },
+        secondaryButtonColor: applied ? AppColor.secondary : AppColor.primary,
+      );
     case 14:
-      context.loaderOverlay.show();
-      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       return WaitingDealScreen(
         order: order,
-        payment: payment,
-        replyDetails: replyDetails,
-        partner: partner,
+        payment: order.payment,
+        partner: order.finalApplicant!,
         isOwner: true,
       );
 
@@ -175,51 +240,33 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
 
-      Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
+      Partner partner = order.finalApplicant!;
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return ReviewScreen(
         order: order,
         partner: partner,
-        payment: payment,
+        payment: order.payment,
         isOwner: true,
       );
 
     case 16:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      Order? cancelledOrder;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-        if (context.mounted) {
-          cancelledOrder = (await Order.getDealById(context: context, ids: replyDetails['deal_id']));
-        }
-        Partner partner = (await Order.fetchApplicantsData(id: order.id))[0][0];
-        if (context.mounted) {
-          context.loaderOverlay.hide();
-        }
-        return ReplyScreen(
-          order: order,
-          partner: partner,
-          payment: payment,
-          replyDetails: replyDetails,
-          cancelledOrder: cancelledOrder,
-          isOwner: true,
-        );
-      }
+      Partner partner = order.finalApplicant!;
+      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
+      return ReplyScreen(
+        order: order,
+        partner: partner,
+        payment: order.payment,
+        isOwner: true,
+        notCompleted: notCompleted!,
+      );
 
     case 17:
     case 25:
     case 34:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
+      context.loaderOverlay.show();
       Map<String, dynamic>? declinedDetails = await Order.getDeclinedDetails(id: order.id);
       if (context.mounted) {
         context.loaderOverlay.hide();
@@ -234,252 +281,75 @@ Future<Widget> pagePresetByStatus({
         context.loaderOverlay.show();
       }
 
-      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
-
       Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
-
-      Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-      Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CompletedDealScreen(
         order: order,
-        dealer: dealer,
-        doer: doer,
-        payment: payment,
         review: review,
         doRecord: false,
       );
 
-    case 19:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      Order? cancelledOrder;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-        if (context.mounted) {
-          cancelledOrder = (await Order.getDealById(context: context, ids: replyDetails['deal_id']));
-        }
-        Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-
-        Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
-        if (context.mounted) {
-          context.loaderOverlay.hide();
-        }
-        return CancelledDealScreen(
-          order: cancelledOrder,
-          payment: payment,
-          replyDetails: replyDetails,
-          dealer: dealer,
-          doer: doer,
-          isPost: true,
-        );
-      }
-
     case 20:
+      bool notSelected = applied(order.applicantsId, user.id) && order.finalApplicant != null && order.finalApplicant!.id != user.id;
       return ViewOrderScreen(
+        enableShare: !notSelected,
+        btnDescription: notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
         order: order,
         floatingButtonText: Text(
-          context.mounted ? L10n.of(context)!.cancelApply : '',
+          L10n.of(context)!.cancelApply,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 14,
           ),
         ),
         floatingButtonAction: () {
-          Dialogs.materialDialog(
+          cancelApplyDialog(
             context: context,
-            customViewPosition: CustomViewPosition.BEFORE_ACTION,
-            customView: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Column(
-                children: [
-                  Text(
-                    L10n.of(context)!.cancelApply,
-                    style: TextStyle(
-                      color: AppColor.primary,
-                      fontSize: 20,
-                    ),
-                  ),
-                  Divider(
-                    color: AppColor.secondary,
-                    thickness: 2,
-                  ),
-                  const SizedBox(
-                    height: 20,
-                  ),
-                  Text(
-                    L10n.of(context)!.sureCancelApply,
-                    style: TextStyle(color: AppColor.paragraph),
-                  ),
-                  const SizedBox(
-                    height: 8,
-                  ),
-                  Text(
-                    '*${L10n.of(context)!.cancelApplyTip}',
-                    style: TextStyle(
-                      color: AppColor.paragraph.withOpacity(0.7),
-                      fontSize: 12,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.32,
-                    height: 35,
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                      ),
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                      },
-                      child: Text(
-                        L10n.of(context)!.no,
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.32,
-                    height: 35,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        backgroundColor: AppColor.secondary,
-                      ),
-                      onPressed: () async {
-                        await Order.cancelApplication(id: order.id).then((value) {
-                          Navigator.of(context).popUntil(
-                            (route) => route.isFirst,
-                          );
-                        });
-                      },
-                      child: Text(
-                        L10n.of(context)!.yes,
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            order: order,
           );
         },
         floatingButtonColor: AppColor.primary,
       );
     case 21:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       return WaitingDealScreen(
         order: order,
-        partner: partner,
-        replyDetails: null,
-        payment: payment,
+        partner: order.owner!,
+        payment: order.payment,
         isOwner: false,
       );
     case 22:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-      Payment? payment = await Payment.fetchPaymentDetails(id: order.id);
-
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       return WaitingDealScreen(
         order: order,
-        partner: partner,
-        replyDetails: null,
-        payment: payment,
+        partner: order.owner!,
+        payment: order.payment,
         isOwner: false,
         enableReminder: true,
       );
 
     case 23:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-      Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
-      if (context.mounted) {
-        context.loaderOverlay.hide();
-      }
       return ReviewScreen(
         order: order,
-        partner: partner,
+        partner: order.owner!,
         isOwner: false,
-        payment: payment,
+        payment: order.payment,
       );
-    case 26:
-      if (context.mounted) {
-        context.loaderOverlay.show();
-      }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      Order? cancelledOrder;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-        if (context.mounted) {
-          cancelledOrder = (await Order.getDealById(context: context, ids: replyDetails['deal_id']));
-        }
-        Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-
-        Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
-        if (context.mounted) {
-          context.loaderOverlay.hide();
-        }
-        return CancelledDealScreen(
-          order: cancelledOrder,
-          payment: payment,
-          replyDetails: replyDetails,
-          dealer: dealer,
-          doer: doer,
-          isPost: false,
-        );
-      }
 
     case 28:
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-
+      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
+      if (notCompleted != null) {
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
         return FailedDealScreen(
           order: order,
-          payment: payment,
+          payment: order.payment,
           isOwner: true,
-          replyDetails: replyDetails,
+          notCompleted: notCompleted,
         );
       }
 
@@ -487,21 +357,14 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Payment? payment = (await Payment.fetchPaymentDetails(id: order.id));
 
       Review? review = (await Order.getReview(recipientId: user.id!, dealId: order.id));
-
-      Partner dealer = (await Order.fetchOwnerData(id: order.id))[0];
-      Partner doer = (await Order.fetchApplicantsData(id: order.id))[0][0];
 
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
       return CompletedDealScreen(
         order: order,
-        doer: doer,
-        dealer: dealer,
-        payment: payment,
         review: review,
         doRecord: true,
       );
@@ -510,48 +373,34 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.show();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
+      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
 
+      if (notCompleted != null) {
         if (context.mounted) {
           context.loaderOverlay.hide();
         }
         return FailedDealScreen(
           order: order,
-          payment: payment,
+          payment: order.payment,
           isOwner: false,
-          replyDetails: replyDetails,
+          notCompleted: notCompleted,
         );
       }
 
     case 32:
+      context.loaderOverlay.show();
+      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
+
       if (context.mounted) {
-        context.loaderOverlay.show();
+        context.loaderOverlay.hide();
       }
-      Map<String, dynamic>? replyDetails = await Order.getDealReplyDetails(id: order.id);
-      Payment? payment;
-      Order? cancelledOrder;
-      if (replyDetails != null) {
-        payment = await Payment.fetchPaymentDetails(id: replyDetails['deal_id']);
-        if (context.mounted) {
-          cancelledOrder =
-              order.statusId == 19 ? (await Order.getDealById(context: context, ids: replyDetails['deal_id'])) : null;
-        }
-        Partner partner = (await Order.fetchOwnerData(id: order.id))[0];
-        if (context.mounted) {
-          context.loaderOverlay.hide();
-        }
-        return ReplyScreen(
-          order: order,
-          partner: partner,
-          payment: payment,
-          replyDetails: replyDetails,
-          cancelledOrder: cancelledOrder,
-          isOwner: false,
-        );
-      }
+      return ReplyScreen(
+        order: order,
+        partner: order.owner!,
+        payment: order.payment,
+        notCompleted: notCompleted!,
+        isOwner: false,
+      );
 
     case 35:
     case 36:
@@ -560,11 +409,12 @@ Future<Widget> pagePresetByStatus({
       );
     default:
       final User user = GetIt.instance.get<User>();
-      bool apply = isApplying(
+      bool apply = applied(
         order.applicantsId,
         user.id,
       );
-      bool cancelledDeal = isCancelledDeal(
+      bool cancelledDeal = cannotApply(
+        order.cancelRecord,
         order.cancelApplicantsId,
         user.id,
       );
@@ -600,7 +450,6 @@ Future<Widget> pagePresetByStatus({
             ? null
             : () async {
                 if (!user.isLoggedIn) {
-                  AppToast.warn(L10n.of(context)!.notLoggedIn);
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const AuthenticationScreen(),
@@ -619,7 +468,8 @@ Future<Widget> pagePresetByStatus({
   return Container();
 }
 
-bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
+/// Check if user applied
+bool applied(List<Map<String, num>>? applicantsId, int? userId) {
   if (applicantsId == null) {
     return false;
   }
@@ -627,17 +477,30 @@ bool isApplying(List<Map<String, num>>? applicantsId, int? userId) {
   return applicantsId.any((applicantId) => applicantId.containsValue(userId));
 }
 
-bool isCancelledDeal(List<Map<String, num>>? cancelapplicantsId, int? userId) {
-  if (cancelapplicantsId == null) {
-    return false;
-  }
-
-  int count = cancelapplicantsId
-      .where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId)
-      .length;
-  return count >= 2;
+/// Check if user can apply
+bool cannotApply(List<Map<String, dynamic>>? cancelRecord, List<Map<String, num>>? cancelapplicantsId, int? userId) {
+  int count =
+      (cancelapplicantsId ?? []).where((cancelapplicantId) => cancelapplicantId.containsKey('id') && cancelapplicantId['id'] == userId).length;
+  bool cancelled = cancelledBefore(cancelRecord, userId);
+  return count >= 2 || cancelled;
 }
 
+/// Check if user cancelled or got cancelled before
+bool cancelledBefore(List<Map<String, dynamic>>? cancelRecord, int? userId, {bool isOwner = false}) {
+  bool cancelled = false;
+  if (cancelRecord != null) {
+    if (isOwner) {
+      cancelled = true;
+    } else {
+      cancelled = cancelRecord.where((record) {
+        return record.containsKey('doer_id') && record['doer_id'] == userId;
+      }).isNotEmpty;
+    }
+  }
+  return cancelled;
+}
+
+/// AppBar location display
 String displayCountryName(Map<String, dynamic> country) {
   if (AppLocalization.currentLocale != SupportedLocale.en) {
     return Translation.fromFieldName('name', country).get(AppLocalization.currentLocale!);
@@ -646,15 +509,13 @@ String displayCountryName(Map<String, dynamic> country) {
   }
 }
 
-String timeAgoDisplay(DateTime time) {
-  return DateTime.now().difference(time) >= const Duration(days: 7)
-      ? DateFormat('yyyy-MM-dd').format(time)
-      : timeago.format(
-          time,
-          locale: AppLocalization.currentLocale == SupportedLocale.en
-              ? 'en'
-              : AppLocalization.currentLocale == SupportedLocale.zhCn
-                  ? 'zh_CN'
-                  : 'zh',
-        );
+/// AppBar location display
+String locationName(Map<String, dynamic> json) {
+  String name = Translation.fromFieldName('name', json).get(AppLocalization.currentLocale!);
+  if (AppLocalization.currentLocale == SupportedLocale.en) {
+    name = name.toAcronym(stopWords: []);
+  } else {
+    name = name.substring(0, 2);
+  }
+  return name;
 }

@@ -1,22 +1,28 @@
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 
+import 'package:app_links/app_links.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:intl_phone_field/countries.dart' as intl_phone;
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
-import 'package:timezone/data/latest.dart' as tz;
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:timezone/data/latest.dart' as tz;
 
 import 'config/definition.dart';
 import 'config/package.dart';
-import 'config/routes.dart';
+import 'enums/page_component.dart';
 import 'l10n/l10n.dart';
+import 'models/review.dart';
+import 'models/translation.dart';
 import 'models/user.dart';
 import 'services/api.dart';
 import 'services/local_storage.dart';
@@ -27,20 +33,24 @@ import 'utils/network.dart';
 import 'utils/package.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
-import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  /// Init Google Map
   final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
   if (mapsImplementation is GoogleMapsFlutterAndroid) {
     mapsImplementation.useAndroidViewSurface = true;
     mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
   }
 
+  /// Load .env
   await dotenv.load(fileName: '.env');
+
+  /// Singletons
   _getIt.registerSingleton<Logger>(Logger(
     printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
@@ -52,10 +62,17 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
-  Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
-      AppLocalization.defaultLocale.locale;
-  Global.captchaImagePath = 'https://app.udealideal.com/cms/images/captcha_image';
-  Global.logoImagePath = 'https://app.udealideal.com/cms/images/app_logo';
+  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+
+  /// Get app main color from local
+  /// As the loader overlay uses the primary color it need to be retrieved before initialize()
+  String? primary = (await lstorage.read(key: 'primary_color'));
+  if (primary != null) {
+    AppColor.setProperty('primary', Color(int.parse(primary, radix: 16)));
+  }
+
+  /// Get app locale from local
+  Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ?? AppLocalization.defaultLocale.locale;
   runApp(
     DealApp(
       locale: locale,
@@ -82,63 +99,101 @@ class DealApp extends StatefulWidget {
 
 class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   late Locale _locale = widget.locale;
+  bool initialized = false; // To avoid duplicate API call
+  bool warmState = false; // App running in backgroud
   late AppLinks _appLinks;
-  Uri? initLink;
   StreamSubscription<Uri>? _linkSubscription;
-
   final NetworkStatusService _connectivity = NetworkStatusService.instance;
-
+  TextTheme? _customTextTheme;
   void setLocale(Locale value) {
     setState(() => _locale = value);
   }
 
   Future<void> initialize() async {
-    LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+    if (!initialized) {
+      initialized = true;
+      LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
-    var res = await Api().get(path: '/api/settings');
-    final settings = res!.data!['settings'];
-    try {
-      Global.customTextTheme = GoogleFonts.getTextTheme(settings['google_font_family']);
-    } catch (e) {
-      Global.customTextTheme = GoogleFonts.getTextTheme('Montserrat');
-    }
-    if (await lstorage.read(key: 'country') == null) {
-      AppLocalization.currentCountryCode = settings['country_code'];
-      lstorage.write(key: 'country', value: AppLocalization.currentCountryCode!);
-    } else {
-      AppLocalization.currentCountryCode = await lstorage.read(key: 'country');
-    }
-
-    final newColor = AppColor.key.map((k) {
-      final colorValue = settings['${k}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
-      final colorInt = int.parse(colorValue!, radix: 16);
-      return Color(colorInt);
-    }).toList();
-
-    AppColor.key.asMap().forEach((index, key) {
-      if (index < newColor.length) {
-        AppColor.setProperty(key, newColor[index]);
+      if (await lstorage.read(key: 'location') != null) {
+        AppLocalization.locationMap = jsonDecode((await lstorage.read(key: 'location'))!);
       }
-    });
-    Global.mapSearchActive = settings['google_map_status'] == 'active';
-    Global.maxDeal = int.parse(settings['max_create']);
-    AppConnectivity.shareUrl = settings['share_url'];
-    tz.initializeTimeZones();
-    timeago.setLocaleMessages('en', CustomEnMessages());
-    timeago.setLocaleMessages('zh', CustomZhHKMessages());
-    timeago.setLocaleMessages('zh_CN', CustomZhMessages());
-    if (context.mounted) AppLocalization.supportedCountries = await AppLocalization.getSupportedCountries(context);
-    if (context.mounted) await User.initialize(context);
+
+      // Generic app settings that are managed via CMS
+      var res = await Api().get(path: '/api/settings');
+      Global.settings = res!.data!['settings'];
+      try {
+        _customTextTheme = GoogleFonts.getTextTheme(Global.settings['google_font_family']);
+      } catch (e) {
+        _customTextTheme = GoogleFonts.getTextTheme('Montserrat');
+      }
+      AppLocalization.currentCountryCode = Global.settings['country_code'];
+      if (AppLocalization.locationMap?['country_code'].toString() != AppLocalization.currentCountryCode.toString()) {
+        AppLocalization.locationMap = null;
+      }
+
+      final newColor = AppColor.key.map((name) {
+        final colorValue = Global.settings['${name}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
+        final colorInt = int.parse(colorValue!, radix: 16);
+        return Color(colorInt);
+      }).toList();
+
+      AppColor.key.asMap().forEach((index, key) {
+        if (key == 'primary') {
+          lstorage.write(key: 'primary_color', value: newColor[index].value.toRadixString(16));
+        }
+        if (index < newColor.length) {
+          AppColor.setProperty(key, newColor[index]);
+        }
+      });
+
+      var paymentPage = (res.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
+      Global.settings['payment_page'] = <PageComponent, Translation>{
+        PageComponent.title: Translation.fromFieldName('page', paymentPage),
+        PageComponent.details: Translation.fromFieldName('details', paymentPage),
+      };
+      AppConnectivity.shareUrl = Global.settings['share_url'];
+      AppLocalization.countries = res.data!['countries'];
+      AppLocalization.countryMap = {for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()};
+      List countryCodes = AppLocalization.countries!.map((e) => e['dialing_code']).toList();
+      AppLocalization.supportedCountries = intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
+
+      // Get the text for review's criteria
+      if (mounted) await Review.getCriteria(context);
+
+      // Set timezone
+      tz.initializeTimeZones();
+      AppLocalization.currentTimeZone = await FlutterTimezone.getLocalTimezone();
+
+      // Localization for timeago
+      timeago.setLocaleMessages('en', CustomEnMessages());
+      timeago.setLocaleMessages('zh', CustomZhHKMessages());
+      timeago.setLocaleMessages('zh_CN', CustomZhMessages());
+
+      if (!mounted) return;
+      // Precache to optimize loading these images
+      await precacheImage(
+        NetworkImage(
+          Global.settings['captcha_image'],
+        ),
+        context,
+      ).then((value) async {
+        await precacheImage(
+          const NetworkImage(
+            'https://app.udealideal.com/cms/images/app_logo.png',
+          ),
+          context,
+        );
+      });
+      if (mounted) await User.initialize(context);
+    }
   }
 
+  /// Initialization for Deep Linking
   Future<void> initDeepLinks() async {
     _appLinks = AppLinks();
 
-    // Check initial link if app was in cold state (terminated)
-    initLink = await _appLinks.getInitialAppLink();
-    setState(() {});
     // Handle link when app is in warm state (front or background)
-    _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
+    _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
       handleDeepLink(uri);
     });
   }
@@ -162,6 +217,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    // Config for loader overlay
     return GlobalLoaderOverlay(
       overlayColor: Colors.grey.withOpacity(0.5),
       useDefaultLoading: false,
@@ -170,6 +226,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary),
         ),
       ),
+      // Config for SmartRefresher
       child: RefreshConfiguration(
         headerBuilder: () => customHeader(),
         maxUnderScrollExtent: 100,
@@ -185,23 +242,17 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           localizationsDelegates: L10n.localizationsDelegates,
           supportedLocales: L10n.supportedLocales,
           theme: ThemeData(
-            primarySwatch: AppColor.theme,
+            primaryColor: AppColor.primary,
+            colorScheme: const ColorScheme.light().copyWith(primary: AppColor.primary),
             useMaterial3: false,
-            textTheme: Global.customTextTheme,
+            textTheme: _customTextTheme,
           ),
           home: CustomSplashScreen(
             locale: _locale,
-            logo: Global.logoImagePath != null
-                ? Image(
-                    image: NetworkImage(
-                      Global.logoImagePath!,
-                    ),
-                    height: 60,
-                    width: 60,
-                  )
-                : const Image(
-                    image: AssetImage('assets/images/icon/default.png'),
-                  ),
+            logo: const Image(
+              image: AssetImage('assets/images/icon_100.png'),
+              height: 75,
+            ),
             loadingIndicator: Padding(
               padding: const EdgeInsets.only(top: 20.0),
               child: SizedBox(
@@ -213,10 +264,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
               ),
             ),
             future: initialize(),
-            done: DealAppLayout(index: 0),
-            initialUri: initLink,
+            done: const DealAppLayout(index: 0),
           ),
-          routes: routes,
           scrollBehavior: const CustomScrollBehavior(),
         ),
       ),

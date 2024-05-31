@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter_pannable_rating_bar/flutter_pannable_rating_bar.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
@@ -11,14 +12,12 @@ class TextRatingBar extends StatefulWidget {
   final String? appendText;
   final String? initialValue;
   final Function(double? value)? onChanged;
-  final bool center;
   const TextRatingBar({
     super.key,
     this.text,
     this.appendText,
     this.initialValue,
     this.onChanged,
-    this.center = true,
   });
 
   @override
@@ -40,76 +39,49 @@ class _TextRatingBarState extends State<TextRatingBar> {
     return FormField(
       key: _fieldKey,
       builder: (FormFieldState<double> field) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5.0),
-          child: Row(
-            mainAxisAlignment: widget.center ? MainAxisAlignment.center : MainAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 85,
-                child: Text(
-                  widget.text ?? '',
-                  style: TextStyle(
-                    color: AppColor.primary,
-                    fontSize: 14,
-                  ),
-                  // textAlign: TextAlign.end,
+        return Row(
+          children: [
+            SizedBox(
+              width: AppLocalization.currentLocale != SupportedLocale.en ? 60 : 85,
+              child: Text(
+                widget.text ?? '',
+                style: TextStyle(
+                  color: AppColor.primary,
+                  fontSize: 14,
                 ),
               ),
-              SizedBox(
-                width: 110,
-                child: PannableRatingBar(
-                  rate: rating ?? 0.0,
-                  valueTransformer:
-                      widget.initialValue != null ? rawValueTransformer : (value) => value.round().toDouble(),
-                  gestureType: GestureType.tapOnly,
-                  items: List.generate(
-                    5,
-                    (index) => RatingWidget(
-                      selectedColor: AppColor.secondary,
-                      unSelectedColor: Colors.grey,
-                      child: TextButton(
-                        onPressed: null,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(0, 0),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          padding: EdgeInsets.zero,
-                        ),
-                        child: ColorFiltered(
-                          colorFilter: const ColorFilter.mode(
-                            Colors.grey,
-                            BlendMode.srcIn,
-                          ),
-                          child: Image.asset(
-                            'assets/images/square-star.png',
-                            height: 20,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  onChanged: widget.initialValue != null
-                      ? null
-                      : (value) {
-                          setState(() {
-                            rating = value;
-                          });
-                          widget.onChanged?.call(value);
-                        },
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0, left: 3),
+              child: RatingBar.builder(
+                initialRating: rating ?? 0.0,
+                ignoreGestures: widget.initialValue != null,
+                itemSize: 25,
+                itemPadding: const EdgeInsets.only(right: 6),
+                glowColor: Colors.transparent,
+                itemBuilder: (context, index) => Icon(
+                  Symbols.kid_star_rounded,
+                  fill: 1,
+                  color: AppColor.secondary,
+                ),
+                onRatingUpdate: (value) {
+                  setState(() {
+                    rating = value;
+                  });
+                  widget.onChanged?.call(value);
+                },
+              ),
+            ),
+            if (rating != null)
+              Text(
+                rating!.toStringAsFixed(0),
+                style: TextStyle(
+                  color: AppColor.secondary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 8.0),
-                child: Text(
-                  widget.appendText ?? (rating?.toStringAsFixed(1) ?? '0.0'),
-                  style: TextStyle(
-                    color: AppColor.paragraph.withOpacity(0.8),
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          ],
         );
       },
     );

@@ -1,6 +1,6 @@
-import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:logger/logger.dart';
@@ -13,10 +13,12 @@ import '../../../../styles/text.dart';
 import '../../../../widgets/place_search_box.dart';
 import '../../models/new_order.dart';
 import '../titled_form_field.dart';
+
 import 'create_order_map.dart';
 
 final _msgLog = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
 
+/// 地圖搜尋 page when creating order
 class MapAddressSelectScreen extends StatefulWidget {
   const MapAddressSelectScreen({
     super.key,
@@ -74,6 +76,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: AppColor.primary,
           elevation: 0.0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
@@ -88,6 +91,7 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
           ),
           centerTitle: true,
         ),
+        resizeToAvoidBottomInset: false,
         body: Stack(
           children: [
             SingleChildScrollView(
@@ -132,6 +136,10 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.selectedLocation,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
                       ),
                       field: TextFormField(
                         style: TextStyle(color: AppColor.primary),
@@ -174,10 +182,13 @@ class _MapAddressSelectScreenState extends State<MapAddressSelectScreen> {
                     heroTag: null,
                     elevation: 0,
                     highlightElevation: 0,
-                    backgroundColor: AppColor.primary.withOpacity(0.7),
+                    backgroundColor: AppColor.primary,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                     label: WhiteText(
                       L10n.of(context)!.proceed,
+                      style: const TextStyle(
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                 ),

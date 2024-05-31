@@ -20,7 +20,7 @@ class IconTextButton extends StatelessWidget {
   });
 
   final VoidCallback onPress;
-  final Icon? icon;
+  final Widget? icon;
   final Image? image;
   final Text text;
   final Widget? badgeContent;
@@ -29,11 +29,11 @@ class IconTextButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
       style: ButtonStyle(
-        padding: MaterialStateProperty.all(EdgeInsets.zero),
+        padding: WidgetStateProperty.all(EdgeInsets.zero),
         // Disable splash
-        overlayColor: MaterialStateProperty.all(Colors.transparent),
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        minimumSize: MaterialStateProperty.all(
+        minimumSize: WidgetStateProperty.all(
           const Size(0, 0),
         ),
       ),
@@ -61,13 +61,6 @@ class IconTextButton extends StatelessWidget {
                       if (loadingProgress == null) return child;
                       return const CircularProgressIndicator();
                     },
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.asset(
-                        'assets/images/btn/file_not_found.png',
-                        width: 50,
-                        height: 50,
-                      );
-                    },
                     semanticLabel: image?.semanticLabel,
                     excludeFromSemantics: image!.excludeFromSemantics,
                     width: 50,
@@ -84,18 +77,7 @@ class IconTextButton extends StatelessWidget {
                     isAntiAlias: image!.isAntiAlias,
                     filterQuality: image!.filterQuality,
                   )
-                : Icon(
-                    icon?.icon,
-                    size: 48,
-                    fill: icon?.fill,
-                    weight: icon?.weight,
-                    grade: icon?.grade,
-                    opticalSize: icon?.opticalSize,
-                    color: icon?.color,
-                    shadows: icon?.shadows,
-                    semanticLabel: icon?.semanticLabel,
-                    textDirection: icon?.textDirection,
-                  ),
+                : icon ?? Container(),
             text
           ],
         ),

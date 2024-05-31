@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../config/definition.dart';
-import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../styles/color.dart';
-import '../../../../styles/text.dart';
-import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/package.dart';
 import '../../../../widgets/colored_corner.dart';
 
 class DealGrid extends StatelessWidget {
@@ -42,15 +40,15 @@ class DealGrid extends StatelessWidget {
           ],
         ),
         child: ColoredCorner(
-          /// Minimize size to make it appears that it is not rendered
+          // Minimize size to make it appears that it is not rendered
           size: isPriceUpdated ? 45 : 0,
           content: Text.rich(
             TextSpan(
               text: isPriceUpdated ? L10n.of(context)!.extra : '',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: AppColor.paragraph,
+                color: Colors.white,
               ),
             ),
           ),
@@ -120,36 +118,14 @@ class DealGrid extends StatelessWidget {
                   const SizedBox(
                     height: 5,
                   ),
-                  if (order.categories.isNotEmpty && noImage) ...[
+                  if (order.details != null && noImage) ...[
                     SizedBox(
                       width: width,
-                      child: Wrap(
-                        runSpacing: 4,
-                        children: List.generate(
-                          order.categories.length,
-                          (index) {
-                            return Container(
-                              decoration: BoxDecoration(
-                                color: AppColor.secondary,
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 4,
-                                horizontal: 6,
-                              ),
-                              margin: const EdgeInsets.only(right: 4),
-                              child: Text(
-                                order.categories[index].name.get(
-                                  AppLocalization.currentLocale ?? SupportedLocale.en,
-                                ),
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppColor.paragraph,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                      child: Text(
+                        order.details!,
+                        style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(
@@ -168,7 +144,7 @@ class DealGrid extends StatelessWidget {
                         if (order.address?.radius != 0 && order.address != null) ...[
                           ColorFiltered(
                             colorFilter: ColorFilter.mode(
-                              AppColor.secondary,
+                              AppColor.primary,
                               BlendMode.srcIn,
                             ),
                             child: Image.asset(
@@ -179,7 +155,7 @@ class DealGrid extends StatelessWidget {
                         ] else ...[
                           Icon(
                             Icons.location_pin,
-                            color: AppColor.secondary,
+                            color: AppColor.primary,
                             size: 14,
                           ),
                         ],
@@ -220,7 +196,7 @@ class DealGrid extends StatelessWidget {
                             SizedBox(
                               width: width / 2.7,
                               child: Text(
-                                order.ownerUsername,
+                                order.owner?.username ?? '',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColor.paragraph,
@@ -236,36 +212,37 @@ class DealGrid extends StatelessWidget {
                             ? Row(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  UnderlineText(
-                                    text: ('\$${currency.format(order.price)}').split('.')[0],
+                                  Text(
+                                    ('\$${currency.format(order.price)}').split('.')[0],
                                     style: TextStyle(
                                       fontSize: 16,
-                                      color: AppColor.primary,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColor.secondary,
                                     ),
-                                    color: AppColor.secondary,
                                   ),
                                   if (('\$${currency.format(order.price)}').split('.').length > 1)
-                                    UnderlineText(
-                                      text: '.${('\$${currency.format(order.price)}').split('.')[1]}',
+                                    Text(
+                                      '.${('\$${currency.format(order.price)}').split('.')[1]}',
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: AppColor.primary,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColor.secondary,
+                                        height: 1.5,
                                       ),
-                                      color: AppColor.secondary,
                                     ),
                                 ],
                               )
-                            : UnderlineText(
-                                text: priceFormat(
+                            : Text(
+                                priceFormat(
                                   context: context,
                                   price: order.price,
-                                  locale: Localizations.localeOf(context).toString(),
+                                  locale: AppLocalization.currentLocale!,
                                 ),
                                 style: TextStyle(
                                   fontSize: 16,
-                                  color: AppColor.primary,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColor.secondary,
                                 ),
-                                color: AppColor.secondary,
                               )
                       ],
                     ),

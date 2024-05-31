@@ -3,6 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../config/definition.dart';
 import '../../../exceptions/google_map_api_disabled_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../main.dart';
 import '../../../models/address.dart';
 import '../../../models/optional.dart';
 import '../../../models/order_address.dart';
@@ -105,7 +106,13 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: Text(L10n.of(context)!.location),
+          child: Text(
+            L10n.of(context)!.location,
+            style: TextStyle(
+              fontSize: 15,
+              color: AppColor.title,
+            ),
+          ),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -161,14 +168,14 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => PresetAddressSelectionScreen(
-                          countryCode: int.tryParse(AppLocalization.currentCountryCode!)!,
+                          countryCode: AppLocalization.currentCountryCode!,
                           max: 1,
                           initialValue: _initialValue(),
                           onChanged: (options) {
                             if (options == null) {
                               return;
                             }
-                            textSearch(options.name).then((addresses) {
+                            textSearch(options.name.get(AppLocalization.currentLocale!)).then((addresses) {
                               double lat = addresses.first.latitude;
                               double lng = addresses.first.longitude;
                               setState(() {
@@ -177,7 +184,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                   longitude: Optional(lng),
                                 );
 
-                                _locationController.text = _selectedAddress!.name;
+                                _locationController.text = _selectedAddress!.name.get(AppLocalization.currentLocale!);
                                 widget.onChanged?.call(_getOrder());
                               });
                             }).onError((error, stackTrace) {
@@ -185,7 +192,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                                 AppToast.alert(L10n.of(context)!.googleServiceException);
                                 return;
                               }
-                              AppToast.warn(L10n.of(context)!.addressNotFound);
+                              AppToast.warn(L10n.of(navigatorKey.currentContext!)!.addressNotFound);
                             });
                           },
                         ),
@@ -294,7 +301,7 @@ class _AddressSelectionButtonState extends State<AddressSelectionButton> {
                   TextSpan(text: L10n.of(context)!.specifyRange),
                   TextSpan(
                     text: '\n${L10n.of(context)!.mapRange800}',
-                    style: TextStyle(color: AppColor.hint, fontSize: 11),
+                    style: TextStyle(color: AppColor.paragraph, fontSize: 11),
                   ),
                 ]),
               ),

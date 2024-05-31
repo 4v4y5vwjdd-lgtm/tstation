@@ -1,5 +1,7 @@
-import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
+
+import 'package:expandable_page_view/expandable_page_view.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
@@ -45,11 +47,14 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
     RatingLevel.values.map((level) => MapEntry(level, ptr.RefreshController(initialRefresh: false))),
   );
 
+  /// Fetching status for each tab
   final Map<RatingLevel, bool> _isFetching = Map.fromEntries(
     RatingLevel.values.map((type) => MapEntry(type, false)),
   );
   late int _currentPage = widget.tabIndex;
   Map<RatingLevel, List<dynamic>> _reviews = {};
+
+  /// Pagination page number
   Map<RatingLevel, int> _page = {};
   RatingLevel _getRatingLevelFromIndex(int index) {
     return RatingLevel.values[index.clamp(0, RatingLevel.values.length - 1)];
@@ -73,6 +78,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
           query: {
             'rating': level.name,
             'page': _page[level].toString(),
+            'country_code': AppLocalization.currentCountryCode,
           },
         );
       }
@@ -98,7 +104,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {}
   }
 
@@ -129,7 +135,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
       for (int i = 0; i < 3; i++) {
         await _fetch(_getRatingLevelFromIndex(i));
       }
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
       setState(() {});
     });
     // Expandable Page View controls
@@ -167,6 +173,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -192,7 +199,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                 color: Colors.grey.shade100,
                 child: Theme(
                   data: ThemeData(
-                    textTheme: Global.customTextTheme?.merge(
+                    textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
                       const TextTheme(
                         bodySmall: TextStyle(letterSpacing: -0.3),
                         bodyMedium: TextStyle(letterSpacing: -0.3),

@@ -3,11 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../config/definition.dart';
 import '../main.dart';
-import '../models/review.dart';
-import '../services/api.dart';
-import '../utils/dialog.dart';
-import '../utils/network.dart';
 
+/// The page that is shown when the app's initialization is in progress
 class CustomSplashScreen extends StatefulWidget {
   /// Logo of the splash view.
   final Widget logo;
@@ -18,11 +15,15 @@ class CustomSplashScreen extends StatefulWidget {
   /// Show and hide app status/navigation bar on the splash view.
   final bool showStatusBar;
 
+  /// The future to call for initialization
   final Future future;
+
+  /// For google font to correctly identify the initial app language
   final Locale locale;
 
+  /// Page to be pushed after initialization
   final Widget done;
-  final Uri? initialUri;
+
   const CustomSplashScreen({
     super.key,
     required this.logo,
@@ -30,7 +31,6 @@ class CustomSplashScreen extends StatefulWidget {
     required this.future,
     required this.done,
     this.showStatusBar = true,
-    this.initialUri,
     required this.locale,
   });
 
@@ -62,35 +62,15 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
     hideStatusBar(widget.showStatusBar);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await widget.future.then((value) async {
-        // For google font to correctly identify the initial app language
-        DealApp.setLocale(context, widget.locale);
         Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => widget.done,
           ),
           (route) => false,
         );
-        var res = await Api().get(
-          path: '/api/review/check-unpublished',
-        );
-        Review? review;
-        String? days;
-        if (res?.success ?? false) {
-          if (res?.data?['review'] != null) {
-            review = Review.fromJson(res!.data!['review']);
-          }
-          days = res?.data?['delay_days'].toString();
-        }
-        if (review != null && navigatorKey.currentContext!.mounted) {
-          unpublishedReviewDialog(
-            context: navigatorKey.currentContext!,
-            review: review,
-            days: days!,
-          );
-        }
-        if (widget.initialUri != null) {
-          handleDeepLink(widget.initialUri!);
-        }
+        // For google font to correctly identify the initial app language
+        DealApp.setLocale(navigatorKey.currentContext!, widget.locale);
+        Global.initialized = true;
       });
     });
     super.initState();

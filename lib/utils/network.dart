@@ -1,19 +1,28 @@
 import 'dart:async';
-import 'dart:io';
+
+import 'package:flutter/material.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
+import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/user.dart';
+import '../screens/authentication/authentication_screen.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
+import '../styles/color.dart';
+import '../widgets/screen/view_order_screen.dart';
 
 import 'deal.dart';
+import 'dialog.dart';
+import 'misc.dart';
+
+GetIt _getIt = GetIt.instance;
 
 /// Checks continuously whether the device is connected to the internet
 class NetworkStatusService {
@@ -26,24 +35,19 @@ class NetworkStatusService {
   Stream<NetworkStatus> get networkStream => controller.stream;
 
   void initialize() async {
-    ConnectivityResult result = await connectivity.checkConnectivity();
+    List<ConnectivityResult> result = await connectivity.checkConnectivity();
     _checkStatus(result);
     connectivity.onConnectivityChanged.listen((result) {
       _checkStatus(result);
     });
   }
 
-  void _checkStatus(ConnectivityResult result) async {
+  void _checkStatus(List<ConnectivityResult> result) async {
     NetworkStatus isOnline = NetworkStatus.online;
-    try {
-      final result = await InternetAddress.lookup('google.com');
-      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        isOnline = NetworkStatus.offline;
-      } else {
-        isOnline = NetworkStatus.online;
-      }
-    } on SocketException catch (_) {
+    if (result.contains(ConnectivityResult.none)) {
       isOnline = NetworkStatus.offline;
+    } else {
+      isOnline = NetworkStatus.online;
     }
     controller.sink.add(isOnline);
   }
@@ -68,26 +72,109 @@ Uri buildAppUri({
   );
 }
 
+/// Deep Linking
 void handleDeepLink(Uri deepLink) async {
-  final User user = GetIt.instance.get<User>();
+  final User user = _getIt.get<User>();
   final path = deepLink.path;
-
+  await waitUntil(() => Global.initialized);
   if (path.startsWith('/deal/')) {
     final dealId = path.split('/').last;
     Order? order = await Order.getDealById(context: navigatorKey.currentContext!, ids: int.tryParse(dealId));
     if (order == null) return;
     if (!navigatorKey.currentContext!.mounted) return;
-    Widget page = await pagePresetByStatus(
-      order: order,
-      user: user,
-      isCreatedDeals: order.ownerId == user.id,
-      context: navigatorKey.currentContext!,
-    );
-    navigatorKey.currentState!.push(
-      MaterialPageRoute(
-        builder: (context) => page,
-      ),
-    );
+    bool isOwner = user.id == order.owner?.id;
+    if (isOwner) {
+      await pagePresetByStatus(
+        context: navigatorKey.currentContext!,
+        order: order,
+        user: user,
+      ).then((page) {
+        Navigator.of(navigatorKey.currentContext!).push(
+          MaterialPageRoute(
+            builder: (context) => page,
+          ),
+        );
+      });
+    } else {
+      bool apply = applied(
+        order.applicantsId,
+        user.id,
+      );
+      bool cancelledDeal = cannotApply(
+        order.cancelRecord,
+        order.cancelApplicantsId,
+        user.id,
+      );
+      navigatorKey.currentContext!.loaderOverlay.show();
+      await Order.viewDeal(
+        order: order,
+        context: navigatorKey.currentContext!,
+      ).then((deal) {
+        if (deal != null) {
+          Navigator.of(navigatorKey.currentContext!).push(
+            MaterialPageRoute(
+              builder: (context) => ViewOrderScreen(
+                enableShare: true,
+                order: deal,
+                floatingButtonColor: apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                reportable: true,
+                floatingButtonText: apply
+                    ? Text(
+                        L10n.of(context)!.applied,
+                        style: TextStyle(
+                          color: AppColor.paragraph.withOpacity(0.5),
+                          fontSize: 14,
+                        ),
+                      )
+                    : cancelledDeal
+                        ? Text(
+                            L10n.of(context)!.cannotApply,
+                            style: TextStyle(
+                              color: AppColor.paragraph.withOpacity(0.5),
+                              fontSize: 14,
+                            ),
+                          )
+                        : Text(
+                            L10n.of(context)!.apply,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                floatingButtonAction: apply || cancelledDeal
+                    ? () {}
+                    : () async {
+                        await user.updateUserStatus();
+                        if (!context.mounted) return;
+                        if (!user.active) {
+                          genericDialog(
+                            context: context,
+                            title: L10n.of(context)!.cannotApply2,
+                            msg: L10n.of(context)!.inactiveUser,
+                          );
+                          return;
+                        }
+                        if (!user.isLoggedIn) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const AuthenticationScreen(),
+                            ),
+                          );
+                          return;
+                        }
+                        applyConfirmationDialog(
+                          context: context,
+                          order: order,
+                        );
+                      },
+                btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+              ),
+            ),
+          );
+        }
+        navigatorKey.currentContext!.loaderOverlay.hide();
+      });
+    }
   }
   if (path.startsWith('/user/')) {
     final userId = path.split('/').last;

@@ -11,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
+import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/network.dart';
@@ -23,10 +24,10 @@ import '../widgets/no_record.dart';
 GetIt _getIt = GetIt.instance;
 
 class AllRecordScreen extends StatefulWidget {
-  final bool isCreatedDeals;
+  final bool isPost;
   const AllRecordScreen({
     super.key,
-    required this.isCreatedDeals,
+    required this.isPost,
   });
 
   @override
@@ -51,7 +52,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     PaginatedData<List<Order>>? response;
     try {
       if (context.mounted) {
-        response = widget.isCreatedDeals
+        response = widget.isPost
             ? await User.fetchUserDealHistory(
                 context,
                 userId: user.id!,
@@ -80,8 +81,8 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
-      if (context.mounted) AppToast.warn(L10n.of(context)!.noResult);
-    } finally {}
+      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
+    }
   }
 
   Future<void> _refresh() async {
@@ -107,7 +108,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch();
-      if (context.mounted) context.loaderOverlay.hide();
+      if (mounted) context.loaderOverlay.hide();
     });
     super.initState();
   }
@@ -116,6 +117,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -124,7 +126,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           },
         ),
         title: Text(
-          widget.isCreatedDeals ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          widget.isPost ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -156,21 +158,33 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
                               controller: _scrollController,
                               itemCount: _orders.length,
                               itemBuilder: (context, index) {
+                                Order order = _orders[index];
                                 return Column(
                                   children: [
-                                    if (_orders[index].statusId != 35 && _orders[index].acceptStatusId != 36)
+                                    if (order.statusId != 35 && order.acceptStatusId != 36)
                                       DealRecord(
-                                        order: _orders[index],
+                                        order: order,
                                         showBorder: true,
-                                        displayStatus: widget.isCreatedDeals
-                                            ? _orders[index].statusName
-                                            : _orders[index].acceptStatusName,
+                                        displayStatus: widget.isPost
+                                            ? order.cancelId != null
+                                                ? L10n.of(context)!.cancelDeal
+                                                : order.statusName
+                                            : order.cancelRecord
+                                                        ?.where((e) => e.toString().contains('doer_id: ${user.id}'))
+                                                        .firstOrNull !=
+                                                    null
+                                                ? L10n.of(context)!.cancelDeal
+                                                : order.acceptStatusId != 20 &&
+                                                        order.acceptStatusId != 25 &&
+                                                        applied(order.applicantsId, user.id)
+                                                    ? L10n.of(context)!.waitingCandidate.replaceAll(RegExp(r'\.'), '')
+                                                    : order.acceptStatusName,
                                         onTap: () async {
                                           Widget page = await pagePresetByStatus(
                                             context: context,
-                                            order: _orders[index],
+                                            order: order,
                                             user: user,
-                                            isCreatedDeals: widget.isCreatedDeals,
+                                            cancelId: order.cancelId,
                                           );
                                           if (context.mounted) {
                                             Navigator.of(context).push(

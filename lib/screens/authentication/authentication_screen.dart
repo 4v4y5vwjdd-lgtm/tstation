@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/country_picker_dialog.dart';
-
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -16,10 +16,11 @@ import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
-
 import '../../widgets/screen/otp_input_screen.dart';
+
 import 'login_screen.dart';
 import 'register_pwd_screen.dart';
+import 'widgets/terms_form_field.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -57,9 +58,8 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       }
 
       if (res.data!['is_registered']) {
-        Navigator.push(
-          context,
-          MaterialPageRoute<void>(
+        Navigator.of(context).push(
+          MaterialPageRoute(
             builder: (BuildContext context) => LoginScreen(
               phoneNumber: phoneNumber,
             ),
@@ -73,7 +73,8 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
               context,
               MaterialPageRoute(
                 builder: (context) => OtpInputScreen(
-                  phoneNumber: phoneNumber,
+                  countryCode: phoneNumber.countryCode,
+                  number: phoneNumber.number,
                   title: L10n.of(context)!.newAccReg,
                   onCompleted: (pin) async {
                     var res_ = await Api().post(
@@ -115,16 +116,20 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(
+            Icons.close,
+            color: Colors.black,
+          ),
           onPressed: () {
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                 builder: (context) {
-                  return DealAppLayout(index: 0);
+                  return const DealAppLayout(index: 0);
                 },
               ),
               (route) => false,
@@ -151,7 +156,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  L10n.of(context)!.welcome,
+                  L10n.of(context)!.loginRegister,
                   style: const TextStyle(fontSize: 24),
                 ),
                 const SizedBox(height: 48),
@@ -159,8 +164,12 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                         child: IntlPhoneField(
+                          dropdownIcon: Icon(
+                            Icons.arrow_drop_down,
+                            color: AppColor.primary,
+                          ),
                           autofocus: true,
                           invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                           initialCountryCode: AppLocalization.defaultCountry.code,
@@ -172,6 +181,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                           ),
                           languageCode: AppLocalization.currentLanguageCode,
                           decoration: UlDealInputDecoration(
+                            counterText: '',
                             label: Text(L10n.of(context)!.phoneNumber),
                             errorText: errorMsg?['phone'],
                             contentPadding: const EdgeInsets.only(bottom: 16.0),
@@ -189,9 +199,22 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                               number: _phoneNumber.number,
                             );
                           },
-                          // countries: AppLocalization.supportedCountries,
                         ),
                       ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                L10n.of(context)!.unregisterPhoneNumber,
+                                style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const TermsCheckboxFormField(),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -203,9 +226,10 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                   heroTag: null,
                                   elevation: 0,
                                   highlightElevation: 0,
-                                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                                  backgroundColor: AppColor.primary,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   onPressed: () {
+                                    if (!_formKey.currentState!.validate()) return;
                                     if (_phoneNumber.number.isEmpty) {
                                       AppToast.alert('請先輸入電話號碼');
                                       setState(() {

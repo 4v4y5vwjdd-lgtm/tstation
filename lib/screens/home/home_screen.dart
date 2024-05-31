@@ -1,27 +1,26 @@
 import 'package:flutter/material.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-
 import 'package:provider/provider.dart';
 
-import '../../enums/category_type.dart';
+import '../../config/definition.dart';
 import '../../enums/network_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
-import '../../models/category.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/network.dart';
-import '../../widgets/category/category_selection_screen.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/network_aware.dart';
-
+import '../../widgets/tag/tag_selection_screen.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
+
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
 
@@ -38,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
+        /// Top search bar
         Container(
           height: 50,
           color: AppColor.primary.withOpacity(0.8),
@@ -45,11 +45,11 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(
-                      builder: (context) => DealAppLayout(
+                      builder: (context) => const DealAppLayout(
                         index: 1,
                         lastIndex: 0,
                       ),
@@ -86,9 +86,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => CategorySelectionScreen(
-                        max: 5,
-                        title: L10n.of(context)!.searchCategory,
+                      builder: (context) => TagSelectionScreen(
+                        canCreate: false,
+                        capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                         onSubmitted: (selectedOptions) {
                           SearchQuery query = SearchQuery(
                             sortingOptions: Map.fromIterable(
@@ -97,8 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           );
                           query = query.copyWith(
-                            categories: Optional(selectedOptions),
-                            searchCategory: Optional(true),
+                            tags: Optional(selectedOptions),
                             status: Optional(OrderStatus.dealerApply),
                           );
                           Navigator.of(context).push(
@@ -111,11 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       builder: (context) => DealAppLayout(
                                         index: 1,
                                         lastIndex: 0,
-                                        categories: selectedOptions
-                                            .map((e) => e.type == CategoryType.mainCategory
-                                                ? MainCategory(id: e.id, name: e.name)
-                                                : SubCategory(id: e.id, name: e.name))
-                                            .toList(),
+                                        tags: selectedOptions,
                                       ),
                                     ),
                                     (route) => false,
@@ -190,6 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+
+        /// Deals display
         Expanded(
           child: ScrollConfiguration(
             behavior: DisableScrollGlow(),
@@ -202,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // Call initState again -> refresh the page to fetch the data again when connected
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
-                        builder: (context) => DealAppLayout(index: 0),
+                        builder: (context) => const DealAppLayout(index: 0),
                       ),
                       (route) => false,
                     );

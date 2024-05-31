@@ -4,14 +4,15 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
-import '../../widgets/category/category_selection_screen.dart';
 import '../../widgets/navigation.dart';
+import '../../widgets/tag/tag_selection_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -33,6 +34,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColor.primary,
         elevation: 0.0,
         title: Text(
           L10n.of(context)!.pwdSetting,
@@ -62,17 +64,31 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         autofocus: true,
                         controller: _pwdController,
                         validator: (value) {
-                          if (value == null || value.isEmpty || value.length < 6) {
+                          if (value == null || value.isEmpty || value.length < 6 || value.length > 16) {
                             return L10n.of(context)!.pwdRequirement;
+                          }
+                          if (!RegExp(r'[a-zA-Z]').hasMatch(value) || !RegExp(r'[0-9]').hasMatch(value)) {
+                            return L10n.of(context)!.passwordRule;
                           }
                           return null;
                         },
                         obscureText: isObsure[0],
                         decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.all(8),
+                          filled: true,
+                          fillColor: Colors.white,
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: AppColor.paragraph.withOpacity(0.7),
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.pwd,
                           labelStyle: TextStyle(
-                            color: AppColor.theme,
+                            color: AppColor.primary,
                             fontSize: 16,
                           ),
                           errorMaxLines: 2,
@@ -92,7 +108,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                       ),
                     ),
                     const SizedBox(
-                      height: 12,
+                      height: 25,
                     ),
                     SizedBox(
                       width: MediaQuery.of(context).size.width,
@@ -106,10 +122,21 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         },
                         obscureText: isObsure[1],
                         decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.all(8),
+                          filled: true,
+                          fillColor: Colors.white,
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: AppColor.paragraph.withOpacity(0.7),
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
                           floatingLabelBehavior: FloatingLabelBehavior.always,
                           labelText: L10n.of(context)!.confirmPwd,
                           labelStyle: TextStyle(
-                            color: AppColor.theme,
+                            color: AppColor.primary,
                             fontSize: 16,
                           ),
                           suffixIcon: IconButton(
@@ -127,6 +154,16 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      L10n.of(context)!.pwdTip,
+                      style: TextStyle(
+                        color: AppColor.paragraph,
+                        fontSize: 14,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -141,7 +178,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                 heroTag: null,
                 elevation: 0,
                 highlightElevation: 0,
-                backgroundColor: AppColor.primary.withOpacity(0.7),
+                backgroundColor: AppColor.primary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                 onPressed: () async {
                   closeKeyboard();
@@ -167,14 +204,14 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                     if (context.mounted) {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
-                          builder: (context) => CategorySelectionScreen(
-                            max: 5,
+                          builder: (context) => TagSelectionScreen(
+                            capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                             canSkip: true,
+                            canCreate: false,
                             title: L10n.of(context)!.chooseInterest,
-                            description: L10n.of(context)!.maxInterest,
+                            description: L10n.of(context)!.maxInterest(10),
                             onSubmitted: (selectedOptions) async {
-                              String interest =
-                                  selectedOptions.map((e) => jsonEncode({e.type.queryText: e.id})).toList().toString();
+                              String interest = selectedOptions.map((e) => jsonEncode(e.text)).toList().toString();
                               var res = await Api().put(
                                 path: '/api/user',
                                 payload: {
@@ -190,7 +227,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                                     Navigator.of(context).pushAndRemoveUntil(
                                       MaterialPageRoute(
                                         builder: (context) {
-                                          return DealAppLayout(index: 4);
+                                          return const DealAppLayout(index: 4);
                                         },
                                       ),
                                       (route) => false,

@@ -1,17 +1,25 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:collection/collection.dart';
+import 'package:get_it/get_it.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../utils/toast.dart';
+import '../../config/definition.dart';
+import '../../enums/page_component.dart';
+import '../../enums/verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
 import '../../models/order.dart';
+import '../../models/tag.dart';
+import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
@@ -19,8 +27,9 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/validation.dart';
-import '../../widgets/category/components/category_form_field.dart';
-import '../../widgets/category/components/category_option.dart';
+import '../../widgets/tag/component/tag_form_field.dart';
+import '../user_profile/deal_record/application_selection/application_selection_screen.dart';
+import '../user_profile/deal_record/payment_process_detail_screen.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
 import 'models/new_order.dart';
@@ -28,6 +37,7 @@ import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
 
+/// Create and update order
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key, this.order});
 
@@ -39,22 +49,24 @@ class OrderScreen extends StatefulWidget {
 
 class _OrderScreenState extends State<OrderScreen> {
   final _formKey = GlobalKey<FormState>();
+  final User user = GetIt.instance.get<User>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  List<CategoryOption> _selectedCategories = [];
+  List<Tag>? _selectedTags = [];
   List<File>? _selectedImages = [];
   Address? _selectedAddress;
   bool _isLoading = true;
-
+  bool _notUpdated = false;
+  final _keyboardController = KeyboardDetectionController();
   NewOrder _getOrder() {
     return NewOrder(
       title: _titleController.text,
       price: double.tryParse(_priceController.text),
-      categories: _selectedCategories,
       details: _contentController.text,
       images: _selectedImages,
       address: _selectedAddress,
+      tags: _selectedTags,
     );
   }
 
@@ -64,6 +76,7 @@ class _OrderScreenState extends State<OrderScreen> {
     _priceController.text = widget.order?.price.toString() ?? '';
     _contentController.text = widget.order?.details ?? '';
     _selectedAddress = widget.order?.address;
+    _selectedTags = widget.order?.tags;
     super.initState();
   }
 
@@ -77,251 +90,340 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(
-          widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.createDeal,
-          style: const TextStyle(fontSize: 18.0, color: Colors.white),
-        ),
-        centerTitle: true,
-      ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TitledTextFormField(
-                  title: Text(L10n.of(context)!.title),
-                  field: TextFormField(
-                    maxLength: 30,
-                    controller: _titleController,
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    textInputAction: TextInputAction.done,
-                    onChanged: (_) => setState(() {
-                      // to update the counterText
-                    }),
-                    decoration: OlDealInputDecoration(
-                      counterText: '${_titleController.text.length} / 30',
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 10.0,
-                        horizontal: 10.0,
-                      ),
-                    ),
-                    validator: (String? value) {
-                      if (value == null || value.trim().length < 5) {
-                        return L10n.of(context)!.orderTitleAlert;
-                      }
-                      return null;
-                    },
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 6.0),
-                ),
-                TitledTextFormField(
-                  title: Text(L10n.of(context)!.price),
-                  field: TextFormField(
-                    controller: _priceController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-                    ],
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    textInputAction: TextInputAction.done,
-                    decoration: OlDealInputDecoration(
-                      label: Text(L10n.of(context)!.hkd),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 10.0,
-                        horizontal: 10.0,
-                      ),
-                    ),
-                    validator: (String? value) {
-                      if (value == '' || value == null) {
-                        return L10n.of(context)!.required;
-                      }
-                      if (!isNumeric(value)) {
-                        return L10n.of(context)!.inputNumber;
-                      }
-                      if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
-                        return L10n.of(context)!.priceLimit;
-                      }
-                      return null;
-                    },
-                  ),
-                  padding: const EdgeInsets.only(bottom: 6),
-                ),
-                TitledTextFormField(
-                  title: Text(L10n.of(context)!.category),
-                  field: CategoryFormField(
-                    initialValues: widget.order?.categories,
-                    capacity: 5,
-                    boxHeight: 38,
-                    onChanged: (categories) => _selectedCategories = categories,
-                    onDeleted: (category) => _selectedCategories.remove(category),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 6.0),
-                ),
-                TitledTextFormField(
-                  title: Text(L10n.of(context)!.content),
-                  field: TextFormField(
-                    maxLength: 500,
-                    controller: _contentController,
-                    onChanged: (_) => setState(() {
-                      // to update the counterText
-                    }),
-                    maxLines: 5,
-                    keyboardType: TextInputType.multiline,
-                    decoration: OlDealInputDecoration(
-                      counterText: '${_contentController.text.length} / 500',
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 13.0,
-                        horizontal: 10.0,
-                      ),
-                    ),
-                    minLines: 5,
-                    validator: (String? value) => null,
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 6.0),
-                ),
-                TitledTextFormField(
-                  title: Text(L10n.of(context)!.photo),
-                  field: PhotoFormField(
-                    thumbnails: (widget.order?.thumbUrls.isNotEmpty ?? false) ? widget.order?.thumbUrls : null,
-                    initialValues: widget.order?.imageUrls != null
-                        ? {
-                            'imageUrls': widget.order?.imageUrls,
-                            'imageNames': widget.order?.imageNames,
-                          }
-                        : null,
-                    boxWidth: 120,
-                    boxHeight: 120,
-                    onChanged: (images) => _selectedImages = images,
-                    onLoaded: (isLoading) {
-                      setState(() {
-                        _isLoading = isLoading;
-                      });
-                    },
-                  ),
-                  padding: EdgeInsets.zero,
-                ),
-                const SizedBox(
-                  height: 5,
-                ),
-                AddressSelectionButton(
-                  context: context,
-                  order: _getOrder(),
-                  onChanged: (order) => _selectedAddress = order.address,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return KeyboardDetection(
+      controller: _keyboardController,
+      child: GestureDetector(
+        onTap: () {
+          closeKeyboard();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            backgroundColor: AppColor.primary,
+            elevation: 0.0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            title: Text(
+              widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.createDeal,
+              style: const TextStyle(fontSize: 18.0, color: Colors.white),
+            ),
+            centerTitle: true,
+          ),
+          body: ScrollConfiguration(
+            behavior: DisableScrollGlow(),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: FloatingActionButton.extended(
-                        onPressed: _isLoading
-                            ? null
-                            : () async {
-                                closeKeyboard();
-                                if (!_formKey.currentState!.validate()) return;
-                                context.loaderOverlay.show();
-                                await updateDeal(context).then((dealId) async {
-                                  if (dealId != null) {
-                                    if (context.mounted) {
-                                      await Order.unpublishDeal(
-                                        context,
-                                        id: dealId,
-                                        fromCreate: true,
-                                        edit: widget.order != null,
-                                      );
-                                    }
-                                  }
-                                  if (context.mounted) {
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                      ),
-                                    );
-                                    context.loaderOverlay.hide();
-                                  }
-                                });
-                              },
-                        heroTag: null,
-                        elevation: 0,
-                        highlightElevation: 0,
-                        backgroundColor:
-                            _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary.withOpacity(0.7),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        label: Text(
-                          L10n.of(context)!.draft,
-                          style: TextStyle(
-                            color: _isLoading ? AppColor.paragraph.withOpacity(0.7) : AppColor.paragraph,
-                          ),
+                    TitledTextFormField(
+                      title: Text(
+                        L10n.of(context)!.title,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
                         ),
                       ),
+                      field: TextFormField(
+                        maxLength: 30,
+                        controller: _titleController,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        textInputAction: TextInputAction.done,
+                        onChanged: (_) => setState(() {
+                          // to update the counterText
+                        }),
+                        decoration: OlDealInputDecoration(
+                          counterText: '${_titleController.text.length} / 30',
+                          counterStyle: TextStyle(
+                            color: AppColor.paragraph,
+                          ),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10.0,
+                            horizontal: 10.0,
+                          ),
+                        ),
+                        validator: (String? value) {
+                          if (value == null || value.trim().length < 5) {
+                            return L10n.of(context)!.orderTitleAlert;
+                          }
+                          return null;
+                        },
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 4.0),
-                      child: SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.6,
-                        child: FloatingActionButton.extended(
-                          onPressed: _isLoading
-                              ? null
-                              : () async {
-                                  closeKeyboard();
-                                  if (!_formKey.currentState!.validate()) return;
-                                  context.loaderOverlay.show();
-                                  await updateDeal(context).then((dealId) async {
-                                    if (dealId != null) {
-                                      if (context.mounted) {
+                    TitledTextFormField(
+                      title: Text(
+                        L10n.of(context)!.price,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+                      field: TextFormField(
+                        controller: _priceController,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                        ],
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        textInputAction: TextInputAction.done,
+                        decoration: OlDealInputDecoration(
+                          label: Text(L10n.of(context)!.hkd),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10.0,
+                            horizontal: 10.0,
+                          ),
+                        ),
+                        validator: (String? value) {
+                          if (value == '' || value == null) {
+                            return L10n.of(context)!.required;
+                          }
+                          if (!isNumeric(value)) {
+                            return L10n.of(context)!.inputNumber;
+                          }
+                          if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
+                            return L10n.of(context)!.priceLimit;
+                          }
+                          return null;
+                        },
+                      ),
+                      padding: const EdgeInsets.only(bottom: 6),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const PaymentProcessDetailScreen(),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Icon(
+                            Symbols.chevron_right,
+                            color: AppColor.paragraph,
+                            size: 15,
+                          ),
+                        ],
+                      ),
+                    ),
+                    TitledTextFormField(
+                      title: Text(
+                        '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+                      field: TagFormField(
+                        initialValues: widget.order?.tags,
+                        capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
+                        boxHeight: 30,
+                        onChanged: (values) {
+                          _selectedTags = values.toList();
+                        },
+                        onDeleted: (values) {
+                          setState(() {
+                            _selectedTags!.remove(values);
+                          });
+                        },
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    ),
+                    TitledTextFormField(
+                      title: Text(
+                        L10n.of(context)!.content,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+                      field: TextFormField(
+                        maxLength: 500,
+                        controller: _contentController,
+                        onChanged: (_) => setState(() {
+                          // to update the counterText
+                        }),
+                        maxLines: 5,
+                        keyboardType: TextInputType.multiline,
+                        decoration: OlDealInputDecoration(
+                          counterText: '${_contentController.text.length} / 500',
+                          counterStyle: TextStyle(
+                            color: AppColor.paragraph,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 13.0,
+                            horizontal: 10.0,
+                          ),
+                        ),
+                        minLines: 5,
+                        validator: (String? value) => null,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    ),
+                    TitledTextFormField(
+                      title: Text(
+                        L10n.of(context)!.photo,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+                      field: PhotoFormField(
+                        keyboardController: _keyboardController,
+                        thumbnails: (widget.order?.thumbUrls.isNotEmpty ?? false) ? widget.order?.thumbUrls : null,
+                        initialValues: widget.order?.imageUrls != null
+                            ? {
+                                'imageUrls': widget.order?.imageUrls,
+                                'imageNames': widget.order?.imageNames,
+                              }
+                            : null,
+                        boxWidth: 120,
+                        boxHeight: 120,
+                        onChanged: (images) => _selectedImages = images,
+                        onLoaded: (isLoading) {
+                          setState(() {
+                            _isLoading = isLoading;
+                          });
+                        },
+                      ),
+                      padding: EdgeInsets.zero,
+                    ),
+                    const SizedBox(
+                      height: 5,
+                    ),
+                    AddressSelectionButton(
+                      context: context,
+                      order: _getOrder(),
+                      onChanged: (order) => _selectedAddress = order.address,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if ((widget.order?.statusId == 11 || widget.order == null) ||
+                            widget.order?.verify == VerifyStatus.warning ||
+                            widget.order?.verify == VerifyStatus.checking)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 5.0),
+                            child: SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.3,
+                              child: FloatingActionButton.extended(
+                                onPressed: _isLoading
+                                    ? null
+                                    : () async {
+                                        closeKeyboard();
+                                        if (!_formKey.currentState!.validate()) return;
+                                        await user.updateUserStatus();
+                                        if (!context.mounted) return;
+                                        if (!user.active) {
+                                          genericDialog(
+                                            context: context,
+                                            title: L10n.of(context)!.cannotCreate,
+                                            msg: L10n.of(context)!.inactiveUser,
+                                          );
+                                          return;
+                                        }
+                                        context.loaderOverlay.show();
+                                        await updateDeal(context).then((dealId) async {
+                                          if (!context.mounted) return;
+                                          Navigator.of(context).pushReplacement(
+                                            MaterialPageRoute(
+                                              builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                            ),
+                                          );
+                                          if (!context.mounted) return;
+                                          context.loaderOverlay.hide();
+                                        });
+                                      },
+                                heroTag: null,
+                                elevation: 0,
+                                highlightElevation: 0,
+                                backgroundColor: _isLoading ? AppColor.secondary.withOpacity(0.3) : AppColor.secondary,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                label: Text(
+                                  L10n.of(context)!.draft,
+                                  style: TextStyle(
+                                    color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        Expanded(
+                          child: FloatingActionButton.extended(
+                            onPressed: _isLoading
+                                ? null
+                                : () async {
+                                    closeKeyboard();
+                                    if (!_formKey.currentState!.validate()) return;
+                                    await user.updateUserStatus();
+                                    if (!context.mounted) return;
+                                    if (!user.active) {
+                                      genericDialog(
+                                        context: context,
+                                        title: L10n.of(context)!.cannotCreate,
+                                        msg: L10n.of(context)!.inactiveUser,
+                                      );
+                                      return;
+                                    }
+                                    context.loaderOverlay.show();
+                                    await updateDeal(context).then((dealId) async {
+                                      if (!_notUpdated && dealId != null) {
+                                        if (!context.mounted) return;
                                         await Order.publishDeal(
                                           context,
                                           id: dealId,
                                           fromCreate: true,
                                           edit: widget.order != null,
                                         );
+
+                                        if (!context.mounted) return;
+                                        Navigator.of(context).pushReplacement(
+                                          MaterialPageRoute(
+                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                          ),
+                                        );
                                       }
-                                    }
-                                    if (context.mounted) {
-                                      Navigator.of(context).pushReplacement(
-                                        MaterialPageRoute(
-                                          builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                                        ),
-                                      );
                                       context.loaderOverlay.hide();
-                                    }
-                                  });
-                                },
-                          heroTag: null,
-                          elevation: 0,
-                          highlightElevation: 0,
-                          backgroundColor:
-                              _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary.withOpacity(0.7),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                          label: Text(
-                            L10n.of(context)!.publish,
-                            style: TextStyle(
-                              color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                                    });
+                                  },
+                            heroTag: null,
+                            elevation: 0,
+                            highlightElevation: 0,
+                            backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                            label: Text(
+                              L10n.of(context)!.publish,
+                              style: TextStyle(
+                                color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 15,
                     ),
                   ],
                 ),
-                const SizedBox(
-                  height: 15,
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -367,6 +469,32 @@ class _OrderScreenState extends State<OrderScreen> {
         completer.complete(null);
       }
     } else {
+      await Order.getDealById(
+        context: context,
+        ids: widget.order!.id,
+      ).then((deal) {
+        if (deal.applicantsId != null && deal.applicantsId!.isNotEmpty) {
+          context.loaderOverlay.hide();
+          genericDialog(
+            context: context,
+            title: L10n.of(context)!.cantEdit,
+            msg: L10n.of(context)!.userApplying,
+            buttonText: L10n.of(context)!.checkNow,
+            onDismissed: () async {
+              await Order.getDealById(context: context, ids: deal.id).then((newOrder) {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => ApplicationSelectionScreen(order: newOrder),
+                  ),
+                );
+              });
+            },
+          );
+          setState(() {
+            _notUpdated = true;
+          });
+        }
+      });
       var order = _getOrder().toJson()..removeWhere((k, v) => v == null);
       order['id'] = widget.order!.id;
       if (const DeepCollectionEquality().equals(_getOrder().address?.toJson(), widget.order?.address?.toJson())) {
@@ -380,17 +508,9 @@ class _OrderScreenState extends State<OrderScreen> {
           order['address']['city_code'] = null;
         }
       }
-      bool categoryUpdate = _getOrder().categories?.length != widget.order!.categories.length;
-      if (!categoryUpdate) {
-        for (int i = 0; i < widget.order!.categories.length; i++) {
-          if (_getOrder().categories?[i].name != widget.order!.categories[i].name) {
-            categoryUpdate = true;
-            break;
-          }
-        }
-      }
-      if (!categoryUpdate) {
-        order['categories'] = null;
+      if (const DeepCollectionEquality().equals(_getOrder().tags, widget.order?.tags)) {
+        // To indicate that the tags do not need to be updated
+        order['tags'] = null;
       }
       try {
         await Api()

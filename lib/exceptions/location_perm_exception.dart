@@ -1,0 +1,1 @@
+class LocationPermException implements Exception {}

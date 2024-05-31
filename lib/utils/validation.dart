@@ -26,14 +26,14 @@ bool isAlpha(dynamic s) {
   }
 }
 
-/// Checks if [s] is composed with alphabets or numbers.
+/// Checks if [s] contains special charaters, return false if it does.
 ///
 /// Spaces is accepted and empty string will resulted in true
-bool isAlphaNumeric(dynamic s) {
+bool noSpecialChars(dynamic s) {
   if (s.runtimeType == num || s.runtimeType == int || s.runtimeType == double) {
     return true;
   } else if (s.runtimeType == String) {
-    return RegExp(r'^[a-zA-Z0-9 ]*$').hasMatch(s);
+    return RegExp(r'^[\u4E00-\u9FFFa-zA-Z0-9 ]*$').hasMatch(s);
   } else {
     return false;
   }

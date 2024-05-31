@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../config/definition.dart';
+import '../enums/preset_address_type.dart';
 import '../exceptions/google_map_api_disabled_exception.dart';
 import '../l10n/l10n.dart';
 import '../models/address.dart';
@@ -10,6 +12,7 @@ import '../styles/scroll_behavior.dart';
 import '../utils/location.dart';
 import '../utils/toast.dart';
 
+/// Search text field with auto complete
 class PlaceSearchBox extends StatelessWidget {
   const PlaceSearchBox({
     super.key,
@@ -46,6 +49,8 @@ class PlaceSearchBox extends StatelessWidget {
   String _getDisplayString(Address address) {
     if (address.runtimeType == MapAddress) {
       return '${address.name}, ${(address as MapAddress).formattedAddress}';
+    } else if (address is PresetAddress) {
+      return address.name.get(AppLocalization.currentLocale!);
     } else {
       return '${address.name}';
     }
@@ -81,6 +86,7 @@ class PlaceSearchBox extends StatelessWidget {
             return locationSearchAutoComplete(
               context,
               textEditingValue.text,
+              PresetAddressType.street,
             );
           }
         },
@@ -135,8 +141,7 @@ class PlaceSearchBox extends StatelessWidget {
             ),
           );
         },
-        optionsViewBuilder:
-            (BuildContext context, AutocompleteOnSelected<Address> onSelected, Iterable<Address> options) {
+        optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<Address> onSelected, Iterable<Address> options) {
           return Align(
             alignment: Alignment.topLeft,
             child: ConstrainedBox(

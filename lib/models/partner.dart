@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../utils/toast.dart';
+import '../config/definition.dart';
+import '../enums/apply_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
+
 import 'user_title.dart';
-import '../../../utils/toast.dart';
 
 class Partner {
   final int id;
@@ -19,9 +22,12 @@ class Partner {
   final String registerDate;
   final String? email;
   final String? description;
+  final Map<String, dynamic>? scores;
   final bool showTitle;
   final bool showAge;
+  final ApplyStatus applyStatus;
 
+  /// Other user, can also be used to passed user's attributes into some screen
   Partner({
     required this.id,
     required this.username,
@@ -34,12 +40,14 @@ class Partner {
     required this.description,
     required this.avatar,
     this.applyTimestamp,
+    this.scores,
     required this.showTitle,
     required this.showAge,
+    required this.applyStatus,
   });
 
   static Partner fromJson(Map<String, dynamic> json) {
-    Map<String, dynamic> userData = json['user'];
+    Map<String, dynamic> userData = json['user'] ?? json;
     return Partner(
       id: userData['id'],
       username: userData['username'],
@@ -52,8 +60,10 @@ class Partner {
       description: userData['des'],
       avatar: userData['photo_url'],
       applyTimestamp: json['timestamp'],
+      scores: json['scores'],
       showAge: userData['show_age'] == 1,
       showTitle: userData['show_title'] == 1,
+      applyStatus: ApplyStatus.fromFieldName(json['applyStatus']),
     );
   }
 
@@ -63,6 +73,9 @@ class Partner {
   }) async {
     var res = await Api().get(
       path: '/api/review/score/$id',
+      queries: {
+        'country_code': AppLocalization.currentCountryCode,
+      },
     );
     if (res?.success ?? false) {
       return res!.data!;

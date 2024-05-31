@@ -94,7 +94,7 @@ abstract class L10n {
     Locale('zh', 'HK')
   ];
 
-  /// Navagation bar description
+  /// No description provided for @homePage.
   ///
   /// In en, this message translates to:
   /// **'Home'**
@@ -112,11 +112,11 @@ abstract class L10n {
   /// **'Task Fee'**
   String get taskFee;
 
-  /// No description provided for @blueCircle.
+  /// No description provided for @withinCircle.
   ///
   /// In en, this message translates to:
-  /// **'You must be within the blue circle on the map to apply for this deal'**
-  String get blueCircle;
+  /// **'You must be within the circle on the map to apply for this deal'**
+  String get withinCircle;
 
   /// No description provided for @location.
   ///
@@ -277,7 +277,7 @@ abstract class L10n {
   /// No description provided for @pReply.
   ///
   /// In en, this message translates to:
-  /// **'Reply'**
+  /// **'Reply/Cancel'**
   String get pReply;
 
   /// No description provided for @pComplete.
@@ -388,11 +388,11 @@ abstract class L10n {
   /// **'Username cannot exceed 10 characters'**
   String get username10Char;
 
-  /// No description provided for @username5Char.
+  /// No description provided for @username2Char.
   ///
   /// In en, this message translates to:
-  /// **'Username must contain at least 5 characters'**
-  String get username5Char;
+  /// **'Username must contain at least 2 characters'**
+  String get username2Char;
 
   /// No description provided for @usernameNoSpace.
   ///
@@ -625,7 +625,7 @@ abstract class L10n {
   /// No description provided for @transactionNumber.
   ///
   /// In en, this message translates to:
-  /// **'Transaction Number'**
+  /// **'Deal ID'**
   String get transactionNumber;
 
   /// No description provided for @createdAt.
@@ -667,8 +667,8 @@ abstract class L10n {
   /// No description provided for @finishTimeLimit.
   ///
   /// In en, this message translates to:
-  /// **'You need to wait for at least 30 minutes to confirm <Complete deal>. If you\'ve completed the deal within 30 minutes please contact the dealer to confirm.'**
-  String get finishTimeLimit;
+  /// **'The <Complete deal> button will only be available after {mins} minutes. If you\'ve completed the deal within {mins} minutes please contact the dealer to confirm.'**
+  String finishTimeLimit(Object mins);
 
   /// No description provided for @proposeCancelDeal.
   ///
@@ -703,7 +703,7 @@ abstract class L10n {
   /// No description provided for @afterCancelDealTip.
   ///
   /// In en, this message translates to:
-  /// **'After cancelling the deal, its status will be changed to <To Be Applied>'**
+  /// **'After cancelling the deal, the full payment amount will be refunded to your account.'**
   String get afterCancelDealTip;
 
   /// No description provided for @cancelReasons.
@@ -766,11 +766,11 @@ abstract class L10n {
   /// **'Detail Response'**
   String get detailResponse;
 
-  /// No description provided for @disagree.
+  /// No description provided for @reject.
   ///
   /// In en, this message translates to:
-  /// **'Disagree'**
-  String get disagree;
+  /// **'Reject'**
+  String get reject;
 
   /// No description provided for @propose.
   ///
@@ -1297,7 +1297,7 @@ abstract class L10n {
   /// No description provided for @total.
   ///
   /// In en, this message translates to:
-  /// **'Total '**
+  /// **'Total'**
   String get total;
 
   /// No description provided for @acceptApplication.
@@ -1321,7 +1321,7 @@ abstract class L10n {
   /// No description provided for @selectPaymentMethod.
   ///
   /// In en, this message translates to:
-  /// **'Select the payment method: '**
+  /// **'Select the payment method'**
   String get selectPaymentMethod;
 
   /// No description provided for @userTitle2.
@@ -1390,12 +1390,6 @@ abstract class L10n {
   /// **'You are not logged in'**
   String get notLoggedIn;
 
-  /// No description provided for @agree.
-  ///
-  /// In en, this message translates to:
-  /// **'Agree'**
-  String get agree;
-
   /// No description provided for @reason.
   ///
   /// In en, this message translates to:
@@ -1429,7 +1423,7 @@ abstract class L10n {
   /// No description provided for @pwdRequirement.
   ///
   /// In en, this message translates to:
-  /// **'Password must compose of at least 6 characters that are alphabets, numbers, or special characters'**
+  /// **'Password must compose of 6-16 characters'**
   String get pwdRequirement;
 
   /// No description provided for @pwdSetting.
@@ -1459,7 +1453,7 @@ abstract class L10n {
   /// No description provided for @cannotApplyTip.
   ///
   /// In en, this message translates to:
-  /// **'You have already applied for this deal twice / You or the dealer have cooperated and cancelled this deal before'**
+  /// **'You have already applied for this deal twice or cancelled this deal before'**
   String get cannotApplyTip;
 
   /// No description provided for @priceLimit.
@@ -1510,11 +1504,11 @@ abstract class L10n {
   /// **'This deal is warned by the admin as it failed the verification process.'**
   String get dealWarned;
 
-  /// No description provided for @dealInvisible.
+  /// No description provided for @dealWarnedEdit.
   ///
   /// In en, this message translates to:
-  /// **'This deal is invisible to other users as it failed the verification process.'**
-  String get dealInvisible;
+  /// **'This deal contains inappropriate content, please edit immediately.'**
+  String get dealWarnedEdit;
 
   /// No description provided for @selectLocation.
   ///
@@ -1720,29 +1714,53 @@ abstract class L10n {
   /// **'The deal status will be automatically changed to <To Be Applied>'**
   String get changeToApply;
 
-  /// No description provided for @proposeNotCompleteCount.
+  /// No description provided for @proposeTime.
   ///
   /// In en, this message translates to:
-  /// **'Not complete count'**
-  String get proposeNotCompleteCount;
+  /// **'Propose Time'**
+  String get proposeTime;
 
-  /// No description provided for @noRespondTip.
+  /// No description provided for @dealerNoRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'If you failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.'**
-  String get noRespondTip;
+  /// **'If you failed to respond within the timeframe, the system will automatically confirm that the deal has been completed.'**
+  String get dealerNoRespondTip;
 
-  /// No description provided for @noRespondTip2.
+  /// No description provided for @doerNoRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'If doer failed to respond within 3 days, the system will automatically confirm that the deal has not been completed.'**
-  String get noRespondTip2;
+  /// **'If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.'**
+  String get doerNoRespondTip;
 
-  /// No description provided for @agreeNotCompleteTip.
+  /// No description provided for @dealerWaitingRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'Agreeing means that the deal has not been completed and therefore no task fee will be paid.'**
-  String get agreeNotCompleteTip;
+  /// **'Please wait patiently for the doer\'s response. If the doer does not respond, the system will automatically confirm that the deal has failed.'**
+  String get dealerWaitingRespondTip;
+
+  /// No description provided for @doerWaitingRespondTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait patiently for the dealer\'s response. If the dealer does not respond, the system will automatically confirm that the deal is completed.'**
+  String get doerWaitingRespondTip;
+
+  /// No description provided for @waitingRespond.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait for {partner}\'s response'**
+  String waitingRespond(Object partner);
+
+  /// No description provided for @doerAgreeNotCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting means that the deal has not been completed and therefore no task fee will be paid.'**
+  String get doerAgreeNotCompleteTip;
+
+  /// No description provided for @dealerAgreeNotCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting means that the deal has been completed.'**
+  String get dealerAgreeNotCompleteTip;
 
   /// No description provided for @selectRatingException.
   ///
@@ -1796,7 +1814,7 @@ abstract class L10n {
   ///
   /// In en, this message translates to:
   /// **'Waiting for {by}\'s reply...'**
-  String waitForRespond(String by);
+  String waitForRespond(Object by);
 
   /// No description provided for @cantComplete.
   ///
@@ -1825,7 +1843,7 @@ abstract class L10n {
   /// No description provided for @findSomeGoodStuff.
   ///
   /// In en, this message translates to:
-  /// **'Find some good stuff...'**
+  /// **'What to pick up today...'**
   String get findSomeGoodStuff;
 
   /// No description provided for @noMore.
@@ -1972,6 +1990,12 @@ abstract class L10n {
   /// **'Are you sure you want to unfavorite?'**
   String get sureToUnfavorite;
 
+  /// No description provided for @sureUnpublish.
+  ///
+  /// In en, this message translates to:
+  /// **'The deal will be saved in draft, and the status will be updated to To Be Published.'**
+  String get sureUnpublish;
+
   /// No description provided for @selectAll.
   ///
   /// In en, this message translates to:
@@ -1994,7 +2018,7 @@ abstract class L10n {
   ///
   /// In en, this message translates to:
   /// **'You can draft or publish at most {count} deals.'**
-  String createTip(String count);
+  String createTip(Object count);
 
   /// No description provided for @chooseInterest.
   ///
@@ -2005,8 +2029,8 @@ abstract class L10n {
   /// No description provided for @maxInterest.
   ///
   /// In en, this message translates to:
-  /// **'You can choose 5 interests at maximum'**
-  String get maxInterest;
+  /// **'You can choose {count} interests at maximum'**
+  String maxInterest(Object count);
 
   /// No description provided for @skip.
   ///
@@ -2089,8 +2113,8 @@ abstract class L10n {
   /// No description provided for @reviewPublish.
   ///
   /// In en, this message translates to:
-  /// **'Your review will be published after {count} days, or once the {user} leaves you a review.'**
-  String reviewPublish(Object count, Object user);
+  /// **'The user needs to leave you a review first, or wait 3 to 14 days before publishing it on their personal profile.'**
+  String get reviewPublish;
 
   /// No description provided for @receiveReview.
   ///
@@ -2107,7 +2131,7 @@ abstract class L10n {
   /// No description provided for @goToReview.
   ///
   /// In en, this message translates to:
-  /// **'Review'**
+  /// **'Review Now'**
   String get goToReview;
 
   /// No description provided for @youReceive.
@@ -2146,18 +2170,6 @@ abstract class L10n {
   /// **'Your Location'**
   String get yourLocation;
 
-  /// No description provided for @dealer2.
-  ///
-  /// In en, this message translates to:
-  /// **'Dealer'**
-  String get dealer2;
-
-  /// No description provided for @doer2.
-  ///
-  /// In en, this message translates to:
-  /// **'Doer'**
-  String get doer2;
-
   /// No description provided for @failedTime.
   ///
   /// In en, this message translates to:
@@ -2173,7 +2185,7 @@ abstract class L10n {
   /// No description provided for @publishedDeal.
   ///
   /// In en, this message translates to:
-  /// **'Published Deals'**
+  /// **'Published'**
   String get publishedDeal;
 
   /// No description provided for @waitForRespond2.
@@ -2187,6 +2199,642 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Deal Status'**
   String get dealStatus;
+
+  /// No description provided for @totalApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {Total: 1 application} other {Total: {count} applications}}'**
+  String totalApplication(num count);
+
+  /// No description provided for @dealer2.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer'**
+  String get dealer2;
+
+  /// No description provided for @doer2.
+  ///
+  /// In en, this message translates to:
+  /// **'Doer'**
+  String get doer2;
+
+  /// No description provided for @paymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Details'**
+  String get paymentDetails;
+
+  /// No description provided for @selectDoer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Doer'**
+  String get selectDoer;
+
+  /// No description provided for @createNewTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Tag'**
+  String get createNewTag;
+
+  /// No description provided for @selectTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Tags'**
+  String get selectTags;
+
+  /// No description provided for @maxTags.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {You can select 1 tag at maximum} other {You can select {count} tags at maximum}}'**
+  String maxTags(num count);
+
+  /// No description provided for @tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tags;
+
+  /// No description provided for @selectedTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Tags'**
+  String get selectedTags;
+
+  /// No description provided for @searchTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or Create Tag...'**
+  String get searchTag;
+
+  /// No description provided for @selectTagOrCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Tags/Categories'**
+  String get selectTagOrCategory;
+
+  /// No description provided for @maxTagsException.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of tags selected has reached the maximum.'**
+  String get maxTagsException;
+
+  /// No description provided for @tagNoSpecialChar.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag cannot contain any special character or emoji.'**
+  String get tagNoSpecialChar;
+
+  /// No description provided for @confirmPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Payment'**
+  String get confirmPayment;
+
+  /// No description provided for @paymentDetails2.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Details'**
+  String get paymentDetails2;
+
+  /// No description provided for @paymentProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment process details'**
+  String get paymentProcess;
+
+  /// No description provided for @confirming.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirming;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @dealInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal is inactive or has been deleted.'**
+  String get dealInactive;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @newVersionDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal has a newer version'**
+  String get newVersionDeal;
+
+  /// No description provided for @dealerEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'The dealer has edited the deal.'**
+  String get dealerEdited;
+
+  /// No description provided for @cantEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Edit'**
+  String get cantEdit;
+
+  /// No description provided for @userApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'There are users applying for this deal.'**
+  String get userApplying;
+
+  /// No description provided for @checkNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Now'**
+  String get checkNow;
+
+  /// No description provided for @turnOnLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enable device\'s location permission'**
+  String get turnOnLocation;
+
+  /// No description provided for @loginRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Login / Register'**
+  String get loginRegister;
+
+  /// No description provided for @unregisterPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Unregistered phone number will be registered automatically once it is authenticated.'**
+  String get unregisterPhoneNumber;
+
+  /// No description provided for @notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notification;
+
+  /// No description provided for @reviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please leave the other user a review before viewing'**
+  String get reviewFirst;
+
+  /// No description provided for @checkAfterReview.
+  ///
+  /// In en, this message translates to:
+  /// **'After you review the other user, your review of this deal will be published in your personal profile.'**
+  String get checkAfterReview;
+
+  /// No description provided for @cannotCancelApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Cancel Application'**
+  String get cannotCancelApply;
+
+  /// No description provided for @selectedAsDoer.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been selected as the doer.'**
+  String get selectedAsDoer;
+
+  /// No description provided for @cannotFinishDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Finish Deal'**
+  String get cannotFinishDeal;
+
+  /// No description provided for @doerCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The doer has cancelled the deal.'**
+  String get doerCancelled;
+
+  /// No description provided for @entire.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire '**
+  String get entire;
+
+  /// No description provided for @notCompleteTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The <Not Completed> button will only be available after {mins} minutes.'**
+  String notCompleteTimeLimit(Object mins);
+
+  /// No description provided for @overallRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall Rating'**
+  String get overallRating;
+
+  /// No description provided for @reviewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer'**
+  String get reviewer;
+
+  /// No description provided for @notSelectedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal is in progress. You are currently a pending candidate and you can cancel your application during this period.'**
+  String get notSelectedTip;
+
+  /// No description provided for @waitingCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting Candidate...'**
+  String get waitingCandidate;
+
+  /// No description provided for @dealIsClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The deal is closed.'**
+  String get dealIsClosed;
+
+  /// No description provided for @noPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t set the password.'**
+  String get noPassword;
+
+  /// No description provided for @markAllAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark All As Read'**
+  String get markAllAsRead;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must contains both alphabets and number'**
+  String get passwordRule;
+
+  /// No description provided for @pwdTip.
+  ///
+  /// In en, this message translates to:
+  /// **'6-16 charatcers, must contains both alphabets and number'**
+  String get pwdTip;
+
+  /// No description provided for @serviceFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Fee'**
+  String get serviceFee;
+
+  /// No description provided for @totalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Amount'**
+  String get totalAmount;
+
+  /// No description provided for @refundTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The refund will be transferred to your payment account within 2 to 5 business days.'**
+  String get refundTip;
+
+  /// No description provided for @refundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Amount'**
+  String get refundAmount;
+
+  /// No description provided for @refundId.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund ID'**
+  String get refundId;
+
+  /// No description provided for @cannotCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot cancel deal'**
+  String get cannotCancel;
+
+  /// No description provided for @doerFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Doer has finished'**
+  String get doerFinished;
+
+  /// No description provided for @dealerConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer has confirmed'**
+  String get dealerConfirmed;
+
+  /// No description provided for @partnerCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner has cancelled the deal'**
+  String get partnerCancelled;
+
+  /// No description provided for @cannotRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Remind'**
+  String get cannotRemind;
+
+  /// No description provided for @dealerNotComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer has complained not completed'**
+  String get dealerNotComplete;
+
+  /// No description provided for @goToReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply now'**
+  String get goToReply;
+
+  /// No description provided for @auth.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication'**
+  String get auth;
+
+  /// No description provided for @phoneAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number Authentication'**
+  String get phoneAuth;
+
+  /// No description provided for @pwdAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Authentication'**
+  String get pwdAuth;
+
+  /// No description provided for @noReview.
+  ///
+  /// In en, this message translates to:
+  /// **'No Review Yet'**
+  String get noReview;
+
+  /// No description provided for @cancelSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Sucessfully cancelled deal'**
+  String get cancelSuccess;
+
+  /// No description provided for @contPublishOrClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select to continue publishing or close the deal'**
+  String get contPublishOrClose;
+
+  /// No description provided for @contPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue Publishing'**
+  String get contPublish;
+
+  /// No description provided for @cannotNotComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot propose not complete'**
+  String get cannotNotComplete;
+
+  /// No description provided for @proposedReasons2.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed Reasons'**
+  String get proposedReasons2;
+
+  /// No description provided for @responseLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The response cannot be shorter than 10 characters.'**
+  String get responseLimit;
+
+  /// No description provided for @commentLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The comment cannot be shorter than 10 characters.'**
+  String get commentLimit;
+
+  /// No description provided for @respondNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Please respond now'**
+  String get respondNow;
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String timeLeft(Object time);
+
+  /// No description provided for @proposer.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposer'**
+  String get proposer;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
+
+  /// No description provided for @partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get partner;
+
+  /// No description provided for @goToSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Go To Settings'**
+  String get goToSettings;
+
+  /// No description provided for @cancelledPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled Partner'**
+  String get cancelledPartner;
+
+  /// No description provided for @gotCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Got Cancelled'**
+  String get gotCancelled;
+
+  /// No description provided for @completedDeal2.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completedDeal2;
+
+  /// No description provided for @cancelDeal2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelDeal2;
+
+  /// No description provided for @failedDeal2.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get failedDeal2;
+
+  /// No description provided for @confirmSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get confirmSubmit;
+
+  /// No description provided for @requestCsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Request customer service to review the dispute on this deal. Please note that customer service will contact you during the process.'**
+  String get requestCsTip;
+
+  /// No description provided for @customerService.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Service'**
+  String get customerService;
+
+  /// No description provided for @csProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer service is reviewing the dispute for this deal.'**
+  String get csProcessing;
+
+  /// No description provided for @csProcessingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'During this period, it is recommended that both parties negotiate and reach an agreement to reduce costs and time for both parties.'**
+  String get csProcessingTip;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @noDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'No Detail'**
+  String get noDetail;
+
+  /// No description provided for @acceptResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Response'**
+  String get acceptResponse;
+
+  /// No description provided for @searchArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Location...'**
+  String get searchArea;
+
+  /// No description provided for @popularArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Locations'**
+  String get popularArea;
+
+  /// No description provided for @currentSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Selection'**
+  String get currentSelection;
+
+  /// No description provided for @outOfCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'You are currently not in {country}.'**
+  String outOfCountry(Object country);
+
+  /// No description provided for @balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Balance'**
+  String get balance;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdraw;
+
+  /// No description provided for @topUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Up'**
+  String get topUp;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get thisMonth;
+
+  /// No description provided for @contactCs2.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Support'**
+  String get contactCs2;
+
+  /// No description provided for @underReview.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal is currently under review.'**
+  String get underReview;
+
+  /// No description provided for @inactiveUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is inactive as it is not verified.'**
+  String get inactiveUser;
+
+  /// No description provided for @cannotApply2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Apply'**
+  String get cannotApply2;
+
+  /// No description provided for @cannotCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Create'**
+  String get cannotCreate;
+
+  /// No description provided for @cannotPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Publish'**
+  String get cannotPublish;
+
+  /// No description provided for @all2.
+  ///
+  /// In en, this message translates to:
+  /// **'All of '**
+  String get all2;
+
+  /// No description provided for @popularTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Tags'**
+  String get popularTags;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

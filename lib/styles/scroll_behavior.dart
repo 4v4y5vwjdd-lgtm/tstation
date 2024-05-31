@@ -17,6 +17,7 @@ mixin CustomScrollBehaviorMixin {
 /// Reference: https://juejin.cn/post/7143623032006213640
 class CustomScrollBehavior = MaterialScrollBehavior with CustomScrollBehaviorMixin;
 
+/// Disable the default glowing effect when scroll to the top or bottom
 class DisableScrollGlow extends ScrollBehavior {
   @override
   Widget buildOverscrollIndicator(

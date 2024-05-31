@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
-import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
@@ -16,7 +16,7 @@ import '../../utils/misc.dart';
 import '../../widgets/navigation.dart';
 
 import '../../widgets/screen/otp_input_screen.dart';
-import 'widgets/terms_form_field.dart';
+import '../user_profile/user_inactive_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -55,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _LoginMode _loginMode = _LoginMode.password;
 
   late PhoneNumber _phoneNumber;
-  final TextEditingController _passwdController = TextEditingController();
+  final TextEditingController _pwdController = TextEditingController();
 
   Map<String, dynamic>? errorMsg;
   bool isRequesting = false;
@@ -68,18 +68,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _passwdController.dispose();
+    _pwdController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: Colors.black,
+          ),
           onPressed: () {
             Navigator.of(context).pop();
           },
@@ -130,7 +134,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: TextFormField(
-                          controller: _passwdController,
+                          cursorColor: AppColor.primary,
+                          controller: _pwdController,
                           obscureText: _pwdObscure,
                           onChanged: (value) {
                             setState(() {
@@ -140,12 +145,24 @@ class _LoginScreenState extends State<LoginScreen> {
                           decoration: InputDecoration(
                             floatingLabelBehavior: FloatingLabelBehavior.always,
                             labelStyle: TextStyle(
-                              color: AppColor.theme,
+                              color: AppColor.primary,
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: AppColor.primary,
+                              ),
                             ),
                             errorText: errorMsg?['password'],
                             label: Text(L10n.of(context)!.pwd),
+                            suffixIconColor: WidgetStateColor.resolveWith(
+                              (states) => states.contains(WidgetState.focused) ? AppColor.primary : AppColor.paragraph,
+                            ),
                             suffixIcon: IconButton(
-                              icon: _pwdObscure ? const Icon(Icons.visibility) : const Icon(Icons.visibility_off),
+                              icon: _pwdObscure
+                                  ? const Icon(Icons.visibility)
+                                  : const Icon(
+                                      Icons.visibility_off,
+                                    ),
                               onPressed: () {
                                 setState(
                                   () => _pwdObscure = !_pwdObscure,
@@ -156,12 +173,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           validator: (String? value) => null,
                         ),
                       ),
-                      const TermsCheckboxFormField(),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 35),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -173,11 +189,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           heroTag: null,
                           elevation: 0,
                           highlightElevation: 0,
-                          backgroundColor: AppColor.primary.withOpacity(0.7),
+                          backgroundColor: AppColor.primary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () async {
                             if (!_formKey.currentState!.validate()) return;
                             closeKeyboard();
+                            context.loaderOverlay.show();
 
                             var res = await Api().post(
                               path: '/api/auth/login',
@@ -186,28 +203,39 @@ class _LoginScreenState extends State<LoginScreen> {
                                   'country': _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), ''),
                                   'number': _phoneNumber.number,
                                 },
-                                'password': _passwdController.text,
+                                'password': _pwdController.text,
                               },
                             );
 
                             if (!(res?.success ?? false)) {
+                              if (context.mounted) context.loaderOverlay.hide();
                               setState(() {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
+                              if (res!.data!['ban'] == 1) {
+                                if (!context.mounted) return;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => UserInactiveScreen(
+                                      details: res.data!['declined'],
+                                      cantLogin: true,
+                                    ),
+                                  ),
+                                );
+                              }
                             } else {
                               User user = _getIt.get<User>();
                               user.login(token: res!.data!['token']);
                               if (context.mounted) {
-                                user.fetchUserData(context).then((_) {
-                                  AppLocalization.currentCountryCode =
-                                      AppLocalization.countryMap![user.phoneCountryCode];
+                                await user.fetchUserData(context).then((_) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
-                                      builder: (context) => DealAppLayout(index: 4),
+                                      builder: (context) => const DealAppLayout(index: 4),
                                     ),
                                     (route) => false,
                                   );
                                 });
+                                if (context.mounted) context.loaderOverlay.hide();
                               }
                             }
                           },
@@ -230,7 +258,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => OtpInputScreen(
-                                phoneNumber: _phoneNumber,
+                                countryCode: _phoneNumber.countryCode,
+                                number: _phoneNumber.number,
                                 title: L10n.of(context)!.otpLogin,
                                 onCompleted: (pin) async {
                                   var res = await Api().post(
@@ -250,11 +279,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   user.login(token: res.data!['token']);
                                   if (context.mounted) {
                                     user.fetchUserData(context).then((_) {
-                                      AppLocalization.currentCountryCode =
-                                          AppLocalization.countryMap![user.phoneCountryCode];
                                       Navigator.of(context).pushAndRemoveUntil(
                                         MaterialPageRoute(
-                                          builder: (context) => DealAppLayout(index: 4),
+                                          builder: (context) => const DealAppLayout(index: 4),
                                         ),
                                         (route) => false,
                                       );
