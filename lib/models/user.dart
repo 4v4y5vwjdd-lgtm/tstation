@@ -132,7 +132,15 @@ class User {
         path: '/api/user',
       );
       if (res == null) return; // No internet connection
-      if (res.details.status == 401) return; // unauthenticated
+      if (res.details.status == 401) {
+        // Logout when unauthenticated
+        _token = null;
+        id = null;
+        _loggedIn = false;
+        _lstorage.delete(key: 'userToken');
+        AppToast.alert('已登出');
+        return;
+      }
 
       Map<String, dynamic> userData = res.data!['user'];
       id = userData['id'];
