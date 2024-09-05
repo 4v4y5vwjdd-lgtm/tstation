@@ -179,7 +179,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       ).then((value) async {
         await precacheImage(
           const NetworkImage(
-            'https://app.udealideal.com/cms/images/app_logo.png',
+            'https://app.deal5deal.com/cms/images/app_logo.png',
           ),
           context,
         );
@@ -237,7 +237,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         child: MaterialApp(
           navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
-          title: 'UdealIdeal',
+          title: dotenv.env['APP_NAME']!,
           locale: _locale,
           localizationsDelegates: L10n.localizationsDelegates,
           supportedLocales: L10n.supportedLocales,

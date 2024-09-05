@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -426,7 +427,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     backgroundColor: Colors.transparent,
                     elevation: 0,
                     child: Image.network(
-                      'https://app.udealideal.com/cms/images/app_logo.png',
+                      dotenv.env['APP_LOGO']!,
                       width: 50,
                       height: 50,
                       errorBuilder: (context, error, stackTrace) => Image.asset(

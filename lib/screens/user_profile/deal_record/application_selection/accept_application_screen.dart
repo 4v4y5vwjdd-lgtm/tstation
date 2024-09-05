@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
@@ -75,7 +76,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
           },
         ),
         title: Image.network(
-          'https://app.udealideal.com/cms/images/app_logo.png',
+          dotenv.env['APP_LOGO']!,
           width: 35,
           height: 35,
           errorBuilder: (context, error, stackTrace) => Image.asset(
