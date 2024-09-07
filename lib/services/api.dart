@@ -28,6 +28,7 @@ class Api {
         'Accept': 'application/json',
         'Access-Control-Allow-Origin': '*',
         'Authorization': 'Bearer ${user.token}',
+        'X-App-Id': 'com.example.deal',
         'Content-type': 'application/json',
         'Accept-Language': (AppLocalization.currentLocale?.locale).toString(),
       };
@@ -138,6 +139,7 @@ class Api {
         AppToast.alert(L10n.of(navigatorKey.currentContext!)!.slowNetwork);
       });
     }
+    //_logger.d('defaultHeaders:  ${defaultHeaders}');
 
     switch (method.toLowerCase()) {
       case 'get':
