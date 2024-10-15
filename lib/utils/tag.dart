@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:http/http.dart' as http;
 
+import '../config/definition.dart';
 import '../models/tag.dart';
 import '../services/api.dart';
 
@@ -13,7 +14,7 @@ Future<Iterable<Tag>> tagAutoComplete(BuildContext context, String query) async 
   return http
       .get(
     Uri.https(
-      'app.udealideal.com',
+      AppConnectivity.appHost,
       '/api/tag/search',
       {
         'tag': query,

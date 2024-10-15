@@ -64,7 +64,7 @@ Future<Iterable<PresetAddress>> locationSearchAutoComplete(
   return http
       .get(
     Uri.https(
-      'app.udealideal.com',
+      AppConnectivity.appHost,
       '/api/location/search/auto-complete',
       queries,
     ),

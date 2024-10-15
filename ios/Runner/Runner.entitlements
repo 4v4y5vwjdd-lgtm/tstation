@@ -4,7 +4,6 @@
 <dict>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:udealideal.com</string>
 		<string>applinks:deal5deal.com</string>
 	</array>
 </dict>

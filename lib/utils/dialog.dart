@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -1826,8 +1827,12 @@ void captchaDialog({
             ),
             controller: controller,
             image: Image.network(
-              Global.settings['captcha_image'],
+              dotenv.env['CAPTCHA_IMAGE']!,
               fit: BoxFit.fitWidth,
+              errorBuilder: (context, error, stackTrace) => Image.asset(
+                'assets/images/captcha_image.png',
+                fit: BoxFit.fitWidth,
+              ),
             ),
             colorBar: AppColor.secondary,
             colorCaptChar: AppColor.secondary,
