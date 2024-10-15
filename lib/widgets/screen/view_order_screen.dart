@@ -306,7 +306,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             },
           ),
           title: Image.network(
-            dotenv.env['APP_LOGO']!,
+            dotenv.env['APP_ICON']!,
             width: 35,
             height: 35,
             errorBuilder: (context, error, stackTrace) => Image.asset(

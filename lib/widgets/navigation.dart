@@ -427,7 +427,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     backgroundColor: Colors.transparent,
                     elevation: 0,
                     child: Image.network(
-                      dotenv.env['APP_LOGO']!,
+                      dotenv.env['APP_ICON']!,
                       width: 50,
                       height: 50,
                       errorBuilder: (context, error, stackTrace) => Image.asset(

@@ -173,13 +173,14 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       // Precache to optimize loading these images
       await precacheImage(
         NetworkImage(
-          Global.settings['captcha_image'],
+          //Global.settings['captcha_image'],
+            dotenv.env['CAPTCHA_IMAGE']!,
         ),
         context,
       ).then((value) async {
         await precacheImage(
-          const NetworkImage(
-            'https://app.deal5deal.com/cms/images/app_logo.png',
+          NetworkImage(
+            dotenv.env['APP_ICON']!,
           ),
           context,
         );
