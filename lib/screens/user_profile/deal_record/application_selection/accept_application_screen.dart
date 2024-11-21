@@ -501,7 +501,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                           ),
                                         ),
                                         child: Image.network(
-                                          method.photoUrl ?? 'invalid url',
+                                          dotenv.env['IMG_HOST']!+(method.photoUrl ?? 'invalid url'),
                                           fit: BoxFit.fitWidth,
                                         ),
                                       ),

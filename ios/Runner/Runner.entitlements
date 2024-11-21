@@ -5,6 +5,8 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:deal5deal.com</string>
+		<string>applinks:jiebujie.cn</string>
+		<string>applinks:www.jiebujie.cn</string>
 	</array>
 </dict>
 </plist>

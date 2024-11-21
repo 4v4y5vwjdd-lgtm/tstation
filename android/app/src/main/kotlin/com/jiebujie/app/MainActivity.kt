@@ -1,4 +1,4 @@
-package com.example.deal
+package com.jiebujie.app
 
 import io.flutter.embedding.android.FlutterActivity
 

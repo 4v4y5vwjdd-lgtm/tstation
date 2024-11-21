@@ -28,7 +28,7 @@ class Api {
         'Accept': 'application/json',
         'Access-Control-Allow-Origin': '*',
         'Authorization': 'Bearer ${user.token}',
-        'X-App-Id': 'com.example.deal',
+        'X-App-Id': 'com.jiebujie.app',
         'Content-type': 'application/json',
         'Accept-Language': (AppLocalization.currentLocale?.locale).toString(),
       };

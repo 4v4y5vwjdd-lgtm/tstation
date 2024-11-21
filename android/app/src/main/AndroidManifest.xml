@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.deal">
+    package="com.jiebujie.app">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -53,8 +53,10 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" />
-                <data android:host="deal5deal.com" />
+                <data android:scheme="https" android:host="deal5deal.com" />
+                <data android:scheme="https" android:host="jiebujie.cn" />
+                <data android:scheme="https" android:host="www.jiebujie.cn" />
+                <!--<data android:scheme="https" android:host="deal5deal.com" android:pathPrefix="/member/news" />-->
             </intent-filter>
         </activity>
 
