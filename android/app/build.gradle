@@ -45,6 +45,15 @@ android {
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+
+    repositories {
+        flatDir {
+            dirs 'libs'
+        }
     }
 
     defaultConfig {
@@ -105,4 +114,9 @@ dependencies {
     implementation 'com.google.android.gms:play-services-location:21.1.0'
     implementation 'com.google.android.gms:play-services-auth:20.7.0'
     implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'
+    //銀聯商務支付
+    implementation fileTree(dir: 'libs', include: ['*.jar']) //综合支付开发包
+    implementation(name: 'qmf-ppplugin-android-3.1.7-ali', ext: 'aar') //综合支付开发包
+    implementation 'com.tencent.mm.opensdk:wechat-sdk-android-without-mta:6.8.0' //微信支付
+    api 'com.alipay.sdk:alipaysdk-android:+@aar' //支付宝支付
 }
