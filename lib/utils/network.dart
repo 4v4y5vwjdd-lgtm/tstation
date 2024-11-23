@@ -74,6 +74,11 @@ Uri buildAppUri({
 
 /// Deep Linking
 void handleDeepLink(Uri deepLink) async {
+  final scheme = deepLink.scheme;
+  if(scheme=="jbjalipaymini"){
+    print("AAAAAAA 5");
+    print(deepLink);
+  }
   final User user = _getIt.get<User>();
   final path = deepLink.path;
   await waitUntil(() => Global.initialized);

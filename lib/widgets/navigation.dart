@@ -22,6 +22,7 @@ import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
+import '../screens/payment_method_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/settings/setting_screen.dart';
@@ -624,7 +625,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) => const AuthenticationScreen(),
+          //builder: (context) => const AuthenticationScreen(),
+          builder: (context) => const PaymentMethodScreen(),
         ),
       );
     } else {
