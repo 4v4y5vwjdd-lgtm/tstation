@@ -14,9 +14,9 @@ class MainActivity: FlutterActivity() {
         GeneratedPluginRegistrant.registerWith(flutterEngine);
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         // 新建一个 Channel 对象
-        val payAliPayMiniPro = MethodChannel(messenger, "payAliPayMiniPro")
+        val channel = MethodChannel(messenger, "UnipayChannel")
         // 为 channel 设置回调
-        payAliPayMiniPro.setMethodCallHandler { call, res ->
+        channel.setMethodCallHandler { call, res ->
             when (call.method) {
                 // Flutter中声明的方法名
                 "payAliPayMiniPro" -> {
