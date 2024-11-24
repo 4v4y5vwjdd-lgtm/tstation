@@ -476,7 +476,7 @@
 					"\"${PODS_ROOT}/Headers/Public\"",
 					"\"${PODS_ROOT}/Headers/Public/GoogleMaps\"",
 					"$(PROJECT_DIR)/Runner/ThirdPartyPaySDK/UPPaymentControl",
-					"$(PROJECT_DIR)/Runner/ThirdPartyPaySDK/UMSPosPayOnly",
+					"$(PROJECT_DIR)/Runner/ThirdPartyPaySDK/UMSPosPayOnly/include",
 					"$(PROJECT_DIR)/Runner/ThirdPartyPaySDK/WeChat",
 				);
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -726,7 +726,7 @@
 					"\"${PODS_ROOT}/Headers/Public\"",
 					"\"${PODS_ROOT}/Headers/Public/GoogleMaps\"",
 					"$(PROJECT_DIR)/Runner/ThirdPartyPaySDK/UPPaymentControl",
-					"$(PROJECT_DIR)/Runner/ThirdPartyPaySDK/UMSPosPayOnly",
+					"$(PROJECT_DIR)/Runner/ThirdPartyPaySDK/UMSPosPayOnly/include",
 					"$(PROJECT_DIR)/Runner/ThirdPartyPaySDK/WeChat",
 				);
 				INFOPLIST_FILE = Runner/Info.plist;
