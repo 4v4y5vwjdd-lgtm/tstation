@@ -432,7 +432,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                       width: 50,
                       height: 50,
                       errorBuilder: (context, error, stackTrace) => Image.asset(
-                        'assets/images/icon_100.png',
+                        'assets/images/icon_108x108.png',
                         width: 50,
                         height: 50,
                       ),

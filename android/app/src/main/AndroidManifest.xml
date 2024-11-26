@@ -40,7 +40,7 @@
     <!--銀聯商務支付-->
 
     <application
-        android:label="deal"
+        android:label="接不接"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true"

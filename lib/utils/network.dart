@@ -21,6 +21,7 @@ import '../widgets/screen/view_order_screen.dart';
 import 'deal.dart';
 import 'dialog.dart';
 import 'misc.dart';
+import 'toast.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -75,9 +76,27 @@ Uri buildAppUri({
 /// Deep Linking
 void handleDeepLink(Uri deepLink) async {
   final scheme = deepLink.scheme;
-  if(scheme=="jbjalipaymini"){
-    print("AAAAAAA 5");
+  if(scheme=="jbjalipaymini" && deepLink.host=="backfromalipay"){
+    print("AAAAAAA deepLink");
     print(deepLink);
+
+    //String aaa = "jbjalipaymini://backfromalipay?errCode=1000&errStr=%E7%94%A8%E6%88%B7%E5%8F%96%E6%B6%88%E6%94%AF%E4%BB%98";
+    //Uri deepLinksss = Uri.parse(aaa);
+
+    // Get all query parameters
+    Map<String, String> queryParams = deepLink.queryParameters;
+    List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
+    int errCode = int.parse(queryParams['errCode']!);
+
+    if (codeArray.contains(errCode)) {
+      String? errStr = queryParams['errStr'];
+      if (errStr != null) {
+        AppToast.success(errStr);
+      }
+    }else{
+      AppToast.success("付款未能成功");
+    }
+    print('All Parameters: $queryParams');
   }
   final User user = _getIt.get<User>();
   final path = deepLink.path;

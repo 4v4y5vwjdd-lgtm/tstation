@@ -2,23 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-import 'package:info_popup/info_popup.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
-import 'package:photo_view/photo_view.dart';
 
-import '../../../../config/definition.dart';
-import '../../../../enums/page_component.dart';
-import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../models/order.dart';
-import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
-import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
+import '../services/unipay_api.dart';
 
 
 /// Payment screen
@@ -72,7 +63,7 @@ class _PaymentMethodScreen extends State<PaymentMethodScreen> {
           width: 35,
           height: 35,
           errorBuilder: (context, error, stackTrace) => Image.asset(
-            'assets/images/icon_100.png',
+            'assets/images/icon_108x108.png',
             width: 35,
             height: 35,
           ),
@@ -153,7 +144,7 @@ class _PaymentMethodScreen extends State<PaymentMethodScreen> {
                                           border: Border.all(
                                             color: field.hasError
                                                 ? Colors.red
-                                                : field.value == method.id
+                                                : field.value == method.path
                                                     ? AppColor.primary
                                                     : AppColor.paragraph.withOpacity(0.2),
                                             width: 1,
@@ -192,21 +183,22 @@ class _PaymentMethodScreen extends State<PaymentMethodScreen> {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
-                        const _channel = MethodChannel('UnipayChannel');
+                        String? data = await UnipayApi.createPayData(
+                          paymentMethodID: _selectedPaymentMethod!.id,
+                          paymentURL: _selectedPaymentMethod!.path.toString(),
+                          orderDesc: "Membership Fee",
+                          totalAmount: 1,
+                        );
+                        /*String? data = '{"miniuser":"2019010762862511","msgType":"trade.appPreOrder","package":"Sign=ALI",'
+                        '"minipath":"pages\/appPay\/index\/index",'
+    '"sign":"YhlnKvfuveDwdmQfEVeCYEabZlvbTTGDINMGcfUSVdhWmggCxcNWUWPINXYpbWUS","prepayid":"ori=3BP820241126145052",'
+                            '"noncestr":"qbVMfsQylObZGbTDwjUzmxjrSEzcOSci","timestamp":"20241126145054"}';*/
 
-                        String data = '{"msgType": "trade.appPreOrder",'
-                            '"package": "Sign=ALI",'
-                            '"sign": "YaVXheYVYQEiOURrIxNblNYcVtDTfbxUyYECBVlwSlTCxSexWIxmdkNXycMMYAqM",'
-                            '"prepayid": "ori=3BP820241123192318",'
-                            '"noncestr": "vOheWmDbmLIDEKTpAVSVqIEXlfNbwFHc",'
-                            '"timestamp": "20241123192320"}';
-
-                        await _channel.invokeMethod("payAliPayMiniPro", {"data": data});
-                        /*await Order.acceptDeal(
-                          paymentMethod: _selectedPaymentMethod!.id,
-                        ).then((success) async {
-
-                        });*/
+                        if(data != null) {
+                          print(data);
+                          const _channel = MethodChannel('UnipayChannel');
+                          await _channel.invokeMethod("payAliPayMiniPro", {"data": data});
+                        }
                       },
                       label: Text(
                         L10n.of(context)!.confirmPayment,

@@ -310,7 +310,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
             width: 35,
             height: 35,
             errorBuilder: (context, error, stackTrace) => Image.asset(
-              'assets/images/icon_100.png',
+              'assets/images/icon_108x108.png',
               width: 35,
               height: 35,
             ),

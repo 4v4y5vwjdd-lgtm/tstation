@@ -36,7 +36,7 @@ import AlipaySDK
                     // Deserialize the JSON data into a dictionary
                     if let dataDict = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] {
                         // Now you can use dataDict
-                        print("Parsed JSON Dictionary: \(dataDict)")
+                        //print("Parsed JSON Dictionary: \(dataDict)")
 
                         // Call the payment method with the parsed data
                         let payDataJsonData = try JSONSerialization.data(withJSONObject: dataDict, options: .prettyPrinted)
@@ -46,8 +46,17 @@ import AlipaySDK
                             
                             // Call the payment method
                             UMSPPPayUnifyPayPlugin.pay(withPayChannel: CHANNEL_ALIMINIPAY, payData: payDataJsonStr) { resultCode, resultInfo in
+
+                                if let resultCodeUnwrapped = resultCode {
+                                    if resultCodeUnwrapped == "1003" {
+                                        // Safely handle resultInfo
+                                        self.showAlert(title: "通知", message: "请安装支付宝APP")
+                                    } else {
+                                        self.showToast(message: resultInfo ?? "Unknown result")
+                                    }
+                                }
                                 // Handle the result here, e.g., show an alert
-                                self.showAlert(title: "resultCode = \(resultCode)\nresultInfo = \(resultInfo)")
+                                //self.showAlert(title: "resultCode = \(resultCode)\nresultInfo = \(resultInfo)")
                             }
                         }
                     } else {
@@ -85,12 +94,49 @@ import AlipaySDK
   }
 }
 extension AppDelegate {
-    func showAlert(title: String) {
+    /*func showAlert(title: String) {
         guard let rootViewController = window?.rootViewController else { return }
         
         let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
         
         rootViewController.present(alert, animated: true, completion: nil)
+    }*/
+    
+    // Function to show alert
+    func showAlert(title: String, message: String) {
+        guard let rootViewController = window?.rootViewController else { return }
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "知道", style: .default, handler: nil))
+        rootViewController.present(alert, animated: true, completion: nil)
+    }
+
+    // Function to show toast message
+    func showToast(message: String, duration: Double = 2.0) {
+        guard let rootViewController = window?.rootViewController else { return }
+        
+        // Create a label for the toast
+        let toastLabel = UILabel(frame: CGRect(x: rootViewController.view.frame.size.width / 2 - 75,
+                                               y: rootViewController.view.frame.size.height - 100,
+                                               width: 150,
+                                               height: 35))
+        toastLabel.backgroundColor = UIColor.black.withAlphaComponent(0.6)
+        toastLabel.textColor = UIColor.white
+        toastLabel.textAlignment = .center
+        toastLabel.font = UIFont.systemFont(ofSize: 12.0)
+        toastLabel.text = message
+        toastLabel.alpha = 1.0
+        toastLabel.layer.cornerRadius = 10
+        toastLabel.clipsToBounds = true
+        
+        // Add the toast label to the current view
+        rootViewController.view.addSubview(toastLabel)
+
+        // Animate the toast to fade out
+        UIView.animate(withDuration: duration, delay: 0.1, options: .curveEaseOut, animations: {
+            toastLabel.alpha = 0.0
+        }) { (isCompleted) in
+            toastLabel.removeFromSuperview()
+        }
     }
 }

@@ -251,7 +251,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           home: CustomSplashScreen(
             locale: _locale,
             logo: const Image(
-              image: AssetImage('assets/images/icon_100.png'),
+              image: AssetImage('assets/images/icon_108x108.png'),
               height: 75,
             ),
             loadingIndicator: Padding(
