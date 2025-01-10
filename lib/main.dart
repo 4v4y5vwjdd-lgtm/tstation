@@ -34,10 +34,57 @@ import 'utils/package.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 
-GetIt _getIt = GetIt.instance;
+import 'package:webview_flutter/webview_flutter.dart';
+
+//GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-Future<void> main() async {
+void main() {
+  runApp(
+    MaterialApp(
+      home: const DealApp(),
+    ),
+  );
+}
+
+class DealApp extends StatefulWidget {
+  const DealApp({super.key});
+  @override
+  State<DealApp> createState() => _WebViewAppState();
+  static void setLocale(BuildContext context, Locale newLocale) {
+  }
+
+}
+
+class _WebViewAppState extends State<DealApp> {
+  late final WebViewController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted) // Add this line
+      ..loadRequest(
+        Uri.parse('https://cms.deal5deal.com'),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+        child: Scaffold(
+          /*appBar: AppBar(
+            title: const Text('JBJ'),
+          ),*/
+          body: WebViewWidget(
+            controller: controller,
+          ),
+        ),
+    );
+  }
+}
+
+/*Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   /// Init Google Map
@@ -272,4 +319,4 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       ),
     );
   }
-}
+}*/
