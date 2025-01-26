@@ -139,7 +139,6 @@ class Api {
         AppToast.alert(L10n.of(navigatorKey.currentContext!)!.slowNetwork);
       });
     }
-    //_logger.d('defaultHeaders:  ${defaultHeaders}');
 
     switch (method.toLowerCase()) {
       case 'get':
@@ -186,6 +185,7 @@ class Api {
         if (response.contentType != null && response.contentType!.contains('application/json')) {
           timer?.cancel();
           isTiming = false;
+          //_logger.d('Response JSON:  ${response.json()}, ${uri.toString()}');
           var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
             ResponseInfo.fromResponse(response),

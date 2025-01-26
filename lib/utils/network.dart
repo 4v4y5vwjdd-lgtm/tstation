@@ -94,7 +94,7 @@ void handleDeepLink(Uri deepLink) async {
         AppToast.success(errStr);
       }
     }else{
-      AppToast.success("付款未能成功");
+      AppToast.success("支付成功");
     }
     print('All Parameters: $queryParams');
   }
