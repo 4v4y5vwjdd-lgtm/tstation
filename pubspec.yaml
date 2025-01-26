@@ -85,6 +85,7 @@ dependencies:
   translations_cleaner: ^0.0.5
   url_launcher: ^6.1.10
   workmanager: ^0.5.2
+  fluwx: ^3.13.1
 
 dev_dependencies:
   dependency_validator: ^4.0.0

@@ -18,6 +18,7 @@ import '../models/deal_notification.dart';
 import '../models/tag.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/authentication/wechat_authentication_screen.dart';
 import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/notification/notification_screen.dart';
@@ -626,7 +627,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       Navigator.of(context).push(
         MaterialPageRoute(
           //builder: (context) => const AuthenticationScreen(),
-          builder: (context) => const PaymentMethodScreen(),
+          //builder: (context) => const PaymentMethodScreen(),
+          builder: (context) => const WechatAuthenticationScreen(),
         ),
       );
     } else {
