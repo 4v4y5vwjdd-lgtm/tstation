@@ -2,8 +2,6 @@ import 'package:intl/intl.dart' as intl;
 
 import 'l10n.dart';
 
-// ignore_for_file: type=lint
-
 /// The translations for Chinese (`zh`).
 class L10nZh extends L10n {
   L10nZh([String locale = 'zh']) : super(locale);
@@ -1428,6 +1426,12 @@ class L10nZh extends L10n {
 
   @override
   String get popularTags => '热门标签';
+
+  @override
+  String get buyTime => '买时间';
+
+  @override
+  String get sellMystery => '卖盲盒';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2854,4 +2858,11 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get popularTags => '熱門標籤';
+
+  @override
+
+  String get buyTime => '買时间';
+
+  @override
+  String get sellMystery => '賣盲盒';
 }

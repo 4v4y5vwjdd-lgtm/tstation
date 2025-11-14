@@ -625,8 +625,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          //builder: (context) => const AuthenticationScreen(),
-          builder: (context) => const PaymentMethodScreen(),
+          builder: (context) => const AuthenticationScreen(),
+          // builder: (context) => const PaymentMethodScreen(),
         ),
       );
     } else {

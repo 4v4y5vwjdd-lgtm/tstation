@@ -10,6 +10,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../enums/order_status.dart';
+import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/partner.dart';
@@ -44,7 +45,8 @@ class UserProfileScreen extends StatefulWidget {
   State<UserProfileScreen> createState() => _UserProfileScreenState();
 }
 
-class _UserProfileScreenState extends State<UserProfileScreen> with SingleTickerProviderStateMixin {
+class _UserProfileScreenState extends State<UserProfileScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(
     length: 2,
     vsync: this,
@@ -59,6 +61,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
+
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
       int count = _user.statusCount[status];
@@ -91,17 +94,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
       Map<String, List<dynamic>> criteria = Review.criteriaNames!;
       for (var reason in criteria['post'] ?? []) {
         postCriteria.add(
-          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+          Translation.fromFieldName('name', reason).get(
+              AppLocalization.currentLocale ?? SupportedLocale.en),
         );
       }
       for (var reason in criteria['do'] ?? []) {
         doCriteria.add(
-          Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+          Translation.fromFieldName('name', reason).get(
+              AppLocalization.currentLocale ?? SupportedLocale.en),
         );
       }
       await Future.delayed(Duration.zero, () async {
         count = await User.getStatusCount(id: _user.id!);
-        if (mounted) score = await Partner.fetchPartnerScores(context, id: _user.id!);
+        if (mounted)
+          score = await Partner.fetchPartnerScores(context, id: _user.id!);
       });
       if (mounted) {
         setState(() {
@@ -110,6 +116,59 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
       }
     });
     super.initState();
+  }
+
+  void executePost(BuildContext context, PostMode mode) {
+    switch (mode) {
+      case PostMode.buyTime:
+        buyTimePost(context);
+        break;
+      case PostMode.sellMystery:
+        sellMystery(context);
+        break;
+    }
+  }
+
+  /// 买时间分布
+  /// buy Time Post
+  ///
+  void buyTimePost(BuildContext context) async {
+    await _user.updateUserStatus();
+    if (!context.mounted) return;
+    if (!_user.active) {
+      genericDialog(
+        context: context,
+        title: L10n.of(context)!.cannotCreate,
+        msg: L10n.of(context)!.inactiveUser,
+      );
+      return;
+    }
+    await Api().get(
+      path: '/api/order/check-limit',
+      queries: {
+        'country_code': AppLocalization.currentCountryCode,
+      },
+    )?.then((res) {
+      if (res.success) {
+        Navigator.of(context)
+            .push(
+          MaterialPageRoute(
+            builder: (context) => const OrderScreen(),
+          ),
+        )
+            .then((value) {
+          _controller?.dismissInfoPopup();
+        });
+      } else {
+        AppToast.info(res.message);
+      }
+    });
+  }
+/// 卖盲盒
+/// sell Mystery Boxes
+///
+  void sellMystery(BuildContext context) {
+
   }
 
   @override
@@ -131,16 +190,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                 child: Row(
                   children: [
                     SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.28,
+                      width: MediaQuery
+                          .of(context)
+                          .size
+                          .width * 0.28,
                       child: GestureDetector(
                         onTap: () async {
                           await _user.fetchUserData(context);
                           if (context.mounted) {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => UserInfoScreen(
-                                  passedInAvatar: _user.avatarImage!,
-                                ),
+                                builder: (context) =>
+                                    UserInfoScreen(
+                                      passedInAvatar: _user.avatarImage!,
+                                    ),
                               ),
                             );
                           }
@@ -154,176 +217,199 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                     ),
                     Container(
                       padding: const EdgeInsets.only(left: 20),
-                      width: MediaQuery.of(context).size.width * 0.64,
+                      width: MediaQuery
+                          .of(context)
+                          .size
+                          .width * 0.64,
                       child: _user.username == ''
                           ? const Center(child: CircularProgressIndicator())
                           : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () async {
-                                        await _user.fetchUserData(context);
-                                        if (context.mounted) {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => UserInfoScreen(
-                                                passedInAvatar: _user.avatarImage!,
-                                              ),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () async {
+                                  await _user.fetchUserData(context);
+                                  if (context.mounted) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            UserInfoScreen(
+                                              passedInAvatar: _user
+                                                  .avatarImage!,
                                             ),
-                                          );
-                                        }
-                                      },
-                                      child: Text(
-                                        _user.username,
-                                        style: TextStyle(
-                                          height: 1.3,
-                                          fontSize: 16,
-                                          color: AppColor.title,
-                                        ),
                                       ),
-                                    ),
-                                    if (_user.showTitle)
-                                      _user.title?.id == 1
-                                          ? const Icon(
-                                              Icons.male,
-                                              color: Color(0xff00affa),
-                                              size: 20,
-                                            )
-                                          : Icon(
-                                              Icons.female,
-                                              color: Colors.pinkAccent.shade400,
-                                              size: 20,
-                                            ),
-                                  ],
-                                ),
-                                if (_user.showAge && _user.dob != null)
-                                  Row(
-                                    children: [
-                                      Text(
-                                        L10n.of(context)!.ageTitle,
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 12,
-                                        ),
-                                        strutStyle: AppLocalization.currentLocale == SupportedLocale.en
-                                            ? const StrutStyle(
-                                                height: 1.4,
-                                              )
-                                            : null,
-                                      ),
-                                      const SizedBox(
-                                        width: 3,
-                                      ),
-                                      Text(
-                                        '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.title,
-                                        ),
-                                        strutStyle: const StrutStyle(
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ],
+                                    );
+                                  }
+                                },
+                                child: Text(
+                                  _user.username,
+                                  style: TextStyle(
+                                    height: 1.3,
+                                    fontSize: 16,
+                                    color: AppColor.title,
                                   ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      L10n.of(context)!.register,
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 12,
-                                      ),
-                                      strutStyle: AppLocalization.currentLocale == SupportedLocale.en
-                                          ? const StrutStyle(
-                                              height: 1.4,
-                                            )
-                                          : null,
+                                ),
+                              ),
+                              if (_user.showTitle)
+                                _user.title?.id == 1
+                                    ? const Icon(
+                                  Icons.male,
+                                  color: Color(0xff00affa),
+                                  size: 20,
+                                )
+                                    : Icon(
+                                  Icons.female,
+                                  color: Colors.pinkAccent.shade400,
+                                  size: 20,
+                                ),
+                            ],
+                          ),
+                          if (_user.showAge && _user.dob != null)
+                            Row(
+                              children: [
+                                Text(
+                                  L10n.of(context)!.ageTitle,
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 12,
+                                  ),
+                                  strutStyle: AppLocalization.currentLocale ==
+                                      SupportedLocale.en
+                                      ? const StrutStyle(
+                                    height: 1.4,
+                                  )
+                                      : null,
+                                ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
+                                Text(
+                                  '${calculateAge(
+                                      DateTime.parse(_user.dob!))}${L10n.of(
+                                      context)!.age}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                  ),
+                                  strutStyle: const StrutStyle(
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          Row(
+                            children: [
+                              Text(
+                                L10n.of(context)!.register,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
+                                ),
+                                strutStyle: AppLocalization.currentLocale ==
+                                    SupportedLocale.en
+                                    ? const StrutStyle(
+                                  height: 1.4,
+                                )
+                                    : null,
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                DateFormat('yyyy-MM-dd')
+                                    .format(DateTime.parse(_user.registerDate))
+                                    .toString(),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.title,
+                                ),
+                                strutStyle: const StrutStyle(
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                          _user.description == null || (_user.description
+                              ?.isEmpty ?? true)
+                              ? Container()
+                              : InfoPopupWidget(
+                            onControllerCreated: (controller) {
+                              setState(() {
+                                _controller = controller;
+                              });
+                            },
+                            contentOffset: Offset(
+                              -MediaQuery
+                                  .of(context)
+                                  .size
+                                  .width * 0.1,
+                              3,
+                            ),
+                            indicatorOffset: Offset(
+                              -MediaQuery
+                                  .of(context)
+                                  .size
+                                  .width * 0.165,
+                              3,
+                            ),
+                            dismissTriggerBehavior: PopupDismissTriggerBehavior
+                                .manuel,
+                            customContent: () =>
+                                Container(
+                                  width: MediaQuery
+                                      .of(context)
+                                      .size
+                                      .width * 0.9,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: Colors.grey,
                                     ),
-                                    const SizedBox(
-                                      width: 3,
+                                  ),
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(
+                                    _user.description!,
+                                    style: const TextStyle(
+                                      fontSize: 14,
                                     ),
-                                    Text(
-                                      DateFormat('yyyy-MM-dd').format(DateTime.parse(_user.registerDate)).toString(),
+                                  ),
+                                ),
+                            arrowTheme: InfoPopupArrowTheme(
+                              color: AppColor.primary,
+                            ),
+                            child: GestureDetector(
+                              onTap: () {
+                                _controller!.isShowing
+                                    ? _controller!.dismissInfoPopup()
+                                    : _controller!.show();
+                              },
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _user.description!,
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: AppColor.title,
                                       ),
-                                      strutStyle: const StrutStyle(
-                                        height: 1.4,
-                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.clip,
+                                      softWrap: false,
                                     ),
-                                  ],
-                                ),
-                                _user.description == null || (_user.description?.isEmpty ?? true)
-                                    ? Container()
-                                    : InfoPopupWidget(
-                                        onControllerCreated: (controller) {
-                                          setState(() {
-                                            _controller = controller;
-                                          });
-                                        },
-                                        contentOffset: Offset(
-                                          -MediaQuery.of(context).size.width * 0.1,
-                                          3,
-                                        ),
-                                        indicatorOffset: Offset(
-                                          -MediaQuery.of(context).size.width * 0.165,
-                                          3,
-                                        ),
-                                        dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                        customContent: () => Container(
-                                          width: MediaQuery.of(context).size.width * 0.9,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(8),
-                                            border: Border.all(
-                                              color: Colors.grey,
-                                            ),
-                                          ),
-                                          padding: const EdgeInsets.all(8),
-                                          child: Text(
-                                            _user.description!,
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ),
-                                        arrowTheme: InfoPopupArrowTheme(
-                                          color: AppColor.primary,
-                                        ),
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            _controller!.isShowing
-                                                ? _controller!.dismissInfoPopup()
-                                                : _controller!.show();
-                                          },
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                  _user.description!,
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: AppColor.title,
-                                                  ),
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.clip,
-                                                  softWrap: false,
-                                                ),
-                                              ),
-                                              Icon(
-                                                Icons.arrow_drop_down,
-                                                color: AppColor.primary,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                              ],
+                                  ),
+                                  Icon(
+                                    Icons.arrow_drop_down,
+                                    color: AppColor.primary,
+                                  ),
+                                ],
+                              ),
                             ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -334,73 +420,76 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.29,
-                      child: TextButton(
-                        onPressed: () async {
-                          await _user.updateUserStatus();
-                          if (!context.mounted) return;
-                          if (!_user.active) {
-                            genericDialog(
-                              context: context,
-                              title: L10n.of(context)!.cannotCreate,
-                              msg: L10n.of(context)!.inactiveUser,
-                            );
-                            return;
-                          }
-                          await Api().get(
-                            path: '/api/order/check-limit',
-                            queries: {
-                              'country_code': AppLocalization.currentCountryCode,
-                            },
-                          )?.then((res) {
-                            if (res.success) {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => const OrderScreen(),
-                                ),
-                              )
-                                  .then((value) {
-                                _controller?.dismissInfoPopup();
-                              });
-                            } else {
-                              AppToast.info(res.message);
-                            }
-                          });
-                        },
-                        style: TextButton.styleFrom(
-                          backgroundColor: AppColor.primary,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.add,
-                              color: Colors.white,
-                              size: 16,
-                            ),
-                            const SizedBox(
-                              width: 3,
-                            ),
-                            Text(
-                              L10n.of(context)!.post,
-                              style: const TextStyle(
+                      width: MediaQuery
+                          .of(context)
+                          .size
+                          .width * 0.29,
+                      child: PopupMenuButton<PostMode>(
+                        child: TextButton(
+                          onPressed:null,
+                          style: TextButton.styleFrom(
+                            backgroundColor: AppColor.primary,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.add,
                                 color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
+                                size: 16,
                               ),
-                            ),
-                          ],
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                L10n.of(context)!.post,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                        itemBuilder: (context) => [
+                          PopupMenuItem<PostMode>(
+                            value: PostMode.buyTime,
+                            child: Row(
+                              children:  [
+                                const Icon(Icons.edit, size: 18),
+                                const SizedBox(width: 8),
+                                Text(PostMode.buyTime.getLocalizedLabel(context)),
+                              ],
+                            ),
+                          ),
+                          PopupMenuItem<PostMode>(
+                            value: PostMode.sellMystery,
+                            child: Row(
+                              children:  [
+                                const Icon(Icons.lock_outline, size: 18),
+                                const SizedBox(width: 8),
+                                Text(PostMode.buyTime.getLocalizedLabel(context)),
+                              ],
+                            ),
+                          ),
+                        ],
+                        onSelected: (PostMode mode){
+                          executePost(context, mode);
+                        },
                       ),
                     ),
                     SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.29,
+                      width: MediaQuery
+                          .of(context)
+                          .size
+                          .width * 0.29,
                       child: TextButton(
                         onPressed: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => const TransactionsHistoryScreen(),
+                              builder: (
+                                  context) => const TransactionsHistoryScreen(),
                             ),
                           );
                         },
@@ -431,7 +520,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                       ),
                     ),
                     SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.29,
+                      width: MediaQuery
+                          .of(context)
+                          .size
+                          .width * 0.29,
                       child: TextButton(
                         onPressed: () {
                           Navigator.of(context)
@@ -477,7 +569,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
               Column(
                 children: [
                   Container(
-                    width: MediaQuery.of(context).size.width,
+                    width: MediaQuery
+                        .of(context)
+                        .size
+                        .width,
                     height: 40,
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -493,7 +588,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                     alignment: Alignment.center,
                     child: Theme(
                       data: ThemeData(
-                        textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
+                        textTheme: GoogleFonts.getTextTheme(Global
+                            .settings['google_font_family']).merge(
                           const TextTheme(
                             bodySmall: TextStyle(letterSpacing: -0.3),
                             bodyMedium: TextStyle(letterSpacing: -0.3),
@@ -573,7 +669,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                 SizedBox(
                                   height: 42,
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment: MainAxisAlignment
+                                        .spaceBetween,
                                     children: [
                                       Text(
                                         L10n.of(context)!.postDeal,
@@ -595,7 +692,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const AllRecordScreen(
+                                                builder: (context) =>
+                                                const AllRecordScreen(
                                                   isPost: true,
                                                 ),
                                               ),
@@ -618,18 +716,24 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   ),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 6.0),
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    mainAxisAlignment: MainAxisAlignment
+                                        .spaceEvenly,
                                     children: [
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const PostDealRecordsScreen(
+                                                builder: (context) =>
+                                                const PostDealRecordsScreen(
                                                   tabIndex: 0,
                                                 ),
                                               ),
@@ -652,17 +756,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.dealerPost.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.dealerPost.name),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () async {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const PostDealRecordsScreen(
+                                                builder: (context) =>
+                                                const PostDealRecordsScreen(
                                                   tabIndex: 1,
                                                 ),
                                               ),
@@ -690,17 +799,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.dealerApply.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.dealerApply.name),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const PostDealRecordsScreen(
+                                                builder: (context) =>
+                                                const PostDealRecordsScreen(
                                                   tabIndex: 2,
                                                 ),
                                               ),
@@ -723,17 +837,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.dealerWaiting.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.dealerWaiting.name),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const PostDealRecordsScreen(
+                                                builder: (context) =>
+                                                const PostDealRecordsScreen(
                                                   tabIndex: 3,
                                                 ),
                                               ),
@@ -756,17 +875,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.dealerRate.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.dealerRate.name),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const PostDealRecordsScreen(
+                                                builder: (context) =>
+                                                const PostDealRecordsScreen(
                                                   tabIndex: 4,
                                                 ),
                                               ),
@@ -789,7 +913,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.dealerReply.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.dealerReply.name),
                                         ),
                                       ),
                                     ],
@@ -807,7 +932,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                 SizedBox(
                                   height: 42,
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment: MainAxisAlignment
+                                        .spaceBetween,
                                     children: [
                                       Text(
                                         L10n.of(context)!.doDeal,
@@ -822,7 +948,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           Navigator.of(context)
                                               .push(
                                             MaterialPageRoute(
-                                              builder: (context) => const AllRecordScreen(
+                                              builder: (context) =>
+                                              const AllRecordScreen(
                                                 isPost: false,
                                               ),
                                             ),
@@ -844,18 +971,24 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   ),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 6.0),
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    mainAxisAlignment: MainAxisAlignment
+                                        .spaceEvenly,
                                     children: [
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const DoDealRecordsScreen(
+                                                builder: (context) =>
+                                                const DoDealRecordsScreen(
                                                   tabIndex: 0,
                                                 ),
                                               ),
@@ -878,17 +1011,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.doerApplying.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.doerApplying.name),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const DoDealRecordsScreen(
+                                                builder: (context) =>
+                                                const DoDealRecordsScreen(
                                                   tabIndex: 1,
                                                 ),
                                               ),
@@ -911,17 +1049,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.doerProcessing.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.doerProcessing.name),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const DoDealRecordsScreen(
+                                                builder: (context) =>
+                                                const DoDealRecordsScreen(
                                                   tabIndex: 2,
                                                 ),
                                               ),
@@ -944,17 +1087,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.doerPaying.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.doerPaying.name),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const DoDealRecordsScreen(
+                                                builder: (context) =>
+                                                const DoDealRecordsScreen(
                                                   tabIndex: 3,
                                                 ),
                                               ),
@@ -977,17 +1125,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.doerRating.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.doerRating.name),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.17,
+                                        width: MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width * 0.17,
                                         child: IconTextButton(
                                           onPress: () {
                                             Navigator.of(context)
                                                 .push(
                                               MaterialPageRoute(
-                                                builder: (context) => const DoDealRecordsScreen(
+                                                builder: (context) =>
+                                                const DoDealRecordsScreen(
                                                   tabIndex: 4,
                                                 ),
                                               ),
@@ -1010,7 +1163,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(OrderStatus.doerReplying.name),
+                                          badgeContent: _badgeContent(
+                                              OrderStatus.doerReplying.name),
                                         ),
                                       ),
                                     ],
@@ -1035,24 +1189,34 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   child: Padding(
                                     padding: const EdgeInsets.only(top: 6.0),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      mainAxisAlignment: MainAxisAlignment
+                                          .spaceEvenly,
                                       children: [
                                         Text.rich(
                                           TextSpan(
                                             children: [
                                               TextSpan(
-                                                text: AppLocalization.currentLocale == SupportedLocale.en
-                                                    ? '${L10n.of(context)!.postDeal.split(' ')[0]}\n'
-                                                    : '${L10n.of(context)!.postDeal.substring(0, 1)}\n',
+                                                text: AppLocalization
+                                                    .currentLocale ==
+                                                    SupportedLocale.en
+                                                    ? '${L10n.of(context)!
+                                                    .postDeal.split(' ')[0]}\n'
+                                                    : '${L10n.of(context)!
+                                                    .postDeal.substring(
+                                                    0, 1)}\n',
                                                 style: TextStyle(
                                                   fontSize: 22,
                                                   color: AppColor.primary,
                                                 ),
                                               ),
                                               TextSpan(
-                                                text: AppLocalization.currentLocale == SupportedLocale.en
-                                                    ? L10n.of(context)!.postDeal.split(' ')[1]
-                                                    : L10n.of(context)!.postDeal.substring(1),
+                                                text: AppLocalization
+                                                    .currentLocale ==
+                                                    SupportedLocale.en
+                                                    ? L10n.of(context)!.postDeal
+                                                    .split(' ')[1]
+                                                    : L10n.of(context)!.postDeal
+                                                    .substring(1),
                                                 style: TextStyle(
                                                   fontSize: 15,
                                                   color: AppColor.primary,
@@ -1066,18 +1230,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           onPressed: () {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
-                                                builder: (context) => RatingRecordsScreen(
-                                                  tabIndex: 0,
-                                                  userId: _user.id!,
-                                                  isPost: true,
-                                                ),
+                                                builder: (context) =>
+                                                    RatingRecordsScreen(
+                                                      tabIndex: 0,
+                                                      userId: _user.id!,
+                                                      isPost: true,
+                                                    ),
                                               ),
                                             );
                                           },
                                           child: Column(
                                             children: [
                                               Text(
-                                                '${!isFetching ? countEstimate(score['create']['good']) : 0}',
+                                                '${!isFetching
+                                                    ? countEstimate(
+                                                    score['create']['good'])
+                                                    : 0}',
                                                 style: TextStyle(
                                                   color: AppColor.secondary,
                                                   fontSize: 20,
@@ -1089,9 +1257,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                               Container(
                                                 decoration: BoxDecoration(
                                                   color: AppColor.primary,
-                                                  borderRadius: BorderRadius.circular(5),
+                                                  borderRadius: BorderRadius
+                                                      .circular(5),
                                                 ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                padding: const EdgeInsets
+                                                    .symmetric(
+                                                    horizontal: 8, vertical: 3),
                                                 child: Text(
                                                   L10n.of(context)!.good,
                                                   style: const TextStyle(
@@ -1107,25 +1278,30 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           thickness: 0.5,
                                           indent: 15,
                                           endIndent: 15,
-                                          color: AppColor.paragraph.withOpacity(0.7),
+                                          color: AppColor.paragraph.withOpacity(
+                                              0.7),
                                           width: 0,
                                         ),
                                         TextButton(
                                           onPressed: () {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
-                                                builder: (context) => RatingRecordsScreen(
-                                                  tabIndex: 1,
-                                                  userId: _user.id!,
-                                                  isPost: true,
-                                                ),
+                                                builder: (context) =>
+                                                    RatingRecordsScreen(
+                                                      tabIndex: 1,
+                                                      userId: _user.id!,
+                                                      isPost: true,
+                                                    ),
                                               ),
                                             );
                                           },
                                           child: Column(
                                             children: [
                                               Text(
-                                                '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
+                                                '${!isFetching
+                                                    ? countEstimate(
+                                                    score['create']['mid'])
+                                                    : 0}',
                                                 style: TextStyle(
                                                   color: AppColor.secondary,
                                                   fontSize: 20,
@@ -1137,9 +1313,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                               Container(
                                                 decoration: BoxDecoration(
                                                   color: AppColor.primary,
-                                                  borderRadius: BorderRadius.circular(5),
+                                                  borderRadius: BorderRadius
+                                                      .circular(5),
                                                 ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                padding: const EdgeInsets
+                                                    .symmetric(
+                                                    horizontal: 8, vertical: 3),
                                                 child: Text(
                                                   L10n.of(context)!.mid,
                                                   style: const TextStyle(
@@ -1155,25 +1334,30 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                           thickness: 0.5,
                                           indent: 15,
                                           endIndent: 15,
-                                          color: AppColor.paragraph.withOpacity(0.7),
+                                          color: AppColor.paragraph.withOpacity(
+                                              0.7),
                                           width: 0,
                                         ),
                                         TextButton(
                                           onPressed: () {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
-                                                builder: (context) => RatingRecordsScreen(
-                                                  tabIndex: 2,
-                                                  userId: _user.id!,
-                                                  isPost: true,
-                                                ),
+                                                builder: (context) =>
+                                                    RatingRecordsScreen(
+                                                      tabIndex: 2,
+                                                      userId: _user.id!,
+                                                      isPost: true,
+                                                    ),
                                               ),
                                             );
                                           },
                                           child: Column(
                                             children: [
                                               Text(
-                                                '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
+                                                '${!isFetching
+                                                    ? countEstimate(
+                                                    score['create']['bad'])
+                                                    : 0}',
                                                 style: TextStyle(
                                                   color: AppColor.secondary,
                                                   fontSize: 20,
@@ -1185,9 +1369,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                               Container(
                                                 decoration: BoxDecoration(
                                                   color: AppColor.primary,
-                                                  borderRadius: BorderRadius.circular(5),
+                                                  borderRadius: BorderRadius
+                                                      .circular(5),
                                                 ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                padding: const EdgeInsets
+                                                    .symmetric(
+                                                    horizontal: 8, vertical: 3),
                                                 child: Text(
                                                   L10n.of(context)!.bad,
                                                   style: const TextStyle(
@@ -1207,35 +1394,49 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   height: 10,
                                 ),
                                 SizedBox(
-                                  width: MediaQuery.of(context).size.width,
+                                  width: MediaQuery
+                                      .of(context)
+                                      .size
+                                      .width,
                                   child: !isFetching
                                       ? Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                          children: [
-                                            for (int i = 0; i < postCriteria.length; i++)
-                                              SizedBox(
-                                                width: MediaQuery.of(context).size.width * 0.2,
-                                                child: Text(
-                                                  '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
-                                                  style: TextStyle(
-                                                    fontSize:
-                                                        AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
-                                                    color: AppColor.paragraph,
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                  maxLines: 3,
-                                                ),
-                                              ),
-                                          ],
-                                        )
+                                    mainAxisAlignment: MainAxisAlignment
+                                        .spaceEvenly,
+                                    children: [
+                                      for (int i = 0; i <
+                                          postCriteria.length; i++)
+                                        SizedBox(
+                                          width: MediaQuery
+                                              .of(context)
+                                              .size
+                                              .width * 0.2,
+                                          child: Text(
+                                            '${score['create']['c${i +
+                                                1}']}\n${postCriteria[i]}',
+                                            style: TextStyle(
+                                              fontSize:
+                                              AppLocalization.currentLocale ==
+                                                  SupportedLocale.en ? 13 : 14,
+                                              color: AppColor.paragraph,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                            maxLines: 3,
+                                          ),
+                                        ),
+                                    ],
+                                  )
                                       : Container(),
                                 ),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  mainAxisAlignment: MainAxisAlignment
+                                      .spaceEvenly,
                                   children: [
                                     Container(
                                       margin: const EdgeInsets.only(top: 10),
-                                      width: MediaQuery.of(context).size.width * 0.4,
+                                      width: MediaQuery
+                                          .of(context)
+                                          .size
+                                          .width * 0.4,
                                       decoration: BoxDecoration(
                                         border: Border.all(
                                           color: AppColor.primary,
@@ -1246,29 +1447,33 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => PartnerPostDealScreen(
-                                                tabIndex: 0,
-                                                partnerId: _user.id!,
-                                              ),
+                                              builder: (context) =>
+                                                  PartnerPostDealScreen(
+                                                    tabIndex: 0,
+                                                    partnerId: _user.id!,
+                                                  ),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize: MaterialTapTargetSize
+                                              .shrinkWrap,
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.completedDeal2} ',
+                                              '${L10n.of(context)!
+                                                  .completedDeal2} ',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
                                               ),
                                             ),
                                             Text(
-                                              countEstimate(count['dealer_done'] ?? 0),
+                                              countEstimate(
+                                                  count['dealer_done'] ?? 0),
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.secondary,
@@ -1281,7 +1486,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                     ),
                                     Container(
                                       margin: const EdgeInsets.only(top: 10),
-                                      width: MediaQuery.of(context).size.width * 0.4,
+                                      width: MediaQuery
+                                          .of(context)
+                                          .size
+                                          .width * 0.4,
                                       decoration: BoxDecoration(
                                         border: Border.all(
                                           color: AppColor.primary,
@@ -1292,29 +1500,34 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => PartnerPostDealScreen(
-                                                tabIndex: 1,
-                                                partnerId: _user.id!,
-                                              ),
+                                              builder: (context) =>
+                                                  PartnerPostDealScreen(
+                                                    tabIndex: 1,
+                                                    partnerId: _user.id!,
+                                                  ),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize: MaterialTapTargetSize
+                                              .shrinkWrap,
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.cancelDeal2} ',
+                                              '${L10n.of(context)!
+                                                  .cancelDeal2} ',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
                                               ),
                                             ),
                                             Text(
-                                              countEstimate(count['dealer_cancel_dealing'] ?? 0),
+                                              countEstimate(
+                                                  count['dealer_cancel_dealing'] ??
+                                                      0),
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.secondary,
@@ -1343,24 +1556,33 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                 ),
                                 IntrinsicHeight(
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    mainAxisAlignment: MainAxisAlignment
+                                        .spaceEvenly,
                                     children: [
                                       Text.rich(
                                         TextSpan(
                                           children: [
                                             TextSpan(
-                                              text: AppLocalization.currentLocale == SupportedLocale.en
-                                                  ? '${L10n.of(context)!.doDeal.split(' ')[0]}\n'
-                                                  : '${L10n.of(context)!.doDeal.substring(0, 1)}\n',
+                                              text: AppLocalization
+                                                  .currentLocale ==
+                                                  SupportedLocale.en
+                                                  ? '${L10n.of(context)!.doDeal
+                                                  .split(' ')[0]}\n'
+                                                  : '${L10n.of(context)!.doDeal
+                                                  .substring(0, 1)}\n',
                                               style: TextStyle(
                                                 fontSize: 22,
                                                 color: AppColor.primary,
                                               ),
                                             ),
                                             TextSpan(
-                                              text: AppLocalization.currentLocale == SupportedLocale.en
-                                                  ? L10n.of(context)!.doDeal.split(' ')[1]
-                                                  : L10n.of(context)!.doDeal.substring(1),
+                                              text: AppLocalization
+                                                  .currentLocale ==
+                                                  SupportedLocale.en
+                                                  ? L10n.of(context)!.doDeal
+                                                  .split(' ')[1]
+                                                  : L10n.of(context)!.doDeal
+                                                  .substring(1),
                                               style: TextStyle(
                                                 fontSize: 15,
                                                 color: AppColor.primary,
@@ -1374,18 +1596,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => RatingRecordsScreen(
-                                                tabIndex: 0,
-                                                userId: _user.id!,
-                                                isPost: false,
-                                              ),
+                                              builder: (context) =>
+                                                  RatingRecordsScreen(
+                                                    tabIndex: 0,
+                                                    userId: _user.id!,
+                                                    isPost: false,
+                                                  ),
                                             ),
                                           );
                                         },
                                         child: Column(
                                           children: [
                                             Text(
-                                              '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
+                                              '${!isFetching
+                                                  ? countEstimate(
+                                                  score['accept']['good'])
+                                                  : 0}',
                                               style: TextStyle(
                                                 color: AppColor.secondary,
                                                 fontSize: 20,
@@ -1397,9 +1623,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             Container(
                                               decoration: BoxDecoration(
                                                 color: AppColor.primary,
-                                                borderRadius: BorderRadius.circular(5),
+                                                borderRadius: BorderRadius
+                                                    .circular(5),
                                               ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              padding: const EdgeInsets
+                                                  .symmetric(
+                                                  horizontal: 8, vertical: 3),
                                               child: Text(
                                                 L10n.of(context)!.good,
                                                 style: const TextStyle(
@@ -1415,25 +1644,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         thickness: 0.5,
                                         indent: 15,
                                         endIndent: 15,
-                                        color: AppColor.paragraph.withOpacity(0.7),
+                                        color: AppColor.paragraph.withOpacity(
+                                            0.7),
                                         width: 0,
                                       ),
                                       TextButton(
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => RatingRecordsScreen(
-                                                tabIndex: 1,
-                                                userId: _user.id!,
-                                                isPost: false,
-                                              ),
+                                              builder: (context) =>
+                                                  RatingRecordsScreen(
+                                                    tabIndex: 1,
+                                                    userId: _user.id!,
+                                                    isPost: false,
+                                                  ),
                                             ),
                                           );
                                         },
                                         child: Column(
                                           children: [
                                             Text(
-                                              '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
+                                              '${!isFetching ? countEstimate(
+                                                  score['accept']['mid']) : 0}',
                                               style: TextStyle(
                                                 color: AppColor.secondary,
                                                 fontSize: 20,
@@ -1445,9 +1677,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             Container(
                                               decoration: BoxDecoration(
                                                 color: AppColor.primary,
-                                                borderRadius: BorderRadius.circular(5),
+                                                borderRadius: BorderRadius
+                                                    .circular(5),
                                               ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              padding: const EdgeInsets
+                                                  .symmetric(
+                                                  horizontal: 8, vertical: 3),
                                               child: Text(
                                                 L10n.of(context)!.mid,
                                                 style: const TextStyle(
@@ -1463,25 +1698,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         thickness: 0.5,
                                         indent: 15,
                                         endIndent: 15,
-                                        color: AppColor.paragraph.withOpacity(0.7),
+                                        color: AppColor.paragraph.withOpacity(
+                                            0.7),
                                         width: 0,
                                       ),
                                       TextButton(
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => RatingRecordsScreen(
-                                                tabIndex: 2,
-                                                userId: _user.id!,
-                                                isPost: false,
-                                              ),
+                                              builder: (context) =>
+                                                  RatingRecordsScreen(
+                                                    tabIndex: 2,
+                                                    userId: _user.id!,
+                                                    isPost: false,
+                                                  ),
                                             ),
                                           );
                                         },
                                         child: Column(
                                           children: [
                                             Text(
-                                              '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
+                                              '${!isFetching ? countEstimate(
+                                                  score['accept']['bad']) : 0}',
                                               style: TextStyle(
                                                 color: AppColor.secondary,
                                                 fontSize: 20,
@@ -1493,9 +1731,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                             Container(
                                               decoration: BoxDecoration(
                                                 color: AppColor.primary,
-                                                borderRadius: BorderRadius.circular(5),
+                                                borderRadius: BorderRadius
+                                                    .circular(5),
                                               ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              padding: const EdgeInsets
+                                                  .symmetric(
+                                                  horizontal: 8, vertical: 3),
                                               child: Text(
                                                 L10n.of(context)!.bad,
                                                 style: const TextStyle(
@@ -1514,35 +1755,50 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                   height: 10,
                                 ),
                                 SizedBox(
-                                  width: MediaQuery.of(context).size.width,
+                                  width: MediaQuery
+                                      .of(context)
+                                      .size
+                                      .width,
                                   child: !isFetching
                                       ? Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                          children: [
-                                            for (int i = 0; i < doCriteria.length; i++)
-                                              SizedBox(
-                                                width: MediaQuery.of(context).size.width * 0.2,
-                                                child: Text(
-                                                  '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
-                                                  style: TextStyle(
-                                                    fontSize:
-                                                        AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
-                                                    color: AppColor.paragraph,
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                  maxLines: 3,
-                                                ),
-                                              ),
-                                          ],
-                                        )
+                                    mainAxisAlignment: MainAxisAlignment
+                                        .spaceEvenly,
+                                    children: [
+                                      for (int i = 0; i <
+                                          doCriteria.length; i++)
+                                        SizedBox(
+                                          width: MediaQuery
+                                              .of(context)
+                                              .size
+                                              .width * 0.2,
+                                          child: Text(
+                                            '${score['accept']['c${i +
+                                                1}']}\n${doCriteria[i]}',
+                                            style: TextStyle(
+                                              fontSize:
+                                              AppLocalization.currentLocale ==
+                                                  SupportedLocale.en ? 13 : 14,
+                                              color: AppColor.paragraph,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                            maxLines: 3,
+                                          ),
+                                        ),
+                                    ],
+                                  )
                                       : Container(),
                                 ),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  mainAxisAlignment: MainAxisAlignment
+                                      .spaceEvenly,
                                   children: [
                                     Container(
-                                      margin: const EdgeInsets.symmetric(vertical: 10),
-                                      width: MediaQuery.of(context).size.width * 0.26,
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 10),
+                                      width: MediaQuery
+                                          .of(context)
+                                          .size
+                                          .width * 0.26,
                                       decoration: BoxDecoration(
                                         border: Border.all(
                                           color: AppColor.primary,
@@ -1553,22 +1809,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => PartnerDoDealScreen(
-                                                tabIndex: 0,
-                                                partnerId: _user.id!,
-                                              ),
+                                              builder: (context) =>
+                                                  PartnerDoDealScreen(
+                                                    tabIndex: 0,
+                                                    partnerId: _user.id!,
+                                                  ),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize: MaterialTapTargetSize
+                                              .shrinkWrap,
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.completedDeal2} ',
+                                              '${L10n.of(context)!
+                                                  .completedDeal2} ',
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 fontSize: 14,
@@ -1576,7 +1835,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                               ),
                                             ),
                                             Text(
-                                              countEstimate(count['doer_done'] ?? 0),
+                                              countEstimate(
+                                                  count['doer_done'] ?? 0),
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.secondary,
@@ -1588,8 +1848,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     Container(
-                                      margin: const EdgeInsets.symmetric(vertical: 10),
-                                      width: MediaQuery.of(context).size.width * 0.26,
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 10),
+                                      width: MediaQuery
+                                          .of(context)
+                                          .size
+                                          .width * 0.26,
                                       decoration: BoxDecoration(
                                         border: Border.all(
                                           color: AppColor.primary,
@@ -1600,29 +1864,33 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => PartnerDoDealScreen(
-                                                tabIndex: 1,
-                                                partnerId: _user.id!,
-                                              ),
+                                              builder: (context) =>
+                                                  PartnerDoDealScreen(
+                                                    tabIndex: 1,
+                                                    partnerId: _user.id!,
+                                                  ),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize: MaterialTapTargetSize
+                                              .shrinkWrap,
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.failedDeal2} ',
+                                              '${L10n.of(context)!
+                                                  .failedDeal2} ',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
                                               ),
                                             ),
                                             Text(
-                                              countEstimate(count['doer_fail'] ?? 0),
+                                              countEstimate(
+                                                  count['doer_fail'] ?? 0),
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.secondary,
@@ -1634,8 +1902,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                       ),
                                     ),
                                     Container(
-                                      margin: const EdgeInsets.symmetric(vertical: 10),
-                                      width: MediaQuery.of(context).size.width * 0.26,
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 10),
+                                      width: MediaQuery
+                                          .of(context)
+                                          .size
+                                          .width * 0.26,
                                       decoration: BoxDecoration(
                                         border: Border.all(
                                           color: AppColor.primary,
@@ -1646,29 +1918,34 @@ class _UserProfileScreenState extends State<UserProfileScreen> with SingleTicker
                                         onPressed: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (context) => PartnerDoDealScreen(
-                                                tabIndex: 2,
-                                                partnerId: _user.id!,
-                                              ),
+                                              builder: (context) =>
+                                                  PartnerDoDealScreen(
+                                                    tabIndex: 2,
+                                                    partnerId: _user.id!,
+                                                  ),
                                             ),
                                           );
                                         },
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          tapTargetSize: MaterialTapTargetSize
+                                              .shrinkWrap,
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              '${L10n.of(context)!.cancelDeal2} ',
+                                              '${L10n.of(context)!
+                                                  .cancelDeal2} ',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.primary,
                                               ),
                                             ),
                                             Text(
-                                              countEstimate(count['doer_cancel_dealing'] ?? 0),
+                                              countEstimate(
+                                                  count['doer_cancel_dealing'] ??
+                                                      0),
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color: AppColor.secondary,

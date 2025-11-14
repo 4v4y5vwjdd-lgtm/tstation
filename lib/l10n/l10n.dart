@@ -8,8 +8,6 @@ import 'package:intl/intl.dart' as intl;
 import 'l10n_en.dart';
 import 'l10n_zh.dart';
 
-// ignore_for_file: type=lint
-
 /// Callers can lookup localized strings with an instance of L10n
 /// returned by `L10n.of(context)`.
 ///
@@ -2837,6 +2835,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Popular Tags'**
   String get popularTags;
+
+  /// No description provided for @buyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Time'**
+  String get buyTime;
+
+  /// No description provided for @sellMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell Mystery Boxes'**
+  String get sellMystery;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
