@@ -1450,5 +1450,5 @@ class L10nEn extends L10n {
   String get buyTime => 'Buy Time';
 
   @override
-  String get sellMystery => 'Sell Mystery';
+  String get sellMystery => 'Sell Mystery Boxes';
 }

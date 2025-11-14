@@ -166,9 +166,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
   }
 /// 卖盲盒
 /// sell Mystery Boxes
-///
+/// TODO 卖盲盒界面
   void sellMystery(BuildContext context) {
-
   }
 
   @override
@@ -469,7 +468,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                               children:  [
                                 const Icon(Icons.lock_outline, size: 18),
                                 const SizedBox(width: 8),
-                                Text(PostMode.buyTime.getLocalizedLabel(context)),
+                                Text(PostMode.sellMystery.getLocalizedLabel(context)),
                               ],
                             ),
                           ),

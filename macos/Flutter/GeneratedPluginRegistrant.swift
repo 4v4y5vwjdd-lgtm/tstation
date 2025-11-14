@@ -13,7 +13,7 @@ import geolocator_apple
 import path_provider_foundation
 import share_plus
 import smart_auth
-import sqflite_darwin
+import sqflite
 import url_launcher_macos
 
 func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {

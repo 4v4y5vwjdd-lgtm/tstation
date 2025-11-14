@@ -2860,7 +2860,6 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
-
   String get buyTime => '買时间';
 
   @override
