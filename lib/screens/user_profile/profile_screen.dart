@@ -24,6 +24,7 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/icon_text_button.dart';
+import '../order/mystery_order_screen.dart';
 import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
@@ -166,8 +167,26 @@ class _UserProfileScreenState extends State<UserProfileScreen>
   }
 /// 卖盲盒
 /// sell Mystery Boxes
-/// TODO 卖盲盒界面
-  void sellMystery(BuildContext context) {
+///  卖盲盒界面
+  void sellMystery(BuildContext context) async{
+    await _user.updateUserStatus();
+    if (!context.mounted) return;
+    if (!_user.active) {
+      genericDialog(
+        context: context,
+        title: L10n.of(context)!.cannotCreate,
+        msg: L10n.of(context)!.inactiveUser,
+      );
+      return;
+    }
+    // TODO 检查任务最大数量??
+    Navigator.of(context).push(
+      MaterialPageRoute(
+          builder: (context) => const MysteryOrderScreen(),
+      ),
+    ).then((value){
+      _controller?.dismissInfoPopup();
+    });
   }
 
   @override
@@ -185,7 +204,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(15, 18, 15, 8),
+                padding: const EdgeInsets.fromLTRB(14, 18, 14, 8),
                 child: Row(
                   children: [
                     SizedBox(
