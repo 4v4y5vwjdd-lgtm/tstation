@@ -4,10 +4,10 @@ import 'package:flutter/cupertino.dart';
 import '../../../enums/salary_type.dart';
 
 
-///   盲盒任务数据
+///   发送请求盲盒任务数据
 @immutable
-class MysteryOrder{
-  const MysteryOrder({
+class MysteryOrderRequest{
+  const MysteryOrderRequest({
     required this.title,
     required this.price,
     required this.salaryType

@@ -4,4 +4,11 @@ enum SalaryType{
   const SalaryType(this.id, this.label);
   final String label;
   final int id;
+  static SalaryType fromId(int id) {
+    for (final type in SalaryType.values) {
+      if (type.id == id) return type;
+    }
+    return SalaryType.hourly;
+  }
+
 }

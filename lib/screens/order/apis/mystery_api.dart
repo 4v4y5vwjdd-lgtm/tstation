@@ -1,23 +1,33 @@
 
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../../../enums/order_status.dart';
+import '../../../models/mystery_order.dart';
+import '../../../models/paginated_data.dart';
 import '../../../services/api.dart';
+import '../../../utils/toast.dart';
 
 typedef  RequestBody = Map<String, dynamic>;
+final Logger _logger = GetIt.instance.get<Logger>();
 /// 处理盲盒相关的API
 class MysteryApi {
-
+  static const draftPath  = '/api/mystery_order/draft';
+  static const postPath = '/api/mystery_order';
+  static const getDealsPath = '/api/mystery_order/orders';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
   Future<int> postDeal(RequestBody body) {
-    const path = '/api/mystery_order';
-    return  _requestMysteryDeal(path, body);
+    return  _requestMysteryDeal(postPath, body);
   }
 
   /// 保存到草稿
   /// save to draft
   Future<int> draftDeal(RequestBody body) {
-    const path  = '/api/mystery_order/draft';
-    return  _requestMysteryDeal(path, body);
+
+    return  _requestMysteryDeal(draftPath, body);
   }
 
   Future<int> _requestMysteryDeal(String path, RequestBody body) async{
@@ -29,6 +39,26 @@ class MysteryApi {
       throw Exception('error');
     }
     return res.data!['mysteryDeal']['id'];
+  }
+
+  Future<PaginatedData<List<MysteryOrder>>?> getDealsByStatus( {
+    required OrderStatus status}) async{
+    Map<String, String?> queries = {
+      'deal_status_id': status.id.toString(),
+    };
+    var res = await Api().get(
+      path: getDealsPath,
+      queries: queries,
+    );
+    if(res?.success ?? false){
+      _logger.d(res!.data!['mysteryDeals']);
+      return PaginatedData.fromDealResponse(res.data!['mysteryDeals'],
+      [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryOrder.fromJson(mysteryOrder)]
+      );
+    }else{
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
   }
 
 }

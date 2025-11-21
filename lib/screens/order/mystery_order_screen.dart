@@ -23,7 +23,7 @@ import '../../utils/validation.dart';
 import '../user_profile/deal_record/payment_process_detail_screen.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 import 'apis/mystery_api.dart';
-import 'models/mystery_order.dart';
+import 'models/mystery_order_request.dart';
 import 'widgets/titled_form_field.dart';
 
 ///  盲盒页面 TODO 从草稿页面到该页面
@@ -68,7 +68,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   Future<int?> _saveDraft(BuildContext context) async {
     final completer = Completer<int?>();
     try {
-      final body = MysteryOrder(
+      final body = MysteryOrderRequest(
               title:  _titleController.text,
               price: double.tryParse(_amountController.text),
               salaryType: _selectSalaryType)
@@ -95,7 +95,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   Future<int?> _postDeal(BuildContext context) async{
     final completer = Completer<int?>();
     try {
-      final body = MysteryOrder(
+      final body = MysteryOrderRequest(
           title:  _titleController.text,
           price: double.tryParse(_amountController.text),
           salaryType: _selectSalaryType)
