@@ -1,7 +1,6 @@
 
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-import 'package:sqflite/sqflite.dart';
 
 import '../../../enums/order_status.dart';
 import '../../../models/mystery_order.dart';
@@ -13,9 +12,11 @@ typedef  RequestBody = Map<String, dynamic>;
 final Logger _logger = GetIt.instance.get<Logger>();
 /// 处理盲盒相关的API
 class MysteryApi {
-  static const draftPath  = '/api/mystery_order/draft';
-  static const postPath = '/api/mystery_order';
-  static const getDealsPath = '/api/mystery_order/orders';
+  static const basePath = '/api/mystery_order';
+  static const draftPath  = '$basePath/draft';
+  static const postPath = basePath;
+  static const getDealsPath = '$basePath/orders';
+  static const updateDealsPath = '$basePath/update';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -61,4 +62,11 @@ class MysteryApi {
     }
   }
 
+  Future<int?> updateDeals({
+    required int id,
+    required RequestBody requestBody,
+  }) async {
+    requestBody['id'] = id;
+    return _requestMysteryDeal(updateDealsPath, requestBody);
+  }
 }

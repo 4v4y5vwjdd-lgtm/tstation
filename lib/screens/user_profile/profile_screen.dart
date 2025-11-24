@@ -48,7 +48,7 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin  {
   late final TabController _tabController = TabController(
     length: 3,
     vsync: this,
@@ -714,6 +714,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
+                                      // TODO 全部记录按钮
                                       TextButton(
                                         // Disable splash
                                         style: ButtonStyle(
@@ -957,6 +958,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                               ],
                             ),
                           ),
+                          // TODO 接任务视图
                           Container(
                             margin: const EdgeInsets.fromLTRB(15, 15, 15, 5),
                             padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
@@ -977,6 +979,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
+                                      // TODO 全部记录接任务
                                       TextButton(
                                         onPressed: () {
                                           Navigator.of(context)
@@ -1209,6 +1212,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                           ),
                         ],
                       ),
+                      // 普通任务
                       Column(
                         children: [
                           Container(
@@ -1726,6 +1730,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                           ),
                         ],
                       ),
+                      // 评级记录
                       Column(
                         children: [
                           Container(

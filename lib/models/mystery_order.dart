@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:ffi';
 
-import 'package:deal/models/translation.dart';
+import 'translation.dart';
 
 import '../config/definition.dart';
 import '../enums/supported_locale.dart';
@@ -115,7 +115,7 @@ class MysteryOrder {
         cancelTime: json['cancelled_at'] != null ? toUtc(json['cancelled_at']) : null,
         remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
         completedRemarks: json['completed_remarks'],
-      salaryType: json['salary_type_id'],
+        salaryType: SalaryType.fromId(json['salary_type_id']),
     );
   }
 

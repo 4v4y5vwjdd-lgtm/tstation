@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../config/definition.dart';
@@ -12,6 +13,7 @@ import '../../enums/page_component.dart';
 import '../../enums/salary_type.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../models/mystery_order.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
@@ -21,15 +23,18 @@ import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../utils/validation.dart';
 import '../user_profile/deal_record/payment_process_detail_screen.dart';
-import '../user_profile/deal_record/post_deal_records_screen.dart';
+import '../user_profile/deal_record/post_mystery_screen.dart';
 import 'apis/mystery_api.dart';
 import 'models/mystery_order_request.dart';
 import 'widgets/titled_form_field.dart';
 
 ///  盲盒页面 TODO 从草稿页面到该页面
 
+final _logger = GetIt.instance.get<Logger>();
 class MysteryOrderScreen extends StatefulWidget {
-  const MysteryOrderScreen({super.key});
+  final MysteryOrder? order;
+
+  const MysteryOrderScreen({super.key, this.order});
 
   @override
   State<MysteryOrderScreen> createState() => _MysteryOrderScreenState();
@@ -69,36 +74,67 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-              title:  _titleController.text,
+              title: _titleController.text,
               price: double.tryParse(_amountController.text),
               salaryType: _selectSalaryType)
           .toJson()
         ..removeWhere((k, v) => v == null);
-      await MysteryApi().draftDeal(body).then((id) {
-        completer.complete(id);
-      });
-    } on InternetConnectionException catch (_) {
-      if (context.mounted) {
-        showNoInternetDialog(context: context);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('保存成功')));
+      if (widget.order == null) {
+        await MysteryApi().draftDeal(body).then((id) {
+          completer.complete(id);
+        });
+      } else {
+        // TODO 修改任务
+        if (widget.order!.applicantsId != null &&
+            widget.order!.applicantsId!.isNotEmpty) {
+          context.loaderOverlay.hide();
+          genericDialog(
+              context: context,
+              title: L10n.of(context)!.cantEdit,
+              msg: L10n.of(context)!.checkNow,
+              onDismissed: () async {
+                // TODO 弹窗关闭
+              });
+           completer.complete(null);
+        }
+        await MysteryApi()
+            .updateDeals(id: widget.order!.id, requestBody: body)
+            .then((id) {
+          completer.complete(id);
+        });
+      }
+    } catch (e) {
+      if (e is InternetConnectionException) {
+        if (context.mounted) {
+          showNoInternetDialog(context: context);
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Save Success')));
+          completer.complete(null);
+        }
+      }
+      if (e is TimeoutException) {
+        if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
+        completer.complete(null);
+      }else {
+        // 其他错误
+        if (context.mounted) {
+          AppToast.alert('Unknow Error');
+          _logger.e(e.toString());
+        }
         completer.complete(null);
       }
-    } on TimeoutException catch (_) {
-      if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
-      completer.complete(null);
     }
     return completer.future;
   }
 
   /// 发布任务
-  Future<int?> _postDeal(BuildContext context) async{
+  Future<int?> _postDeal(BuildContext context) async {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-          title:  _titleController.text,
-          price: double.tryParse(_amountController.text),
-          salaryType: _selectSalaryType)
+              title: _titleController.text,
+              price: double.tryParse(_amountController.text),
+              salaryType: _selectSalaryType)
           .toJson()
         ..removeWhere((k, v) => v == null);
       await MysteryApi().postDeal(body).then((id) {
@@ -108,7 +144,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       if (context.mounted) {
         showNoInternetDialog(context: context);
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('发布成功')));
+            .showSnackBar(const SnackBar(content: Text('Post Success')));
         completer.complete(null);
       }
     } on TimeoutException catch (_) {
@@ -116,6 +152,16 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       completer.complete(null);
     }
     return completer.future;
+  }
+
+  @override
+  void initState() {
+    if (widget.order != null) {
+      _titleController.text = widget.order!.title;
+      _amountController.text = widget.order!.price.toString();
+      _selectSalaryType = widget.order!.salaryType;
+    }
+    super.initState();
   }
 
   @override
@@ -144,7 +190,9 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                 },
               ),
               title: Text(
-                L10n.of(context)!.sellMystery,
+                widget.order != null
+                    ? L10n.of(context)!.editDeal
+                    : L10n.of(context)!.sellMystery,
                 style: const TextStyle(fontSize: 18.0, color: Colors.white),
               ),
               centerTitle: true,
@@ -309,17 +357,18 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               child: FloatingActionButton.extended(
                                 onPressed: () async {
                                   closeKeyboard();
-                                  // todo 草稿任务
+                                  //  保存到草稿
                                   if (!_canPost) return;
-                                  if(!await _isActive(context)) return;
-                                  if(!context.mounted) return;
+                                  if (!await _isActive(context)) return;
+                                  if (!context.mounted) return;
                                   context.loaderOverlay.show();
-                                  await _saveDraft(context).then((dealId){
+                                  await _saveDraft(context).then((dealId) async {
                                     if (!context.mounted) return;
-                                    // TODO 保存草稿后跳转页面
                                     Navigator.of(context).pushReplacement(
                                       MaterialPageRoute(
-                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                        builder: (context) =>
+                                            const PostMysteryScreen(
+                                                tabIndex: 0),
                                       ),
                                     );
                                     if (!context.mounted) return;
@@ -348,15 +397,17 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                 if (!_canPost) return;
                                 // todo 发布任务
                                 if (!_canPost) return;
-                                if(!await _isActive(context)) return;
-                                if(!context.mounted) return;
+                                if (!await _isActive(context)) return;
+                                if (!context.mounted) return;
                                 context.loaderOverlay.show();
-                                await _postDeal(context).then((dealId){
+                                await _postDeal(context).then((dealId) {
                                   if (!context.mounted) return;
                                   // TODO 发布成功后跳转页面
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
-                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                      builder: (context) =>
+                                          const PostMysteryScreen(
+                                              tabIndex: 1),
                                     ),
                                   );
                                   if (!context.mounted) return;
