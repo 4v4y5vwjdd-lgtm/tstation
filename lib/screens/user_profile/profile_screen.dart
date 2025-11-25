@@ -479,6 +479,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                             value: PostMode.buyTime,
                             child: Row(
                               children:  [
+                                // MAY_CHANGE 图标要换
                                 const Icon(Icons.edit, size: 18),
                                 const SizedBox(width: 8),
                                 Text(PostMode.buyTime.getLocalizedLabel(context)),
@@ -489,6 +490,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                             value: PostMode.sellMystery,
                             child: Row(
                               children:  [
+                                // MAY_CHANGE 图标要换
                                 const Icon(Icons.lock_outline, size: 18),
                                 const SizedBox(width: 8),
                                 Text(PostMode.sellMystery.getLocalizedLabel(context)),
@@ -691,7 +693,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                     },
                     scrollBehavior: DisableScrollGlow(),
                     children: [
-                      // 卖盲盒 TODO: 修改字符串以及跳转的页面
+                      // 卖盲盒 TODO: 修改字符串以及完成全部记录的跳转页面
                       Column(
                         children: [
                           Container(
@@ -707,14 +709,15 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                         .spaceBetween,
                                     children: [
                                       Text(
-                                        L10n.of(context)!.postDeal,
+                                    // MAY_CHANGE 卖盲盒tab
+                                        /*L10n.of(context)!.postDeal*/'盲盒单',
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 16,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                      // TODO 全部记录按钮
+                                      // TODO 全部记录按钮处理
                                       TextButton(
                                         // Disable splash
                                         style: ButtonStyle(

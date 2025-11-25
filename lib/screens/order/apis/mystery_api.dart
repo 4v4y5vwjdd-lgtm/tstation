@@ -1,8 +1,10 @@
 
+import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
 import '../../../enums/order_status.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../services/api.dart';
@@ -17,6 +19,10 @@ class MysteryApi {
   static const postPath = basePath;
   static const getDealsPath = '$basePath/orders';
   static const updateDealsPath = '$basePath/update';
+  static const deleteDealPath = '$basePath/delete/';
+  static const publishDealPath = '$basePath/publish/';
+  static const closeDealPath = '$basePath/close';
+  static const unpublishPath = '$basePath/unpublish/';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -68,5 +74,57 @@ class MysteryApi {
   }) async {
     requestBody['id'] = id;
     return _requestMysteryDeal(updateDealsPath, requestBody);
+  }
+
+  Future<void> deleteDeals({required int id}) async{
+    var res = await Api().delete(path: deleteDealPath + id.toString());
+
+    if(res?.success ?? false){
+      AppToast.success(res?.message ?? '');
+    }else{
+      AppToast.alert(res?.message ?? '');
+    }
+  }
+
+  Future<void> publishDeal(BuildContext context,
+  {required int id}) async{
+    var res = await Api().get(path: publishDealPath + id.toString());
+    if(!(res?.success ?? false)){
+      AppToast.alert(res?.message ?? '');
+    }else{
+      if(context.mounted) {
+        AppToast.success(L10n.of(context)!.published);
+      }
+    }
+  }
+
+  Future<void> closeDeal({
+    required int id,
+    required String password}) async{
+    RequestBody body = {
+      'id': id,
+      'password': password
+    };
+    var res = await Api().post(
+      path: '/api/order/close',
+      payload: body,
+    );
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
+    } else {
+      throw Exception(res?.message);
+    }
+  }
+
+  Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
+    var res = await Api().get(path: unpublishPath + id.toString());
+    if(!(res?.success ?? false)){
+      return false;
+    }else{
+      if(context.mounted) {
+        AppToast.success(L10n.of(context)!.published);
+      }
+      return true;
+    }
   }
 }

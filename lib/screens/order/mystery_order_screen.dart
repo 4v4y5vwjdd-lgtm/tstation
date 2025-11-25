@@ -28,7 +28,7 @@ import 'apis/mystery_api.dart';
 import 'models/mystery_order_request.dart';
 import 'widgets/titled_form_field.dart';
 
-///  盲盒页面 TODO 从草稿页面到该页面
+///  盲盒页面
 
 final _logger = GetIt.instance.get<Logger>();
 class MysteryOrderScreen extends StatefulWidget {
@@ -394,15 +394,14 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                             child: FloatingActionButton.extended(
                               onPressed: () async {
                                 closeKeyboard();
-                                if (!_canPost) return;
-                                // todo 发布任务
+                                //  发布任务
                                 if (!_canPost) return;
                                 if (!await _isActive(context)) return;
                                 if (!context.mounted) return;
                                 context.loaderOverlay.show();
                                 await _postDeal(context).then((dealId) {
                                   if (!context.mounted) return;
-                                  // TODO 发布成功后跳转页面
+                                  //  发布成功后跳转页面
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
                                       builder: (context) =>

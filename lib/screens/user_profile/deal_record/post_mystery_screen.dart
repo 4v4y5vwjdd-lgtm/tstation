@@ -158,6 +158,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   /// 如果数据还没有加载就进行加载
   void _loadIfNeeded() async{
+    // if(_hasLoaded[_currentPageStatus]!) return;
     if (!_isFetching[_currentPageStatus]! &&
         _orders[_currentPageStatus]!.isEmpty) {
       context.loaderOverlay.show();
@@ -202,7 +203,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       _canScroll[_currentPage] = false;
     }
   }
-
+  /// 处理tab变化
   void _handleTabChanged() {
     if (_tabController.index != _currentPage) {
       _pageController.animateToPage(
@@ -213,7 +214,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       _loadIfNeeded();
     }
   }
-
+  /// 处理页面变化
   void _handlePageChanged() {
     if (_pageController.page != _currentPage) {
       _tabController.animateTo(
@@ -427,7 +428,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                                                 MysteryOrder order = _orders[
                                                     OrderStatus
                                                         .dealerPost]![index];
-                                                return _buildOrderItem(
+                                                return _buildPostItem(
                                                     context, order);
                                               },
                                             ),
@@ -475,70 +476,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                                                         (order.cancelRecord
                                                                 ?.isNotEmpty ??
                                                             false);
-                                                return Column(
-                                                  children: [
-                                                    MysteryDealRecord(
-                                                      order: order,
-                                                      showBorder: true,
-                                                      buttonsTexts: applied
-                                                          ? [
-                                                              L10n.of(context)!
-                                                                  .userCloseDeal,
-                                                              '',
-                                                              L10n.of(context)!
-                                                                  .application(order
-                                                                          .applicantsId
-                                                                          ?.length ??
-                                                                      0),
-                                                            ]
-                                                          : [
-                                                              L10n.of(context)!
-                                                                  .unpublish,
-                                                              L10n.of(context)!
-                                                                  .editDeal,
-                                                              L10n.of(context)!
-                                                                  .extraFee,
-                                                            ],
-                                                      buttonsColors: [
-                                                        AppColor.paragraph,
-                                                        applied
-                                                            ? Colors.transparent
-                                                            : AppColor
-                                                                .paragraph,
-                                                        applied
-                                                            ? AppColor.secondary
-                                                            : AppColor.primary,
-                                                      ],
-                                                      buttonOutlined: const [
-                                                        true,
-                                                        false,
-                                                        false,
-                                                      ],
-                                                      buttonsOnPressed: [
-                                                        () async {
-
-                                                        },
-                                                        !applied
-                                                            ? () async {
-                                                              }
-                                                            : null,
-                                                        () {
-
-                                                        },
-                                                      ],
-                                                      // TODO 点击事件
-                                                      onTap: () {
-                                                      },
-                                                      enableApplicantCount:
-                                                          applied,
-                                                    ),
-                                                  ],
-                                                );
+                                                return _buildApplyItem(context, order, applied);
                                               },
                                             ),
                                 ),
                               ),
-                              // 待完成 TODO
+                              // 待完成
                               SizedBox(
                                 height:
                                     MediaQuery.of(context).size.height * 0.9 -
@@ -564,13 +507,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                                               .isEmpty
                                           ? const NoRecord()
                                           : ListView.builder(
-                                              // TODO 完成盲盒展示
                                               controller: _scrollController[2],
                                               itemCount: _orders[OrderStatus
                                                       .dealerWaiting]!
                                                   .length,
                                               itemBuilder: (context, index) {
-                                                Order order = _orders[
+                                                MysteryOrder order = _orders[
                                                     OrderStatus
                                                         .dealerWaiting]![index];
                                                 final GlobalKey dialogFormKey =
@@ -579,92 +521,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                                                     controller =
                                                     TextEditingController();
 
-                                                return DealRecord(
-                                                  order: order,
-                                                  enableReminder: true,
-                                                  showBorder: true,
-                                                  buttonsTexts: [
-                                                    L10n.of(context)!.done,
-                                                  ],
-                                                  buttonsOnPressed: [
-                                                    () async {
-                                                      await Order.getDealById(
-                                                              context: context,
-                                                              ids: order.id)
-                                                          .then((deal) {
-                                                        if ((deal as Order)
-                                                                .acceptStatusId ==
-                                                            null) {
-                                                          genericDialog(
-                                                            context: context,
-                                                            title: L10n.of(
-                                                                    context)!
-                                                                .cannotFinishDeal,
-                                                            msg: L10n.of(
-                                                                    context)!
-                                                                .doerCancelled,
-                                                            onDismissed: () {
-                                                              Navigator.of(
-                                                                      context)
-                                                                  .pop();
-                                                              Navigator.of(
-                                                                      context)
-                                                                  .pushReplacement(
-                                                                MaterialPageRoute(
-                                                                  builder: (context) =>
-                                                                      const PostMysteryScreen(
-                                                                          tabIndex:
-                                                                              4),
-                                                                ),
-                                                              );
-                                                            },
-                                                          );
-                                                        } else {
-                                                          finishDealDialog(
-                                                            context: context,
-                                                            order: deal,
-                                                            partner: deal
-                                                                .finalApplicant!,
-                                                            formKey: dialogFormKey
-                                                                as GlobalKey<
-                                                                    FormState>,
-                                                            controller:
-                                                                controller,
-                                                          );
-                                                        }
-                                                      });
-                                                    },
-                                                  ],
-                                                  buttonsColors: [
-                                                    AppColor.primary,
-                                                  ],
-                                                  buttonOutlined: const [
-                                                    false,
-                                                  ],
-                                                  onTap: () async {
-                                                    if (!context.mounted)
-                                                      return;
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) {
-                                                          return WaitingDealScreen(
-                                                            order: order,
-                                                            payment:
-                                                                order.payment,
-                                                            partner: order
-                                                                .finalApplicant!,
-                                                            isOwner: true,
-                                                          );
-                                                        },
-                                                      ),
-                                                    );
-                                                  },
-                                                );
+                                                return _buildWaitingItem(context, order, dialogFormKey, controller);
                                               },
                                             ),
                                 ),
                               ),
-                              // 待评价 TODO
+                              // 待评价
                               SizedBox(
                                 height:
                                     MediaQuery.of(context).size.height * 0.9 -
@@ -694,43 +556,15 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                                                       OrderStatus.dealerRate]!
                                                   .length,
                                               itemBuilder: (context, index) {
-                                                Order order = _orders[
+                                                MysteryOrder order = _orders[
                                                     OrderStatus
                                                         .dealerRate]![index];
-                                                return Column(
-                                                  children: [
-                                                    DealRecord(
-                                                      order: order,
-                                                      showBorder: true,
-                                                      onTap: () async {
-                                                        context.loaderOverlay
-                                                            .show();
-                                                        Navigator.of(context)
-                                                            .push(
-                                                          MaterialPageRoute(
-                                                            builder: (context) {
-                                                              return ReviewScreen(
-                                                                order: order,
-                                                                partner: order
-                                                                    .finalApplicant!,
-                                                                payment: order
-                                                                    .payment,
-                                                                isOwner: true,
-                                                              );
-                                                            },
-                                                          ),
-                                                        );
-                                                        context.loaderOverlay
-                                                            .hide();
-                                                      },
-                                                    ),
-                                                  ],
-                                                );
+                                                return _buildRateItem(context, order);
                                               },
                                             ),
                                 ),
                               ),
-                              // 回应失败 TODO
+                              // 回应失败
                               SizedBox(
                                 height:
                                     MediaQuery.of(context).size.height * 0.9 -
@@ -761,97 +595,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                                                       OrderStatus.dealerReply]!
                                                   .length,
                                               itemBuilder: (context, index) {
-                                                Order order = _orders[
+                                                MysteryOrder order = _orders[
                                                     OrderStatus
                                                         .dealerReply]![index];
-                                                return Column(
-                                                  children: [
-                                                    DealRecord(
-                                                      order: _orders[OrderStatus
-                                                          .dealerReply]![index],
-                                                      showBorder: true,
-                                                      onTap: () async {
-                                                        context.loaderOverlay
-                                                            .show();
-                                                        NotCompleted?
-                                                            notCompleted =
-                                                            await Order
-                                                                .fetchNotCompleted(
-                                                                    id: order
-                                                                        .id);
-                                                        if (!context.mounted)
-                                                          return;
-                                                        if (notCompleted
-                                                                ?.agree ??
-                                                            false) {
-                                                          context.loaderOverlay
-                                                              .hide();
-                                                          genericDialog(
-                                                            context: context,
-                                                            title: '對方已接受沒有完成',
-                                                            msg: '任務狀態已轉爲任務失敗',
-                                                            buttonText: L10n.of(
-                                                                    context)!
-                                                                .checkNow,
-                                                            onDismissed: () {
-                                                              Navigator.of(
-                                                                      context)
-                                                                  .push(
-                                                                MaterialPageRoute(
-                                                                  builder:
-                                                                      (context) =>
-                                                                          FailedDealScreen(
-                                                                    isOwner:
-                                                                        true,
-                                                                    order:
-                                                                        order,
-                                                                    payment: order
-                                                                        .payment,
-                                                                    notCompleted:
-                                                                        notCompleted!,
-                                                                  ),
-                                                                ),
-                                                              )
-                                                                  .then(
-                                                                      (value) {
-                                                                Navigator.of(
-                                                                        context)
-                                                                    .pushReplacement(
-                                                                  MaterialPageRoute(
-                                                                    builder: (context) =>
-                                                                        const PostMysteryScreen(
-                                                                            tabIndex:
-                                                                                4),
-                                                                  ),
-                                                                );
-                                                              });
-                                                            },
-                                                          );
-                                                          return;
-                                                        }
-                                                        Navigator.of(context)
-                                                            .push(
-                                                          MaterialPageRoute(
-                                                            builder: (context) {
-                                                              return ReplyScreen(
-                                                                order: order,
-                                                                partner: order
-                                                                    .finalApplicant!,
-                                                                payment: order
-                                                                    .payment,
-                                                                notCompleted:
-                                                                    notCompleted!,
-                                                                isOwner: true,
-                                                              );
-                                                            },
-                                                          ),
-                                                        );
-                                                        context.loaderOverlay
-                                                            .hide();
-                                                      },
-                                                    ),
-                                                  ],
-                                                );
+
+                                                return _buildReplyItem(context, order);
                                               },
                                             ),
                                 ),
@@ -902,23 +650,38 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     );
   }
 
-  Widget _buildOrderItem(BuildContext context, MysteryOrder order) {
+  // 待发布tab
+  Widget _buildPostItem(BuildContext context, MysteryOrder order) {
     return Column(
       children: [
         MysteryDealRecord(
           order: order,
           showBorder: true,
           buttonsOnPressed: [
-            // TODO 删除按钮
-            () {},
-            // TODO 编辑按钮
+            //  删除按钮
+                () {
+              deleteDealsDialog(
+                  context: context,
+                  cannelPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  confirmPressed: () async {
+                    await MysteryApi().deleteDeals(id: order.id).then((value) {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pushReplacement(MaterialPageRoute(
+                          builder: (context) =>
+                              const PostMysteryScreen(tabIndex: 0)));
+                    });
+                  });
+            },
+            //  编辑按钮
             () {
             Navigator.of(context).push(
                 MaterialPageRoute(
                 builder: (context) => MysteryOrderScreen(order: order),
             ));
             },
-            //TODO 发布按钮
+            // 发布按钮
             () async {
               await user.updateUserStatus();
               if (!context.mounted) return;
@@ -928,7 +691,13 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     title: L10n.of(context)!.cannotPublish,
                     msg: L10n.of(context)!.inactiveUser);
               }
-              // TODO 将order改为发布状态
+              // 将order改为发布状态
+              await MysteryApi().publishDeal(context, id: order.id);
+              if (context.mounted) {
+                Navigator.of(context).pushReplacement(MaterialPageRoute(
+                    builder: (context) =>
+                        const PostMysteryScreen(tabIndex: 1)));
+              }
             }
           ],
           buttonsTexts: [
@@ -949,6 +718,187 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           // TODO 点击事件
           onTap: () {},
         )
+      ],
+    );
+  }
+
+  // 待接单tab TODO 完成页面所有点击逻辑
+  Widget _buildApplyItem(
+      BuildContext context,
+      MysteryOrder order,
+      bool applied){
+    return Column(
+      children: [
+        MysteryDealRecord(
+          order: order,
+          showBorder: true,
+          buttonsTexts: applied
+              ? [
+            L10n.of(context)!
+                .userCloseDeal,
+            '',
+            L10n.of(context)!
+                .application(order
+                .applicantsId
+                ?.length ??
+                0),
+          ]
+              : [
+            L10n.of(context)!
+                .unpublish,
+            L10n.of(context)!
+                .editDeal,
+            L10n.of(context)!
+                .extraFee,
+          ],
+          buttonsColors: [
+            AppColor.paragraph,
+            applied
+                ? Colors.transparent
+                : AppColor
+                .paragraph,
+            applied
+                ? AppColor.secondary
+                : AppColor.primary,
+          ],
+          buttonOutlined: const [
+            true,
+            false,
+            false,
+          ],
+          // TODO 按钮事件
+          buttonsOnPressed: [
+            // 取消刊登
+                () async {
+              if (applied) {
+                final controller =
+                TextEditingController();
+                showCloseDialog(
+                    context:
+                    context,
+                    order: order,
+                    formKey: formKey
+                    as GlobalKey<
+                        FormState>,
+                    controller:
+                    controller);
+              } else {
+                showUnpublishDealDialog(
+                    order: order,
+                    context: context);
+              }
+            },
+                () async {
+              if (!applied) {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => MysteryOrderScreen(order: order)));
+              } else {
+                genericDialog(
+                  context: context,
+                  title: L10n.of(context)!.cantEdit,
+                  msg: L10n.of(context)!.userApplying,
+                  buttonText: L10n.of(context)!.checkNow,
+                  onDismissed: () async {
+                  },
+                );
+                // TODO 修改盲盒申请页面
+                /*Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (context) => ApplicationSelectionScreen(order: deal),
+                      ),
+                    );*/
+              }
+            },
+            // TODO 任务费加码
+                () {
+              if (applied) {
+                /*Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ApplicationSelectionScreen(
+                      order: order,
+                    ),
+                  ),
+                );*/
+              } else {
+                /*showPriceUpdateModal(
+                  context: context,
+                  order: order,
+                  originalPrice: order.price,
+                  formKey: formKey as GlobalKey<FormState>,
+                );*/
+              }
+            },
+          ],
+          // TODO 点击事件
+          onTap: () {
+          },
+          enableApplicantCount:
+          applied,
+        ),
+      ],
+    );
+  }
+
+  // 待完成 TODO 完成页面所有点击逻辑
+  Widget _buildWaitingItem(
+      BuildContext context,
+      MysteryOrder order,
+      GlobalKey dialogFormKey,
+      TextEditingController controller
+      ){
+    return MysteryDealRecord(
+      order: order,
+      enableReminder: true,
+      showBorder: true,
+      buttonsTexts: [
+        L10n.of(context)!.done,
+      ],
+      buttonsOnPressed: [
+            () async {},
+      ],
+      buttonsColors: [
+        AppColor.primary,
+      ],
+      buttonOutlined: const [
+        false,
+      ],
+      onTap: () async {
+
+      },
+    );
+  }
+
+
+  // 待评价 TODO 完成页面所有点击逻辑
+  Widget _buildRateItem(
+      BuildContext context,
+      MysteryOrder order){
+    return Column(
+      children: [
+        MysteryDealRecord(
+          order: order,
+          showBorder: true,
+          onTap: () async {
+
+          },
+        ),
+      ],
+    );
+  }
+  // 回应/失败 TODO 完成页面所有点击逻辑
+  Widget _buildReplyItem(
+      BuildContext context,
+      MysteryOrder order
+      ){
+    return Column(
+      children: [
+        MysteryDealRecord(
+          order: order,
+          showBorder: true,
+          onTap: () async {
+
+          },
+        ),
       ],
     );
   }

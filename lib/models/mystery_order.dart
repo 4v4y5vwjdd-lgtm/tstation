@@ -13,7 +13,7 @@ import 'package:flutter/cupertino.dart';
 import '../enums/salary_type.dart';
 import '../enums/verify_status.dart';
 
-/// 接受mystery响应
+/// 接收mystery响应
 @immutable
 class MysteryOrder {
   const MysteryOrder({
