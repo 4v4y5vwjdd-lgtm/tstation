@@ -23,6 +23,7 @@ class MysteryApi {
   static const publishDealPath = '$basePath/publish/';
   static const closeDealPath = '$basePath/close';
   static const unpublishPath = '$basePath/unpublish/';
+  static const priceUpdatePath = '$basePath/price-update';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -125,6 +126,21 @@ class MysteryApi {
         AppToast.success(L10n.of(context)!.published);
       }
       return true;
+    }
+  }
+
+  static Future<void> priceUpdate({required int id,
+    required double price,
+  }) async{
+    RequestBody body = {
+      'id': id,
+      'price': price,
+    };
+    var res = await  Api().post(path: priceUpdatePath, payload: body);
+    if(res?.success ?? false){
+      AppToast.success(res?.message ?? '');
+    }else{
+      AppToast.alert(res?.message ?? '');
     }
   }
 }

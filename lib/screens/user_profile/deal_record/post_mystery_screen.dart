@@ -24,6 +24,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -476,7 +477,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                                                         (order.cancelRecord
                                                                 ?.isNotEmpty ??
                                                             false);
-                                                return _buildApplyItem(context, order, applied);
+                                                return _buildApplyItem(context, formKey as GlobalKey<FormState>, order, applied, order.price);
                                               },
                                             ),
                                 ),
@@ -715,18 +716,20 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             false,
             false,
           ],
-          // TODO 点击事件
+          // TODO 待发布点击事件
           onTap: () {},
         )
       ],
     );
   }
 
-  // 待接单tab TODO 完成页面所有点击逻辑
+  // 待接单tab
   Widget _buildApplyItem(
       BuildContext context,
+      GlobalKey<FormState> formKey,
       MysteryOrder order,
-      bool applied){
+      bool applied,
+      num originalPrice){
     return Column(
       children: [
         MysteryDealRecord(
@@ -766,7 +769,6 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             false,
             false,
           ],
-          // TODO 按钮事件
           buttonsOnPressed: [
             // 取消刊登
                 () async {
@@ -777,9 +779,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     context:
                     context,
                     order: order,
-                    formKey: formKey
-                    as GlobalKey<
-                        FormState>,
+                    formKey: formKey,
                     controller:
                     controller);
               } else {
@@ -809,27 +809,78 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     );*/
               }
             },
-            // TODO 任务费加码
+            //  任务费加码
                 () {
               if (applied) {
-                /*Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => ApplicationSelectionScreen(
-                      order: order,
-                    ),
-                  ),
-                );*/
-              } else {
-                /*showPriceUpdateModal(
+                genericDialog(
                   context: context,
-                  order: order,
-                  originalPrice: order.price,
-                  formKey: formKey as GlobalKey<FormState>,
-                );*/
+                  title: L10n.of(context)!.cantEdit,
+                  msg: L10n.of(context)!.userApplying,
+                  buttonText: L10n.of(context)!.checkNow,
+                  onDismissed: () async {
+                    // TODO 已有申请人时跳转到选择申请人的列表
+                    /*Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => ApplicationSelectionScreen(order: deal),
+                                ),
+                              );*/
+                  },
+                );
+                context.loaderOverlay.hide();
+              } else {
+                TextEditingController priceController = TextEditingController();
+                showPriceUpdateDialog(
+                    originalPrice: originalPrice,
+                    formKey: formKey,
+                    context: context,
+                    priceController: priceController,
+                    onCancel: () {
+                      closeKeyboard();
+                      Navigator.of(context).pop();
+                    },
+                    onConfirm: () async {
+                      closeKeyboard();
+                      if (!(formKey.currentState as FormState).validate()) {
+                        return;
+                      }
+                      context.loaderOverlay.show();
+
+                      var price = originalPrice;
+                      if (priceController.text.isNotEmpty) {
+                        price = originalPrice +
+                            (double.tryParse(priceController.text) ?? 0.0);
+                      }
+
+                      // MAY_CHANGE 金额更新失败的提示文本
+                      if (price <= originalPrice) {
+                        AppToast.alert('更新失败,金额有误');
+                        if (context.mounted) {
+                          context.loaderOverlay.hide();
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const PostMysteryScreen(tabIndex: 1),
+                            ),
+                          );
+                        }
+                        return;
+                      }
+                      await MysteryApi.priceUpdate(
+                          id: order.id, price: price as double);
+                      if (context.mounted) {
+                        context.loaderOverlay.hide();
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const PostMysteryScreen(tabIndex: 1),
+                          ),
+                        );
+                      }
+                    });
               }
             },
           ],
-          // TODO 点击事件
+          // TODO 待接单点击事件
           onTap: () {
           },
           enableApplicantCount:

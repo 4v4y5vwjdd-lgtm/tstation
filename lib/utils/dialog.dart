@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -167,6 +168,153 @@ void twoBtnDialog({
         ),
       ),
     ],
+  );
+}
+void showPriceUpdateDialog({
+  required num originalPrice,
+  required GlobalKey<FormState> formKey,
+  required BuildContext context,
+  required TextEditingController priceController,
+  required VoidCallback onCancel,
+  required VoidCallback onConfirm
+}) async {
+  num price = originalPrice;
+  priceController.clear();
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(8),
+        topRight: Radius.circular(8),
+      ),
+    ),
+    isScrollControlled: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) {
+        return Padding(
+          padding: MediaQuery.of(context).viewInsets,
+          child: SizedBox(
+            height: MediaQuery.of(context).size.width * 0.7,
+            child: Column(
+              children: [
+                const SizedBox(
+                  height: 15,
+                ),
+                Text(
+                  L10n.of(context)!.extraFee,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Text(
+                  L10n.of(context)!.hkd,
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Text(
+                  '\$${price.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(
+                  height: 15,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.85,
+                  child: Form(
+                    key: formKey,
+                    child: TextFormField(
+                      validator: (value) {
+                        if (value == null || value == '0'
+                            || value.isEmpty) {
+                          return L10n.of(context)!.priceLimit;
+                        }
+                        return null;
+                      },
+                      controller: priceController,
+                      onChanged: (value) {
+                        setState(() {
+                          price = originalPrice + (double.tryParse(value) ?? 0.0);
+                        });
+                      },
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        hintText: L10n.of(context)!.enterFee,
+                        hintStyle: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 15,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        labelText: L10n.of(context)!.extraFeeAmount,
+                        labelStyle: TextStyle(
+                          color: AppColor.primary,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 15,
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: AppColor.paragraph,
+                      ),
+                      onPressed: onCancel,
+                      child: Text(
+                        L10n.of(context)!.cancel,
+                        style: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 10,
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
+                        elevation: 0,
+                        backgroundColor: AppColor.primary,
+                      ),
+                      onPressed: onConfirm,
+                      child: Text(
+                        L10n.of(context)!.confirm,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
   );
 }
 

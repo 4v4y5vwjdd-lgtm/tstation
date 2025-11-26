@@ -837,6 +837,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
+                                          // FIXME 修复与普通任务公用一个数据的问题
                                           badgeContent: _badgeContent(
                                               OrderStatus.dealerApply.name),
                                         ),
@@ -875,6 +876,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
+                                          // FIXME 修复与普通任务公用一个数据的问题
                                           badgeContent: _badgeContent(
                                               OrderStatus.dealerWaiting.name),
                                         ),
