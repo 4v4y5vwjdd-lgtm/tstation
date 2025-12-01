@@ -459,5 +459,10 @@
   "all2": "全",
   "popularTags": "熱門標籤",
   "buyTime": "買时间",
-  "sellMystery": "賣盲盒"
+  "sellMystery": "賣盲盒",
+  "online": "綫上",
+    "offline": "綫下",
+    "person": "個人",
+    "enterPrise": "企業",
+    "welfare": "公益"
 }

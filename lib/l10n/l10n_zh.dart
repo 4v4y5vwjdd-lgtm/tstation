@@ -1432,6 +1432,21 @@ class L10nZh extends L10n {
 
   @override
   String get sellMystery => '卖盲盒';
+
+  @override
+  String get online => '线上';
+
+  @override
+  String get offline => '线下';
+
+  @override
+  String get person => '个人';
+
+  @override
+  String get enterPrise => '企业';
+
+  @override
+  String get welfare => '公益';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2864,4 +2879,19 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get sellMystery => '賣盲盒';
+
+  @override
+  String get online => '綫上';
+
+  @override
+  String get offline => '綫下';
+
+  @override
+  String get person => '個人';
+
+  @override
+  String get enterPrise => '企業';
+
+  @override
+  String get welfare => '公益';
 }

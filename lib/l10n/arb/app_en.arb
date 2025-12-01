@@ -458,5 +458,10 @@
   "all2": "All of ",
   "popularTags": "Popular Tags",
   "buyTime": "Buy Time",
-  "sellMystery": "Sell Mystery Boxes"
+  "sellMystery": "Sell Mystery Boxes",
+  "online": "Online",
+   "offline": "Offline",
+   "person": "Person",
+   "enterPrise": "EnterPrise",
+   "welfare": "Public Welfare"
 }

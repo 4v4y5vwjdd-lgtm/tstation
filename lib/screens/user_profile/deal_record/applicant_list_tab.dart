@@ -1,0 +1,289 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
+
+import '../../../enums/applicant_type.dart';
+import '../../../enums/service_type.dart';
+import '../../../models/mystery_deal.dart';
+import '../../../models/mystery_order.dart';
+import '../../../utils/package.dart';
+import '../../order/apis/mystery_order_api.dart';
+
+final _logger = GetIt.instance.get<Logger>();
+class ApplicantListTab extends StatefulWidget {
+  final int status; // 传入状态用于请求不同接口
+  final int mysteryId;
+  final Function(int) onCountChanged; // 回调总数
+
+  const ApplicantListTab({
+    super.key,
+    required this.status,
+    required this.mysteryId,
+    required this.onCountChanged,
+  });
+
+  @override
+  State<ApplicantListTab> createState() => _ApplicantListTabState();
+}
+
+// 混入 AutomaticKeepAliveClientMixin 是实现“切换Tab数据不丢失”的关键
+class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAliveClientMixin {
+  final RefreshController _refreshController = RefreshController(initialRefresh: false);
+  List<MysteryOrder> _items = [];
+  int _page = 1;
+  bool _isInitLoad = true; // 标记是否是第一次加载
+
+  // 必须重写此方法并返回 true
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    // 只有当页面被构建时才触发加载 (懒加载效果)
+    // 配合 AutomaticKeepAliveClientMixin，这只会执行一次
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshController.requestRefresh();
+    });
+  }
+
+  // 模拟 API 请求
+  Future<List<MysteryOrder>> _fetchData(int page) async {
+    final res = await MysteryOrderApi.getApplicants(widget.mysteryId, widget.status, page);
+    if(res == null){
+      return [];
+    }else{
+      return res.data;
+    }
+  }
+
+  void _onRefresh() async {
+    try {
+      _page = 1;
+      var newData = await _fetchData(_page);
+      if (mounted) {
+        setState(() {
+          _items = newData;
+        });
+        _refreshController.refreshCompleted();
+        // 重置上拉加载状态
+        _refreshController.resetNoData();
+
+        // 模拟更新总数
+        widget.onCountChanged(_items.length);
+
+      }
+    } catch (e) {
+      _logger.e(e.toString());
+      _refreshController.refreshFailed();
+    }
+  }
+
+  void _onLoading() async {
+    try {
+      _page++;
+      var newData = await _fetchData(_page);
+      if (mounted) {
+        if (newData.isEmpty) {
+          _refreshController.loadNoData();
+        } else {
+          setState(() {
+            _items.addAll(newData);
+          });
+          _refreshController.loadComplete();
+        }
+      }
+    } catch (e) {
+      _refreshController.loadFailed();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context); // 必须调用 super.build
+
+    return SmartRefresher(
+      enablePullDown: true,
+      enablePullUp: true,
+      controller: _refreshController,
+      onRefresh: _onRefresh,
+      onLoading: _onLoading,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(12),
+        itemCount: _items.length,
+        separatorBuilder: (c, i) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          return _buildApplicantCard(_items[index], index);
+        },
+      ),
+    );
+  }
+
+  // 构建单个申请者卡片
+  Widget _buildApplicantCard(MysteryOrder item, int index) {
+    bool isPending = item.orderStatus == 1;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. 头部：头像、姓名、时间
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundImage: NetworkImage(item.applicant!.avatar),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.applicant!.username,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '申请于 ${timeAgoDisplay(item.updatedAt!)}',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                    ),
+                  ],
+                ),
+              ),
+              // 类型标签
+              _buildTag(ApplicantType.fromId(item.applicantType).getLocalizedLabel(context), Colors.blue.shade50, Colors.blue),
+            ],
+          ),
+
+          const Divider(height: 24),
+
+          // 2. 详细信息 Grid
+          Row(
+            children: [
+              Expanded(child: _buildInfoItem("服务人数", "${item.applicantCount}人")),
+              Expanded(child: _buildInfoItem("服务时长", item.applicantTime.toString())),
+              Expanded(child: _buildInfoItem("服务形式", ServiceType.fromId(item.serviceType).getLocalizedLabel(context))),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          // 3. 特殊要求 (如果有)
+          if (item.applicantRequire != null) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.orange.shade100)
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("特殊要求:", style: TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(
+                    item.applicantRequire!,
+                    style: TextStyle(fontSize: 12, color: Colors.grey[800]),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+
+          // 4. 底部：金额与操作按钮
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // 金额
+              RichText(
+                text: TextSpan(
+                  children: [
+                    const TextSpan(text: "申请报价: ", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                    TextSpan(
+                        text: '¥${item.price.toStringAsFixed(2)}',
+                        style: const TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold)
+                    ),
+                  ],
+                ),
+              ),
+
+              // 按钮 (仅申请中显示接受按钮)
+              if (isPending)
+                ElevatedButton(
+                  onPressed: () async {
+                    //  申请管理界面接受逻辑
+                    bool success = await MysteryOrderApi.acceptById(item.id);
+                    if(success && mounted){
+                      setState(() {
+                        _items[index] = _items[index].copyWith(status: 2);
+                      });
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(const SnackBar(content: Text('Accept Success')));
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red, // 红色按钮
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                  ),
+                  child: const Text("接受"),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                      color: Colors.green.shade50,
+                      borderRadius: BorderRadius.circular(4)
+                  ),
+                  child: const Text("已达成合作", style: TextStyle(color: Colors.green, fontSize: 12)),
+                ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  // 辅助小组件
+  Widget _buildTag(String text, Color bg, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(text, style: TextStyle(color: color, fontSize: 10)),
+    );
+  }
+
+  Widget _buildInfoItem(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        const SizedBox(height: 2),
+        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+      ],
+    );
+  }
+}

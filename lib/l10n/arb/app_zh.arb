@@ -459,5 +459,10 @@
   "all2": "全",
   "popularTags": "热门标签",
   "buyTime": "买时间",
-  "sellMystery": "卖盲盒"
+  "sellMystery": "卖盲盒",
+  "online": "线上",
+  "offline": "线下",
+  "person": "个人",
+  "enterPrise": "企业",
+  "welfare": "公益"
 }

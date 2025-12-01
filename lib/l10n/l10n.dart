@@ -2847,6 +2847,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Sell Mystery Boxes'**
   String get sellMystery;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get online;
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offline;
+
+  /// No description provided for @person.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get person;
+
+  /// No description provided for @enterPrise.
+  ///
+  /// In en, this message translates to:
+  /// **'EnterPrise'**
+  String get enterPrise;
+
+  /// No description provided for @welfare.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Welfare'**
+  String get welfare;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

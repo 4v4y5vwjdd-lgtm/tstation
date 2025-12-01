@@ -13,7 +13,7 @@ import '../../enums/page_component.dart';
 import '../../enums/salary_type.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
-import '../../models/mystery_order.dart';
+import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
@@ -32,7 +32,7 @@ import 'widgets/titled_form_field.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 class MysteryOrderScreen extends StatefulWidget {
-  final MysteryOrder? order;
+  final MysteryDeal? order;
 
   const MysteryOrderScreen({super.key, this.order});
 
@@ -43,7 +43,9 @@ class MysteryOrderScreen extends StatefulWidget {
 class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
-  final _amountController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _minServiceController = TextEditingController();
+  final _limitController = TextEditingController();
   final _keyboardController = KeyboardDetectionController();
   final User user = GetIt.instance.get<User>();
   SalaryType _selectSalaryType = SalaryType.daily;
@@ -75,12 +77,14 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     try {
       final body = MysteryOrderRequest(
               title: _titleController.text,
-              price: double.tryParse(_amountController.text),
-              salaryType: _selectSalaryType)
+              price: double.tryParse(_priceController.text),
+              salaryType: _selectSalaryType,
+              maxParticipants: int.tryParse(_limitController.text) ?? 1,
+              minServiceDuration: int.tryParse(_minServiceController.text) ?? 1)
           .toJson()
         ..removeWhere((k, v) => v == null);
       if (widget.order == null) {
-        await MysteryApi().draftDeal(body).then((id) {
+        await MysteryApi.draftDeal(body).then((id) {
           completer.complete(id);
         });
       } else {
@@ -132,12 +136,14 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-              title: _titleController.text,
-              price: double.tryParse(_amountController.text),
-              salaryType: _selectSalaryType)
+          title: _titleController.text,
+          price: double.tryParse(_priceController.text),
+          salaryType: _selectSalaryType,
+          maxParticipants: int.tryParse(_limitController.text) ?? 1,
+          minServiceDuration: int.tryParse(_minServiceController.text) ?? 0)
           .toJson()
         ..removeWhere((k, v) => v == null);
-      await MysteryApi().postDeal(body).then((id) {
+      await MysteryApi.postDeal(body).then((id) {
         completer.complete(id);
       });
     } on InternetConnectionException catch (_) {
@@ -158,7 +164,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   void initState() {
     if (widget.order != null) {
       _titleController.text = widget.order!.title;
-      _amountController.text = widget.order!.price.toString();
+      _priceController.text = widget.order!.price.toString();
       _selectSalaryType = widget.order!.salaryType;
     }
     super.initState();
@@ -167,18 +173,17 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   @override
   void dispose() {
     _titleController.dispose();
-    _amountController.dispose();
+    _priceController.dispose();
+    _minServiceController.dispose();
+    _limitController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return KeyboardDetection(
-        controller: _keyboardController,
+    return KeyboardDetection(controller: _keyboardController,
         child: GestureDetector(
-          onTap: () {
-            closeKeyboard();
-          },
+          onTap: (){closeKeyboard();},
           child: Scaffold(
             appBar: AppBar(
               backgroundColor: AppColor.primary,
@@ -190,254 +195,240 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                 },
               ),
               title: Text(
-                widget.order != null
-                    ? L10n.of(context)!.editDeal
+                widget.order != null ? L10n.of(context)!.editDeal
                     : L10n.of(context)!.sellMystery,
                 style: const TextStyle(fontSize: 18.0, color: Colors.white),
               ),
               centerTitle: true,
             ),
-            body: ScrollConfiguration(
-              behavior: DisableScrollGlow(),
-              child: SingleChildScrollView(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TitledTextFormField(
-                        title: Text(
-                          L10n.of(context)!.title,
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: AppColor.title,
-                          ),
-                        ),
-                        field: TextFormField(
-                          maxLength: 30,
-                          controller: _titleController,
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          textInputAction: TextInputAction.done,
-                          onChanged: (_) => setState(() {
-                            // to update the counterText
-                          }),
-                          decoration: OlDealInputDecoration(
-                            counterText: '${_titleController.text.length} / 30',
-                            counterStyle: TextStyle(
-                              color: AppColor.paragraph,
-                            ),
-                            isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 10.0,
-                              horizontal: 10.0,
-                            ),
-                          ),
-                          validator: (String? value) {
-                            if (value == null || value.trim().length < 5) {
-                              return L10n.of(context)!.orderTitleAlert;
-                            }
-                            return null;
-                          },
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 6.0),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // 薪资类型选择（分段按钮）
-                      const Text(
-                        '薪资类型 *',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      SegmentedButton<SalaryType>(
-                        segments: const [
-                          ButtonSegment<SalaryType>(
-                            value: SalaryType.daily,
-                            label: Text('日薪'),
-                            icon: Icon(Icons.calendar_today_outlined),
-                          ),
-                          ButtonSegment<SalaryType>(
-                            value: SalaryType.hourly,
-                            label: Text('时薪'),
-                            icon: Icon(Icons.access_time_outlined),
-                          ),
-                        ],
-                        selected: <SalaryType>{_selectSalaryType},
-                        onSelectionChanged: (Set<SalaryType> newSelection) {
-                          setState(() {
-                            _selectSalaryType = newSelection.first;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 20),
-
-                      TitledTextFormField(
-                        title: Text(
-                          L10n.of(context)!.price,
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: AppColor.title,
-                          ),
-                        ),
-                        field: TextFormField(
-                          controller: _amountController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d+\.?\d{0,2}')),
-                          ],
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          textInputAction: TextInputAction.done,
-                          decoration: OlDealInputDecoration(
-                            label: Text(L10n.of(context)!.hkd),
-                            isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 10.0,
-                              horizontal: 10.0,
-                            ),
-                          ),
-                          validator: (String? value) {
-                            if (value == '' || value == null) {
-                              return L10n.of(context)!.required;
-                            }
-                            if (!isNumeric(value)) {
-                              return L10n.of(context)!.inputNumber;
-                            }
-                            if (double.tryParse(value) == null ||
-                                double.tryParse(value)! < 1) {
-                              return L10n.of(context)!.priceLimit;
-                            }
-                            return null;
-                          },
-                        ),
-                        padding: const EdgeInsets.only(bottom: 6),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const PaymentProcessDetailScreen(),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.end,
+            body: SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 12,
+                            // 1. 产品名称
+                            _buildLabel("产品名称"),
+                            TextFormField(
+                              controller: _titleController,
+                              maxLength: 50, // 限制50字符
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                hintText: "请输入产品标题 (1-50字)",
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                               ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) return "产品名称不能为空";
+                                if (value.length > 50) return "名称不能超过50个字符";
+                                return null;
+                              },
                             ),
-                            Icon(
-                              Symbols.chevron_right,
-                              color: AppColor.paragraph,
-                              size: 15,
+                            const SizedBox(height: 16),
+
+                            // 2. 金额
+                            _buildLabel("金额"),
+                            TextFormField(
+                              controller: _priceController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              textInputAction: TextInputAction.next,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')), // 限制小数
+                              ],
+                              decoration: InputDecoration(
+                                hintText: "0.00",
+                                prefixText: "¥ ",
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) return "请输入金额";
+                                return null;
+                              },
                             ),
-                          ],
-                        ),
-                      ),
+                            const SizedBox(height: 16),
 
-                      const SizedBox(height: 20),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right: 5.0),
-                            child: SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.3,
-                              child: FloatingActionButton.extended(
-                                onPressed: () async {
-                                  closeKeyboard();
-                                  //  保存到草稿
-                                  if (!_canPost) return;
-                                  if (!await _isActive(context)) return;
-                                  if (!context.mounted) return;
-                                  context.loaderOverlay.show();
-                                  await _saveDraft(context).then((dealId) async {
-                                    if (!context.mounted) return;
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            const PostMysteryScreen(
-                                                tabIndex: 0),
+                            // 3. 参与人数限制
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _buildLabel("参与人数"),
+                                      TextFormField(
+                                        controller: _limitController,
+                                        keyboardType: TextInputType.number,
+                                        textInputAction: TextInputAction.next,
+                                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                        decoration: InputDecoration(
+                                          hintText: "如: 1",
+                                          suffixText: "人",
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                        validator: (value) => value!.isEmpty ? "必填" : null,
                                       ),
-                                    );
-                                    if (!context.mounted) return;
-                                    context.loaderOverlay.hide();
-                                  });
-                                },
-                                heroTag: null,
-                                elevation: 0,
-                                highlightElevation: 0,
-                                backgroundColor: AppColor.secondary,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(5)),
-                                label: Text(
-                                  L10n.of(context)!.draft,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                    ],
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
-                          ),
-                          Expanded(
-                            child: FloatingActionButton.extended(
-                              onPressed: () async {
-                                closeKeyboard();
-                                //  发布任务
-                                if (!_canPost) return;
-                                if (!await _isActive(context)) return;
-                                if (!context.mounted) return;
-                                context.loaderOverlay.show();
-                                await _postDeal(context).then((dealId) {
-                                  if (!context.mounted) return;
-                                  //  发布成功后跳转页面
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const PostMysteryScreen(
-                                              tabIndex: 1),
-                                    ),
-                                  );
-                                  if (!context.mounted) return;
-                                  context.loaderOverlay.hide();
-                                });
-                              },
-                              heroTag: null,
-                              elevation: 0,
-                              highlightElevation: 0,
-                              backgroundColor: AppColor.primary,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5)),
-                              label: Text(
-                                L10n.of(context)!.publish,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                            const SizedBox(height: 16),
+
+                            // 4. 最低服务时长 (选填)
+                            Row(
+                              children: [
+                                _buildLabel("最低服务时长"),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                      color: Colors.grey.shade200,
+                                      borderRadius: BorderRadius.circular(4)
+                                  ),
+                                  child: const Text("选填", style: TextStyle(fontSize: 10, color: Colors.grey)),
+                                )
+                              ],
+                            ),
+                            TextFormField(
+                              controller: _minServiceController,
+                              textInputAction: TextInputAction.done,
+                              decoration: InputDecoration(
+                                hintText: "请输入最低服务时长",
+                                helperText: "如果不填，则默认无限制",
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // 底部按钮区域
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            offset: const Offset(0, -2),
+                            blurRadius: 10,
+                          )
+                        ]
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          // 保存草稿
+                          child: FloatingActionButton.extended(
+                            onPressed: () async {
+                              if (!_canPost) return;
+                              if (!await _isActive(context)) return;
+                              if (!context.mounted) return;
+                              context.loaderOverlay.show();
+                              await _saveDraft(context).then((dealId) async {
+                                if (!context.mounted) return;
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const PostMysteryScreen(tabIndex: 0),
+                                  ),
+                                );
+                                if (!context.mounted) return;
+                                context.loaderOverlay.hide();
+                              });
+                            }
+                            ,
+                            heroTag: null,
+                            elevation: 0,
+                            highlightElevation: 0,
+                            backgroundColor:  AppColor.secondary,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                            label: Text(
+                              L10n.of(context)!.draft,
+                              style: const TextStyle(
+                                color: Colors.white,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(
-                        height: 15,
-                      ),
-                    ],
-                  ),
-                ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          // 确定发布
+                          child: FloatingActionButton.extended(
+                            onPressed:() async{
+                              closeKeyboard();
+                              //  发布任务
+                              if (!_canPost) return;
+                              if (!await _isActive(context)) return;
+                              if (!context.mounted) return;
+                              context.loaderOverlay.show();
+                              await _postDeal(context).then((dealId) {
+                                if (!context.mounted) return;
+                                //  发布成功后跳转页面
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const PostMysteryScreen(tabIndex: 1),
+                                  ),
+                                );
+                                if (!context.mounted) return;
+                                context.loaderOverlay.hide();
+                              });
+                            },
+                            heroTag: null,
+                            elevation: 0,
+                            highlightElevation: 0,
+                            backgroundColor:AppColor.primary,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                            label: Text(
+                              L10n.of(context)!.publish,
+                              style: const TextStyle(
+                                color:  Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                ],
               ),
             ),
           ),
-        ));
+        )
+    );
+  }
+
+  // 辅助方法：构建标签
+  Widget _buildLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Colors.black87,
+        ),
+      ),
+    );
   }
 }

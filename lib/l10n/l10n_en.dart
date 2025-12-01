@@ -1451,4 +1451,19 @@ class L10nEn extends L10n {
 
   @override
   String get sellMystery => 'Sell Mystery Boxes';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
+  String get person => 'Person';
+
+  @override
+  String get enterPrise => 'EnterPrise';
+
+  @override
+  String get welfare => 'Public Welfare';
 }

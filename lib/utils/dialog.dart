@@ -21,7 +21,7 @@ import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/cancellation.dart';
-import '../models/mystery_order.dart';
+import '../models/mystery_deal.dart';
 import '../models/not_completed.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
@@ -503,7 +503,7 @@ void showPriceUpdateModal({
 
 void Function()? showCloseDialog({
   required BuildContext context,
-  required MysteryOrder order,
+  required MysteryDeal order,
   required GlobalKey<FormState> formKey,
   required TextEditingController controller,
 }) {
@@ -1531,7 +1531,7 @@ void deleteDealDialog({
 }
 
 void showUnpublishDealDialog({
-  required MysteryOrder order,
+  required MysteryDeal order,
   required BuildContext context,
 }) {
   Dialogs.materialDialog(

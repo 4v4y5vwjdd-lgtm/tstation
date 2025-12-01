@@ -760,6 +760,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                     mainAxisAlignment: MainAxisAlignment
                                         .spaceEvenly,
                                     children: [
+                                      // 待发布
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -798,6 +799,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               OrderStatus.dealerPost.name),
                                         ),
                                       ),
+                                      // 待接单
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -842,6 +844,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               OrderStatus.dealerApply.name),
                                         ),
                                       ),
+                                      // 待完成
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -881,6 +884,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               OrderStatus.dealerWaiting.name),
                                         ),
                                       ),
+                                      // 待评价
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -919,6 +923,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               OrderStatus.dealerRate.name),
                                         ),
                                       ),
+                                      // 待回应
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)

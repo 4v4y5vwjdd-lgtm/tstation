@@ -5,7 +5,7 @@ import 'package:get_it/get_it.dart';
 import '../../../config/definition.dart';
 import '../../../enums/verify_status.dart';
 import '../../../l10n/l10n.dart';
-import '../../../models/mystery_order.dart';
+import '../../../models/mystery_deal.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
@@ -16,7 +16,7 @@ import '../../../utils/package.dart';
 GetIt _getIt = GetIt.instance;
 
 class MysteryDealRecord extends StatelessWidget {
-  final MysteryOrder order;
+  final MysteryDeal deal;
   final bool enableApplicantCount;
   final bool disableDate;
   final bool disableUsername;
@@ -33,7 +33,7 @@ class MysteryDealRecord extends StatelessWidget {
   final Function()? onLongPress;
   const MysteryDealRecord({
     super.key,
-    required this.order,
+    required this.deal,
     this.enableApplicantCount = false,
     this.disableDate = false,
     this.disableUsername = false,
@@ -83,13 +83,13 @@ class MysteryDealRecord extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) || displayStatus != null)
+                  mainAxisAlignment: ([VerifyStatus.checking, VerifyStatus.warning].contains(deal.verify) || displayStatus != null)
                       ? MainAxisAlignment.spaceBetween
                       : MainAxisAlignment.end,
                   children: [
-                    if ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) && displayStatus == null)
+                    if ([VerifyStatus.checking, VerifyStatus.warning].contains(deal.verify) && displayStatus == null)
                       Text(
-                        order.verify == VerifyStatus.checking ? L10n.of(context)!.underReview : L10n.of(context)!.dealWarnedEdit,
+                        deal.verify == VerifyStatus.checking ? L10n.of(context)!.underReview : L10n.of(context)!.dealWarnedEdit,
                         style: TextStyle(
                           color: AppColor.warning,
                           fontSize: 12,
@@ -101,7 +101,7 @@ class MysteryDealRecord extends StatelessWidget {
                             ? customTime == DateTime(1980, 1, 1, 0, 0)
                             ? L10n.of(context)!.noReview
                             : timeAgoDisplay(customTime!)
-                            : timeAgoDisplay(order.updateTime),
+                            : timeAgoDisplay(deal.updateTime),
                         style: const TextStyle(
                           fontSize: 10,
                         ),
@@ -123,7 +123,7 @@ class MysteryDealRecord extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (!disableDate || [VerifyStatus.checking, VerifyStatus.warning].contains(order.verify))
+                if (!disableDate || [VerifyStatus.checking, VerifyStatus.warning].contains(deal.verify))
                   const SizedBox(
                     height: 5,
                   ),
@@ -137,7 +137,7 @@ class MysteryDealRecord extends StatelessWidget {
                         children: [
                           if (noImage) ...[
                             Text(
-                              order.title,
+                              deal.title,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 20,
@@ -148,11 +148,11 @@ class MysteryDealRecord extends StatelessWidget {
                             const SizedBox(
                               height: 5,
                             ),
-                            if (order.details != null) ...[
+                            if (deal.details != null) ...[
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
                                 child: Text(
-                                  order.details!,
+                                  deal.details!,
                                   style: TextStyle(fontSize: 12, color: AppColor.paragraph),
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
@@ -173,7 +173,7 @@ class MysteryDealRecord extends StatelessWidget {
                                   ),
                                   Flexible(
                                     child: Text(
-                                      order.owner?.username ?? '',
+                                      deal.owner?.username ?? '',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColor.paragraph,
@@ -237,7 +237,7 @@ class MysteryDealRecord extends StatelessWidget {
                                 Text(
                                   priceFormat(
                                     context: context,
-                                    price: order.price,
+                                    price: deal.price,
                                     locale: AppLocalization.currentLocale!,
                                   ),
                                   style: TextStyle(
@@ -290,7 +290,7 @@ class MysteryDealRecord extends StatelessWidget {
                                             ),
                                             Flexible(
                                               child: Text(
-                                                order.owner?.username ?? '',
+                                                deal.owner?.username ?? '',
                                                 style: TextStyle(
                                                   fontSize: 12,
                                                   color: AppColor.paragraph,
@@ -312,7 +312,7 @@ class MysteryDealRecord extends StatelessWidget {
                                     SizedBox(
                                       width: MediaQuery.of(context).size.width * 0.6,
                                       child: Text(
-                                        order.title,
+                                        deal.title,
                                         style: const TextStyle(
                                           fontSize: 17,
                                         ),
@@ -320,14 +320,14 @@ class MysteryDealRecord extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    if (order.details != null) ...[
+                                    if (deal.details != null) ...[
                                       const SizedBox(
                                         height: 5,
                                       ),
                                       SizedBox(
                                         width: MediaQuery.of(context).size.width * 0.6,
                                         child: Text(
-                                          order.details!,
+                                          deal.details!,
                                           style: TextStyle(fontSize: 12, color: AppColor.paragraph),
                                           maxLines: 3,
                                           overflow: TextOverflow.ellipsis,
@@ -394,7 +394,7 @@ class MysteryDealRecord extends StatelessWidget {
                                             child: Text(
                                               priceFormat(
                                                 context: context,
-                                                price: order.price,
+                                                price: deal.price,
                                                 locale: AppLocalization.currentLocale!,
                                               ),
                                               style: TextStyle(
@@ -408,7 +408,7 @@ class MysteryDealRecord extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    order.statusId == 14 && order.remindedTime != null && order.owner?.id == user.id && enableReminder
+                                    deal.statusId == 14 && deal.remindedTime != null && deal.owner?.id == user.id && enableReminder
                                         ? Container(
                                       padding: const EdgeInsets.only(top: 10),
                                       width: MediaQuery.of(context).size.width * 0.62,
@@ -434,7 +434,7 @@ class MysteryDealRecord extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                if (applied(order.applicantsId, user.id) && order.finalApplicant != null && order.finalApplicant!.id != user.id) ...[
+                                if (applied(deal.applicantsId, user.id) && deal.finalApplicant != null && deal.finalApplicant!.id != user.id) ...[
                                   Text(
                                     L10n.of(context)!.waitingCandidate,
                                     style: TextStyle(

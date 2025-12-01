@@ -35,7 +35,10 @@ class DealGridView extends StatefulWidget {
   State<DealGridView> createState() => _DealGridViewState();
 }
 
-class _DealGridViewState extends State<DealGridView> {
+class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool _isFetching = false; // to avoid duplicate attemps at fetching from api
   final User _user = GetIt.instance.get<User>();
@@ -101,6 +104,7 @@ class _DealGridViewState extends State<DealGridView> {
       }
       response = await Order.search(query: query);
       _response = response;
+      if(!mounted) return;
       if (_response != null) _orders.addAll(_response!.data);
       setState(() {
         _page++;
@@ -152,6 +156,7 @@ class _DealGridViewState extends State<DealGridView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return SmartRefresher(
       controller: _refreshController,
       enablePullDown: true,

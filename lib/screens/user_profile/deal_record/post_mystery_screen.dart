@@ -12,10 +12,13 @@ import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
 import '../../../config/definition.dart';
+import '../../../enums/mystery_deal_status.dart';
+import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
@@ -32,14 +35,17 @@ import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../../order/apis/mystery_api.dart';
+import '../../order/apis/mystery_order_api.dart';
 import '../../order/models/mystery_order_request.dart';
 import '../../order/mystery_order_screen.dart';
 import '../../order/order_screen.dart';
+import '../widgets/common_order_card.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/mystery_deal_record.dart';
 import '../widgets/no_record.dart';
 
 import 'application_selection/application_selection_screen.dart';
+import 'mystery_applications_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'static_records/failed_deal_screen.dart';
@@ -71,65 +77,103 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   User user = _getIt.get<User>();
 
-  final Map<OrderStatus, List<dynamic>> _orders = {
-    for (var status in OrderStatus.values) status: [],
+  // 使用 int 作为 key，因为前3个和后2个数据类型不一样
+  // 0-1: List<MysteryDeal>, 2-4: List<MysteryOrder>
+  final Map<int, List<dynamic>> _dataSources = {
+    for (var i = 0; i < 5; i++) i: [],
   };
 
-  /// Pagination page number
-  final Map<OrderStatus, int> _page = Map.fromEntries(
-    OrderStatus.postStatuses.map((status) => MapEntry(status, 1)),
-  );
+  // 分页页码
+  final Map<int, int> _pages = {
+    for (var i = 0; i < 5; i++) i: 1,
+  };
 
-  OrderStatus _getStatusFromIndex(int index) {
-    return OrderStatus
-        .postStatuses[index.clamp(0, OrderStatus.postStatuses.length - 1)];
-  }
+  // 刷新控制器
+  final Map<int, ptr.RefreshController> _refreshControllers = {
+    for (var i = 0; i < 5; i++) i: ptr.RefreshController(initialRefresh: false),
+  };
 
-  final Map<OrderStatus, ptr.RefreshController> _refreshController =
-      Map.fromEntries(
-    OrderStatus.postStatuses.map((status) =>
-        MapEntry(status, ptr.RefreshController(initialRefresh: false))),
-  );
+  // 是否正在加载
+  final Map<int, bool> _isFetching = {
+    for (var i = 0; i < 5; i++) i: false,
+  };
+
 
   late int _currentPage = widget.tabIndex;
-  late OrderStatus _currentPageStatus = _getStatusFromIndex(_currentPage);
-  PaginatedData<List<MysteryOrder>>? _response;
+  PaginatedData<List<dynamic>>? _response;
   final GlobalKey formKey = GlobalKey<FormState>();
 
   final List<bool> _canScroll = List.filled(5, false);
 
-  /// Fetching status for each tab
-  final Map<OrderStatus, bool> _isFetching = Map.fromEntries(
-    OrderStatus.postStatuses.map((status) => MapEntry(status, false)),
-  );
-  final List<ScrollController> _scrollController =
-      List.generate(5, (_) => ScrollController());
+  final List<ScrollController> _scrollControllers =
+  List.generate(5, (_) => ScrollController());
+
   bool _initLoad = true;
 
-  Future<void> _fetch(OrderStatus status) async {
-    if (_isFetching[status]!) return;
-    _isFetching[status] = true;
-    PaginatedData<List<MysteryOrder>>? response;
+
+  // 获取盲盒的状态ID (前三个Tab)
+  MysteryDealStatus _getDealStatusId(int index) {
+    switch (index) {
+      case 0: return MysteryDealStatus.pending; // 待发布
+      case 1: return MysteryDealStatus.post; //   待接单
+      // case 2: return MysteryDealStatus.closed; //  已下架
+      default: return MysteryDealStatus.pending;
+    }
+  }
+
+  // 获取订单的状态ID (后两个Tab)
+  MysteryOrderStatus _getOrderStatusId(int index) {
+    switch (index) {
+      case 2:
+        return MysteryOrderStatus.pending;//  待执行
+      case 3:
+        return MysteryOrderStatus.completed; // 已完成
+      case 4:
+        return MysteryOrderStatus.debatable;  // 有争议
+      default:
+        return MysteryOrderStatus.pending;
+    }
+  }
+
+
+    Future<void> _fetch(int tabIndex) async {
+    if (_isFetching[tabIndex]!) return;
+    _isFetching[tabIndex] = true;
+    PaginatedData<List<dynamic>>? response;
     try {
       if (context.mounted) {
-        response = await MysteryApi().getDealsByStatus(status: status);
+        if (tabIndex < 2) {
+          // --- 前两个 Tab：获取盲盒数据 (Deal) ---
+          MysteryDealStatus status = _getDealStatusId(tabIndex);
+          var res = await MysteryApi.getDealsByStatus(status: status, page: _pages[tabIndex]!);
+          if (res != null) {
+            response = res;
+          }
+        } else {
+          // --- 后三个 Tab：获取订单数据 (Order) ---
+          MysteryOrderStatus statusId = _getOrderStatusId(tabIndex);
+          var res = await MysteryOrderApi.getOrdersByStatus(status: statusId, page: _pages[tabIndex]!);
+          if (res != null) {
+            response = res;
+          }
+        }
       }
       _response = response;
-      if (_response != null) _orders[status]!.addAll(_response!.data);
+      if (_response != null) _dataSources[tabIndex]!.addAll(_response!.data);
 
       setState(() {
-        _page.update(
-          status,
+        _pages.update(
+          tabIndex,
           (value) => ++value,
           ifAbsent: () => 1,
         );
-        _isFetching[status] = false;
+        _isFetching[tabIndex] = false;
         _initLoad = false;
       });
       if (!_response!.hasNextPage()) {
-        _refreshController[status]!.loadNoData();
+        _refreshControllers[tabIndex]!.loadNoData();
       } else {
-        _refreshController[status]!.loadComplete();
+        _refreshControllers[tabIndex]!.loadComplete();
       }
       // Wait for scroll controller to get the max extent of the page
       await Future.delayed(const Duration(milliseconds: 50));
@@ -144,26 +188,26 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   Future<void> _refresh() async {
     setState(() {
-      _orders[_currentPageStatus]!.clear();
-      _isFetching[_currentPageStatus] = false;
-      _page.update(
-        _currentPageStatus,
+      _dataSources[_currentPage]!.clear();
+      _isFetching[_currentPage] = false;
+      _pages.update(
+        _currentPage,
         (value) => 1,
         ifAbsent: () => 1,
       );
     });
-    await _fetch(_currentPageStatus);
-    _refreshController[_currentPageStatus]!
+    await _fetch(_currentPage);
+    _refreshControllers[_currentPage]!
         .refreshCompleted(resetFooterState: false);
   }
 
   /// 如果数据还没有加载就进行加载
   void _loadIfNeeded() async{
     // if(_hasLoaded[_currentPageStatus]!) return;
-    if (!_isFetching[_currentPageStatus]! &&
-        _orders[_currentPageStatus]!.isEmpty) {
+    if (!_isFetching[_currentPage]! &&
+        _dataSources[_currentPage]!.isEmpty) {
       context.loaderOverlay.show();
-      await _fetch(_currentPageStatus);
+      await _fetch(_currentPage);
       if(mounted) {
         context.loaderOverlay.hide();
       }
@@ -179,7 +223,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         await _fetch(_getStatusFromIndex(i));
       }*/
       // 只加载当前页面
-      await _fetch(_getStatusFromIndex(widget.tabIndex));
+      await _fetch(widget.tabIndex);
       if (mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -197,8 +241,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   }
 
   void _scrollListener() {
-    if (_scrollController[_currentPage].hasClients &&
-        _scrollController[_currentPage].position.maxScrollExtent > 0) {
+    if (_scrollControllers[_currentPage].hasClients &&
+        _scrollControllers[_currentPage].position.maxScrollExtent > 0) {
       _canScroll[_currentPage] = true;
     } else {
       _canScroll[_currentPage] = false;
@@ -290,8 +334,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                         setState(() {
                           _currentPage = value;
                           _scrollListener();
-                          _currentPageStatus =
-                              _getStatusFromIndex(_currentPage);
+
                           _pageController.animateToPage(
                             _currentPage,
                             duration: const Duration(milliseconds: 300),
@@ -383,8 +426,6 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                               setState(() {
                                 _currentPage = value;
                                 _scrollListener();
-                                _currentPageStatus =
-                                    _getStatusFromIndex(_currentPage);
                                 _tabController.animateTo(
                                   _currentPage,
                                   duration: const Duration(
@@ -397,214 +438,15 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                             controller: _pageController,
                             children: [
                               // 待发布
-                              SizedBox(
-                                height:
-                                    MediaQuery.of(context).size.height * 0.9 -
-                                        50,
-                                width: MediaQuery.of(context).size.width,
-                                child: ptr.SmartRefresher(
-                                  enablePullDown: true,
-                                  enablePullUp: true,
-                                  onRefresh: _refresh,
-                                  onLoading: () {
-                                    _fetch(OrderStatus.dealerPost);
-                                  },
-                                  footer: customFooter(
-                                    hide: !_canScroll[0] ||
-                                        _orders[OrderStatus.dealerPost]!
-                                            .isEmpty,
-                                  ),
-                                  controller: _refreshController[
-                                      OrderStatus.dealerPost]!,
-                                  child: _isFetching[OrderStatus.dealerPost]!
-                                      ? Container()
-                                      : _orders[OrderStatus.dealerPost]!.isEmpty
-                                          ? const NoRecord()
-                                          : ListView.builder(
-                                              controller: _scrollController[0],
-                                              itemCount: _orders[
-                                                      OrderStatus.dealerPost]!
-                                                  .length,
-                                              itemBuilder: (context, index) {
-                                                MysteryOrder order = _orders[
-                                                    OrderStatus
-                                                        .dealerPost]![index];
-                                                return _buildPostItem(
-                                                    context, order);
-                                              },
-                                            ),
-                                ),
-                              ),
+                              _buildDraft(0),
                               // 待接单
-                              SizedBox(
-                                height:
-                                    MediaQuery.of(context).size.height * 0.9 -
-                                        50,
-                                width: MediaQuery.of(context).size.width,
-                                child: ptr.SmartRefresher(
-                                  enablePullDown: true,
-                                  enablePullUp: true,
-                                  onRefresh: _refresh,
-                                  onLoading: () {
-                                    _fetch(OrderStatus.dealerApply);
-                                  },
-                                  footer: customFooter(
-                                    hide: !_canScroll[1] ||
-                                        _orders[OrderStatus.dealerApply]!
-                                            .isEmpty,
-                                  ),
-                                  controller: _refreshController[
-                                      OrderStatus.dealerApply]!,
-                                  child: _isFetching[OrderStatus.dealerApply]!
-                                      ? Container()
-                                      : _orders[OrderStatus.dealerApply]!
-                                              .isEmpty
-                                          ? const NoRecord()
-                                          : ListView.builder(
-                                              controller: _scrollController[1],
-                                              itemCount: _orders[
-                                                      OrderStatus.dealerApply]!
-                                                  .length,
-                                              itemBuilder: (context, index) {
-                                                MysteryOrder order = _orders[
-                                                    OrderStatus
-                                                        .dealerApply]![index];
-                                                bool applied =
-                                                    (order.applicantsId !=
-                                                                null &&
-                                                            order.applicantsId!
-                                                                .isNotEmpty) ||
-                                                        (order.cancelRecord
-                                                                ?.isNotEmpty ??
-                                                            false);
-                                                return _buildApplyItem(context, formKey as GlobalKey<FormState>, order, applied, order.price);
-                                              },
-                                            ),
-                                ),
-                              ),
+                              _buildApplying(1),
                               // 待完成
-                              SizedBox(
-                                height:
-                                    MediaQuery.of(context).size.height * 0.9 -
-                                        50,
-                                width: MediaQuery.of(context).size.width,
-                                child: ptr.SmartRefresher(
-                                  enablePullDown: true,
-                                  enablePullUp: true,
-                                  onRefresh: _refresh,
-                                  onLoading: () {
-                                    _fetch(OrderStatus.dealerWaiting);
-                                  },
-                                  footer: customFooter(
-                                    hide: !_canScroll[2] ||
-                                        _orders[OrderStatus.dealerWaiting]!
-                                            .isEmpty,
-                                  ),
-                                  controller: _refreshController[
-                                      OrderStatus.dealerWaiting]!,
-                                  child: _isFetching[OrderStatus.dealerWaiting]!
-                                      ? Container()
-                                      : _orders[OrderStatus.dealerWaiting]!
-                                              .isEmpty
-                                          ? const NoRecord()
-                                          : ListView.builder(
-                                              controller: _scrollController[2],
-                                              itemCount: _orders[OrderStatus
-                                                      .dealerWaiting]!
-                                                  .length,
-                                              itemBuilder: (context, index) {
-                                                MysteryOrder order = _orders[
-                                                    OrderStatus
-                                                        .dealerWaiting]![index];
-                                                final GlobalKey dialogFormKey =
-                                                    GlobalKey<FormState>();
-                                                final TextEditingController
-                                                    controller =
-                                                    TextEditingController();
-
-                                                return _buildWaitingItem(context, order, dialogFormKey, controller);
-                                              },
-                                            ),
-                                ),
-                              ),
+                              _buildPending(2),
                               // 待评价
-                              SizedBox(
-                                height:
-                                    MediaQuery.of(context).size.height * 0.9 -
-                                        50,
-                                width: MediaQuery.of(context).size.width,
-                                child: ptr.SmartRefresher(
-                                  enablePullDown: true,
-                                  enablePullUp: true,
-                                  onRefresh: _refresh,
-                                  onLoading: () {
-                                    _fetch(OrderStatus.dealerRate);
-                                  },
-                                  footer: customFooter(
-                                    hide: !_canScroll[3] ||
-                                        _orders[OrderStatus.dealerRate]!
-                                            .isEmpty,
-                                  ),
-                                  controller: _refreshController[
-                                      OrderStatus.dealerRate]!,
-                                  child: _isFetching[OrderStatus.dealerRate]!
-                                      ? Container()
-                                      : _orders[OrderStatus.dealerRate]!.isEmpty
-                                          ? const NoRecord()
-                                          : ListView.builder(
-                                              controller: _scrollController[3],
-                                              itemCount: _orders[
-                                                      OrderStatus.dealerRate]!
-                                                  .length,
-                                              itemBuilder: (context, index) {
-                                                MysteryOrder order = _orders[
-                                                    OrderStatus
-                                                        .dealerRate]![index];
-                                                return _buildRateItem(context, order);
-                                              },
-                                            ),
-                                ),
-                              ),
+                              _buildCompleted(3),
                               // 回应失败
-                              SizedBox(
-                                height:
-                                    MediaQuery.of(context).size.height * 0.9 -
-                                        50,
-                                width: MediaQuery.of(context).size.width,
-                                child: ptr.SmartRefresher(
-                                  enablePullDown: true,
-                                  enablePullUp: true,
-                                  onRefresh: _refresh,
-                                  onLoading: () {
-                                    _fetch(OrderStatus.dealerReply);
-                                  },
-                                  footer: customFooter(
-                                    hide: !_canScroll[4] ||
-                                        _orders[OrderStatus.dealerReply]!
-                                            .isEmpty,
-                                  ),
-                                  controller: _refreshController[
-                                      OrderStatus.dealerReply]!,
-                                  child: _isFetching[OrderStatus.dealerReply]!
-                                      ? Container()
-                                      : _orders[OrderStatus.dealerReply]!
-                                              .isEmpty
-                                          ? const NoRecord()
-                                          : ListView.builder(
-                                              controller: _scrollController[4],
-                                              itemCount: _orders[
-                                                      OrderStatus.dealerReply]!
-                                                  .length,
-                                              itemBuilder: (context, index) {
-                                                MysteryOrder order = _orders[
-                                                    OrderStatus
-                                                        .dealerReply]![index];
-
-                                                return _buildReplyItem(context, order);
-                                              },
-                                            ),
-                                ),
-                              ),
+                              _buildDebatable(4),
                             ],
                           ),
                     offlineChild: ExpandablePageView(
@@ -624,19 +466,18 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       scrollBehavior: DisableScrollGlow(),
                       controller: _pageController,
                       children: [
-                        for (var status in OrderStatus.postStatuses)
+                        for (int i = 0; i < 5; i++)
                           ptr.SmartRefresher(
                             enablePullDown: true,
                             enablePullUp: true,
                             onRefresh: _refresh,
                             onLoading: () {
-                              _fetch(status);
+                              _fetch(i);
                             },
                             footer: customFooter(
-                              hide: !_canScroll[
-                                  OrderStatus.postStatuses.indexOf(status)],
+                              hide: !_canScroll[i],
                             ),
-                            controller: _refreshController[status]!,
+                            controller: _refreshControllers[i]!,
                             child: const NoRecord(),
                           ),
                       ],
@@ -652,11 +493,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   }
 
   // 待发布tab
-  Widget _buildPostItem(BuildContext context, MysteryOrder order) {
+  Widget _buildPostItem(BuildContext context, MysteryDeal deal) {
     return Column(
       children: [
         MysteryDealRecord(
-          order: order,
+          deal: deal,
           showBorder: true,
           buttonsOnPressed: [
             //  删除按钮
@@ -667,7 +508,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     Navigator.of(context).pop();
                   },
                   confirmPressed: () async {
-                    await MysteryApi().deleteDeals(id: order.id).then((value) {
+                    await MysteryApi().deleteDeals(id: deal.id).then((value) {
                       Navigator.of(context).pop();
                       Navigator.of(context).pushReplacement(MaterialPageRoute(
                           builder: (context) =>
@@ -679,7 +520,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             () {
             Navigator.of(context).push(
                 MaterialPageRoute(
-                builder: (context) => MysteryOrderScreen(order: order),
+                builder: (context) => MysteryOrderScreen(order: deal),
             ));
             },
             // 发布按钮
@@ -693,7 +534,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     msg: L10n.of(context)!.inactiveUser);
               }
               // 将order改为发布状态
-              await MysteryApi().publishDeal(context, id: order.id);
+              await MysteryApi().publishDeal(context, id: deal.id);
               if (context.mounted) {
                 Navigator.of(context).pushReplacement(MaterialPageRoute(
                     builder: (context) =>
@@ -727,13 +568,13 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   Widget _buildApplyItem(
       BuildContext context,
       GlobalKey<FormState> formKey,
-      MysteryOrder order,
+      MysteryDeal deal,
       bool applied,
       num originalPrice){
     return Column(
       children: [
         MysteryDealRecord(
-          order: order,
+          deal: deal,
           showBorder: true,
           buttonsTexts: applied
               ? [
@@ -741,10 +582,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                 .userCloseDeal,
             '',
             L10n.of(context)!
-                .application(order
-                .applicantsId
-                ?.length ??
-                0),
+                .application(deal.applicationsCount ),
           ]
               : [
             L10n.of(context)!
@@ -778,20 +616,20 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                 showCloseDialog(
                     context:
                     context,
-                    order: order,
+                    order: deal,
                     formKey: formKey,
                     controller:
                     controller);
               } else {
                 showUnpublishDealDialog(
-                    order: order,
+                    order: deal,
                     context: context);
               }
             },
-                () async {
+                !applied ? () async {
               if (!applied) {
                 Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => MysteryOrderScreen(order: order)));
+                    builder: (context) => MysteryOrderScreen(order: deal)));
               } else {
                 genericDialog(
                   context: context,
@@ -808,26 +646,20 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       ),
                     );*/
               }
-            },
+            } : null,
             //  任务费加码
                 () {
               if (applied) {
-                genericDialog(
-                  context: context,
-                  title: L10n.of(context)!.cantEdit,
-                  msg: L10n.of(context)!.userApplying,
-                  buttonText: L10n.of(context)!.checkNow,
-                  onDismissed: () async {
-                    // TODO 已有申请人时跳转到选择申请人的列表
-                    /*Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => ApplicationSelectionScreen(order: deal),
-                                ),
-                              );*/
-                  },
+                // 查看申请人列表
+                //  已有申请人时跳转到选择申请人的列表
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) =>  MysteryApplicantsScreen(deal: deal),
+                  ),
                 );
                 context.loaderOverlay.hide();
               } else {
+                // 任务费加码
                 TextEditingController priceController = TextEditingController();
                 showPriceUpdateDialog(
                     originalPrice: originalPrice,
@@ -866,7 +698,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                         return;
                       }
                       await MysteryApi.priceUpdate(
-                          id: order.id, price: price as double);
+                          id: deal.id, price: price as double);
                       if (context.mounted) {
                         context.loaderOverlay.hide();
                         Navigator.of(context).pushReplacement(
@@ -880,8 +712,13 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               }
             },
           ],
-          // TODO 待接单点击事件
+          //  待接单点击事件
           onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                  builder: (context) => MysteryApplicantsScreen(deal: deal,)
+              )
+            );
           },
           enableApplicantCount:
           applied,
@@ -890,32 +727,44 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     );
   }
 
-  // 待完成 TODO 完成页面所有点击逻辑
+  // 待完成
   Widget _buildWaitingItem(
       BuildContext context,
       MysteryOrder order,
       GlobalKey dialogFormKey,
       TextEditingController controller
       ){
-    return MysteryDealRecord(
+    return CommonOrderCard(
       order: order,
-      enableReminder: true,
-      showBorder: true,
-      buttonsTexts: [
-        L10n.of(context)!.done,
-      ],
-      buttonsOnPressed: [
-            () async {},
-      ],
-      buttonsColors: [
-        AppColor.primary,
-      ],
-      buttonOutlined: const [
-        false,
-      ],
-      onTap: () async {
-
+      onTap: () {
+        // TODO 跳转订单详情
+        // Navigator.push(context, MaterialPageRoute(builder: (_) => ViewOrderScreen(order: order)));
       },
+      actionButtons: [
+        // 按钮1: 联系对方
+        OutlinedButton(
+          onPressed: () { /* TODO: Chat */ },
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            minimumSize: const Size(0, 32),
+          ),
+          child: const Text("联系"),
+        ),
+        // 按钮2: 确认完成 (红色实心)
+        ElevatedButton(
+          onPressed: () {
+            // TODO: 调用确认完成 API
+            // showConfirmDialog(...)
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColor.primary,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            minimumSize: const Size(0, 32),
+          ),
+          child: const Text("确认完成"),
+        ),
+      ],
     );
   }
 
@@ -923,11 +772,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 待评价 TODO 完成页面所有点击逻辑
   Widget _buildRateItem(
       BuildContext context,
-      MysteryOrder order){
+      MysteryDeal deal){
     return Column(
       children: [
         MysteryDealRecord(
-          order: order,
+          deal: deal,
           showBorder: true,
           onTap: () async {
 
@@ -939,18 +788,215 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 回应/失败 TODO 完成页面所有点击逻辑
   Widget _buildReplyItem(
       BuildContext context,
-      MysteryOrder order
+      MysteryDeal order
       ){
     return Column(
       children: [
         MysteryDealRecord(
-          order: order,
+          deal: order,
           showBorder: true,
           onTap: () async {
 
           },
         ),
       ],
+    );
+  }
+  // 草稿(待发布)
+  Widget _buildDraft(int status) {
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.9 - 50,
+      width: MediaQuery.of(context).size.width,
+      child: ptr.SmartRefresher(
+        enablePullDown: true,
+        enablePullUp: true,
+        onRefresh: _refresh,
+        onLoading: () {
+          _fetch(status);
+        },
+        footer: customFooter(
+          hide: !_canScroll[0] || _dataSources[status]!.isEmpty,
+        ),
+        controller: _refreshControllers[status]!,
+        child: _isFetching[status]!
+            ? Container()
+            : _dataSources[status]!.isEmpty
+                ? const NoRecord()
+                : ListView.builder(
+                    controller: _scrollControllers[0],
+                    itemCount: _dataSources[status]!.length,
+                    itemBuilder: (context, index) {
+                      MysteryDeal order = _dataSources[status]![index];
+                      return _buildPostItem(context, order);
+                    },
+                  ),
+      ),
+    );
+  }
+  // 待接单
+  Widget _buildApplying(int status){
+    return SizedBox(
+      height:
+      MediaQuery.of(context).size.height * 0.9 -
+          50,
+      width: MediaQuery.of(context).size.width,
+      child: ptr.SmartRefresher(
+        enablePullDown: true,
+        enablePullUp: true,
+        onRefresh: _refresh,
+        onLoading: () {
+          _fetch(status);
+        },
+        footer: customFooter(
+          hide: !_canScroll[1] ||
+              _dataSources[status]!
+                  .isEmpty,
+        ),
+        controller: _refreshControllers[
+        status]!,
+        child: _isFetching[status]!
+            ? Container()
+            : _dataSources[status]!
+            .isEmpty
+            ? const NoRecord()
+            : ListView.builder(
+          controller: _scrollControllers[1],
+          itemCount: _dataSources[
+          status]!
+              .length,
+          itemBuilder: (context, index) {
+            MysteryDeal order = _dataSources[
+            status]![index];
+            bool applied = order.applicationsCount > 0;
+            return _buildApplyItem(context, formKey as GlobalKey<FormState>, order, applied, order.price);
+          },
+        ),
+      ),
+    );
+  }
+  // 待完成
+  Widget _buildPending(int status){
+    return SizedBox(
+      height:
+      MediaQuery.of(context).size.height * 0.9 -
+          50,
+      width: MediaQuery.of(context).size.width,
+      child: ptr.SmartRefresher(
+        enablePullDown: true,
+        enablePullUp: true,
+        onRefresh: _refresh,
+        onLoading: () {
+          _fetch(status);
+        },
+        footer: customFooter(
+          hide: !_canScroll[2] ||
+              _dataSources[status]!
+                  .isEmpty,
+        ),
+        controller: _refreshControllers[
+        status]!,
+        child: _isFetching[status]!
+            ? Container()
+            : _dataSources[status]!
+            .isEmpty
+            ? const NoRecord()
+            : ListView.builder(
+          controller: _scrollControllers[2],
+          itemCount: _dataSources[status]!
+              .length,
+          itemBuilder: (context, index) {
+            MysteryOrder order = _dataSources[
+            status]![index];
+            final GlobalKey dialogFormKey =
+            GlobalKey<FormState>();
+            final TextEditingController
+            controller =
+            TextEditingController();
+
+            return _buildWaitingItem(context, order, dialogFormKey, controller);
+          },
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildCompleted(int status){
+    return SizedBox(
+    height:
+    MediaQuery.of(context).size.height * 0.9 -
+        50,
+    width: MediaQuery.of(context).size.width,
+    child: ptr.SmartRefresher(
+      enablePullDown: true,
+      enablePullUp: true,
+      onRefresh: _refresh,
+      onLoading: () {
+        _fetch(status);
+      },
+      footer: customFooter(
+        hide: !_canScroll[3] ||
+            _dataSources[status]!
+                .isEmpty,
+      ),
+      controller: _refreshControllers[
+      status]!,
+      child: _isFetching[status]!
+          ? Container()
+          : _dataSources[status]!.isEmpty
+          ? const NoRecord()
+          : ListView.builder(
+        controller: _scrollControllers[3],
+        itemCount: _dataSources[
+        status]!
+            .length,
+        itemBuilder: (context, index) {
+          MysteryDeal order = _dataSources[
+          status]![index];
+          return _buildRateItem(context, order);
+        },
+      ),
+    ),
+    );
+  }
+  
+  Widget _buildDebatable(int status){
+    return SizedBox(
+      height:
+      MediaQuery.of(context).size.height * 0.9 -
+          50,
+      width: MediaQuery.of(context).size.width,
+      child: ptr.SmartRefresher(
+        enablePullDown: true,
+        enablePullUp: true,
+        onRefresh: _refresh,
+        onLoading: () {
+          _fetch(status);
+        },
+        footer: customFooter(
+          hide: !_canScroll[4] ||
+              _dataSources[status]!
+                  .isEmpty,
+        ),
+        controller: _refreshControllers[
+        status]!,
+        child: _isFetching[status]!
+            ? Container()
+            : _dataSources[status]!
+            .isEmpty
+            ? const NoRecord()
+            : ListView.builder(
+          controller: _scrollControllers[4],
+          itemCount: _dataSources[
+          status]!
+              .length,
+          itemBuilder: (context, index) {
+            MysteryDeal order = _dataSources[
+            status]![index];
+
+            return _buildReplyItem(context, order);
+          },
+        ),
+      ),
     );
   }
 }

@@ -3,9 +3,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../../../enums/mystery_deal_status.dart';
+import '../../../enums/mystery_order_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../l10n/l10n.dart';
-import '../../../models/mystery_order.dart';
+import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart';
@@ -14,31 +16,32 @@ typedef  RequestBody = Map<String, dynamic>;
 final Logger _logger = GetIt.instance.get<Logger>();
 /// 处理盲盒相关的API
 class MysteryApi {
-  static const basePath = '/api/mystery_order';
-  static const draftPath  = '$basePath/draft';
-  static const postPath = basePath;
-  static const getDealsPath = '$basePath/orders';
-  static const updateDealsPath = '$basePath/update';
-  static const deleteDealPath = '$basePath/delete/';
-  static const publishDealPath = '$basePath/publish/';
-  static const closeDealPath = '$basePath/close';
-  static const unpublishPath = '$basePath/unpublish/';
-  static const priceUpdatePath = '$basePath/price-update';
+  static const _basePath = '/api/mystery';
+  static const _draftPath  = '$_basePath/draft';
+  static const _postPath = _basePath;
+  static const _getDealsPath = '$_basePath/deals';
+  static const _updateDealsPath = '$_basePath/update';
+  static const _deleteDealPath = '$_basePath/delete/';
+  static const _publishDealPath = '$_basePath/publish/';
+  static const _closeDealPath = '$_basePath/close';
+  static const _unpublishPath = '$_basePath/unpublish/';
+  static const _priceUpdatePath = '$_basePath/price-update';
+  static const _allPublishedPath = '$_basePath/all';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
-  Future<int> postDeal(RequestBody body) {
-    return  _requestMysteryDeal(postPath, body);
+  static Future<int> postDeal(RequestBody body) {
+    return  _requestMysteryDeal(_postPath, body);
   }
 
   /// 保存到草稿
   /// save to draft
-  Future<int> draftDeal(RequestBody body) {
+  static Future<int> draftDeal(RequestBody body) {
 
-    return  _requestMysteryDeal(draftPath, body);
+    return  _requestMysteryDeal(_draftPath, body);
   }
 
-  Future<int> _requestMysteryDeal(String path, RequestBody body) async{
+  static Future<int> _requestMysteryDeal(String path, RequestBody body) async{
     final res = await Api().post(
       path: path,
       payload: body,
@@ -49,19 +52,20 @@ class MysteryApi {
     return res.data!['mysteryDeal']['id'];
   }
 
-  Future<PaginatedData<List<MysteryOrder>>?> getDealsByStatus( {
-    required OrderStatus status}) async{
+  static Future<PaginatedData<List<MysteryDeal>>?> getDealsByStatus( {
+    required MysteryDealStatus status, required int page}) async{
     Map<String, String?> queries = {
-      'deal_status_id': status.id.toString(),
+      'status': status.id.toString(),
+      'page': page.toString()
     };
     var res = await Api().get(
-      path: getDealsPath,
+      path: _getDealsPath,
       queries: queries,
     );
     if(res?.success ?? false){
       _logger.d(res!.data!['mysteryDeals']);
       return PaginatedData.fromDealResponse(res.data!['mysteryDeals'],
-      [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryOrder.fromJson(mysteryOrder)]
+      [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );
     }else{
       AppToast.alert(res?.message ?? '');
@@ -74,11 +78,11 @@ class MysteryApi {
     required RequestBody requestBody,
   }) async {
     requestBody['id'] = id;
-    return _requestMysteryDeal(updateDealsPath, requestBody);
+    return _requestMysteryDeal(_updateDealsPath, requestBody);
   }
 
   Future<void> deleteDeals({required int id}) async{
-    var res = await Api().delete(path: deleteDealPath + id.toString());
+    var res = await Api().delete(path: _deleteDealPath + id.toString());
 
     if(res?.success ?? false){
       AppToast.success(res?.message ?? '');
@@ -89,7 +93,7 @@ class MysteryApi {
 
   Future<void> publishDeal(BuildContext context,
   {required int id}) async{
-    var res = await Api().get(path: publishDealPath + id.toString());
+    var res = await Api().get(path: _publishDealPath + id.toString());
     if(!(res?.success ?? false)){
       AppToast.alert(res?.message ?? '');
     }else{
@@ -107,7 +111,7 @@ class MysteryApi {
       'password': password
     };
     var res = await Api().post(
-      path: '/api/order/close',
+      path: _closeDealPath,
       payload: body,
     );
     if (res?.success ?? false) {
@@ -118,7 +122,7 @@ class MysteryApi {
   }
 
   Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
-    var res = await Api().get(path: unpublishPath + id.toString());
+    var res = await Api().get(path: _unpublishPath + id.toString());
     if(!(res?.success ?? false)){
       return false;
     }else{
@@ -136,11 +140,24 @@ class MysteryApi {
       'id': id,
       'price': price,
     };
-    var res = await  Api().post(path: priceUpdatePath, payload: body);
+    var res = await  Api().post(path: _priceUpdatePath, payload: body);
     if(res?.success ?? false){
       AppToast.success(res?.message ?? '');
     }else{
       AppToast.alert(res?.message ?? '');
+    }
+  }
+
+  static Future<PaginatedData<List<MysteryDeal>>?> getAllPublished() async{
+    var res = await Api().get(path: _allPublishedPath);
+    if(res?.success ?? false){
+      _logger.d(res!.data!['mysteryDeals']);
+      return PaginatedData.fromDealResponse(res.data!['mysteryDeals'],
+          [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
+      );
+    }else{
+      AppToast.alert(res?.message ?? '');
+      return null;
     }
   }
 }

@@ -1,402 +1,138 @@
-
-
-
-
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:loader_overlay/loader_overlay.dart';
-import 'package:provider/provider.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
-import '../../../enums/network_status.dart';
-import '../../../exceptions/no_internet_exception.dart';
-import '../../../l10n/l10n.dart';
-import '../../../models/mystery_order.dart';
-import '../../../models/paginated_data.dart';
-import '../../../models/partner.dart';
-import '../../../styles/color.dart';
-import '../../../styles/scroll_behavior.dart';
-import '../../../utils/network.dart';
-import '../../../utils/package.dart';
-import '../../../utils/toast.dart';
-import '../../../widgets/layout_box.dart';
-import '../../../widgets/network_aware.dart';
+import '../../../models/mystery_deal.dart';
+import 'applicant_list_tab.dart';
 
-/// TODO 盲盒申请人列表
-/*class MysteryApplicationsScreen extends StatefulWidget{
-  final MysteryOrder order;
-  const MysteryApplicationsScreen({super.key, required this.order});
+class MysteryApplicantsScreen extends StatefulWidget {
+  final MysteryDeal deal;
+  const MysteryApplicantsScreen({super.key, required this.deal});
 
   @override
-  State<StatefulWidget> createState() => _MysteryApplicationsScreenState();
+  State<MysteryApplicantsScreen> createState() => _MysteryApplicantsScreenState();
 }
-class _MysteryApplicationsScreenState extends State<MysteryApplicationsScreen> {
-  final List<Partner> _applicants = [];
-  int _page = 1;
-  bool _isFetching = false;
-  late int applicantListLength = widget.order.applicantsId?.length ?? 0;
 
-  PaginatedData<List<Partner>>? _response;
+class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
 
-  final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
-  final ScrollController _scrollController = ScrollController();
-  bool canScroll = true;
-
-  Future<void> _fetch() async {
-    if (_isFetching) return;
-    _isFetching = true;
-    PaginatedData<List<Partner>>? response;
-    try {
-      if (context.mounted) {
-        response = await Order.fetchApplicantsData(
-          id: widget.order.id,
-          page: _page,
-        );
-      }
-      _response = response;
-      if (_response != null) _applicants.addAll(_response!.data);
-      setState(() {
-        _page++;
-        _isFetching = false;
-      });
-      if (!_response!.hasNextPage()) {
-        _refreshController.loadNoData();
-      } else {
-        _refreshController.loadComplete();
-      }
-      // Wait for scroll controller to get the max extent of the page
-      await Future.delayed(const Duration(milliseconds: 50));
-      _scrollListener();
-    } on InternetConnectionException catch (_) {
-      // Handled by NetworkAware widget
-    } catch (e) {
-      if (mounted) AppToast.warn(L10n.of(context)!.noResult);
-    }
-  }
-
-  Future<void> _refresh() async {
-    setState(() {
-      _applicants.clear();
-      _isFetching = false;
-      _page = 1;
-    });
-    await _fetch();
-    _refreshController.refreshCompleted(resetFooterState: true);
-  }
-
-  void _scrollListener() {
-    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
-      canScroll = true;
-    } else {
-      canScroll = false;
-    }
-  }
+  // 用于显示总申请数 (通常由API返回，这里模拟一下)
+  int _totalApplicants = 0;
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      await _fetch();
-      print(_applicants);
-      if (mounted) context.loaderOverlay.hide();
-    });
     super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        backgroundColor: AppColor.primary,
-        elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(
-          L10n.of(context)!.selectDoer,
-          style: const TextStyle(fontSize: 18.0, color: Colors.white),
-        ),
-        centerTitle: true,
-      ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
-                  child: DealRecord(
-                    order: widget.order,
-                    disableDate: true,
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                LayoutBox(
-                  title: L10n.of(context)!.totalApplication(applicantListLength),
-                  child: StreamProvider<NetworkStatus>(
-                    create: (context) => NetworkStatusService.instance.networkStream,
-                    initialData: NetworkStatus.online,
-                    child: NetworkAware(
-                      onlineChild: SizedBox(
-                        height: _applicants.isNotEmpty && _applicants.length < 7 && !_isFetching
-                            ? _applicants.length * 70
-                            : MediaQuery.of(context).size.height * 0.2,
-                        child: ptr.SmartRefresher(
-                          enablePullDown: true,
-                          enablePullUp: true,
-                          dragStartBehavior: DragStartBehavior.down,
-                          onRefresh: _refresh,
-                          onLoading: _fetch,
-                          controller: _refreshController,
-                          footer: customFooter(
-                            hide: !canScroll,
-                          ),
-                          child: _isFetching
-                              ? Container()
-                              : _applicants.isEmpty
-                              ? SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.2,
-                            child: Center(
-                              child: Text(
-                                '未有申請者',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          )
-                              : ListView.builder(
-                            controller: _scrollController,
-                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                            itemCount: _applicants.length,
-                            itemBuilder: (context, index) {
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: ElevatedButton(
-                                        onPressed: () {
-                                          if (_applicants[index].applyStatus == ApplyStatus.applying) {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => AcceptApplicationScreen(
-                                                  order: widget.order,
-                                                  partner: _applicants[index],
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          elevation: 0,
-                                          backgroundColor: _applicants[index].applyStatus == ApplyStatus.applying
-                                              ? AppColor.secondary
-                                              : AppColor.paragraph.withOpacity(0.3),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(5),
-                                          ),
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          padding: EdgeInsets.zero,
-                                          minimumSize: const Size(60, 30),
-                                        ),
-                                        child: Text(
-                                          _applicants[index].applyStatus == ApplyStatus.applying
-                                              ? L10n.of(context)!.accept
-                                              : L10n.of(context)!.cancelled,
-                                          style: TextStyle(
-                                            color:
-                                            _applicants[index].applyStatus == ApplyStatus.applying ? Colors.white : AppColor.paragraph,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (context) => PartnerDetailsScreen(partner: _applicants[index]),
-                                          ),
-                                        );
-                                      },
-                                      child: Container(
-                                        margin: const EdgeInsets.only(right: 8),
-                                        color: Colors.transparent,
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              margin: EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.09),
-                                              width: MediaQuery.of(context).size.width * 0.4,
-                                              child: Column(
-                                                children: [
-                                                  Row(
-                                                    children: [
-                                                      Icon(
-                                                        Icons.person,
-                                                        size: 18,
-                                                        color: AppColor.primary,
-                                                      ),
-                                                      Expanded(
-                                                        child: Text(
-                                                          _applicants[index].username,
-                                                          style: TextStyle(
-                                                            color: AppColor.primary,
-                                                            fontSize: 13,
-                                                          ),
-                                                          overflow: TextOverflow.ellipsis,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  const SizedBox(
-                                                    height: 5,
-                                                  ),
-                                                  if (_applicants[index].applyStatus == ApplyStatus.applying)
-                                                    Row(
-                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                      children: [
-                                                        Text.rich(
-                                                          TextSpan(
-                                                            children: [
-                                                              TextSpan(
-                                                                text: L10n.of(context)!.good,
-                                                                style: TextStyle(
-                                                                  color: AppColor.paragraph,
-                                                                ),
-                                                              ),
-                                                              const WidgetSpan(
-                                                                child: SizedBox(width: 2),
-                                                              ),
-                                                              TextSpan(
-                                                                text: countEstimate(_applicants[index].scores?['accept']['good']),
-                                                                style: TextStyle(
-                                                                  color: AppColor.primary,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          style: const TextStyle(
-                                                            fontSize: 12,
-                                                          ),
-                                                        ),
-                                                        Text.rich(
-                                                          TextSpan(
-                                                            children: [
-                                                              TextSpan(
-                                                                text: L10n.of(context)!.mid,
-                                                                style: TextStyle(
-                                                                  color: AppColor.paragraph,
-                                                                ),
-                                                              ),
-                                                              const WidgetSpan(
-                                                                child: SizedBox(width: 2),
-                                                              ),
-                                                              TextSpan(
-                                                                text: countEstimate(_applicants[index].scores?['accept']['mid']),
-                                                                style: TextStyle(
-                                                                  color: AppColor.primary,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          style: const TextStyle(
-                                                            fontSize: 12,
-                                                          ),
-                                                        ),
-                                                        Text.rich(
-                                                          TextSpan(
-                                                            children: [
-                                                              TextSpan(
-                                                                text: L10n.of(context)!.bad,
-                                                                style: TextStyle(
-                                                                  color: AppColor.paragraph,
-                                                                ),
-                                                              ),
-                                                              const WidgetSpan(
-                                                                child: SizedBox(width: 2),
-                                                              ),
-                                                              TextSpan(
-                                                                text: countEstimate(_applicants[index].scores?['accept']['bad']),
-                                                                style: TextStyle(
-                                                                  color: AppColor.primary,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          style: const TextStyle(
-                                                            fontSize: 12,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    )
-                                                ],
-                                              ),
-                                            ),
-                                            Column(
-                                              children: [
-                                                SizedBox(
-                                                  width: MediaQuery.of(context).size.width * 0.15,
-                                                  child: Text(
-                                                    timeAgoDisplay(
-                                                      DateTime.fromMillisecondsSinceEpoch(
-                                                        _applicants[index].applyTimestamp! * 1000,
-                                                      ),
-                                                    ),
-                                                    style: TextStyle(
-                                                      color: AppColor.paragraph,
-                                                      fontSize: 10,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.fade,
-                                                    softWrap: false,
-                                                    textAlign: TextAlign.center,
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                  height: 5,
-                                                ),
-                                                Icon(
-                                                  Icons.arrow_forward_ios,
-                                                  size: 15,
-                                                  color: AppColor.paragraph,
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      offlineChild: Container(),
-                    ),
-                  ),
-                )
+        title: const Text("申请管理"),
+        elevation: 0,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        actions: [
+          // 筛选按钮 (UI实现，逻辑待定)
+          IconButton(
+            onPressed: () {
+              _showFilterDialog();
+            },
+            icon: const Icon(Icons.filter_list_alt),
+          )
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(40),
+          child: Container(
+            color: Colors.white,
+            child: TabBar(
+              controller: _tabController,
+              labelColor: Colors.black,
+              unselectedLabelColor: Colors.grey,
+              indicatorColor: Colors.black,
+              indicatorSize: TabBarIndicatorSize.label,
+              tabs: const [
+                Tab(text: "申请中"),
+                Tab(text: "已接受"),
               ],
             ),
           ),
         ),
       ),
+      body: Column(
+        children: [
+          // 顶部统计栏
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Colors.blue.shade50,
+            width: double.infinity,
+            child: Row(
+              children: [
+                const Icon(Icons.info_outline, size: 16, color: Colors.blue),
+                const SizedBox(width: 8),
+                Text(
+                  "当前共有 $_totalApplicants 条相关记录",
+                  style: const TextStyle(color: Colors.blue, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+
+          // Tab 内容区域
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                // Tab 1: 申请中 (status = 1)
+                ApplicantListTab(
+                  status: 1,
+                  mysteryId: widget.deal.id,
+                  onCountChanged: (count) => setState(() => _totalApplicants = count),
+                ),
+                // Tab 2: 已接受 (status = 2)
+                ApplicantListTab(
+                  status: 2,
+                  mysteryId: widget.deal.id,
+                  onCountChanged: (count) => setState(() => _totalApplicants = count), // 已接受的数量通常单独统计，这里演示略
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
-}*/
+
+  void _showFilterDialog() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        height: 200,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text("筛选 (UI演示)", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 10,
+              children: [
+                FilterChip(label: const Text("线上"), onSelected: (v){}),
+                FilterChip(label: const Text("线下"), onSelected: (v){}),
+                FilterChip(label: const Text("个人"), onSelected: (v){}),
+                FilterChip(label: const Text("企业"), onSelected: (v){}),
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
