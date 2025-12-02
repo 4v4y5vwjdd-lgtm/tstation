@@ -22,7 +22,7 @@ class MysteryOrder {
     required this.applicantTime,
     required this.mysteryTitle,
     required this.applicant,
-    
+    required this.owner,
   });
 
   final int id;
@@ -39,7 +39,8 @@ class MysteryOrder {
   final int applicantTime;
   final int applicantCount;
   final String? mysteryTitle;
-  final Partner? applicant;
+  final Partner? applicant; // 申请者
+  final Partner? owner; // 发布者
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     return MysteryOrder(
@@ -57,9 +58,17 @@ class MysteryOrder {
         applicantCount: json['applicant_count'],
         applicantTime: json['applicant_time'],
         mysteryTitle: json['mystery'] == null ? null : json['mystery']['title'],
-        applicant: json['owner'] == null ? null : Partner.fromJson(json['owner'])
+        applicant: json['applicant'] == null ? null : Partner.fromJson(json['applicant']),
+        owner: getOwnerJson(json) == null ? null : Partner.fromJson(getOwnerJson(json)!)
     );
   }
+
+  static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json){
+    if(json['mystery'] == null) return null;
+    if(json['mystery']['user'] == null) return null;
+    return json['mystery'];
+  }
+
   MysteryOrder copyWith({
     int? status,
     // 如果需要修改其他字段也可以加在这里
@@ -79,6 +88,7 @@ class MysteryOrder {
      applicantTime: applicantTime,
      applicantCount: applicantCount,
      mysteryTitle: mysteryTitle,
+     owner: owner,
      applicant: applicant // 如果传入了新状态就用新的，否则用旧的
     );
   }

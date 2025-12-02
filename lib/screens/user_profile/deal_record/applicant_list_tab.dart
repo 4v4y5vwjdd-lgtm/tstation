@@ -1,14 +1,18 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../enums/applicant_type.dart';
+import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
+import '../../../styles/color.dart';
 import '../../../utils/package.dart';
 import '../../order/apis/mystery_order_api.dart';
 
@@ -124,7 +128,7 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
 
   // 构建单个申请者卡片
   Widget _buildApplicantCard(MysteryOrder item, int index) {
-    bool isPending = item.orderStatus == 1;
+    bool isApplying = item.orderStatus == MysteryOrderStatus.applying.id;
 
     return Container(
       decoration: BoxDecoration(
@@ -227,41 +231,96 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
               ),
 
               // 按钮 (仅申请中显示接受按钮)
-              if (isPending)
+
                 ElevatedButton(
-                  onPressed: () async {
-                    //  申请管理界面接受逻辑
-                    bool success = await MysteryOrderApi.acceptById(item.id);
-                    if(success && mounted){
-                      setState(() {
-                        _items[index] = _items[index].copyWith(status: 2);
-                      });
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(const SnackBar(content: Text('Accept Success')));
+                  onPressed: () async{
+                    if(isApplying){
+                      await _doAccept(index, item);
+                    }else{
+                      await _doExecuting(index, item);
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red, // 红色按钮
+                    backgroundColor: AppColor.secondary, // 红色按钮
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                   ),
-                  child: const Text("接受"),
+                  child:  Text(_getBtnString(item)),
                 )
-              else
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                      color: Colors.green.shade50,
-                      borderRadius: BorderRadius.circular(4)
-                  ),
-                  child: const Text("已达成合作", style: TextStyle(color: Colors.green, fontSize: 12)),
-                ),
             ],
           )
         ],
       ),
     );
+  }
+  // 根据状态返回按钮的文本.
+  String _getBtnString(MysteryOrder order){
+    if(order.orderStatus == MysteryOrderStatus.applying.id){
+      return '接受';
+    }else if(order.orderStatus == MysteryOrderStatus.pending.id){
+      return '开始执行';
+    }else{
+      return '执行中';
+    }
+
+  }
+  // 接受申请
+  Future<bool> _doAccept(int index, MysteryOrder item) async {
+    //  申请管理界面接受逻辑
+    try{
+      context.loaderOverlay.show();
+      bool success = await MysteryOrderApi.acceptById(item.id);
+      if(success ){
+        if(mounted){
+          setState(() {
+            _items.removeAt(index);
+          });
+          widget.onCountChanged(_items.length);
+          context.loaderOverlay.hide();
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Accept Success')));
+        }
+        return true;
+      }
+      return false;
+    }finally{
+      widget.onCountChanged(_items.length);
+      if(mounted) context.loaderOverlay.hide();
+    }
+
+
+  }
+  // 开始执行
+   Future<MysteryOrder?> _doExecuting(int index, MysteryOrder item) async{
+    // 如果状态不是待执行就什么都不做
+    if(item.orderStatus != MysteryOrderStatus.pending.id) return null;
+    try{
+      context.loaderOverlay.show();
+      final res = await MysteryOrderApi.doExecuting(orderId: item.id);
+      if(res == null){
+        if(!mounted)return null;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('doExecuting Fail')));
+        return null;
+      }else{
+        if(!mounted)return null;
+        // 更新order的状态
+        setState(() {
+          _items.removeAt(index);
+        });
+        widget.onCountChanged(_items.length);
+        context.loaderOverlay.hide();
+
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('doExecuting Success')));
+        return res;
+      }
+    }finally{
+      widget.onCountChanged(_items.length);
+      if(mounted) context.loaderOverlay.hide();
+    }
+
   }
 
   // 辅助小组件

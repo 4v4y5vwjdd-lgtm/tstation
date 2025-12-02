@@ -6,30 +6,21 @@ import 'package:get_it/get_it.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
-import '../../config/definition.dart';
-import '../../enums/page_component.dart';
 import '../../enums/salary_type.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
-import '../../styles/input_decorations.dart';
-import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
-import '../../utils/validation.dart';
-import '../user_profile/deal_record/payment_process_detail_screen.dart';
 import '../user_profile/deal_record/post_mystery_screen.dart';
 import 'apis/mystery_api.dart';
 import 'models/mystery_order_request.dart';
-import 'widgets/titled_form_field.dart';
 
-///  盲盒页面
-
+///  发布卖盲盒页面
 final _logger = GetIt.instance.get<Logger>();
 class MysteryOrderScreen extends StatefulWidget {
   final MysteryDeal? order;
@@ -140,7 +131,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
           price: double.tryParse(_priceController.text),
           salaryType: _selectSalaryType,
           maxParticipants: int.tryParse(_limitController.text) ?? 1,
-          minServiceDuration: int.tryParse(_minServiceController.text) ?? 0)
+          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1)
           .toJson()
         ..removeWhere((k, v) => v == null);
       await MysteryApi.postDeal(body).then((id) {
@@ -343,17 +334,21 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               if (!await _isActive(context)) return;
                               if (!context.mounted) return;
                               context.loaderOverlay.show();
-                              await _saveDraft(context).then((dealId) async {
-                                if (!context.mounted) return;
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const PostMysteryScreen(tabIndex: 0),
-                                  ),
-                                );
-                                if (!context.mounted) return;
-                                context.loaderOverlay.hide();
-                              });
+                              try{
+                                await _saveDraft(context).then((dealId) async {
+                                  if (!context.mounted) return;
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                      const PostMysteryScreen(tabIndex: 0),
+                                    ),
+                                  );
+                                  if (!context.mounted) return;
+                                  context.loaderOverlay.hide();
+                                });
+                              }finally{
+                                if(context.mounted) context.loaderOverlay.hide();
+                              }
                             }
                             ,
                             heroTag: null,
@@ -380,18 +375,22 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               if (!await _isActive(context)) return;
                               if (!context.mounted) return;
                               context.loaderOverlay.show();
-                              await _postDeal(context).then((dealId) {
-                                if (!context.mounted) return;
-                                //  发布成功后跳转页面
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const PostMysteryScreen(tabIndex: 1),
-                                  ),
-                                );
-                                if (!context.mounted) return;
-                                context.loaderOverlay.hide();
-                              });
+                              try{
+                                await _postDeal(context).then((dealId) {
+                                  if (!context.mounted) return;
+                                  //  发布成功后跳转页面
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                      const PostMysteryScreen(tabIndex: 1),
+                                    ),
+                                  );
+                                  if (!context.mounted) return;
+                                  context.loaderOverlay.hide();
+                                });
+                              }finally{
+                                if(context.mounted) context.loaderOverlay.hide();
+                              }
                             },
                             heroTag: null,
                             elevation: 0,

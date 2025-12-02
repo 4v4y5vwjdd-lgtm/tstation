@@ -29,6 +29,7 @@ import '../order/order_screen.dart';
 
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
+import 'deal_record/do_mystery_screen.dart';
 import 'deal_record/favorite_screen.dart';
 import 'deal_record/partner_do_deal_screen.dart';
 import 'deal_record/partner_post_deal_screen.dart';
@@ -1024,6 +1025,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                     mainAxisAlignment: MainAxisAlignment
                                         .spaceEvenly,
                                     children: [
+                                      // 申请中
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1035,9 +1037,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                                 .push(
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                const DoDealRecordsScreen(
-                                                  tabIndex: 0,
-                                                ),
+                                                //  玩盲盒
+                                                 const DoMysteryScreen(tabIndex: 0),
                                               ),
                                             )
                                                 .then((value) {
@@ -1073,7 +1074,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                                 .push(
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                const DoDealRecordsScreen(
+                                                const DoMysteryScreen(
                                                   tabIndex: 1,
                                                 ),
                                               ),
@@ -1111,7 +1112,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                                 .push(
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                const DoDealRecordsScreen(
+                                                const DoMysteryScreen(
                                                   tabIndex: 2,
                                                 ),
                                               ),
@@ -1149,7 +1150,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                                 .push(
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                const DoDealRecordsScreen(
+                                                const DoMysteryScreen(
                                                   tabIndex: 3,
                                                 ),
                                               ),
@@ -1187,7 +1188,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                                 .push(
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                const DoDealRecordsScreen(
+                                                const DoMysteryScreen(
                                                   tabIndex: 4,
                                                 ),
                                               ),

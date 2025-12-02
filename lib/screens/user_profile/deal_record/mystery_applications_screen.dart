@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../models/mystery_deal.dart';
 import 'applicant_list_tab.dart';
 
+/// 申请管理页面
 class MysteryApplicantsScreen extends StatefulWidget {
   final MysteryDeal deal;
   const MysteryApplicantsScreen({super.key, required this.deal});
@@ -15,7 +16,7 @@ class MysteryApplicantsScreen extends StatefulWidget {
 class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  // 用于显示总申请数 (通常由API返回，这里模拟一下)
+  // 用于显示总申请数
   int _totalApplicants = 0;
 
   @override

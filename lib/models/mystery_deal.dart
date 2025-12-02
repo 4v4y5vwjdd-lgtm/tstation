@@ -108,7 +108,7 @@ class MysteryDeal {
         cancelRecord: json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
         cancelId: json['cancel_id'],
         cancelUserId: json['cancel_user_id'],
-        owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
+        owner: json['user'] == null ? null : Partner.fromJson(json),
         finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
         reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
             ? [for (var review in json['reviews'] as List) Review.fromJson(review)]

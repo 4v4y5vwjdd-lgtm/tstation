@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
+import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import 'apply_mystery_screen.dart';
 
+/// 盲盒详情页面你
 class ViewMysteryScreen extends StatefulWidget {
   final MysteryDeal order;
   const ViewMysteryScreen({super.key, required this.order});
@@ -97,15 +100,12 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Text(
-                "¥",
-                style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.red,
-                    fontWeight: FontWeight.bold),
-              ),
+
               Text(
-                widget.order.price.toStringAsPrecision(2),
+                priceFormat(
+                    price: widget.order.price,
+                    locale: AppLocalization.currentLocale!,
+                    context: context),
                 style: const TextStyle(
                     fontSize: 28,
                     color: Colors.red,
@@ -305,7 +305,6 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     //  跳转申请弹窗或页面
-
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (context) => ApplyMysteryScreen(order: widget.order))
                     );

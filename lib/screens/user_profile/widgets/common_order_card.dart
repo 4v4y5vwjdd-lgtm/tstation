@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../config/definition.dart';
 import '../../../enums/applicant_type.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../models/mystery_order.dart';
 import '../../../styles/color.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 
 /// 通用订单卡片
@@ -171,7 +173,10 @@ class CommonOrderCard extends StatelessWidget {
                   children: [
                     const TextSpan(text: "申请报价: ", style: TextStyle(color: Colors.grey, fontSize: 12)),
                     TextSpan(
-                        text: '¥${item.price.toStringAsFixed(2)}',
+                        text: priceFormat(
+                            price: order.price,
+                            locale: AppLocalization.currentLocale!,
+                            context: context),
                         style: const TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold)
                     ),
                   ],

@@ -20,6 +20,9 @@ class MysteryOrderApi{
   static const _getApplicantsPath = '$_basePath/applicants';
   static const _acceptPath = '$_basePath/accept/';
   static const _getOrdersByStatusPath = '$_basePath/orders';
+  static const _getMyOrdersByStatusPath = '$_basePath/myOrders';
+  static const _finishedPath = '$_basePath/finished';
+  static const _doExecutingPath = '$_basePath/doExecuting';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -61,7 +64,7 @@ class MysteryOrderApi{
     }
     return true;
   }
-
+// 获取用户发布的所有订单信息(根据状态)
   static Future<PaginatedData<List<MysteryOrder>>?> getOrdersByStatus(
   {required MysteryOrderStatus status,required int page}) async {
     final request = {
@@ -81,6 +84,44 @@ class MysteryOrderApi{
       AppToast.alert(res?.message ?? '');
       return null;
     }
+  }
+
+ // 获取用户申请的所有订单(根据状态)
+  static Future<PaginatedData<List<MysteryOrder>>?> getMyOrdersByStatus(
+  {required MysteryOrderStatus status, required int page}) async{
+
+    final request = {
+      'page':page.toString(),
+    };
+    var res = await Api().get(
+      path:'$_getMyOrdersByStatusPath/${status.id}',
+      queries:request,
+    );
+    if (res?.success ?? false) {
+      _logger.d(res!.data!['orders']['data']);
+      return PaginatedData.fromDealResponse(res.data!['orders'], [
+        for (var mysteryOrder in res.data!['orders']['data'])
+          MysteryOrder.fromJson(mysteryOrder)
+      ]);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
+  static Future<MysteryOrder?> finished({required int orderId}) async{
+    var res = await Api().get(path: '$_finishedPath/$orderId');
+    if(res == null || !res.success) return null;
+    _logger.d(res.data!['order']);
+    return MysteryOrder.fromJson(res.data!['order']);
+  }
+
+  // 从待执行到执行中的状态
+  static Future<MysteryOrder?> doExecuting({required int orderId}) async{
+    var res = await Api().get(path: '$_doExecutingPath/$orderId');
+    if(res == null || !res.success) return null;
+    _logger.d(res.data!['order']);
+    return MysteryOrder.fromJson(res.data!['order']);
   }
 
   static RequestBody makeRequestForApply(

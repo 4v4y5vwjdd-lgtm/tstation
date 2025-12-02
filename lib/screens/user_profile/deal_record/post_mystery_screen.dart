@@ -731,9 +731,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   Widget _buildWaitingItem(
       BuildContext context,
       MysteryOrder order,
+      int index,
+      int status,
       GlobalKey dialogFormKey,
       TextEditingController controller
       ){
+    bool isPending = _getOrderStatusId(status) == MysteryOrderStatus.pending;
     return CommonOrderCard(
       order: order,
       onTap: () {
@@ -741,32 +744,40 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         // Navigator.push(context, MaterialPageRoute(builder: (_) => ViewOrderScreen(order: order)));
       },
       actionButtons: [
-        // 按钮1: 联系对方
-        OutlinedButton(
-          onPressed: () { /* TODO: Chat */ },
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            minimumSize: const Size(0, 32),
-          ),
-          child: const Text("联系"),
-        ),
-        // 按钮2: 确认完成 (红色实心)
+        // // 按钮1: 联系对方
+        // OutlinedButton(
+        //   onPressed: () { /* TODO: Chat */ },
+        //   style: OutlinedButton.styleFrom(
+        //     padding: const EdgeInsets.symmetric(horizontal: 12),
+        //     minimumSize: const Size(0, 32),
+        //   ),
+        //   child: const Text("联系"),
+        // ),
+        // 按钮2: 确认完成
         ElevatedButton(
-          onPressed: () {
+          onPressed: () async{
             // TODO: 调用确认完成 API
-            // showConfirmDialog(...)
+            final newOrder = await MysteryOrderApi.finished(orderId: order.id);
+            if(newOrder == null){}
+            else{
+              final tmp = order.copyWith(status: MysteryOrderStatus.settlement.id);
+              setState((){
+                _dataSources[status]![index] = tmp;
+              });
+            }
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColor.primary,
+            backgroundColor: isPending ? AppColor.secondary : AppColor.primary,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             minimumSize: const Size(0, 32),
           ),
-          child: const Text("确认完成"),
+          child:  Text((isPending ? "确认完成" : "已完成")),
         ),
       ],
     );
   }
+
 
 
   // 待评价 TODO 完成页面所有点击逻辑
@@ -913,7 +924,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             controller =
             TextEditingController();
 
-            return _buildWaitingItem(context, order, dialogFormKey, controller);
+            return _buildWaitingItem(
+                context, order, index, status, dialogFormKey, controller);
           },
         ),
       ),

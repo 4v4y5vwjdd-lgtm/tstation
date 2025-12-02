@@ -15,7 +15,8 @@ import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../authentication/authentication_screen.dart';
-import '../../order/apis/mystery_api.dart'; // 建议引入用于图片缓存
+import '../../order/apis/mystery_api.dart';
+import '../../user_profile/deal_record/post_mystery_screen.dart'; // 建议引入用于图片缓存
 
 
 final _logger = GetIt.instance.get<Logger>();
@@ -64,7 +65,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
     _isFetching = true;
     PaginatedData<List<MysteryDeal>>? response;
     try{
-      response = await MysteryApi.getAllPublished();
+      response = await MysteryApi.getAllPublished(page: _pageSize);
       _response = response;
       if(_response != null) _orders.addAll(_response!.data);
       if(!mounted) return;
@@ -156,6 +157,14 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => const AuthenticationScreen(),
+                ),
+              );
+              return;
+            }
+            if(order.owner!.id == _user.id){
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const PostMysteryScreen(tabIndex: 1),
                 ),
               );
               return;
