@@ -42,6 +42,7 @@ import '../../order/order_screen.dart';
 import '../widgets/common_order_card.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/mystery_deal_record.dart';
+import '../widgets/mystery_order_card.dart';
 import '../widgets/no_record.dart';
 
 import 'application_selection/application_selection_screen.dart';
@@ -493,7 +494,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   }
 
   // 待发布tab
-  Widget _buildPostItem(BuildContext context, MysteryDeal deal) {
+  Widget _buildPostItem(BuildContext context, MysteryDeal deal, int index, int status) {
     return Column(
       children: [
         MysteryDealRecord(
@@ -534,12 +535,24 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     msg: L10n.of(context)!.inactiveUser);
               }
               // 将order改为发布状态
-              await MysteryApi().publishDeal(context, id: deal.id);
-              if (context.mounted) {
-                Navigator.of(context).pushReplacement(MaterialPageRoute(
-                    builder: (context) =>
+              try{
+                context.loaderOverlay.show();
+                await MysteryApi().publishDeal(context, id: deal.id).then((value){
+                  setState(() {
+                    _dataSources[status]?.removeAt(index);
+                  });
+                  context.loaderOverlay.hide();
+                  if (context.mounted) {
+                    Navigator.of(context).pushReplacement(MaterialPageRoute(
+                        builder: (context) =>
                         const PostMysteryScreen(tabIndex: 1)));
+                  }
+                });
+              }finally{
+                if(context.mounted) context.loaderOverlay.hide();
               }
+
+
             }
           ],
           buttonsTexts: [
@@ -569,8 +582,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       BuildContext context,
       GlobalKey<FormState> formKey,
       MysteryDeal deal,
-      bool applied,
       num originalPrice){
+    const applied = false;
     return Column(
       children: [
         MysteryDealRecord(
@@ -622,7 +635,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     controller);
               } else {
                 showUnpublishDealDialog(
-                    order: deal,
+                    deal: deal,
                     context: context);
               }
             },
@@ -757,12 +770,14 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         ElevatedButton(
           onPressed: () async{
             // TODO: 调用确认完成 API
+            context.loaderOverlay.show();
             final newOrder = await MysteryOrderApi.finished(orderId: order.id);
-            if(newOrder == null){}
+            if(context.mounted) context.loaderOverlay.hide();
+            if(newOrder == null){
+            }
             else{
-              final tmp = order.copyWith(status: MysteryOrderStatus.settlement.id);
               setState((){
-                _dataSources[status]![index] = tmp;
+                _dataSources[status]?.removeAt(index);
               });
             }
           },
@@ -783,15 +798,15 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 待评价 TODO 完成页面所有点击逻辑
   Widget _buildRateItem(
       BuildContext context,
-      MysteryDeal deal){
+      MysteryOrder order){
     return Column(
       children: [
-        MysteryDealRecord(
-          deal: deal,
-          showBorder: true,
+        CommonOrderCard(
+          order: order,
           onTap: () async {
 
           },
+          actionButtons: [],
         ),
       ],
     );
@@ -799,16 +814,14 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 回应/失败 TODO 完成页面所有点击逻辑
   Widget _buildReplyItem(
       BuildContext context,
-      MysteryDeal order
+      MysteryOrder order
       ){
     return Column(
       children: [
-        MysteryDealRecord(
-          deal: order,
-          showBorder: true,
-          onTap: () async {
-
-          },
+        MysteryOrderCard(
+          item: order,
+          // TODO 回应
+          actionButtons: [],
         ),
       ],
     );
@@ -838,7 +851,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     itemCount: _dataSources[status]!.length,
                     itemBuilder: (context, index) {
                       MysteryDeal order = _dataSources[status]![index];
-                      return _buildPostItem(context, order);
+                      return _buildPostItem(context, order, index, status);
                     },
                   ),
       ),
@@ -878,8 +891,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           itemBuilder: (context, index) {
             MysteryDeal order = _dataSources[
             status]![index];
-            bool applied = order.applicationsCount > 0;
-            return _buildApplyItem(context, formKey as GlobalKey<FormState>, order, applied, order.price);
+            return _buildApplyItem(context, formKey as GlobalKey<FormState>, order, order.price);
           },
         ),
       ),
@@ -962,7 +974,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         status]!
             .length,
         itemBuilder: (context, index) {
-          MysteryDeal order = _dataSources[
+          MysteryOrder order = _dataSources[
           status]![index];
           return _buildRateItem(context, order);
         },
@@ -1002,7 +1014,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           status]!
               .length,
           itemBuilder: (context, index) {
-            MysteryDeal order = _dataSources[
+            MysteryOrder order = _dataSources[
             status]![index];
 
             return _buildReplyItem(context, order);

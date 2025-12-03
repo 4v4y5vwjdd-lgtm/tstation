@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
+import '../../screens/order/apis/mystery_api.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import 'apply_mystery_screen.dart';
@@ -18,6 +19,35 @@ class ViewMysteryScreen extends StatefulWidget {
 
 class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
   bool _isFavorited = false; // 收藏状态
+
+  bool _isLoading = true;
+  bool _hasApplied = false;
+  MysteryDeal? _dealDetail;
+  MysteryDeal get _currentDisplayOrder => _dealDetail ?? widget.order;
+  bool get applied => _currentDisplayOrder.hasApplied == null;
+
+  @override
+  void initState() {
+    super.initState();
+    // 2. 初始化时请求详情
+    _fetchDetail();
+  }
+
+  Future<void> _fetchDetail() async {
+    try {
+      var detail = await MysteryApi.getMysteryDetails(id: widget.order.id);
+      if (mounted && detail != null) {
+        setState(() {
+          _dealDetail = detail;
+          _hasApplied = detail.hasApplied!; // 获取申请状态
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      // 错误处理
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   // 模拟数据
   final Map<String, dynamic> _data = {
@@ -103,7 +133,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
 
               Text(
                 priceFormat(
-                    price: widget.order.price,
+                    price: _currentDisplayOrder.price,
                     locale: AppLocalization.currentLocale!,
                     context: context),
                 style: const TextStyle(
@@ -129,7 +159,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           const SizedBox(height: 12),
           // 标题
           Text(
-            widget.order.title,
+            _currentDisplayOrder.title,
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -142,7 +172,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           Row(
             children: [
               Text(
-                '发布于 ${timeAgoDisplay(widget.order.updateTime)}',
+                '发布于 ${timeAgoDisplay(_currentDisplayOrder.updateTime)}',
                 style: TextStyle(fontSize: 12, color: Colors.grey[500]),
               ),
               const Spacer(),
@@ -150,7 +180,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                   size: 14, color: Colors.grey[500]),
               const SizedBox(width: 4),
               Text(
-                '${widget.order.views}人看过',
+                '${_currentDisplayOrder.views}人看过',
                 style: TextStyle(fontSize: 12, color: Colors.grey[500]),
               ),
             ],
@@ -179,7 +209,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           _buildInfoRow(
             icon: Icons.access_time_filled,
             label: '最低服务时长',
-            value: widget.order.minServiceDuration.toString(),
+            value: _currentDisplayOrder.minServiceDuration.toString(),
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
@@ -188,7 +218,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           _buildInfoRow(
             icon: Icons.verified_user,
             label: '发布者',
-            value: widget.order.owner?.username ?? '',
+            value: _currentDisplayOrder.owner?.username ?? '',
           ),
         ],
       ),
@@ -250,6 +280,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
 
   // --- 底部固定栏 ---
   Widget _buildBottomBar() {
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -303,24 +334,24 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
               // 4. 提出申请 (占据剩余宽度)
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: _hasApplied ? null : () {
                     //  跳转申请弹窗或页面
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => ApplyMysteryScreen(order: widget.order))
+                        MaterialPageRoute(builder: (context) => ApplyMysteryScreen(order: _currentDisplayOrder))
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black, // 或者用主题色 Colors.blue
+                    backgroundColor: Colors.black,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 0), // 高度由Container决定
+                    padding: const EdgeInsets.symmetric(vertical: 0),
                   ),
-                  child: const Text(
-                    "提出申请",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  child:  Text(
+                    _hasApplied ? '已申请': L10n.of(context)!.apply,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

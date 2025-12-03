@@ -6,24 +6,24 @@ import 'partner.dart';
 /// 用于接收申请信息
 @immutable
 class MysteryOrder {
-  const MysteryOrder({
-    required this.id,
-    required this.mysteryId,
-    required this.applicantId,
-    required this.orderStatus,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.price,
-    required this.serviceType,
-    required this.applicantType,
-    required this.applicantContent,
-    required this.applicantRequire,
-    required this.applicantCount,
-    required this.applicantTime,
-    required this.mysteryTitle,
-    required this.applicant,
-    required this.owner,
-  });
+  const MysteryOrder(
+      {required this.id,
+      required this.mysteryId,
+      required this.applicantId,
+      required this.orderStatus,
+      required this.createdAt,
+      required this.updatedAt,
+      required this.price,
+      required this.serviceType,
+      required this.applicantType,
+      required this.applicantContent,
+      required this.applicantRequire,
+      required this.applicantCount,
+      required this.applicantTime,
+      required this.mysteryTitle,
+      required this.applicant,
+      required this.owner,
+      required this.disputeContent});
 
   final int id;
   final int mysteryId;
@@ -39,6 +39,7 @@ class MysteryOrder {
   final int applicantTime;
   final int applicantCount;
   final String? mysteryTitle;
+  final String? disputeContent;
   final Partner? applicant; // 申请者
   final Partner? owner; // 发布者
 
@@ -48,7 +49,8 @@ class MysteryOrder {
         mysteryId: json['mystery_id'],
         applicantId: json['applicant_id'],
         orderStatus: json['order_status'],
-        createdAt: json['created_at']== null ? null: toUtc(json['created_at']),
+        createdAt:
+            json['created_at'] == null ? null : toUtc(json['created_at']),
         updatedAt: toUtc(json['updated_at']),
         price: json['price'],
         serviceType: json['service_type'],
@@ -58,14 +60,18 @@ class MysteryOrder {
         applicantCount: json['applicant_count'],
         applicantTime: json['applicant_time'],
         mysteryTitle: json['mystery'] == null ? null : json['mystery']['title'],
-        applicant: json['applicant'] == null ? null : Partner.fromJson(json['applicant']),
-        owner: getOwnerJson(json) == null ? null : Partner.fromJson(getOwnerJson(json)!)
-    );
+        applicant: json['applicant'] == null
+            ? null
+            : Partner.fromJson(json['applicant']),
+        owner: getOwnerJson(json) == null
+            ? null
+            : Partner.fromJson(getOwnerJson(json)!),
+        disputeContent: json['dispute_content']);
   }
 
-  static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json){
-    if(json['mystery'] == null) return null;
-    if(json['mystery']['user'] == null) return null;
+  static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json) {
+    if (json['mystery'] == null) return null;
+    if (json['mystery']['user'] == null) return null;
     return json['mystery'];
   }
 
@@ -74,22 +80,23 @@ class MysteryOrder {
     // 如果需要修改其他字段也可以加在这里
   }) {
     return MysteryOrder(
-     id:id,
-     mysteryId:mysteryId,
-     applicantId:applicantId,
-     orderStatus:status?? orderStatus,
-     createdAt:createdAt,
-     updatedAt: updatedAt,
-     applicantContent:applicantContent,
-     price: price,
-     applicantRequire: applicantRequire,
-     serviceType: serviceType,
-     applicantType: applicantType,
-     applicantTime: applicantTime,
-     applicantCount: applicantCount,
-     mysteryTitle: mysteryTitle,
-     owner: owner,
-     applicant: applicant // 如果传入了新状态就用新的，否则用旧的
-    );
+        id: id,
+        mysteryId: mysteryId,
+        applicantId: applicantId,
+        orderStatus: status ?? orderStatus,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        applicantContent: applicantContent,
+        price: price,
+        applicantRequire: applicantRequire,
+        serviceType: serviceType,
+        applicantType: applicantType,
+        applicantTime: applicantTime,
+        applicantCount: applicantCount,
+        mysteryTitle: mysteryTitle,
+        owner: owner,
+        disputeContent: disputeContent,
+        applicant: applicant // 如果传入了新状态就用新的，否则用旧的
+        );
   }
 }

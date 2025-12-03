@@ -22,7 +22,7 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
   }
 
   @override
@@ -55,13 +55,18 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
             color: Colors.white,
             child: TabBar(
               controller: _tabController,
+              isScrollable: true,
               labelColor: Colors.black,
               unselectedLabelColor: Colors.grey,
               indicatorColor: Colors.black,
               indicatorSize: TabBarIndicatorSize.label,
               tabs: const [
                 Tab(text: "申请中"),
-                Tab(text: "已接受"),
+                Tab(text: "待执行"),
+                Tab(text: "执行中"),
+                Tab(text: "待结算"),
+                Tab(text: "已完成"),
+                Tab(text: "有争议"),
               ],
             ),
           ),
@@ -97,11 +102,35 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                   mysteryId: widget.deal.id,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
-                // Tab 2: 已接受 (status = 2)
+                // Tab 2: 待执行 (status = 2)
                 ApplicantListTab(
                   status: 2,
                   mysteryId: widget.deal.id,
                   onCountChanged: (count) => setState(() => _totalApplicants = count), // 已接受的数量通常单独统计，这里演示略
+                ),
+                // Tab 3: 执行中 (status = 3)
+                ApplicantListTab(
+                  status: 3,
+                  mysteryId: widget.deal.id,
+                  onCountChanged: (count) => setState(() => _totalApplicants = count),
+                ),
+                // Tab 1: 待结算 (status = 4)
+                ApplicantListTab(
+                  status: 4,
+                  mysteryId: widget.deal.id,
+                  onCountChanged: (count) => setState(() => _totalApplicants = count),
+                ),
+                // Tab 1: 已完成 (status = 5)
+                ApplicantListTab(
+                  status: 5,
+                  mysteryId: widget.deal.id,
+                  onCountChanged: (count) => setState(() => _totalApplicants = count),
+                ),
+                // Tab 1: 有争议 (status = 6)
+                ApplicantListTab(
+                  status: 6,
+                  mysteryId: widget.deal.id,
+                  onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
               ],
             ),

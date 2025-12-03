@@ -27,13 +27,13 @@ class DoMysteryScreen extends StatefulWidget {
 class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  final List<String> _tabs = ["申请中", "待执行", "执行中", "待结算", "已完成"];
+  final List<String> _tabs = ["申请中", "待执行", "执行中", "待结算", "已完成", '有争议'];
 
   @override
   void initState() {
     super.initState();
     // 初始化 5 个 Tab
-    _tabController = TabController(length: 5, vsync: this, initialIndex: widget.tabIndex);
+    _tabController = TabController(length: _tabs.length, vsync: this, initialIndex: widget.tabIndex);
   }
 
   @override
@@ -62,7 +62,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
             onPressed: () {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
-                  // TODO 修改跳转的页面
+                  // 返回 "我的"页面
                   builder: (context) => const DealAppLayout(index: 4),
                 ),
                 (route) => false,
@@ -120,6 +120,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                             MysteryListTab(status: MysteryOrderStatus.executing),
                             MysteryListTab(status: MysteryOrderStatus.settlement),
                             MysteryListTab(status: MysteryOrderStatus.completed),
+                            MysteryListTab(status: MysteryOrderStatus.debatable)
                           ],
                         ),
                       ),

@@ -1531,7 +1531,7 @@ void deleteDealDialog({
 }
 
 void showUnpublishDealDialog({
-  required MysteryDeal order,
+  required MysteryDeal deal,
   required BuildContext context,
 }) {
   Dialogs.materialDialog(
@@ -1582,7 +1582,7 @@ void showUnpublishDealDialog({
                 Navigator.of(context).pop();
                 await MysteryApi().unpublishDeal(
                   context,
-                  id: order.id,
+                  id: deal.id,
                 ).then((success) {
                   if (success) {
                     Navigator.of(context).pushReplacement(
@@ -1591,22 +1591,7 @@ void showUnpublishDealDialog({
                       ),
                     );
                   } else {
-                    // TODO 更改取消发布失败时弹窗
-                    genericDialog(
-                      context: context,
-                      title: L10n.of(context)!.cantEdit,
-                      msg: L10n.of(context)!.userApplying,
-                      buttonText: L10n.of(context)!.checkNow,
-                      onDismissed: () async {
-                        await Order.getDealById(context: context, ids: order.id).then((newOrder) {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => ApplicationSelectionScreen(order: newOrder),
-                            ),
-                          );
-                        });
-                      },
-                    );
+                    // TODO 取消失败
                   }
                 });
               },

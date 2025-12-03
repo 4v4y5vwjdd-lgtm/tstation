@@ -23,6 +23,7 @@ class MysteryOrderApi{
   static const _getMyOrdersByStatusPath = '$_basePath/myOrders';
   static const _finishedPath = '$_basePath/finished';
   static const _doExecutingPath = '$_basePath/doExecuting';
+  static const _doDisputePath = '$_basePath/dispute';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -36,6 +37,7 @@ class MysteryOrderApi{
     return true;
   }
 
+  // 获取申请者的信息
   static Future<PaginatedData<List<MysteryOrder>>?> getApplicants(
       int mysteryId, int statusId, int page) async {
     final request = {
@@ -119,6 +121,17 @@ class MysteryOrderApi{
   // 从待执行到执行中的状态
   static Future<MysteryOrder?> doExecuting({required int orderId}) async{
     var res = await Api().get(path: '$_doExecutingPath/$orderId');
+    if(res == null || !res.success) return null;
+    _logger.d(res.data!['order']);
+    return MysteryOrder.fromJson(res.data!['order']);
+  }
+
+  // 有争议
+  static Future<MysteryOrder?> doDispute({required int orderId, required String disputeContent})async{
+    final body = {
+      'dispute_content': disputeContent
+    };
+    var res = await Api().post(path: '$_doDisputePath/$orderId', payload: body);
     if(res == null || !res.success) return null;
     _logger.d(res.data!['order']);
     return MysteryOrder.fromJson(res.data!['order']);

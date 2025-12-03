@@ -15,7 +15,10 @@ import '../../../models/mystery_order.dart';
 import '../../../styles/color.dart';
 import '../../../utils/package.dart';
 import '../../order/apis/mystery_order_api.dart';
+import '../widgets/mystery_order_card.dart';
 
+
+/// 申请人管理界面(申请中,待执行,执行中,待结算,已完成,有争议)
 final _logger = GetIt.instance.get<Logger>();
 class ApplicantListTab extends StatefulWidget {
   final int status; // 传入状态用于请求不同接口
@@ -120,7 +123,11 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
         itemCount: _items.length,
         separatorBuilder: (c, i) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          return _buildApplicantCard(_items[index], index);
+          final item = _items[index];
+          return MysteryOrderCard(
+            item: item,
+            actionButtons: _buildActionButtons(item, index),
+          );
         },
       ),
     );
@@ -345,4 +352,105 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
       ],
     );
   }
+
+  // 根据 Tab 状态生成对应的按钮
+  List<Widget> _buildActionButtons(MysteryOrder item, int index) {
+    // 假设 widget.status 是 MysteryOrderStatus 枚举
+    // 如果你存的是 int，请先转为枚举或直接判断 int
+
+    // 1. 申请中 (Applying)
+    if (widget.status == MysteryOrderStatus.applying.id) {
+      return [
+        _buildButton(
+          text: "接受",
+          color: AppColor.secondary,
+          onPressed: () => _handleAction(() => MysteryOrderApi.acceptById(item.id), index, "接受成功"),
+        ),
+      ];
+    }
+
+    // 2. 待执行 (Pending)
+    else if (widget.status == MysteryOrderStatus.pending.id) {
+      return [
+        // 取消接受 (灰色/边框按钮)
+        OutlinedButton(
+          onPressed: (){}/*TODO 取消逻辑() => _handleAction(() => MysteryOrderApi.cancelAccept(item.id), index, "已取消合作")*/,
+          style: OutlinedButton.styleFrom(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            side: const BorderSide(color: Colors.grey),
+          ),
+          child: const Text("取消接受", style: TextStyle(color: Colors.black54)),
+        ),
+        const SizedBox(width: 8),
+        // 开始执行
+        _buildButton(
+          text: "开始执行",
+          color: AppColor.primary, // 假设蓝色
+          onPressed: () => _handleAction(() => MysteryOrderApi.doExecuting(orderId: item.id), index, "开始执行"),
+        ),
+      ];
+    }
+
+    // 3. 执行中 (Executing)
+    else if (widget.status == MysteryOrderStatus.executing.id) {
+      return [
+        _buildButton(
+          text: "完成任务",
+          color: Colors.green,
+          onPressed: () => _handleAction(() => MysteryOrderApi.finished(orderId: item.id), index, "任务已完成"),
+        ),
+      ];
+    }
+
+    // 4. 待结算 (Settling) / 已完成 / 有争议
+    // 这些状态暂时没有操作按钮，返回空列表
+    return [];
+  }
+
+
+  Future<void> _handleAction(Future<dynamic> Function() apiCall, int index, String successMsg) async {
+    try {
+      context.loaderOverlay.show();
+
+      // 执行传入的 API 函数
+      final result = await apiCall();
+
+      // 判断成功条件 (根据你的 API 返回类型调整)
+      bool isSuccess = false;
+      if (result is bool) isSuccess = result;
+      if (result != null && result is! bool) isSuccess = true; // 比如返回了对象
+
+      if (isSuccess && mounted) {
+        setState(() {
+          _items.removeAt(index); // 统一逻辑：状态变了就移出当前列表
+        });
+        widget.onCountChanged(_items.length); // 更新顶部数量
+
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(successMsg)));
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("操作失败")));
+      }
+    } catch (e) {
+      _logger.e(e.toString());
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("发生错误: $e")));
+    } finally {
+      if (mounted) context.loaderOverlay.hide();
+    }
+  }
+
+  // 辅助：快速构建样式统一的实心按钮
+  Widget _buildButton({required String text, required Color color, required VoidCallback onPressed}) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        minimumSize: const Size(0, 32), // 控制按钮高度
+      ),
+      child: Text(text, style: const TextStyle(fontSize: 13)),
+    );
+  }
+
 }

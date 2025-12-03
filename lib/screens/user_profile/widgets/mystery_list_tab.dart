@@ -2,13 +2,16 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../models/mystery_order.dart';
+import '../../../styles/color.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../order/apis/mystery_order_api.dart';
 
-/// 玩盲盒通用tab页面
+/// 玩盲盒通用tab页面(用于玩盲盒页面)
 class MysteryListTab extends StatefulWidget {
   final MysteryOrderStatus status;
   const MysteryListTab({super.key, required this.status});
@@ -127,20 +130,22 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           );
         },
       ),
-      child: ListView.separated( // 使用 separated 可以方便加间距
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),// 强制可以滚动
         padding: const EdgeInsets.all(12),
         itemCount: _dataList.length,
         separatorBuilder: (c, i) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          return _buildOrderCard(_dataList[index]);
+          return _buildOrderCard(_dataList[index],index);
         },
       ),
     );
   }
 
   // UI 构建逻辑 (保持不变，只是为了完整性展示)
-  Widget _buildOrderCard(MysteryOrder item) {
+  Widget _buildOrderCard(MysteryOrder item, int index) {
     return Container(
+      // ... 装饰样式保持不变 ...
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -157,59 +162,65 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. 发布者行
-          Row(
-            children: [
-              CircleAvatar(radius: 12, backgroundImage: NetworkImage(item.owner!.avatar)),
-              const SizedBox(width: 8),
-              Text(item.owner!.username, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-              const Spacer(),
-              Text('发布于 ${timeAgoDisplay(item.updatedAt!)}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
-            ],
-          ),
+          // 1. 顶部发布者行 (保持不变)
+          _buildHeaderRow(item),
           const SizedBox(height: 12),
 
-          // 2. 标题
-          Text(item.mysteryTitle??'', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          // 2. 标题 (保持不变)
+          Text(item.mysteryTitle ?? '',
+              maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
 
-          // 3. 详情块
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFF7F8FA), borderRadius: BorderRadius.circular(8)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildInfoItem('服务人数', "${item.applicantCount}人"),
-                _buildInfoItem("服务时长", item.applicantTime.toString()),
-                _buildInfoItem("服务形式", ServiceType.fromId(item.serviceType).label),
-              ],
-            ),
-          ),
+          // 3. 详情块 (保持不变)
+          _buildDetailBlock(item),
           const SizedBox(height: 16),
+          if (item.disputeContent != null) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  color: AppColor.paragraph,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColor.paragraph)
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("争议:", style: TextStyle(fontSize: 11, color:Colors.red, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(
+                    item.disputeContent!,
+                    style: TextStyle(fontSize: 12, color: AppColor.primary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           const Divider(height: 1),
           const SizedBox(height: 12),
 
-          // 4. 底部报价与操作
+          // 4. 底部：报价与操作按钮
           Row(
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text("我的报价", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                  Text('¥${item.price.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red)),
+                  Text(
+                    priceFormat(price: item.price, locale: AppLocalization.currentLocale!, context: context),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
+                  ),
                 ],
               ),
+
               const Spacer(),
-              if (widget.status == MysteryOrderStatus.applying) // 仅申请中显示取消
-                OutlinedButton(
-                  onPressed: () {
-                    // 这里可以调用 _onRefresh() 来模拟取消成功后的刷新
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("已取消申请")));
-                  },
-                  style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                  child: const Text("取消申请", style: TextStyle(color: Colors.black54)),
-                ),
+              // 争议部分
+
+
+              // ✅ 核心：动态生成按钮
+              ..._buildActionButtons(item, index),
             ],
           )
         ],
@@ -217,7 +228,166 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     );
   }
 
-  Widget _buildInfoItem(String label, String value) {
+  // --- 辅助方法：提取顶部和详情块以保持代码整洁 ---
+  Widget _buildHeaderRow(MysteryOrder item) {
+    return Row(
+      children: [
+        CircleAvatar(radius: 12, backgroundImage: NetworkImage(item.owner!.avatar)),
+        const SizedBox(width: 8),
+        Text(item.owner!.username, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+        const Spacer(),
+        Text('发布于 ${timeAgoDisplay(item.updatedAt!)}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+      ],
+    );
+  }
+  Widget _buildDetailBlock(MysteryOrder item) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: const Color(0xFFF7F8FA), borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _buildInfoItem('服务人数', "${item.applicantCount}人"),
+          _buildInfoItem("服务时长", item.applicantTime.toString()),
+          _buildInfoItem("服务形式", ServiceType.fromId(item.serviceType).label),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildActionButtons(MysteryOrder item, int index) {
+    // 1. 申请中 (Applying) -> 取消申请
+    if (widget.status == MysteryOrderStatus.applying) {
+      return [
+        OutlinedButton(
+          onPressed: () {
+            // TODO: 调用取消申请 API
+            _handleCancelApply(item.id, index);
+          },
+          style: OutlinedButton.styleFrom(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            side: const BorderSide(color: Colors.grey),
+          ),
+          child: const Text("取消申请", style: TextStyle(color: Colors.black54)),
+        ),
+      ];
+    }
+
+    // 2. 待结算 (Settling) -> 结算 + 争议
+    else if (widget.status == MysteryOrderStatus.settlement) {
+      return [
+        // 争议按钮
+        OutlinedButton(
+          onPressed: () => _showDisputeDialog(item.id, index),
+          style: OutlinedButton.styleFrom(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            side: const BorderSide(color: Colors.red), // 争议用红色警示
+          ),
+          child: const Text("争议", style: TextStyle(color: Colors.red)),
+        ),
+        const SizedBox(width: 8),
+        // 结算按钮
+        ElevatedButton(
+          onPressed: () {
+            // TODO: 调用结算 API
+            _handleSettleOrder(item.id, index);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.green, // 结算用绿色表示成功
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          ),
+          child: const Text("结算"),
+        ),
+      ];
+    }
+
+    // 其他状态 (待执行、执行中、已完成) -> 暂时无按钮或保持默认
+    return [];
+  }
+
+  // TODO 取消申请
+  Future<void> _handleCancelApply(int orderId, int index) async {
+    if (mounted) {
+      setState(() {
+        _dataList.removeAt(index); // 成功后从列表移除
+      });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("已取消申请")));
+    }
+  }
+
+  // 结算订单
+  Future<void> _handleSettleOrder(int orderId, int index) async {
+    // TODO 结算订单以及动画
+    if (mounted) {
+      setState(() {
+        _dataList.removeAt(index); // 成功后从列表移除（移至已完成）
+      });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("结算成功")));
+    }
+  }
+
+  // 显示争议弹窗
+  void _showDisputeDialog(int orderId, int index) {
+    final TextEditingController reasonController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("发起争议"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text("请填写您的争议理由，客服将介入处理。"),
+              const SizedBox(height: 10),
+              TextField(
+                controller: reasonController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  hintText: "请输入争议详情...",
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("取消"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (reasonController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("请输入理由")));
+                  return;
+                }
+
+                Navigator.pop(context); // 关闭弹窗
+
+                // TODO: 调用提交争议 API
+                var res = await MysteryOrderApi.doDispute(orderId: orderId, disputeContent: reasonController.text);
+                if(res != null){
+                  // 成功
+                  if (mounted) {
+                    setState(() {
+                      _dataList.removeAt(index); // 移至争议列表
+                    });
+                    ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text("争议已提交")));
+                  }
+                }
+
+              },
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+              child: const Text("提交"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+    Widget _buildInfoItem(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

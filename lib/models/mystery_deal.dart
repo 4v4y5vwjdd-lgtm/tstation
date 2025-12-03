@@ -49,6 +49,8 @@ class MysteryDeal {
     required this.maxParticipants,
     required this.minServiceDuration,
     required this.applicationsCount,
+    required this.hasApplied,
+    required this.myApplicantId,
   });
 
   final int id;
@@ -83,6 +85,8 @@ class MysteryDeal {
   final int maxParticipants;
   final int minServiceDuration;
   final int applicationsCount;
+  final bool? hasApplied; // 是否申请过
+  final int? myApplicantId; // 申请Id
   
   static MysteryDeal fromJson(Map<String, dynamic> json) {
     return MysteryDeal(
@@ -125,6 +129,8 @@ class MysteryDeal {
         minServiceDuration: json['min_service_duration'],
         maxParticipants: json['max_participants'],
         applicationsCount: json['applications_count'] ?? 0,
+        hasApplied: json['has_applied'],
+        myApplicantId: json['my_application_id'],
     );
   }
 

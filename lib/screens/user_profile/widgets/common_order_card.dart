@@ -8,7 +8,7 @@ import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 
-/// 通用订单卡片
+/// 通用订单卡片(用于卖盲盒tab页面)
 class CommonOrderCard extends StatelessWidget {
   final MysteryOrder order;
   final List<Widget> actionButtons; // 核心：传入不同的按钮
@@ -156,6 +156,29 @@ class CommonOrderCard extends StatelessWidget {
                   Text(
                     item.applicantRequire!,
                     style: TextStyle(fontSize: 12, color: Colors.grey[800]),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (item.disputeContent != null) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  color: AppColor.paragraph,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColor.paragraph)
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("争议:", style: TextStyle(fontSize: 11, color:Colors.red, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(
+                    item.disputeContent!,
+                    style: TextStyle(fontSize: 12, color: Colors.red),
                   ),
                 ],
               ),

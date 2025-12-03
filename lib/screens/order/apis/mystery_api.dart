@@ -27,6 +27,7 @@ class MysteryApi {
   static const _unpublishPath = '$_basePath/unpublish/';
   static const _priceUpdatePath = '$_basePath/price-update';
   static const _allPublishedPath = '$_basePath/all';
+  static const _getMysteryDetails= '$_basePath/mysteryDetails';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -73,6 +74,7 @@ class MysteryApi {
     }
   }
 
+  // 更新草稿
   Future<int?> updateDeals({
     required int id,
     required RequestBody requestBody,
@@ -162,5 +164,14 @@ class MysteryApi {
       AppToast.alert(res?.message ?? '');
       return null;
     }
+  }
+
+  static Future<MysteryDeal?> getMysteryDetails({required int id}) async {
+    final res = await Api().get(path: '$_getMysteryDetails/$id');
+    if (res?.success ?? false) {
+      _logger.d(res!.data!['mysteryDeal']);
+      return MysteryDeal.fromJson(res.data!['mysteryDeal']);
+    }
+    return null;
   }
 }
