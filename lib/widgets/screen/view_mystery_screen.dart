@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
+import '../../models/user.dart';
+import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/order/apis/mystery_api.dart';
+import '../../screens/user_profile/deal_record/partner_details_screen.dart';
+import '../../styles/color.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import 'apply_mystery_screen.dart';
-
-/// 盲盒详情页面你
+GetIt _getIt = GetIt.instance;
+/// 盲盒详情页面
 class ViewMysteryScreen extends StatefulWidget {
   final MysteryDeal order;
   const ViewMysteryScreen({super.key, required this.order});
@@ -19,35 +26,14 @@ class ViewMysteryScreen extends StatefulWidget {
 
 class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
   bool _isFavorited = false; // 收藏状态
-
-  bool _isLoading = true;
-  bool _hasApplied = false;
-  MysteryDeal? _dealDetail;
-  MysteryDeal get _currentDisplayOrder => _dealDetail ?? widget.order;
-  bool get applied => _currentDisplayOrder.hasApplied == null;
+  final User _user = _getIt.get<User>();
 
   @override
   void initState() {
     super.initState();
-    // 2. 初始化时请求详情
-    _fetchDetail();
   }
 
-  Future<void> _fetchDetail() async {
-    try {
-      var detail = await MysteryApi.getMysteryDetails(id: widget.order.id);
-      if (mounted && detail != null) {
-        setState(() {
-          _dealDetail = detail;
-          _hasApplied = detail.hasApplied!; // 获取申请状态
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      // 错误处理
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
+  
 
   // 模拟数据
   final Map<String, dynamic> _data = {
@@ -133,7 +119,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
 
               Text(
                 priceFormat(
-                    price: _currentDisplayOrder.price,
+                    price: widget.order.price,
                     locale: AppLocalization.currentLocale!,
                     context: context),
                 style: const TextStyle(
@@ -159,7 +145,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           const SizedBox(height: 12),
           // 标题
           Text(
-            _currentDisplayOrder.title,
+            widget.order.title,
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -172,7 +158,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           Row(
             children: [
               Text(
-                '发布于 ${timeAgoDisplay(_currentDisplayOrder.updateTime)}',
+                '发布于 ${timeAgoDisplay(widget.order.updateTime)}',
                 style: TextStyle(fontSize: 12, color: Colors.grey[500]),
               ),
               const Spacer(),
@@ -180,7 +166,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                   size: 14, color: Colors.grey[500]),
               const SizedBox(width: 4),
               Text(
-                '${_currentDisplayOrder.views}人看过',
+                '${widget.order.views}人看过',
                 style: TextStyle(fontSize: 12, color: Colors.grey[500]),
               ),
             ],
@@ -198,8 +184,8 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
         children: [
           _buildInfoRow(
             icon: Icons.group,
-            label: '参与人数',
-            value: "${_data['current_participants']} / ${_data['max_participants']} 人",
+            label: '最大参与人数',
+            value: '${widget.order.maxParticipants} 人',
             highlight: true,
           ),
           const Padding(
@@ -209,7 +195,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           _buildInfoRow(
             icon: Icons.access_time_filled,
             label: '最低服务时长',
-            value: _currentDisplayOrder.minServiceDuration.toString(),
+            value: '${widget.order.minServiceDuration}小时',
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
@@ -218,7 +204,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           _buildInfoRow(
             icon: Icons.verified_user,
             label: '发布者',
-            value: _currentDisplayOrder.owner?.username ?? '',
+            value: widget.order.owner?.username ?? '',
           ),
         ],
       ),
@@ -303,8 +289,25 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                 icon: Icons.person_outline,
                 label: L10n.of(context)!.dealer2,
                 onTap: () {
-                  // TODO 处理点击发布者事件
-
+                  //  处理点击发布者事件
+                  if (_user.isLoggedIn) {
+                    if (context.mounted) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => PartnerDetailsScreen(
+                            partner: widget.order.owner!,
+                            isUser: widget.order.owner?.id == _user.id,
+                          ),
+                        ),
+                      );
+                    }
+                  } else {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const AuthenticationScreen(),
+                      ),
+                    );
+                  }
                 },
               ),
               const SizedBox(width: 4),
@@ -312,16 +315,23 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
               _buildIconAction(
                 icon: Icons.share,
                 label: L10n.of(context)!.share,
-                onTap: () {
-                  // TODO 分享
+                onTap:() async {
+                  // TODO 分享链接
+                  await Share.shareUri(
+                    Uri(
+                      scheme: 'https',
+                      host: AppConnectivity.shareUrl,
+                      path: 'mysteryDeal/${widget.order.id}',
+                    ),
+                  );
                 },
               ),
               const SizedBox(width: 4),
               // 3. 收藏
               _buildIconAction(
-                icon: _isFavorited ? Icons.star : Icons.star_border,
-                label: "收藏",
-                color: _isFavorited ? Colors.orange : null,
+                icon: _isFavorited ? Icons.bookmark : Icons.bookmark_add_outlined,
+                label: _isFavorited ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
+                color: AppColor.primary,
                 onTap: () {
                   setState(() {
                     _isFavorited = !_isFavorited;
@@ -334,10 +344,10 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
               // 4. 提出申请 (占据剩余宽度)
               Expanded(
                 child: ElevatedButton(
-                  onPressed: _hasApplied ? null : () {
+                  onPressed: widget.order.hasApplied! ? null : () {
                     //  跳转申请弹窗或页面
                     Navigator.of(context).push(
-                        MaterialPageRoute(builder: (context) => ApplyMysteryScreen(order: _currentDisplayOrder))
+                        MaterialPageRoute(builder: (context) => ApplyMysteryScreen(order: widget.order))
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -350,7 +360,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 0),
                   ),
                   child:  Text(
-                    _hasApplied ? '已申请': L10n.of(context)!.apply,
+                    widget.order.hasApplied! ? '已申请': L10n.of(context)!.apply,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),

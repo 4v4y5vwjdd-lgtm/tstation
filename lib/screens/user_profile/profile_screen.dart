@@ -796,8 +796,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.dealerPost.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.dealerPost.name),
                                         ),
                                       ),
                                       // 待接单
@@ -841,11 +841,11 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                           // FIXME 修复与普通任务公用一个数据的问题
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.dealerApply.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.dealerApply.name),
                                         ),
                                       ),
-                                      // 待完成
+                                      // 待执行
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -873,7 +873,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.pComplete,
+                                            '待执行',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -881,11 +881,11 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                           // FIXME 修复与普通任务公用一个数据的问题
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.dealerWaiting.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.dealerWaiting.name),
                                         ),
                                       ),
-                                      // 待评价
+                                      // 已完成
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -913,18 +913,18 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.pRate,
+                                            '已完成',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.dealerRate.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.dealerRate.name),
                                         ),
                                       ),
-                                      // 待回应
+                                      // 回应/失败
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -959,8 +959,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.dealerReply.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.dealerReply.name),
                                         ),
                                       ),
                                     ],
@@ -969,7 +969,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                               ],
                             ),
                           ),
-                          // TODO 接任务视图
+                          //  接任务视图
                           Container(
                             margin: const EdgeInsets.fromLTRB(15, 15, 15, 5),
                             padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
@@ -1059,8 +1059,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.doerApplying.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.doerApplying.name),
                                         ),
                                       ),
                                       SizedBox(
@@ -1097,8 +1097,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.doerProcessing.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.doerProcessing.name),
                                         ),
                                       ),
                                       SizedBox(
@@ -1135,8 +1135,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.doerPaying.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.doerPaying.name),
                                         ),
                                       ),
                                       SizedBox(
@@ -1173,8 +1173,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.doerRating.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.doerRating.name),
                                         ),
                                       ),
                                       SizedBox(
@@ -1211,8 +1211,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          badgeContent: _badgeContent(
-                                              OrderStatus.doerReplying.name),
+                                          // badgeContent: _badgeContent(
+                                          //     OrderStatus.doerReplying.name),
                                         ),
                                       ),
                                     ],

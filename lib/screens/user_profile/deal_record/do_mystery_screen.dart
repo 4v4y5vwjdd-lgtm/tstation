@@ -78,7 +78,6 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
               alignment: Alignment.center,
               color: Colors.grey.shade100,
               child: Theme(
-                // 强制应用字体样式
                 data: ThemeData(
                   textTheme: GoogleFonts.getTextTheme(
                           Global.settings['google_font_family'])

@@ -12,11 +12,13 @@ import '../../../utils/package.dart';
 class MysteryOrderCard extends StatelessWidget {
   final MysteryOrder item;
   final List<Widget> actionButtons; // 核心：从外部传入按钮
+  final VoidCallbackAction? onTap;
 
   const MysteryOrderCard({
     super.key,
     required this.item,
     required this.actionButtons,
+    this.onTap,
   });
 
   @override

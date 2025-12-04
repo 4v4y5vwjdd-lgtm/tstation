@@ -24,6 +24,7 @@ class MysteryOrderApi{
   static const _finishedPath = '$_basePath/finished';
   static const _doExecutingPath = '$_basePath/doExecuting';
   static const _doDisputePath = '$_basePath/dispute';
+  static const _settledPath = '$_basePath/settle';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -109,6 +110,13 @@ class MysteryOrderApi{
       AppToast.alert(res?.message ?? '');
       return null;
     }
+  }
+  // 结算订单
+  static Future<MysteryOrder?> settled({required int orderId})async{
+    var res = await Api().get(path: '$_settledPath/$orderId');
+    if(res == null || !res.success) return null;
+    _logger.d(res.data!['order']);
+    return MysteryOrder.fromJson(res.data!['order']);
   }
 
   static Future<MysteryOrder?> finished({required int orderId}) async{

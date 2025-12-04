@@ -571,7 +571,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             false,
           ],
           // TODO 待发布点击事件
-          onTap: () {},
+          onTap: () {
+          },
         )
       ],
     );
@@ -943,7 +944,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       ),
     );
   }
-  
+  // 已完成
   Widget _buildCompleted(int status){
     return SizedBox(
     height:
@@ -982,7 +983,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     ),
     );
   }
-  
+  // 争议订单
   Widget _buildDebatable(int status){
     return SizedBox(
       height:
@@ -1008,11 +1009,13 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             : _dataSources[status]!
             .isEmpty
             ? const NoRecord()
-            : ListView.builder(
+            : ListView.separated(
           controller: _scrollControllers[4],
           itemCount: _dataSources[
           status]!
               .length,
+          padding: const EdgeInsets.all(16),
+          separatorBuilder: (c, i) => const SizedBox(height: 16),
           itemBuilder: (context, index) {
             MysteryOrder order = _dataSources[
             status]![index];

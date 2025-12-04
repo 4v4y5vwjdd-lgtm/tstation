@@ -132,7 +132,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
     );
   }
 
-  Widget _buildMysteryBoxCard(MysteryDeal order) {
+  Widget _buildMysteryBoxCard(MysteryDeal deal) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
@@ -151,7 +151,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
         clipBehavior: Clip.antiAlias,
         child: InkWell(
 
-          onTap: () {
+          onTap: () async{
             //  跳转到详情页
             if(!_user.isLoggedIn){
               Navigator.of(context).push(
@@ -161,7 +161,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
               );
               return;
             }
-            if(order.owner!.id == _user.id){
+            if(deal.owner!.id == _user.id){
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => const PostMysteryScreen(tabIndex: 1),
@@ -169,11 +169,23 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
               );
               return;
             }
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => ViewMysteryScreen(order: order,),
-              ),
-            );
+            try{
+              context.loaderOverlay.show();
+              await MysteryApi.getMysteryDetails(id: deal.id).then((newDeal){
+                if(newDeal != null){
+                  if(mounted){
+                    if(mounted) context.loaderOverlay.hide();
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ViewMysteryScreen(order: newDeal),
+                      ),
+                    );
+                  }
+                }
+              });
+            }finally{
+              if(mounted)context.loaderOverlay.hide();
+            }
           },
           // 4. 原有的 Column 作为 InkWell 的 child
           child: Column(
@@ -221,7 +233,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                   children: [
                     // 标题
                     Text(
-                      order.title,
+                      deal.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -238,19 +250,19 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                       children: [
                         CircleAvatar(
                           radius: 8,
-                          backgroundImage: NetworkImage(order.owner!.avatar),
+                          backgroundImage: NetworkImage(deal.owner!.avatar),
                         ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            order.owner?.username ?? '',
+                            deal.owner?.username ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 11, color: Colors.grey[600]),
                           ),
                         ),
                         Text(
-                          timeAgoDisplay(order.updateTime),
+                          timeAgoDisplay(deal.updateTime),
                           style: TextStyle(fontSize: 10, color: Colors.grey[400]),
                         ),
                       ],
@@ -265,7 +277,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                         Text(
                           priceFormat(
                             context: context,
-                            price: order.price,
+                            price: deal.price,
                             locale: AppLocalization.currentLocale!,
                           ),
                           style: const TextStyle(
@@ -276,13 +288,10 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                           ),
                         ),
                         const Spacer(),
-                        // 这里的购物车按钮如果需要单独的点击事件（例如直接加购不进详情页），
-                        // 需要用 InkWell 或 GestureDetector 单独包裹，
-                        // 并处理事件冲突（通常不需要处理，但如果有冲突可以使用 GestureDetector）。
                         InkWell(
                           onTap: () {
                             Navigator.of(context).push(
-                                MaterialPageRoute(builder: (context) => ViewMysteryScreen(order: order,))
+                                MaterialPageRoute(builder: (context) => ViewMysteryScreen(order: deal,))
                             );
                           },
                           borderRadius: BorderRadius.circular(20),
