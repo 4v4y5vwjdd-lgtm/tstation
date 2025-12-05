@@ -5,7 +5,8 @@ import '../l10n/l10n.dart';
 
 enum ServiceType {
   online(2, 'Online'),
-  offline(1, 'Offline');
+  offline(1, 'Offline'),
+  noLimit(3, 'NoLimit');
   final int id;
   final String label;
   const ServiceType(this.id, this.label);
@@ -31,6 +32,8 @@ extension OrderStatusLocalized on ServiceType {
         return L10n.of(context)!.online;
       case ServiceType.offline:
         return L10n.of(context)!.offline;
+      case ServiceType.noLimit:
+        return 'NoLimit';
     }
   }
 }

@@ -521,7 +521,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             () {
             Navigator.of(context).push(
                 MaterialPageRoute(
-                builder: (context) => MysteryOrderScreen(order: deal),
+                builder: (context) => MysteryOrderScreen(deal: deal),
             ));
             },
             // 发布按钮
@@ -601,20 +601,14 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               : [
             L10n.of(context)!
                 .unpublish,
+            '',
             L10n.of(context)!
                 .editDeal,
-            L10n.of(context)!
-                .extraFee,
           ],
           buttonsColors: [
             AppColor.paragraph,
-            applied
-                ? Colors.transparent
-                : AppColor
-                .paragraph,
-            applied
-                ? AppColor.secondary
-                : AppColor.primary,
+            Colors.transparent,
+            AppColor.primary,
           ],
           buttonOutlined: const [
             true,
@@ -640,10 +634,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     context: context);
               }
             },
+            null,
                 !applied ? () async {
               if (!applied) {
                 Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => MysteryOrderScreen(order: deal)));
+                    builder: (context) => MysteryOrderScreen(deal: deal)));
               } else {
                 genericDialog(
                   context: context,
@@ -661,70 +656,6 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     );*/
               }
             } : null,
-            //  任务费加码
-                () {
-              if (applied) {
-                // 查看申请人列表
-                //  已有申请人时跳转到选择申请人的列表
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (context) =>  MysteryApplicantsScreen(deal: deal),
-                  ),
-                );
-                context.loaderOverlay.hide();
-              } else {
-                // 任务费加码
-                TextEditingController priceController = TextEditingController();
-                showPriceUpdateDialog(
-                    originalPrice: originalPrice,
-                    formKey: formKey,
-                    context: context,
-                    priceController: priceController,
-                    onCancel: () {
-                      closeKeyboard();
-                      Navigator.of(context).pop();
-                    },
-                    onConfirm: () async {
-                      closeKeyboard();
-                      if (!(formKey.currentState as FormState).validate()) {
-                        return;
-                      }
-                      context.loaderOverlay.show();
-
-                      var price = originalPrice;
-                      if (priceController.text.isNotEmpty) {
-                        price = originalPrice +
-                            (double.tryParse(priceController.text) ?? 0.0);
-                      }
-
-                      // MAY_CHANGE 金额更新失败的提示文本
-                      if (price <= originalPrice) {
-                        AppToast.alert('更新失败,金额有误');
-                        if (context.mounted) {
-                          context.loaderOverlay.hide();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const PostMysteryScreen(tabIndex: 1),
-                            ),
-                          );
-                        }
-                        return;
-                      }
-                      await MysteryApi.priceUpdate(
-                          id: deal.id, price: price as double);
-                      if (context.mounted) {
-                        context.loaderOverlay.hide();
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const PostMysteryScreen(tabIndex: 1),
-                          ),
-                        );
-                      }
-                    });
-              }
-            },
           ],
           //  待接单点击事件
           onTap: () {

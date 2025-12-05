@@ -10,6 +10,7 @@ import '../../../config/definition.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
+import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
@@ -133,183 +134,256 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
   }
 
   Widget _buildMysteryBoxCard(MysteryDeal deal) {
+    // 1. 获取屏幕宽度计算卡片内容宽度 (保持与 DealGrid 一致的比例)
+    // 注意：在 MasonryGridView 中宽度是自动分配的，但内部元素的约束可以用这个做参考
+    // 这里我们主要用于限制内部 Text 的最大宽度
+    final width = MediaQuery.of(context).size.width * 0.42;
+
+    // 2. 判断是否有图
+    final bool noImage = deal.thumbUrls.isEmpty && deal.imageUrls.isEmpty;
+
     return Container(
+      margin: const EdgeInsets.all(4), // 保持与 DealGrid 一致的间距
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(3), // 圆角 3
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
+            color: Colors.grey.withOpacity(0.2), // 浅灰色阴影
+            spreadRadius: 1,
+            blurRadius: 3,
+            offset: const Offset(0, 0),
           ),
         ],
       ),
-      // 2. 使用 Material 包裹以支持 InkWell 和 背景色
       child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
+        color: Colors.transparent,
         child: InkWell(
-
-          onTap: () async{
-            //  跳转到详情页
-            if(!_user.isLoggedIn){
+          borderRadius: BorderRadius.circular(3),
+          onTap: () async {
+            // ... 你的点击跳转逻辑保持不变 ...
+            if (!_user.isLoggedIn) {
               Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const AuthenticationScreen(),
-                ),
+                MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
               );
               return;
             }
-            if(deal.owner!.id == _user.id){
+            if (deal.owner!.id == _user.id) {
               Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const PostMysteryScreen(tabIndex: 1),
-                ),
+                MaterialPageRoute(builder: (context) => const PostMysteryScreen(tabIndex: 1)),
               );
               return;
             }
-            try{
+            try {
               context.loaderOverlay.show();
-              await MysteryApi.getMysteryDetails(id: deal.id).then((newDeal){
-                if(newDeal != null){
-                  if(mounted){
-                    if(mounted) context.loaderOverlay.hide();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => ViewMysteryScreen(order: newDeal),
-                      ),
-                    );
-                  }
+              await MysteryApi.getMysteryDetails(id: deal.id).then((newDeal) {
+                if (newDeal != null && mounted) {
+                  context.loaderOverlay.hide();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => ViewMysteryScreen(order: newDeal)),
+                  );
                 }
               });
-            }finally{
-              if(mounted)context.loaderOverlay.hide();
+            } finally {
+              if (mounted) context.loaderOverlay.hide();
             }
           },
-          // 4. 原有的 Column 作为 InkWell 的 child
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-
-              AspectRatio(
-                aspectRatio: 4 / 3,
-                child: Stack(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 0), // DealGrid 内部似乎没有统一 padding，而是分散控制
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // 上半部分：图片/标题/详情
+                Column(
                   children: [
-                    Positioned.fill(
-                      child: Image.asset(
-                        'assets/images/captcha_image.png',
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    // 盲盒标签
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.6),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text(
-                          "Mystery",
-                          style: TextStyle(color: Colors.white, fontSize: 10),
-                        ),
-                      ),
-                    )
-                  ],
-                ),
-              ),
-
-              // --- 信息区域 ---
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // 标题
-                    Text(
-                      deal.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
-                      ),
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    // 发布者 + 时间
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 8,
-                          backgroundImage: NetworkImage(deal.owner!.avatar),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            deal.owner?.username ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11, color: Colors.grey[600]),
-                          ),
-                        ),
-                        Text(
-                          timeAgoDisplay(deal.updateTime),
-                          style: TextStyle(fontSize: 10, color: Colors.grey[400]),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    // 价格 + 购买按钮
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          priceFormat(
-                            context: context,
-                            price: deal.price,
-                            locale: AppLocalization.currentLocale!,
-                          ),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            color: Colors.red,
-                            fontWeight: FontWeight.bold,
-                            height: 1,
-                          ),
-                        ),
-                        const Spacer(),
-                        InkWell(
-                          onTap: () {
-                            Navigator.of(context).push(
-                                MaterialPageRoute(builder: (context) => ViewMysteryScreen(order: deal,))
-                            );
-                          },
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
+                    // A. 图片区域
+                    if (!noImage)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            height: width, // 正方形图片
+                            width: width,
+                            margin: const EdgeInsets.only(top: 8),
                             decoration: BoxDecoration(
-                              color: Colors.red.shade50,
-                              shape: BoxShape.circle,
+                              image: DecorationImage(
+                                image: NetworkImage(
+                                  deal.thumbUrls.isEmpty
+                                      ? deal.imageUrls[0].toString()
+                                      : deal.thumbUrls[0].toString(),
+                                ),
+                                fit: BoxFit.cover,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: AppColor.paragraph.withOpacity(0.2),
+                                width: 1,
+                              ),
                             ),
-                            child: const Icon(Icons.add_shopping_cart, size: 16, color: Colors.red),
+                            // 盲盒标签
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  top: 4,
+                                  left: 4,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withOpacity(0.6),
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                    child: const Text(
+                                      "Mystery",
+                                      style: TextStyle(color: Colors.white, fontSize: 8),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        )
-                      ],
+                        ],
+                      ),
+
+                    const SizedBox(height: 8),
+
+                    // B. 时间 (发布时间)
+                    Container(
+                      // 如果无图，给一点顶部间距
+                      padding: EdgeInsets.zero,
+                      width: width,
+                      child: Text(
+                        timeAgoDisplay(deal.updateTime),
+                        style: const TextStyle(fontSize: 10),
+                        textAlign: TextAlign.end,
+                      ),
                     ),
+                    const SizedBox(height: 5),
+
+                    // C. 标题
+                    SizedBox(
+                      width: width,
+                      child: Text(
+                        deal.title,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: noImage ? 20 : 17, // 无图时字号大一点
+                        ),
+                        maxLines: noImage ? 3 : 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+
+                    // D. 详情 (仅在无图时显示)
+                    if (deal.details != null && noImage) ...[
+                      SizedBox(
+                        width: width,
+                        child: Text(
+                          deal.details!,
+                          style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                   ],
                 ),
-              ),
-            ],
+
+                // 下半部分：底部信息 (用户信息、时长/人数、价格)
+                SizedBox(
+                  width: width,
+                  child: Column(
+                    children: [
+                      //显示“时长”或“人数”
+                      Row(
+                        // 1. 关键属性：让子元素在水平方向两端对齐
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // 左侧：时长
+                          Flexible( // 使用 Flexible 防止文字过长导致溢出
+                            child: Text(
+                              '${deal.minServiceDuration}h',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColor.paragraph,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+
+                          // 添加一点间距，防止两个文字紧贴在一起
+                          const SizedBox(width: 4),
+
+                          // 右侧：人数
+                          Flexible(
+                            child: Text(
+                              deal.maxParticipants == null ? '人数无限制' : '${deal.maxParticipants}人',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColor.paragraph,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.right, // 2. 确保文字靠右对齐（如果是多行或非满宽时有用）
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      // F. 用户名 和 价格
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // 用户名
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.person_sharp,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              ),
+                              SizedBox(
+                                width: width / 2.7,
+                                child: Text(
+                                  deal.owner?.username ?? '',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColor.paragraph,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  softWrap: false,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          // 价格
+                          Text(
+                            priceFormat(
+                              context: context,
+                              price: deal.price,
+                              locale: AppLocalization.currentLocale!,
+                            ),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColor.secondary, // 使用主题色
+                            ),
+                          )
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ),
+                )
+              ],
+            ),
           ),
         ),
       ),

@@ -1,5 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
+import 'widgets/form_fields/photo_form_field.dart';
+import 'package:deal/screens/order/widgets/titled_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -23,9 +27,9 @@ import 'models/mystery_order_request.dart';
 ///  发布卖盲盒页面
 final _logger = GetIt.instance.get<Logger>();
 class MysteryOrderScreen extends StatefulWidget {
-  final MysteryDeal? order;
+  final MysteryDeal? deal;
 
-  const MysteryOrderScreen({super.key, this.order});
+  const MysteryOrderScreen({super.key, this.deal});
 
   @override
   State<MysteryOrderScreen> createState() => _MysteryOrderScreenState();
@@ -35,11 +39,13 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _priceController = TextEditingController();
-  final _minServiceController = TextEditingController();
+  final _minServiceController = TextEditingController(text: '1');
   final _limitController = TextEditingController();
   final _keyboardController = KeyboardDetectionController();
   final User user = GetIt.instance.get<User>();
   SalaryType _selectSalaryType = SalaryType.daily;
+  List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
+  bool _isImageLoading = true; // 默认为 true，因为 PhotoFormField 初始化时会进行网络图片下载
 
   /// 判断用户是否填写完毕
   bool get _canPost {
@@ -61,39 +67,85 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       return false;
     }
   }
+  // 获取图片base
+  Future<List<String>?> _getImagesBase64() async {
+    // 如果 _selectedFiles 为 null，说明用户没有修改过图片（或者初始加载回显中），
+    // 此时返回 null，告诉后端不要更新图片字段
+    if (_selectedFiles == null) {
+      return null;
+    }
+
+    // 如果列表为空（用户删除了图片），返回空数组
+    if (_selectedFiles!.isEmpty) {
+      return [];
+    }
+
+    // 有新选中的图片，转 Base64
+    List<String> base64List = [];
+    for (var file in _selectedFiles!) {
+      try {
+        List<int> imageBytes = await file.readAsBytes();
+        base64List.add(base64Encode(imageBytes));
+      } catch (e) {
+        _logger.e("Image encode error: $e");
+      }
+    }
+    return base64List;
+  }
+
+  Map<String, dynamic>? _getInitialImages() {
+    if (widget.deal == null ||
+        widget.deal!.imageUrls.isEmpty) {
+      return null;
+    }
+
+    // 确保 imageNames 和 imageUrls 长度一致，防止组件崩溃
+    List<Uri?> urls = widget.deal!.imageUrls;
+    List<String> names = widget.deal!.imageNames ?? [];
+
+    return {
+      'imageUrls': urls,
+      'imageNames': names,
+    };
+  }
 
   /// 保存到草稿
   Future<int?> _saveDraft(BuildContext context) async {
+    if (_isImageLoading) return null;
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
               title: _titleController.text,
               price: double.tryParse(_priceController.text),
               salaryType: _selectSalaryType,
-              maxParticipants: int.tryParse(_limitController.text) ?? 1,
-              minServiceDuration: int.tryParse(_minServiceController.text) ?? 1)
+              maxParticipants: int.tryParse(_limitController.text),// 改为无限制,可空
+              minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+      images: await _getImagesBase64())
           .toJson()
         ..removeWhere((k, v) => v == null);
-      if (widget.order == null) {
+      if (widget.deal == null) {
         await MysteryApi.draftDeal(body).then((id) {
           completer.complete(id);
         });
       } else {
         // TODO 修改任务
-        if (widget.order!.applicantsId != null &&
-            widget.order!.applicantsId!.isNotEmpty) {
-          context.loaderOverlay.hide();
-          genericDialog(
-              context: context,
-              title: L10n.of(context)!.cantEdit,
-              msg: L10n.of(context)!.checkNow,
-              onDismissed: () async {
-                // TODO 弹窗关闭
-              });
+        if (widget.deal!.applicantsId != null &&
+            widget.deal!.applicantsId!.isNotEmpty) {
+
+          if(context.mounted){
+            context.loaderOverlay.hide();
+            genericDialog(
+                context: context,
+                title: L10n.of(context)!.cantEdit,
+                msg: L10n.of(context)!.checkNow,
+                onDismissed: () async {
+                  // TODO 弹窗关闭
+                });
+          }
            completer.complete(null);
         }
         await MysteryApi()
-            .updateDeals(id: widget.order!.id, requestBody: body)
+            .updateDeals(id: widget.deal!.id, requestBody: body)
             .then((id) {
           completer.complete(id);
         });
@@ -124,14 +176,16 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
 
   /// 发布任务
   Future<int?> _postDeal(BuildContext context) async {
+    if (_isImageLoading) return null;
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
           title: _titleController.text,
           price: double.tryParse(_priceController.text),
           salaryType: _selectSalaryType,
-          maxParticipants: int.tryParse(_limitController.text) ?? 1,
-          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1)
+          maxParticipants: int.tryParse(_limitController.text), // 改为无限制,可空
+          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+      images: await _getImagesBase64())
           .toJson()
         ..removeWhere((k, v) => v == null);
       await MysteryApi.postDeal(body).then((id) {
@@ -153,10 +207,14 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
 
   @override
   void initState() {
-    if (widget.order != null) {
-      _titleController.text = widget.order!.title;
-      _priceController.text = widget.order!.price.toString();
-      _selectSalaryType = widget.order!.salaryType;
+    if (widget.deal != null) {
+      _titleController.text = widget.deal!.title;
+      _priceController.text = widget.deal!.price.toString();
+      _selectSalaryType = widget.deal!.salaryType;
+      var maxParticipants = '';
+      if(widget.deal?.maxParticipants != null) {maxParticipants = widget.deal!.maxParticipants.toString();}
+      _limitController.text = maxParticipants;
+      _minServiceController.text = widget.deal!.minServiceDuration.toString();
     }
     super.initState();
   }
@@ -186,7 +244,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                 },
               ),
               title: Text(
-                widget.order != null ? L10n.of(context)!.editDeal
+                widget.deal != null ? L10n.of(context)!.editDeal
                     : L10n.of(context)!.sellMystery,
                 style: const TextStyle(fontSize: 18.0, color: Colors.white),
               ),
@@ -203,73 +261,82 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // 1. 产品名称
-                            _buildLabel("产品名称"),
+                            // 1. 标题
+                            _buildLabel("标题"),
                             TextFormField(
                               controller: _titleController,
-                              maxLength: 50, // 限制50字符
+                              maxLength: 50,
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
-                                hintText: "请输入产品标题 (1-50字)",
+                                hintText: "请输入标题 (1-50字)",
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                               ),
                               validator: (value) {
-                                if (value == null || value.isEmpty) return "产品名称不能为空";
-                                if (value.length > 50) return "名称不能超过50个字符";
+                                if (value == null || value.isEmpty) return "标题不能为空";
+                                if (value.length > 50) return "标题不能超过50个字符";
                                 return null;
                               },
                             ),
                             const SizedBox(height: 16),
 
-                            // 2. 金额
-                            _buildLabel("金额"),
-                            TextFormField(
-                              controller: _priceController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              textInputAction: TextInputAction.next,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')), // 限制小数
-                              ],
-                              decoration: InputDecoration(
-                                hintText: "0.00",
-                                prefixText: "¥ ",
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                              ),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) return "请输入金额";
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 16),
-
-                            // 3. 参与人数限制
+                            // 2. 金额 & 最低服务时长
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // 左侧：金额 (只允许整数)
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _buildLabel("参与人数"),
+                                      _buildLabel('金额/小时'),
                                       TextFormField(
-                                        controller: _limitController,
+                                        controller: _priceController,
+                                        keyboardType: TextInputType.number,
+                                        textInputAction: TextInputAction.next,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                        ],
+                                        decoration: InputDecoration(
+                                          hintText: "0",
+                                          prefixText: "¥ ",
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                                        ),
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) return "请输入金额";
+                                          return null;
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 16), // 中间间距
+
+                                // 右侧：最低服务时长 (改为默认1)
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _buildLabel("最低服务时长"),
+                                      TextFormField(
+                                        controller: _minServiceController,
                                         keyboardType: TextInputType.number,
                                         textInputAction: TextInputAction.next,
                                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                                         decoration: InputDecoration(
-                                          hintText: "如: 1",
-                                          suffixText: "人",
+                                          // 修改：提示默认值
+                                          hintText: '最低是1',
+                                          suffixText: '小时',
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(8),
                                           ),
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                         ),
-                                        validator: (value) => value!.isEmpty ? "必填" : null,
                                       ),
                                     ],
                                   ),
@@ -278,38 +345,65 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                             ),
                             const SizedBox(height: 16),
 
-                            // 4. 最低服务时长 (选填)
-                            Row(
+                            // 3. 参与人数限制 (改为默认无限制)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildLabel("最低服务时长"),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                      color: Colors.grey.shade200,
-                                      borderRadius: BorderRadius.circular(4)
+                                _buildLabel('最多参与人数'),
+                                TextFormField(
+                                  controller: _limitController,
+                                  keyboardType: TextInputType.number,
+                                  textInputAction: TextInputAction.done,
+                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                  decoration: InputDecoration(
+                                    // 修改：提示默认无限制
+                                    hintText: '默认为无限制',
+                                    suffixText: '人',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                   ),
-                                  child: const Text("选填", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                                )
+                                  validator: null,
+                                ),
                               ],
                             ),
-                            TextFormField(
-                              controller: _minServiceController,
-                              textInputAction: TextInputAction.done,
-                              decoration: InputDecoration(
-                                hintText: "请输入最低服务时长",
-                                helperText: "如果不填，则默认无限制",
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                            const SizedBox(height: 16),
+                            TitledTextFormField(
+                              title: Text(
+                                L10n.of(context)!.photo,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: AppColor.title,
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                               ),
+                              field: PhotoFormField(
+                                keyboardController: _keyboardController,
+                                thumbnails: (widget.deal?.thumbUrls.isNotEmpty ?? false) ? widget.deal?.thumbUrls : null,
+                                initialValues: widget.deal?.imageUrls != null
+                                    ? {
+                                  'imageUrls': widget.deal?.imageUrls,
+                                  'imageNames': widget.deal?.imageNames,
+                                }
+                                    : null,
+                                boxWidth: 120,
+                                boxHeight: 120,
+                                capacity: 1,
+                                onChanged: (images) => _selectedFiles = images,
+                                onLoaded: (isLoading) {
+                                  setState(() {
+                                    _isImageLoading = isLoading;
+                                  });
+                                },
+                              ),
+                              padding: EdgeInsets.zero,
                             ),
                           ],
                         ),
                       ),
                     ),
                   ),
+
 
                   // 底部按钮区域
                   Container(
@@ -329,7 +423,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         Expanded(
                           // 保存草稿
                           child: FloatingActionButton.extended(
-                            onPressed: () async {
+                            onPressed:(_isImageLoading) ? null :  () async {
                               if (!_canPost) return;
                               if (!await _isActive(context)) return;
                               if (!context.mounted) return;
@@ -368,7 +462,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         Expanded(
                           // 确定发布
                           child: FloatingActionButton.extended(
-                            onPressed:() async{
+                            onPressed:(_isImageLoading) ? null : () async{
                               closeKeyboard();
                               //  发布任务
                               if (!_canPost) return;

@@ -230,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           // MAY_CHANGE tab文本
                           Tab(
                             child: Text(
-                              '接任务',
+                              '玩盲盒',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColor.paragraph,
@@ -241,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           Tab(
                             child: Text(
-                              '玩盲盒',
+                              '接任务',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColor.paragraph,
@@ -280,9 +280,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               MediaQuery.of(context).size.height * 0.9 - 110,
                           child: const DealGridView(),
                         ),*/
-                              DealGridView(),
                               // 玩盲盒页面
                               MysteryDealPageView(),
+                              DealGridView(),
+
                             ]),
                         offlineChild: Container(),
                       ),

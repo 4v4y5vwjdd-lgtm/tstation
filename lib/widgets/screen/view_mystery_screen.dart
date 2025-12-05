@@ -1,23 +1,32 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../config/definition.dart';
+import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
-import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
+import '../../services/api.dart';
 import '../../styles/color.dart';
+import '../../styles/scroll_behavior.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../utils/toast.dart';
+import '../small_icon_text_button.dart';
 import 'apply_mystery_screen.dart';
+
 GetIt _getIt = GetIt.instance;
-/// 盲盒详情页面
+
 class ViewMysteryScreen extends StatefulWidget {
   final MysteryDeal order;
+
   const ViewMysteryScreen({super.key, required this.order});
 
   @override
@@ -25,186 +34,480 @@ class ViewMysteryScreen extends StatefulWidget {
 }
 
 class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
-  bool _isFavorited = false; // 收藏状态
   final User _user = _getIt.get<User>();
+  bool isFavorite = false;
+  late final int numberOfImg;
 
   @override
   void initState() {
     super.initState();
+    numberOfImg = widget.order.imageUrls.length;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // 检查是否收藏
+      if (_user.isLoggedIn) {
+        // 注意：这里需要确保 fetchFavorites 支持 MysteryDeal 或者你有专门的 API
+        // 暂时复用 User.fetchFavorites 如果后端通用的话
+        // 如果不通用，你可能需要 MysteryApi.checkFavorite(...)
+        List<Map<String, dynamic>> favorites = (await User.fetchFavorites(context));
+        for (var favorite in favorites) {
+          if (favorite['id'] == widget.order.id) {
+            isFavorite = true;
+            break;
+          }
+        }
+        if (mounted) setState(() {});
+      }
+      if (mounted) context.loaderOverlay.hide();
+    });
   }
-
-  
-
-  // 模拟数据
-  final Map<String, dynamic> _data = {
-    "image": "https://picsum.photos/600/600",
-    "title": "急需！！品牌盲盒测评任务，包含隐藏款，需要在店内拍摄30分钟以上",
-    "price": "150.00",
-    "max_participants": 5,
-    "current_participants": 2, // 当前已申请人数
-    "min_duration": "45分钟",
-    "publish_time": "2小时前",
-    "view_count": 1205,
-    "publisher_name": "潮玩社长",
-    "description": "任务描述：\n1. 需要前往指定商圈的门店。\n2. 拍摄不少于5张高清图片。\n3. 需要和店员进行简单的互动并记录。\n\n注意事项：\n请保持着装整洁，拍摄时不要影响正常营业。",
-  };
 
   @override
   Widget build(BuildContext context) {
+    // 获取图片列表 (优先用原图，没有则用缩略图)
+    final List<String> images = widget.order.imageUrls.isNotEmpty
+        ? widget.order.imageUrls.map((e) => e.toString()).toList()
+        : widget.order.thumbUrls.isNotEmpty
+        ? widget.order.thumbUrls.map((e) => e.toString()).toList()
+        : [];
+
     return Scaffold(
-      // 使用透明 AppBar 让图片沉浸式，或者标准 AppBar
       appBar: AppBar(
-        title: const Text("盲盒详情"),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        elevation: 0,
-        foregroundColor: Colors.black, // 图标和文字颜色
-      ),
-      backgroundColor: Colors.white,
-      // 底部固定栏
-      bottomNavigationBar: _buildBottomBar(),
-      // 滚动内容区域
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. 顶部大图
-            _buildHeaderImage(),
-
-            // 2. 价格与标题
-            _buildPriceAndTitle(),
-
-            const Divider(height: 1, thickness: 8, color: Color(0xFFF5F5F5)),
-
-            // 3. 详细参数 (参与人数、时长等)
-            _buildInfoSection(),
-
-            const Divider(height: 1, thickness: 8, color: Color(0xFFF5F5F5)),
-
-            // 4. 任务/商品描述
-            _buildDescription(),
-
-            // 底部留白，防止内容被底部栏遮挡(如果没用bottomNavigationBar而是用的Stack)
-            // 这里因为用了Scaffold的bottomNavigationBar，所以不需要额外留白
-          ],
+        backgroundColor: AppColor.primary,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () => Navigator.of(context).pop(),
         ),
-      ),
-    );
-  }
-
-  // --- 组件构建方法 ---
-
-  // 1. 顶部图片
-  Widget _buildHeaderImage() {
-    return AspectRatio(
-      aspectRatio: 1, // 1:1 正方形图片，或者 4/3
-      child:Image.asset(
-        'assets/images/captcha_image.png',
-        fit: BoxFit.cover,
-      ),
-    );
-  }
-
-  // 2. 价格、标题、浏览量
-  Widget _buildPriceAndTitle() {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 价格行
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-
-              Text(
-                priceFormat(
-                    price: widget.order.price,
-                    locale: AppLocalization.currentLocale!,
-                    context: context),
-                style: const TextStyle(
-                    fontSize: 28,
-                    color: Colors.red,
-                    fontWeight: FontWeight.bold,
-                    height: 1),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: const Text(
-                  "任务赏金",
-                  style: TextStyle(fontSize: 10, color: Colors.red),
-                ),
-              ),
-            ],
+        title: Image.network(
+          dotenv.env['APP_ICON']!,
+          width: 35,
+          height: 35,
+          errorBuilder: (context, error, stackTrace) => Image.asset(
+            'assets/images/icon_108x108.png',
+            width: 35,
+            height: 35,
           ),
-          const SizedBox(height: 12),
-          // 标题
-          Text(
-            widget.order.title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-              height: 1.4,
+        ),
+        centerTitle: true,
+      ),
+      body: Stack(
+        children: [
+          ScrollConfiguration(
+            behavior: DisableScrollGlow(),
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. 顶部图片区域 (复用 ViewOrderScreen 样式)
+                    if (images.isNotEmpty) ...[
+                      SizedBox(
+                        height: 230,
+                        width: MediaQuery.of(context).size.width,
+                        child: Stack(
+                          alignment: Alignment.bottomLeft,
+                          children: [
+                            Positioned.fill(
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    PageRouteBuilder(
+                                      opaque: false,
+                                      barrierColor: Colors.black.withOpacity(0.7),
+                                      pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                        children: [
+                                          PhotoViewGallery.builder(
+                                            backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                            itemCount: images.length,
+                                            scrollPhysics: const BouncingScrollPhysics(),
+                                            builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
+                                              minScale: 0.7,
+                                              maxScale: 3.5,
+                                              child: Center(
+                                                child: Image.network(images[index]),
+                                              ),
+                                            ),
+                                            loadingBuilder: (context, event) => const Center(
+                                              child: CircularProgressIndicator(),
+                                            ),
+                                          ),
+                                          Positioned(
+                                            top: 20,
+                                            right: 10,
+                                            child: TextButton(
+                                              onPressed: () => Navigator.of(context).pop(),
+                                              child: const Icon(Icons.close, color: Colors.white),
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: CachedNetworkImage(
+                                  imageUrl: images[0],
+                                  fit: BoxFit.cover,
+                                  placeholder: (context, url) => const Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                  errorWidget: (context, url, error) => const Center(child: Icon(Icons.error)),
+                                ),
+                              ),
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: AppColor.primary.withOpacity(0.8),
+                                borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(5),
+                                ),
+                              ),
+                              padding: const EdgeInsets.all(8),
+                              child: Text(
+                                widget.order.title,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 20),
+                        height: 5,
+                        color: AppColor.secondary,
+                      ),
+                    ] else ...[
+                      // 无图时的标题展示
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 25, 10, 15),
+                        child: Text(
+                          widget.order.title,
+                          style: TextStyle(
+                            color: AppColor.primary,
+                            fontSize: 24,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 20),
+                        height: 5,
+                        color: AppColor.secondary,
+                      ),
+                    ],
+
+                    // 2. 价格与时间
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                L10n.of(context)!.taskFee, // "赏金"
+                                style: TextStyle(
+                                  color: AppColor.title,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                priceFormat(
+                                  context: context,
+                                  price: widget.order.price,
+                                  locale: AppLocalization.currentLocale!,
+                                ),
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  color: AppColor.secondary,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            timeAgoDisplay(widget.order.updateTime),
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // 3. 浏览量
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        children: [
+                          Icon(Icons.visibility, color: AppColor.paragraph, size: 17),
+                          const SizedBox(width: 5),
+                          Text(
+                            countEstimate(widget.order.views ?? 0),
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 14,
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // 4. 核心参数 (人数/时长) - 替代原来的地址
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        children: [
+                          _buildInfoRow(
+                            icon: Icons.group,
+                            label: '最大参与人数',
+                            value: widget.order.maxParticipants == null ? '无限制': '${widget.order.maxParticipants} 人',
+                            highlight: true,
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(height: 1),
+                          ),
+                          _buildInfoRow(
+                            icon: Icons.access_time_filled,
+                            label: '最低服务时长',
+                            value: '${widget.order.minServiceDuration}小时',
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(height: 1),
+                          ),
+                          _buildInfoRow(
+                            icon: Icons.verified_user,
+                            label: '发布者',
+                            value: widget.order.owner?.username ?? '',
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // 5. 规则说明 - 替代原来的 Content/Details
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // 标题：直接显示文字，风格对齐 ViewOrderScreen 的 "Content"
+                          Text(
+                            '盲盒任务规则说明',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: AppColor.title,
+                              // fontWeight: FontWeight.bold, // 如果需要加粗可以加上
+                            ),
+                          ),
+
+                          const SizedBox(height: 10), // 间距稍微调小一点，紧凑一些
+
+                          // 规则列表内容 (保持不变)
+                          _buildRuleItem('01', '任务申请与确认', '申请任务后，请耐心等待发布者审核。确认接单后，系统将锁定该任务，请务必在规定时间内开始执行。'),
+                          _buildRuleItem('02', '服务执行要求', '到达指定地点后需通过App签到。执行过程中请保持专业，按要求记录服务时长，并确保服务质量符合发布者预期。'),
+                          _buildRuleItem('03', '隐私与保密', '作为盲盒任务执行者，请严格保守任务细节及客户隐私。未经允许，不得向第三方透露任何任务相关信息。'),
+                          _buildRuleItem('04', '结算与评价', '任务完成后，发布者确认无误即会发放赏金。双方可进行互评，良好的信誉将有助于您获取更多高价值盲盒任务。'),
+
+                          const SizedBox(height: 10),
+
+                          // 底部提示 (保持不变)
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColor.primary.withOpacity(0.05),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.info_outline, size: 16, color: AppColor.primary),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    '注：如遇突发情况无法执行，请至少提前2小时取消申请，以免影响您的信用评分。',
+                                    style: TextStyle(fontSize: 12, color: AppColor.primary),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // 底部留白，给 FloatingActionButton 腾位置
+                    const SizedBox(height: 100),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          // 浏览量与发布时间
-          Row(
-            children: [
-              Text(
-                '发布于 ${timeAgoDisplay(widget.order.updateTime)}',
-                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+
+          // 底部固定操作栏
+          Positioned(
+            bottom: 0,
+            child: Container(
+              width: MediaQuery.of(context).size.width,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  width: 0.5,
+                  color: AppColor.paragraph.withOpacity(0.6),
+                ),
+                color: Colors.white,
               ),
-              const Spacer(),
-              Icon(Icons.visibility,
-                  size: 14, color: Colors.grey[500]),
-              const SizedBox(width: 4),
-              Text(
-                '${widget.order.views}人看过',
-                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+              child: Row(
+                // 保持与 ViewOrderScreen 一致的分布方式
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  // --- 左侧小按钮组 ---
+                  SmallIconTextButton(
+                    onTap: () {
+                      if (_user.isLoggedIn) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => PartnerDetailsScreen(
+                              partner: widget.order.owner!,
+                              isUser: widget.order.owner?.id == _user.id,
+                            ),
+                          ),
+                        );
+                      } else {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
+                        );
+                      }
+                    },
+                    text: L10n.of(context)!.dealer2,
+                    child: Icon(
+                      Icons.person_outline,
+                      color: AppColor.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10), // 固定间距
+                  SmallIconTextButton(
+                    onTap: () async {
+                      await Share.shareUri(
+                        Uri(
+                          scheme: 'https',
+                          host: AppConnectivity.shareUrl,
+                          path: 'mysteryDeal/${widget.order.id}',
+                        ),
+                      );
+                    },
+                    text: L10n.of(context)!.share,
+                    child: Icon(
+                      Icons.share,
+                      color: AppColor.primary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10), // 固定间距
+                  SmallIconTextButton(
+                    onTap: () async {
+                      if (_user.isLoggedIn) {
+                        setState(() {
+                          isFavorite = !isFavorite;
+                        });
+                      } else {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
+                        );
+                      }
+                    },
+                    text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
+                    child: Icon(
+                      isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
+                      color: AppColor.primary,
+                      size: 20,
+                    ),
+                  ),
+
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.54,
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 5),
+                              child: SizedBox(
+                                // 按钮实际宽度占屏幕的 52%
+                                width: MediaQuery.of(context).size.width * 0.52,
+                                height: 40,
+                                child: FloatingActionButton.extended(
+                                  heroTag: null,
+                                  elevation: 0,
+                                  highlightElevation: 0,
+                                  backgroundColor: Colors.black,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                  label: Text(
+                                    widget.order.hasApplied! ? '已申请' : L10n.of(context)!.apply,
+                                  ),
+                                  onPressed: widget.order.hasApplied!
+                                      ? null
+                                      : () {
+                                    if (_user.isLoggedIn) {
+                                      Navigator.of(context).push(MaterialPageRoute(
+                                          builder: (context) => ApplyMysteryScreen(order: widget.order)));
+                                    } else {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  // 3. 核心参数信息
-  Widget _buildInfoSection() {
+  // --- 辅助组件 ---
+
+  Widget _buildInfoItem({required IconData icon, required String label, required String value}) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Column(
         children: [
-          _buildInfoRow(
-            icon: Icons.group,
-            label: '最大参与人数',
-            value: '${widget.order.maxParticipants} 人',
-            highlight: true,
+          Icon(icon, size: 24, color: AppColor.secondary),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(fontSize: 12, color: AppColor.paragraph),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1),
-          ),
-          _buildInfoRow(
-            icon: Icons.access_time_filled,
-            label: '最低服务时长',
-            value: '${widget.order.minServiceDuration}小时',
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1),
-          ),
-          _buildInfoRow(
-            icon: Icons.verified_user,
-            label: '发布者',
-            value: widget.order.owner?.username ?? '',
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColor.title
+            ),
           ),
         ],
       ),
@@ -238,167 +541,47 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
     );
   }
 
-  // 4. 描述
-  Widget _buildDescription() {
+  Widget _buildRuleItem(String index, String title, String content) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 16.0),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '详情说明',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 10),
           Text(
-            _data['description'],
-            style: const TextStyle(
+            index,
+            style: TextStyle(
               fontSize: 14,
-              color: Colors.black87,
-              height: 1.6,
+              fontWeight: FontWeight.bold,
+              color: AppColor.secondary.withOpacity(0.5),
+              fontFamily: 'monospace',
             ),
           ),
-          const SizedBox(height: 30), // 底部多给点空隙
-        ],
-      ),
-    );
-  }
-
-  // --- 底部固定栏 ---
-  Widget _buildBottomBar() {
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Container(
-          height: 60,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              // 1. 发布者/客服
-              _buildIconAction(
-                icon: Icons.person_outline,
-                label: L10n.of(context)!.dealer2,
-                onTap: () {
-                  //  处理点击发布者事件
-                  if (_user.isLoggedIn) {
-                    if (context.mounted) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => PartnerDetailsScreen(
-                            partner: widget.order.owner!,
-                            isUser: widget.order.owner?.id == _user.id,
-                          ),
-                        ),
-                      );
-                    }
-                  } else {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const AuthenticationScreen(),
-                      ),
-                    );
-                  }
-                },
-              ),
-              const SizedBox(width: 4),
-              // 2. 分享
-              _buildIconAction(
-                icon: Icons.share,
-                label: L10n.of(context)!.share,
-                onTap:() async {
-                  // TODO 分享链接
-                  await Share.shareUri(
-                    Uri(
-                      scheme: 'https',
-                      host: AppConnectivity.shareUrl,
-                      path: 'mysteryDeal/${widget.order.id}',
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(width: 4),
-              // 3. 收藏
-              _buildIconAction(
-                icon: _isFavorited ? Icons.bookmark : Icons.bookmark_add_outlined,
-                label: _isFavorited ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
-                color: AppColor.primary,
-                onTap: () {
-                  setState(() {
-                    _isFavorited = !_isFavorited;
-                  });
-                },
-              ),
-
-              const SizedBox(width: 12), // 间距
-
-              // 4. 提出申请 (占据剩余宽度)
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: widget.order.hasApplied! ? null : () {
-                    //  跳转申请弹窗或页面
-                    Navigator.of(context).push(
-                        MaterialPageRoute(builder: (context) => ApplyMysteryScreen(order: widget.order))
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 0),
-                  ),
-                  child:  Text(
-                    widget.order.hasApplied! ? '已申请': L10n.of(context)!.apply,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColor.title,
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // 底部小图标按钮封装
-  Widget _buildIconAction({
-    required IconData icon,
-    required String label,
-    VoidCallback? onTap,
-    Color? color,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: 50, // 固定宽度确保对齐
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 22, color: color ?? Colors.black87),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                color: color ?? Colors.grey[700],
-              ),
+                const SizedBox(height: 4),
+                Text(
+                  content,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColor.paragraph,
+                    height: 1.5,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

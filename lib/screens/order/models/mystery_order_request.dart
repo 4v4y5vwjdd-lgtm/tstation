@@ -13,12 +13,14 @@ class MysteryOrderRequest{
     required this.salaryType,
     required this.maxParticipants,
     required this.minServiceDuration,
+    required this.images,
   });
   final String title;
   final double? price;
   final SalaryType salaryType;
-  final int maxParticipants;
+  final int? maxParticipants;
   final int minServiceDuration;
+  final List<String>? images; // 存储Base64的字符串列表
 
   /// 转换为api发送时的json格式
   Map<String, dynamic> toJson(){
@@ -28,6 +30,7 @@ class MysteryOrderRequest{
       'salary_type_id': salaryType.id,
       'max_participants': maxParticipants,
       'min_service_duration': minServiceDuration,
+      'images': images
     };
   }
   @override

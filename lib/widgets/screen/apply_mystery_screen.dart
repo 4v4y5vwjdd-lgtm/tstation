@@ -1,15 +1,15 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_it/get_it.dart';
-import 'package:requests/requests.dart';
+
 import '../../enums/applicant_type.dart';
 import '../../enums/service_type.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
-import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_order_api.dart';
+import '../../screens/user_profile/deal_record/do_mystery_screen.dart';
 import '../../utils/toast.dart';
 
 
@@ -34,7 +34,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
   final TextEditingController _specialReqController = TextEditingController();
 
   // 状态变量
-  ServiceType _serviceType = ServiceType.offline; // 默认线下
+  late ServiceType _selectServiceType;
 
   final ApplicantType _applyType = ApplicantType.person; // 固定为个人
   bool _isSubmitting = false;
@@ -43,10 +43,18 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
   @override
   void initState() {
     super.initState();
-    // 默认填入最低金额（盲盒原价）
-    _amountController.text = widget.order.price.toStringAsFixed(2);
+    // 初始化默认选中 ID=3 (无限制)
+    _selectServiceType = ServiceType.values.firstWhere(
+          (type) => type.id == 3,
+      orElse: () => ServiceType.offline,
+    );
+
+    // 默认填入最低金额（盲盒原价 * 最低时长）
+    _amountController.text = (widget.order.price * widget.order.minServiceDuration).toStringAsFixed(2);
     // 默认填入1人
     _countController.text = '1';
+    // 默认填入最低时长
+    _timeController.text = widget.order.minServiceDuration.toString();
   }
 
   @override
@@ -69,7 +77,6 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
       _isSubmitting = true;
     });
 
-
     final body = MysteryOrderApi.makeRequestForApply(
         widget.order.id,
         _user.id ?? 0,
@@ -77,7 +84,8 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
         int.parse(_countController.text),
         _contentController.text,
         int.parse(_timeController.text),
-        _serviceType.id,
+        // 直接使用选中的 ID
+        _selectServiceType.id,
         1,
         applicationRequire: _specialReqController.text);
 
@@ -87,7 +95,11 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('申请提交成功！等待审核')),
           );
-          Navigator.of(context).pop(); // 返回上一页
+          Navigator.of(context).push(
+            MaterialPageRoute(
+                builder: (context) => const DoMysteryScreen(tabIndex: 0,)
+            )
+          ); // 返回上一页
         }
       }else{
         AppToast.alert('申请提交失败');
@@ -97,13 +109,11 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     setState(() {
       _isSubmitting = false;
     });
-
-
   }
 
   @override
   Widget build(BuildContext context) {
-    const int maxPeople = 10;
+    // const int maxPeople = 10;
 
     return Scaffold(
       appBar: AppBar(
@@ -158,7 +168,9 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: InputDecoration(
                         labelText: "参与人数",
-                        helperText: "限制: 1 - $maxPeople 人",
+                        helperText: widget.order.maxParticipants != null
+                            ? "限制: 1 - ${widget.order.maxParticipants} 人"
+                            : "无限制",
                         suffixText: "人",
                         border: const OutlineInputBorder(),
                       ),
@@ -167,7 +179,9 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         final int? val = int.tryParse(value);
                         if (val == null) return "格式错误";
                         if (val < 1) return "至少1人参与";
-                        if (val > maxPeople) return "超过最大人数限制 ($maxPeople人)";
+                        if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
+                          return "超过最大人数限制 (${widget.order.maxParticipants}人)";
+                        }
                         return null;
                       },
                     ),
@@ -185,26 +199,38 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         border: const OutlineInputBorder(),
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) return "请输入人数";
+                        if (value == null || value.isEmpty) return "请输入时长";
                         final int? val = int.tryParse(value);
                         if (val == null) return "格式错误";
-                        if (val < 1) return "至少1人参与";
-                        if (val > maxPeople) return "超过最大人数限制 ($maxPeople人)";
+                        if (val < widget.order.minServiceDuration) return "至少${widget.order.minServiceDuration}小时";
                         return null;
                       },
                     ),
                     const SizedBox(height: 24),
                     _buildSectionTitle("服务选项"),
 
-                    // 服务形式 (线上/线下)
-                    const Text("服务形式", style: TextStyle(fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        _buildRadioTag(ServiceType.offline.getLocalizedLabel(context), ServiceType.offline.getLocalizedLabel(context)),
-                        const SizedBox(width: 12),
-                        _buildRadioTag(ServiceType.online.getLocalizedLabel(context), ServiceType.online.getLocalizedLabel(context)),
-                      ],
+                    // [修改点4]: 服务形式下拉列表
+                    DropdownButtonFormField<ServiceType>(
+                      decoration: const InputDecoration(
+                        labelText: '服务形式',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      ),
+                      value: _selectServiceType,
+                      // 直接使用 ServiceType.values 生成选项
+                      items: ServiceType.values.map((type) {
+                        return DropdownMenuItem<ServiceType>(
+                          value: type,
+                          child: Text(type.getLocalizedLabel(context)),
+                        );
+                      }).toList(),
+                      onChanged: (ServiceType? newValue) {
+                        if (newValue != null) {
+                          setState(() {
+                            _selectServiceType = newValue;
+                          });
+                        }
+                      },
                     ),
                     const SizedBox(height: 16),
 
@@ -229,7 +255,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    _buildSectionTitle("详细内容"),
+                    _buildSectionTitle("申请内容"),
 
                     // 申请内容 (必填)
                     TextFormField(
@@ -303,23 +329,38 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
   // --- 组件封装 ---
 
   Widget _buildOrderInfoCard() {
+    bool hasImage = widget.order.imageUrls.isNotEmpty || widget.order.thumbUrls.isNotEmpty;
+    String? imageUrl;
+    if (hasImage) {
+      if (widget.order.thumbUrls.isNotEmpty) {
+        imageUrl = widget.order.thumbUrls.first.toString();
+      } else {
+        imageUrl = widget.order.imageUrls.first.toString();
+      }
+    }
+
     return Container(
       width: double.infinity,
       color: Colors.grey.shade50,
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          // 小图
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.asset( // 假设是本地占位图，真实请用 NetworkImage
-              "assets/images/captcha_image.png",
-              width: 60,
-              height: 60,
-              fit: BoxFit.cover,
+          // 小图：如果有图则显示
+          if (hasImage && imageUrl != null) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
+                width: 60,
+                height: 60,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => Container(color: Colors.grey[200]),
+                errorWidget: (context, url, error) => const SizedBox(),
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
+            const SizedBox(width: 12),
+          ],
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,37 +389,9 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Container(width: 4, height: 16, color: Colors.black),
           const SizedBox(width: 8),
           Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         ],
-      ),
-    );
-  }
-
-  // 构建单选标签 (服务形式)
-  Widget _buildRadioTag(String label, String value) {
-    bool isSelected = label == value;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _serviceType = ServiceType.fromLabel(label);
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.black : Colors.white,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: isSelected ? Colors.black : Colors.grey.shade300),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : Colors.black87,
-            fontSize: 14,
-          ),
-        ),
       ),
     );
   }
