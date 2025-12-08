@@ -202,13 +202,13 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                L10n.of(context)!.taskFee, // "赏金"
+                                '盲盒時薪', // "赏金"
                                 style: TextStyle(
                                   color: AppColor.title,
                                   fontSize: 16,
@@ -230,38 +230,39 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                               ),
                             ],
                           ),
-                          Text(
-                            timeAgoDisplay(widget.order.updateTime),
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                          Column(
+                            children: [
+                              Text(
+                                timeAgoDisplay(widget.order.updateTime),
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              // 3. 浏览量
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      countEstimate(widget.order.views ?? 0),
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Icon(Icons.visibility, color: AppColor.paragraph, size: 17),
 
-                    const SizedBox(height: 10),
-
-                    // 3. 浏览量
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Row(
-                        children: [
-                          Icon(Icons.visibility, color: AppColor.paragraph, size: 17),
-                          const SizedBox(width: 5),
-                          Text(
-                            countEstimate(widget.order.views ?? 0),
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 14,
-                            ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           )
                         ],
                       ),
                     ),
 
-                    const SizedBox(height: 20),
 
                     // 4. 核心参数 (人数/时长) - 替代原来的地址
                     Padding(
@@ -270,7 +271,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         children: [
                           _buildInfoRow(
                             icon: Icons.group,
-                            label: '最大参与人数',
+                            label: L10n.of(context)!.maxPeople,
                             value: widget.order.maxParticipants == null ? '无限制': '${widget.order.maxParticipants} 人',
                             highlight: true,
                           ),
@@ -280,7 +281,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           ),
                           _buildInfoRow(
                             icon: Icons.access_time_filled,
-                            label: '最低服务时长',
+                            label: L10n.of(context)!.miniDuration,
                             value: '${widget.order.minServiceDuration}小时',
                           ),
                           const Padding(
@@ -288,7 +289,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                             child: Divider(height: 1),
                           ),
                           _buildInfoRow(
-                            icon: Icons.verified_user,
+                            icon: Icons.person,
                             label: '发布者',
                             value: widget.order.owner?.username ?? '',
                           ),
@@ -306,7 +307,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         children: [
                           // 标题：直接显示文字，风格对齐 ViewOrderScreen 的 "Content"
                           Text(
-                            '盲盒任务规则说明',
+                            '任务规则说明',
                             style: TextStyle(
                               fontSize: 16,
                               color: AppColor.title,
@@ -317,10 +318,10 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           const SizedBox(height: 10), // 间距稍微调小一点，紧凑一些
 
                           // 规则列表内容 (保持不变)
-                          _buildRuleItem('01', '任务申请与确认', '申请任务后，请耐心等待发布者审核。确认接单后，系统将锁定该任务，请务必在规定时间内开始执行。'),
-                          _buildRuleItem('02', '服务执行要求', '到达指定地点后需通过App签到。执行过程中请保持专业，按要求记录服务时长，并确保服务质量符合发布者预期。'),
-                          _buildRuleItem('03', '隐私与保密', '作为盲盒任务执行者，请严格保守任务细节及客户隐私。未经允许，不得向第三方透露任何任务相关信息。'),
-                          _buildRuleItem('04', '结算与评价', '任务完成后，发布者确认无误即会发放赏金。双方可进行互评，良好的信誉将有助于您获取更多高价值盲盒任务。'),
+                          _buildRuleItem('01', '任务申请与确认', '申请任务后，请耐心等待发布者确认。确认接单后，系统将锁定该任务，请务必在规定时间内开始执行。'),
+                          _buildRuleItem('02', '服务执行要求', '执行过程中请保持专业，完成任务要求，并确保服务质量符合发布者预期。'),
+                          _buildRuleItem('03', '隐私与保密', '作为任务执行者，请严格保守任务细节及客戶隐私。未经允许不得向第三方透露任何任务相关信息。'),
+                          _buildRuleItem('04', '结算与评价', '任务完成后，发布者确认无误即会发放报酬。双方可进行互评，良好的信誉将有助于您获取更多高价值。'),
 
                           const SizedBox(height: 10),
 
@@ -337,7 +338,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    '注：如遇突发情况无法执行，请至少提前2小时取消申请，以免影响您的信用评分。',
+                                    '注：如遇突发情况无法执行，请至少提前2小时取消任务，以免影响您的信用评分。',
                                     style: TextStyle(fontSize: 12, color: AppColor.primary),
                                   ),
                                 ),
@@ -369,7 +370,6 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                 color: Colors.white,
               ),
               child: Row(
-                // 保持与 ViewOrderScreen 一致的分布方式
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   // --- 左侧小按钮组 ---
@@ -456,7 +456,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
-                                    widget.order.hasApplied! ? '已申请' : L10n.of(context)!.apply,
+                                    widget.order.hasApplied! ? '已申请' : L10n.of(context)!.buyMystery,
                                   ),
                                   onPressed: widget.order.hasApplied!
                                       ? null

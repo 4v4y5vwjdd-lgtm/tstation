@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
+import '../../../l10n/l10n.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/network.dart';
@@ -46,12 +47,13 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
+        Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            '我的盲盒',
+          title:  Text(
+            L10n.of(context)!.takeMystery,
             style: TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -60,13 +62,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  // 返回 "我的"页面
-                  builder: (context) => const DealAppLayout(index: 4),
-                ),
-                (route) => false,
-              );
+              Navigator.of(context).pop();
             },
           ),
         ),

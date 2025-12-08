@@ -7,5 +7,11 @@ enum MysteryDealStatus{
   final String label;
   const MysteryDealStatus(this.id, this.label);
 
+  static  MysteryDealStatus fromId(int id) {
+    return MysteryDealStatus.values.firstWhere(
+          (status) => status.id == id,
+      orElse: () => MysteryDealStatus.pending,
+    );
+  }
 
 }

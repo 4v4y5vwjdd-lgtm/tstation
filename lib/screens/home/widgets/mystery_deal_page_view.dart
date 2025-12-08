@@ -134,9 +134,6 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
   }
 
   Widget _buildMysteryBoxCard(MysteryDeal deal) {
-    // 1. 获取屏幕宽度计算卡片内容宽度 (保持与 DealGrid 一致的比例)
-    // 注意：在 MasonryGridView 中宽度是自动分配的，但内部元素的约束可以用这个做参考
-    // 这里我们主要用于限制内部 Text 的最大宽度
     final width = MediaQuery.of(context).size.width * 0.42;
 
     // 2. 判断是否有图
@@ -161,7 +158,6 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
         child: InkWell(
           borderRadius: BorderRadius.circular(3),
           onTap: () async {
-            // ... 你的点击跳转逻辑保持不变 ...
             if (!_user.isLoggedIn) {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
@@ -222,25 +218,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                               ),
                             ),
                             // 盲盒标签
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  top: 4,
-                                  left: 4,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withOpacity(0.6),
-                                      borderRadius: BorderRadius.circular(3),
-                                    ),
-                                    child: const Text(
-                                      "Mystery",
-                                      style: TextStyle(color: Colors.white, fontSize: 8),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                            child: null,
                           ),
                         ],
                       ),

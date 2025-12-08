@@ -45,7 +45,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   final User user = GetIt.instance.get<User>();
   SalaryType _selectSalaryType = SalaryType.daily;
   List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
-  bool _isImageLoading = true; // 默认为 true，因为 PhotoFormField 初始化时会进行网络图片下载
+  bool _isImageLoading = true;
 
   /// 判断用户是否填写完毕
   bool get _canPost {
@@ -188,19 +188,35 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       images: await _getImagesBase64())
           .toJson()
         ..removeWhere((k, v) => v == null);
-      await MysteryApi.postDeal(body).then((id) {
-        completer.complete(id);
-      });
-    } on InternetConnectionException catch (_) {
-      if (context.mounted) {
-        showNoInternetDialog(context: context);
+      if(widget.deal == null){
+        await MysteryApi.postDeal(body).then((id) {
+          completer.complete(id);
+        });
+      }else{
+        body['id'] = widget.deal!.id;
+        final deal = await MysteryApi.publishDeal(body);
+        completer.complete(deal.id);
+      }
+      if(context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Post Success')));
+          .showSnackBar(const SnackBar(content: Text('Post Success')));
+      }
+    }catch(e){
+      if(e is InternetConnectionException){
+        if (context.mounted) {
+          showNoInternetDialog(context: context);
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Post Fail')));
+          completer.complete(null);
+        }
+      } else if(e is TimeoutException){
+        if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
+        completer.complete(null);
+      }else{
+        AppToast.alert(e.toString());
+        _logger.e(e.toString());
         completer.complete(null);
       }
-    } on TimeoutException catch (_) {
-      if (context.mounted) AppToast.alert(L10n.of(context)!.timeout);
-      completer.complete(null);
     }
     return completer.future;
   }
@@ -262,7 +278,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // 1. 标题
-                            _buildLabel("标题"),
+                            _buildLabel(L10n.of(context)!.title),
                             TextFormField(
                               controller: _titleController,
                               maxLength: 50,
@@ -291,7 +307,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _buildLabel('金额/小时'),
+                                      _buildLabel(L10n.of(context)!.hourlyWage),
                                       TextFormField(
                                         controller: _priceController,
                                         keyboardType: TextInputType.number,
@@ -322,7 +338,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _buildLabel("最低服务时长"),
+                                      _buildLabel(L10n.of(context)!.miniDuration),
                                       TextFormField(
                                         controller: _minServiceController,
                                         keyboardType: TextInputType.number,
@@ -349,7 +365,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildLabel('最多参与人数'),
+                                _buildLabel(L10n.of(context)!.maxPeople),
                                 TextFormField(
                                   controller: _limitController,
                                   keyboardType: TextInputType.number,
@@ -482,7 +498,10 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   if (!context.mounted) return;
                                   context.loaderOverlay.hide();
                                 });
-                              }finally{
+                              }on Exception catch(e){
+                                _logger.e(e.toString());
+                              }
+                              finally{
                                 if(context.mounted) context.loaderOverlay.hide();
                               }
                             },

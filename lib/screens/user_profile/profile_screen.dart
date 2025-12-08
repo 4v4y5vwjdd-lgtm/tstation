@@ -1,18 +1,21 @@
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
+import '../../enums/mystery_deal_status.dart';
+import '../../enums/mystery_order_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
+import '../../models/address.dart';
 import '../../models/partner.dart';
 import '../../models/review.dart';
 import '../../models/translation.dart';
@@ -24,9 +27,11 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/icon_text_button.dart';
+import '../order/apis/mystery_api.dart';
+import '../order/apis/mystery_order_api.dart';
 import '../order/mystery_order_screen.dart';
 import '../order/order_screen.dart';
-
+import '../settings/info_edit/user_info_screen.dart';
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/do_mystery_screen.dart';
@@ -36,11 +41,10 @@ import 'deal_record/partner_post_deal_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'deal_record/post_mystery_screen.dart';
 import 'deal_record/static_records/rating_records_screen.dart';
-import '../settings/info_edit/user_info_screen.dart';
 import 'transaction_record/transactions_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
-
+final _logger = _getIt.get<Logger>();
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
 
@@ -49,21 +53,21 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen>
-    with SingleTickerProviderStateMixin  {
-  late final TabController _tabController = TabController(
-    length: 3,
-    vsync: this,
-    initialIndex: 1
-  );
-  late final PageController _pageController = PageController(
-    initialPage: 1
-  );
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin  {
+
+  @override
+  bool get wantKeepAlive => true;
+
+  late final TabController _tabController;
+  late final PageController _pageController;
   int _currentPage = 1;
   InfoPopupController? _controller;
 
   final User _user = _getIt.get<User>();
   Map<String, dynamic> count = {};
   Map<String, dynamic> score = {};
+  Map<MysteryDealStatus, int> _mysteryCount = {}; // 盲盒各状态数量
+  Map<MysteryOrderStatus, int> _orderCount = {};
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
@@ -87,8 +91,50 @@ class _UserProfileScreenState extends State<UserProfileScreen>
     return null;
   }
 
+  Widget? _mysteryBadgeContent(MysteryDealStatus status) {
+    if (_mysteryCount.keys.contains(status)) {
+      int count = _mysteryCount[status]!;
+      return Container(
+        alignment: Alignment.center,
+        width: 15,
+        height: 15,
+        child: Text(
+          count >= 100 ? '99+' : count.toString(),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+          ),
+        ),
+      );
+    }
+    return null;
+  }
+
+  Widget? _orderBadgeContent(MysteryOrderStatus status) {
+    if (_orderCount.keys.contains(status)) {
+      int count = _orderCount[status]!;
+      return Container(
+        alignment: Alignment.center,
+        width: 15,
+        height: 15,
+        child: Text(
+          count >= 100 ? '99+' : count.toString(),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+          ),
+        ),
+      );
+    }
+    return null;
+  }
+
   @override
   void initState() {
+    _tabController =
+        TabController(length: 3, vsync: this, initialIndex: _currentPage);
+
+    _pageController = PageController(initialPage: _currentPage);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_user.isLoggedIn) {
         await _user.fetchUserData(context);
@@ -112,8 +158,10 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       }
       await Future.delayed(Duration.zero, () async {
         count = await User.getStatusCount(id: _user.id!);
-        if (mounted)
+        updateMysteryCount();
+        if (mounted) {
           score = await Partner.fetchPartnerScores(context, id: _user.id!);
+        }
       });
       if (mounted) {
         setState(() {
@@ -122,6 +170,20 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       }
     });
     super.initState();
+
+  }
+
+  void updateMysteryCount()async{
+    try{
+      final newCount = await MysteryApi.getStatusCount();
+      final newOrderCount = await MysteryOrderApi.getStatusCount();
+      if(mounted){
+        _mysteryCount = newCount;
+        _orderCount = newOrderCount;
+      }
+    }catch(e){
+      _logger.d(e.toString());
+    }
   }
 
   void executePost(BuildContext context, PostMode mode) {
@@ -196,6 +258,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     // Dismiss popup when tap anywhere on screen other than the popup content
     return GestureDetector(
       onTap: () {
@@ -480,8 +543,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                             value: PostMode.buyTime,
                             child: Row(
                               children:  [
-                                // MAY_CHANGE 图标要换
-                                const Icon(Icons.edit, size: 18),
+                                const Icon(Icons.work_history, size: 18),
                                 const SizedBox(width: 8),
                                 Text(PostMode.buyTime.getLocalizedLabel(context)),
                               ],
@@ -491,8 +553,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                             value: PostMode.sellMystery,
                             child: Row(
                               children:  [
-                                // MAY_CHANGE 图标要换
-                                const Icon(Icons.lock_outline, size: 18),
+                                const Icon(Icons.view_in_ar, size: 18),
                                 const SizedBox(width: 8),
                                 Text(PostMode.sellMystery.getLocalizedLabel(context)),
                               ],
@@ -642,7 +703,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         tabs: [
                           Tab(
                             child: Text(
-                              L10n.of(context)!.sellMystery,
+                              L10n.of(context)!.mysteryList,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -653,7 +714,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                           ),
                           Tab(
                             child: Text(
-                              L10n.of(context)!.dealStatus,
+                              L10n.of(context)!.dealList,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -710,8 +771,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                         .spaceBetween,
                                     children: [
                                       Text(
-                                    // MAY_CHANGE 卖盲盒tab
-                                        /*L10n.of(context)!.postDeal*/'盲盒单',
+                                    //  卖盲盒tab
+                                        L10n.of(context)!.sellMystery2,
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 16,
@@ -780,6 +841,9 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             )
                                                 .then((value) {
                                               _controller?.dismissInfoPopup();
+                                              // 更新数量
+                                              if (!context.mounted) return;
+                                              updateMysteryCount();
                                             });
                                           },
                                           icon: Icon(
@@ -796,8 +860,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.dealerPost.name),
+                                          badgeContent: _mysteryBadgeContent(MysteryDealStatus.pending),
                                         ),
                                       ),
                                       // 待接单
@@ -840,9 +903,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // FIXME 修复与普通任务公用一个数据的问题
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.dealerApply.name),
+                                          badgeContent: _mysteryBadgeContent(MysteryDealStatus.post),
                                         ),
                                       ),
                                       // 待执行
@@ -873,7 +934,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '待执行',
+                                            '待執行',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -969,7 +1030,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                               ],
                             ),
                           ),
-                          //  接任务视图
+                          //  接盲盒视图
                           Container(
                             margin: const EdgeInsets.fromLTRB(15, 15, 15, 5),
                             padding: const EdgeInsets.fromLTRB(10, 5, 10, 10),
@@ -983,7 +1044,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                         .spaceBetween,
                                     children: [
                                       Text(
-                                        L10n.of(context)!.doDeal,
+                                        L10n.of(context)!.takeMystery,
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 16,
@@ -1059,10 +1120,11 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.doerApplying.name),
+                                          badgeContent: _orderBadgeContent(
+                                              MysteryOrderStatus.applying),
                                         ),
                                       ),
+
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1090,7 +1152,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.inProgress,
+                                            '待執行',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1128,15 +1190,15 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.confirming,
+                                            L10n.of(context)!.inProgress,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.doerPaying.name),
+                                            badgeContent: _orderBadgeContent(
+                                                MysteryOrderStatus.pending)
                                         ),
                                       ),
                                       SizedBox(
@@ -1166,15 +1228,15 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.pRate,
+                                            '待結算',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.doerRating.name),
+                                            badgeContent: _orderBadgeContent(
+                                                MysteryOrderStatus.settlement)
                                         ),
                                       ),
                                       SizedBox(
@@ -1204,15 +1266,15 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.pReply,
+                                            '已完成',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.doerReplying.name),
+                                          badgeContent: _orderBadgeContent(
+                                              MysteryOrderStatus.completed),
                                         ),
                                       ),
                                     ],

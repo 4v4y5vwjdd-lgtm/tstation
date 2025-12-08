@@ -237,7 +237,6 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   void dispose() {
     _tabController.dispose();
     _pageController.dispose();
-
     super.dispose();
   }
 
@@ -276,12 +275,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => const DealAppLayout(index: 4),
-          ),
-          (route) => false,
-        );
+        Navigator.of(context).pop(true);
         return true;
       },
       child: Scaffold(
@@ -291,12 +285,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => const DealAppLayout(index: 4),
-                ),
-                (route) => false,
-              );
+              // 使用 pop() 直接返回上一个路由
+              Navigator.of(context).pop(true);
             },
           ),
           title: Text(
@@ -370,7 +360,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                         ),
                         Tab(
                           child: Text(
-                            L10n.of(context)!.pComplete,
+                            '待執行',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColor.paragraph,
@@ -381,7 +371,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                         ),
                         Tab(
                           child: Text(
-                            L10n.of(context)!.pRate,
+                            '已完成',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColor.paragraph,
@@ -536,8 +526,18 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               }
               // 将order改为发布状态
               try{
+                final body = MysteryOrderRequest(
+                    title: deal.title,
+                    price: deal.price.toDouble(),
+                    salaryType: deal.salaryType,
+                    maxParticipants: deal.maxParticipants, // 改为无限制,可空
+                    minServiceDuration:deal.minServiceDuration,
+                    images: null) // 不更新图片
+                    .toJson()
+                  ..removeWhere((k, v) => v == null);
+                body['id'] = deal.id;
                 context.loaderOverlay.show();
-                await MysteryApi().publishDeal(context, id: deal.id).then((value){
+                await MysteryApi.publishDeal(body).then((value){
                   setState(() {
                     _dataSources[status]?.removeAt(index);
                   });
@@ -548,7 +548,10 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                         const PostMysteryScreen(tabIndex: 1)));
                   }
                 });
-              }finally{
+              }on Exception catch(e){
+                _logger.d(e.toString());
+              }
+              finally{
                 if(context.mounted) context.loaderOverlay.hide();
               }
 
@@ -556,8 +559,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             }
           ],
           buttonsTexts: [
-            L10n.of(context)!.deleteDeal,
-            L10n.of(context)!.editDeal,
+            L10n.of(context)!.deleteMystery,
+            L10n.of(context)!.editMystery,
             L10n.of(context)!.publish,
           ],
           buttonsColors: [
@@ -602,13 +605,14 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             L10n.of(context)!
                 .unpublish,
             '',
-            L10n.of(context)!
-                .editDeal,
+            '',
+            /*L10n.of(context)!
+                .editMystery,*/
           ],
           buttonsColors: [
             AppColor.paragraph,
             Colors.transparent,
-            AppColor.primary,
+            Colors.transparent,
           ],
           buttonOutlined: const [
             true,
@@ -635,27 +639,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               }
             },
             null,
-                !applied ? () async {
-              if (!applied) {
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => MysteryOrderScreen(deal: deal)));
-              } else {
-                genericDialog(
-                  context: context,
-                  title: L10n.of(context)!.cantEdit,
-                  msg: L10n.of(context)!.userApplying,
-                  buttonText: L10n.of(context)!.checkNow,
-                  onDismissed: () async {
-                  },
-                );
-                // TODO 修改盲盒申请页面
-                /*Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (context) => ApplicationSelectionScreen(order: deal),
-                      ),
-                    );*/
-              }
-            } : null,
+            null,
           ],
           //  待接单点击事件
           onTap: () {

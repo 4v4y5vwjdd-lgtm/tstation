@@ -22,12 +22,13 @@ class MysteryApi {
   static const _getDealsPath = '$_basePath/deals';
   static const _updateDealsPath = '$_basePath/update';
   static const _deleteDealPath = '$_basePath/delete/';
-  static const _publishDealPath = '$_basePath/publish/';
+  static const _publishDealPath = '$_basePath/publish';
   static const _closeDealPath = '$_basePath/close';
   static const _unpublishPath = '$_basePath/unpublish/';
   static const _priceUpdatePath = '$_basePath/price-update';
   static const _allPublishedPath = '$_basePath/all';
   static const _getMysteryDetails= '$_basePath/mysteryDetails';
+  static const _getStatusCount = '$_basePath/statusCount';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -93,15 +94,16 @@ class MysteryApi {
     }
   }
 
-  Future<void> publishDeal(BuildContext context,
-  {required int id}) async{
-    var res = await Api().get(path: _publishDealPath + id.toString());
+  // 从草稿发布
+  static Future<MysteryDeal> publishDeal(RequestBody request) async{
+    var res = await Api().post(path: _publishDealPath, payload: request);
     if(!(res?.success ?? false)){
       AppToast.alert(res?.message ?? '');
+      throw Exception(res?.message);
     }else{
-      if(context.mounted) {
-        AppToast.success(L10n.of(context)!.published);
-      }
+      _logger.d(res!.data!['mysteryDeal']);
+      final deal = MysteryDeal.fromJson(res.data!['mysteryDeal']);
+      return deal;
     }
   }
 
@@ -122,7 +124,7 @@ class MysteryApi {
       throw Exception(res?.message);
     }
   }
-
+  // 取消发布状态
   Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
     var res = await Api().get(path: _unpublishPath + id.toString());
     if(!(res?.success ?? false)){
@@ -173,5 +175,20 @@ class MysteryApi {
       return MysteryDeal.fromJson(res.data!['mysteryDeal']);
     }
     return null;
+  }
+  // 获取所有状态的数量
+  static Future<Map<MysteryDealStatus, int>> getStatusCount() async{
+    final res = await Api().get(path: _getStatusCount);
+    if(res?.success ?? false){
+      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
+      final result = counts.map((key, value) =>
+          MapEntry(MysteryDealStatus.fromId(int.parse(key)), value as int)
+      );
+
+      _logger.d(result);
+      return result;
+    }else{
+      throw Exception(res?.message);
+    }
   }
 }

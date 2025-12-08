@@ -25,6 +25,7 @@ class MysteryOrderApi{
   static const _doExecutingPath = '$_basePath/doExecuting';
   static const _doDisputePath = '$_basePath/dispute';
   static const _settledPath = '$_basePath/settle';
+  static const _getStatusCountPath = '$_basePath/getStatusCount';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -143,6 +144,22 @@ class MysteryOrderApi{
     if(res == null || !res.success) return null;
     _logger.d(res.data!['order']);
     return MysteryOrder.fromJson(res.data!['order']);
+  }
+
+  // 获取用户申请的各个状态的盲盒数量
+  static Future<Map<MysteryOrderStatus, int>> getStatusCount()async{
+    final res = await Api().get(path: _getStatusCountPath);
+    if(res?.success ?? false){
+      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
+
+      final result = counts.map((key, value) =>
+          MapEntry(MysteryOrderStatus.fromId(int.parse(key)), value as int)
+      );
+      _logger.d(result);
+      return result;
+    }else{
+      throw Exception(res?.message);
+    }
   }
 
   static RequestBody makeRequestForApply(

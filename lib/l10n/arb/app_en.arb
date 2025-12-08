@@ -458,10 +458,20 @@
   "all2": "All of ",
   "popularTags": "Popular Tags",
   "buyTime": "Buy Time",
-  "sellMystery": "Sell Mystery Boxes",
+  "sellMystery": "Publish Mystery Boxes",
+  "sellMystery2": "Publish Mystery Boxes",
   "online": "Online",
    "offline": "Offline",
    "person": "Person",
    "enterPrise": "EnterPrise",
-   "welfare": "Public Welfare"
+   "welfare": "Public Welfare",
+   "mysteryList": "Mystery List",
+   "dealList": "Deal List",
+   "takeMystery": "Take Mystery",
+  "hourlyWage": "Hourly Wage",
+  "miniDuration": "Minimum Duration",
+  "maxPeople": "Maximum Number Of People",
+  "deleteMystery": "Delete Mystery",
+  "editMystery": "Edit Mystery",
+  "buyMystery": "Buy Mystery"
 }

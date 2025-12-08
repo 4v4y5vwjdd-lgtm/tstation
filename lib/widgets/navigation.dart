@@ -441,7 +441,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 ),
               ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        body: pages[_currentIndex],
+        // body: pages[_currentIndex],
+        body: IndexedStack(
+          index: _currentIndex,
+          children: pages, // 保持 pages 列表中的所有 Widget
+        ),
         resizeToAvoidBottomInset: _currentIndex == 0 ? false : true,
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
@@ -638,17 +642,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         case 1:
           if (!context.mounted) return;
           // To pass in the last index for the search page
-          Navigator.of(context).pushAndRemoveUntil(
-            PageRouteBuilder(
-              pageBuilder: (context, animation1, animation2) => DealAppLayout(
-                index: 1,
-                lastIndex: Global.lastIndex,
-              ),
-              transitionDuration: Duration.zero,
-              reverseTransitionDuration: Duration.zero,
-            ),
-            (route) => false,
-          );
+          // 取消清除所有路由,避免清除其他页面的状态
+          // Navigator.of(context).pushAndRemoveUntil(
+          //   PageRouteBuilder(
+          //     pageBuilder: (context, animation1, animation2) => DealAppLayout(
+          //       index: 1,
+          //       lastIndex: Global.lastIndex,
+          //     ),
+          //     transitionDuration: Duration.zero,
+          //     reverseTransitionDuration: Duration.zero,
+          //   ),
+          //   (route) => false,
+          // );
           break;
         case 2:
           await _user.updateUserStatus();
