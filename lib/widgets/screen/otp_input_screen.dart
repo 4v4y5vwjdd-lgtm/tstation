@@ -162,8 +162,8 @@ class _OtpInputScreenState extends State<OtpInputScreen> {
                       ),
                       child: Pinput(
                         autofocus: true,
-                        listenForMultipleSmsOnAndroid: true,
-                        androidSmsAutofillMethod: AndroidSmsAutofillMethod.smsUserConsentApi,
+                        //listenForMultipleSmsOnAndroid: true,
+                        //androidSmsAutofillMethod: AndroidSmsAutofillMethod.smsUserConsentApi,
                         forceErrorState: !validate,
                         length: 6,
                         defaultPinTheme: defaultPinTheme,
