@@ -68,8 +68,8 @@ android {
 
         // Storage permission for Android 13 or higher
         // See: https://github.com/flutter-package/images_picker/issues/92#issuecomment-1291927993
-        targetSdkVersion 34
-        compileSdkVersion 34
+        targetSdkVersion 36
+        compileSdkVersion 36
         
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
