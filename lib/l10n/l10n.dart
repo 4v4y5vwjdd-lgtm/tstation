@@ -2937,6 +2937,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Buy Mystery'**
   String get buyMystery;
+
+  /// No description provided for @mysteryDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Draft'**
+  String get mysteryDraft;
+
+  /// No description provided for @mysteryPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Published'**
+  String get mysteryPublished;
+
+  /// No description provided for @mysteryArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Archived'**
+  String get mysteryArchived;
+
+  /// No description provided for @noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No Limit'**
+  String get noLimit;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

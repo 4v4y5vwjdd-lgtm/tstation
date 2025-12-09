@@ -1496,4 +1496,16 @@ class L10nEn extends L10n {
 
   @override
   String get buyMystery => 'Buy Mystery';
+
+  @override
+  String get mysteryDraft => 'Mystery Draft';
+
+  @override
+  String get mysteryPublished => 'Mystery Published';
+
+  @override
+  String get mysteryArchived => 'Mystery Archived';
+
+  @override
+  String get noLimit => 'No Limit';
 }

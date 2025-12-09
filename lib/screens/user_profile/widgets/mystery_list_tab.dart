@@ -5,14 +5,17 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
+import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../../payment_method_screen.dart';
 import '../deal_record/application_selection/mystery_accept_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';
+import '../mystery_deal_record/mystery_not_complete_screen.dart';
 import 'universal_order_detail_page.dart';
 
 /// 玩盲盒通用tab页面(用于玩盲盒页面)
@@ -150,97 +153,97 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         separatorBuilder: (c, i) => const SizedBox(height: 16),
         itemBuilder: (context, index) {
           // return _buildOrderCard(_dataList[index],index);
-          return UniversalOrderDetailPage(order: _dataList[index], isPublisher: false, actionButtons: [],);
+          return UniversalOrderDetailPage(order: _dataList[index], isPublisher: false, actionButtons: _buildActionButtons(context, _dataList[index], index),);
         },
       ),
     );
   }
 
   //
-  Widget _buildOrderCard(MysteryOrder item, int index) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. 顶部发布者行
-          _buildHeaderRow(item),
-          const SizedBox(height: 12),
-
-          // 2. 标题
-          Text(item.mysteryTitle ?? '',
-              maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-
-          // 3. 详情块
-          _buildDetailBlock(item),
-          const SizedBox(height: 16),
-          // 争议部分
-          if (item.disputeContent != null) ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                  color: AppColor.paragraph,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColor.paragraph)
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text("争议:", style: TextStyle(fontSize: 11, color:Colors.red, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.disputeContent!,
-                    style: TextStyle(fontSize: 12, color: AppColor.primary),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          const Divider(height: 1),
-          const SizedBox(height: 12),
-
-          // 4. 底部：报价与操作按钮
-          Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text("我的报价", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                  Text(
-                    priceFormat(price: item.price, locale: AppLocalization.currentLocale!, context: context),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
-                  ),
-                ],
-              ),
-
-              const Spacer(),
-
-
-
-              // 动态生成按钮
-              ..._buildActionButtons(item, index),
-            ],
-          )
-        ],
-      ),
-    );
-  }
+  // Widget _buildOrderCard(MysteryOrder item, int index) {
+  //   return Container(
+  //     padding: const EdgeInsets.all(16),
+  //     decoration: BoxDecoration(
+  //       color: Colors.white,
+  //       borderRadius: BorderRadius.circular(12),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: Colors.grey.withOpacity(0.1),
+  //           spreadRadius: 1,
+  //           blurRadius: 5,
+  //           offset: const Offset(0, 2),
+  //         ),
+  //       ],
+  //     ),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         // 1. 顶部发布者行
+  //         _buildHeaderRow(item),
+  //         const SizedBox(height: 12),
+  //
+  //         // 2. 标题
+  //         Text(item.mysteryTitle ?? '',
+  //             maxLines: 2, overflow: TextOverflow.ellipsis,
+  //             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+  //         const SizedBox(height: 12),
+  //
+  //         // 3. 详情块
+  //         _buildDetailBlock(item),
+  //         const SizedBox(height: 16),
+  //         // 争议部分
+  //         if (item.disputeContent != null) ...[
+  //           Container(
+  //             width: double.infinity,
+  //             padding: const EdgeInsets.all(10),
+  //             decoration: BoxDecoration(
+  //                 color: AppColor.paragraph,
+  //                 borderRadius: BorderRadius.circular(8),
+  //                 border: Border.all(color: AppColor.paragraph)
+  //             ),
+  //             child: Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 const Text("争议:", style: TextStyle(fontSize: 11, color:Colors.red, fontWeight: FontWeight.bold)),
+  //                 const SizedBox(height: 4),
+  //                 Text(
+  //                   item.disputeContent!,
+  //                   style: TextStyle(fontSize: 12, color: AppColor.primary),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //           const SizedBox(height: 12),
+  //         ],
+  //         const Divider(height: 1),
+  //         const SizedBox(height: 12),
+  //
+  //         // 4. 底部：报价与操作按钮
+  //         Row(
+  //           children: [
+  //             Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 const Text("我的报价", style: TextStyle(fontSize: 10, color: Colors.grey)),
+  //                 Text(
+  //                   priceFormat(price: item.price, locale: AppLocalization.currentLocale!, context: context),
+  //                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
+  //                 ),
+  //               ],
+  //             ),
+  //
+  //             const Spacer(),
+  //
+  //
+  //
+  //             // 动态生成按钮
+  //             ..._buildActionButtons(item, index),
+  //           ],
+  //         )
+  //       ],
+  //     ),
+  //   );
+  // }
 
   // 顶部和详情块
   Widget _buildHeaderRow(MysteryOrder item) {
@@ -269,7 +272,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     );
   }
 
-  List<Widget> _buildActionButtons(MysteryOrder item, int index) {
+  List<Widget> _buildActionButtons(BuildContext context, MysteryOrder item, int index) {
     // 1. 申请中 (Applying) -> 取消申请
     if (widget.status == MysteryOrderStatus.applying) {
       return [
@@ -292,7 +295,16 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       return [
         // 争议按钮
         OutlinedButton(
-          onPressed: () => _showDisputeDialog(item.id, index),
+          onPressed: () async {
+            MysteryDeal deal = await MysteryApi.getDealById(id: item.mysteryId);
+            if(context.mounted ) {
+              Navigator.of(context).push(
+              MaterialPageRoute(
+                  builder: (context) =>MysteryNotCompleteScreen(order: item, deal: deal,)
+              )
+            );
+            }
+          },
           style: OutlinedButton.styleFrom(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             side: const BorderSide(color: Colors.red), // 争议用红色警示
@@ -307,7 +319,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             _handleSettleOrder(item, index);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green, // 结算用绿色表示成功
+            backgroundColor: AppColor.primary, // 结算用绿色表示成功
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           ),

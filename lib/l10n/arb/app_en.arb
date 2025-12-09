@@ -473,5 +473,9 @@
   "maxPeople": "Maximum Number Of People",
   "deleteMystery": "Delete Mystery",
   "editMystery": "Edit Mystery",
-  "buyMystery": "Buy Mystery"
+  "buyMystery": "Buy Mystery",
+  "mysteryDraft": "Mystery Draft",
+  "mysteryPublished": "Mystery Published",
+  "mysteryArchived": "Mystery Archived",
+  "noLimit": "No Limit"
 }

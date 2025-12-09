@@ -33,7 +33,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
   @override
   void initState() {
     super.initState();
-    // 初始化 5 个 Tab
+    // 初始化  Tab
     _tabController = TabController(length: _tabs.length, vsync: this, initialIndex: widget.tabIndex);
   }
 

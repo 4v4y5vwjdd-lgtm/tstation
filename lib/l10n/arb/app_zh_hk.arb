@@ -474,5 +474,9 @@
   "maxPeople": "最多人數",
   "deleteMystery": "刪除盲盒",
   "editMystery": "編輯盲盒",
-  "buyMystery": "買盲盒"
+  "buyMystery": "買盲盒",
+  "mysteryDraft": "待上綫",
+  "mysteryPublished": "已上綫",
+  "mysteryArchived": "已下架",
+  "noLimit": "無限制"
 }

@@ -41,6 +41,8 @@ import 'deal_record/partner_post_deal_screen.dart';
 import 'deal_record/post_deal_records_screen.dart';
 import 'deal_record/post_mystery_screen.dart';
 import 'deal_record/static_records/rating_records_screen.dart';
+import 'mystery_deal_record/mystery_all_application.dart';
+import 'mystery_deal_record/mystery_all_record.dart';
 import 'transaction_record/transactions_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -68,6 +70,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
   Map<String, dynamic> score = {};
   Map<MysteryDealStatus, int> _mysteryCount = {}; // 盲盒各状态数量
   Map<MysteryOrderStatus, int> _orderCount = {};
+  Map<MysteryOrderStatus, int> _mOrderCount = {};
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
@@ -75,56 +78,47 @@ class _UserProfileScreenState extends State<UserProfileScreen>
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
       int count = _user.statusCount[status];
-      return Container(
-        alignment: Alignment.center,
-        width: 15,
-        height: 15,
-        child: Text(
-          count >= 100 ? '99+' : count.toString(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12,
-          ),
-        ),
-      );
+      return _getBadgeContent(count);
     }
     return null;
+  }
+
+  Widget _getBadgeContent(int count){
+    return Container(
+      alignment: Alignment.center,
+      width: 15,
+      height: 15,
+      child: Text(
+        count >= 100 ? '99+' : count.toString(),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+        ),
+      ),
+    );
   }
 
   Widget? _mysteryBadgeContent(MysteryDealStatus status) {
     if (_mysteryCount.keys.contains(status)) {
       int count = _mysteryCount[status]!;
-      return Container(
-        alignment: Alignment.center,
-        width: 15,
-        height: 15,
-        child: Text(
-          count >= 100 ? '99+' : count.toString(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12,
-          ),
-        ),
-      );
+      return _getBadgeContent(count);
+    }
+    return null;
+  }
+ // 更新申请的订单各个状态数量
+  Widget? _orderBadgeContent(MysteryOrderStatus status) {
+    if (_orderCount.keys.contains(status)) {
+      int count = _orderCount[status]!;
+      return _getBadgeContent(count);
     }
     return null;
   }
 
-  Widget? _orderBadgeContent(MysteryOrderStatus status) {
-    if (_orderCount.keys.contains(status)) {
-      int count = _orderCount[status]!;
-      return Container(
-        alignment: Alignment.center,
-        width: 15,
-        height: 15,
-        child: Text(
-          count >= 100 ? '99+' : count.toString(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12,
-          ),
-        ),
-      );
+  // 更新收到的订单你各个状态数量
+  Widget? _myOrderBadgeContent(MysteryOrderStatus status){
+    if (_mOrderCount.keys.contains(status)) {
+      int count = _mOrderCount[status]!;
+      return _getBadgeContent(count);
     }
     return null;
   }
@@ -173,16 +167,45 @@ class _UserProfileScreenState extends State<UserProfileScreen>
 
   }
 
-  void updateMysteryCount()async{
-    try{
-      final newCount = await MysteryApi.getStatusCount();
-      final newOrderCount = await MysteryOrderApi.getStatusCount();
-      if(mounted){
+  void updateMysteryCount() async {
+    Map<MysteryDealStatus, int> newCount = {};
+    Map<MysteryOrderStatus, int> newOrderCount = {};
+    Map<MysteryOrderStatus, int> newMOrderCount = {};
+    // 并行更新,同时避免一个请求失败,其他的都请求失败.
+    await Future.wait([
+      // 更新发布盲盒各个状态数量
+      () async {
+        try {
+          newCount = await MysteryApi.getStatusCount();
+        } catch (e) {
+          _logger.d('mysteryCount 失败: $e');
+        }
+      }(),
+      // 更新申请的订单各个状态数量
+      () async {
+        try {
+          newOrderCount = await MysteryOrderApi.getStatusCount();
+        } catch (e) {
+          _logger.d('orderCount 失败: $e');
+        }
+      }(),
+      // 更新收到的订单你各个状态数量
+      () async {
+        try {
+          newMOrderCount = await MysteryOrderApi.getReceivedOrderStatusCount();
+        } catch (e) {
+          _logger.d('mOrderCount 失败: $e');
+        }
+      }(),
+    ]);
+
+    // 统一更新 UI（只调用一次 setState）
+    if (mounted) {
+      setState(() {
         _mysteryCount = newCount;
         _orderCount = newOrderCount;
-      }
-    }catch(e){
-      _logger.d(e.toString());
+        _mOrderCount = newMOrderCount;
+      });
     }
   }
 
@@ -197,7 +220,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
     }
   }
 
-  /// 买时间分布
+  /// 买时间
   /// buy Time Post
   ///
   void buyTimePost(BuildContext context) async {
@@ -779,7 +802,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                      // TODO 全部记录按钮处理
+                                      //  全部记录按钮处理
                                       TextButton(
                                         // Disable splash
                                         style: ButtonStyle(
@@ -793,9 +816,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                                 .push(
                                               MaterialPageRoute(
                                                 builder: (context) =>
-                                                const AllRecordScreen(
-                                                  isPost: true,
-                                                ),
+                                                const MysteryAllRecord(),
                                               ),
                                             )
                                                 .then((value) {
@@ -941,9 +962,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // FIXME 修复与普通任务公用一个数据的问题
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.dealerWaiting.name),
+                                          badgeContent: _myOrderBadgeContent(
+                                              MysteryOrderStatus.pending),
                                         ),
                                       ),
                                       // 已完成
@@ -981,8 +1001,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.dealerRate.name),
+                                          badgeContent: _myOrderBadgeContent(
+                                              MysteryOrderStatus.completed),
                                         ),
                                       ),
                                       // 回应/失败
@@ -1020,8 +1040,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.dealerReply.name),
+                                          badgeContent: _myOrderBadgeContent(
+                                              MysteryOrderStatus.debatable),
                                         ),
                                       ),
                                     ],
@@ -1058,9 +1078,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               .push(
                                             MaterialPageRoute(
                                               builder: (context) =>
-                                              const AllRecordScreen(
-                                                isPost: false,
-                                              ),
+                                              const MysteryAllApplication(),
                                             ),
                                           )
                                               .then((value) {
@@ -1124,7 +1142,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               MysteryOrderStatus.applying),
                                         ),
                                       ),
-
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1159,8 +1176,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
-                                          // badgeContent: _badgeContent(
-                                          //     OrderStatus.doerProcessing.name),
+                                          badgeContent: _orderBadgeContent(
+                                              MysteryOrderStatus.pending),
                                         ),
                                       ),
                                       SizedBox(
@@ -1198,7 +1215,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                             badgeContent: _orderBadgeContent(
-                                                MysteryOrderStatus.pending)
+                                                MysteryOrderStatus.executing)
                                         ),
                                       ),
                                       SizedBox(

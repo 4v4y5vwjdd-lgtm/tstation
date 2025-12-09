@@ -1477,6 +1477,18 @@ class L10nZh extends L10n {
 
   @override
   String get buyMystery => '买盲盒';
+
+  @override
+  String get mysteryDraft => '待上线';
+
+  @override
+  String get mysteryPublished => '已上线';
+
+  @override
+  String get mysteryArchived => '已下架';
+
+  @override
+  String get noLimit => '无限制';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2954,4 +2966,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get buyMystery => '買盲盒';
+
+  @override
+  String get mysteryDraft => '待上綫';
+
+  @override
+  String get mysteryPublished => '已上綫';
+
+  @override
+  String get mysteryArchived => '已下架';
+
+  @override
+  String get noLimit => '無限制';
 }

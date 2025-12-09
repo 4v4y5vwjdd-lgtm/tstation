@@ -1,11 +1,14 @@
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/service_type.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 
 /// 盲盒订单通用卡片
@@ -29,7 +32,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
     final userLabel = isPublisher ? "申请人" : "发布者";
 
     return GestureDetector(
-      onTap: onTap, // ✅ 点击整个卡片，跳转到详情页看全文
+      onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
@@ -52,7 +55,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             const SizedBox(height: 12),
 
             // 2. 盲盒关联信息
-            _buildMysteryContext(),
+            _buildMysteryContext(context),
             const SizedBox(height: 12),
 
             // 3. 核心参数
@@ -61,12 +64,12 @@ class UniversalOrderDetailPage extends StatelessWidget {
               children: [
                 _buildInfoItem("服务人数", "${order.applicantCount}人"),
                 _buildInfoItem("服务时长", "${order.applicantTime}小时"),
-                _buildInfoItem("服务形式", ServiceType.fromId(order.serviceType).label),
+                _buildInfoItem("服务形式", ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
               ],
             ),
             const SizedBox(height: 12),
 
-            // ✅ 4. 文本摘要区域 (新增部分)
+            // 文本摘要区域
             _buildTextPreview(),
 
             const SizedBox(height: 12),
@@ -81,7 +84,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                   children: [
                     const Text("报价", style: TextStyle(fontSize: 10, color: Colors.grey)),
                     Text(
-                      "¥${order.price.toStringAsFixed(2)}",
+                      priceFormat(price: order.price, locale: AppLocalization.getCurrentLocale(context), context: context),
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
                     ),
                   ],
@@ -96,7 +99,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
     );
   }
 
-  // ✅ 新增：构建文本摘要
+  // 构建文本摘要
   Widget _buildTextPreview() {
     // 如果既没有申请说明，也没有特殊要求，返回空
     if ((order.applicantContent == null || order.applicantContent!.isEmpty) &&
@@ -108,7 +111,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9), // 非常浅的灰色背景
+        color: const Color(0xFFF9F9F9),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.grey.shade200),
       ),
@@ -118,19 +121,19 @@ class UniversalOrderDetailPage extends StatelessWidget {
           // 4.1 申请说明摘要
           if (order.applicantContent != null && order.applicantContent!.isNotEmpty)
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start, // 对齐顶部
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(top: 2.0), // 微调图标对齐
+                  padding: EdgeInsets.only(top: 2.0),
                   child: Icon(Icons.description_outlined, size: 14, color: Colors.grey),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    "${order.applicantContent}", // 显示内容
+                    '${order.applicantContent}',
                     style: const TextStyle(fontSize: 13, color: Colors.black87),
-                    maxLines: 1, // ✅ 关键：只显示一行
-                    overflow: TextOverflow.ellipsis, // ✅ 关键：多出部分显示 ...
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -147,17 +150,17 @@ class UniversalOrderDetailPage extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 2.0),
-                  child: Icon(Icons.warning_amber_rounded, size: 14, color: Colors.deepOrange),
+                 Padding(
+                  padding: const EdgeInsets.only(top: 2.0),
+                  child: Icon(Icons.warning_amber_rounded, size: 14, color: AppColor.warning),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     '特殊要求: ${order.applicantRequire}',
-                    style: const TextStyle(fontSize: 13, color: Colors.deepOrange), // 用醒目颜色
-                    maxLines: 1, // ✅ 关键：只显示一行
-                    overflow: TextOverflow.ellipsis, // ✅ 关键：...
+                    style:  TextStyle(fontSize: 13, color: AppColor.warning), // 用醒目颜色
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -210,7 +213,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
   }
 
   // 构建关联盲盒的上下文块
-  Widget _buildMysteryContext() {
+  Widget _buildMysteryContext(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
@@ -226,7 +229,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
               Icon(Icons.inventory_2_outlined, size: 14, color: AppColor.primary),
               const SizedBox(width: 6),
               Text(
-                  "关联盲盒",
+                  L10n.of(context)!.title,
                   style: TextStyle(fontSize: 11, color: AppColor.primary, fontWeight: FontWeight.bold)
               ),
             ],
@@ -236,7 +239,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             order.mysteryTitle??'', // 盲盒标题
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: Colors.black87),
+            style:  TextStyle(fontSize: 13, color: AppColor.title),
           ),
         ],
       ),

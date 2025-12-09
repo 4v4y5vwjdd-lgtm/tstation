@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
 import '../../../enums/mystery_order_status.dart';
+import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../services/api.dart';
@@ -19,13 +20,15 @@ class MysteryOrderApi{
   static const _applyPath = '$_basePath/apply';
   static const _getApplicantsPath = '$_basePath/applicants';
   static const _acceptPath = '$_basePath/accept/';
-  static const _getOrdersByStatusPath = '$_basePath/orders';
+  static const _getOrdersPath = '$_basePath/orders';
   static const _getMyOrdersByStatusPath = '$_basePath/myOrders';
   static const _finishedPath = '$_basePath/finished';
   static const _doExecutingPath = '$_basePath/doExecuting';
   static const _doDisputePath = '$_basePath/dispute';
   static const _settledPath = '$_basePath/settle';
   static const _getStatusCountPath = '$_basePath/getStatusCount';
+  static const _getReceivedOrderStatusCountPath = '$_basePath/getReceivedOrderStatusCount';
+  static const _submitDisputePath = '$_basePath/submitDispute';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -75,7 +78,7 @@ class MysteryOrderApi{
       'page':page.toString(),
     };
     var res = await Api().get(
-      path:'$_getOrdersByStatusPath/${status.id}',
+      path:'$_getOrdersPath/${status.id}',
       queries:request,
     );
     if (res?.success ?? false) {
@@ -159,6 +162,65 @@ class MysteryOrderApi{
       return result;
     }else{
       throw Exception(res?.message);
+    }
+  }
+
+  // 获取用户订单的各个状态的盲盒数量
+  static Future<Map<MysteryOrderStatus, int>> getReceivedOrderStatusCount()async{
+    final res = await Api().get(path: _getReceivedOrderStatusCountPath);
+    if(res?.success ?? false){
+      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
+
+      final result = counts.map((key, value) =>
+          MapEntry(MysteryOrderStatus.fromId(int.parse(key)), value as int)
+      );
+      _logger.d(result);
+      return result;
+    }else{
+      throw Exception(res?.message);
+    }
+  }
+
+  // 获取所有我申请的订单
+  static Future<PaginatedData<List<MysteryOrder>>?> getMyAppliedOrders(
+      {required int page}) async{
+
+    final request = {
+      'page':page.toString(),
+    };
+    var res = await Api().get(
+      path:_getOrdersPath,
+      queries:request,
+    );
+    if (res?.success ?? false) {
+      _logger.d(res!.data!['orders']['data']);
+      return PaginatedData.fromDealResponse(res.data!['orders'], [
+        for (var mysteryOrder in res.data!['orders']['data'])
+          MysteryOrder.fromJson(mysteryOrder)
+      ]);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
+  // 发起争议
+  static Future<MysteryNotComplete?> notCompletedOrder({
+    required int id,
+    String? comment,
+    required String reasonId,
+  }) async {
+    var res = await Api().post(path: _submitDisputePath, payload: {
+      'id': id,
+      'comment': comment,
+      'reason_id': reasonId,
+    });
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
+      return MysteryNotComplete.fromJson(res!.data!);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
     }
   }
 

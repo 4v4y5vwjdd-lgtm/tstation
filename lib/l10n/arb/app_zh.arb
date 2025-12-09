@@ -474,5 +474,9 @@
   "maxPeople": "最多人数",
   "deleteMystery": "删除盲盒",
   "editMystery": "编辑盲盒",
-  "buyMystery": "买盲盒"
+  "buyMystery": "买盲盒",
+  "mysteryDraft": "待上线",
+  "mysteryPublished": "已上线",
+  "mysteryArchived": "已下架",
+  "noLimit": "无限制"
 }

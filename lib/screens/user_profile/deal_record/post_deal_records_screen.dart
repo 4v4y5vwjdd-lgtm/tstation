@@ -223,7 +223,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
             },
           ),
           title: Text(
-            L10n.of(context)!.sellMystery,
+            L10n.of(context)!.postDeal,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,

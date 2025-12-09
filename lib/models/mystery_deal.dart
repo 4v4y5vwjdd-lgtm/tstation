@@ -115,8 +115,7 @@ class MysteryDeal {
             : (json['cancel_applications'] as List)
                 .map((e) => Map<String, num>.from(e))
                 .toList(),
-        statusId: json['deal_status_id'] ??
-            (json['status'] == null ? null : json['status']['id']),
+        statusId: json['status'],
         acceptStatusId: json['accept_status_id'] ??
             (json['accept_status'] == null
                 ? null

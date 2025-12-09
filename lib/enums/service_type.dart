@@ -33,7 +33,7 @@ extension OrderStatusLocalized on ServiceType {
       case ServiceType.offline:
         return L10n.of(context)!.offline;
       case ServiceType.noLimit:
-        return 'NoLimit';
+        return L10n.of(context)!.noLimit;
     }
   }
 }
