@@ -318,33 +318,34 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           const SizedBox(height: 10), // 间距稍微调小一点，紧凑一些
 
                           // 规则列表内容 (保持不变)
-                          _buildRuleItem('01', '任务申请与确认', '申请任务后，请耐心等待发布者确认。确认接单后，系统将锁定该任务，请务必在规定时间内开始执行。'),
-                          _buildRuleItem('02', '服务执行要求', '执行过程中请保持专业，完成任务要求，并确保服务质量符合发布者预期。'),
-                          _buildRuleItem('03', '隐私与保密', '作为任务执行者，请严格保守任务细节及客戶隐私。未经允许不得向第三方透露任何任务相关信息。'),
-                          _buildRuleItem('04', '结算与评价', '任务完成后，发布者确认无误即会发放报酬。双方可进行互评，良好的信誉将有助于您获取更多高价值。'),
+                          _buildRuleItem('01', '内容保密', '申請者提交的盲盒内容在发布者接单前将完全隐藏。请务必清晰、具体地描述盲盒要求。'),
+                          _buildRuleItem('02', '合理与尊重', '盲合内容务必合法合规、不能提岀侵犯他人权益或明显超出常理的要求。盲盒机制基于互信，请尊重对方的时间与劳动，避免恶意或戏谑性申请。'),
+                          _buildRuleItem('03', '修改与撤回', '申请提交后不可修改内容。若发布者尚未接单，您可随时撤回。若对方已接单，请勿无故拒付报酬。频繁取消或拒付将影响您的信用评分，限制未来申请权限。'),
+                          _buildRuleItem('04', '报酬与支付', '双方一经确认交易，提出者需预付任务报酬。一旦发布者完成任务并提交成果，由提出者负责审核并在规定时间内确认付款。若未及时操作，系统會自动放款，请确保预留验收时间。'),
 
                           const SizedBox(height: 10),
 
                           // 底部提示 (保持不变)
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: AppColor.primary.withOpacity(0.05),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.info_outline, size: 16, color: AppColor.primary),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    '注：如遇突发情况无法执行，请至少提前2小时取消任务，以免影响您的信用评分。',
-                                    style: TextStyle(fontSize: 12, color: AppColor.primary),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          // Container(
+                          //   padding: const EdgeInsets.all(12),
+                          //   decoration: BoxDecoration(
+                          //     color: AppColor.primary.withOpacity(0.05),
+                          //     borderRadius: BorderRadius.circular(8),
+                          //   ),
+                          //   child: Row(
+                          //     children: [
+                          //       Icon(Icons.info_outline, size: 16, color: AppColor.primary),
+                          //       const SizedBox(width: 8),
+                          //       Expanded(
+                          //         child: Text(
+                          //           // '注：如遇突发情况无法执行，请至少提前2小时取消任务，以免影响您的信用评分。',
+                          //           '',
+                          //           style: TextStyle(fontSize: 12, color: AppColor.primary),
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
                         ],
                       ),
                     ),
