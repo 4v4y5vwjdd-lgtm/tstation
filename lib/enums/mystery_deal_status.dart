@@ -22,9 +22,9 @@ extension MysteryDealStatusLocalized on MysteryDealStatus {
   String getLocalizedLabel(BuildContext context) {
     switch (this) {
       case MysteryDealStatus.pending:
-        return L10n.of(context)!.mysteryDraft;
+        return L10n.of(context)!.pPost;
       case MysteryDealStatus.post:
-        return L10n.of(context)!.mysteryPublished;
+        return L10n.of(context)!.pApply;
       case MysteryDealStatus.closed:
         return L10n.of(context)!.mysteryArchived;
     }

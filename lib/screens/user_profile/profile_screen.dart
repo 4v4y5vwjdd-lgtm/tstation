@@ -15,7 +15,7 @@ import '../../enums/order_status.dart';
 import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
-import '../../models/address.dart';
+import '../../main.dart';
 import '../../models/partner.dart';
 import '../../models/review.dart';
 import '../../models/translation.dart';
@@ -55,7 +55,7 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin  {
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin, RouteAware  {
 
   @override
   bool get wantKeepAlive => true;
@@ -122,6 +122,29 @@ class _UserProfileScreenState extends State<UserProfileScreen>
     }
     return null;
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) {
+      routeObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    super.didPopNext();
+    updateMysteryCount();
+  }
+
+
 
   @override
   void initState() {
@@ -778,7 +801,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                     },
                     scrollBehavior: DisableScrollGlow(),
                     children: [
-                      // 卖盲盒 TODO: 修改字符串以及完成全部记录的跳转页面
+                      // 卖盲盒
                       Column(
                         children: [
                           Container(
@@ -955,7 +978,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '待執行',
+                                            L10n.of(context)!.pComplete,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -963,7 +986,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                           badgeContent: _myOrderBadgeContent(
-                                              MysteryOrderStatus.pending),
+                                              MysteryOrderStatus.executing),
                                         ),
                                       ),
                                       // 已完成
@@ -1071,7 +1094,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                      // TODO 全部记录接任务
                                       TextButton(
                                         onPressed: () {
                                           Navigator.of(context)
@@ -1169,7 +1191,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '待執行',
+                                            L10n.of(context)!.inProgress,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1177,7 +1199,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                           badgeContent: _orderBadgeContent(
-                                              MysteryOrderStatus.pending),
+                                              MysteryOrderStatus.executing),
                                         ),
                                       ),
                                       SizedBox(
@@ -1207,7 +1229,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.inProgress,
+                                            L10n.of(context)!.confirming,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1215,7 +1237,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                             badgeContent: _orderBadgeContent(
-                                                MysteryOrderStatus.executing)
+                                                MysteryOrderStatus.settlement)
                                         ),
                                       ),
                                       SizedBox(
@@ -1245,7 +1267,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '待結算',
+                                            '已完成',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1253,7 +1275,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                             badgeContent: _orderBadgeContent(
-                                                MysteryOrderStatus.settlement)
+                                                MysteryOrderStatus.completed)
                                         ),
                                       ),
                                       SizedBox(
@@ -1283,7 +1305,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '已完成',
+                                            L10n.of(context)!.pReply,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1291,7 +1313,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                           badgeContent: _orderBadgeContent(
-                                              MysteryOrderStatus.completed),
+                                              MysteryOrderStatus.debatable),
                                         ),
                                       ),
                                     ],

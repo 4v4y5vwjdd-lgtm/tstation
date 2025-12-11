@@ -29,6 +29,7 @@ class MysteryOrderApi{
   static const _getStatusCountPath = '$_basePath/getStatusCount';
   static const _getReceivedOrderStatusCountPath = '$_basePath/getReceivedOrderStatusCount';
   static const _submitDisputePath = '$_basePath/submitDispute';
+  static const _cancelApplyPath = '$_basePath/cancelApply';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -217,10 +218,22 @@ class MysteryOrderApi{
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
-      return MysteryNotComplete.fromJson(res!.data!);
+      _logger.d(res!.data!);
+      return MysteryNotComplete.fromJson(res.data!);
     } else {
       AppToast.alert(res?.message ?? '');
       return null;
+    }
+  }
+
+  static Future<MysteryOrder> cancelApply({required int orderId})async{
+    final res = await Api().get(path: '$_cancelApplyPath/$orderId');
+    if(res?.success ?? false){
+      AppToast.success(res?.message??'');
+      _logger.d(res!.data!);
+      return MysteryOrder.fromJson(res.data!['order']);
+    }else{
+      throw Exception(res?.message ?? '');
     }
   }
 

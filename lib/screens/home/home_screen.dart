@@ -241,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           Tab(
                             child: Text(
-                              '接任务',
+                              L10n.of(context)!.apply,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColor.paragraph,

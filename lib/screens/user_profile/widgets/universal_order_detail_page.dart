@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:path/path.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/service_type.dart';
@@ -16,7 +16,8 @@ class UniversalOrderDetailPage extends StatelessWidget {
   final MysteryOrder order;
   final bool isPublisher; // true, 表示用户是发布者,显示申请者的个人信息
   final List<Widget> actionButtons;
-  final VoidCallback? onTap; // 点击卡片的回调，通常导航到详情页
+  final Function()? onTap;
+  final String? statusName;
 
   const UniversalOrderDetailPage({
     super.key,
@@ -24,6 +25,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
     required this.isPublisher,
     required this.actionButtons,
     this.onTap,
+    this.statusName,
   });
 
   @override
@@ -208,6 +210,19 @@ class UniversalOrderDetailPage extends StatelessWidget {
             ),
           ],
         ),
+        if(statusName != null)...[
+          const Spacer(),
+          Text(
+            statusName!,
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColor.title,
+              decoration: TextDecoration.underline,
+              decorationColor: Colors.red,
+              decorationThickness: 1.2,
+            ),
+          ),
+        ]
       ],
     );
   }

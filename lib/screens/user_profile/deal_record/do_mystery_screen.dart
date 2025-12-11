@@ -26,15 +26,13 @@ class DoMysteryScreen extends StatefulWidget {
 }
 
 class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+  late final TabController _tabController = TabController(
+      length: 5, vsync: this, initialIndex: widget.tabIndex);
 
-  final List<String> _tabs = ["申请中", "待执行", "执行中", "待结算", "已完成", '有争议'];
 
   @override
   void initState() {
     super.initState();
-    // 初始化  Tab
-    _tabController = TabController(length: _tabs.length, vsync: this, initialIndex: widget.tabIndex);
   }
 
   @override
@@ -93,7 +91,13 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                     fontSize: 12,
                     color: AppColor.paragraph,
                   ),
-                  tabs: _tabs.map((e) => Tab(text: e)).toList(),
+                  tabs: _buildTab([
+                  MysteryOrderStatus.applying.getLocalizedLabel(context),
+                    MysteryOrderStatus.executing.getLocalizedLabel(context),
+                    MysteryOrderStatus.settlement.getLocalizedLabel(context),
+                    MysteryOrderStatus.completed.getLocalizedLabel(context),
+                    MysteryOrderStatus.debatable.getLocalizedLabel(context)
+                    ])
                 ),
               ),
             ),
@@ -111,7 +115,6 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                           controller: _tabController,
                           children: const [
                             MysteryListTab(status: MysteryOrderStatus.applying),
-                            MysteryListTab(status: MysteryOrderStatus.pending),
                             MysteryListTab(status: MysteryOrderStatus.executing),
                             MysteryListTab(status: MysteryOrderStatus.settlement),
                             MysteryListTab(status: MysteryOrderStatus.completed),
@@ -129,6 +132,25 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
         ),
       ),
     );
+  }
+
+  List<Widget> _buildTab(List<String> labels){
+    List<Widget> tabs = [];
+    for(final label in labels){
+      tabs.add(Tab(
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColor.paragraph,
+          ),
+          softWrap: false,
+          overflow: TextOverflow.fade,
+        ),
+      )
+      );
+    }
+    return tabs;
   }
 
   void _reconnect(BuildContext context){

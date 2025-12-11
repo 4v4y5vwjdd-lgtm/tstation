@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path/path.dart';
 
 import '../../enums/applicant_type.dart';
 import '../../enums/service_type.dart';
@@ -92,10 +93,10 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     await MysteryOrderApi.apply(body).then((res){
       if(res){
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
+          ScaffoldMessenger.of(this.context).showSnackBar(
             const SnackBar(content: Text('申请提交成功！等待审核')),
           );
-          Navigator.of(context).push(
+          Navigator.of(this.context).push(
             MaterialPageRoute(
                 builder: (context) => const DoMysteryScreen(tabIndex: 0,)
             )
@@ -114,10 +115,9 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
   @override
   Widget build(BuildContext context) {
     // const int maxPeople = 10;
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text("提出申请"),
+        title:  Text(L10n.of(context)!.buyMystery),
         elevation: 0,
       ),
       body: Column(

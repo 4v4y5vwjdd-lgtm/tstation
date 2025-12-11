@@ -128,22 +128,6 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
           completer.complete(id);
         });
       } else {
-        // TODO 修改任务
-        if (widget.deal!.applicantsId != null &&
-            widget.deal!.applicantsId!.isNotEmpty) {
-
-          if(context.mounted){
-            context.loaderOverlay.hide();
-            genericDialog(
-                context: context,
-                title: L10n.of(context)!.cantEdit,
-                msg: L10n.of(context)!.checkNow,
-                onDismissed: () async {
-                  // TODO 弹窗关闭
-                });
-          }
-           completer.complete(null);
-        }
         await MysteryApi()
             .updateDeals(id: widget.deal!.id, requestBody: body)
             .then((id) {

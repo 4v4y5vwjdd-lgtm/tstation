@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../../enums/mystery_order_status.dart';
 import '../../../models/mystery_deal.dart';
+import '../../../styles/color.dart';
 import 'applicant_list_tab.dart';
 
 /// 申请管理页面
@@ -22,7 +24,7 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 6, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -60,14 +62,15 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
               unselectedLabelColor: Colors.grey,
               indicatorColor: Colors.black,
               indicatorSize: TabBarIndicatorSize.label,
-              tabs: const [
-                Tab(text: "申请中"),
-                Tab(text: "待执行"),
-                Tab(text: "执行中"),
-                Tab(text: "待结算"),
-                Tab(text: "已完成"),
-                Tab(text: "有争议"),
-              ],
+              tabs:
+                _buildTab([
+                  MysteryOrderStatus.applying.getLocalizedLabel(context),
+                  MysteryOrderStatus.executing.getLocalizedLabel(context),
+                  MysteryOrderStatus.settlement.getLocalizedLabel(context),
+                  MysteryOrderStatus.completed.getLocalizedLabel(context),
+                  MysteryOrderStatus.debatable.getLocalizedLabel(context)
+                ]),
+
             ),
           ),
         ),
@@ -75,7 +78,7 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
       body: Column(
         children: [
           // 顶部统计栏
-          Container(
+         /* Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: Colors.blue.shade50,
             width: double.infinity,
@@ -84,12 +87,12 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                 const Icon(Icons.info_outline, size: 16, color: Colors.blue),
                 const SizedBox(width: 8),
                 Text(
-                  "当前共有 $_totalApplicants 条相关记录",
+                  '当前共有 $_totalApplicants 条相关记录',
                   style: const TextStyle(color: Colors.blue, fontSize: 12),
                 ),
               ],
             ),
-          ),
+          ),*/
 
           // Tab 内容区域
           Expanded(
@@ -103,32 +106,32 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
                 // Tab 2: 待执行 (status = 2)
-                ApplicantListTab(
+               /* ApplicantListTab(
                   status: 2,
                   mysteryId: widget.deal.id,
                   onCountChanged: (count) => setState(() => _totalApplicants = count), // 已接受的数量通常单独统计，这里演示略
-                ),
+                ),*/
                 // Tab 3: 执行中 (status = 3)
                 ApplicantListTab(
-                  status: 3,
+                  status: MysteryOrderStatus.executing.id,
                   mysteryId: widget.deal.id,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
                 // Tab 1: 待结算 (status = 4)
                 ApplicantListTab(
-                  status: 4,
+                  status: MysteryOrderStatus.settlement.id,
                   mysteryId: widget.deal.id,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
                 // Tab 1: 已完成 (status = 5)
                 ApplicantListTab(
-                  status: 5,
+                  status: MysteryOrderStatus.completed.id,
                   mysteryId: widget.deal.id,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
                 // Tab 1: 有争议 (status = 6)
                 ApplicantListTab(
-                  status: 6,
+                  status: MysteryOrderStatus.debatable.id,
                   mysteryId: widget.deal.id,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
@@ -138,6 +141,25 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
         ],
       ),
     );
+  }
+
+  List<Widget> _buildTab(List<String> labels){
+    List<Widget> tabs = [];
+     for(final label in labels){
+       tabs.add(Tab(
+         child: Text(
+           label,
+           style: TextStyle(
+             fontSize: 12,
+             color: AppColor.paragraph,
+           ),
+           softWrap: false,
+           overflow: TextOverflow.fade,
+         ),
+       )
+       );
+     }
+     return tabs;
   }
 
   void _showFilterDialog() {

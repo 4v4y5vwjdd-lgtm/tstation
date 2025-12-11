@@ -1,21 +1,15 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
-import '../../../enums/applicant_type.dart';
 import '../../../enums/mystery_order_status.dart';
-import '../../../enums/service_type.dart';
-import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../styles/color.dart';
-import '../../../utils/package.dart';
+import '../../../utils/misc.dart';
 import '../../order/apis/mystery_order_api.dart';
-import '../widgets/mystery_order_card.dart';
+import '../widgets/universal_order_detail_page.dart';
 
 
 /// 申请人管理界面(申请中,待执行,执行中,待结算,已完成,有争议)
@@ -57,7 +51,6 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
     });
   }
 
-  // 模拟 API 请求
   Future<List<MysteryOrder>> _fetchData(int page) async {
     final res = await MysteryOrderApi.getApplicants(widget.mysteryId, widget.status, page);
     if(res == null){
@@ -110,8 +103,7 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
 
   @override
   Widget build(BuildContext context) {
-    super.build(context); // 必须调用 super.build
-
+    super.build(context);
     return SmartRefresher(
       enablePullDown: true,
       enablePullUp: true,
@@ -124,232 +116,13 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
         separatorBuilder: (c, i) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final item = _items[index];
-          return MysteryOrderCard(
-            item: item,
+          return UniversalOrderDetailPage(
+            order: item,
             actionButtons: _buildActionButtons(item, index),
+            isPublisher: true,
           );
         },
       ),
-    );
-  }
-
-  // 构建单个申请者卡片
-  Widget _buildApplicantCard(MysteryOrder item, int index) {
-    bool isApplying = item.orderStatus == MysteryOrderStatus.applying.id;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. 头部：头像、姓名、时间
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundImage: NetworkImage(item.applicant!.avatar),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.applicant!.username,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '申请于 ${timeAgoDisplay(item.updatedAt!)}',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-                    ),
-                  ],
-                ),
-              ),
-              // 类型标签
-              _buildTag(ApplicantType.fromId(item.applicantType).getLocalizedLabel(context), Colors.blue.shade50, Colors.blue),
-            ],
-          ),
-
-          const Divider(height: 24),
-
-          // 2. 详细信息 Grid
-          Row(
-            children: [
-              Expanded(child: _buildInfoItem("服务人数", "${item.applicantCount}人")),
-              Expanded(child: _buildInfoItem("服务时长", item.applicantTime.toString())),
-              Expanded(child: _buildInfoItem("服务形式", ServiceType.fromId(item.serviceType).getLocalizedLabel(context))),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          // 3. 特殊要求 (如果有)
-          if (item.applicantRequire != null) ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.orange.shade100)
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text("特殊要求:", style: TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.applicantRequire!,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[800]),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-
-          // 4. 底部：金额与操作按钮
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // 金额
-              RichText(
-                text: TextSpan(
-                  children: [
-                    const TextSpan(text: "申请报价: ", style: TextStyle(color: Colors.grey, fontSize: 12)),
-                    TextSpan(
-                        text: '¥${item.price.toStringAsFixed(2)}',
-                        style: const TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold)
-                    ),
-                  ],
-                ),
-              ),
-
-              // 按钮 (仅申请中显示接受按钮)
-
-                ElevatedButton(
-                  onPressed: () async{
-                    if(isApplying){
-                      await _doAccept(index, item);
-                    }else{
-                      await _doExecuting(index, item);
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColor.secondary, // 红色按钮
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                  ),
-                  child:  Text(_getBtnString(item)),
-                )
-            ],
-          )
-        ],
-      ),
-    );
-  }
-  // 根据状态返回按钮的文本.
-  String _getBtnString(MysteryOrder order){
-    if(order.orderStatus == MysteryOrderStatus.applying.id){
-      return '接受';
-    }else if(order.orderStatus == MysteryOrderStatus.pending.id){
-      return '开始执行';
-    }else{
-      return '执行中';
-    }
-
-  }
-  // 接受申请
-  Future<bool> _doAccept(int index, MysteryOrder item) async {
-    //  申请管理界面接受逻辑
-    try{
-      context.loaderOverlay.show();
-      bool success = await MysteryOrderApi.acceptById(item.id);
-      if(success ){
-        if(mounted){
-          setState(() {
-            _items.removeAt(index);
-          });
-          widget.onCountChanged(_items.length);
-          context.loaderOverlay.hide();
-          ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Accept Success')));
-        }
-        return true;
-      }
-      return false;
-    }finally{
-      widget.onCountChanged(_items.length);
-      if(mounted) context.loaderOverlay.hide();
-    }
-
-
-  }
-  // 开始执行
-   Future<MysteryOrder?> _doExecuting(int index, MysteryOrder item) async{
-    // 如果状态不是待执行就什么都不做
-    if(item.orderStatus != MysteryOrderStatus.pending.id) return null;
-    try{
-      context.loaderOverlay.show();
-      final res = await MysteryOrderApi.doExecuting(orderId: item.id);
-      if(res == null){
-        if(!mounted)return null;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('doExecuting Fail')));
-        return null;
-      }else{
-        if(!mounted)return null;
-        // 更新order的状态
-        setState(() {
-          _items.removeAt(index);
-        });
-        widget.onCountChanged(_items.length);
-        context.loaderOverlay.hide();
-
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('doExecuting Success')));
-        return res;
-      }
-    }finally{
-      widget.onCountChanged(_items.length);
-      if(mounted) context.loaderOverlay.hide();
-    }
-
-  }
-
-  // 辅助小组件
-  Widget _buildTag(String text, Color bg, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(text, style: TextStyle(color: color, fontSize: 10)),
-    );
-  }
-
-  Widget _buildInfoItem(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-        const SizedBox(height: 2),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-      ],
     );
   }
 
@@ -362,42 +135,22 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
     if (widget.status == MysteryOrderStatus.applying.id) {
       return [
         _buildButton(
-          text: "接受",
+          text: '接受',
           color: AppColor.secondary,
-          onPressed: () => _handleAction(() => MysteryOrderApi.acceptById(item.id), index, "接受成功"),
+          onPressed: () => _handleAction(() => MysteryOrderApi.acceptById(item.id), index, '接受成功'),
+          outline: true
         ),
       ];
     }
-
-    // 2. 待执行 (Pending)
-    else if (widget.status == MysteryOrderStatus.pending.id) {
-      return [
-        // 取消接受 (灰色/边框按钮)
-        OutlinedButton(
-          onPressed: (){}/*TODO 取消逻辑() => _handleAction(() => MysteryOrderApi.cancelAccept(item.id), index, "已取消合作")*/,
-          style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            side: const BorderSide(color: Colors.grey),
-          ),
-          child: const Text("取消接受", style: TextStyle(color: Colors.black54)),
-        ),
-        const SizedBox(width: 8),
-        // 开始执行
-        _buildButton(
-          text: "开始执行",
-          color: AppColor.primary, // 假设蓝色
-          onPressed: () => _handleAction(() => MysteryOrderApi.doExecuting(orderId: item.id), index, "开始执行"),
-        ),
-      ];
-    }
-
     // 3. 执行中 (Executing)
     else if (widget.status == MysteryOrderStatus.executing.id) {
       return [
         _buildButton(
-          text: "完成任务",
-          color: Colors.green,
-          onPressed: () => _handleAction(() => MysteryOrderApi.finished(orderId: item.id), index, "任务已完成"),
+          text: '完成任务',
+          color: AppColor.primary,
+          onPressed: () => _handleAction(
+              () => MysteryOrderApi.finished(orderId: item.id), index, '任务已完成'),
+          outline: true
         ),
       ];
     }
@@ -439,17 +192,42 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
   }
 
   // 辅助：快速构建样式统一的实心按钮
-  Widget _buildButton({required String text, required Color color, required VoidCallback onPressed}) {
-    return ElevatedButton(
+  Widget _buildButton(
+      {required String text, required Color color, required VoidCallback onPressed, required bool outline}) {
+    return OutlinedButton(
       onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        minimumSize: const Size(0, 32), // 控制按钮高度
+      style: ButtonStyle(
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5.0),
+          ),
+        ),
+        side: WidgetStateProperty.all(
+          BorderSide(
+            color: color,
+          ),
+        ),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        backgroundColor: outline
+            ? null
+            : WidgetStateProperty.all(
+          color,
+        ),
+        padding: WidgetStateProperty.all(
+          const EdgeInsets.symmetric(horizontal: 10),
+        ),
+        minimumSize: WidgetStateProperty.all(
+          const Size(60, 30),
+        ),
       ),
-      child: Text(text, style: const TextStyle(fontSize: 13)),
+      child: Text(
+        capitalize(text),
+        style: TextStyle(
+          color: (outline) ? color : Colors.white,
+          fontSize: 13,
+        ),
+        textAlign: TextAlign.center,
+      ),
     );
   }
 

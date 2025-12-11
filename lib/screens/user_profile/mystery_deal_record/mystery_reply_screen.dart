@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
-
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -10,22 +9,18 @@ import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
-import '../../../models/not_completed.dart';
-import '../../../models/order.dart';
 import '../../../models/partner.dart';
-import '../../../models/payment.dart';
 import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
-import '../../order/apis/mystery_api.dart';
+import '../../order/apis/mystery_debate_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
-import '../widgets/deal_record.dart';
 import '../widgets/mystery_deal_record.dart';
 
 
@@ -97,7 +92,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
               MaterialPageRoute(builder: (context) {
                 return widget.isOwner
                     ? const PostMysteryScreen(tabIndex: 4)
-                    : const DoMysteryScreen(tabIndex: 5); // 争议
+                    : const DoMysteryScreen(tabIndex: 4); // 争议
               }),
             );
           },
@@ -567,24 +562,31 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                           backgroundColor: AppColor.primary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () async {
+                            // 不接受
                             if (notAccept) {
                               if (!_formKey.currentState!.validate()) return;
                               setState(() {});
                               context.loaderOverlay.show();
-                              await Order.replyToNotCompleted(
-                                id: widget.order.id,
-                                accept: 0,
-                                response: _controller.text,
-                              ).then((value) {
-                                context.loaderOverlay.hide();
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => widget.isOwner
-                                        ? const PostMysteryScreen(tabIndex: 4)
-                                        : const DoMysteryScreen(tabIndex: 5),
-                                  ),
-                                );
-                              });
+                              try{
+                                await MysteryDebateApi.reply(
+                                  orderId: widget.order.id,
+                                  agree: 0,
+                                  response: _controller.text,
+                                ).then((value) {
+                                  context.loaderOverlay.hide();
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => widget.isOwner
+                                          ? const PostMysteryScreen(tabIndex: 4)
+                                          : const DoMysteryScreen(tabIndex: 4),
+                                    ),
+                                  );
+                                });
+                              }catch(e){
+                                AppToast.alert(e.toString());
+                              }finally{
+                                if(context.mounted)context.loaderOverlay.hide();
+                              }
                             } else {
                               setState(() {
                                 notAccept = true;

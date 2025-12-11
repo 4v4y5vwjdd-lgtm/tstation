@@ -1,21 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-
 import 'package:info_popup/info_popup.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:photo_view/photo_view.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../enums/applicant_type.dart';
 import '../../../../enums/mystery_order_status.dart';
 import '../../../../enums/page_component.dart';
 import '../../../../enums/service_type.dart';
-import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/mystery_order.dart';
-
 import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
@@ -24,13 +19,7 @@ import '../../../../utils/misc.dart';
 import '../../../../utils/package.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../order/apis/mystery_order_api.dart';
-import '../../widgets/common_order_card.dart';
-import '../../widgets/deal_record.dart';
-import '../../widgets/mystery_order_card.dart';
 import '../payment_process_detail_screen.dart';
-import '../waiting_deal_screen.dart';
-
-import 'application_selection_screen.dart';
 
 /// 盲盒结算页面
 class MysteryAcceptScreen extends StatefulWidget {

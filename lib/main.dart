@@ -36,7 +36,7 @@ import 'widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-
+final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -237,6 +237,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         enableBallisticLoad: false,
         child: MaterialApp(
           navigatorKey: navigatorKey,
+          navigatorObservers: [routeObserver],
           debugShowCheckedModeBanner: false,
           title: dotenv.env['APP_NAME']!,
           locale: _locale,
