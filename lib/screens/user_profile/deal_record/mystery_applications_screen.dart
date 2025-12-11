@@ -203,18 +203,18 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text("筛选条件", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('筛选条件', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
 
                     // 服务类型
-                    const Text("服务类型", style: TextStyle(fontWeight: FontWeight.w500)),
+                    const Text('服务类型', style: TextStyle(fontWeight: FontWeight.w500)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,
                       runSpacing: 8,
                       children: ServiceType.values.map((type) {
                         return ChoiceChip(
-                          label: Text(type.label),
+                          label: Text(type.getLocalizedLabel(context)),
                           selected: selectedService == type,
                           onSelected: (selected) {
                             setState(() {
@@ -234,7 +234,7 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                       runSpacing: 8,
                       children: ApplicantType.values.map((type) {
                         return ChoiceChip(
-                          label: Text(type.label),
+                          label: Text(type.getLocalizedLabel(context)),
                           selected: selectedApplicant == type,
                           onSelected: (selected) {
                             setState(() {
