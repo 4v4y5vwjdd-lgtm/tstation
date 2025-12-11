@@ -87,7 +87,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         setState(() {});
       },
     ),
-    const UserProfileScreen()
+    UserProfileScreen( isActive: _currentIndex == 4,)
   ];
   int _currentIndex = 0;
   int lastTime = 0;

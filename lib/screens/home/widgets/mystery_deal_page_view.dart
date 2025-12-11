@@ -17,6 +17,7 @@ import '../../../utils/package.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
+import '../../order/apis/mystery_favorites_api.dart';
 import '../../user_profile/deal_record/post_mystery_screen.dart'; // 建议引入用于图片缓存
 
 
@@ -172,14 +173,16 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
             }
             try {
               context.loaderOverlay.show();
-              await MysteryApi.getMysteryDetails(id: deal.id).then((newDeal) {
-                if (newDeal != null && mounted) {
-                  context.loaderOverlay.hide();
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => ViewMysteryScreen(order: newDeal)),
-                  );
-                }
-              });
+              final newDealFuture = MysteryApi.getMysteryDetails(id: deal.id);
+              final favoriteFuture = MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+              final newDeal = await newDealFuture;
+              final favorite = await favoriteFuture;
+              if (newDeal != null && mounted) {
+                context.loaderOverlay.hide();
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => ViewMysteryScreen(deal: newDeal, initFavorite: favorite,)),
+                );
+              }
             } finally {
               if (mounted) context.loaderOverlay.hide();
             }

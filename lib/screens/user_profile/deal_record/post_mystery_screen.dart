@@ -27,6 +27,8 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
+import '../../../widgets/screen/apply_mystery_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_order_api.dart';
@@ -97,7 +99,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   bool _initLoad = true;
 
-  // 获取盲盒的状态ID (前三个Tab)
+  // 获取盲盒的状态ID (前两个个Tab)
   MysteryDealStatus _getDealStatusId(int index) {
     switch (index) {
       case 0:
@@ -110,7 +112,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     }
   }
 
-  // 获取订单的状态ID (后两个Tab)
+  // 获取订单的状态ID (后三个Tab)
   MysteryOrderStatus _getOrderStatusId(int index) {
     switch (index) {
       case 2:
@@ -603,10 +605,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           ],
           //  待接单点击事件
           onTap: () {
+            context.loaderOverlay.show();
             Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => MysteryApplicantsScreen(
                       deal: deal,
                     )));
+            context.loaderOverlay.hide();
           },
           enableApplicantCount: false,
         ),
@@ -617,12 +621,28 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 待完成
   Widget _buildWaitingItem(BuildContext context, MysteryOrder order, int index,
       int status, GlobalKey dialogFormKey, TextEditingController controller) {
-    bool isPending = _getOrderStatusId(status) == MysteryOrderStatus.pending;
+    bool isPending = _getOrderStatusId(status) == MysteryOrderStatus.executing;
     return UniversalOrderDetailPage(
       order: order,
-      onTap: () {
+      onTap: () async {
         //  跳转订单详情
-        Navigator.push(context, MaterialPageRoute(builder: (_) => MysteryOrderDetailScreen(order: order, isPublisher: true,)));
+        try{
+          context.loaderOverlay.show();
+          final deal = await MysteryApi.getDealById(id: order.id);
+          if (context.mounted) {
+            context.loaderOverlay.hide();
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => MysteryOrderDetailScreen(
+                      order: order,
+                      isPublisher: true,
+                      deal: deal,
+                    )));
+          }
+        }finally{
+          if(context.mounted)context.loaderOverlay.hide();
+        }
       },
       actionButtons: [
         // 按钮1: 确认完成
@@ -658,7 +678,24 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       children: [
         UniversalOrderDetailPage(
           order: order,
-          onTap: ()  { Navigator.push(context, MaterialPageRoute(builder: (_) => MysteryOrderDetailScreen(order: order, isPublisher: true,)));},
+          onTap: () async {
+            try{
+              context.loaderOverlay.show();
+              final deal = await MysteryApi.getDealById(id: order.id);
+              if (context.mounted) {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => MysteryOrderDetailScreen(
+                          order: order,
+                          isPublisher: true,
+                          deal: deal,
+                        )));
+              }
+            }finally{
+              if(context.mounted)context.loaderOverlay.hide();
+            }
+          },
           actionButtons: const [],
           isPublisher: true,
         ),

@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../screens/order/apis/mystery_favorites_api.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
@@ -25,9 +26,10 @@ import 'apply_mystery_screen.dart';
 GetIt _getIt = GetIt.instance;
 
 class ViewMysteryScreen extends StatefulWidget {
-  final MysteryDeal order;
+  final MysteryDeal deal;
+  final bool initFavorite;
 
-  const ViewMysteryScreen({super.key, required this.order});
+  const ViewMysteryScreen({super.key, required this.deal, required this.initFavorite});
 
   @override
   State<ViewMysteryScreen> createState() => _ViewMysteryScreenState();
@@ -35,39 +37,21 @@ class ViewMysteryScreen extends StatefulWidget {
 
 class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
   final User _user = _getIt.get<User>();
-  bool isFavorite = false;
-  late final int numberOfImg;
+  late bool _isFavorite;
 
   @override
   void initState() {
     super.initState();
-    numberOfImg = widget.order.imageUrls.length;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // 检查是否收藏
-      if (_user.isLoggedIn) {
-        // 注意：这里需要确保 fetchFavorites 支持 MysteryDeal 或者你有专门的 API
-        // 暂时复用 User.fetchFavorites 如果后端通用的话
-        // 如果不通用，你可能需要 MysteryApi.checkFavorite(...)
-        List<Map<String, dynamic>> favorites = (await User.fetchFavorites(context));
-        for (var favorite in favorites) {
-          if (favorite['id'] == widget.order.id) {
-            isFavorite = true;
-            break;
-          }
-        }
-        if (mounted) setState(() {});
-      }
-      if (mounted) context.loaderOverlay.hide();
-    });
+    _isFavorite = widget.initFavorite;
   }
 
   @override
   Widget build(BuildContext context) {
     // 获取图片列表 (优先用原图，没有则用缩略图)
-    final List<String> images = widget.order.imageUrls.isNotEmpty
-        ? widget.order.imageUrls.map((e) => e.toString()).toList()
-        : widget.order.thumbUrls.isNotEmpty
-        ? widget.order.thumbUrls.map((e) => e.toString()).toList()
+    final List<String> images = widget.deal.imageUrls.isNotEmpty
+        ? widget.deal.imageUrls.map((e) => e.toString()).toList()
+        : widget.deal.thumbUrls.isNotEmpty
+        ? widget.deal.thumbUrls.map((e) => e.toString()).toList()
         : [];
 
     return Scaffold(
@@ -99,7 +83,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. 顶部图片区域 (复用 ViewOrderScreen 样式)
+                    // 1. 顶部图片区域
                     if (images.isNotEmpty) ...[
                       SizedBox(
                         height: 230,
@@ -163,7 +147,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                               ),
                               padding: const EdgeInsets.all(8),
                               child: Text(
-                                widget.order.title,
+                                widget.deal.title,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 20,
@@ -183,7 +167,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(10, 25, 10, 15),
                         child: Text(
-                          widget.order.title,
+                          widget.deal.title,
                           style: TextStyle(
                             color: AppColor.primary,
                             fontSize: 24,
@@ -218,7 +202,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                               Text(
                                 priceFormat(
                                   context: context,
-                                  price: widget.order.price,
+                                  price: widget.deal.price,
                                   locale: AppLocalization.currentLocale!,
                                 ),
                                 style: TextStyle(
@@ -233,7 +217,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           Column(
                             children: [
                               Text(
-                                timeAgoDisplay(widget.order.updateTime),
+                                timeAgoDisplay(widget.deal.updateTime),
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 12,
@@ -245,7 +229,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                 child: Row(
                                   children: [
                                     Text(
-                                      countEstimate(widget.order.views ?? 0),
+                                      countEstimate(widget.deal.views ?? 0),
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -264,7 +248,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     ),
 
 
-                    // 4. 核心参数 (人数/时长) - 替代原来的地址
+                    // 4. 核心参数 (人数/时长)
                     Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
@@ -272,7 +256,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildInfoRow(
                             icon: Icons.group,
                             label: L10n.of(context)!.maxPeople,
-                            value: widget.order.maxParticipants == null ? '无限制': '${widget.order.maxParticipants} 人',
+                            value: widget.deal.maxParticipants == null ? '无限制': '${widget.deal.maxParticipants} 人',
                             highlight: true,
                           ),
                           const Padding(
@@ -282,7 +266,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildInfoRow(
                             icon: Icons.access_time_filled,
                             label: L10n.of(context)!.miniDuration,
-                            value: '${widget.order.minServiceDuration}小时',
+                            value: '${widget.deal.minServiceDuration}小时',
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),
@@ -291,7 +275,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildInfoRow(
                             icon: Icons.person,
                             label: '发布者',
-                            value: widget.order.owner?.username ?? '',
+                            value: widget.deal.owner?.username ?? '',
                           ),
                         ],
                       ),
@@ -299,23 +283,21 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
 
                     const SizedBox(height: 20),
 
-                    // 5. 规则说明 - 替代原来的 Content/Details
+                    // 5. 规则说明
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // 标题：直接显示文字，风格对齐 ViewOrderScreen 的 "Content"
                           Text(
                             '任务规则说明',
                             style: TextStyle(
                               fontSize: 16,
                               color: AppColor.title,
-                              // fontWeight: FontWeight.bold, // 如果需要加粗可以加上
                             ),
                           ),
 
-                          const SizedBox(height: 10), // 间距稍微调小一点，紧凑一些
+                          const SizedBox(height: 10),
 
                           // 规则列表内容 (保持不变)
                           _buildRuleItem('01', '内容保密', '申請者提交的盲盒内容在发布者接单前将完全隐藏。请务必清晰、具体地描述盲盒要求。'),
@@ -380,8 +362,8 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => PartnerDetailsScreen(
-                              partner: widget.order.owner!,
-                              isUser: widget.order.owner?.id == _user.id,
+                              partner: widget.deal.owner!,
+                              isUser: widget.deal.owner?.id == _user.id,
                             ),
                           ),
                         );
@@ -404,7 +386,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         Uri(
                           scheme: 'https',
                           host: AppConnectivity.shareUrl,
-                          path: 'mysteryDeal/${widget.order.id}',
+                          path: 'mysteryDeal/${widget.deal.id}',
                         ),
                       );
                     },
@@ -419,8 +401,13 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                   SmallIconTextButton(
                     onTap: () async {
                       if (_user.isLoggedIn) {
+                        if(_isFavorite){
+                          await MysteryFavoritesApi.removeFavorites(mysteryId: widget.deal.id);
+                        }else{
+                          await MysteryFavoritesApi.favorites(mysteryId: widget.deal.id);
+                        }
                         setState(() {
-                          isFavorite = !isFavorite;
+                          _isFavorite = !_isFavorite;
                         });
                       } else {
                         Navigator.of(context).push(
@@ -428,9 +415,9 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         );
                       }
                     },
-                    text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
+                    text: _isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
                     child: Icon(
-                      isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
+                      _isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
                       color: AppColor.primary,
                       size: 20,
                     ),
@@ -457,14 +444,14 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
-                                    widget.order.hasApplied! ? '已申请' : L10n.of(context)!.buyMystery,
+                                    widget.deal.hasApplied! ? '已申请' : L10n.of(context)!.buyMystery,
                                   ),
-                                  onPressed: widget.order.hasApplied!
+                                  onPressed: widget.deal.hasApplied!
                                       ? null
                                       : () {
                                     if (_user.isLoggedIn) {
                                       Navigator.of(context).push(MaterialPageRoute(
-                                          builder: (context) => ApplyMysteryScreen(order: widget.order)));
+                                          builder: (context) => ApplyMysteryScreen(order: widget.deal)));
                                     } else {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
@@ -489,32 +476,6 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
   }
 
   // --- 辅助组件 ---
-
-  Widget _buildInfoItem({required IconData icon, required String label, required String value}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Column(
-        children: [
-          Icon(icon, size: 24, color: AppColor.secondary),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(fontSize: 12, color: AppColor.paragraph),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColor.title
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildInfoRow({
     required IconData icon,
     required String label,

@@ -15,7 +15,6 @@ import '../../enums/order_status.dart';
 import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
-import '../../main.dart';
 import '../../models/partner.dart';
 import '../../models/review.dart';
 import '../../models/translation.dart';
@@ -48,14 +47,15 @@ import 'transaction_record/transactions_history_screen.dart';
 GetIt _getIt = GetIt.instance;
 final _logger = _getIt.get<Logger>();
 class UserProfileScreen extends StatefulWidget {
-  const UserProfileScreen({super.key});
+  final bool isActive;
+  const UserProfileScreen({super.key, required this.isActive});
 
   @override
   State<UserProfileScreen> createState() => _UserProfileScreenState();
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin, RouteAware  {
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin  {
 
   @override
   bool get wantKeepAlive => true;
@@ -124,26 +124,12 @@ class _UserProfileScreenState extends State<UserProfileScreen>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route is PageRoute) {
-      routeObserver.subscribe(this, route);
+  void didUpdateWidget(covariant UserProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      updateMysteryCount(); // 每次进入都刷新
     }
   }
-
-  @override
-  void dispose() {
-    routeObserver.unsubscribe(this);
-    super.dispose();
-  }
-
-  @override
-  void didPopNext() {
-    super.didPopNext();
-    updateMysteryCount();
-  }
-
 
 
   @override

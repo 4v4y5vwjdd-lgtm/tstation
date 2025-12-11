@@ -20,6 +20,7 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
+import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/mystery_applications_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
@@ -157,10 +158,17 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
                           if (order.orderStatus! != MysteryOrderStatus.draft.id) // 下架(删除)
                             UniversalOrderDetailPage(order: order, isPublisher: false, actionButtons: const [], statusName:
                               MysteryOrderStatus.fromId(order.orderStatus!).getLocalizedLabel(context),
-                            onTap: (){
-                              Navigator.of(context).push(
-                                MaterialPageRoute(builder: (context)=> MysteryOrderDetailScreen(order: order, isPublisher: false, ))
-                              );
+                            onTap: () async{
+                              final deal = await MysteryApi.getDealById(id: order.id);
+                              if(context.mounted){
+                                Navigator.of(context).push(
+                                    MaterialPageRoute(builder: (context)=>
+                                        MysteryOrderDetailScreen(
+                                          order: order,
+                                          isPublisher: false,
+                                          deal: deal,
+                                        )));
+                              }
                             },)
                         ],
                       );
@@ -177,16 +185,5 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
         ),
       ),
     );
-  }
-
-  Widget? getWidgetByStatus(MysteryDeal deal){
-    if(deal.statusId == MysteryDealStatus.post.id){
-      return MysteryApplicantsScreen(deal: deal,);
-    }else if(deal.statusId == MysteryDealStatus.pending.id){
-      return const PostMysteryScreen(tabIndex: 0);
-    }else{ // 已下架
-      return null;
-    }
-
   }
 }

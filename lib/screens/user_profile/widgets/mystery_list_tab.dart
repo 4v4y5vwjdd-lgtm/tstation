@@ -8,17 +8,20 @@ import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/not_completed.dart';
 import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
+import '../../order/apis/mystery_favorites_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../../payment_method_screen.dart';
 import '../deal_record/application_selection/mystery_accept_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';
 import '../mystery_deal_record/mystery_not_complete_screen.dart';
+import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
 import 'universal_order_detail_page.dart';
 
@@ -43,16 +46,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   @override
   void initState() {
     super.initState();
-    // 第一次进入页面时，自动触发下拉刷新动画来加载数据
-    // 配合 KeepAlive，这只会执行一次
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   _refreshController.requestRefresh();
-    // });
-    // 第一次进入页面时，自动触发下拉刷新动画来加载数据
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // 这里的延时是为了避开 TabBarView 在构建/热重载时的布局计算冲突
       Future.delayed(const Duration(milliseconds: 50), () {
-        // 必须判断 mounted，防止页面切换过快导致内存泄漏或报错
         if (mounted) {
           _refreshController.requestRefresh();
         }
@@ -231,24 +226,52 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     // 有争议
     if(widget.status == MysteryOrderStatus.debatable){
       return () async{
-        final notComplete = await MysteryDebateApi.getDebate(orderId: order.id);
-        final deal = await MysteryApi.getDealById(id: order.mysteryId);
-        if(context.mounted) {
-          Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) =>
-                  MysteryReplyScreen(order: order,
-                    partner: deal.owner!,
-                    notCompleted: notComplete,
-                    isOwner: false,
-                    deal: deal,))
-          );
+        context.loaderOverlay.show();
+        try{
+          final notCompleteFuture =  MysteryDebateApi.getDebate(orderId: order.id);
+          final dealFuture =  MysteryApi.getDealById(id: order.mysteryId);
+          final notComplete = await notCompleteFuture;
+          final deal = await dealFuture;
+          if(context.mounted) {
+            context.loaderOverlay.hide();
+            Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) =>
+                    MysteryReplyScreen(order: order,
+                      partner: deal.owner!,
+                      notCompleted: notComplete,
+                      isOwner: false,
+                      deal: deal,))
+            );
+          }
+        }finally{
+          if(context.mounted)context.loaderOverlay.hide();
+        }
+      };
+    }else{
+      return () async {
+        try{
+          context.loaderOverlay.show();
+          final dealFuture = MysteryApi.getDealById(id: order.id);
+          final favoriteFuture = MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId);
+          final favorite = await favoriteFuture;
+          final deal = await dealFuture;
+          if (context.mounted) {
+            Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) =>
+                    MysteryOrderDetailScreen(order: order,
+                      isPublisher: false,
+                      isFavorite: favorite,
+                      deal: deal,))
+            );
+          }
+        }finally{
+          if(context.mounted)context.loaderOverlay.hide();
         }
       };
     }
-    return null;
   }
 
-  // TODO 取消申请
+  //  取消申请
   Future<void> _handleCancelApply(int orderId, int index) async {
     try{
       context.loaderOverlay.show();
