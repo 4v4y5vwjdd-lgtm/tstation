@@ -1,7 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../../enums/applicant_type.dart';
 import '../../../enums/mystery_order_status.dart';
+import '../../../enums/service_type.dart';
+import '../../../l10n/l10n.dart';
+import '../../../models/filter_options.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../styles/color.dart';
 import 'applicant_list_tab.dart';
@@ -17,10 +21,24 @@ class MysteryApplicantsScreen extends StatefulWidget {
 
 class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-
+  FilterOptions _filters = FilterOptions();
+  final List<GlobalKey<ApplicantListTabState>> _tabKeys = List.generate(
+    5,
+        (index) => GlobalKey<ApplicantListTabState>(),
+  );
   // 用于显示总申请数
   int _totalApplicants = 0;
 
+
+  void _applyFilters(FilterOptions newFilters) {
+    setState(() {
+      _filters = newFilters;
+    });
+    // 通知所有 tab 刷新
+    for (var key in _tabKeys) {
+      key.currentState?.refreshData();
+    }
+  }
   @override
   void initState() {
     super.initState();
@@ -163,28 +181,107 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
   }
 
   void _showFilterDialog() {
+    ServiceType? selectedService = _filters.serviceType;
+    ApplicantType? selectedApplicant = _filters.applicantType;
+
     showModalBottomSheet(
       context: context,
-      builder: (context) => Container(
-        height: 200,
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text("筛选 (UI演示)", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 10,
-              children: [
-                FilterChip(label: const Text("线上"), onSelected: (v){}),
-                FilterChip(label: const Text("线下"), onSelected: (v){}),
-                FilterChip(label: const Text("个人"), onSelected: (v){}),
-                FilterChip(label: const Text("企业"), onSelected: (v){}),
-              ],
-            )
-          ],
-        ),
-      ),
+
+      isScrollControlled: true,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 16,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text("筛选条件", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 16),
+
+                    // 服务类型
+                    const Text("服务类型", style: TextStyle(fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      children: ServiceType.values.map((type) {
+                        return ChoiceChip(
+                          label: Text(type.label),
+                          selected: selectedService == type,
+                          onSelected: (selected) {
+                            setState(() {
+                              selectedService = selected ? type : null;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // 申请人类型
+                    const Text("申请人类型", style: TextStyle(fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      children: ApplicantType.values.map((type) {
+                        return ChoiceChip(
+                          label: Text(type.label),
+                          selected: selectedApplicant == type,
+                          onSelected: (selected) {
+                            setState(() {
+                              selectedApplicant = selected ? type : null;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // 按钮区域
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              _applyFilters(FilterOptions(
+                                serviceType: selectedService,
+                                applicantType: selectedApplicant,
+                              ));
+                            },
+                            icon: const Icon(Icons.check, size: 16),
+                            label: const Text("确定"),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              _applyFilters(FilterOptions());
+                            },
+                            child: const Text("重置"),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8), // 底部留白
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

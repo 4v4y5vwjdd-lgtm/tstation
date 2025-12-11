@@ -27,11 +27,11 @@ class ApplicantListTab extends StatefulWidget {
   });
 
   @override
-  State<ApplicantListTab> createState() => _ApplicantListTabState();
+  State<ApplicantListTab> createState() => ApplicantListTabState();
 }
 
 // 混入 AutomaticKeepAliveClientMixin 是实现“切换Tab数据不丢失”的关键
-class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAliveClientMixin {
+class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAliveClientMixin {
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
   List<MysteryOrder> _items = [];
   int _page = 1;
@@ -40,6 +40,12 @@ class _ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepA
   // 必须重写此方法并返回 true
   @override
   bool get wantKeepAlive => true;
+
+  void refreshData() {
+    _page = 1;
+    _items.clear();
+    _refreshController.requestRefresh();
+  }
 
   @override
   void initState() {

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hl_image_picker/hl_image_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 import '../../../l10n/l10n.dart';
@@ -33,29 +33,23 @@ class DoerFinishScreen extends StatefulWidget {
 
 class _DoerFinishScreenState extends State<DoerFinishScreen> {
   File? image;
-  final picker = HLImagePicker();
+  final picker = ImagePicker();
   final TextEditingController _controller = TextEditingController();
   final GlobalKey _formKey = GlobalKey<FormState>();
   void imageUpload(FormFieldState<File> state) async {
-    final images = await picker.openPicker(
-      pickerOptions: const HLPickerOptions(
-        maxSelectedAssets: 1,
-        mediaType: MediaType.image,
-        enablePreview: true,
-      ),
-      localized: LocalizedImagePicker(
-        doneText: L10n.of(context)!.done,
-        maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(3),
-        okText: 'OK',
-        defaultAlbumName: L10n.of(context)!.recent,
-      ),
+    final XFile? pickedFile = await picker.pickImage(
+      source: ImageSource.gallery,
     );
+    // 用户取消了选择
+    if(pickedFile == null){
+      return;
+    }
 
     Directory tempDir = await getTemporaryDirectory();
     String filename = DateTime.timestamp().toString();
-    String extension = path.extension(images[0].path).substring(1);
+    String extension = path.extension(pickedFile.path).substring(1);
     File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-    imageCopied.writeAsBytesSync(File(images[0].path).readAsBytesSync());
+    imageCopied.writeAsBytesSync(File(pickedFile.path).readAsBytesSync());
     File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
 
     setState(() {

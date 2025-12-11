@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
-import 'package:hl_image_picker/hl_image_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -45,45 +45,55 @@ class PhotoFormField extends StatefulWidget {
 }
 
 class _PhotoFormFieldState extends State<PhotoFormField> {
-  final _picker = HLImagePicker();
+  final _picker = ImagePicker();
   final List<File> _selectedImages = [];
   bool isLoading = true;
 
   void _openPicker(FormFieldState<List<File>> state) async {
-    await _picker
-        .openPicker(
-      pickerOptions: HLPickerOptions(
-        maxSelectedAssets: widget.capacity - _selectedImages.length,
-        mediaType: MediaType.image,
-        enablePreview: true,
-      ),
-      localized: LocalizedImagePicker(
-        doneText: L10n.of(context)!.done,
-        maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(3),
-        okText: 'OK',
-        defaultAlbumName: L10n.of(context)!.recent,
-        tapHereToChangeText: L10n.of(context)!.changeAlbum,
-        cancelText: L10n.of(context)!.cancel,
-      ),
-    )
-        .then(
-      (images) async {
-        // Fix orientation
-        Directory tempDir = await getTemporaryDirectory();
-        for (var image in images) {
-          String filename = DateTime.timestamp().toString();
-          String extension = path.extension(image.path).substring(1);
-          File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-          imageCopied.writeAsBytesSync(File(image.path).readAsBytesSync());
-          File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-          _selectedImages.add(finalImg);
-        }
-        setState(() {
-          widget.onChanged?.call(_selectedImages);
-          state.didChange(_selectedImages);
-        });
-      },
-    );
+    final List<XFile>? pickedFiles;
+    if(widget.capacity - _selectedImages.length == 1){
+      final XFile? file = await _picker.pickImage(source: ImageSource.gallery);
+      pickedFiles = file != null ? [file] : null;
+    }else{
+      pickedFiles = await _picker.pickMultiImage(
+        limit: widget.capacity - _selectedImages.length,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 90,
+      );
+    }
+
+    if (pickedFiles == null || pickedFiles.isEmpty) {
+      // 用户取消了选择
+      return;
+    }
+    if (_selectedImages.length + pickedFiles.length > widget.capacity) {
+      // 处理超过最大容量的情况
+      // 可以选择提示用户或只添加允许数量的图片
+      int remainingCapacity = widget.capacity - _selectedImages.length;
+      pickedFiles.take(remainingCapacity).forEach((pickedFile) async {
+        await _processAndAddImage(pickedFile);
+      });
+    } else {
+      for (final XFile pickedFile in pickedFiles) {
+        await _processAndAddImage(pickedFile);
+      }
+    }
+    setState(() {
+      widget.onChanged?.call(_selectedImages);
+      state.didChange(_selectedImages);
+    });
+  }
+
+  Future<void> _processAndAddImage(XFile pickedFile) async {
+    Directory tempDir = await getTemporaryDirectory();
+    String filename = DateTime.timestamp().toString();
+    String extension = path.extension(pickedFile.path).substring(1);
+    File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
+    imageCopied.writeAsBytesSync(File(pickedFile.path).readAsBytesSync());
+    File finalImg =
+        await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
+    _selectedImages.add(finalImg);
   }
 
   List<Uri?>? thumbnails;
