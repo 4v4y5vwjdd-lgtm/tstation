@@ -161,7 +161,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
       // Set timezone
       tz.initializeTimeZones();
-      AppLocalization.currentTimeZone = await FlutterTimezone.getLocalTimezone();
+      final timezoneInfo = await FlutterTimezone.getLocalTimezone();
+      AppLocalization.currentTimeZone = timezoneInfo.toString();
+      //AppLocalization.currentTimeZone = await FlutterTimezone.getLocalTimezone();
 
       // Localization for timeago
       timeago.setLocaleMessages('en', CustomEnMessages());
