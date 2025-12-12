@@ -36,7 +36,6 @@ import 'widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 

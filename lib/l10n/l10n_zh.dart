@@ -36,7 +36,7 @@ class L10nZh extends L10n {
   String get notProvided => '没有提供';
 
   @override
-  String get apply => '提出申请';
+  String get apply => '接任务';
 
   @override
   String get failDisplay => '未能显示';
@@ -1099,7 +1099,7 @@ class L10nZh extends L10n {
   String get waitForRespond2 => '等待回应...';
 
   @override
-  String get dealStatus => '任务状态';
+  String get dealStatus => '任务单';
 
   @override
   String totalApplication(num count) {
@@ -1428,6 +1428,69 @@ class L10nZh extends L10n {
 
   @override
   String get popularTags => '热门标签';
+
+  @override
+  String get buyTime => '发任务(买时间)';
+
+  @override
+  String get sellMystery => '发盲盒(卖时间)';
+
+  @override
+  String get sellMystery2 => '发盲盒';
+
+  @override
+  String get online => '线上';
+
+  @override
+  String get offline => '线下';
+
+  @override
+  String get person => '个人';
+
+  @override
+  String get enterPrise => '企业';
+
+  @override
+  String get welfare => '公益';
+
+  @override
+  String get mysteryList => '盲盒单';
+
+  @override
+  String get dealList => '任务单';
+
+  @override
+  String get takeMystery => '接盲盒';
+
+  @override
+  String get hourlyWage => '时薪';
+
+  @override
+  String get miniDuration => '最低时长';
+
+  @override
+  String get maxPeople => '最多人数';
+
+  @override
+  String get deleteMystery => '删除盲盒';
+
+  @override
+  String get editMystery => '编辑盲盒';
+
+  @override
+  String get buyMystery => '买盲盒';
+
+  @override
+  String get mysteryDraft => '待上线';
+
+  @override
+  String get mysteryPublished => '已上线';
+
+  @override
+  String get mysteryArchived => '已下架';
+
+  @override
+  String get noLimit => '无限制';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1462,7 +1525,7 @@ class L10nZhHk extends L10nZh {
   String get notProvided => '没有提供';
 
   @override
-  String get apply => '提出申請';
+  String get apply => '接任務';
 
   @override
   String get failDisplay => '未能顯示';
@@ -2525,7 +2588,7 @@ class L10nZhHk extends L10nZh {
   String get waitForRespond2 => '等待回應...';
 
   @override
-  String get dealStatus => '任務狀態';
+  String get dealStatus => '任務單';
 
   @override
   String totalApplication(num count) {
@@ -2854,4 +2917,67 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get popularTags => '熱門標籤';
+
+  @override
+  String get buyTime => '發任務(買时间)';
+
+  @override
+  String get sellMystery => '發盲盒(賣時間)';
+
+  @override
+  String get sellMystery2 => '發盲盒';
+
+  @override
+  String get online => '綫上';
+
+  @override
+  String get offline => '綫下';
+
+  @override
+  String get person => '個人';
+
+  @override
+  String get enterPrise => '企業';
+
+  @override
+  String get welfare => '公益';
+
+  @override
+  String get mysteryList => '盲盒單';
+
+  @override
+  String get dealList => '任務單';
+
+  @override
+  String get takeMystery => '接盲盒';
+
+  @override
+  String get hourlyWage => '時薪';
+
+  @override
+  String get miniDuration => '最低時長';
+
+  @override
+  String get maxPeople => '最多人數';
+
+  @override
+  String get deleteMystery => '刪除盲盒';
+
+  @override
+  String get editMystery => '編輯盲盒';
+
+  @override
+  String get buyMystery => '買盲盒';
+
+  @override
+  String get mysteryDraft => '待上綫';
+
+  @override
+  String get mysteryPublished => '已上綫';
+
+  @override
+  String get mysteryArchived => '已下架';
+
+  @override
+  String get noLimit => '無限制';
 }

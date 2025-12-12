@@ -24,6 +24,8 @@ import '../widgets/deal_record.dart';
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
 
+
+/// 争议回复页面
 class ReplyScreen extends StatefulWidget {
   final Order order;
   final Partner partner;

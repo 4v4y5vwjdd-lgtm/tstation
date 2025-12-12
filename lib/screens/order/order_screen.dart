@@ -158,67 +158,67 @@ class _OrderScreenState extends State<OrderScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
                     TitledTextFormField(
-                      title: Text(
-                        L10n.of(context)!.price,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
-                      ),
-                      field: TextFormField(
-                        controller: _priceController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-                        ],
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
-                        textInputAction: TextInputAction.done,
-                        decoration: OlDealInputDecoration(
-                          label: Text(L10n.of(context)!.hkd),
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 10.0,
-                            horizontal: 10.0,
-                          ),
-                        ),
-                        validator: (String? value) {
-                          if (value == '' || value == null) {
-                            return L10n.of(context)!.required;
-                          }
-                          if (!isNumeric(value)) {
-                            return L10n.of(context)!.inputNumber;
-                          }
-                          if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
-                            return L10n.of(context)!.priceLimit;
-                          }
-                          return null;
-                        },
-                      ),
-                      padding: const EdgeInsets.only(bottom: 6),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const PaymentProcessDetailScreen(),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 12,
+                            title: Text(
+                              L10n.of(context)!.price,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: AppColor.title,
+                              ),
                             ),
+                            field: TextFormField(
+                              controller: _priceController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                              ],
+                              autovalidateMode: AutovalidateMode.onUserInteraction,
+                              textInputAction: TextInputAction.done,
+                              decoration: OlDealInputDecoration(
+                                label: Text(L10n.of(context)!.hkd),
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 10.0,
+                                  horizontal: 10.0,
+                                ),
+                              ),
+                              validator: (String? value) {
+                                if (value == '' || value == null) {
+                                  return L10n.of(context)!.required;
+                                }
+                                if (!isNumeric(value)) {
+                                  return L10n.of(context)!.inputNumber;
+                                }
+                                if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
+                                  return L10n.of(context)!.priceLimit;
+                                }
+                                return null;
+                              },
+                            ),
+                            padding: const EdgeInsets.only(bottom: 6),
                           ),
-                          Icon(
-                            Symbols.chevron_right,
-                            color: AppColor.paragraph,
-                            size: 15,
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const PaymentProcessDetailScreen(),
+                                  ),
+                                );
+                              },
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Symbols.chevron_right,
+                                    color: AppColor.paragraph,
+                                    size: 15,
                           ),
                         ],
                       ),

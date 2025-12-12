@@ -7,7 +7,7 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hl_image_picker/hl_image_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:path/path.dart' as path;
@@ -44,30 +44,24 @@ class UserInfoScreen extends StatefulWidget {
 
 class _UserInfoScreenState extends State<UserInfoScreen> {
   File? _image;
-  final _picker = HLImagePicker();
+  final _picker = ImagePicker();
   Map<String, dynamic>? errorMsg;
 
   void _openPicker() async {
-    final images = await _picker.openPicker(
-      pickerOptions: const HLPickerOptions(
-        maxSelectedAssets: 1,
-        mediaType: MediaType.image,
-        enablePreview: true,
-      ),
-      localized: LocalizedImagePicker(
-        doneText: L10n.of(context)!.confirm,
-        maxSelectedAssetsErrorText: L10n.of(context)!.maxPhoto(1),
-        okText: 'OK',
-        defaultAlbumName: L10n.of(context)!.recent,
-      ),
+    final pickedFile = await _picker.pickImage(
+      source: ImageSource.gallery
     );
+
+    if(pickedFile == null){
+      return;
+    }
 
     // Fix orientation
     Directory tempDir = await getTemporaryDirectory();
     String filename = DateTime.timestamp().toString();
-    String extension = path.extension(images[0].path).substring(1);
+    String extension = path.extension(pickedFile.path).substring(1);
     File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-    imageCopied.writeAsBytesSync(File(images[0].path).readAsBytesSync());
+    imageCopied.writeAsBytesSync(File(pickedFile.path).readAsBytesSync());
     File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
     if (mounted) context.loaderOverlay.show();
     try {

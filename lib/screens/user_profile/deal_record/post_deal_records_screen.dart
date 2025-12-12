@@ -196,12 +196,14 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => const DealAppLayout(index: 4),
-          ),
-          (route) => false,
-        );
+        // Navigator.of(context).pushAndRemoveUntil(
+        //   MaterialPageRoute(
+        //     builder: (context) => const DealAppLayout(index: 4),
+        //   ),
+        //   (route) => false,
+        // );
+        //使用 pop() 直接返回上一个路由
+        Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
@@ -211,12 +213,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
+              /*Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
                   builder: (context) => const DealAppLayout(index: 4),
                 ),
                 (route) => false,
-              );
+              );*/
+              Navigator.of(context).pop();
             },
           ),
           title: Text(
