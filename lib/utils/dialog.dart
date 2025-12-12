@@ -22,6 +22,7 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/cancellation.dart';
 import '../models/mystery_deal.dart';
+import '../models/mystery_order.dart';
 import '../models/not_completed.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
@@ -30,6 +31,7 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
+import '../screens/order/apis/mystery_debate_api.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
@@ -44,6 +46,7 @@ import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
+import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
@@ -2723,6 +2726,160 @@ void acceptReplyDialog({
                       });
                     }).catchError((error) {
                       context.loaderOverlay.hide();
+                      setState(() {
+                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                      });
+                      (formKey.currentState as FormState).validate();
+                    });
+                  },
+                  child: Text(
+                    L10n.of(context)!.confirm,
+                    style: const TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    ],
+  );
+}
+void mysteryAcceptReplyDialog({
+  required BuildContext context,
+  required MysteryOrder order,
+  required GlobalKey<FormState> formKey,
+  required TextEditingController controller,
+  required bool isOwner,
+}) {
+  String? errorMsg;
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.acceptResponse,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msg: '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return L10n.of(context)!.pwdEmpty;
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.only(
+                  left: 12,
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: L10n.of(context)!.enterPwd,
+                labelStyle: TextStyle(
+                  fontSize: 20,
+                  color: AppColor.primary,
+                ),
+                errorStyle: const TextStyle(
+                  fontSize: 12,
+                ),
+              ),
+              obscureText: true,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.close,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: MediaQuery.of(context).size.width * 0.32,
+                height: 35,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppColor.error,
+                  ),
+                  onPressed: () async {
+                    errorMsg = null;
+                    closeKeyboard();
+                    if (!((formKey.currentState as FormState).validate())) {
+                      return;
+                    }
+                    context.loaderOverlay.show();
+                    await MysteryDebateApi.reply(
+                      orderId: order.id,
+                      agree: 1,
+                      password: controller.text,
+                    ).then((notCompleted) async {
+                      await MysteryApi.getDealById(id: order.mysteryId).then((deal) {
+                        if(context.mounted) {
+                          context.loaderOverlay.hide();
+                          Navigator.of(context).popUntil((route) =>
+                          route.isFirst);
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                              isOwner
+                                  ? PostMysteryScreen(tabIndex: 3)
+                                  : MysteryFailedOrderScreen(
+                                deal: deal,
+                                order: order,
+                                isOwner: isOwner,
+                                notCompleted: notCompleted,
+                              ),
+                            ),
+                          );
+                        }
+                      });
+                    }).catchError((error) {
+                      if(context.mounted)context.loaderOverlay.hide();
                       setState(() {
                         errorMsg = error.toString().replaceFirst('Exception: ', '');
                       });

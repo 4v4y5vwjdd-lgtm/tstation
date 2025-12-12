@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
 import '../../../enums/mystery_order_status.dart';
+import '../../../models/filter_options.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/paginated_data.dart';
@@ -24,7 +25,6 @@ class MysteryOrderApi{
   static const _getMyOrdersByStatusPath = '$_basePath/myOrders';
   static const _finishedPath = '$_basePath/finished';
   static const _doExecutingPath = '$_basePath/doExecuting';
-  static const _doDisputePath = '$_basePath/dispute';
   static const _settledPath = '$_basePath/settle';
   static const _getStatusCountPath = '$_basePath/getStatusCount';
   static const _getReceivedOrderStatusCountPath = '$_basePath/getReceivedOrderStatusCount';
@@ -45,10 +45,16 @@ class MysteryOrderApi{
 
   // 获取申请者的信息
   static Future<PaginatedData<List<MysteryOrder>>?> getApplicants(
-      int mysteryId, int statusId, int page) async {
+      int mysteryId, int statusId, int page, FilterOptions filter) async {
     final request = {
       'page':page.toString(),
     };
+    if(filter.serviceType != null){
+      request['server_id'] = filter.serviceType!.id.toString();
+    }
+    if(filter.applicantType != null){
+      request['applicant_type_id'] = filter.applicantType!.id.toString();
+    }
     var res = await Api().get(
       path:'$_getApplicantsPath/$statusId/$mysteryId',
       queries:request,
@@ -139,16 +145,6 @@ class MysteryOrderApi{
     return MysteryOrder.fromJson(res.data!['order']);
   }
 
-  // 有争议
-  static Future<MysteryOrder?> doDispute({required int orderId, required String disputeContent})async{
-    final body = {
-      'dispute_content': disputeContent
-    };
-    var res = await Api().post(path: '$_doDisputePath/$orderId', payload: body);
-    if(res == null || !res.success) return null;
-    _logger.d(res.data!['order']);
-    return MysteryOrder.fromJson(res.data!['order']);
-  }
 
   // 获取用户申请的各个状态的盲盒数量
   static Future<Map<MysteryOrderStatus, int>> getStatusCount()async{

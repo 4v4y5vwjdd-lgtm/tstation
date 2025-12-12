@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/applicant_type.dart';
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
@@ -64,9 +65,10 @@ class UniversalOrderDetailPage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildInfoItem("服务人数", "${order.applicantCount}人"),
-                _buildInfoItem("服务时长", "${order.applicantTime}小时"),
-                _buildInfoItem("服务形式", ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
+                _buildInfoItem('服务人数', "${order.applicantCount}人"),
+                _buildInfoItem('服务时长', "${order.applicantTime}小时"),
+                _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
+                _buildInfoItem('服务形式', ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
               ],
             ),
             const SizedBox(height: 12),

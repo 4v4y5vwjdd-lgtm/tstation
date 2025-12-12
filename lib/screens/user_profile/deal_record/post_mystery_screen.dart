@@ -712,18 +712,26 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
           actionButtons: const [],
           onTap: () async {
-            final notComplete =
-                await MysteryDebateApi.getDebate(orderId: order.id);
-            final deal = await MysteryApi.getDealById(id: order.mysteryId);
-            if (context.mounted) {
-              Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) => MysteryReplyScreen(
-                        order: order,
-                        partner: order.applicant!,
-                        notCompleted: notComplete,
-                        isOwner: true,
-                        deal: deal,
-                      )));
+            try{
+              context.loaderOverlay.show();
+              final notCompleteFuture =
+              MysteryDebateApi.getDebate(orderId: order.id);
+              final dealFuture =  MysteryApi.getDealById(id: order.mysteryId);
+              final notComplete = await notCompleteFuture;
+              final deal = await dealFuture;
+              if (context.mounted) {
+                context.loaderOverlay.hide();
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => MysteryReplyScreen(
+                      order: order,
+                      partner: order.applicant!,
+                      notCompleted: notComplete,
+                      isOwner: true,
+                      deal: deal,
+                    )));
+              }
+            }finally{
+              if(context.mounted)context.loaderOverlay.hide();
             }
           },
           isPublisher: true,

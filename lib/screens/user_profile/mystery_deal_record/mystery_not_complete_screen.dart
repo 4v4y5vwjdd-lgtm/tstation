@@ -1,28 +1,21 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
-import '../../../models/cancellation.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/order.dart';
-import '../../../models/partner.dart';
-import '../../../models/payment.dart';
 import '../../../models/translation.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
-import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_order_api.dart';
-import '../widgets/deal_record.dart';
 import '../widgets/mystery_deal_record.dart';
 import 'mystery_reply_screen.dart';
 
@@ -151,7 +144,8 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                                   ),
                                 ),
                                 Text(
-                                  localTimezone(widget.order.createdAt) ?? '',
+
+                                  localTimezone(widget.order.createdAt!) ?? '',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

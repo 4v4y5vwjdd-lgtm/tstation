@@ -1,17 +1,15 @@
 import 'dart:convert';
-import 'dart:ffi';
 
-import 'translation.dart';
+import 'package:flutter/cupertino.dart';
 
 import '../config/definition.dart';
+import '../enums/salary_type.dart';
 import '../enums/supported_locale.dart';
+import '../enums/verify_status.dart';
 import '../utils/misc.dart';
 import 'partner.dart';
 import 'review.dart';
-import 'package:flutter/cupertino.dart';
-
-import '../enums/salary_type.dart';
-import '../enums/verify_status.dart';
+import 'translation.dart';
 
 /// 接收mystery响应
 @immutable

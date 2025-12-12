@@ -159,7 +159,7 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
                             UniversalOrderDetailPage(order: order, isPublisher: false, actionButtons: const [], statusName:
                               MysteryOrderStatus.fromId(order.orderStatus!).getLocalizedLabel(context),
                             onTap: () async{
-                              final deal = await MysteryApi.getDealById(id: order.id);
+                              final deal = await MysteryApi.getDealById(id: order.mysteryId);
                               if(context.mounted){
                                 Navigator.of(context).push(
                                     MaterialPageRoute(builder: (context)=>
