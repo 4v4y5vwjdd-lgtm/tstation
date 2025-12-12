@@ -5,7 +5,6 @@ PODS:
     - Flutter
   - connectivity_plus (0.0.1):
     - Flutter
-  - CropViewController (3.1.1)
   - Flutter (1.0.0)
   - flutter_exif_rotation (0.3.0):
     - Flutter
@@ -29,10 +28,8 @@ PODS:
   - GoogleMaps (9.4.0):
     - GoogleMaps/Maps (= 9.4.0)
   - GoogleMaps/Maps (9.4.0)
-  - hl_image_picker_ios (1.2.3):
-    - CropViewController
+  - image_picker_ios (0.0.1):
     - Flutter
-    - TLPhotoPicker
   - package_info_plus (0.4.5):
     - Flutter
   - path_provider_foundation (0.0.1):
@@ -45,7 +42,6 @@ PODS:
   - sqflite_darwin (0.0.4):
     - Flutter
     - FlutterMacOS
-  - TLPhotoPicker (2.1.14)
   - url_launcher_ios (0.0.1):
     - Flutter
   - workmanager (0.0.1):
@@ -63,7 +59,7 @@ DEPENDENCIES:
   - fluttertoast (from `.symlinks/plugins/fluttertoast/ios`)
   - geolocator_apple (from `.symlinks/plugins/geolocator_apple/darwin`)
   - google_maps_flutter_ios (from `.symlinks/plugins/google_maps_flutter_ios/ios`)
-  - hl_image_picker_ios (from `.symlinks/plugins/hl_image_picker_ios/ios`)
+  - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
   - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
   - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
@@ -74,10 +70,8 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
-    - CropViewController
     - Google-Maps-iOS-Utils
     - GoogleMaps
-    - TLPhotoPicker
 
 EXTERNAL SOURCES:
   app_links:
@@ -102,8 +96,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/geolocator_apple/darwin"
   google_maps_flutter_ios:
     :path: ".symlinks/plugins/google_maps_flutter_ios/ios"
-  hl_image_picker_ios:
-    :path: ".symlinks/plugins/hl_image_picker_ios/ios"
+  image_picker_ios:
+    :path: ".symlinks/plugins/image_picker_ios/ios"
   package_info_plus:
     :path: ".symlinks/plugins/package_info_plus/ios"
   path_provider_foundation:
@@ -123,7 +117,6 @@ SPEC CHECKSUMS:
   app_links: 585674be3c6661708e6cd794ab4f39fb9d8356f9
   app_settings: 9217ccbe946aa9a3751b5459dcf50dabc87517b2
   connectivity_plus: 2a701ffec2c0ae28a48cf7540e279787e77c447d
-  CropViewController: af08195d81dc2b8e5778b1361c03986c2f0b50f9
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
   flutter_exif_rotation: de6b54e8bd54a687f28d6397d1a890391de41111
   flutter_native_splash: f71420956eb811e6d310720fee915f1d42852e7a
@@ -134,13 +127,12 @@ SPEC CHECKSUMS:
   Google-Maps-iOS-Utils: 0a484b05ed21d88c9f9ebbacb007956edd508a96
   google_maps_flutter_ios: e31555a04d1986ab130f2b9f24b6cdc861acc6d3
   GoogleMaps: 0608099d4870cac8754bdba9b6953db543432438
-  hl_image_picker_ios: 623197af4060683f65de04abfaf260814c379b50
+  image_picker_ios: c560581cceedb403a6ff17f2f816d7fea1421fc1
   package_info_plus: c0502532a26c7662a62a356cebe2692ec5fe4ec4
   path_provider_foundation: 2b6b4c569c0fb62ec74538f866245ac84301af46
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
   share_plus: 8b6f8b3447e494cca5317c8c3073de39b3600d1f
   sqflite_darwin: 5a7236e3b501866c1c9befc6771dfd73ffb8702d
-  TLPhotoPicker: 420e010832cfa759383d482da298a78528172297
   url_launcher_ios: 5334b05cef931de560670eeae103fd3e431ac3fe
   workmanager: 05afacf221f5086e18450250dce57f59bb23e6b0
 
