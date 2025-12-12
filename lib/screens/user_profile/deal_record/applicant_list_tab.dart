@@ -5,25 +5,29 @@ import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../enums/mystery_order_status.dart';
+import '../../../models/filter_options.dart';
 import '../../../models/mystery_order.dart';
 import '../../../styles/color.dart';
 import '../../../utils/misc.dart';
 import '../../order/apis/mystery_order_api.dart';
+import '../widgets/no_record.dart';
 import '../widgets/universal_order_detail_page.dart';
-
 
 /// 申请人管理界面(申请中,待执行,执行中,待结算,已完成,有争议)
 final _logger = GetIt.instance.get<Logger>();
+
 class ApplicantListTab extends StatefulWidget {
   final int status; // 传入状态用于请求不同接口
   final int mysteryId;
   final Function(int) onCountChanged; // 回调总数
+  final FilterOptions filters;
 
   const ApplicantListTab({
     super.key,
     required this.status,
     required this.mysteryId,
     required this.onCountChanged,
+    required this.filters,
   });
 
   @override
@@ -31,20 +35,32 @@ class ApplicantListTab extends StatefulWidget {
 }
 
 // 混入 AutomaticKeepAliveClientMixin 是实现“切换Tab数据不丢失”的关键
-class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAliveClientMixin {
-  final RefreshController _refreshController = RefreshController(initialRefresh: false);
+class ApplicantListTabState extends State<ApplicantListTab>
+    with AutomaticKeepAliveClientMixin {
+  final RefreshController _refreshController =
+      RefreshController(initialRefresh: false);
   List<MysteryOrder> _items = [];
   int _page = 1;
-  bool _isInitLoad = true; // 标记是否是第一次加载
+  bool _isInitLoad = false; // 标记是否是第一次加载
 
   // 必须重写此方法并返回 true
   @override
   bool get wantKeepAlive => true;
 
   void refreshData() {
-    _page = 1;
-    _items.clear();
-    _refreshController.requestRefresh();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _refreshController.requestRefresh();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant ApplicantListTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.filters != widget.filters) {
+      refreshData();
+    }
   }
 
   @override
@@ -58,10 +74,11 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
   }
 
   Future<List<MysteryOrder>> _fetchData(int page) async {
-    final res = await MysteryOrderApi.getApplicants(widget.mysteryId, widget.status, page);
-    if(res == null){
+    final res = await MysteryOrderApi.getApplicants(
+        widget.mysteryId, widget.status, page, widget.filters);
+    if (res == null) {
       return [];
-    }else{
+    } else {
       return res.data;
     }
   }
@@ -73,6 +90,7 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
       if (mounted) {
         setState(() {
           _items = newData;
+          _isInitLoad = true;
         });
         _refreshController.refreshCompleted();
         // 重置上拉加载状态
@@ -80,7 +98,6 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
 
         // 模拟更新总数
         widget.onCountChanged(_items.length);
-
       }
     } catch (e) {
       _logger.e(e.toString());
@@ -110,25 +127,28 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
     return SmartRefresher(
       enablePullDown: true,
       enablePullUp: true,
       controller: _refreshController,
       onRefresh: _onRefresh,
       onLoading: _onLoading,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(12),
-        itemCount: _items.length,
-        separatorBuilder: (c, i) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final item = _items[index];
-          return UniversalOrderDetailPage(
-            order: item,
-            actionButtons: _buildActionButtons(item, index),
-            isPublisher: true,
-          );
-        },
-      ),
+      child: _isInitLoad && _items.isEmpty
+          ? NoRecord()
+          : ListView.separated(
+              padding: const EdgeInsets.all(12),
+              itemCount: _items.length,
+              separatorBuilder: (c, i) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final item = _items[index];
+                return UniversalOrderDetailPage(
+                  order: item,
+                  actionButtons: _buildActionButtons(item, index),
+                  isPublisher: true,
+                );
+              },
+            ),
     );
   }
 
@@ -141,23 +161,24 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
     if (widget.status == MysteryOrderStatus.applying.id) {
       return [
         _buildButton(
-          text: '接受',
-          color: AppColor.secondary,
-          onPressed: () => _handleAction(() => MysteryOrderApi.acceptById(item.id), index, '接受成功'),
-          outline: true
-        ),
+            text: '接受',
+            color: AppColor.secondary,
+            onPressed: () => _handleAction(
+                () => MysteryOrderApi.acceptById(item.id), index, '接受成功'),
+            outline: true),
       ];
     }
     // 3. 执行中 (Executing)
     else if (widget.status == MysteryOrderStatus.executing.id) {
       return [
         _buildButton(
-          text: '完成任务',
-          color: AppColor.primary,
-          onPressed: () => _handleAction(
-              () => MysteryOrderApi.finished(orderId: item.id), index, '任务已完成'),
-          outline: true
-        ),
+            text: '完成任务',
+            color: AppColor.primary,
+            onPressed: () => _handleAction(
+                () => MysteryOrderApi.finished(orderId: item.id),
+                index,
+                '任务已完成'),
+            outline: true),
       ];
     }
 
@@ -166,8 +187,8 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
     return [];
   }
 
-
-  Future<void> _handleAction(Future<dynamic> Function() apiCall, int index, String successMsg) async {
+  Future<void> _handleAction(
+      Future<dynamic> Function() apiCall, int index, String successMsg) async {
     try {
       context.loaderOverlay.show();
 
@@ -185,13 +206,17 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
         });
         widget.onCountChanged(_items.length); // 更新顶部数量
 
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(successMsg)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(successMsg)));
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("操作失败")));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('操作失败')));
       }
     } catch (e) {
       _logger.e(e.toString());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("发生错误: $e")));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('发生错误: $e')));
     } finally {
       if (mounted) context.loaderOverlay.hide();
     }
@@ -199,7 +224,10 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
 
   // 辅助：快速构建样式统一的实心按钮
   Widget _buildButton(
-      {required String text, required Color color, required VoidCallback onPressed, required bool outline}) {
+      {required String text,
+      required Color color,
+      required VoidCallback onPressed,
+      required bool outline}) {
     return OutlinedButton(
       onPressed: onPressed,
       style: ButtonStyle(
@@ -217,8 +245,8 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
         backgroundColor: outline
             ? null
             : WidgetStateProperty.all(
-          color,
-        ),
+                color,
+              ),
         padding: WidgetStateProperty.all(
           const EdgeInsets.symmetric(horizontal: 10),
         ),
@@ -236,5 +264,4 @@ class ApplicantListTabState extends State<ApplicantListTab> with AutomaticKeepAl
       ),
     );
   }
-
 }

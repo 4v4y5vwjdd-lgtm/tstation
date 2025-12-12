@@ -3,17 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/applicant_type.dart';
 import '../../../enums/mystery_order_status.dart';
-import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
-import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -258,6 +256,11 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                             icon: Icons.access_time_filled,
                             label: '服务时长',
                             value: '${widget.order.applicantTime}小时',
+                          ),
+                          _buildInfoRow(
+                            icon: Icons.account_circle,
+                            label: '申请类型',
+                            value: ApplicantType.fromId(widget.order.applicantType).getLocalizedLabel(context),
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),

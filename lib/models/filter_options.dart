@@ -13,4 +13,14 @@ class FilterOptions{
       applicantType: applicantType ?? this.applicantType
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is FilterOptions &&
+              serviceType == other.serviceType &&
+              applicantType == other.applicantType;
+
+  @override
+  int get hashCode => Object.hash(serviceType, applicantType);
 }

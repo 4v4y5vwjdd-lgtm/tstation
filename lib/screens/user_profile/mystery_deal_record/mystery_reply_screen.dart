@@ -15,6 +15,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
@@ -612,13 +613,13 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                           onPressed: () async {
                             // TODO 接受
-                            /*acceptReplyDialog(
+                            mysteryAcceptReplyDialog(
                               context: context,
                               order: widget.order,
                               formKey: GlobalKey<FormState>(),
                               controller: TextEditingController(),
                               isOwner: widget.isOwner,
-                            );*/
+                            );
                           },
                           label: Text(
                             L10n.of(context)!.accept,

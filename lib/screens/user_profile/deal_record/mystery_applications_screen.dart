@@ -1,10 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../enums/applicant_type.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
-import '../../../l10n/l10n.dart';
 import '../../../models/filter_options.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../styles/color.dart';
@@ -22,10 +20,6 @@ class MysteryApplicantsScreen extends StatefulWidget {
 class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   FilterOptions _filters = FilterOptions();
-  final List<GlobalKey<ApplicantListTabState>> _tabKeys = List.generate(
-    5,
-        (index) => GlobalKey<ApplicantListTabState>(),
-  );
   // 用于显示总申请数
   int _totalApplicants = 0;
 
@@ -34,10 +28,6 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
     setState(() {
       _filters = newFilters;
     });
-    // 通知所有 tab 刷新
-    for (var key in _tabKeys) {
-      key.currentState?.refreshData();
-    }
   }
   @override
   void initState() {
@@ -95,23 +85,6 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
       ),
       body: Column(
         children: [
-          // 顶部统计栏
-         /* Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: Colors.blue.shade50,
-            width: double.infinity,
-            child: Row(
-              children: [
-                const Icon(Icons.info_outline, size: 16, color: Colors.blue),
-                const SizedBox(width: 8),
-                Text(
-                  '当前共有 $_totalApplicants 条相关记录',
-                  style: const TextStyle(color: Colors.blue, fontSize: 12),
-                ),
-              ],
-            ),
-          ),*/
-
           // Tab 内容区域
           Expanded(
             child: TabBarView(
@@ -119,38 +92,42 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
               children: [
                 // Tab 1: 申请中 (status = 1)
                 ApplicantListTab(
+                  key: ValueKey(MysteryOrderStatus.applying.id),
                   status: 1,
                   mysteryId: widget.deal.id,
+                  filters: _filters,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
-                // Tab 2: 待执行 (status = 2)
-               /* ApplicantListTab(
-                  status: 2,
-                  mysteryId: widget.deal.id,
-                  onCountChanged: (count) => setState(() => _totalApplicants = count), // 已接受的数量通常单独统计，这里演示略
-                ),*/
                 // Tab 3: 执行中 (status = 3)
                 ApplicantListTab(
+                  key:ValueKey(MysteryOrderStatus.executing.id),
                   status: MysteryOrderStatus.executing.id,
                   mysteryId: widget.deal.id,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
+                  filters: _filters,
                 ),
                 // Tab 1: 待结算 (status = 4)
                 ApplicantListTab(
+                  key:ValueKey(MysteryOrderStatus.settlement.id),
                   status: MysteryOrderStatus.settlement.id,
                   mysteryId: widget.deal.id,
+                  filters: _filters,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
                 // Tab 1: 已完成 (status = 5)
                 ApplicantListTab(
+                  key:ValueKey(MysteryOrderStatus.completed.id),
                   status: MysteryOrderStatus.completed.id,
                   mysteryId: widget.deal.id,
+                  filters: _filters,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
                 // Tab 1: 有争议 (status = 6)
                 ApplicantListTab(
+                  key:ValueKey(MysteryOrderStatus.debatable.id),
                   status: MysteryOrderStatus.debatable.id,
                   mysteryId: widget.deal.id,
+                  filters: _filters,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
                 ),
               ],
@@ -184,9 +161,12 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
     ServiceType? selectedService = _filters.serviceType;
     ApplicantType? selectedApplicant = _filters.applicantType;
 
+    // 获取当前主题的强调色或自定义一个深色
+    final Color selectedChipColor = AppColor.secondary;
+    final Color unselectedChipColor = Colors.white;
+
     showModalBottomSheet(
       context: context,
-
       isScrollControlled: true,
       builder: (context) {
         return StatefulBuilder(
@@ -213,9 +193,21 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                       spacing: 10,
                       runSpacing: 8,
                       children: ServiceType.values.map((type) {
+                        final isSelected = selectedService == type;
                         return ChoiceChip(
+                          // *** 修正点 1: 增加 selectedColor 使选中背景色更深 ***
+                          selectedColor: selectedChipColor,
+                          // *** 修正点 2: 调整非选中时的背景色 ***
+                          backgroundColor: unselectedChipColor,
+                          // *** 修正点 3: 调整文本颜色以适应深色背景 ***
+                          labelStyle: TextStyle(
+                            color: isSelected ? Colors.white : Colors.black87,
+                            fontSize: 14,
+                            fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
+                          ),
+
                           label: Text(type.getLocalizedLabel(context)),
-                          selected: selectedService == type,
+                          selected: isSelected,
                           onSelected: (selected) {
                             setState(() {
                               selectedService = selected ? type : null;
@@ -233,9 +225,21 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                       spacing: 10,
                       runSpacing: 8,
                       children: ApplicantType.values.map((type) {
+                        final isSelected = selectedApplicant == type;
                         return ChoiceChip(
+                          // *** 修正点 1: 增加 selectedColor 使选中背景色更深 ***
+                          selectedColor: selectedChipColor,
+                          // *** 修正点 2: 调整非选中时的背景色 ***
+                          backgroundColor: unselectedChipColor,
+                          // *** 修正点 3: 调整文本颜色以适应深色背景 ***
+                          labelStyle: TextStyle(
+                            color: isSelected ? Colors.white : Colors.black87,
+                            fontSize: 14,
+                            fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
+                          ),
+
                           label: Text(type.getLocalizedLabel(context)),
-                          selected: selectedApplicant == type,
+                          selected: isSelected,
                           onSelected: (selected) {
                             setState(() {
                               selectedApplicant = selected ? type : null;
@@ -246,7 +250,7 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                     ),
                     const SizedBox(height: 24),
 
-                    // 按钮区域
+                    // 按钮区域保持不变
                     Row(
                       children: [
                         Expanded(
@@ -274,7 +278,7 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8), // 底部留白
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
