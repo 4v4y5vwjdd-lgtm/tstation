@@ -21,11 +21,13 @@ import 'config/definition.dart';
 import 'config/package.dart';
 import 'enums/page_component.dart';
 import 'l10n/l10n.dart';
+import 'models/app_language.dart';
 import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
 import 'services/api.dart';
 import 'services/local_storage.dart';
+import 'services/oss_service.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
 import 'utils/misc.dart';
@@ -61,6 +63,8 @@ Future<void> main() async {
   _getIt.registerSingleton<User>(
     await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
   );
+  // 注册oss服务
+  _getIt.registerLazySingleton<OssService>(() => OssService());
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
   /// Get app main color from local
@@ -71,7 +75,14 @@ Future<void> main() async {
   }
 
   /// Get app locale from local
-  Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ?? AppLocalization.defaultLocale.locale;
+  final  languages = await AppLanguage.fetchLanguages();
+  final visible = languages.where((l)=>l.isVisible).toList();
+  final defaultLanguage = visible.firstWhere((l)=>l.isDefaultLang);
+  final defaultLocal = localeFromLocal(defaultLanguage.locale);
+  Locale locale = localeFromLocal(
+          await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
+      defaultLocal ??
+      AppLocalization.defaultLocale.locale;
   runApp(
     DealApp(
       locale: locale,

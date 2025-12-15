@@ -20,6 +20,7 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/app_language.dart';
 import '../models/cancellation.dart';
 import '../models/mystery_deal.dart';
 import '../models/mystery_order.dart';
@@ -1947,127 +1948,85 @@ void languageSwitch(BuildContext context) {
       fontSize: 18,
     ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Column(
-      children: [
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  L10n.of(context)!.zhHk,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
+    customView: FutureBuilder(future:AppLanguage.fetchLanguages(),
+        builder: (context, snapshot){
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.0),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(L10n.of(context)!.currentlyNoRecord),
+            );
+          }
+
+          final visibleLanguages = snapshot.data!
+              .where((lang) => lang.status == 1)
+              .toList();
+
+          if (visibleLanguages.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(L10n.of(context)!.currentlyNoRecord),
+            );
+          }
+
+          List<Widget> items = [];
+          for(int i = 0; i < visibleLanguages.length; i++){
+            final lang = visibleLanguages[i];
+            Locale locale = localeFromLocal(lang.locale)!;
+            final support = SupportedLocale.values.firstWhere((l)=>l.locale == locale);
+            bool isSelected = support == AppLocalization.currentLocale;
+            items.add(Divider(color: AppColor.paragraph, height: 0));
+            items.add(
+              TextButton(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        lang.name,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      if (isSelected)
+                        Icon(
+                          Icons.check,
+                          color: AppColor.primary,
+                        ),
+                    ],
                   ),
                 ),
-                if (AppLocalization.currentLocale == SupportedLocale.zhHk)
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
-            ),
-          ),
-          onPressed: () {
-            DealApp.setLocale(context, const Locale('zh', 'HK'));
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-            });
-            lstorage.write(key: 'lang', value: 'zhHK');
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const DealAppLayout(index: 0),
+                onPressed: () {
+                  DealApp.setLocale(context, locale);
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+                  });
+                  lstorage.write(key: 'lang', value: lang.locale);
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => const DealAppLayout(index: 0),
+                    ),
+                        (route) => false,
+                  );
+                },
               ),
-              (route) => false,
             );
-          },
-        ),
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  L10n.of(context)!.zhCH,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                if (AppLocalization.currentLocale == SupportedLocale.zhCn)
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
-            ),
-          ),
-          onPressed: () {
-            DealApp.setLocale(context, const Locale('zh'));
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-            });
-            lstorage.write(key: 'lang', value: 'zh');
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const DealAppLayout(index: 0),
-              ),
-              (route) => false,
-            );
-          },
-        ),
-/*        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  L10n.of(context)!.en,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                if (AppLocalization.currentLocale == SupportedLocale.en)
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
-            ),
-          ),
-          onPressed: () {
-            DealApp.setLocale(context, const Locale('en'));
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-            });
-            lstorage.write(key: 'lang', value: 'en');
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const DealAppLayout(index: 0),
-              ),
-              (route) => false,
-            );
-          },
-        ),*/
-      ],
-    ),
+            items.add(Divider(color: AppColor.paragraph, height: 0));
+
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: items,
+          );
+        })
   );
 }
 
