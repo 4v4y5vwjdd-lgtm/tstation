@@ -1,11 +1,7 @@
 
 import 'package:flutter/cupertino.dart';
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
 
 import '../../../enums/mystery_deal_status.dart';
-import '../../../enums/mystery_order_status.dart';
-import '../../../enums/order_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
@@ -13,7 +9,6 @@ import '../../../services/api.dart';
 import '../../../utils/toast.dart';
 
 typedef  RequestBody = Map<String, dynamic>;
-final Logger _logger = GetIt.instance.get<Logger>();
 /// 处理盲盒相关的API
 class MysteryApi {
   static const _basePath = '/api/mystery';
@@ -67,8 +62,7 @@ class MysteryApi {
       queries: queries,
     );
     if(res?.success ?? false){
-      _logger.d(res!.data!['mysteryDeals']);
-      return PaginatedData.fromDealResponse(res.data!['mysteryDeals'],
+      return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
       [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );
     }else{
@@ -103,8 +97,7 @@ class MysteryApi {
       AppToast.alert(res?.message ?? '');
       throw Exception(res?.message);
     }else{
-      _logger.d(res!.data!['mysteryDeal']);
-      final deal = MysteryDeal.fromJson(res.data!['mysteryDeal']);
+      final deal = MysteryDeal.fromJson(res!.data!['mysteryDeal']);
       return deal;
     }
   }
@@ -160,8 +153,7 @@ class MysteryApi {
     };
     var res = await Api().get(path: _allPublishedPath, queries: body);
     if(res?.success ?? false){
-      _logger.d(res!.data!['mysteryDeals']);
-      return PaginatedData.fromDealResponse(res.data!['mysteryDeals'],
+      return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
           [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );
     }else{
@@ -173,8 +165,7 @@ class MysteryApi {
   static Future<MysteryDeal?> getMysteryDetails({required int id}) async {
     final res = await Api().get(path: '$_getMysteryDetailsPath/$id');
     if (res?.success ?? false) {
-      _logger.d(res!.data!['mysteryDeal']);
-      return MysteryDeal.fromJson(res.data!['mysteryDeal']);
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }
     return null;
   }
@@ -187,7 +178,6 @@ class MysteryApi {
           MapEntry(MysteryDealStatus.fromId(int.parse(key)), value as int)
       );
 
-      _logger.d(result);
       return result;
     }else{
       throw Exception(res?.message);
@@ -201,8 +191,7 @@ class MysteryApi {
     };
     var res = await Api().get(path: _getMyDealsPath, queries: body);
     if(res?.success ?? false){
-      _logger.d(res!.data!['mysteryDeals']);
-      return PaginatedData.fromDealResponse(res.data!['mysteryDeals'],
+      return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
           [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );
     }else{
@@ -214,8 +203,7 @@ class MysteryApi {
   static Future<MysteryDeal> getDealById({required int id}) async{
     var res = await Api().get(path: '$_getDealByIdPath/$id');
     if (res?.success ?? false) {
-      _logger.d(res!.data!['mysteryDeal']);
-      return MysteryDeal.fromJson(res.data!['mysteryDeal']);
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }else{
       throw Exception(res?.message);
     }

@@ -1,9 +1,6 @@
 
 
 
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-
 import '../../../enums/mystery_order_status.dart';
 import '../../../models/filter_options.dart';
 import '../../../models/mystery_not_complete.dart';
@@ -13,7 +10,7 @@ import '../../../services/api.dart';
 import '../../../utils/toast.dart';
 import 'mystery_api.dart';
 
-final _logger = GetIt.instance.get<Logger>();
+
 class MysteryOrderApi{
 
 
@@ -60,8 +57,8 @@ class MysteryOrderApi{
       queries:request,
     );
     if (res?.success ?? false) {
-      _logger.d(res!.data!['orders']['data']);
-      return PaginatedData.fromDealResponse(res.data!['orders'], [
+
+      return PaginatedData.fromDealResponse(res!.data!['orders'], [
         for (var mysteryOrder in res.data!['orders']['data'])
           MysteryOrder.fromJson(mysteryOrder)
       ]);
@@ -89,8 +86,8 @@ class MysteryOrderApi{
       queries:request,
     );
     if (res?.success ?? false) {
-      _logger.d(res!.data!['orders']['data']);
-      return PaginatedData.fromDealResponse(res.data!['orders'], [
+
+      return PaginatedData.fromDealResponse(res!.data!['orders'], [
         for (var mysteryOrder in res.data!['orders']['data'])
           MysteryOrder.fromJson(mysteryOrder)
       ]);
@@ -112,8 +109,7 @@ class MysteryOrderApi{
       queries:request,
     );
     if (res?.success ?? false) {
-      _logger.d(res!.data!['orders']['data']);
-      return PaginatedData.fromDealResponse(res.data!['orders'], [
+      return PaginatedData.fromDealResponse(res!.data!['orders'], [
         for (var mysteryOrder in res.data!['orders']['data'])
           MysteryOrder.fromJson(mysteryOrder)
       ]);
@@ -126,14 +122,14 @@ class MysteryOrderApi{
   static Future<MysteryOrder?> settled({required int orderId})async{
     var res = await Api().get(path: '$_settledPath/$orderId');
     if(res == null || !res.success) return null;
-    _logger.d(res.data!['order']);
+
     return MysteryOrder.fromJson(res.data!['order']);
   }
 
   static Future<MysteryOrder?> finished({required int orderId}) async{
     var res = await Api().get(path: '$_finishedPath/$orderId');
     if(res == null || !res.success) return null;
-    _logger.d(res.data!['order']);
+
     return MysteryOrder.fromJson(res.data!['order']);
   }
 
@@ -141,7 +137,7 @@ class MysteryOrderApi{
   static Future<MysteryOrder?> doExecuting({required int orderId}) async{
     var res = await Api().get(path: '$_doExecutingPath/$orderId');
     if(res == null || !res.success) return null;
-    _logger.d(res.data!['order']);
+
     return MysteryOrder.fromJson(res.data!['order']);
   }
 
@@ -155,7 +151,6 @@ class MysteryOrderApi{
       final result = counts.map((key, value) =>
           MapEntry(MysteryOrderStatus.fromId(int.parse(key)), value as int)
       );
-      _logger.d(result);
       return result;
     }else{
       throw Exception(res?.message);
@@ -171,7 +166,6 @@ class MysteryOrderApi{
       final result = counts.map((key, value) =>
           MapEntry(MysteryOrderStatus.fromId(int.parse(key)), value as int)
       );
-      _logger.d(result);
       return result;
     }else{
       throw Exception(res?.message);
@@ -190,8 +184,7 @@ class MysteryOrderApi{
       queries:request,
     );
     if (res?.success ?? false) {
-      _logger.d(res!.data!['orders']['data']);
-      return PaginatedData.fromDealResponse(res.data!['orders'], [
+      return PaginatedData.fromDealResponse(res!.data!['orders'], [
         for (var mysteryOrder in res.data!['orders']['data'])
           MysteryOrder.fromJson(mysteryOrder)
       ]);
@@ -214,8 +207,7 @@ class MysteryOrderApi{
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
-      _logger.d(res!.data!);
-      return MysteryNotComplete.fromJson(res.data!);
+      return MysteryNotComplete.fromJson(res!.data!);
     } else {
       AppToast.alert(res?.message ?? '');
       return null;
@@ -226,8 +218,7 @@ class MysteryOrderApi{
     final res = await Api().get(path: '$_cancelApplyPath/$orderId');
     if(res?.success ?? false){
       AppToast.success(res?.message??'');
-      _logger.d(res!.data!);
-      return MysteryOrder.fromJson(res.data!['order']);
+      return MysteryOrder.fromJson(res!.data!['order']);
     }else{
       throw Exception(res?.message ?? '');
     }

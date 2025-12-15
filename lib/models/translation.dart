@@ -21,7 +21,7 @@ class Translation {
 
     return Translation(
       fieldName,
-      en: kDebugMode ? json[fieldName]['en'] : json[fieldName]['en'] ?? 'Undefinded',
+      en: json[fieldName]?['en'] ?? (kDebugMode ? '[MISSING: $fieldName]' : 'Undefined'),
       zhCn: json[fieldName]['zh'],
       zhHk: json[fieldName]['zh-Hant'],
     );

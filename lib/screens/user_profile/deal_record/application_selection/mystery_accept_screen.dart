@@ -952,7 +952,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
   }
 
   Color _getStatusColor(int status) {
-    if (MysteryOrderStatus.fromId(status) == MysteryOrderStatus.pending) {
+    if (MysteryOrderStatus.fromId(status) == MysteryOrderStatus.cancel) {
       return Colors.red;
     } else {
       return Colors.black;

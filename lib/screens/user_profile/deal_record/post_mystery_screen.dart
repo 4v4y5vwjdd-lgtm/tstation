@@ -122,7 +122,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       case 4:
         return MysteryOrderStatus.debatable; // 有争议
       default:
-        return MysteryOrderStatus.pending;
+        return MysteryOrderStatus.executing;
     }
   }
 

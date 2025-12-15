@@ -4,8 +4,7 @@ import 'package:logger/logger.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart';
 
-Logger _logger = GetIt.instance.get<Logger>();
-
+final Logger _logger = GetIt.instance.get<Logger>();
 class MysteryFavoritesApi{
   static const String _basePath = '/api/mystery_favorites';
   static const String _favoritesPath = '$_basePath/favorites';
@@ -15,7 +14,6 @@ class MysteryFavoritesApi{
   static Future<bool> checkFavorites({required int mysteryId}) async{
     final res = await Api().get(path: '$_checkFavoritesPath/$mysteryId');
     if(res?.success ?? false){
-      _logger.d(res?.data);
       return res?.data!['favorite'] as bool;
     }
     throw Exception('Check Favorites Error');
@@ -25,7 +23,6 @@ class MysteryFavoritesApi{
     final res = await Api().get(path: '$_favoritesPath/$mysteryId');
     if(res?.success ?? false){
       AppToast.success('收藏成功');
-      _logger.d(res?.data);
     }else{
       AppToast.alert('收藏失敗');
       _logger.e(res?.message);
@@ -36,7 +33,6 @@ class MysteryFavoritesApi{
     final res = await Api().delete(path: '$_removeFavoritesPath/$mysteryId');
     if(res?.success ?? false){
       AppToast.success('取消收藏成功');
-      _logger.d(res?.data);
     }else{
       AppToast.success('取消收藏失敗');
       _logger.e(res?.message);

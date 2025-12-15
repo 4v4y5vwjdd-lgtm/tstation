@@ -155,7 +155,7 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
                       MysteryOrder order = _orders[index];
                       return Column(
                         children: [
-                          if (order.orderStatus! != MysteryOrderStatus.draft.id) // 下架(删除)
+                          if (order.orderStatus! != MysteryOrderStatus.cancel.id) // 下架(删除)
                             UniversalOrderDetailPage(order: order, isPublisher: false, actionButtons: const [], statusName:
                               MysteryOrderStatus.fromId(order.orderStatus!).getLocalizedLabel(context),
                             onTap: () async{

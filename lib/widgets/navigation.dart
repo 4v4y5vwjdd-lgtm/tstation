@@ -9,6 +9,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
+import '../enums/page_component.dart';
 import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
@@ -26,6 +27,7 @@ import '../screens/payment_method_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/settings/setting_screen.dart';
+import '../screens/user_profile/deal_record/legal_document_page.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../services/api.dart';
@@ -135,6 +137,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   void didChangeDependencies() {
+    final userAgreementTitle = Global.settings['user_agreement_page'][PageComponent.title]
+        ?.get(AppLocalization.currentLocale!) ??'';
+    final userAgreementDetails = Global.settings['user_agreement_page'][PageComponent.details]
+        ?.get(AppLocalization.currentLocale!) ??
+        '';
+    final privacyTitle = Global.settings['privacy_page'][PageComponent.title]
+        ?.get(AppLocalization.currentLocale!) ??'';
+    final privacyDetails = Global.settings['privacy_page'][PageComponent.details]
+        ?.get(AppLocalization.currentLocale!) ??
+        '';
     popupMenuItems = [
       if (_user.isLoggedIn) ...[
         PopupMenuItem(
@@ -330,6 +342,81 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               Text.rich(
                 TextSpan(
                   text: L10n.of(context)!.logout,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      // 用户协议和隐私政策
+      if (!_user.isLoggedIn) ...[
+        const PopupMenuDivider(
+          height: 5,
+        ),
+        PopupMenuItem(
+          value: 5,
+          onTap: () async {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => LegalDocumentPage(
+                    title: userAgreementTitle, details: userAgreementDetails),
+              ),
+            );
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.privacy_tip_outlined,
+                color: AppColor.paragraph,
+                size: 15,
+              ),
+              const SizedBox(
+                width: 5,
+              ),
+              Text.rich(
+                TextSpan(
+                  text: userAgreementTitle,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      if (!_user.isLoggedIn) ...[
+        const PopupMenuDivider(
+          height: 5,
+        ),
+        PopupMenuItem(
+          value: 6,
+          onTap: () async {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => LegalDocumentPage(
+                    title: privacyTitle, details: privacyDetails),
+              ),
+            );
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.privacy_tip_outlined,
+                color: AppColor.paragraph,
+                size: 15,
+              ),
+              const SizedBox(
+                width: 5,
+              ),
+              Text.rich(
+                TextSpan(
+                  text: privacyTitle,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,

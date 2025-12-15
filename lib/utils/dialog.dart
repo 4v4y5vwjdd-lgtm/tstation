@@ -2027,7 +2027,7 @@ void languageSwitch(BuildContext context) {
             );
           },
         ),
-        Divider(
+/*        Divider(
           color: AppColor.paragraph,
           height: 0,
         ),
@@ -2065,7 +2065,7 @@ void languageSwitch(BuildContext context) {
               (route) => false,
             );
           },
-        ),
+        ),*/
       ],
     ),
   );

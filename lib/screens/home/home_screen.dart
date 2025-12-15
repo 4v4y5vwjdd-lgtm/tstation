@@ -198,98 +198,127 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
 
         /// Deals display
+        // 包含了tab
+        /*Expanded(
+                  child: ScrollConfiguration(
+                      behavior: DisableScrollGlow(),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: MediaQuery.of(context).size.width,
+                            height: 40,
+                            alignment: Alignment.center,
+                            color: Colors.grey.shade100,
+                            child: Theme(
+                              data: ThemeData(
+                                textTheme: GoogleFonts.getTextTheme(
+                                        Global.settings['google_font_family'])
+                                    .merge(
+                                  const TextTheme(
+                                    bodySmall: TextStyle(letterSpacing: -0.3),
+                                    bodyMedium: TextStyle(letterSpacing: -0.3),
+                                    bodyLarge: TextStyle(letterSpacing: -0.3),
+                                  ),
+                                ),
+                              ),
+                              child: TabBar(
+                                tabAlignment: TabAlignment.fill,
+                                indicatorSize: TabBarIndicatorSize.tab,
+                                labelPadding: EdgeInsets.zero,
+                                controller: _tabController,
+                                indicatorColor: AppColor.secondary,
+                                tabs: [
+                                  // MAY_CHANGE tab文本
+                                  Tab(
+                                    child: Text(
+                                      '玩盲盒',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                      softWrap: false,
+                                      overflow: TextOverflow.fade,
+                                    ),
+                                  ),
+                                  Tab(
+                                    child: Text(
+                                      L10n.of(context)!.apply,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                      softWrap: false,
+                                      overflow: TextOverflow.fade,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: StreamProvider<NetworkStatus>(
+                              create: (context) =>
+                                  NetworkStatusService.instance.networkStream,
+                              initialData: NetworkStatus.online,
+                              child: NetworkAware(
+                                action: () {
+                                  // Call initState again -> refresh the page to fetch the data again when connected
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const DealAppLayout(index: 0),
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                                onlineChild: TabBarView(
+                                    controller: _tabController,
+                                    physics: const BouncingScrollPhysics(),
+                                    children: const [
+                                      // 玩盲盒页面
+                                      MysteryDealPageView(),
+                                      DealGridView(),
+
+                                    ]),
+                                offlineChild: Container(),
+                              ),
+                            ),
+                          )
+                        ],
+                      )),
+                ),*/
+        // 不包含tab
         Expanded(
           child: ScrollConfiguration(
               behavior: DisableScrollGlow(),
-              child: Column(
-                children: [
-                  Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: 40,
-                    alignment: Alignment.center,
-                    color: Colors.grey.shade100,
-                    child: Theme(
-                      data: ThemeData(
-                        textTheme: GoogleFonts.getTextTheme(
-                                Global.settings['google_font_family'])
-                            .merge(
-                          const TextTheme(
-                            bodySmall: TextStyle(letterSpacing: -0.3),
-                            bodyMedium: TextStyle(letterSpacing: -0.3),
-                            bodyLarge: TextStyle(letterSpacing: -0.3),
-                          ),
-                        ),
+              child: StreamProvider<NetworkStatus>(
+                create: (context) =>
+                NetworkStatusService.instance.networkStream,
+                initialData: NetworkStatus.online,
+                child: NetworkAware(
+                  action: () {
+                    // Call initState again -> refresh the page to fetch the data again when connected
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (context) =>
+                        const DealAppLayout(index: 0),
                       ),
-                      child: TabBar(
-                        tabAlignment: TabAlignment.fill,
-                        indicatorSize: TabBarIndicatorSize.tab,
-                        labelPadding: EdgeInsets.zero,
-                        controller: _tabController,
-                        indicatorColor: AppColor.secondary,
-                        tabs: [
-                          // MAY_CHANGE tab文本
-                          Tab(
-                            child: Text(
-                              '玩盲盒',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColor.paragraph,
-                              ),
-                              softWrap: false,
-                              overflow: TextOverflow.fade,
-                            ),
-                          ),
-                          Tab(
-                            child: Text(
-                              L10n.of(context)!.apply,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColor.paragraph,
-                              ),
-                              softWrap: false,
-                              overflow: TextOverflow.fade,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: StreamProvider<NetworkStatus>(
-                      create: (context) =>
-                          NetworkStatusService.instance.networkStream,
-                      initialData: NetworkStatus.online,
-                      child: NetworkAware(
-                        action: () {
-                          // Call initState again -> refresh the page to fetch the data again when connected
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const DealAppLayout(index: 0),
-                            ),
-                            (route) => false,
-                          );
-                        },
-                        onlineChild: TabBarView(
-                            controller: _tabController,
-                            physics: const BouncingScrollPhysics(),
-                            children: const [
-                              // 接任务页面
-                              /*SizedBox(
-                          height:
-                              MediaQuery.of(context).size.height * 0.9 - 110,
-                          child: const DealGridView(),
-                        ),*/
-                              // 玩盲盒页面
-                              MysteryDealPageView(),
-                              DealGridView(),
+                          (route) => false,
+                    );
+                  },
+                  onlineChild: TabBarView(
+                      controller: _tabController,
+                      physics: const BouncingScrollPhysics(),
+                      children: const [
+                        // 接任务页面
+                        DealGridView(),
+                        // 玩盲盒页面
+                        MysteryDealPageView(),
 
-                            ]),
-                        offlineChild: Container(),
-                      ),
-                    ),
-                  )
-                ],
+
+                      ]),
+                  offlineChild: Container(),
+                ),
               )),
         ),
       ],

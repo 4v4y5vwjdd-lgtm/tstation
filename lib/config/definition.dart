@@ -8,7 +8,7 @@ import '../enums/supported_locale.dart';
 import '../main.dart';
 
 class AppLocalization {
-  static SupportedLocale defaultLocale = SupportedLocale.zhHk;
+  static SupportedLocale defaultLocale = SupportedLocale.zhCn; // 默认简体
   static SupportedLocale? currentLocale;
 
   // TODO: remove redundant / unneccessary variables
