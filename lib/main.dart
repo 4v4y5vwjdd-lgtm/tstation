@@ -75,10 +75,15 @@ Future<void> main() async {
   }
 
   /// Get app locale from local
-  final  languages = await AppLanguage.fetchLanguages();
-  final visible = languages.where((l)=>l.isVisible).toList();
-  final defaultLanguage = visible.firstWhere((l)=>l.isDefaultLang);
-  final defaultLocal = localeFromLocal(defaultLanguage.locale);
+  Locale? defaultLocal;
+  try{
+    final  languages = await AppLanguage.fetchLanguages();
+    final visible = languages.where((l)=>l.isVisible).toList();
+    final defaultLanguage = visible.firstWhere((l)=>l.isDefaultLang);
+    defaultLocal = localeFromLocal(defaultLanguage.locale);
+  }catch (e){
+    GetIt.instance.get<Logger>().e(e);
+  }
   Locale locale = localeFromLocal(
           await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ??
       defaultLocal ??

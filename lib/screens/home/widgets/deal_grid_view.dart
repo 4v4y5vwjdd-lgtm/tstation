@@ -5,6 +5,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
@@ -120,9 +121,8 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
       _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e, s) {
-      print(e);
-      print(s);
-      if (mounted) locationServiceDisabledDialog(context);
+      GetIt.instance.get<Logger>().e(e.toString());
+      GetIt.instance.get<Logger>().e(s.toString());
     } finally {
       if (mounted) {
         context.loaderOverlay.hide();

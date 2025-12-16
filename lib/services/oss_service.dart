@@ -22,9 +22,10 @@ class OssService{
 
   Future<Response> uploadImageForMysteryDeal(
       {required int dealId, required String filePath}) async {
+    final ext = filePath.split('.').last.toLowerCase();
     return await _client.putObjectFile(
       filePath,
-      fileKey: dealId.toString(),
+      fileKey: 'mystery/$dealId.$ext',
       option: PutRequestOption(
         onSendProgress: (count, total) {
           print('send: count = $count, and total = $total');
@@ -32,7 +33,7 @@ class OssService{
         onReceiveProgress: (count, total) {
           print('receive: count = $count, and total = $total');
         },
-        aclModel: AclMode.publicRead,
+        aclModel: AclMode.private,
       ),
 
     );

@@ -529,7 +529,7 @@ class L10nZh extends L10n {
   String get login => '登入';
 
   @override
-  String get agreeTermsValidate => '需同意条款才能继续';
+  String get agreeTermsValidate => '需阅读并同意协议和政策';
 
   @override
   String get langSetting => '设置语言';
@@ -2018,7 +2018,7 @@ class L10nZhHk extends L10nZh {
   String get login => '登入';
 
   @override
-  String get agreeTermsValidate => '需同意條款才能繼續';
+  String get agreeTermsValidate => '需閱讀並同意協議和政策';
 
   @override
   String get langSetting => '設置語言';

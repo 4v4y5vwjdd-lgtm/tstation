@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -20,7 +19,6 @@ import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/view_order_screen.dart';
-
 import 'not_completed.dart';
 import 'order_address.dart';
 import 'paginated_data.dart';
@@ -238,7 +236,6 @@ class Order {
     );
 
     if (res == null) return null;
-
     return PaginatedData.fromDealResponse(
       res.data!['deals'],
       [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
