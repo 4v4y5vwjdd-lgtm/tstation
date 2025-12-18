@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'widgets/form_fields/photo_form_field.dart';
+import 'widgets/titled_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -22,7 +23,6 @@ import '../../utils/toast.dart';
 import '../user_profile/deal_record/post_mystery_screen.dart';
 import 'apis/mystery_api.dart';
 import 'models/mystery_order_request.dart';
-import 'widgets/titled_form_field.dart';
 
 ///  发布卖盲盒页面
 final _logger = GetIt.instance.get<Logger>();

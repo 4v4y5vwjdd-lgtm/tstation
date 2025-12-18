@@ -137,14 +137,14 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   void didChangeDependencies() {
-    final userAgreementTitle = Global.settings['user_agreement_page'][PageComponent.title]
+    final userAgreementTitle = Global.settings['user_agreement_page']?[PageComponent.title]
         ?.get(AppLocalization.currentLocale!) ??'';
-    final userAgreementDetails = Global.settings['user_agreement_page'][PageComponent.details]
+    final userAgreementDetails = Global.settings['user_agreement_page']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??
         '';
-    final privacyTitle = Global.settings['privacy_page'][PageComponent.title]
+    final privacyTitle = Global.settings['privacy_page']?[PageComponent.title]
         ?.get(AppLocalization.currentLocale!) ??'';
-    final privacyDetails = Global.settings['privacy_page'][PageComponent.details]
+    final privacyDetails = Global.settings['privacy_page']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??
         '';
     popupMenuItems = [
@@ -514,7 +514,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     },
                     backgroundColor: Colors.transparent,
                     elevation: 0,
-                    child: Image.network(
+                    child: Image.asset(
                       dotenv.env['APP_ICON']!,
                       width: 50,
                       height: 50,

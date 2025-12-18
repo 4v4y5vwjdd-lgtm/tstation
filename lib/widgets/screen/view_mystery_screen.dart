@@ -61,7 +61,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Image.network(
+        title: Image.asset(
           dotenv.env['APP_ICON']!,
           width: 35,
           height: 35,

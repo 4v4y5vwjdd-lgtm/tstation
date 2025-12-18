@@ -72,7 +72,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Image.network(
+        title: Image.asset(
           dotenv.env['APP_ICON']!,
           width: 35,
           height: 35,
