@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'widgets/form_fields/photo_form_field.dart';
-//import 'package:deal/screens/order/widgets/titled_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
