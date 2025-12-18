@@ -70,9 +70,7 @@ class Review {
     );
   }
 
-  static Future<void> getCriteria(
-    BuildContext context,
-  ) async {
+  static Future<void> getCriteria() async {
     var res = await Api().get(
       path: '/api/review/criteria',
     );

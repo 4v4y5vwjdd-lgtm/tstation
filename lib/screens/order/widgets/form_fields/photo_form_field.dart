@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
+import 'package:logger/logger.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../l10n/l10n.dart';
@@ -52,7 +54,10 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   void _openPicker(FormFieldState<List<File>> state) async {
     final List<XFile>? pickedFiles;
     if(widget.capacity - _selectedImages.length == 1){
-      final XFile? file = await _picker.pickImage(source: ImageSource.gallery);
+      final XFile? file = await _picker.pickImage(
+          source: ImageSource.gallery,
+          maxWidth: 1080,    // 强制缩放，触发系统重绘图片
+          maxHeight: 1080,); // 避免超大图撑爆 GPU 内存;
       pickedFiles = file != null ? [file] : null;
     }else{
       pickedFiles = await _picker.pickMultiImage(
@@ -71,9 +76,10 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
       // 处理超过最大容量的情况
       // 可以选择提示用户或只添加允许数量的图片
       int remainingCapacity = widget.capacity - _selectedImages.length;
-      pickedFiles.take(remainingCapacity).forEach((pickedFile) async {
+      final List<XFile> filesToProcess = pickedFiles.take(remainingCapacity).toList();
+      for (final pickedFile in filesToProcess) {
         await _processAndAddImage(pickedFile);
-      });
+      }
     } else {
       for (final XFile pickedFile in pickedFiles) {
         await _processAndAddImage(pickedFile);
@@ -86,14 +92,30 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   }
 
   Future<void> _processAndAddImage(XFile pickedFile) async {
-    Directory tempDir = await getTemporaryDirectory();
-    String filename = DateTime.timestamp().toString();
-    String extension = path.extension(pickedFile.path).substring(1);
-    File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-    imageCopied.writeAsBytesSync(File(pickedFile.path).readAsBytesSync());
-    File finalImg =
-        await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-    _selectedImages.add(finalImg);
+    try {
+      // 1. 获取临时目录
+      Directory tempDir = await getTemporaryDirectory();
+      String filename = "${DateTime.now().millisecondsSinceEpoch}";
+      String extension = path.extension(pickedFile.path).replaceFirst('.', '');
+      if (extension.isEmpty) extension = 'jpg'; // 兜底方案
+
+      File imageCopied = File('${tempDir.path}/$filename.$extension');
+
+      // 2. 改用异步读取 (非常重要！防止读取云端图片或大图时崩掉)
+      final bytes = await pickedFile.readAsBytes();
+      await imageCopied.writeAsBytes(bytes);
+
+      // 3. 处理旋转
+      // File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
+      File finalImg = File(imageCopied.path);
+
+      // 4. 立即更新状态，让用户看到“一张张加载中”的效果
+      setState(() {
+        _selectedImages.add(finalImg);
+      });
+    } catch (e) {
+      GetIt.instance.get<Logger>().d("图片处理失败: $e");
+    }
   }
 
   List<Uri?>? thumbnails;

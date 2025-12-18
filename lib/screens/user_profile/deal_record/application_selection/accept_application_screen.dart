@@ -75,7 +75,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Image.network(
+        title: Image.asset(
           dotenv.env['APP_ICON']!,
           width: 35,
           height: 35,

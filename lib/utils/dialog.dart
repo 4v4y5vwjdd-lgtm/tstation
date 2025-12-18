@@ -2223,7 +2223,7 @@ void captchaDialog({
               fontWeight: FontWeight.w400,
             ),
             controller: controller,
-            image: Image.network(
+            image: Image.asset(
               dotenv.env['CAPTCHA_IMAGE']!,
               fit: BoxFit.fitWidth,
               errorBuilder: (context, error, stackTrace) => Image.asset(
