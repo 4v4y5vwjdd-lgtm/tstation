@@ -225,6 +225,7 @@ class Api {
 }
 
 class DealResponse {
+  final Logger _logger = GetIt.instance.get<Logger>();
   DealResponse({
     required this.success,
     required this.message,
@@ -233,6 +234,7 @@ class DealResponse {
   });
 
   DealResponse.fromJson(Map<String, dynamic> json, this.details) {
+    _logger.d("Raw JSON: $json");
     success = json['success'];
     message = json['message'];
     data = json['data'];

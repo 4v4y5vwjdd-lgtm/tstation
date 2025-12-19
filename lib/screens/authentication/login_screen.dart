@@ -16,6 +16,7 @@ import '../../utils/misc.dart';
 import '../../widgets/navigation.dart';
 
 import '../../widgets/screen/otp_input_screen.dart';
+import '../../widgets/screen/plan_select_page.dart';
 import '../user_profile/user_inactive_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -223,6 +224,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 );
                               }
+                              if(res.data!['status'] == 0){
+                                if (!context.mounted) return;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (context)=>PlanSelectionPage(userId:res.data!['user_id'], ))
+                                );
+                              }
                             } else {
                               User user = _getIt.get<User>();
                               user.login(token: res!.data!['token']);
@@ -276,6 +283,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 },
                                 onSuccess: (res) {
                                   User user = _getIt.get<User>();
+                                  if(!user.active){
+                                    Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
+                                    PlanSelectionPage(userId: user.id!)));
+                                  }
                                   user.login(token: res.data!['token']);
                                   if (context.mounted) {
                                     user.fetchUserData(context).then((_) {
