@@ -9,6 +9,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
+import '../enums/page_component.dart';
 import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
@@ -22,9 +23,11 @@ import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
+import '../screens/payment_method_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/settings/setting_screen.dart';
+import '../screens/user_profile/deal_record/legal_document_page.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../services/api.dart';
@@ -86,7 +89,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         setState(() {});
       },
     ),
-    const UserProfileScreen()
+    UserProfileScreen( isActive: _currentIndex == 4,)
   ];
   int _currentIndex = 0;
   int lastTime = 0;
@@ -134,6 +137,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   void didChangeDependencies() {
+    final userAgreementTitle = Global.settings['user_agreement_page']?[PageComponent.title]
+        ?.get(AppLocalization.currentLocale!) ??'';
+    final userAgreementDetails = Global.settings['user_agreement_page']?[PageComponent.details]
+        ?.get(AppLocalization.currentLocale!) ??
+        '';
+    final privacyTitle = Global.settings['privacy_page']?[PageComponent.title]
+        ?.get(AppLocalization.currentLocale!) ??'';
+    final privacyDetails = Global.settings['privacy_page']?[PageComponent.details]
+        ?.get(AppLocalization.currentLocale!) ??
+        '';
     popupMenuItems = [
       if (_user.isLoggedIn) ...[
         PopupMenuItem(
@@ -339,6 +352,81 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           ),
         ),
       ],
+      // 用户协议和隐私政策
+      if (!_user.isLoggedIn) ...[
+        const PopupMenuDivider(
+          height: 5,
+        ),
+        PopupMenuItem(
+          value: 5,
+          onTap: () async {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => LegalDocumentPage(
+                    title: userAgreementTitle, details: userAgreementDetails),
+              ),
+            );
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.privacy_tip_outlined,
+                color: AppColor.paragraph,
+                size: 15,
+              ),
+              const SizedBox(
+                width: 5,
+              ),
+              Text.rich(
+                TextSpan(
+                  text: userAgreementTitle,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      if (!_user.isLoggedIn) ...[
+        const PopupMenuDivider(
+          height: 5,
+        ),
+        PopupMenuItem(
+          value: 6,
+          onTap: () async {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => LegalDocumentPage(
+                    title: privacyTitle, details: privacyDetails),
+              ),
+            );
+          },
+          child: Row(
+            children: [
+              Icon(
+                Icons.privacy_tip_outlined,
+                color: AppColor.paragraph,
+                size: 15,
+              ),
+              const SizedBox(
+                width: 5,
+              ),
+              Text.rich(
+                TextSpan(
+                  text: privacyTitle,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     ];
     super.didChangeDependencies();
   }
@@ -426,12 +514,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     },
                     backgroundColor: Colors.transparent,
                     elevation: 0,
-                    child: Image.network(
+                    child: Image.asset(
                       dotenv.env['APP_ICON']!,
                       width: 50,
                       height: 50,
                       errorBuilder: (context, error, stackTrace) => Image.asset(
-                        'assets/images/icon_100.png',
+                        'assets/images/icon_108x108.png',
                         width: 50,
                         height: 50,
                       ),
@@ -440,7 +528,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 ),
               ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        body: pages[_currentIndex],
+        // body: pages[_currentIndex],
+        body: IndexedStack(
+          index: _currentIndex,
+          children: pages, // 保持 pages 列表中的所有 Widget
+        ),
         resizeToAvoidBottomInset: _currentIndex == 0 ? false : true,
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
@@ -625,6 +717,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),
+          // builder: (context) => const PaymentMethodScreen(),
         ),
       );
     } else {
@@ -636,17 +729,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         case 1:
           if (!context.mounted) return;
           // To pass in the last index for the search page
-          Navigator.of(context).pushAndRemoveUntil(
-            PageRouteBuilder(
-              pageBuilder: (context, animation1, animation2) => DealAppLayout(
-                index: 1,
-                lastIndex: Global.lastIndex,
-              ),
-              transitionDuration: Duration.zero,
-              reverseTransitionDuration: Duration.zero,
-            ),
-            (route) => false,
-          );
+          // 取消清除所有路由,避免清除其他页面的状态
+          // Navigator.of(context).pushAndRemoveUntil(
+          //   PageRouteBuilder(
+          //     pageBuilder: (context, animation1, animation2) => DealAppLayout(
+          //       index: 1,
+          //       lastIndex: Global.lastIndex,
+          //     ),
+          //     transitionDuration: Duration.zero,
+          //     reverseTransitionDuration: Duration.zero,
+          //   ),
+          //   (route) => false,
+          // );
           break;
         case 2:
           await _user.updateUserStatus();

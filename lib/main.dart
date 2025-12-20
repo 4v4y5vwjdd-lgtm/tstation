@@ -21,6 +21,7 @@ import 'config/definition.dart';
 import 'config/package.dart';
 import 'enums/page_component.dart';
 import 'l10n/l10n.dart';
+import 'models/app_language.dart';
 import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
@@ -36,22 +37,19 @@ import 'widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   /// Init Google Map
-  final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
+  /*final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
   if (mapsImplementation is GoogleMapsFlutterAndroid) {
     mapsImplementation.useAndroidViewSurface = true;
     mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
-  }
+  }*/
 
-  /// Load .env
-  await dotenv.load(fileName: '.env');
 
   /// Singletons
-  _getIt.registerSingleton<Logger>(Logger(
+  _getIt.registerLazySingleton<Logger>(()=>Logger(
     printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
   ));
   _getIt.registerSingleton<Logger>(
@@ -59,20 +57,53 @@ Future<void> main() async {
     instanceName: 'msgLogger',
   );
   _getIt.registerSingleton<LocalStorage>(LocalStorage());
+
+
+  final res = await Future.wait([
+    User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
+  /// Load .env
+   dotenv.load(fileName: '.env'),
+  ]);
   _getIt.registerSingleton<User>(
-    await User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
+    res[0] as User
   );
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
-  /// Get app main color from local
-  /// As the loader overlay uses the primary color it need to be retrieved before initialize()
-  String? primary = (await lstorage.read(key: 'primary_color'));
-  if (primary != null) {
-    AppColor.setProperty('primary', Color(int.parse(primary, radix: 16)));
-  }
+  final results = await Future.wait([
+    /// Get app main color from local
+    /// As the loader overlay uses the primary color it need to be retrieved before initialize()
+    lstorage.read(key: 'primary_color').then((primary){
+      if (primary != null) {
+        AppColor.setProperty('primary', Color(int.parse(primary, radix: 16)));
+      }
+    }),
+
+    AppLanguage.fetchLanguages().catchError((e){
+      GetIt.instance.get<Logger>().e(e.toString());
+      return <AppLanguage>[];
+    }),
+
+    GetIt.instance.get<LocalStorage>().read(key: 'lang'),
+  ]);
+
+
+
+
 
   /// Get app locale from local
-  Locale locale = localeFromLocal(await GetIt.instance.get<LocalStorage>().read(key: 'lang')) ?? AppLocalization.defaultLocale.locale;
+  Locale? defaultLocal;
+  try{
+    final  languages = results[1] as List<AppLanguage>;
+    final visible = languages.where((l)=>l.isVisible).toList();
+    final defaultLanguage = visible.firstWhere((l)=>l.isDefaultLang);
+    defaultLocal = localeFromLocal(defaultLanguage.locale);
+  }catch (e){
+    GetIt.instance.get<Logger>().e(e);
+  }
+  final savedLang = results[2] as String?;
+  Locale locale = localeFromLocal(savedLang) ??
+      defaultLocal ??
+      AppLocalization.defaultLocale.locale;
   runApp(
     DealApp(
       locale: locale,
@@ -114,79 +145,102 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       initialized = true;
       LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
-      if (await lstorage.read(key: 'location') != null) {
-        AppLocalization.locationMap = jsonDecode((await lstorage.read(key: 'location'))!);
-      }
+      await Future.wait([
+        lstorage.read(key: 'location').then((res) {
+          if (res != null) {
+            AppLocalization.locationMap = jsonDecode(res);
+          }
+        }),
 
-      // Generic app settings that are managed via CMS
-      var res = await Api().get(path: '/api/settings');
-      Global.settings = res!.data!['settings'];
-      try {
-        _customTextTheme = GoogleFonts.getTextTheme(Global.settings['google_font_family']);
-      } catch (e) {
-        _customTextTheme = GoogleFonts.getTextTheme('Montserrat');
-      }
-      AppLocalization.currentCountryCode = Global.settings['country_code'];
-      if (AppLocalization.locationMap?['country_code'].toString() != AppLocalization.currentCountryCode.toString()) {
-        AppLocalization.locationMap = null;
-      }
+        Future(() async {
+          await Api().get(path: '/api/settings')?.then((res) {
+            // Generic app settings that are managed via CMS
+            __processAppSettings(res);
+          });
+        }),
 
-      final newColor = AppColor.key.map((name) {
-        final colorValue = Global.settings['${name}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
-        final colorInt = int.parse(colorValue!, radix: 16);
-        return Color(colorInt);
-      }).toList();
+        // Get the text for review's criteria
+        Review.getCriteria(),
 
-      AppColor.key.asMap().forEach((index, key) {
-        if (key == 'primary') {
-          lstorage.write(key: 'primary_color', value: newColor[index].value.toRadixString(16));
+        Future(()async{
+          // Set timezone
+          tz.initializeTimeZones();
+          final timezoneInfo = await FlutterTimezone.getLocalTimezone();
+          //
+          AppLocalization.currentTimeZone = timezoneInfo.identifier;
+        }),
+
+        Future((){
+          // Localization for timeago
+          timeago.setLocaleMessages('en', CustomEnMessages());
+          timeago.setLocaleMessages('zh', CustomZhHKMessages());
+          timeago.setLocaleMessages('zh_CN', CustomZhMessages());
+        }),
+      ]);
+
+      /*WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          precacheImage(AssetImage(dotenv.env['CAPTCHA_IMAGE']!), context).catchError((e) => print(e));
+          precacheImage(AssetImage(dotenv.env['APP_ICON']!), context).catchError((e) => print(e));
         }
-        if (index < newColor.length) {
-          AppColor.setProperty(key, newColor[index]);
-        }
-      });
-
-      var paymentPage = (res.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
-      Global.settings['payment_page'] = <PageComponent, Translation>{
-        PageComponent.title: Translation.fromFieldName('page', paymentPage),
-        PageComponent.details: Translation.fromFieldName('details', paymentPage),
-      };
-      AppConnectivity.shareUrl = Global.settings['share_url'];
-      AppLocalization.countries = res.data!['countries'];
-      AppLocalization.countryMap = {for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()};
-      List countryCodes = AppLocalization.countries!.map((e) => e['dialing_code']).toList();
-      AppLocalization.supportedCountries = intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
-
-      // Get the text for review's criteria
-      if (mounted) await Review.getCriteria(context);
-
-      // Set timezone
-      tz.initializeTimeZones();
-      AppLocalization.currentTimeZone = await FlutterTimezone.getLocalTimezone();
-
-      // Localization for timeago
-      timeago.setLocaleMessages('en', CustomEnMessages());
-      timeago.setLocaleMessages('zh', CustomZhHKMessages());
-      timeago.setLocaleMessages('zh_CN', CustomZhMessages());
-
+      });*/
       if (!mounted) return;
-      // Precache to optimize loading these images
-      await precacheImage(
-        NetworkImage(
-          //Global.settings['captcha_image'],
-            dotenv.env['CAPTCHA_IMAGE']!,
-        ),
-        context,
-      ).then((value) async {
-        await precacheImage(
-          NetworkImage(
-            dotenv.env['APP_ICON']!,
-          ),
-          context,
-        );
-      });
-      if (mounted) await User.initialize(context);
+      await User.initialize(context);
+
     }
+  }
+
+  void __processAppSettings(DealResponse? res){
+    LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+    Global.settings = res!.data!['settings'];
+    try {
+      _customTextTheme = GoogleFonts.getTextTheme(Global.settings['google_font_family']);
+    } catch (e) {
+      _customTextTheme = GoogleFonts.getTextTheme('Montserrat');
+    }
+    AppLocalization.currentCountryCode = Global.settings['country_code'];
+    if (AppLocalization.locationMap?['country_code'].toString() != AppLocalization.currentCountryCode.toString()) {
+      AppLocalization.locationMap = null;
+    }
+
+    final newColor = AppColor.key.map((name) {
+      final colorValue = Global.settings['${name}_color']?.toString().replaceFirst(RegExp(r'#'), 'ff');
+      final colorInt = int.parse(colorValue!, radix: 16);
+      return Color(colorInt);
+    }).toList();
+
+    AppColor.key.asMap().forEach((index, key) {
+      if (key == 'primary') {
+        lstorage.write(key: 'primary_color', value: newColor[index].value.toRadixString(16));
+      }
+      if (index < newColor.length) {
+        AppColor.setProperty(key, newColor[index]);
+      }
+    });
+
+    var paymentPage = (res.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
+    Global.settings['payment_page'] = <PageComponent, Translation>{
+      PageComponent.title: Translation.fromFieldName('page', paymentPage),
+      PageComponent.details: Translation.fromFieldName('details', paymentPage),
+    };
+    // 用户协议
+    var userAgreementPage = (res.data!['pages'] as List)[2];
+    Global.settings['user_agreement_page'] = <PageComponent, Translation>{
+      PageComponent.title: Translation.fromFieldName('page', userAgreementPage),
+      PageComponent.details: Translation.fromFieldName('details', userAgreementPage),
+    };
+
+    // 隐私政策
+    var privacyPage = (res.data!['pages'] as List)[1];
+    Global.settings['privacy_page'] = <PageComponent, Translation>{
+      PageComponent.title: Translation.fromFieldName('page', privacyPage),
+      PageComponent.details: Translation.fromFieldName('details', privacyPage),
+    };;
+    AppConnectivity.shareUrl = Global.settings['share_url'];
+    AppLocalization.countries = res.data!['countries'];
+    AppLocalization.countryMap = {for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()};
+    List countryCodes = AppLocalization.countries!.map((e) => e['dialing_code']).toList();
+    AppLocalization.supportedCountries = intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
   }
 
   /// Initialization for Deep Linking
@@ -251,7 +305,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           home: CustomSplashScreen(
             locale: _locale,
             logo: const Image(
-              image: AssetImage('assets/images/icon_100.png'),
+              image: AssetImage('assets/images/icon_108x108.png'),
               height: 75,
             ),
             loadingIndicator: Padding(

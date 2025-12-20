@@ -72,7 +72,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     } on InternetConnectionException catch (_) {
     } catch (e) {
       if (!mounted) return;
-      AppToast.warn(L10n.of(context)!.noResult);
+      // AppToast.warn(L10n.of(context)!.noResult);
     } finally {
       if (mounted) {
         context.loaderOverlay.hide();

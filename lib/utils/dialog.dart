@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -19,7 +20,10 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/app_language.dart';
 import '../models/cancellation.dart';
+import '../models/mystery_deal.dart';
+import '../models/mystery_order.dart';
 import '../models/not_completed.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
@@ -27,6 +31,8 @@ import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/order/apis/mystery_api.dart';
+import '../screens/order/apis/mystery_debate_api.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
@@ -34,12 +40,14 @@ import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
 import '../screens/user_profile/deal_record/do_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
+import '../screens/user_profile/deal_record/post_mystery_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
+import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
@@ -164,6 +172,153 @@ void twoBtnDialog({
         ),
       ),
     ],
+  );
+}
+void showPriceUpdateDialog({
+  required num originalPrice,
+  required GlobalKey<FormState> formKey,
+  required BuildContext context,
+  required TextEditingController priceController,
+  required VoidCallback onCancel,
+  required VoidCallback onConfirm
+}) async {
+  num price = originalPrice;
+  priceController.clear();
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(8),
+        topRight: Radius.circular(8),
+      ),
+    ),
+    isScrollControlled: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) {
+        return Padding(
+          padding: MediaQuery.of(context).viewInsets,
+          child: SizedBox(
+            height: MediaQuery.of(context).size.width * 0.7,
+            child: Column(
+              children: [
+                const SizedBox(
+                  height: 15,
+                ),
+                Text(
+                  L10n.of(context)!.extraFee,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Text(
+                  L10n.of(context)!.hkd,
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Text(
+                  '\$${price.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    color: AppColor.paragraph,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(
+                  height: 15,
+                ),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.85,
+                  child: Form(
+                    key: formKey,
+                    child: TextFormField(
+                      validator: (value) {
+                        if (value == null || value == '0'
+                            || value.isEmpty) {
+                          return L10n.of(context)!.priceLimit;
+                        }
+                        return null;
+                      },
+                      controller: priceController,
+                      onChanged: (value) {
+                        setState(() {
+                          price = originalPrice + (double.tryParse(value) ?? 0.0);
+                        });
+                      },
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        hintText: L10n.of(context)!.enterFee,
+                        hintStyle: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 15,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        labelText: L10n.of(context)!.extraFeeAmount,
+                        labelStyle: TextStyle(
+                          color: AppColor.primary,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: 15,
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: AppColor.paragraph,
+                      ),
+                      onPressed: onCancel,
+                      child: Text(
+                        L10n.of(context)!.cancel,
+                        style: TextStyle(
+                          color: AppColor.paragraph,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 10,
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
+                        elevation: 0,
+                        backgroundColor: AppColor.primary,
+                      ),
+                      onPressed: onConfirm,
+                      child: Text(
+                        L10n.of(context)!.confirm,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
   );
 }
 
@@ -348,6 +503,147 @@ void showPriceUpdateModal({
       },
     ),
   );
+}
+
+void Function()? showCloseDialog({
+  required BuildContext context,
+  required MysteryDeal order,
+  required GlobalKey<FormState> formKey,
+  required TextEditingController controller,
+}) {
+  String? errorMsg;
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.userCloseDeal,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msg: '*${L10n.of(context)!.closeDealTip}',
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return L10n.of(context)!.pwdEmpty;
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.only(
+                  left: 12,
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: L10n.of(context)!.enterPwd,
+                labelStyle: TextStyle(
+                  fontSize: 20,
+                  color: AppColor.primary,
+                ),
+                errorStyle: const TextStyle(
+                  fontSize: 12,
+                ),
+              ),
+              obscureText: true,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.close,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: MediaQuery.of(context).size.width * 0.32,
+                height: 35,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppColor.error,
+                  ),
+                  onPressed: () async {
+                    errorMsg = null;
+                    closeKeyboard();
+                    if (!((formKey.currentState as FormState).validate())) {
+                      return;
+                    }
+                    await MysteryApi().closeDeal(
+                      id: order.id,
+                      password: controller.text,
+                    ).then((value) {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          // TODO 修改跳转的界面
+                          builder: (context) => const AllRecordScreen(
+                            isPost: true,
+                          ),
+                        ),
+                      );
+                    }).catchError((error) {
+                      setState(() {
+                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                      });
+                      (formKey.currentState as FormState).validate();
+                    });
+                  },
+                  child: Text(
+                    L10n.of(context)!.confirm,
+                    style: const TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    ],
+  );
+  return null;
 }
 
 void Function()? closeDealDialog({
@@ -1098,6 +1394,70 @@ void applyConfirmationDialog({
   }
 }
 
+// 删除弹窗
+void deleteDealsDialog({
+  required BuildContext context,
+  required VoidCallback cannelPressed, // 取消事件
+  required VoidCallback confirmPressed // 确认事件
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.deleteDeal,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msg: L10n.of(context)!.sureDelete,
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: cannelPressed,
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.error,
+              ),
+              onPressed: confirmPressed,
+              child: Text(
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+
 void deleteDealDialog({
   required Order order,
   required BuildContext context,
@@ -1158,6 +1518,85 @@ void deleteDealDialog({
                       ),
                     ),
                   );
+                });
+              },
+              child: Text(
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+void showUnpublishDealDialog({
+  required MysteryDeal deal,
+  required BuildContext context,
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.unpublish,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msg: L10n.of(context)!.sureUnpublish,
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.error,
+              ),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await MysteryApi().unpublishDeal(
+                  context,
+                  id: deal.id,
+                ).then((success) {
+                  if (success) {
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (context) => const PostMysteryScreen(tabIndex: 0),
+                      ),
+                    );
+                  } else {
+                    // TODO 取消失败
+                  }
                 });
               },
               child: Text(
@@ -1509,127 +1948,85 @@ void languageSwitch(BuildContext context) {
       fontSize: 18,
     ),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: Column(
-      children: [
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  L10n.of(context)!.zhHk,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
+    customView: FutureBuilder(future:AppLanguage.fetchLanguages(),
+        builder: (context, snapshot){
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.0),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(L10n.of(context)!.currentlyNoRecord),
+            );
+          }
+
+          final visibleLanguages = snapshot.data!
+              .where((lang) => lang.status == 1)
+              .toList();
+
+          if (visibleLanguages.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(L10n.of(context)!.currentlyNoRecord),
+            );
+          }
+
+          List<Widget> items = [];
+          for(int i = 0; i < visibleLanguages.length; i++){
+            final lang = visibleLanguages[i];
+            Locale locale = localeFromLocal(lang.locale)!;
+            final support = SupportedLocale.values.firstWhere((l)=>l.locale == locale);
+            bool isSelected = support == AppLocalization.currentLocale;
+            items.add(Divider(color: AppColor.paragraph, height: 0));
+            items.add(
+              TextButton(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        lang.name,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      if (isSelected)
+                        Icon(
+                          Icons.check,
+                          color: AppColor.primary,
+                        ),
+                    ],
                   ),
                 ),
-                if (AppLocalization.currentLocale == SupportedLocale.zhHk)
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
-            ),
-          ),
-          onPressed: () {
-            DealApp.setLocale(context, const Locale('zh', 'HK'));
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-            });
-            lstorage.write(key: 'lang', value: 'zhHK');
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const DealAppLayout(index: 0),
+                onPressed: () {
+                  DealApp.setLocale(context, locale);
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+                  });
+                  lstorage.write(key: 'lang', value: lang.locale);
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => const DealAppLayout(index: 0),
+                    ),
+                        (route) => false,
+                  );
+                },
               ),
-              (route) => false,
             );
-          },
-        ),
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  L10n.of(context)!.zhCH,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                if (AppLocalization.currentLocale == SupportedLocale.zhCn)
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
-            ),
-          ),
-          onPressed: () {
-            DealApp.setLocale(context, const Locale('zh'));
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-            });
-            lstorage.write(key: 'lang', value: 'zh');
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const DealAppLayout(index: 0),
-              ),
-              (route) => false,
-            );
-          },
-        ),
-        Divider(
-          color: AppColor.paragraph,
-          height: 0,
-        ),
-        TextButton(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  L10n.of(context)!.en,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                if (AppLocalization.currentLocale == SupportedLocale.en)
-                  Icon(
-                    Icons.check,
-                    color: AppColor.primary,
-                  ),
-              ],
-            ),
-          ),
-          onPressed: () {
-            DealApp.setLocale(context, const Locale('en'));
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-            });
-            lstorage.write(key: 'lang', value: 'en');
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const DealAppLayout(index: 0),
-              ),
-              (route) => false,
-            );
-          },
-        ),
-      ],
-    ),
+            items.add(Divider(color: AppColor.paragraph, height: 0));
+
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: items,
+          );
+        })
   );
 }
 
@@ -1826,7 +2223,7 @@ void captchaDialog({
               fontWeight: FontWeight.w400,
             ),
             controller: controller,
-            image: Image.network(
+            image: Image.asset(
               dotenv.env['CAPTCHA_IMAGE']!,
               fit: BoxFit.fitWidth,
               errorBuilder: (context, error, stackTrace) => Image.asset(
@@ -2288,6 +2685,160 @@ void acceptReplyDialog({
                       });
                     }).catchError((error) {
                       context.loaderOverlay.hide();
+                      setState(() {
+                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                      });
+                      (formKey.currentState as FormState).validate();
+                    });
+                  },
+                  child: Text(
+                    L10n.of(context)!.confirm,
+                    style: const TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    ],
+  );
+}
+void mysteryAcceptReplyDialog({
+  required BuildContext context,
+  required MysteryOrder order,
+  required GlobalKey<FormState> formKey,
+  required TextEditingController controller,
+  required bool isOwner,
+}) {
+  String? errorMsg;
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.acceptResponse,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msg: '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return L10n.of(context)!.pwdEmpty;
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.only(
+                  left: 12,
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: L10n.of(context)!.enterPwd,
+                labelStyle: TextStyle(
+                  fontSize: 20,
+                  color: AppColor.primary,
+                ),
+                errorStyle: const TextStyle(
+                  fontSize: 12,
+                ),
+              ),
+              obscureText: true,
+              style: const TextStyle(
+                fontSize: 15,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.close,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: MediaQuery.of(context).size.width * 0.32,
+                height: 35,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppColor.error,
+                  ),
+                  onPressed: () async {
+                    errorMsg = null;
+                    closeKeyboard();
+                    if (!((formKey.currentState as FormState).validate())) {
+                      return;
+                    }
+                    context.loaderOverlay.show();
+                    await MysteryDebateApi.reply(
+                      orderId: order.id,
+                      agree: 1,
+                      password: controller.text,
+                    ).then((notCompleted) async {
+                      await MysteryApi.getDealById(id: order.mysteryId).then((deal) {
+                        if(context.mounted) {
+                          context.loaderOverlay.hide();
+                          Navigator.of(context).popUntil((route) =>
+                          route.isFirst);
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                              isOwner
+                                  ? PostMysteryScreen(tabIndex: 3)
+                                  : MysteryFailedOrderScreen(
+                                deal: deal,
+                                order: order,
+                                isOwner: isOwner,
+                                notCompleted: notCompleted,
+                              ),
+                            ),
+                          );
+                        }
+                      });
+                    }).catchError((error) {
+                      if(context.mounted)context.loaderOverlay.hide();
                       setState(() {
                         errorMsg = error.toString().replaceFirst('Exception: ', '');
                       });

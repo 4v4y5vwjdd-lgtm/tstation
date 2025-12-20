@@ -28,7 +28,7 @@ class Api {
         'Accept': 'application/json',
         'Access-Control-Allow-Origin': '*',
         'Authorization': 'Bearer ${user.token}',
-        'X-App-Id': 'com.example.deal',
+        'X-App-Id': 'com.jiebujie.app',
         'Content-type': 'application/json',
         'Accept-Language': (AppLocalization.currentLocale?.locale).toString(),
       };
@@ -139,7 +139,6 @@ class Api {
         AppToast.alert(L10n.of(navigatorKey.currentContext!)!.slowNetwork);
       });
     }
-    //_logger.d('defaultHeaders:  ${defaultHeaders}');
 
     switch (method.toLowerCase()) {
       case 'get':
@@ -186,6 +185,7 @@ class Api {
         if (response.contentType != null && response.contentType!.contains('application/json')) {
           timer?.cancel();
           isTiming = false;
+          //_logger.d('Response JSON:  ${response.json()}, ${uri.toString()}');
           var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
             ResponseInfo.fromResponse(response),
@@ -225,6 +225,7 @@ class Api {
 }
 
 class DealResponse {
+  final Logger _logger = GetIt.instance.get<Logger>();
   DealResponse({
     required this.success,
     required this.message,
@@ -233,6 +234,7 @@ class DealResponse {
   });
 
   DealResponse.fromJson(Map<String, dynamic> json, this.details) {
+    _logger.d("Raw JSON: $json");
     success = json['success'];
     message = json['message'];
     data = json['data'];

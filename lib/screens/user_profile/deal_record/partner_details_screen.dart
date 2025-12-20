@@ -249,12 +249,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   ],
                 ),
               ],
-        title: Image.network(
+        title: Image.asset(
           dotenv.env['APP_ICON']!,
           width: 35,
           height: 35,
           errorBuilder: (context, error, stackTrace) => Image.asset(
-            'assets/images/icon_100.png',
+            'assets/images/icon_108x108.png',
             width: 35,
             height: 35,
           ),

@@ -5,6 +5,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
@@ -35,7 +36,10 @@ class DealGridView extends StatefulWidget {
   State<DealGridView> createState() => _DealGridViewState();
 }
 
-class _DealGridViewState extends State<DealGridView> {
+class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool _isFetching = false; // to avoid duplicate attemps at fetching from api
   final User _user = GetIt.instance.get<User>();
@@ -101,6 +105,7 @@ class _DealGridViewState extends State<DealGridView> {
       }
       response = await Order.search(query: query);
       _response = response;
+      if(!mounted) return;
       if (_response != null) _orders.addAll(_response!.data);
       setState(() {
         _page++;
@@ -116,9 +121,8 @@ class _DealGridViewState extends State<DealGridView> {
       _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e, s) {
-      print(e);
-      print(s);
-      if (mounted) locationServiceDisabledDialog(context);
+      GetIt.instance.get<Logger>().e(e.toString());
+      GetIt.instance.get<Logger>().e(s.toString());
     } finally {
       if (mounted) {
         context.loaderOverlay.hide();
@@ -152,6 +156,7 @@ class _DealGridViewState extends State<DealGridView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return SmartRefresher(
       controller: _refreshController,
       enablePullDown: true,

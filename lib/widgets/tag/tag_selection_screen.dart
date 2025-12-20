@@ -19,6 +19,7 @@ import '../../utils/validation.dart';
 import '../navigation.dart';
 import '../network_aware.dart';
 
+import '../screen/plan_select_page.dart';
 import 'component/tag_option_button.dart';
 import 'component/tag_selection_display.dart';
 
@@ -142,13 +143,12 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
               TextButton(
                 onPressed: () async {
                   await GetIt.instance.get<User>().fetchUserData(context).then((_) {
-                    Navigator.of(context).pushAndRemoveUntil(
+                    Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) {
-                          return const DealAppLayout(index: 4);
+                          return  PlanSelectionPage(userId: GetIt.instance.get<User>().id!,);
                         },
-                      ),
-                      (route) => false,
+                      )
                     );
                   });
                 },

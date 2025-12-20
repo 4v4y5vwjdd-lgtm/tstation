@@ -1,10 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart' as url_launch;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import '../../../config/definition.dart';
+import '../../../enums/page_component.dart';
 import '../../../l10n/l10n.dart';
-import '../../../styles/color.dart';
 import '../../../widgets/checkbox_formfield.dart';
+import '../../user_profile/deal_record/legal_document_page.dart';
 
 class TermsCheckboxFormField extends StatelessWidget {
   const TermsCheckboxFormField({
@@ -13,6 +15,21 @@ class TermsCheckboxFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final userAgreementTitle = Global.settings['user_agreement_page']
+                [PageComponent.title]
+            ?.get(AppLocalization.currentLocale!) ??
+        '';
+    final userAgreementDetails = Global.settings['user_agreement_page']
+                [PageComponent.details]
+            ?.get(AppLocalization.currentLocale!) ??
+        '';
+    final privacyTitle = Global.settings['privacy_page'][PageComponent.title]
+            ?.get(AppLocalization.currentLocale!) ??
+        '';
+    final privacyDetails = Global.settings['privacy_page']
+                [PageComponent.details]
+            ?.get(AppLocalization.currentLocale!) ??
+        '';
     return CheckboxFormField(
       title: Text.rich(
         TextSpan(
@@ -22,18 +39,28 @@ class TermsCheckboxFormField extends StatelessWidget {
               text: L10n.of(context)!.agreeTerms1,
             ),
             TextSpan(
-                style: TextStyle(color: AppColor.primary, fontSize: 14),
-                text: L10n.of(context)!.agreeTerms2,
+                style: TextStyle(color: Colors.blue, fontSize: 14),
+                text: '《${dotenv.env['APP_NAME']!}$userAgreementTitle》',
                 recognizer: TapGestureRecognizer()
                   ..onTap = () async {
-                    if (!await url_launch.launchUrl(
-                      // DEBUG: fake url
-                      Uri(scheme: 'https', host: 'www.cylog.org', path: 'headers/'),
-                      mode: url_launch.LaunchMode.inAppWebView,
-                    )) {
-                      return;
-                    }
-                  })
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) => LegalDocumentPage(
+                            title: userAgreementTitle,
+                            details: userAgreementDetails)));
+                  }),
+            TextSpan(
+              style: const TextStyle(color: Colors.black, fontSize: 14),
+              text: '和',
+            ),
+            TextSpan(
+                style: TextStyle(color: Colors.blue, fontSize: 14),
+                text: '《$privacyTitle》',
+                recognizer: TapGestureRecognizer()
+                  ..onTap = () async {
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) => LegalDocumentPage(
+                            title: privacyTitle, details: privacyDetails)));
+                  }),
           ],
         ),
       ),

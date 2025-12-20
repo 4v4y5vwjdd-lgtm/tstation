@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
+import '../../enums/page_component.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
@@ -18,6 +19,7 @@ import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 
+import '../user_profile/deal_record/legal_document_page.dart';
 import 'info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';
@@ -35,6 +37,21 @@ class _SettingScreenState extends State<SettingScreen> {
   final User _user = _getIt.get<User>();
   @override
   Widget build(BuildContext context) {
+    final userAgreementTitle = Global.settings['user_agreement_page']
+    [PageComponent.title]
+        ?.get(AppLocalization.currentLocale!) ??
+        '';
+    final userAgreementDetails = Global.settings['user_agreement_page']
+    [PageComponent.details]
+        ?.get(AppLocalization.currentLocale!) ??
+        '';
+    final privacyTitle = Global.settings['privacy_page'][PageComponent.title]
+        ?.get(AppLocalization.currentLocale!) ??
+        '';
+    final privacyDetails = Global.settings['privacy_page']
+    [PageComponent.details]
+        ?.get(AppLocalization.currentLocale!) ??
+        '';
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -260,6 +277,86 @@ class _SettingScreenState extends State<SettingScreen> {
                       )
                     ],
                   ),
+                ),
+              ),
+              Container(
+                margin: const EdgeInsets.all(8),
+                decoration: roundedBoxWithShadow,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () async {
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (context) => LegalDocumentPage(
+                                title: userAgreementTitle,
+                                details: userAgreementDetails)));
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            userAgreementTitle,
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
+                      ),
+                    ),
+                    Divider(
+                      height: 0,
+                      color: AppColor.paragraph,
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () async {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => LegalDocumentPage(title: privacyTitle, details: privacyDetails),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            privacyTitle,
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (_user.isLoggedIn)

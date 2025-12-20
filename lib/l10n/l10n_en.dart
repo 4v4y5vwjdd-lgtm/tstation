@@ -1,6 +1,8 @@
+// ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'l10n.dart';
+
+// ignore_for_file: type=lint
 
 /// The translations for English (`en`).
 class L10nEn extends L10n {
@@ -1445,4 +1447,67 @@ class L10nEn extends L10n {
 
   @override
   String get popularTags => 'Popular Tags';
+
+  @override
+  String get buyTime => 'Buy Time';
+
+  @override
+  String get sellMystery => 'Publish Mystery Boxes';
+
+  @override
+  String get sellMystery2 => 'Publish Mystery Boxes';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
+  String get person => 'Person';
+
+  @override
+  String get enterPrise => 'EnterPrise';
+
+  @override
+  String get welfare => 'Public Welfare';
+
+  @override
+  String get mysteryList => 'Mystery List';
+
+  @override
+  String get dealList => 'Deal List';
+
+  @override
+  String get takeMystery => 'Take Mystery';
+
+  @override
+  String get hourlyWage => 'Hourly Wage';
+
+  @override
+  String get miniDuration => 'Minimum Duration';
+
+  @override
+  String get maxPeople => 'Maximum Number Of People';
+
+  @override
+  String get deleteMystery => 'Delete Mystery';
+
+  @override
+  String get editMystery => 'Edit Mystery';
+
+  @override
+  String get buyMystery => 'Buy Mystery';
+
+  @override
+  String get mysteryDraft => 'Mystery Draft';
+
+  @override
+  String get mysteryPublished => 'Mystery Published';
+
+  @override
+  String get mysteryArchived => 'Mystery Archived';
+
+  @override
+  String get noLimit => 'No Limit';
 }

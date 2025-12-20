@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 
@@ -23,6 +24,7 @@ import '../search/search_result_screen.dart';
 
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
+import 'widgets/mystery_deal_page_view.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -31,7 +33,16 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin{
+
+  late final TabController _tabController = TabController(length: 2, vsync: this);
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -187,33 +198,129 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
 
         /// Deals display
+        // 包含了tab
+        /*Expanded(
+                  child: ScrollConfiguration(
+                      behavior: DisableScrollGlow(),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: MediaQuery.of(context).size.width,
+                            height: 40,
+                            alignment: Alignment.center,
+                            color: Colors.grey.shade100,
+                            child: Theme(
+                              data: ThemeData(
+                                textTheme: GoogleFonts.getTextTheme(
+                                        Global.settings['google_font_family'])
+                                    .merge(
+                                  const TextTheme(
+                                    bodySmall: TextStyle(letterSpacing: -0.3),
+                                    bodyMedium: TextStyle(letterSpacing: -0.3),
+                                    bodyLarge: TextStyle(letterSpacing: -0.3),
+                                  ),
+                                ),
+                              ),
+                              child: TabBar(
+                                tabAlignment: TabAlignment.fill,
+                                indicatorSize: TabBarIndicatorSize.tab,
+                                labelPadding: EdgeInsets.zero,
+                                controller: _tabController,
+                                indicatorColor: AppColor.secondary,
+                                tabs: [
+                                  // MAY_CHANGE tab文本
+                                  Tab(
+                                    child: Text(
+                                      '玩盲盒',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                      softWrap: false,
+                                      overflow: TextOverflow.fade,
+                                    ),
+                                  ),
+                                  Tab(
+                                    child: Text(
+                                      L10n.of(context)!.apply,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph,
+                                      ),
+                                      softWrap: false,
+                                      overflow: TextOverflow.fade,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: StreamProvider<NetworkStatus>(
+                              create: (context) =>
+                                  NetworkStatusService.instance.networkStream,
+                              initialData: NetworkStatus.online,
+                              child: NetworkAware(
+                                action: () {
+                                  // Call initState again -> refresh the page to fetch the data again when connected
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const DealAppLayout(index: 0),
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                                onlineChild: TabBarView(
+                                    controller: _tabController,
+                                    physics: const BouncingScrollPhysics(),
+                                    children: const [
+                                      // 玩盲盒页面
+                                      MysteryDealPageView(),
+                                      DealGridView(),
+
+                                    ]),
+                                offlineChild: Container(),
+                              ),
+                            ),
+                          )
+                        ],
+                      )),
+                ),*/
+        // 不包含tab
         Expanded(
           child: ScrollConfiguration(
-            behavior: DisableScrollGlow(),
-            child: SingleChildScrollView(
+              behavior: DisableScrollGlow(),
               child: StreamProvider<NetworkStatus>(
-                create: (context) => NetworkStatusService.instance.networkStream,
+                create: (context) =>
+                NetworkStatusService.instance.networkStream,
                 initialData: NetworkStatus.online,
                 child: NetworkAware(
                   action: () {
                     // Call initState again -> refresh the page to fetch the data again when connected
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
-                        builder: (context) => const DealAppLayout(index: 0),
+                        builder: (context) =>
+                        const DealAppLayout(index: 0),
                       ),
-                      (route) => false,
+                          (route) => false,
                     );
                   },
-                  onlineChild: SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.9 - 110,
-                    child: const DealGridView(),
-                  ),
+                  onlineChild: TabBarView(
+                      controller: _tabController,
+                      physics: const BouncingScrollPhysics(),
+                      children: const [
+                        // 接任务页面
+                        DealGridView(),
+                        // 玩盲盒页面
+                        MysteryDealPageView(),
+
+
+                      ]),
                   offlineChild: Container(),
                 ),
-              ),
-            ),
-          ),
-        )
+              )),
+        ),
       ],
     );
   }

@@ -1,0 +1,41 @@
+import 'package:flutter/cupertino.dart';
+
+import '../l10n/l10n.dart';
+
+enum MysteryOrderStatus{
+  applying(1, 'Applying'), // 申请中
+  executing(3, 'Executing'), // 执行中
+  settlement(4, 'Settlement'), // 待结算
+  completed(5, 'Completed'), // 已完成
+  debatable(6, 'Debatable'), // 有争议
+  cancel(7, 'Cancel'), // 取消
+  failed(8, 'Failed'); // 订单失败
+  final int id;
+  final String label;
+  const MysteryOrderStatus(this.id, this.label);
+  static MysteryOrderStatus fromId(int id){
+    for (final type in MysteryOrderStatus.values) {
+      if (type.id == id) return type;
+    }
+    // 默认状态
+    return MysteryOrderStatus.cancel;
+  }
+}
+extension MysteryOrderStatusLocalized on MysteryOrderStatus{
+  String getLocalizedLabel(BuildContext context) {
+    switch (this) {
+      case MysteryOrderStatus.applying:
+        return L10n.of(context)!.pApply;
+      case MysteryOrderStatus.executing:
+        return L10n.of(context)!.inProgress;
+      case MysteryOrderStatus.settlement:
+        return L10n.of(context)!.confirming;
+      case MysteryOrderStatus.completed:
+        return '已完成';
+      case MysteryOrderStatus.debatable:
+        return L10n.of(context)!.pReply;
+      default:
+        return '';
+    }
+  }
+}

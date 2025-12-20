@@ -8,6 +8,8 @@ import 'package:intl/intl.dart' as intl;
 import 'l10n_en.dart';
 import 'l10n_zh.dart';
 
+// ignore_for_file: type=lint
+
 /// Callers can lookup localized strings with an instance of L10n
 /// returned by `L10n.of(context)`.
 ///
@@ -2835,6 +2837,132 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Popular Tags'**
   String get popularTags;
+
+  /// No description provided for @buyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Time'**
+  String get buyTime;
+
+  /// No description provided for @sellMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Mystery Boxes'**
+  String get sellMystery;
+
+  /// No description provided for @sellMystery2.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Mystery Boxes'**
+  String get sellMystery2;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get online;
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offline;
+
+  /// No description provided for @person.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get person;
+
+  /// No description provided for @enterPrise.
+  ///
+  /// In en, this message translates to:
+  /// **'EnterPrise'**
+  String get enterPrise;
+
+  /// No description provided for @welfare.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Welfare'**
+  String get welfare;
+
+  /// No description provided for @mysteryList.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery List'**
+  String get mysteryList;
+
+  /// No description provided for @dealList.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal List'**
+  String get dealList;
+
+  /// No description provided for @takeMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Mystery'**
+  String get takeMystery;
+
+  /// No description provided for @hourlyWage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly Wage'**
+  String get hourlyWage;
+
+  /// No description provided for @miniDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Duration'**
+  String get miniDuration;
+
+  /// No description provided for @maxPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum Number Of People'**
+  String get maxPeople;
+
+  /// No description provided for @deleteMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Mystery'**
+  String get deleteMystery;
+
+  /// No description provided for @editMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Mystery'**
+  String get editMystery;
+
+  /// No description provided for @buyMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Mystery'**
+  String get buyMystery;
+
+  /// No description provided for @mysteryDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Draft'**
+  String get mysteryDraft;
+
+  /// No description provided for @mysteryPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Published'**
+  String get mysteryPublished;
+
+  /// No description provided for @mysteryArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Archived'**
+  String get mysteryArchived;
+
+  /// No description provided for @noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No Limit'**
+  String get noLimit;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

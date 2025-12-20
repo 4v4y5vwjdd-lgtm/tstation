@@ -136,7 +136,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             );
           },
         ),
-        actions: [
+        /*actions: [
           TextButton(
             onPressed: () => '',
             child: Text(
@@ -144,7 +144,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
               style: const TextStyle(color: Colors.grey),
             ),
           )
-        ],
+        ],*/
       ),
       body: Container(
         padding: const EdgeInsets.all(30.0),

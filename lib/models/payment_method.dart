@@ -5,11 +5,13 @@ class PaymentMethod {
   final int id;
   final Translation name;
   final String? photoUrl;
+  final String? path;
 
   PaymentMethod({
     required this.id,
     required this.name,
     this.photoUrl,
+    required this.path
   });
 
   static PaymentMethod fromJson(Map<String, dynamic> json) {
@@ -17,6 +19,7 @@ class PaymentMethod {
       id: json['id'],
       name: Translation.fromFieldName('name', json),
       photoUrl: json['photo_url'],
+      path: json['path'],
     );
   }
 

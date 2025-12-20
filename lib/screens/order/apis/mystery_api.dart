@@ -1,0 +1,215 @@
+
+import 'package:flutter/cupertino.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
+import '../../../enums/mystery_deal_status.dart';
+import '../../../l10n/l10n.dart';
+import '../../../models/mystery_deal.dart';
+import '../../../models/paginated_data.dart';
+import '../../../services/api.dart';
+import '../../../utils/toast.dart';
+
+typedef  RequestBody = Map<String, dynamic>;
+/// 处理盲盒相关的API
+class MysteryApi {
+  static const _basePath = '/api/mystery';
+  static const _draftPath  = '$_basePath/draft';
+  static const _postPath = _basePath;
+  static const _getDealsPath = '$_basePath/deals';
+  static const _updateDealsPath = '$_basePath/update';
+  static const _deleteDealPath = '$_basePath/delete/';
+  static const _publishDealPath = '$_basePath/publish';
+  static const _closeDealPath = '$_basePath/close';
+  static const _unpublishPath = '$_basePath/unpublish/';
+  static const _priceUpdatePath = '$_basePath/price-update';
+  static const _allPublishedPath = '$_basePath/all';
+  static const _getMysteryDetailsPath= '$_basePath/mysteryDetails';
+  static const _getStatusCountPath = '$_basePath/statusCount';
+  static const _getMyDealsPath = '$_basePath/getMyDeals';
+  static const _getDealByIdPath = '$_basePath/getMysteryDealById';
+  /// *
+  /// 发布盲盒任务
+  /// post mystery boxes Deal
+  static Future<int> postDeal(RequestBody body) {
+    return  _requestMysteryDeal(_postPath, body);
+  }
+
+  /// 保存到草稿
+  /// save to draft
+  static Future<int> draftDeal(RequestBody body) {
+
+    return  _requestMysteryDeal(_draftPath, body);
+  }
+
+  static Future<int> _requestMysteryDeal(String path, RequestBody body) async{
+    final res = await Api().post(
+      path: path,
+      payload: body,
+    );
+    if(res == null || !res.success){
+      throw Exception('error');
+    }
+    return res.data!['mysteryDeal']['id'];
+  }
+
+  static Future<PaginatedData<List<MysteryDeal>>?> getDealsByStatus( {
+    required MysteryDealStatus status, required int page}) async{
+    Map<String, String?> queries = {
+      'status': status.id.toString(),
+      'page': page.toString()
+    };
+    var res = await Api().get(
+      path: _getDealsPath,
+      queries: queries,
+    );
+    if(res?.success ?? false){
+      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
+      return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
+      [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
+      );
+    }else{
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
+  // 更新草稿
+  Future<int?> updateDeals({
+    required int id,
+    required RequestBody requestBody,
+  }) async {
+    requestBody['id'] = id;
+    return _requestMysteryDeal(_updateDealsPath, requestBody);
+  }
+
+  Future<void> deleteDeals({required int id}) async{
+    var res = await Api().delete(path: _deleteDealPath + id.toString());
+
+    if(res?.success ?? false){
+      AppToast.success(res?.message ?? '');
+    }else{
+      AppToast.alert(res?.message ?? '');
+    }
+  }
+
+  // 从草稿发布
+  static Future<MysteryDeal> publishDeal(RequestBody request) async{
+    var res = await Api().post(path: _publishDealPath, payload: request);
+    if(!(res?.success ?? false)){
+      AppToast.alert(res?.message ?? '');
+      throw Exception(res?.message);
+    }else{
+      final deal = MysteryDeal.fromJson(res!.data!['mysteryDeal']);
+      return deal;
+    }
+  }
+
+  Future<void> closeDeal({
+    required int id,
+    required String password}) async{
+    RequestBody body = {
+      'id': id,
+      'password': password
+    };
+    var res = await Api().post(
+      path: _closeDealPath,
+      payload: body,
+    );
+    if (res?.success ?? false) {
+      AppToast.success(res?.message ?? '');
+    } else {
+      throw Exception(res?.message);
+    }
+  }
+  // 取消发布状态
+  Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
+    var res = await Api().get(path: _unpublishPath + id.toString());
+    if(!(res?.success ?? false)){
+      return false;
+    }else{
+      if(context.mounted) {
+        AppToast.success(L10n.of(context)!.published);
+      }
+      return true;
+    }
+  }
+
+  static Future<void> priceUpdate({required int id,
+    required double price,
+  }) async{
+    RequestBody body = {
+      'id': id,
+      'price': price,
+    };
+    var res = await  Api().post(path: _priceUpdatePath, payload: body);
+    if(res?.success ?? false){
+      AppToast.success(res?.message ?? '');
+    }else{
+      AppToast.alert(res?.message ?? '');
+    }
+  }
+
+  static Future<PaginatedData<List<MysteryDeal>>?> getAllPublished({required int page}) async{
+    final body = {
+      'page':page.toString()
+    };
+    var res = await Api().get(path: _allPublishedPath, queries: body);
+    if(res?.success ?? false){
+      return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
+          [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
+      );
+    }else{
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
+  static Future<MysteryDeal?> getMysteryDetails({required int id}) async {
+    final res = await Api().get(path: '$_getMysteryDetailsPath/$id');
+    if (res?.success ?? false) {
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
+    }
+    return null;
+  }
+  // 获取所有状态的数量
+  static Future<Map<MysteryDealStatus, int>> getStatusCount() async{
+    final res = await Api().get(path: _getStatusCountPath);
+    if(res?.success ?? false){
+      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
+      final result = counts.map((key, value) =>
+          MapEntry(MysteryDealStatus.fromId(int.parse(key)), value as int)
+      );
+
+      return result;
+    }else{
+      throw Exception(res?.message);
+    }
+  }
+
+  // 获取所有我的盲盒
+  static Future<PaginatedData<List<MysteryDeal>>?> getMyMysteryDeals({required int page}) async{
+    final body = {
+      'page':page.toString()
+    };
+    var res = await Api().get(path: _getMyDealsPath, queries: body);
+    if(res?.success ?? false){
+      return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
+          [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
+      );
+    }else{
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
+  static Future<MysteryDeal> getDealById({required int id}) async{
+    var res = await Api().get(path: '$_getDealByIdPath/$id');
+    if (res?.success ?? false) {
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
+    }else{
+      throw Exception(res?.message);
+    }
+  }
+
+}
