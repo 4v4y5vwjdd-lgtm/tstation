@@ -234,7 +234,6 @@ class DealResponse {
   });
 
   DealResponse.fromJson(Map<String, dynamic> json, this.details) {
-    _logger.d("Raw JSON: $json");
     success = json['success'];
     message = json['message'];
     data = json['data'];

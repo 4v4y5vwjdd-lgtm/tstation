@@ -95,7 +95,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int lastTime = 0;
   DateTime? currentBackPressTime;
   final User _user = _getIt.get<User>();
-  late final currentCountry = AppLocalization.countries!.where((country) => country['code'] == AppLocalization.currentCountryCode).first;
+  late final currentCountry = AppLocalization.countries!
+          .where((country) =>
+              country['code'] == AppLocalization.currentCountryCode)
+          .firstOrNull ??
+      AppLocalization.countries!.first;
   List<PopupMenuEntry> popupMenuItems = [];
 
   @override
