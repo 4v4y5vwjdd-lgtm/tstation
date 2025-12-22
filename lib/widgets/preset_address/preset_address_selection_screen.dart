@@ -148,9 +148,8 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
             popular: true,
           ) ??
           [];
-      _country = _allList.where((e) => e.type == PresetAddressType.country).firstOrNull;
 
-      _logger.d(_countries);
+      _country = _countries.first;
       if (AppLocalization.locationMap != null && widget.submitType == SubmitType.appLocation) {
         _selectedOption = _allList
             .where((e) => e.type == PresetAddressType.area)
