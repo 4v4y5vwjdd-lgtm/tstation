@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../config/definition.dart';
@@ -55,12 +56,13 @@ class PresetAddressSelectionScreen extends StatefulWidget {
   @override
   State<PresetAddressSelectionScreen> createState() => _PresetAddressSelectionScreenState();
 }
-
+final _logger = GetIt.instance.get<Logger>();
 class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScreen> {
   PresetAddress? _selectedOption;
   List<PresetAddress> _popularAreaList = [];
   List<PresetAddress> _allList = [];
   PresetAddress? _country;
+  List<PresetAddress?> _countries = [];
   bool _isFetching = true;
   final Map<PresetAddressType, List<PresetAddress>> _address = {
     PresetAddressType.province: [],
@@ -111,19 +113,40 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
     });
   }
 
+  Future<bool> update({required String countryCode}) async{
+    try{
+      final popularFuture =  fetchLocationPreset(
+        PresetAddressType.province,
+        parentCode: countryCode,
+        popular: true,
+      );
+      if(widget.presetList == null){
+        final allListFuture = fetchAllPresets(countryCode: countryCode);
+        _allList = await allListFuture ?? [];
+      }
+      _popularAreaList = await popularFuture ?? [];
+      _address[PresetAddressType.province] = _allList.where((e) => e.type == PresetAddressType.province).toList();
+      return true;
+    }catch(e){
+      _logger.e(e.toString());
+      return false;
+    }
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      _allList = widget.presetList ?? await fetchAllPresets(countryCode: AppLocalization.currentCountryCode) ?? [];
+      _allList = widget.presetList ?? await fetchAllPresets() ?? [];
       _address[PresetAddressType.province] = _allList.where((e) => e.type == PresetAddressType.province).toList();
       _popularAreaList = await fetchLocationPreset(
             PresetAddressType.province,
-            parentCode: AppLocalization.currentCountryCode,
+            parentCode: widget.countryCode,
             popular: true,
           ) ??
           [];
       _country = _allList.where((e) => e.type == PresetAddressType.country).firstOrNull;
+      _countries = _allList.where((e) => e.type == PresetAddressType.country).toList();
       if (AppLocalization.locationMap != null && widget.submitType == SubmitType.appLocation) {
         _selectedOption = _allList
             .where((e) => e.type == PresetAddressType.area)
@@ -302,7 +325,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                     width: 3,
                                   ),
                                   SizedBox(
-                                    width: MediaQuery.of(context).size.width * 0.6,
+                                    width: MediaQuery.of(context).size.width * 0.5,
                                     child: Text(
                                       widget.submitType == SubmitType.appLocation
                                           ? '${L10n.of(context)!.currentSelection}: ${_selectedOption != null ? _selectedOption!.name.get(AppLocalization.currentLocale!) : L10n.of(context)!.all2 + _country!.name.get(AppLocalization.currentLocale!)}'
@@ -378,8 +401,43 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    if (widget.submitType == SubmitType.appLocation)
-                                      Container(
+                                    if (widget.submitType == SubmitType.appLocation) SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(
+                                        children: [
+                                          ..._countries.map((country) {
+                                            GetIt.instance.get<Logger>().d(country);
+                                            return Container(
+                                              margin: const EdgeInsets.only(right: 8, bottom: 5),
+                                              height: 35.0,
+                                              child: LocationOptionButton(
+                                                option: country!,
+                                                onPressed: (country) async{
+                                                  if(_isFetching || country == _selectedOption)return;
+                                                  setState(() {
+                                                    _isFetching =true;
+                                                  });
+                                                  context.loaderOverlay.show();
+                                                  final success = await update(countryCode: country.countryCode.toString());
+                                                  if(context.mounted){
+                                                    context.loaderOverlay.hide();
+                                                    setState(() {
+                                                      _isFetching = false;
+                                                      if(success){
+                                                        _selectedOption = country;
+                                                        _onOptionChanged(_selectedOption?.type.toChildrenType());
+                                                      }
+                                                    });
+                                                  }
+                                                },
+                                                selected: _selectedOption == country,
+                                              ),
+                                            );
+                                          }),
+                                        ],
+                                      ),
+                                    ),
+                                      /*Container(
                                         margin: const EdgeInsets.only(bottom: 5),
                                         height: 35.0,
                                         child: LocationOptionButton(
@@ -391,7 +449,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                           },
                                           selected: _selectedOption == null,
                                         ),
-                                      ),
+                                      ),*/
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: 5.0),
                                       child: Text(

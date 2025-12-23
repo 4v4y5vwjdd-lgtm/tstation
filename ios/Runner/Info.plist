@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>接不接</string>
+	<string>接不接(香港版)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -21,7 +21,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
-	<string>????</string>
+	<string>OS code</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -54,19 +54,19 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>$(CFBundleName) 需要访问相机</string>
+	<string>$(CFBundleName) 需要訪問相機</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>$(CFBundleName) 使用时需要定位</string>
+	<string>$(CFBundleName) 使用時需要定位</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>$(CFBundleName) 使用时需要定位</string>
+	<string>$(CFBundleName) 使用時需要定位</string>
 	<key>NSLocationUsageDescription</key>
-	<string>$(CFBundleName) 使用时需要定位</string>
+	<string>$(CFBundleName) 使用時需要定位</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>$(CFBundleName) 使用时需要定位</string>
+	<string>$(CFBundleName) 使用時需要定位</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>$(CFBundleName) 需要访问麦克风</string>
+	<string>$(CFBundleName) 需要存取麥克風</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>$(CFBundleName) 需要访问照片库</string>
+	<string>$(CFBundleName) 需要存取照片庫</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
