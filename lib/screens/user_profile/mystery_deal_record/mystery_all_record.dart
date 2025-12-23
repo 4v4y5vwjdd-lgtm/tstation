@@ -128,16 +128,13 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          child: StreamProvider<NetworkStatus>(
-            create: (context) => NetworkStatusService.instance.networkStream,
-            initialData: NetworkStatus.online,
-            child: NetworkAware(
-              onlineChild: SizedBox(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height * 0.9,
+      body: StreamProvider<NetworkStatus>(
+        create: (context) => NetworkStatusService.instance.networkStream,
+        initialData: NetworkStatus.online,
+        child: NetworkAware(
+          onlineChild: ScrollConfiguration(behavior: DisableScrollGlow(), child: Column(
+            children: [
+              Expanded(child: SafeArea(child:  SizedBox.expand(
                 child: ptr.SmartRefresher(
                   enablePullDown: true,
                   enablePullUp: true,
@@ -180,15 +177,15 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
                     },
                   ),
                 ),
-              ),
-              offlineChild: RefreshIndicator(
-                onRefresh: _refresh,
-                child: const NoRecord(),
-              ),
-            ),
+              )))
+            ],
+          )),
+          offlineChild: RefreshIndicator(
+            onRefresh: _refresh,
+            child: const NoRecord(),
           ),
         ),
-      ),
+      )
     );
   }
 

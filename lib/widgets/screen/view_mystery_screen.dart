@@ -73,7 +73,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
         ),
         centerTitle: true,
       ),
-      body: Stack(
+      body: SafeArea(child: Stack(
         children: [
           ScrollConfiguration(
             behavior: DisableScrollGlow(),
@@ -471,7 +471,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
