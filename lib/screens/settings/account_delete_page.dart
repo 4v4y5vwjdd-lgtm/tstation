@@ -5,10 +5,10 @@ import 'package:logger/logger.dart';
 
 import '../../config/definition.dart';
 import '../../enums/page_component.dart';
+import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../widgets/navigation.dart';
-import '../authentication/authentication_screen.dart';
 import '../user_profile/deal_record/legal_document_page.dart';
 
 class AccountDeletionPage extends StatefulWidget {
@@ -24,6 +24,10 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
   @override
   Widget build(BuildContext context) {
     final  phoneNumber = '${_user.phoneCountryCode} ${_user.phoneNumber}';
+    final String fullText = L10n.of(context)!.terminationConfirm(phoneNumber);
+    //  找到电话号码在翻译后的字符串中的位置
+    final int startIndex = fullText.indexOf(phoneNumber);
+    final int endIndex = startIndex + phoneNumber.length;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -34,18 +38,18 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          '永久注销账号',
+          L10n.of(context)!.terminationAccount,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '注销当前账号',
+             Text(
+              L10n.of(context)!.terminationCurrent,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
@@ -61,19 +65,19 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                 text:  TextSpan(
                   style: TextStyle(color: Color(0xFF666666), fontSize: 15, height: 1.5),
                   children: [
-                    TextSpan(text: '將您接不接號的手機號碼 '),
+                    TextSpan(text: fullText.substring(0, startIndex)),
                     TextSpan(
                         text: phoneNumber,
                         style: TextStyle(color: Color(0xFFE94C6E), fontWeight: FontWeight.bold)
                     ),
-                    TextSpan(text: ' 所綁定的帳號註銷。'),
+                    TextSpan(text: fullText.substring(endIndex)),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              '如果您注销账号，请仔细阅读并同意以下注销须知。',
+             Text(
+              L10n.of(context)!.terminationNotice2,
               style: TextStyle(color: Colors.grey, fontSize: 14),
             ),
 
@@ -100,7 +104,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                     ),
                     onChanged: (val) => setState(() => _isAgreed = val!),
                   ),
-                  const Text('已阅读并同意 '),
+                   Text(L10n.of(context)!.readAndAgree),
                   GestureDetector(
                     onTap: () {
                       final terminationTitle = Global.settings['account_termination']
@@ -118,7 +122,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                               details: terminationDetails)));
                     },
                     child:  Text(
-                      '《注销接不接账号须知》',
+                      '《${L10n.of(context)!.terminationNotice}》',
                       style: TextStyle(color: Colors.red),
                     ),
                   ),
@@ -139,7 +143,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   child: Text(
-                    '永久注销账号',
+                    L10n.of(context)!.terminationAccount,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
 
                   ),
@@ -177,8 +181,8 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                       color: Color(0xFF4A5559),
                     ),
                     const SizedBox(height: 20),
-                    const Text(
-                      '注销账号会清空所有信息和数据\n请输入密码确认注销',
+                     Text(
+                      L10n.of(context)!.terminationTip,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 18,
@@ -197,7 +201,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                         setState(() {}); // 更新注销按钮状态
                       },
                       decoration: InputDecoration(
-                        hintText: '请输入登录密码以确认',
+                        hintText: L10n.of(context)!.terminationTip2,
                         hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
                         filled: true,
                         fillColor: const Color(0xFFF5F5F5),
@@ -240,7 +244,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                               ),
-                              child: const Text('取消'),
+                              child:  Text(L10n.of(context)!.cancel),
                             ),
                           ),
                         ),
@@ -264,7 +268,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                               ),
-                              child: const Text('注销'),
+                              child: Text(L10n.of(context)!.termination),
                             ),
                           ),
                         ),

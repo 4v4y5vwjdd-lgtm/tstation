@@ -1510,4 +1510,39 @@ class L10nEn extends L10n {
 
   @override
   String get noLimit => 'No Limit';
+
+  @override
+  String get terminationAccount => 'Permanently cancel your account';
+
+  @override
+  String get terminationCurrent => 'Cancel your current account';
+
+  @override
+  String get readAndAgree => 'Read And Agree';
+
+  @override
+  String get terminationNotice => 'Instructions for canceling or not JBJ accounts';
+
+  @override
+  String get terminationNotice2 => 'If you cancel your account, please read and agree to the following cancellation instructions';
+
+  @override
+  String terminationConfirm(String phone) {
+    return 'Cancel the account linked to the mobile phone number $phone that you can\'t connect to the number.。';
+  }
+
+  @override
+  String get terminationTip => 'Logging out of your account will clear all information and data\nPlease enter your password to confirm the logout';
+
+  @override
+  String get terminationTip2 => 'Please enter your login password to confirm';
+
+  @override
+  String get termination => 'termination';
+
+  @override
+  String get accountInfo => 'Account information and management';
+
+  @override
+  String get terminationTip3 => 'After the operation, the account information cannot be recovered, so please proceed with caution';
 }

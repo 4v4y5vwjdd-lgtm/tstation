@@ -2963,6 +2963,72 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No Limit'**
   String get noLimit;
+
+  /// No description provided for @terminationAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently cancel your account'**
+  String get terminationAccount;
+
+  /// No description provided for @terminationCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your current account'**
+  String get terminationCurrent;
+
+  /// No description provided for @readAndAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Read And Agree'**
+  String get readAndAgree;
+
+  /// No description provided for @terminationNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions for canceling or not JBJ accounts'**
+  String get terminationNotice;
+
+  /// No description provided for @terminationNotice2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you cancel your account, please read and agree to the following cancellation instructions'**
+  String get terminationNotice2;
+
+  /// No description provided for @terminationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the account linked to the mobile phone number {phone} that you can\'t connect to the number.。'**
+  String terminationConfirm(String phone);
+
+  /// No description provided for @terminationTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging out of your account will clear all information and data\nPlease enter your password to confirm the logout'**
+  String get terminationTip;
+
+  /// No description provided for @terminationTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your login password to confirm'**
+  String get terminationTip2;
+
+  /// No description provided for @termination.
+  ///
+  /// In en, this message translates to:
+  /// **'termination'**
+  String get termination;
+
+  /// No description provided for @accountInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Account information and management'**
+  String get accountInfo;
+
+  /// No description provided for @terminationTip3.
+  ///
+  /// In en, this message translates to:
+  /// **'After the operation, the account information cannot be recovered, so please proceed with caution'**
+  String get terminationTip3;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

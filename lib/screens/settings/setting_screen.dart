@@ -53,14 +53,6 @@ class _SettingScreenState extends State<SettingScreen> {
     [PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??
         '';
-    final terminationTitle = Global.settings['account_termination']
-    [PageComponent.title]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';
-    final terminationDetails = Global.settings['account_termination']
-    [PageComponent.details]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -262,11 +254,19 @@ class _SettingScreenState extends State<SettingScreen> {
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
-                    Navigator.of(context).push(
+                    await Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => const LanguageScreen(),
                       ),
                     );
+                    // 切换语言后触发一下刷新
+                    // 这里的延迟是为了给全局 Locale 切换留出渲染帧时间
+                    Future.delayed(const Duration(milliseconds: 100), () {
+                      if (mounted) {
+                        setState(() {
+                        });
+                      }
+                    });
                   },
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -390,7 +390,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '帳號訊息與管理',
+                            L10n.of(context)!.accountInfo,
                             style: TextStyle(
                               color: AppColor.title,
                               fontSize: 14,

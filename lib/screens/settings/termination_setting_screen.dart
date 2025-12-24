@@ -55,7 +55,7 @@ class _TerminationSettingScreenState extends State<TerminationSettingScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          '帳號訊息與管理',
+          L10n.of(context)!.accountInfo,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -133,7 +133,7 @@ class _TerminationSettingScreenState extends State<TerminationSettingScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                terminationTitle,
+                                L10n.of(context)!.terminationAccount,
                                 style: TextStyle(
                                   color: AppColor.title,
                                   fontSize: 14,
@@ -141,7 +141,7 @@ class _TerminationSettingScreenState extends State<TerminationSettingScreen> {
                                 ),
                               ),
                               Text(
-                                '操作后账号信息无法恢复,请谨慎操作',
+                                L10n.of(context)!.terminationTip3,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 12,

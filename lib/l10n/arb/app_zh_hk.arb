@@ -478,5 +478,23 @@
   "mysteryDraft": "待上綫",
   "mysteryPublished": "已上綫",
   "mysteryArchived": "已下架",
-  "noLimit": "無限制"
+  "noLimit": "無限制",
+  "terminationAccount": "永久注銷賬號",
+  "terminationCurrent": "注銷當前賬號",
+  "readAndAgree": "已閲讀並同意",
+  "terminationNotice": "注銷接不接賬號須知",
+  "terminationNotice2": "如果您注銷賬號,請仔細閲讀並同意以下注銷須知。",
+  "terminationConfirm": "將您接不接號的手機號碼 {phone} 所綁定的帳號註銷。",
+  "@terminationConfirm": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "terminationTip": "注銷賬號會清空所有信息和數據\\n請輸入密碼確認注銷",
+  "terminationTip2": "請輸入登錄密碼以確認",
+  "termination": "注銷",
+  "accountInfo": "賬號訊息與管理",
+  "terminationTip3": "操作后賬號信息無法恢復,請謹慎操作"
 }

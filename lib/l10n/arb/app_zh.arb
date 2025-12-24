@@ -478,5 +478,23 @@
   "mysteryDraft": "待上线",
   "mysteryPublished": "已上线",
   "mysteryArchived": "已下架",
-  "noLimit": "无限制"
+  "noLimit": "无限制",
+  "terminationAccount": "永久注销账号",
+  "terminationCurrent": "注销当前账号",
+  "readAndAgree": "已阅读并同意",
+  "terminationNotice": "注销接不接账号须知",
+  "terminationNotice2": "如果您注销账号,请仔细阅读并同意以下注销须知。",
+  "terminationConfirm": "將您接不接号的手机号码 {phone} 所绑定的账号注销。",
+  "@terminationConfirm": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "terminationTip": "注销账号会清空所有信息和数据\\n请输入密码确认注销",
+  "terminationTip2": "请输入登录密码以确认",
+  "termination": "注销",
+  "accountInfo": "账号信息与管理",
+  "terminationTip3": "操作后账号信息无法恢复,请谨慎操作"
 }
