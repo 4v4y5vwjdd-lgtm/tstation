@@ -35,7 +35,7 @@ class LegalDocumentPage extends StatelessWidget {
             padding: const EdgeInsets.all(12.0),
             child: LayoutBox(
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
                 child: Column(
                   children: [
                     Row(

@@ -114,7 +114,7 @@ class _OrderScreenState extends State<OrderScreen> {
           ),
           body: ScrollConfiguration(
             behavior: DisableScrollGlow(),
-            child: SingleChildScrollView(
+            child: SafeArea(child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 18.0),
               child: Form(
                 key: _formKey,
@@ -158,67 +158,67 @@ class _OrderScreenState extends State<OrderScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
                     TitledTextFormField(
-                            title: Text(
-                              L10n.of(context)!.price,
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: AppColor.title,
-                              ),
-                            ),
-                            field: TextFormField(
-                              controller: _priceController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-                              ],
-                              autovalidateMode: AutovalidateMode.onUserInteraction,
-                              textInputAction: TextInputAction.done,
-                              decoration: OlDealInputDecoration(
-                                label: Text(L10n.of(context)!.hkd),
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 10.0,
-                                  horizontal: 10.0,
-                                ),
-                              ),
-                              validator: (String? value) {
-                                if (value == '' || value == null) {
-                                  return L10n.of(context)!.required;
-                                }
-                                if (!isNumeric(value)) {
-                                  return L10n.of(context)!.inputNumber;
-                                }
-                                if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
-                                  return L10n.of(context)!.priceLimit;
-                                }
-                                return null;
-                              },
-                            ),
-                            padding: const EdgeInsets.only(bottom: 6),
+                      title: Text(
+                        L10n.of(context)!.price,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+                      field: TextFormField(
+                        controller: _priceController,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                        ],
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        textInputAction: TextInputAction.done,
+                        decoration: OlDealInputDecoration(
+                          label: Text(L10n.of(context)!.hkd),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10.0,
+                            horizontal: 10.0,
                           ),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => const PaymentProcessDetailScreen(),
-                                  ),
-                                );
-                              },
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  Icon(
-                                    Symbols.chevron_right,
-                                    color: AppColor.paragraph,
-                                    size: 15,
+                        ),
+                        validator: (String? value) {
+                          if (value == '' || value == null) {
+                            return L10n.of(context)!.required;
+                          }
+                          if (!isNumeric(value)) {
+                            return L10n.of(context)!.inputNumber;
+                          }
+                          if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
+                            return L10n.of(context)!.priceLimit;
+                          }
+                          return null;
+                        },
+                      ),
+                      padding: const EdgeInsets.only(bottom: 6),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const PaymentProcessDetailScreen(),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            '*${Global.settings['payment_page'][PageComponent.title]?.get(AppLocalization.currentLocale!) ?? ''}',
+                            style: TextStyle(
+                              color: AppColor.paragraph,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Icon(
+                            Symbols.chevron_right,
+                            color: AppColor.paragraph,
+                            size: 15,
                           ),
                         ],
                       ),
@@ -290,9 +290,9 @@ class _OrderScreenState extends State<OrderScreen> {
                         thumbnails: (widget.order?.thumbUrls.isNotEmpty ?? false) ? widget.order?.thumbUrls : null,
                         initialValues: widget.order?.imageUrls != null
                             ? {
-                                'imageUrls': widget.order?.imageUrls,
-                                'imageNames': widget.order?.imageNames,
-                              }
+                          'imageUrls': widget.order?.imageUrls,
+                          'imageNames': widget.order?.imageNames,
+                        }
                             : null,
                         boxWidth: 120,
                         boxHeight: 120,
@@ -327,30 +327,30 @@ class _OrderScreenState extends State<OrderScreen> {
                                 onPressed: _isLoading
                                     ? null
                                     : () async {
-                                        closeKeyboard();
-                                        if (!_formKey.currentState!.validate()) return;
-                                        await user.updateUserStatus();
-                                        if (!context.mounted) return;
-                                        if (!user.active) {
-                                          genericDialog(
-                                            context: context,
-                                            title: L10n.of(context)!.cannotCreate,
-                                            msg: L10n.of(context)!.inactiveUser,
-                                          );
-                                          return;
-                                        }
-                                        context.loaderOverlay.show();
-                                        await updateDeal(context).then((dealId) async {
-                                          if (!context.mounted) return;
-                                          Navigator.of(context).pushReplacement(
-                                            MaterialPageRoute(
-                                              builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                            ),
-                                          );
-                                          if (!context.mounted) return;
-                                          context.loaderOverlay.hide();
-                                        });
-                                      },
+                                  closeKeyboard();
+                                  if (!_formKey.currentState!.validate()) return;
+                                  await user.updateUserStatus();
+                                  if (!context.mounted) return;
+                                  if (!user.active) {
+                                    genericDialog(
+                                      context: context,
+                                      title: L10n.of(context)!.cannotCreate,
+                                      msg: L10n.of(context)!.inactiveUser,
+                                    );
+                                    return;
+                                  }
+                                  context.loaderOverlay.show();
+                                  await updateDeal(context).then((dealId) async {
+                                    if (!context.mounted) return;
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                      ),
+                                    );
+                                    if (!context.mounted) return;
+                                    context.loaderOverlay.hide();
+                                  });
+                                },
                                 heroTag: null,
                                 elevation: 0,
                                 highlightElevation: 0,
@@ -370,39 +370,39 @@ class _OrderScreenState extends State<OrderScreen> {
                             onPressed: _isLoading
                                 ? null
                                 : () async {
-                                    closeKeyboard();
-                                    if (!_formKey.currentState!.validate()) return;
-                                    await user.updateUserStatus();
-                                    if (!context.mounted) return;
-                                    if (!user.active) {
-                                      genericDialog(
-                                        context: context,
-                                        title: L10n.of(context)!.cannotCreate,
-                                        msg: L10n.of(context)!.inactiveUser,
-                                      );
-                                      return;
-                                    }
-                                    context.loaderOverlay.show();
-                                    await updateDeal(context).then((dealId) async {
-                                      if (!_notUpdated && dealId != null) {
-                                        if (!context.mounted) return;
-                                        await Order.publishDeal(
-                                          context,
-                                          id: dealId,
-                                          fromCreate: true,
-                                          edit: widget.order != null,
-                                        );
+                              closeKeyboard();
+                              if (!_formKey.currentState!.validate()) return;
+                              await user.updateUserStatus();
+                              if (!context.mounted) return;
+                              if (!user.active) {
+                                genericDialog(
+                                  context: context,
+                                  title: L10n.of(context)!.cannotCreate,
+                                  msg: L10n.of(context)!.inactiveUser,
+                                );
+                                return;
+                              }
+                              context.loaderOverlay.show();
+                              await updateDeal(context).then((dealId) async {
+                                if (!_notUpdated && dealId != null) {
+                                  if (!context.mounted) return;
+                                  await Order.publishDeal(
+                                    context,
+                                    id: dealId,
+                                    fromCreate: true,
+                                    edit: widget.order != null,
+                                  );
 
-                                        if (!context.mounted) return;
-                                        Navigator.of(context).pushReplacement(
-                                          MaterialPageRoute(
-                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                                          ),
-                                        );
-                                      }
-                                      context.loaderOverlay.hide();
-                                    });
-                                  },
+                                  if (!context.mounted) return;
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                    ),
+                                  );
+                                }
+                                context.loaderOverlay.hide();
+                              });
+                            },
                             heroTag: null,
                             elevation: 0,
                             highlightElevation: 0,
@@ -424,7 +424,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   ],
                 ),
               ),
-            ),
+            )),
           ),
         ),
       ),

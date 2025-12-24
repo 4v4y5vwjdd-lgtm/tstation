@@ -162,7 +162,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
               ),
           ],
         ),
-        body: Stack(
+        body: SafeArea(child: Stack(
           children: [
             ScrollConfiguration(
               behavior: DisableScrollGlow(),
@@ -222,62 +222,62 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                       color: AppColor.paragraph,
                                     ),
                                     suffixIcon: !(_currentOptions?.length == 1 && _searchTagController.text == _currentOptions?.first.text) &&
-                                            widget.canCreate &&
-                                            _searchTagController.text.isNotEmpty &&
-                                            _searchTagController.text.length > 1 &&
-                                            _selectedOptions.where((e) => e.text == _searchTagController.text).isEmpty
+                                        widget.canCreate &&
+                                        _searchTagController.text.isNotEmpty &&
+                                        _searchTagController.text.length > 1 &&
+                                        _selectedOptions.where((e) => e.text == _searchTagController.text).isEmpty
                                         ? Container(
-                                            margin: const EdgeInsets.all(10),
-                                            child: TextButton(
-                                              onPressed: () async {
-                                                if (!(_formKey.currentState as FormState).validate()) {
-                                                  return;
-                                                }
-                                                if (_selectedOptions.length >= widget.capacity) {
-                                                  AppToast.warn(L10n.of(context)!.maxTagsException);
-                                                  return;
-                                                }
-                                                setState(() {
-                                                  _selectedOptions.add(
-                                                    Tag(
-                                                      text: _searchTagController.text,
-                                                    ),
-                                                  );
-                                                });
-                                                _searchTagController.clear();
-                                              },
-                                              style: TextButton.styleFrom(
-                                                splashFactory: NoSplash.splashFactory,
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                padding: EdgeInsets.zero,
-                                                minimumSize: const Size(0, 0),
-                                                backgroundColor: AppColor.primary,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(5),
+                                      margin: const EdgeInsets.all(10),
+                                      child: TextButton(
+                                        onPressed: () async {
+                                          if (!(_formKey.currentState as FormState).validate()) {
+                                            return;
+                                          }
+                                          if (_selectedOptions.length >= widget.capacity) {
+                                            AppToast.warn(L10n.of(context)!.maxTagsException);
+                                            return;
+                                          }
+                                          setState(() {
+                                            _selectedOptions.add(
+                                              Tag(
+                                                text: _searchTagController.text,
+                                              ),
+                                            );
+                                          });
+                                          _searchTagController.clear();
+                                        },
+                                        style: TextButton.styleFrom(
+                                          splashFactory: NoSplash.splashFactory,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          padding: EdgeInsets.zero,
+                                          minimumSize: const Size(0, 0),
+                                          backgroundColor: AppColor.primary,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(5),
+                                          ),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                Icons.add,
+                                                color: Colors.white,
+                                                size: 14,
+                                              ),
+                                              Text(
+                                                L10n.of(context)!.createNewTag,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14,
                                                 ),
                                               ),
-                                              child: Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                                child: Row(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    const Icon(
-                                                      Icons.add,
-                                                      color: Colors.white,
-                                                      size: 14,
-                                                    ),
-                                                    Text(
-                                                      L10n.of(context)!.createNewTag,
-                                                      style: const TextStyle(
-                                                        color: Colors.white,
-                                                        fontSize: 14,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          )
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    )
                                         : null,
                                   ),
                                   style: const TextStyle(fontSize: 15.0),
@@ -299,7 +299,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
                                 ),
                                 Wrap(
                                   children: _selectedOptions.map(
-                                    (Tag tag) {
+                                        (Tag tag) {
                                       return TagSelectionDisplay(
                                         tag: tag,
                                         onPressed: (tag) {
@@ -376,7 +376,7 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
               ),
             )
           ],
-        ),
+        )),
       ),
     );
   }
