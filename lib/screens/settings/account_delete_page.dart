@@ -7,6 +7,7 @@ import '../../config/definition.dart';
 import '../../enums/page_component.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../widgets/navigation.dart';
 import '../authentication/authentication_screen.dart';
 import '../user_profile/deal_record/legal_document_page.dart';
 
@@ -285,7 +286,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
       if(res){
         if(context.mounted){
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => AuthenticationScreen()),
+            MaterialPageRoute(builder: (context) => DealAppLayout(index: 0)),
                 (route) => false,
           );
         }
