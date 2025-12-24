@@ -492,7 +492,7 @@
       }
     }
   },
-  "terminationTip": "注销账号会清空所有信息和数据\\n请输入密码确认注销",
+  "terminationTip": "注销账号会清空所有信息和数据\n请输入密码确认注销",
   "terminationTip2": "请输入登录密码以确认",
   "termination": "注销",
   "accountInfo": "账号信息与管理",

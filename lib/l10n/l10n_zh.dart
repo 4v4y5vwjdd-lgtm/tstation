@@ -1513,7 +1513,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get terminationTip => '注销账号会清空所有信息和数据\\n请输入密码确认注销';
+  String get terminationTip => '注销账号会清空所有信息和数据\n请输入密码确认注销';
 
   @override
   String get terminationTip2 => '请输入登录密码以确认';
@@ -3037,7 +3037,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get terminationTip => '注銷賬號會清空所有信息和數據\\n請輸入密碼確認注銷';
+  String get terminationTip => '注銷賬號會清空所有信息和數據\n請輸入密碼確認注銷';
 
   @override
   String get terminationTip2 => '請輸入登錄密碼以確認';

@@ -492,7 +492,7 @@
       }
     }
   },
-  "terminationTip": "注銷賬號會清空所有信息和數據\\n請輸入密碼確認注銷",
+  "terminationTip": "注銷賬號會清空所有信息和數據\n請輸入密碼確認注銷",
   "terminationTip2": "請輸入登錄密碼以確認",
   "termination": "注銷",
   "accountInfo": "賬號訊息與管理",
