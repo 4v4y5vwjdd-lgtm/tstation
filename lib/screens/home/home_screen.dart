@@ -199,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
         /// Deals display
         // 包含了tab
-        /*Expanded(
+        Expanded(
                   child: ScrollConfiguration(
                       behavior: DisableScrollGlow(),
                       child: Column(
@@ -286,9 +286,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           )
                         ],
                       )),
-                ),*/
+                ),
         // 不包含tab
-        Expanded(
+        /*Expanded(
           child: ScrollConfiguration(
               behavior: DisableScrollGlow(),
               child: StreamProvider<NetworkStatus>(
@@ -320,7 +320,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   offlineChild: Container(),
                 ),
               )),
-        ),
+        ),*/
       ],
     );
   }

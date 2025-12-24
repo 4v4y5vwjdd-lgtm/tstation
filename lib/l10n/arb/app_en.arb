@@ -477,5 +477,23 @@
   "mysteryDraft": "Mystery Draft",
   "mysteryPublished": "Mystery Published",
   "mysteryArchived": "Mystery Archived",
-  "noLimit": "No Limit"
+  "noLimit": "No Limit",
+  "terminationAccount": "Permanently cancel your account",
+  "terminationCurrent": "Cancel your current account",
+  "readAndAgree": "Read And Agree",
+  "terminationNotice": "Instructions for canceling or not JBJ accounts",
+  "terminationNotice2": "If you cancel your account, please read and agree to the following cancellation instructions",
+  "terminationConfirm": "Cancel the account linked to the mobile phone number {phone} that you can't connect to the number.。",
+  "@terminationConfirm": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "terminationTip": "Logging out of your account will clear all information and data\nPlease enter your password to confirm the logout",
+  "terminationTip2": "Please enter your login password to confirm",
+  "termination": "termination",
+  "accountInfo": "Account information and management",
+  "terminationTip3": "After the operation, the account information cannot be recovered, so please proceed with caution"
 }

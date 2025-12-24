@@ -137,7 +137,10 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      _allList = widget.presetList ?? await fetchAllPresets() ?? [];
+      final countryFuture = fetchCountry();
+      final allListFuture = fetchAllPresets(countryCode: widget.countryCode);
+      _countries = await countryFuture ?? [];
+      _allList = widget.presetList ?? await allListFuture ?? [];
       _address[PresetAddressType.province] = _allList.where((e) => e.type == PresetAddressType.province).toList();
       _popularAreaList = await fetchLocationPreset(
             PresetAddressType.province,
@@ -145,8 +148,8 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
             popular: true,
           ) ??
           [];
-      _country = _allList.where((e) => e.type == PresetAddressType.country).firstOrNull;
-      _countries = _allList.where((e) => e.type == PresetAddressType.country).toList();
+
+      _country = _countries.first;
       if (AppLocalization.locationMap != null && widget.submitType == SubmitType.appLocation) {
         _selectedOption = _allList
             .where((e) => e.type == PresetAddressType.area)

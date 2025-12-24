@@ -77,7 +77,7 @@ DateTime toUtc(String time) {
     dateTime.hour,
     dateTime.minute,
     dateTime.second,
-  );
+  ).subtract(const Duration(hours: 8)); // 香港时间 -> UTC时间
   return utcDateTime;
 }
 

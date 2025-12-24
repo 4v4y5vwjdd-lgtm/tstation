@@ -47,6 +47,7 @@ import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
+import '../screens/user_profile/mystery_deal_record/mystery_all_record.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
@@ -616,10 +617,7 @@ void Function()? showCloseDialog({
                       Navigator.of(context).pop();
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
-                          // TODO 修改跳转的界面
-                          builder: (context) => const AllRecordScreen(
-                            isPost: true,
-                          ),
+                          builder: (context) => MysteryAllRecord(),
                         ),
                       );
                     }).catchError((error) {

@@ -96,6 +96,19 @@ Future<List<PresetAddress>?> fetchAllPresets({
   return [];
 }
 
+Future<List<PresetAddress>?> fetchCountry() async {
+  var res = await Api().get(
+    path: '/api/location/country',
+  );
+
+  if (res?.data?['location'].isNotEmpty) {
+    _logger.d(res?.data?['location']);
+    return res?.data?['location'].map<PresetAddress>((addr) => PresetAddress.fromJson(addr)).toList();
+  }
+  return [];
+}
+
+
 Future<List<PresetAddress>?> fetchLocationPreset(
   PresetAddressType locationType, {
   String? parentCode,

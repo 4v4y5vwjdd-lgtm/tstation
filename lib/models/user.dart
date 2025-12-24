@@ -89,6 +89,22 @@ class User {
     );
   }
 
+  // 注销账号
+  Future<bool> termination({required String password}) async{
+    final res = await Api()
+        .post(path: '/api/user/termination', queries: {'password': password});
+    if(res?.success ?? false){
+      _token = null;
+      id = null;
+      _loggedIn = false;
+      await _lstorage.delete(key: 'userToken');
+      AppToast.alert('注销成功');
+      return true;
+    }
+    AppToast.alert(res!.message);
+    return false;
+  }
+
   static Future<void> initialize(
     BuildContext context,
   ) async {

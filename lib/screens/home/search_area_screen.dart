@@ -63,7 +63,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
       ),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(15, 15, 15, 20),
-        child: Stack(
+        child: SafeArea(child: Stack(
           children: [
             Column(
               children: [
@@ -164,7 +164,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                                     radius: initialRadius,
                                   ),
                                 ),
-                                (route) => false,
+                                    (route) => false,
                               );
                             },
                           );
@@ -182,7 +182,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
               ),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

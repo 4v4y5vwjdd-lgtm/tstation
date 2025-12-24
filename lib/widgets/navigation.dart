@@ -99,7 +99,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           .where((country) =>
               country['code'] == AppLocalization.currentCountryCode)
           .firstOrNull ??
-      AppLocalization.countries!.first;
+      AppLocalization.countries?.first;
   List<PopupMenuEntry> popupMenuItems = [];
 
   @override

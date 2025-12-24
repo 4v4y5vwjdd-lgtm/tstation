@@ -159,12 +159,12 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
         child: InkWell(
           borderRadius: BorderRadius.circular(3),
           onTap: () async {
-            if (!_user.isLoggedIn) {
+            /*if (!_user.isLoggedIn) {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
               );
               return;
-            }
+            }*/
             if (deal.owner!.id == _user.id) {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (context) => const PostMysteryScreen(tabIndex: 1)),
@@ -174,9 +174,13 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
             try {
               context.loaderOverlay.show();
               final newDealFuture = MysteryApi.getMysteryDetails(id: deal.id);
-              final favoriteFuture = MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+              bool favorite = false;
+              if(_user.isLoggedIn){
+                final favoriteFuture = MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+                favorite = await favoriteFuture;
+              }
               final newDeal = await newDealFuture;
-              final favorite = await favoriteFuture;
+
               if (newDeal != null && mounted) {
                 context.loaderOverlay.hide();
                 Navigator.of(context).push(

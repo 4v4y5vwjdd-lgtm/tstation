@@ -297,7 +297,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
           ),
 
           // 3. 底部提交按钮
-          Container(
+          SafeArea(child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
                 color: Colors.white,
@@ -320,7 +320,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                     : const Text("立即提交申请", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ),
-          )
+          ))
         ],
       ),
     );

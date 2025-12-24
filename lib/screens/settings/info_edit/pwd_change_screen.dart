@@ -50,7 +50,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
         ),
         centerTitle: true,
       ),
-      body: Stack(
+      body: SafeArea(child: Stack(
         children: [
           SingleChildScrollView(
             child: Padding(
@@ -288,7 +288,7 @@ class _PwdChangeScreenState extends State<PwdChangeScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

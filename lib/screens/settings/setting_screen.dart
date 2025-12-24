@@ -23,6 +23,7 @@ import '../user_profile/deal_record/legal_document_page.dart';
 import 'info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';
+import 'termination_setting_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -253,11 +254,19 @@ class _SettingScreenState extends State<SettingScreen> {
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
-                    Navigator.of(context).push(
+                    await Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => const LanguageScreen(),
                       ),
                     );
+                    // 切换语言后触发一下刷新
+                    // 这里的延迟是为了给全局 Locale 切换留出渲染帧时间
+                    Future.delayed(const Duration(milliseconds: 100), () {
+                      if (mounted) {
+                        setState(() {
+                        });
+                      }
+                    });
                   },
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -279,6 +288,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   ),
                 ),
               ),
+              // 条款与细则
               Container(
                 margin: const EdgeInsets.all(8),
                 decoration: roundedBoxWithShadow,
@@ -342,6 +352,45 @@ class _SettingScreenState extends State<SettingScreen> {
                         children: [
                           Text(
                             privacyTitle,
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
+                      ),
+                    ),
+                    Divider(
+                      height: 0,
+                      color: AppColor.paragraph,
+                    ),
+                    // 帳號訊息與管理
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () async {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => TerminationSettingScreen(),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            L10n.of(context)!.accountInfo,
                             style: TextStyle(
                               color: AppColor.title,
                               fontSize: 14,

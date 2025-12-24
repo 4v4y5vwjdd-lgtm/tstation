@@ -1491,6 +1491,41 @@ class L10nZh extends L10n {
 
   @override
   String get noLimit => '无限制';
+
+  @override
+  String get terminationAccount => '永久注销账号';
+
+  @override
+  String get terminationCurrent => '注销当前账号';
+
+  @override
+  String get readAndAgree => '已阅读并同意';
+
+  @override
+  String get terminationNotice => '注销接不接账号须知';
+
+  @override
+  String get terminationNotice2 => '如果您注销账号,请仔细阅读并同意以下注销须知。';
+
+  @override
+  String terminationConfirm(String phone) {
+    return '將您接不接号的手机号码 $phone 所绑定的账号注销。';
+  }
+
+  @override
+  String get terminationTip => '注销账号会清空所有信息和数据\n请输入密码确认注销';
+
+  @override
+  String get terminationTip2 => '请输入登录密码以确认';
+
+  @override
+  String get termination => '注销';
+
+  @override
+  String get accountInfo => '账号信息与管理';
+
+  @override
+  String get terminationTip3 => '操作后账号信息无法恢复,请谨慎操作';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2980,4 +3015,39 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get noLimit => '無限制';
+
+  @override
+  String get terminationAccount => '永久注銷賬號';
+
+  @override
+  String get terminationCurrent => '注銷當前賬號';
+
+  @override
+  String get readAndAgree => '已閲讀並同意';
+
+  @override
+  String get terminationNotice => '注銷接不接賬號須知';
+
+  @override
+  String get terminationNotice2 => '如果您注銷賬號,請仔細閲讀並同意以下注銷須知。';
+
+  @override
+  String terminationConfirm(String phone) {
+    return '將您接不接號的手機號碼 $phone 所綁定的帳號註銷。';
+  }
+
+  @override
+  String get terminationTip => '注銷賬號會清空所有信息和數據\n請輸入密碼確認注銷';
+
+  @override
+  String get terminationTip2 => '請輸入登錄密碼以確認';
+
+  @override
+  String get termination => '注銷';
+
+  @override
+  String get accountInfo => '賬號訊息與管理';
+
+  @override
+  String get terminationTip3 => '操作后賬號信息無法恢復,請謹慎操作';
 }

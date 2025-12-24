@@ -287,190 +287,185 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           ),
           centerTitle: true,
         ),
-        body: ScrollConfiguration(
-          behavior: DisableScrollGlow(),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                  width: MediaQuery.of(context).size.width,
-                  height: 40,
-                  alignment: Alignment.center,
-                  color: Colors.grey.shade100,
-                  child: Theme(
-                    data: ThemeData(
-                      textTheme: GoogleFonts.getTextTheme(
-                              Global.settings['google_font_family'])
-                          .merge(
-                        const TextTheme(
-                          bodySmall: TextStyle(letterSpacing: -0.3),
-                          bodyMedium: TextStyle(letterSpacing: -0.3),
-                          bodyLarge: TextStyle(letterSpacing: -0.3),
+        body: Column(
+          children: [
+            Container(
+              width: MediaQuery.of(context).size.width,
+              height: 40,
+              alignment: Alignment.center,
+              color: Colors.grey.shade100,
+              child: Theme(
+                data: ThemeData(
+                  textTheme: GoogleFonts.getTextTheme(
+                      Global.settings['google_font_family'])
+                      .merge(
+                    const TextTheme(
+                      bodySmall: TextStyle(letterSpacing: -0.3),
+                      bodyMedium: TextStyle(letterSpacing: -0.3),
+                      bodyLarge: TextStyle(letterSpacing: -0.3),
+                    ),
+                  ),
+                ),
+                child: TabBar(
+                  tabAlignment: TabAlignment.fill,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelPadding: EdgeInsets.zero,
+                  onTap: (value) async {
+                    setState(() {
+                      _currentPage = value;
+                      _scrollListener();
+
+                      _pageController.animateToPage(
+                        _currentPage,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
+                    });
+                  },
+                  controller: _tabController,
+                  indicatorColor: AppColor.secondary,
+                  tabs: [
+                    Tab(
+                      child: Text(
+                        L10n.of(context)!.pPost,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColor.paragraph,
                         ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
                       ),
                     ),
-                    child: TabBar(
-                      tabAlignment: TabAlignment.fill,
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      labelPadding: EdgeInsets.zero,
-                      onTap: (value) async {
-                        setState(() {
-                          _currentPage = value;
-                          _scrollListener();
-
-                          _pageController.animateToPage(
-                            _currentPage,
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.ease,
-                          );
-                        });
-                      },
-                      controller: _tabController,
-                      indicatorColor: AppColor.secondary,
-                      tabs: [
-                        Tab(
-                          child: Text(
-                            L10n.of(context)!.pPost,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColor.paragraph,
-                            ),
-                            softWrap: false,
-                            overflow: TextOverflow.fade,
-                          ),
+                    Tab(
+                      child: Text(
+                        L10n.of(context)!.pApply,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColor.paragraph,
                         ),
-                        Tab(
-                          child: Text(
-                            L10n.of(context)!.pApply,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColor.paragraph,
-                            ),
-                            softWrap: false,
-                            overflow: TextOverflow.fade,
-                          ),
-                        ),
-                        Tab(
-                          child: Text(
-                            L10n.of(context)!.pComplete,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColor.paragraph,
-                            ),
-                            softWrap: false,
-                            overflow: TextOverflow.fade,
-                          ),
-                        ),
-                        Tab(
-                          child: Text(
-                            '已完成',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColor.paragraph,
-                            ),
-                            softWrap: false,
-                            overflow: TextOverflow.fade,
-                          ),
-                        ),
-                        Tab(
-                          child: Text(
-                            L10n.of(context)!.pReply,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColor.paragraph,
-                            ),
-                            softWrap: false,
-                            overflow: TextOverflow.fade,
-                          ),
-                        ),
-                      ],
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
+                      ),
                     ),
-                  ),
+                    Tab(
+                      child: Text(
+                        L10n.of(context)!.pComplete,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColor.paragraph,
+                        ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
+                      ),
+                    ),
+                    Tab(
+                      child: Text(
+                        '已完成',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColor.paragraph,
+                        ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
+                      ),
+                    ),
+                    Tab(
+                      child: Text(
+                        L10n.of(context)!.pReply,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColor.paragraph,
+                        ),
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
+                      ),
+                    ),
+                  ],
                 ),
-                StreamProvider<NetworkStatus>(
-                  create: (context) =>
-                      NetworkStatusService.instance.networkStream,
-                  initialData: NetworkStatus.online,
-                  child: NetworkAware(
-                    action: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              PostMysteryScreen(tabIndex: _currentPage),
+              ),
+            ),
+            Expanded(child: SafeArea(child: StreamProvider<NetworkStatus>(
+              create: (context) =>
+              NetworkStatusService.instance.networkStream,
+              initialData: NetworkStatus.online,
+              child: NetworkAware(
+                action: () {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          PostMysteryScreen(tabIndex: _currentPage),
+                    ),
+                  );
+                },
+                onlineChild: _initLoad
+                    ? Container()
+                    : PageView(
+                  pageSnapping: true,
+                  onPageChanged: (value) {
+                    // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                    setState(() {
+                      _currentPage = value;
+                      _scrollListener();
+                      _tabController.animateTo(
+                        _currentPage,
+                        duration: const Duration(
+                          milliseconds: 300,
                         ),
                       );
-                    },
-                    onlineChild: _initLoad
-                        ? Container()
-                        : ExpandablePageView(
-                            pageSnapping: true,
-                            onPageChanged: (value) {
-                              // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
-                              setState(() {
-                                _currentPage = value;
-                                _scrollListener();
-                                _tabController.animateTo(
-                                  _currentPage,
-                                  duration: const Duration(
-                                    milliseconds: 300,
-                                  ),
-                                );
-                              });
-                            },
-                            scrollBehavior: DisableScrollGlow(),
-                            controller: _pageController,
-                            children: [
-                              // 待发布
-                              _buildDraft(0),
-                              // 待接单
-                              _buildApplying(1),
-                              // 待完成
-                              _buildPending(2),
-                              // 已完成
-                              _buildCompleted(3),
-                              // 回应失败
-                              _buildDebatable(4),
-                            ],
-                          ),
-                    offlineChild: ExpandablePageView(
-                      pageSnapping: true,
-                      onPageChanged: (value) {
-                        // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
-                        setState(() {
-                          _currentPage = value;
-                          _tabController.animateTo(
-                            _currentPage,
-                            duration: const Duration(
-                              milliseconds: 300,
-                            ),
-                          );
-                        });
-                      },
-                      scrollBehavior: DisableScrollGlow(),
-                      controller: _pageController,
-                      children: [
-                        for (int i = 0; i < 5; i++)
-                          ptr.SmartRefresher(
-                            enablePullDown: true,
-                            enablePullUp: true,
-                            onRefresh: _refresh,
-                            onLoading: () {
-                              _fetch(i);
-                            },
-                            footer: customFooter(
-                              hide: !_canScroll[i],
-                            ),
-                            controller: _refreshControllers[i]!,
-                            child: const NoRecord(),
-                          ),
-                      ],
-                    ),
-                  ),
+                    });
+                  },
+                  scrollBehavior: DisableScrollGlow(),
+                  controller: _pageController,
+                  children: [
+                    // 待发布
+                    _buildDraft(0),
+                    // 待接单
+                    _buildApplying(1),
+                    // 待完成
+                    _buildPending(2),
+                    // 已完成
+                    _buildCompleted(3),
+                    // 回应失败
+                    _buildDebatable(4),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        ),
+                offlineChild: ExpandablePageView(
+                  pageSnapping: true,
+                  onPageChanged: (value) {
+                    // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                    setState(() {
+                      _currentPage = value;
+                      _tabController.animateTo(
+                        _currentPage,
+                        duration: const Duration(
+                          milliseconds: 300,
+                        ),
+                      );
+                    });
+                  },
+                  scrollBehavior: DisableScrollGlow(),
+                  controller: _pageController,
+                  children: [
+                    for (int i = 0; i < 5; i++)
+                      ptr.SmartRefresher(
+                        enablePullDown: true,
+                        enablePullUp: true,
+                        onRefresh: _refresh,
+                        onLoading: () {
+                          _fetch(i);
+                        },
+                        footer: customFooter(
+                          hide: !_canScroll[i],
+                        ),
+                        controller: _refreshControllers[i]!,
+                        child: const NoRecord(),
+                      ),
+                  ],
+                ),
+              ),
+            ))),
+          ],
+        )
       ),
     );
   }
@@ -742,9 +737,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   // 草稿(待发布)
   Widget _buildDraft(int status) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.9 - 50,
-      width: MediaQuery.of(context).size.width,
+    return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
         enablePullUp: true,
@@ -759,24 +752,22 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         child: _isFetching[status]!
             ? Container()
             : _dataSources[status]!.isEmpty
-                ? const NoRecord()
-                : ListView.builder(
-                    controller: _scrollControllers[0],
-                    itemCount: _dataSources[status]!.length,
-                    itemBuilder: (context, index) {
-                      MysteryDeal order = _dataSources[status]![index];
-                      return _buildPostItem(context, order, index, status);
-                    },
-                  ),
+            ? const NoRecord()
+            : ListView.builder(
+          controller: _scrollControllers[0],
+          itemCount: _dataSources[status]!.length,
+          itemBuilder: (context, index) {
+            MysteryDeal order = _dataSources[status]![index];
+            return _buildPostItem(context, order, index, status);
+          },
+        ),
       ),
     );
   }
 
   // 待接单
   Widget _buildApplying(int status) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.9 - 50,
-      width: MediaQuery.of(context).size.width,
+    return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
         enablePullUp: true,
@@ -785,31 +776,31 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           _fetch(status);
         },
         footer: customFooter(
-          hide: !_canScroll[1] || _dataSources[status]!.isEmpty,
+          hide: /*!_canScroll[1] ||*/ _dataSources[status]!.isEmpty,
         ),
         controller: _refreshControllers[status]!,
         child: _isFetching[status]!
             ? Container()
             : _dataSources[status]!.isEmpty
-                ? const NoRecord()
-                : ListView.builder(
-                    controller: _scrollControllers[1],
-                    itemCount: _dataSources[status]!.length,
-                    itemBuilder: (context, index) {
-                      MysteryDeal order = _dataSources[status]![index];
-                      return _buildApplyItem(context,
-                          formKey as GlobalKey<FormState>, order, order.price);
-                    },
-                  ),
+            ? const NoRecord()
+            : ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          controller: _scrollControllers[1],
+          itemCount: _dataSources[status]!.length,
+          // padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+          itemBuilder: (context, index) {
+            MysteryDeal order = _dataSources[status]![index];
+            return _buildApplyItem(context,
+                formKey as GlobalKey<FormState>, order, order.price);
+          },
+        ),
       ),
     );
   }
 
   // 待完成
   Widget _buildPending(int status) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.9 - 50,
-      width: MediaQuery.of(context).size.width,
+    return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
         enablePullUp: true,
@@ -824,29 +815,27 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         child: _isFetching[status]!
             ? Container()
             : _dataSources[status]!.isEmpty
-                ? const NoRecord()
-                : ListView.builder(
-                    controller: _scrollControllers[2],
-                    itemCount: _dataSources[status]!.length,
-                    itemBuilder: (context, index) {
-                      MysteryOrder order = _dataSources[status]![index];
-                      final GlobalKey dialogFormKey = GlobalKey<FormState>();
-                      final TextEditingController controller =
-                          TextEditingController();
+            ? const NoRecord()
+            : ListView.builder(
+          controller: _scrollControllers[2],
+          itemCount: _dataSources[status]!.length,
+          itemBuilder: (context, index) {
+            MysteryOrder order = _dataSources[status]![index];
+            final GlobalKey dialogFormKey = GlobalKey<FormState>();
+            final TextEditingController controller =
+            TextEditingController();
 
-                      return _buildWaitingItem(context, order, index, status,
-                          dialogFormKey, controller);
-                    },
-                  ),
+            return _buildWaitingItem(context, order, index, status,
+                dialogFormKey, controller);
+          },
+        ),
       ),
     );
   }
 
   // 已完成
   Widget _buildCompleted(int status) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.9 - 50,
-      width: MediaQuery.of(context).size.width,
+    return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
         enablePullUp: true,
@@ -861,24 +850,22 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         child: _isFetching[status]!
             ? Container()
             : _dataSources[status]!.isEmpty
-                ? const NoRecord()
-                : ListView.builder(
-                    controller: _scrollControllers[3],
-                    itemCount: _dataSources[status]!.length,
-                    itemBuilder: (context, index) {
-                      MysteryOrder order = _dataSources[status]![index];
-                      return _buildRateItem(context, order);
-                    },
-                  ),
+            ? const NoRecord()
+            : ListView.builder(
+          controller: _scrollControllers[3],
+          itemCount: _dataSources[status]!.length,
+          itemBuilder: (context, index) {
+            MysteryOrder order = _dataSources[status]![index];
+            return _buildRateItem(context, order);
+          },
+        ),
       ),
     );
   }
 
   // 争议订单
   Widget _buildDebatable(int status) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.9 - 50,
-      width: MediaQuery.of(context).size.width,
+    return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
         enablePullUp: true,
@@ -893,18 +880,18 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         child: _isFetching[status]!
             ? Container()
             : _dataSources[status]!.isEmpty
-                ? const NoRecord()
-                : ListView.separated(
-                    controller: _scrollControllers[4],
-                    itemCount: _dataSources[status]!.length,
-                    padding: const EdgeInsets.all(16),
-                    separatorBuilder: (c, i) => const SizedBox(height: 16),
-                    itemBuilder: (context, index) {
-                      MysteryOrder order = _dataSources[status]![index];
+            ? const NoRecord()
+            : ListView.separated(
+          controller: _scrollControllers[4],
+          itemCount: _dataSources[status]!.length,
+          padding: const EdgeInsets.all(16),
+          separatorBuilder: (c, i) => const SizedBox(height: 16),
+          itemBuilder: (context, index) {
+            MysteryOrder order = _dataSources[status]![index];
 
-                      return _buildReplyItem(context, order);
-                    },
-                  ),
+            return _buildReplyItem(context, order);
+          },
+        ),
       ),
     );
   }

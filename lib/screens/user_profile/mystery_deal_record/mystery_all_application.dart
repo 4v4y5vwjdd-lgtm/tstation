@@ -125,65 +125,58 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
-        behavior: DisableScrollGlow(),
-        child: SingleChildScrollView(
-          child: StreamProvider<NetworkStatus>(
-            create: (context) => NetworkStatusService.instance.networkStream,
-            initialData: NetworkStatus.online,
-            child: NetworkAware(
-              onlineChild: SizedBox(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height * 0.9,
-                child: ptr.SmartRefresher(
-                  enablePullDown: true,
-                  enablePullUp: true,
-                  onRefresh: _refresh,
-                  onLoading: _fetch,
-                  controller: _refreshController,
-                  footer: customFooter(
-                    hide: !canScroll,
-                  ),
-                  child: _isFetching
-                      ? Container()
-                      : _orders.isEmpty
-                      ? const NoRecord()
-                      : ListView.builder(
-                    controller: _scrollController,
-                    itemCount: _orders.length,
-                    itemBuilder: (context, index) {
-                      MysteryOrder order = _orders[index];
-                      return Column(
-                        children: [
-                          if (order.orderStatus! != MysteryOrderStatus.cancel.id) // 下架(删除)
-                            UniversalOrderDetailPage(order: order, isPublisher: false, actionButtons: const [], statusName:
-                              MysteryOrderStatus.fromId(order.orderStatus!).getLocalizedLabel(context),
-                            onTap: () async{
-                              final deal = await MysteryApi.getDealById(id: order.mysteryId);
-                              if(context.mounted){
-                                Navigator.of(context).push(
-                                    MaterialPageRoute(builder: (context)=>
-                                        MysteryOrderDetailScreen(
-                                          order: order,
-                                          isPublisher: false,
-                                          deal: deal,
-                                        )));
-                              }
-                            },)
-                        ],
-                      );
-                    },
-                  ),
-                ),
+      body: StreamProvider<NetworkStatus>(
+        create: (context) => NetworkStatusService.instance.networkStream,
+        initialData: NetworkStatus.online,
+        child: NetworkAware(
+          onlineChild: ScrollConfiguration(behavior: DisableScrollGlow(), child: SizedBox.expand(
+            child: ptr.SmartRefresher(
+              enablePullDown: true,
+              enablePullUp: true,
+              onRefresh: _refresh,
+              onLoading: _fetch,
+              controller: _refreshController,
+              footer: customFooter(
+                hide: !canScroll,
               ),
-              offlineChild: RefreshIndicator(
-                onRefresh: _refresh,
-                child: const NoRecord(),
+              child: _isFetching
+                  ? Container()
+                  : _orders.isEmpty
+                  ? const NoRecord()
+                  : ListView.builder(
+                controller: _scrollController,
+                itemCount: _orders.length,
+                itemBuilder: (context, index) {
+                  MysteryOrder order = _orders[index];
+                  return Column(
+                    children: [
+                      if (order.orderStatus! != MysteryOrderStatus.cancel.id) // 下架(删除)
+                        UniversalOrderDetailPage(order: order, isPublisher: false, actionButtons: const [], statusName:
+                        MysteryOrderStatus.fromId(order.orderStatus!).getLocalizedLabel(context),
+                          onTap: () async{
+                            final deal = await MysteryApi.getDealById(id: order.mysteryId);
+                            if(context.mounted){
+                              Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (context)=>
+                                      MysteryOrderDetailScreen(
+                                        order: order,
+                                        isPublisher: false,
+                                        deal: deal,
+                                      )));
+                            }
+                          },)
+                    ],
+                  );
+                },
               ),
             ),
+          )),
+          offlineChild: RefreshIndicator(
+            onRefresh: _refresh,
+            child: const NoRecord(),
           ),
         ),
-      ),
+      )
     );
   }
 }
