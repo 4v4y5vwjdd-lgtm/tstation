@@ -1505,7 +1505,7 @@ class L10nZh extends L10n {
   String get terminationNotice => '注销接不接账号须知';
 
   @override
-  String get terminationNotice2 => '如果您注销账号,请仔细阅读并同意以下注销须知。';
+  String get terminationNotice2 => '如果您注销账号，请仔细阅读并同意以下注销须知。';
 
   @override
   String terminationConfirm(String phone) {
@@ -3050,7 +3050,7 @@ class L10nZhHk extends L10nZh {
   String get terminationNotice => '注銷接不接賬號須知';
 
   @override
-  String get terminationNotice2 => '如果您注銷賬號,請仔細閲讀並同意以下注銷須知。';
+  String get terminationNotice2 => '如果您注銷賬號，請仔細閲讀並同意以下注銷須知。';
 
   @override
   String terminationConfirm(String phone) {
