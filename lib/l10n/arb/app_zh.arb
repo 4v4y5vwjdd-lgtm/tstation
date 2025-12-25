@@ -496,5 +496,12 @@
   "terminationTip2": "请输入登录密码以确认",
   "termination": "注销",
   "accountInfo": "账号信息与管理",
-  "terminationTip3": "操作后账号信息无法恢复,请谨慎操作"
+  "terminationTip3": "操作后账号信息无法恢复,请谨慎操作",
+  "registerUser": "注册用户",
+  "normalPlan": "普通计划",
+  "vipPlan": "尊享计划",
+  "introducerPhone": "介绍人手机号码(选填)",
+  "selectPayment": "选择付款方式",
+  "goToPay": "去付款",
+  "tabled": "提交"
 }

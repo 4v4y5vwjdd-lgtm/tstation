@@ -1545,4 +1545,25 @@ class L10nEn extends L10n {
 
   @override
   String get terminationTip3 => 'After the operation, the account information cannot be recovered, so please proceed with caution';
+
+  @override
+  String get registerUser => 'Register User';
+
+  @override
+  String get normalPlan => 'Normal Plan';
+
+  @override
+  String get vipPlan => 'Vip Plan';
+
+  @override
+  String get introducerPhone => 'Introducer Phone(Optional)';
+
+  @override
+  String get selectPayment => 'Select Payment';
+
+  @override
+  String get goToPay => 'Go To Pay';
+
+  @override
+  String get tabled => 'Tabled';
 }

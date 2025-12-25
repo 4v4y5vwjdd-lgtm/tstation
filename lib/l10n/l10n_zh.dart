@@ -1526,6 +1526,27 @@ class L10nZh extends L10n {
 
   @override
   String get terminationTip3 => '操作后账号信息无法恢复,请谨慎操作';
+
+  @override
+  String get registerUser => '注册用户';
+
+  @override
+  String get normalPlan => '普通计划';
+
+  @override
+  String get vipPlan => '尊享计划';
+
+  @override
+  String get introducerPhone => '介绍人手机号码(选填)';
+
+  @override
+  String get selectPayment => '选择付款方式';
+
+  @override
+  String get goToPay => '去付款';
+
+  @override
+  String get tabled => '提交';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3050,4 +3071,25 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get terminationTip3 => '操作后賬號信息無法恢復,請謹慎操作';
+
+  @override
+  String get registerUser => '注冊用戶';
+
+  @override
+  String get normalPlan => '普通計劃';
+
+  @override
+  String get vipPlan => '尊享計劃';
+
+  @override
+  String get introducerPhone => '介紹人手機號碼(選填)';
+
+  @override
+  String get selectPayment => '選擇付款方式';
+
+  @override
+  String get goToPay => '去付款';
+
+  @override
+  String get tabled => '提交';
 }

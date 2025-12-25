@@ -1,3 +1,9 @@
+import 'dart:math';
+
+import 'package:flutter/cupertino.dart';
+
+import '../l10n/l10n.dart';
+
 enum PlanMode{
   Normal(0, '普通计划'),
   Vip(1, '尊享计划');
@@ -20,3 +26,14 @@ enum PlanMode{
     }
   }
 }
+extension PlanModeLocalized on PlanMode {
+  String getLocalizedLabel(BuildContext context) {
+    switch (this) {
+      case PlanMode.Normal:
+        return L10n.of(context)!.normalPlan;
+      case PlanMode.Vip:
+        return L10n.of(context)!.vipPlan;
+    }
+  }
+}
+

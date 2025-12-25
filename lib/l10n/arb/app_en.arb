@@ -495,5 +495,12 @@
   "terminationTip2": "Please enter your login password to confirm",
   "termination": "termination",
   "accountInfo": "Account information and management",
-  "terminationTip3": "After the operation, the account information cannot be recovered, so please proceed with caution"
+  "terminationTip3": "After the operation, the account information cannot be recovered, so please proceed with caution",
+  "registerUser": "Register User",
+  "normalPlan": "Normal Plan",
+  "vipPlan": "Vip Plan",
+  "introducerPhone": "Introducer Phone(Optional)",
+  "selectPayment": "Select Payment",
+  "goToPay": "Go To Pay",
+  "tabled": "Tabled"
 }

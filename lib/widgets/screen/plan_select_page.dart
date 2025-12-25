@@ -48,8 +48,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const SizedBox(height: 20),
-            const Text(
-              "注册用户",
+             Text(
+               L10n.of(context)!.registerUser,
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
@@ -71,7 +71,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   // 普通计划
                   Expanded(
                     child: _buildCard(
-                      title: '普通计划',
+                      title: PlanMode.Normal.getLocalizedLabel(context),
                       price: "\$10",
                       index: PlanMode.Normal.id,
                     ),
@@ -80,7 +80,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   // 尊享计划
                   Expanded(
                     child: _buildCard(
-                      title: '尊享计划',
+                      title: PlanMode.Vip.getLocalizedLabel(context),
                       price: "\$100",
                       index: PlanMode.Vip.id,
                       isLimited: true, // 开启限时选购标签
@@ -93,8 +93,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "推荐人手机号码 (选填)",
+                 Text(
+                  L10n.of(context)!.introducerPhone,
                   style: TextStyle(
                     fontSize: 15,
                     color: Colors.black87,
@@ -106,7 +106,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   controller: _referrerController,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
-                    hintText: "请输入推荐人手机号",
+                    hintText:  L10n.of(context)!.introducerPhone,
                     hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                     filled: true,
@@ -144,8 +144,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  "提交",
+                child:  Text(
+                  L10n.of(context)!.tabled,
                   style: TextStyle(color: Colors.white, fontSize: 18),
                 ),
               ),
@@ -381,7 +381,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         ],
                       ),
                       const SizedBox(height: 25),
-                      const Text('选择付款方式', style: TextStyle(fontSize: 16, color: Colors.black54)),
+                       Text( L10n.of(context)!.selectPayment, style: TextStyle(fontSize: 16, color: Colors.black54)),
                       const SizedBox(height: 15),
 
                       // 2. 动态构建列表
@@ -411,6 +411,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         height: 55,
                         child: ElevatedButton(
                           onPressed: () async {
+                            Navigator.of(context).pop(); // 放下弹窗
                             String countryCode = widget.phone.countryCode
                                 .replaceAll(RegExp(r'\D'), '');
                             String number = widget.phone.number;
@@ -454,7 +455,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                             backgroundColor: const Color(0xFFFF2D55),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
-                          child: const Text("去付款", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                          child:  Text( L10n.of(context)!.goToPay,style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                         ),
                       ),
                     ],

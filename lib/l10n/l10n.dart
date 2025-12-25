@@ -3029,6 +3029,48 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'After the operation, the account information cannot be recovered, so please proceed with caution'**
   String get terminationTip3;
+
+  /// No description provided for @registerUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Register User'**
+  String get registerUser;
+
+  /// No description provided for @normalPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal Plan'**
+  String get normalPlan;
+
+  /// No description provided for @vipPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Vip Plan'**
+  String get vipPlan;
+
+  /// No description provided for @introducerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Introducer Phone(Optional)'**
+  String get introducerPhone;
+
+  /// No description provided for @selectPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Payment'**
+  String get selectPayment;
+
+  /// No description provided for @goToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Go To Pay'**
+  String get goToPay;
+
+  /// No description provided for @tabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabled'**
+  String get tabled;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

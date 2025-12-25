@@ -496,5 +496,12 @@
   "terminationTip2": "請輸入登錄密碼以確認",
   "termination": "注銷",
   "accountInfo": "賬號訊息與管理",
-  "terminationTip3": "操作后賬號信息無法恢復,請謹慎操作"
+  "terminationTip3": "操作后賬號信息無法恢復,請謹慎操作",
+  "registerUser": "注冊用戶",
+  "normalPlan": "普通計劃",
+  "vipPlan": "尊享計劃",
+  "introducerPhone": "介紹人手機號碼(選填)",
+  "selectPayment": "選擇付款方式",
+  "goToPay": "去付款",
+  "tabled": "提交"
 }
