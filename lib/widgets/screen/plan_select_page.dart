@@ -411,7 +411,6 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         height: 55,
                         child: ElevatedButton(
                           onPressed: () async {
-                            Navigator.of(context).pop(); // 放下弹窗
                             String countryCode = widget.phone.countryCode
                                 .replaceAll(RegExp(r'\D'), '');
                             String number = widget.phone.number;
