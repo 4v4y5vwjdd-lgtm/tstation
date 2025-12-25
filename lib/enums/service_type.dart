@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:path/path.dart';
 
 import '../l10n/l10n.dart';
 

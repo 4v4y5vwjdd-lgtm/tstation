@@ -143,13 +143,16 @@ class _TagSelectionScreenState extends State<TagSelectionScreen> {
               TextButton(
                 onPressed: () async {
                   await GetIt.instance.get<User>().fetchUserData(context).then((_) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return  PlanSelectionPage(userId: GetIt.instance.get<User>().id!,);
-                        },
-                      )
-                    );
+                    if(context.mounted){
+                      Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) {
+                              return  DealAppLayout(index: 0);
+                            },
+                          ),
+                          (route)=>false
+                      );
+                    }
                   });
                 },
                 child: Text(

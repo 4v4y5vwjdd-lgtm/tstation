@@ -384,11 +384,11 @@ abstract class L10n {
   /// **'Permissions'**
   String get permission;
 
-  /// No description provided for @username10Char.
+  /// No description provided for @username15Char.
   ///
   /// In en, this message translates to:
-  /// **'Username cannot exceed 10 characters'**
-  String get username10Char;
+  /// **'Username cannot exceed 15 characters'**
+  String get username15Char;
 
   /// No description provided for @username2Char.
   ///

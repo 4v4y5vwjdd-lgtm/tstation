@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../../screens/authentication/register_pwd_screen.dart';
 import '../../services/api.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
@@ -28,37 +29,50 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (NavigationRequest request) async {
-            _logger.d('WebView 正在尝试跳转到: ${request.url}');
             // 1. 拦截 Return URL (支付成功)
-            if (request.url.contains('/paypal/final-success')) {
-              _logger.d('后端业务已全部处理完毕');
-              Navigator.pop(context, 'success');
-              return NavigationDecision.prevent;
-            }
-            // 2. 拦截 Cancel URL (支付取消)
-            if (request.url.contains('/paypal/cancel')) {
-              _logger.e('Cancel');
-              Navigator.pop(context, 'cancelled');
-              return NavigationDecision.prevent;
-            }
             if (request.url.contains('/paypal/success')) {
-              // 3. 从 URL 中提取参数 (token 和 PayerID)
+              //提取 PayPal 传回来的参数
               Uri uri = Uri.parse(request.url);
               String? token = uri.queryParameters['token'];
               String? payerId = uri.queryParameters['PayerID'];
 
               context.loaderOverlay.show();
 
-              if(await _confirmPayment(token, payerId)){ // 执行带 Header 的正式请求)
-                _handlePaymentSuccess('url');
-                if(mounted) {
-                  context.loaderOverlay.hide();
-                  AppToast.success('支付成功');
+              try {
+                //发起带 Header 的请求
+                var response = await Api().get(
+                  path: '/paypal/success',
+                  queries: {
+                    'token': token,
+                    'PayerID': payerId,
+                  },
+                );
 
+                if (response?.success ?? false) {
+                  if (mounted) {
+                    context.loaderOverlay.hide();
+                    Navigator.pop(context, 'success');
+                  }
+                } else {
+                  throw Exception('Backend failed to capture payment');
+                }
+              } catch (e) {
+                if(mounted){
+                  context.loaderOverlay.hide();
+                  AppToast.alert('支付确认失败，请联系客服');
+                  Navigator.pop(context, 'error');
                 }
               }
-
-
+              return NavigationDecision.prevent;
+            }
+            // 2. 拦截 Cancel URL (支付取消)
+            if (request.url.contains('/paypal/cancel')) {
+              _handleCancel(context, request.url);
+              return NavigationDecision.prevent;
+            }
+            if (request.url.contains('/paypal/success')) {
+              // 返回 'success' 告诉上个页面：用户点过支付了，去轮询吧
+              Navigator.pop(context, 'success');
               return NavigationDecision.prevent; // 阻止 WebView 继续加载
             }
             return NavigationDecision.navigate;
@@ -67,20 +81,25 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
       )
       ..loadRequest(Uri.parse(widget.approvalUrl));
   }
-  Future<bool> _confirmPayment(String? token, String? payerId) async {
-    var response = await Api().get(
-      path: '/paypal/success',
-      queries:{
-        'token': token,
-        'PayerID': payerId,
-      },
-    );
-    return response?.success ?? false;
-  }
 
-  void _handlePaymentSuccess(String url) {
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context)=>DealAppLayout(index: 4)));
-    _logger.d('FINISH');
+  // 处理支付取消
+  Future<void> _handleCancel(BuildContext context, String url) async {
+    try {
+      final uri = Uri.parse(url);
+      _logger.d(uri);
+      final token = uri.queryParameters['token'];
+
+      // 使用你封装的 Api 类，它会自动带上 Header
+      final response = await Api().get(
+        path: '/paypal/cancel',
+        queries: {'token': token},
+      );
+      if (context.mounted) {
+        Navigator.of(context).pop('cancel');
+      }
+    } catch (e) {
+      if (context.mounted) Navigator.of(context).pop('cancel');
+    }
   }
 
   @override

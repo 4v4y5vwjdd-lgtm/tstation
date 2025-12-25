@@ -48,7 +48,7 @@
   "accSettings": "Account settings",
   "failObtain": "Failed to obtain",
   "permission": "Permissions",
-  "username10Char": "Username cannot exceed 10 characters",
+  "username15Char": "Username cannot exceed 15 characters",
   "username2Char": "Username must contain at least 2 characters",
   "usernameNoSpace": "Username cannot contain spaces",
   "usernameNoEmoji": "Username cannot contain emojis",

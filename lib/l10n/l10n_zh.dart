@@ -153,7 +153,7 @@ class L10nZh extends L10n {
   String get permission => '权限';
 
   @override
-  String get username10Char => '用户名称不可多于10个字元';
+  String get username15Char => '用户名称不可多于15个字元';
 
   @override
   String get username2Char => '用户名称不可少于2个字元';
@@ -1677,7 +1677,7 @@ class L10nZhHk extends L10nZh {
   String get permission => '權限';
 
   @override
-  String get username10Char => '用戶名稱不可多於10個字元';
+  String get username15Char => '用戶名稱不可多於15個字元';
 
   @override
   String get username2Char => '用戶名稱不可少於2個字元';

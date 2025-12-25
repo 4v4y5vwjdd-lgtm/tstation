@@ -52,7 +52,7 @@
   "accSettings": "帐号设定",
   "failObtain": "未能获取",
   "permission": "权限",
-  "username10Char": "用户名称不可多于10个字元",
+  "username15Char": "用户名称不可多于15个字元",
   "username2Char": "用户名称不可少于2个字元",
   "usernameNoSpace": "用户名称不得包含空格",
   "usernameNoEmoji": "用户名称不得包含表情符号",

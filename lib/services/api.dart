@@ -225,7 +225,6 @@ class Api {
 }
 
 class DealResponse {
-  final Logger _logger = GetIt.instance.get<Logger>();
   DealResponse({
     required this.success,
     required this.message,

@@ -95,7 +95,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   int lastTime = 0;
   DateTime? currentBackPressTime;
   final User _user = _getIt.get<User>();
-  late final currentCountry = AppLocalization.countries!
+  Map<String, dynamic> currentCountry = AppLocalization.countries!
           .where((country) =>
               country['code'] == AppLocalization.currentCountryCode)
           .firstOrNull ??
@@ -151,6 +151,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     final privacyDetails = Global.settings['privacy_page']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??
         '';
+    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+    setState(() {
+
+    });
     popupMenuItems = [
       if (_user.isLoggedIn) ...[
         PopupMenuItem(
