@@ -11,8 +11,11 @@ import '../navigation.dart';
 final _logger = GetIt.instance.get<Logger>();
 class PayPalPaymentScreen extends StatefulWidget {
   final String approvalUrl; // 后端返回的链接
-
-  const PayPalPaymentScreen({super.key, required this.approvalUrl});
+  final String successUrl;
+  final String cancelUrl;
+  const PayPalPaymentScreen({super.key, required this.approvalUrl,
+    this.successUrl= '/paypal/success',
+    this.cancelUrl = '/paypal/cancel'});
 
   @override
   State<PayPalPaymentScreen> createState() => _PayPalPaymentScreenState();
@@ -30,18 +33,18 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
         NavigationDelegate(
           onNavigationRequest: (NavigationRequest request) async {
             // 1. 拦截 Return URL (支付成功)
-            if (request.url.contains('/paypal/success')) {
+            if (request.url.contains(widget.successUrl)) {
               //提取 PayPal 传回来的参数
               Uri uri = Uri.parse(request.url);
               String? token = uri.queryParameters['token'];
               String? payerId = uri.queryParameters['PayerID'];
-
+              _logger.d(uri);
               context.loaderOverlay.show();
 
               try {
                 //发起带 Header 的请求
                 var response = await Api().get(
-                  path: '/paypal/success',
+                  path: widget.successUrl,
                   queries: {
                     'token': token,
                     'PayerID': payerId,
@@ -66,15 +69,15 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
               return NavigationDecision.prevent;
             }
             // 2. 拦截 Cancel URL (支付取消)
-            if (request.url.contains('/paypal/cancel')) {
+            if (request.url.contains(widget.cancelUrl)) {
               _handleCancel(context, request.url);
               return NavigationDecision.prevent;
             }
-            if (request.url.contains('/paypal/success')) {
+            /*if (request.url.contains('/paypal/success')) {
               // 返回 'success' 告诉上个页面：用户点过支付了，去轮询吧
               Navigator.pop(context, 'success');
               return NavigationDecision.prevent; // 阻止 WebView 继续加载
-            }
+            }*/
             return NavigationDecision.navigate;
           },
         ),
@@ -91,7 +94,7 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
 
       // 使用你封装的 Api 类，它会自动带上 Header
       final response = await Api().get(
-        path: '/paypal/cancel',
+        path: widget.cancelUrl,
         queries: {'token': token},
       );
       if (context.mounted) {

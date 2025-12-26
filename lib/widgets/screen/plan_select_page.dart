@@ -7,14 +7,14 @@ import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
-import '../../config/definition.dart';
 import '../../enums/plan_mode.dart';
 import '../../l10n/l10n.dart';
-import '../../models/payment_method.dart';
+import '../../main.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/register_pwd_screen.dart';
 import '../../services/api.dart';
 import '../../utils/toast.dart';
+import '../payment_selection_sheet.dart';
 import 'otp_input_screen.dart';
 import 'paypal_payment_screen.dart';
 final _logger = GetIt.instance.get<Logger>();
@@ -29,7 +29,7 @@ class PlanSelectionPage extends StatefulWidget {
 class _PlanSelectionPageState extends State<PlanSelectionPage> {
   // 记录选中的索引：0为普通，1为尊享
   PlanMode _mode = PlanMode.Normal;
-  int _selectedMethodId = 3; // 3 Paypal
+// 3 Paypal
   final TextEditingController _referrerController = TextEditingController();
 
   @override
@@ -72,7 +72,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   Expanded(
                     child: _buildCard(
                       title: PlanMode.Normal.getLocalizedLabel(context),
-                      price: '\$10',
+                      price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}10',
                       index: PlanMode.Normal.id,
                     ),
                   ),
@@ -81,7 +81,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   Expanded(
                     child: _buildCard(
                       title: PlanMode.Vip.getLocalizedLabel(context),
-                      price: '\$100',
+                      price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}10',
                       index: PlanMode.Vip.id,
                       isLimited: true, // 开启限时选购标签
                     ),
@@ -133,7 +133,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               height: 55,
               child: ElevatedButton(
                 onPressed: () {
-                  String selectedPlan = _mode.label;
+                  String selectedPlan = _mode.getLocalizedLabel(context);
                   String price =  PlanMode.getPrice(_mode);
 
                   _showPaymentSelection(context, selectedPlan, price);
@@ -254,7 +254,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
   // 弹出支付选择器的方法
   void _showPaymentSelection(BuildContext context, String planTitle, String price) {
-    final future = PaymentMethod.fetch();
+    /*final future = PaymentMethod.fetch();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -355,8 +355,6 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                                     return res_;
                                   },
                                   onSuccess: (completedRes) async{
-                                    // 给 UI 线程一点点时间处理路由关闭
-                                    await Future.delayed(const Duration(milliseconds: 100));
                                     if (_selectedMethodId == 3) {
                                       if(context.mounted){
                                         _handlePayment(otpContext);
@@ -385,62 +383,46 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
           },
         );
       },
-    );
+    );*/
+    PaymentSelectionSheet.show(context: context, title: planTitle, price: price, onConfirm: (selectedId)async{
+      setState(() {
+      });
+      handleRegister(selectedId);
+    });
   }
-// 支付项组件
-  Widget _buildPaymentMethodItem({
-    required String title,
-    required String subtitle,
-    required String iconPath,
-    bool isSelected = false,
-    bool isAvailable = true,
-    VoidCallback? onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-        decoration: BoxDecoration(
-          color: isAvailable ? const Color(0xFFF0F7FF) : const Color(0xFFF8F8F8),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF0070BA) : Colors.transparent,
-            width: 1.5,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
-              ),
-              child: const Icon(Icons.payment, size: 20, color: Colors.blue), // 临时图标
-            ),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: isAvailable ? Colors.black87 : Colors.black26,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(fontSize: 13, color: isAvailable ? Colors.black45 : Colors.black26),
-                  ),
-                ],
-              ),
-            ),
-          ],
+  // 处理注册支付
+  void handleRegister(int selectedId){
+    String countryCode = widget.phone.countryCode
+        .replaceAll(RegExp(r'\D'), '');
+    String number = widget.phone.number;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (otpContext) => OtpInputScreen(
+          countryCode: widget.phone.countryCode,
+          number: widget.phone.number,
+          title: L10n.of(otpContext)!.newAccReg,
+          onCompleted: (pin) async {
+            var res_ = await Api().post(
+              path: '/api/auth/check-otp',
+              payload: {
+                'phone': {
+                  'country': countryCode,
+                  'number': number,
+                },
+                'otp': pin,
+              },
+            );
+            return res_;
+          },
+          onSuccess: (completedRes) async{
+            if (selectedId == 3) {
+              if(context.mounted){
+                _handlePayment(otpContext);
+              }
+            } else if (selectedId == 0) {
+              // 执行 AliPay 逻辑
+            }
+          },
         ),
       ),
     );
@@ -457,18 +439,31 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       'referral_code': _referrerController.text
     };
     try{
-      context.loaderOverlay.show(
-        widgetBuilder: (progress) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(color: Colors.white),
-              const SizedBox(height: 15),
-               Text(
-                 L10n.of(context)!.jumpPaymentPage,
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(color: Colors.white),
+                  const SizedBox(height: 15),
+                  Text(
+                    L10n.of(context)!.jumpPaymentPage,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.none, // 2. 或者强行指定没有装饰
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       );
@@ -505,7 +500,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     }catch(e){
       _logger.e(e.toString());
     }finally{
-      if(context.mounted) context.loaderOverlay.hide();
+
+
+      if(context.mounted)Navigator.of(context, rootNavigator: true).pop();
     }
 
   }

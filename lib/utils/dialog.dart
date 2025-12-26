@@ -52,9 +52,11 @@ import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.
 import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
+import '../widgets/payment_selection_sheet.dart';
 import '../widgets/screen/view_order_screen.dart';
 
 import 'location.dart';
+import 'payment_handler.dart';
 
 /// Dialogs / modals used in this project
 
@@ -175,14 +177,14 @@ void twoBtnDialog({
     ],
   );
 }
-void showPriceUpdateDialog({
-  required num originalPrice,
-  required GlobalKey<FormState> formKey,
-  required BuildContext context,
-  required TextEditingController priceController,
-  required VoidCallback onCancel,
-  required VoidCallback onConfirm
-}) async {
+
+void showPriceUpdateDialog(
+    {required num originalPrice,
+    required GlobalKey<FormState> formKey,
+    required BuildContext context,
+    required TextEditingController priceController,
+    required VoidCallback onCancel,
+    required VoidCallback onConfirm}) async {
   num price = originalPrice;
   priceController.clear();
   showModalBottomSheet(
@@ -241,8 +243,7 @@ void showPriceUpdateDialog({
                     key: formKey,
                     child: TextFormField(
                       validator: (value) {
-                        if (value == null || value == '0'
-                            || value.isEmpty) {
+                        if (value == null || value == '0' || value.isEmpty) {
                           return L10n.of(context)!.priceLimit;
                         }
                         return null;
@@ -250,7 +251,8 @@ void showPriceUpdateDialog({
                       controller: priceController,
                       onChanged: (value) {
                         setState(() {
-                          price = originalPrice + (double.tryParse(value) ?? 0.0);
+                          price =
+                              originalPrice + (double.tryParse(value) ?? 0.0);
                         });
                       },
                       keyboardType: TextInputType.number,
@@ -261,7 +263,8 @@ void showPriceUpdateDialog({
                           color: AppColor.paragraph,
                           fontSize: 15,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 8),
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         labelText: L10n.of(context)!.extraFeeAmount,
                         labelStyle: TextStyle(
@@ -281,7 +284,8 @@ void showPriceUpdateDialog({
                   children: [
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
+                        minimumSize:
+                            Size(MediaQuery.of(context).size.width * 0.42, 40),
                         backgroundColor: Colors.transparent,
                         foregroundColor: AppColor.paragraph,
                       ),
@@ -299,7 +303,8 @@ void showPriceUpdateDialog({
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
+                        minimumSize:
+                            Size(MediaQuery.of(context).size.width * 0.42, 40),
                         elevation: 0,
                         backgroundColor: AppColor.primary,
                       ),
@@ -396,7 +401,8 @@ void showPriceUpdateModal({
                       controller: priceController,
                       onChanged: (value) {
                         setState(() {
-                          price = originalPrice + (double.tryParse(value) ?? 0.0);
+                          price =
+                              originalPrice + (double.tryParse(value) ?? 0.0);
                         });
                       },
                       keyboardType: TextInputType.number,
@@ -407,7 +413,8 @@ void showPriceUpdateModal({
                           color: AppColor.paragraph,
                           fontSize: 15,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 8),
                         floatingLabelBehavior: FloatingLabelBehavior.always,
                         labelText: L10n.of(context)!.extraFeeAmount,
                         labelStyle: TextStyle(
@@ -427,7 +434,8 @@ void showPriceUpdateModal({
                   children: [
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
+                        minimumSize:
+                            Size(MediaQuery.of(context).size.width * 0.42, 40),
                         backgroundColor: Colors.transparent,
                         foregroundColor: AppColor.paragraph,
                       ),
@@ -448,7 +456,8 @@ void showPriceUpdateModal({
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        minimumSize: Size(MediaQuery.of(context).size.width * 0.42, 40),
+                        minimumSize:
+                            Size(MediaQuery.of(context).size.width * 0.42, 40),
                         elevation: 0,
                         backgroundColor: AppColor.primary,
                       ),
@@ -458,14 +467,17 @@ void showPriceUpdateModal({
                           return;
                         }
                         context.loaderOverlay.show();
-                        await Order.getDealById(context: context, ids: order.id).then((deal) async {
+                        await Order.getDealById(context: context, ids: order.id)
+                            .then((deal) async {
                           if ((deal as Order).applicantsId?.isEmpty ?? true) {
-                            await Order.priceUpdate(id: order.id, price: price as double);
+                            await Order.priceUpdate(
+                                id: order.id, price: price as double);
                             if (context.mounted) {
                               context.loaderOverlay.hide();
                               Navigator.of(context).pushReplacement(
                                 MaterialPageRoute(
-                                  builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                  builder: (context) =>
+                                      const PostDealRecordsScreen(tabIndex: 1),
                                 ),
                               );
                             }
@@ -478,7 +490,8 @@ void showPriceUpdateModal({
                               onDismissed: () async {
                                 Navigator.of(context).pushReplacement(
                                   MaterialPageRoute(
-                                    builder: (context) => ApplicationSelectionScreen(order: deal),
+                                    builder: (context) =>
+                                        ApplicationSelectionScreen(order: deal),
                                   ),
                                 );
                               },
@@ -610,10 +623,12 @@ void Function()? showCloseDialog({
                     if (!((formKey.currentState as FormState).validate())) {
                       return;
                     }
-                    await MysteryApi().closeDeal(
+                    await MysteryApi()
+                        .closeDeal(
                       id: order.id,
                       password: controller.text,
-                    ).then((value) {
+                    )
+                        .then((value) {
                       Navigator.of(context).pop();
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
@@ -622,7 +637,8 @@ void Function()? showCloseDialog({
                       );
                     }).catchError((error) {
                       setState(() {
-                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                        errorMsg =
+                            error.toString().replaceFirst('Exception: ', '');
                       });
                       (formKey.currentState as FormState).validate();
                     });
@@ -762,7 +778,8 @@ void Function()? closeDealDialog({
                       );
                     }).catchError((error) {
                       setState(() {
-                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                        errorMsg =
+                            error.toString().replaceFirst('Exception: ', '');
                       });
                       (formKey.currentState as FormState).validate();
                     });
@@ -884,10 +901,13 @@ void Function()? finishDealDialog({
                   return;
                 }
                 context.loaderOverlay.show();
-                await Order.getDealById(context: context, ids: order.id, cancelled: true).then(
+                await Order.getDealById(
+                        context: context, ids: order.id, cancelled: true)
+                    .then(
                   (deal) async {
                     if ((deal as Order).acceptStatusId == null) {
-                      Cancellation? cancellation = await Cancellation.fetchById(id: deal.cancelId!);
+                      Cancellation? cancellation =
+                          await Cancellation.fetchById(id: deal.cancelId!);
                       if (!context.mounted) return;
                       context.loaderOverlay.hide();
                       Navigator.of(context).pop();
@@ -913,7 +933,9 @@ void Function()? finishDealDialog({
                                 onWillPop: () {
                                   Navigator.of(context).pushReplacement(
                                     MaterialPageRoute(
-                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                      builder: (context) =>
+                                          const PostDealRecordsScreen(
+                                              tabIndex: 1),
                                     ),
                                   );
                                 },
@@ -923,28 +945,45 @@ void Function()? finishDealDialog({
                         },
                       );
                     } else {
-                      await Order.finishDeal(
-                        id: deal.id,
-                        password: controller.text,
-                      ).then((newDeal) {
-                        if (!context.mounted) return;
-                        Navigator.of(context).pop();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => ReviewScreen(
-                              order: newDeal ?? deal,
-                              partner: partner,
-                              payment: deal.payment,
-                              isOwner: true,
-                            ),
-                          ),
-                        );
-                        context.loaderOverlay.hide();
-                      }).catchError((e) {
-                        context.loaderOverlay.hide();
-                        errorMsg = e.toString().replaceAll(RegExp(r'Exception: '), '');
-                        (formKey.currentState as FormState).validate();
-                      });
+                      if(!context.mounted) return;
+                      context.loaderOverlay.hide();
+                      PaymentSelectionSheet.show(
+                          context: context,
+                          title: '订单支付',
+                          price: deal.price.toString(),
+                          onConfirm: (selectId) {
+                            if (selectId == 3) {
+                              // Paypal
+                              PaymentHandler.handleDealOrder(context,
+                                  order: order, onSuccess: () async {
+                                await Order.finishDeal(
+                                  id: deal.id,
+                                  password: controller.text,
+                                ).then((newDeal) {
+                                  if (!context.mounted) return;
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => ReviewScreen(
+                                        order: newDeal ?? deal,
+                                        partner: partner,
+                                        payment: deal.payment,
+                                        isOwner: true,
+                                      ),
+                                    ),
+                                  );
+                                  context.loaderOverlay.hide();
+                                }).catchError((e) {
+                                  context.loaderOverlay.hide();
+                                  errorMsg = e
+                                      .toString()
+                                      .replaceAll(RegExp(r'Exception: '), '');
+                                  (formKey.currentState as FormState)
+                                      .validate();
+                                });
+                              });
+                            }
+                          });
                     }
                   },
                 );
@@ -973,8 +1012,10 @@ void applyConfirmationDialog({
   double? myLat;
   double? myLng;
 
-  Future<double> calculateDistance(double lat1, double lon1, double lat2, double lon2) async {
-    double distanceInMeters = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
+  Future<double> calculateDistance(
+      double lat1, double lon1, double lat2, double lon2) async {
+    double distanceInMeters =
+        Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
     return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
   }
 
@@ -1093,7 +1134,9 @@ void applyConfirmationDialog({
                         ids: order.id,
                       ).then((deal) async {
                         context.loaderOverlay.hide();
-                        if (Global.dealUpdateTime != null && ((deal as Order).updateTime).isAfter(Global.dealUpdateTime!)) {
+                        if (Global.dealUpdateTime != null &&
+                            ((deal as Order).updateTime)
+                                .isAfter(Global.dealUpdateTime!)) {
                           genericDialog(
                             context: context,
                             title: L10n.of(context)!.newVersionDeal,
@@ -1134,11 +1177,15 @@ void applyConfirmationDialog({
                                       ),
                                     ),
                                     floatingButtonAction: () async {
-                                      if (!GetIt.instance.get<User>().isLoggedIn) {
-                                        AppToast.warn(L10n.of(context)!.notLoggedIn);
+                                      if (!GetIt.instance
+                                          .get<User>()
+                                          .isLoggedIn) {
+                                        AppToast.warn(
+                                            L10n.of(context)!.notLoggedIn);
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (context) => const AuthenticationScreen(),
+                                            builder: (context) =>
+                                                const AuthenticationScreen(),
                                           ),
                                         );
                                         return;
@@ -1190,7 +1237,8 @@ void applyConfirmationDialog({
                             if (success) {
                               Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) => const DealAppLayout(index: 0),
+                                  builder: (context) =>
+                                      const DealAppLayout(index: 0),
                                 ),
                                 (route) => false,
                               );
@@ -1268,7 +1316,9 @@ void applyConfirmationDialog({
                       ids: order.id,
                     ).then((deal) async {
                       context.loaderOverlay.hide();
-                      if (Global.dealUpdateTime != null && ((deal as Order).updateTime).isAfter(Global.dealUpdateTime!)) {
+                      if (Global.dealUpdateTime != null &&
+                          ((deal as Order).updateTime)
+                              .isAfter(Global.dealUpdateTime!)) {
                         genericDialog(
                           context: context,
                           title: L10n.of(context)!.newVersionDeal,
@@ -1309,11 +1359,15 @@ void applyConfirmationDialog({
                                     ),
                                   ),
                                   floatingButtonAction: () async {
-                                    if (!GetIt.instance.get<User>().isLoggedIn) {
-                                      AppToast.warn(L10n.of(context)!.notLoggedIn);
+                                    if (!GetIt.instance
+                                        .get<User>()
+                                        .isLoggedIn) {
+                                      AppToast.warn(
+                                          L10n.of(context)!.notLoggedIn);
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
-                                          builder: (context) => const AuthenticationScreen(),
+                                          builder: (context) =>
+                                              const AuthenticationScreen(),
                                         ),
                                       );
                                       return;
@@ -1365,7 +1419,8 @@ void applyConfirmationDialog({
                           if (success) {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
-                                builder: (context) => const DealAppLayout(index: 0),
+                                builder: (context) =>
+                                    const DealAppLayout(index: 0),
                               ),
                               (route) => false,
                             );
@@ -1393,11 +1448,11 @@ void applyConfirmationDialog({
 }
 
 // 删除弹窗
-void deleteDealsDialog({
-  required BuildContext context,
-  required VoidCallback cannelPressed, // 取消事件
-  required VoidCallback confirmPressed // 确认事件
-}) {
+void deleteDealsDialog(
+    {required BuildContext context,
+    required VoidCallback cannelPressed, // 取消事件
+    required VoidCallback confirmPressed // 确认事件
+    }) {
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.deleteDeal,
@@ -1454,7 +1509,6 @@ void deleteDealsDialog({
     ],
   );
 }
-
 
 void deleteDealDialog({
   required Order order,
@@ -1582,14 +1636,17 @@ void showUnpublishDealDialog({
               ),
               onPressed: () async {
                 Navigator.of(context).pop();
-                await MysteryApi().unpublishDeal(
+                await MysteryApi()
+                    .unpublishDeal(
                   context,
                   id: deal.id,
-                ).then((success) {
+                )
+                    .then((success) {
                   if (success) {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                        builder: (context) => const PostMysteryScreen(tabIndex: 0),
+                        builder: (context) =>
+                            const PostMysteryScreen(tabIndex: 0),
                       ),
                     );
                   } else {
@@ -1669,7 +1726,8 @@ void unpublishDealDialog({
                   if (success) {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                        builder: (context) =>
+                            const PostDealRecordsScreen(tabIndex: 0),
                       ),
                     );
                   } else {
@@ -1679,10 +1737,12 @@ void unpublishDealDialog({
                       msg: L10n.of(context)!.userApplying,
                       buttonText: L10n.of(context)!.checkNow,
                       onDismissed: () async {
-                        await Order.getDealById(context: context, ids: order.id).then((newOrder) {
+                        await Order.getDealById(context: context, ids: order.id)
+                            .then((newOrder) {
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
-                              builder: (context) => ApplicationSelectionScreen(order: newOrder),
+                              builder: (context) =>
+                                  ApplicationSelectionScreen(order: newOrder),
                             ),
                           );
                         });
@@ -1715,7 +1775,9 @@ void dealDisputeDialog({
   final User user = GetIt.instance.get<User>();
   Dialogs.materialDialog(
     context: context,
-    title: (notComplete && isOwner) ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}' : L10n.of(context)!.proposeCancelDeal,
+    title: (notComplete && isOwner)
+        ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
+        : L10n.of(context)!.proposeCancelDeal,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
@@ -1762,13 +1824,17 @@ void dealDisputeDialog({
               onPressed: () async {
                 if (context.mounted) {
                   Navigator.of(context).pop();
-                  await Order.getDealById(context: context, ids: order.id).then((deal) {
-                    if ((deal as Order).acceptStatusId == 23 && deal.statusId == 15) {
+                  await Order.getDealById(context: context, ids: order.id)
+                      .then((deal) {
+                    if ((deal as Order).acceptStatusId == 23 &&
+                        deal.statusId == 15) {
                       genericDialog(
                         context: context,
                         title: L10n.of(context)!.cannotCancel,
                         msg: L10n.of(context)!.dealerConfirmed,
-                        buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+                        buttonText: isOwner
+                            ? L10n.of(context)!.checkNow
+                            : L10n.of(context)!.goToReview,
                         onDismissed: () {
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
@@ -1782,12 +1848,16 @@ void dealDisputeDialog({
                           );
                         },
                       );
-                    } else if (!notComplete && isOwner && deal.acceptStatusId == 22) {
+                    } else if (!notComplete &&
+                        isOwner &&
+                        deal.acceptStatusId == 22) {
                       genericDialog(
                         context: context,
                         title: L10n.of(context)!.cannotCancel,
                         msg: L10n.of(context)!.doerFinished,
-                        buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+                        buttonText: isOwner
+                            ? L10n.of(context)!.checkNow
+                            : L10n.of(context)!.goToReview,
                         onDismissed: () {
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
@@ -1801,18 +1871,28 @@ void dealDisputeDialog({
                           );
                         },
                       );
-                    } else if (deal.acceptStatusId == null || deal.acceptStatusId == 25) {
+                    } else if (deal.acceptStatusId == null ||
+                        deal.acceptStatusId == 25) {
                       genericDialog(
                         context: context,
                         title: L10n.of(context)!.cannotCancel,
                         msg: L10n.of(context)!.partnerCancelled,
                         buttonText: L10n.of(context)!.checkNow,
                         onDismissed: () async {
-                          await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {
-                            Cancellation? cancellation = await Cancellation.fetchById(id: (newOrder as Order).cancelRecord!.last['id']);
-                            Payment? payment = await Payment.fetchPaymentDetails(
+                          await Order.getDealById(
+                                  context: context, ids: deal.id)
+                              .then((newOrder) async {
+                            Cancellation? cancellation =
+                                await Cancellation.fetchById(
+                                    id: (newOrder as Order)
+                                        .cancelRecord!
+                                        .last['id']);
+                            Payment? payment =
+                                await Payment.fetchPaymentDetails(
                               dealId: newOrder.id,
-                              doerId: user.id == newOrder.owner?.id ? cancellation!.cancelUser.id : cancellation!.partner.id,
+                              doerId: user.id == newOrder.owner?.id
+                                  ? cancellation!.cancelUser.id
+                                  : cancellation!.partner.id,
                             );
                             if (!context.mounted) return;
                             Navigator.of(context).pushReplacement(
@@ -1825,7 +1905,8 @@ void dealDisputeDialog({
                                   onWillPop: () {
                                     Navigator.of(context).pushAndRemoveUntil(
                                       MaterialPageRoute(
-                                        builder: (context) => const DealAppLayout(index: 4),
+                                        builder: (context) =>
+                                            const DealAppLayout(index: 4),
                                       ),
                                       (route) => false,
                                     );
@@ -1899,7 +1980,8 @@ void showNoInternetDialog({
               timer.cancel();
               context.loaderOverlay.hide();
             } else {
-              List<ConnectivityResult> res = await Connectivity().checkConnectivity();
+              List<ConnectivityResult> res =
+                  await Connectivity().checkConnectivity();
               if (!res.contains(ConnectivityResult.none) && context.mounted) {
                 timer.cancel(); // Stop the timer if connection is available
                 if (action != null) {
@@ -1936,96 +2018,96 @@ void showNoInternetDialog({
 void languageSwitch(BuildContext context) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   Dialogs.materialDialog(
-    context: context,
-    dialogShape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
-    ),
-    title: L10n.of(context)!.langSetting,
-    titleStyle: TextStyle(
-      color: AppColor.primary,
-      fontSize: 18,
-    ),
-    customViewPosition: CustomViewPosition.BEFORE_ACTION,
-    customView: FutureBuilder(future:AppLanguage.fetchLanguages(),
-        builder: (context, snapshot){
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.0),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
+      context: context,
+      dialogShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      title: L10n.of(context)!.langSetting,
+      titleStyle: TextStyle(
+        color: AppColor.primary,
+        fontSize: 18,
+      ),
+      customViewPosition: CustomViewPosition.BEFORE_ACTION,
+      customView: FutureBuilder(
+          future: AppLanguage.fetchLanguages(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16.0),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
 
-          if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(L10n.of(context)!.currentlyNoRecord),
-            );
-          }
+            if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(L10n.of(context)!.currentlyNoRecord),
+              );
+            }
 
-          final visibleLanguages = snapshot.data!
-              .where((lang) => lang.status == 1)
-              .toList();
+            final visibleLanguages =
+                snapshot.data!.where((lang) => lang.status == 1).toList();
 
-          if (visibleLanguages.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(L10n.of(context)!.currentlyNoRecord),
-            );
-          }
+            if (visibleLanguages.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(L10n.of(context)!.currentlyNoRecord),
+              );
+            }
 
-          List<Widget> items = [];
-          for(int i = 0; i < visibleLanguages.length; i++){
-            final lang = visibleLanguages[i];
-            Locale locale = localeFromLocal(lang.locale)!;
-            final support = SupportedLocale.values.firstWhere((l)=>l.locale == locale);
-            bool isSelected = support == AppLocalization.currentLocale;
-            items.add(Divider(color: AppColor.paragraph, height: 0));
-            items.add(
-              TextButton(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        lang.name,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w400,
+            List<Widget> items = [];
+            for (int i = 0; i < visibleLanguages.length; i++) {
+              final lang = visibleLanguages[i];
+              Locale locale = localeFromLocal(lang.locale)!;
+              final support =
+                  SupportedLocale.values.firstWhere((l) => l.locale == locale);
+              bool isSelected = support == AppLocalization.currentLocale;
+              items.add(Divider(color: AppColor.paragraph, height: 0));
+              items.add(
+                TextButton(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          lang.name,
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
-                      ),
-                      if (isSelected)
-                        Icon(
-                          Icons.check,
-                          color: AppColor.primary,
-                        ),
-                    ],
-                  ),
-                ),
-                onPressed: () {
-                  DealApp.setLocale(context, locale);
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
-                  });
-                  lstorage.write(key: 'lang', value: lang.locale);
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(
-                      builder: (context) => const DealAppLayout(index: 0),
+                        if (isSelected)
+                          Icon(
+                            Icons.check,
+                            color: AppColor.primary,
+                          ),
+                      ],
                     ),
-                        (route) => false,
-                  );
-                },
-              ),
+                  ),
+                  onPressed: () {
+                    DealApp.setLocale(context, locale);
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      AppLocalization.currentLocale =
+                          AppLocalization.getCurrentLocale(context);
+                    });
+                    lstorage.write(key: 'lang', value: lang.locale);
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (context) => const DealAppLayout(index: 0),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                ),
+              );
+              items.add(Divider(color: AppColor.paragraph, height: 0));
+            }
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: items,
             );
-            items.add(Divider(color: AppColor.paragraph, height: 0));
-
-          }
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: items,
-          );
-        })
-  );
+          }));
 }
 
 void countrySwitch(BuildContext context) {
@@ -2058,13 +2140,16 @@ void countrySwitch(BuildContext context) {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      Translation.fromFieldName('name', AppLocalization.countries![index]).get(AppLocalization.currentLocale!),
+                      Translation.fromFieldName(
+                              'name', AppLocalization.countries![index])
+                          .get(AppLocalization.currentLocale!),
                       style: const TextStyle(
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
-                    if (AppLocalization.currentCountryCode == AppLocalization.countries![index]['code'])
+                    if (AppLocalization.currentCountryCode ==
+                        AppLocalization.countries![index]['code'])
                       Icon(
                         Icons.check,
                         color: AppColor.primary,
@@ -2073,8 +2158,11 @@ void countrySwitch(BuildContext context) {
                 ),
               ),
               onPressed: () {
-                lstorage.write(key: 'country', value: AppLocalization.countries![index]['code']!);
-                AppLocalization.currentCountryCode = AppLocalization.countries![index]['code'];
+                lstorage.write(
+                    key: 'country',
+                    value: AppLocalization.countries![index]['code']!);
+                AppLocalization.currentCountryCode =
+                    AppLocalization.countries![index]['code'];
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(
                     builder: (context) => const DealAppLayout(index: 0),
@@ -2105,7 +2193,8 @@ void cancelApplyDialog({
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
-    msg: '${L10n.of(context)!.sureCancelApply}\n*${L10n.of(context)!.cancelApplyTip}',
+    msg:
+        '${L10n.of(context)!.sureCancelApply}\n*${L10n.of(context)!.cancelApplyTip}',
     msgAlign: TextAlign.center,
     actions: [
       Row(
@@ -2152,7 +2241,8 @@ void cancelApplyDialog({
                       onDismissed: () {
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
-                            builder: (context) => const DoDealRecordsScreen(tabIndex: 1),
+                            builder: (context) =>
+                                const DoDealRecordsScreen(tabIndex: 1),
                           ),
                         );
                       },
@@ -2292,7 +2382,8 @@ void afterCancelDialog(
               onPressed: () async {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => const PostDealRecordsScreen(tabIndex: 2),
+                    builder: (context) =>
+                        const PostDealRecordsScreen(tabIndex: 2),
                   ),
                 );
               },
@@ -2378,7 +2469,9 @@ void locationServiceDisabledDialog(BuildContext context) {
             height: 35,
             child: ElevatedButton(
               onPressed: () async {
-                await AppSettings.openAppSettings(type: AppSettingsType.location).then((value) {
+                await AppSettings.openAppSettings(
+                        type: AppSettingsType.location)
+                    .then((value) {
                   Navigator.of(context).pop();
                 });
               },
@@ -2564,7 +2657,8 @@ void acceptReplyDialog({
       fontSize: 16,
       fontWeight: FontWeight.w600,
     ),
-    msg: '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
+    msg:
+        '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
@@ -2660,9 +2754,11 @@ void acceptReplyDialog({
                       accept: 1,
                       password: controller.text,
                     ).then((notCompleted) async {
-                      await Order.getDealById(context: context, ids: order.id).then((deal) {
+                      await Order.getDealById(context: context, ids: order.id)
+                          .then((deal) {
                         context.loaderOverlay.hide();
-                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => isOwner
@@ -2684,7 +2780,8 @@ void acceptReplyDialog({
                     }).catchError((error) {
                       context.loaderOverlay.hide();
                       setState(() {
-                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                        errorMsg =
+                            error.toString().replaceFirst('Exception: ', '');
                       });
                       (formKey.currentState as FormState).validate();
                     });
@@ -2704,6 +2801,7 @@ void acceptReplyDialog({
     ],
   );
 }
+
 void mysteryAcceptReplyDialog({
   required BuildContext context,
   required MysteryOrder order,
@@ -2719,7 +2817,8 @@ void mysteryAcceptReplyDialog({
       fontSize: 16,
       fontWeight: FontWeight.w600,
     ),
-    msg: '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
+    msg:
+        '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
@@ -2815,30 +2914,31 @@ void mysteryAcceptReplyDialog({
                       agree: 1,
                       password: controller.text,
                     ).then((notCompleted) async {
-                      await MysteryApi.getDealById(id: order.mysteryId).then((deal) {
-                        if(context.mounted) {
+                      await MysteryApi.getDealById(id: order.mysteryId)
+                          .then((deal) {
+                        if (context.mounted) {
                           context.loaderOverlay.hide();
-                          Navigator.of(context).popUntil((route) =>
-                          route.isFirst);
+                          Navigator.of(context)
+                              .popUntil((route) => route.isFirst);
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) =>
-                              isOwner
+                              builder: (context) => isOwner
                                   ? PostMysteryScreen(tabIndex: 3)
                                   : MysteryFailedOrderScreen(
-                                deal: deal,
-                                order: order,
-                                isOwner: isOwner,
-                                notCompleted: notCompleted,
-                              ),
+                                      deal: deal,
+                                      order: order,
+                                      isOwner: isOwner,
+                                      notCompleted: notCompleted,
+                                    ),
                             ),
                           );
                         }
                       });
                     }).catchError((error) {
-                      if(context.mounted)context.loaderOverlay.hide();
+                      if (context.mounted) context.loaderOverlay.hide();
                       setState(() {
-                        errorMsg = error.toString().replaceFirst('Exception: ', '');
+                        errorMsg =
+                            error.toString().replaceFirst('Exception: ', '');
                       });
                       (formKey.currentState as FormState).validate();
                     });
