@@ -501,8 +501,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                           ),
                                         ),
                                         child: Image.network(
-                                          dotenv.env['IMG_HOST']!+(method.photoUrl ?? 'invalid url'),
+                                         /* dotenv.env['IMG_HOST']!+(method.photoUrl ?? 'invalid url')*/' ',
                                           fit: BoxFit.fitWidth,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return Image.asset(
+                                              'assets/images/alipay.png',
+                                              fit: BoxFit.cover,
+                                            );
+                                          },
                                         ),
                                       ),
                                     ),
