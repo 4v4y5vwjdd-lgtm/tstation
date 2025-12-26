@@ -503,5 +503,15 @@
   "introducerPhone": "介紹人手機號碼(選填)",
   "selectPayment": "選擇付款方式",
   "goToPay": "去付款",
-  "tabled": "提交"
+  "tabled": "提交",
+  "limitTime": "限時選購",
+  "paymentFailed": "支付失败",
+  "paymentSuccess": "支付成功",
+  "paymentSuccessTip": "支付成功！已為您自動登錄",
+  "loadPaymentError": "無法加載支付方式",
+  "jumpPaymentPage": "正在跳轉到支付頁面...",
+  "paymentCancel": "支付已取消",
+  "createOrderError": "創建支付訂單失敗，請稍後再試",
+  "syncingPayment": "正在同步支付結果...",
+  "paymentProcessed": "支付處理中，請稍後檢查賬戶狀態"
 }

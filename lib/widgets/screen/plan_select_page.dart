@@ -72,7 +72,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   Expanded(
                     child: _buildCard(
                       title: PlanMode.Normal.getLocalizedLabel(context),
-                      price: "\$10",
+                      price: '\$10',
                       index: PlanMode.Normal.id,
                     ),
                   ),
@@ -81,7 +81,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   Expanded(
                     child: _buildCard(
                       title: PlanMode.Vip.getLocalizedLabel(context),
-                      price: "\$100",
+                      price: '\$100',
                       index: PlanMode.Vip.id,
                       isLimited: true, // 开启限时选购标签
                     ),
@@ -167,7 +167,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     return GestureDetector(
       onTap: () => setState(() => _mode = PlanMode.fromId(index)),
-      child: Container(
+      child: SizedBox(
         width: 160, // 根据你的布局调整宽度
         height: 110,
         // 使用 ClipRRect 裁切内部溢出的旋转标签
@@ -215,7 +215,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                 Positioned(
                   top: 0,
                   right: 0,
-                  child: Container(
+                  child: SizedBox(
                     width: 70, // 控制标签可见部分的跨度
                     height: 70,
                     child: Stack(
@@ -229,8 +229,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                               color: primaryRed,
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               width: 100, // 足够长以覆盖角落
-                              child: const Text(
-                                "限时选购",
+                              child:  Text(
+                                L10n.of(context)!.limitTime,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.white,
@@ -253,88 +253,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   // 弹出支付选择器的方法
- /* void _showPaymentSelection(BuildContext context, String planTitle, String price) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent, // 设置透明以便自定义圆角
-      builder: (BuildContext context) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          padding: const EdgeInsets.fromLTRB(25, 20, 25, 40),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 标题和金额
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    planTitle,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
-                  ),
-                  Text(
-                    "\$$price",
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500, color: Colors.black),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 25),
-              const Text("选择付款方式", style: TextStyle(fontSize: 16, color: Colors.black54)),
-              const SizedBox(height: 15),
-
-              // PayPal 支付选项
-              _buildPaymentMethodItem(
-                title: "信用卡 | PayPal",
-                subtitle: "Visa / Mastercard",
-                iconPath: 'assets/paypal_logo.png', // 替换为你项目中的 PayPal 图标路径
-                isSelected: true,
-                onTap: () {
-                  // 处理 PayPal 选中逻辑
-                },
-              ),
-              const SizedBox(height: 12),
-
-              // FPS 选项 (即将推出)
-              _buildPaymentMethodItem(
-                title: "即将推出",
-                subtitle: "FPS转数快 - 香港快速支付系统",
-                iconPath: 'assets/fps_logo.png', // 替换为你项目中的 FPS 图标路径
-                isAvailable: false,
-                onTap: null,
-              ),
-              const SizedBox(height: 35),
-
-              // 去付款按钮
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton(
-                  onPressed: () {
-                    _handlePayment(context); // 执行你之前的 WebView 支付逻辑
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF2D55), // 匹配图片中的红色
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 0,
-                  ),
-                  child: const Text(
-                    "去付款",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }*/
   void _showPaymentSelection(BuildContext context, String planTitle, String price) {
+    final future = PaymentMethod.fetch();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -350,14 +270,14 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               ),
               padding: const EdgeInsets.fromLTRB(25, 20, 25, 40),
               child: FutureBuilder<List<PaymentMethod>>(
-                future: PaymentMethod.fetch(), // 请求数据库的方法
+                future: future, // 请求数据库的方法
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
                   }
 
                   if (snapshot.hasError || !snapshot.hasData) {
-                    return const SizedBox(height: 100, child: Center(child: Text('无法加载支付方式')));
+                    return  SizedBox(height: 100, child: Center(child: Text(L10n.of(context)!.loadPaymentError)));
                   }
 
                   final methods = snapshot.data!;
@@ -371,11 +291,11 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            planTitle,
+                            _mode.getLocalizedLabel(context),
                             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
                           ),
                           Text(
-                            "\$$price",
+                            '\$$price',
                             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500, color: Colors.black),
                           ),
                         ],
@@ -544,8 +464,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             children: [
               const CircularProgressIndicator(color: Colors.white),
               const SizedBox(height: 15),
-              const Text(
-                '正在跳转到支付页面...',
+               Text(
+                 L10n.of(context)!.jumpPaymentPage,
                 style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ],
@@ -575,12 +495,12 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
           if(res == 'success'){
             _verifyPaymentStatus(orderId!);
           }else if(res == 'cancel'){
-            AppToast.alert('支付已取消');
+            if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
           }
         }
       } else {
         _logger.e('后端创建订单失败: ${response?.message}');
-        _showSnackBar('创建支付订单失败，请稍后再试');
+        if(context.mounted)_showSnackBar(L10n.of(context)!.createOrderError);
       }
     }catch(e){
       _logger.e(e.toString());
@@ -592,13 +512,13 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
   void _verifyPaymentStatus(String orderId) {
     context.loaderOverlay.show(
-      widgetBuilder: (progress) => const Center(
+      widgetBuilder: (progress) =>  Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(color: Colors.white),
             SizedBox(height: 15),
-            Text('正在同步支付结果...', style: TextStyle(color: Colors.white)),
+            Text(L10n.of(context)!.syncingPayment, style: TextStyle(color: Colors.white)),
           ],
         ),
       ),
@@ -611,8 +531,10 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       // 如果轮询超过 1 分钟 (20次)，停止
       if (timerCount > 20) {
         timer.cancel();
-        context.loaderOverlay.hide();
-        AppToast.alert('支付处理中，请稍后检查账户状态');
+        if(mounted){
+          context.loaderOverlay.hide();
+          AppToast.alert(L10n.of(context)!.paymentProcessed);
+        }
         return;
       }
 
@@ -632,7 +554,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
           String token = checkRes!.data!['token'];
           //存储 token
           GetIt.instance.get<User>().login(token: token);
-          AppToast.success('支付成功！已为您自动登录');
+          if(mounted)AppToast.success(L10n.of(context)!.paymentSuccessTip);
 
           // 跳转到设置密码
           if (mounted) {
@@ -642,7 +564,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             );
           }
         }else{
-          AppToast.alert('支付失败');
+          if(mounted)AppToast.alert(L10n.of(context)!.paymentFailed);
           _logger.e(checkRes?.message);
         }
       } catch (e) {

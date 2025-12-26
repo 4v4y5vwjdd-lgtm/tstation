@@ -3071,6 +3071,66 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Tabled'**
   String get tabled;
+
+  /// No description provided for @limitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Available for a limited time'**
+  String get limitTime;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Success'**
+  String get paymentSuccess;
+
+  /// No description provided for @paymentSuccessTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful! You are automatically logged in'**
+  String get paymentSuccessTip;
+
+  /// No description provided for @loadPaymentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load payment method'**
+  String get loadPaymentError;
+
+  /// No description provided for @jumpPaymentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumping to the payment page...'**
+  String get jumpPaymentPage;
+
+  /// No description provided for @paymentCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment has been canceled'**
+  String get paymentCancel;
+
+  /// No description provided for @createOrderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create a payment order, please try again later'**
+  String get createOrderError;
+
+  /// No description provided for @syncingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing payment results...'**
+  String get syncingPayment;
+
+  /// No description provided for @paymentProcessed.
+  ///
+  /// In en, this message translates to:
+  /// **'While the payment is being processed, please check the account status later'**
+  String get paymentProcessed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

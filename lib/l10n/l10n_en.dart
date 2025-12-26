@@ -1566,4 +1566,34 @@ class L10nEn extends L10n {
 
   @override
   String get tabled => 'Tabled';
+
+  @override
+  String get limitTime => 'Available for a limited time';
+
+  @override
+  String get paymentFailed => 'Payment failed';
+
+  @override
+  String get paymentSuccess => 'Payment Success';
+
+  @override
+  String get paymentSuccessTip => 'Payment successful! You are automatically logged in';
+
+  @override
+  String get loadPaymentError => 'Unable to load payment method';
+
+  @override
+  String get jumpPaymentPage => 'Jumping to the payment page...';
+
+  @override
+  String get paymentCancel => 'The payment has been canceled';
+
+  @override
+  String get createOrderError => 'Failed to create a payment order, please try again later';
+
+  @override
+  String get syncingPayment => 'Syncing payment results...';
+
+  @override
+  String get paymentProcessed => 'While the payment is being processed, please check the account status later';
 }

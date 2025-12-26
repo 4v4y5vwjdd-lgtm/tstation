@@ -1505,7 +1505,7 @@ class L10nZh extends L10n {
   String get terminationNotice => '注销接不接账号须知';
 
   @override
-  String get terminationNotice2 => '如果您注销账号，请仔细阅读并同意以下注销须知。';
+  String get terminationNotice2 => '如果您注销账号,请仔细阅读并同意以下注销须知。';
 
   @override
   String terminationConfirm(String phone) {
@@ -1547,6 +1547,36 @@ class L10nZh extends L10n {
 
   @override
   String get tabled => '提交';
+
+  @override
+  String get limitTime => '限时选购';
+
+  @override
+  String get paymentFailed => '支付失败';
+
+  @override
+  String get paymentSuccess => '支付成功';
+
+  @override
+  String get paymentSuccessTip => '支付成功！已为您自动登录';
+
+  @override
+  String get loadPaymentError => '无法加载支付方式';
+
+  @override
+  String get jumpPaymentPage => '正在跳转到支付页面...';
+
+  @override
+  String get paymentCancel => '支付已取消';
+
+  @override
+  String get createOrderError => '创建支付订单失败，请稍后再试';
+
+  @override
+  String get syncingPayment => '正在同步支付结果...';
+
+  @override
+  String get paymentProcessed => '支付处理中，请稍后检查账户状态';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3050,7 +3080,7 @@ class L10nZhHk extends L10nZh {
   String get terminationNotice => '注銷接不接賬號須知';
 
   @override
-  String get terminationNotice2 => '如果您注銷賬號，請仔細閲讀並同意以下注銷須知。';
+  String get terminationNotice2 => '如果您注銷賬號,請仔細閲讀並同意以下注銷須知。';
 
   @override
   String terminationConfirm(String phone) {
@@ -3092,4 +3122,34 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get tabled => '提交';
+
+  @override
+  String get limitTime => '限時選購';
+
+  @override
+  String get paymentFailed => '支付失败';
+
+  @override
+  String get paymentSuccess => '支付成功';
+
+  @override
+  String get paymentSuccessTip => '支付成功！已為您自動登錄';
+
+  @override
+  String get loadPaymentError => '無法加載支付方式';
+
+  @override
+  String get jumpPaymentPage => '正在跳轉到支付頁面...';
+
+  @override
+  String get paymentCancel => '支付已取消';
+
+  @override
+  String get createOrderError => '創建支付訂單失敗，請稍後再試';
+
+  @override
+  String get syncingPayment => '正在同步支付結果...';
+
+  @override
+  String get paymentProcessed => '支付處理中，請稍後檢查賬戶狀態';
 }

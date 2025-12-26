@@ -502,5 +502,15 @@
   "introducerPhone": "Introducer Phone(Optional)",
   "selectPayment": "Select Payment",
   "goToPay": "Go To Pay",
-  "tabled": "Tabled"
+  "tabled": "Tabled",
+  "limitTime": "Available for a limited time",
+  "paymentFailed": "Payment failed",
+  "paymentSuccess": "Payment Success",
+  "paymentSuccessTip": "Payment successful! You are automatically logged in",
+  "loadPaymentError": "Unable to load payment method",
+  "jumpPaymentPage": "Jumping to the payment page...",
+  "paymentCancel": "The payment has been canceled",
+  "createOrderError": "Failed to create a payment order, please try again later",
+  "syncingPayment": "Syncing payment results...",
+  "paymentProcessed": "While the payment is being processed, please check the account status later"
 }
