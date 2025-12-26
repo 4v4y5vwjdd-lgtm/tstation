@@ -176,10 +176,7 @@ class User {
       balance = double.parse((userData['balance'] ?? 0).toString());
       banned = userData['ban'] == 1;
       active = userData['status'] == 1;
-      avatarImage = await networkImageToTempFile(
-        userData['photo_url'],
-        userData['photo'],
-      );
+      avatarImage = await getAcatarImage(userData);
       if (userData['interest'] == null) {
         interest = null;
       } else {
@@ -189,6 +186,18 @@ class User {
       registerDate = userData['created_at'];
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
+    }
+  }
+
+  Future<File?> getAcatarImage(Map<String, dynamic> userData) async{
+    try{
+      return  await networkImageToTempFile(
+        userData['photo_url'],
+        userData['photo'],
+      );
+    }catch(e){
+      _logger.e(e.toString());
+      return null;
     }
   }
 
