@@ -81,6 +81,11 @@ DateTime toUtc(String time) {
   return utcDateTime;
 }
 
+DateTime toLocale(String time){
+  DateTime dateTime = DateTime.parse(time);
+  return dateTime.toLocal();
+}
+
 enum TimeFormat {
   standard,
   units,

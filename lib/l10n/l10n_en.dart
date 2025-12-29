@@ -1596,4 +1596,28 @@ class L10nEn extends L10n {
 
   @override
   String get paymentProcessed => 'While the payment is being processed, please check the account status later';
+
+  @override
+  String get cantPostTip => 'Star exclusive release is now open! Go and pick up star orders now, and the platform will be open to all users after it is officially launched.';
+
+  @override
+  String get cantApplyTip => 'Your account application is restricted, please contact the platform\'s customer service for information.';
+
+  @override
+  String get cantPostTitle => 'Publishing is not supported at this time';
+
+  @override
+  String get cantApplyTitle => 'Applying is not supported at this time';
+
+  @override
+  String get postTipTitle => 'Post compliance tips';
+
+  @override
+  String get postTip => 'According to the provisions of the National E-Commerce Law, this platform only supports individual users to carry out the following activities:\n\n· Selling self-produced agricultural and sideline products or cottage industry products\n· Provide unlicensed personal convenient services (such as repairs, housekeeping, etc.)\n· Make sporadic small transactions.\n\nPlease confirm that the content you are about to publish is strictly within the above personal behavior. ';
+
+  @override
+  String get postTipConfirm => 'I confirm and promise that I am a service provider, and the content of this release meets the personal exemption conditions stipulated by the above laws, the information is true, and I am willing to bear all legal responsibilities arising therefrom.';
+
+  @override
+  String get goToPost => 'Go to post';
 }

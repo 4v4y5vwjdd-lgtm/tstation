@@ -7,6 +7,7 @@ import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';

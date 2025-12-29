@@ -15,6 +15,7 @@ import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../utils/fileio.dart';
 
+import '../utils/misc.dart';
 import 'cancellation.dart';
 import 'order.dart';
 import 'paginated_data.dart';
@@ -59,6 +60,8 @@ class User {
   double balance = 0;
   bool banned = false;
   bool active = true;
+  bool canPost = false;
+  bool canApply= false;
 
   String? _token;
   late bool _loggedIn;
@@ -137,6 +140,8 @@ class User {
     if (res?.success ?? false) {
       banned = res!.data!['ban'] == 1;
       active = res.data!['status'] == 1;
+      canPost = res.data!['can_post'] == 1;
+      canApply = res.data!['can_apply'] == 1;
     }
   }
 
@@ -159,6 +164,8 @@ class User {
       }
 
       Map<String, dynamic> userData = res.data!['user'];
+      /*_logger.d(toLocale(userData['created_at']).toString());
+      _logger.i(userData);*/
       id = userData['id'];
       username = userData['username'];
       lastname = userData['lastname'];
@@ -176,6 +183,8 @@ class User {
       balance = double.parse((userData['balance'] ?? 0).toString());
       banned = userData['ban'] == 1;
       active = userData['status'] == 1;
+      canApply = userData['can_apply'] == 1;
+      canPost = userData['can_post'] == 1;
       avatarImage = await getAcatarImage(userData);
       if (userData['interest'] == null) {
         interest = null;
@@ -183,7 +192,7 @@ class User {
         interest = userData['interest'].map<Tag>((e) => Tag.fromJson(e)).toList();
       }
       statusCount = await User.getStatusCount(id: id!);
-      registerDate = userData['created_at'];
+      registerDate = toLocale(userData['created_at']).toString();
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
     }

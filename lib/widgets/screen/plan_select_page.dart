@@ -72,7 +72,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   Expanded(
                     child: _buildCard(
                       title: PlanMode.Normal.getLocalizedLabel(context),
-                      price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}10',
+                      price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}${PlanMode.getPrice(PlanMode.Normal)}',
                       index: PlanMode.Normal.id,
                     ),
                   ),
@@ -81,7 +81,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   Expanded(
                     child: _buildCard(
                       title: PlanMode.Vip.getLocalizedLabel(context),
-                      price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}10',
+                      price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}${PlanMode.getPrice(PlanMode.Vip)}',
                       index: PlanMode.Vip.id,
                       isLimited: true, // 开启限时选购标签
                     ),
@@ -254,136 +254,6 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
   // 弹出支付选择器的方法
   void _showPaymentSelection(BuildContext context, String planTitle, String price) {
-    /*final future = PaymentMethod.fetch();
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (BuildContext context) {
-        // 使用 StatefulBuilder 可以在弹窗内切换选中状态
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setModalState) {
-            return SafeArea(child:  Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              padding: const EdgeInsets.fromLTRB(25, 20, 25, 40),
-              child: FutureBuilder<List<PaymentMethod>>(
-                future: future, // 请求数据库的方法
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
-                  }
-
-                  if (snapshot.hasError || !snapshot.hasData) {
-                    return  SizedBox(height: 100, child: Center(child: Text(L10n.of(context)!.loadPaymentError)));
-                  }
-
-                  final methods = snapshot.data!;
-
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // 1. 标题和金额
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _mode.getLocalizedLabel(context),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
-                          ),
-                          Text(
-                            '\$$price',
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500, color: Colors.black),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 25),
-                       Text( L10n.of(context)!.selectPayment, style: TextStyle(fontSize: 16, color: Colors.black54)),
-                      const SizedBox(height: 15),
-
-                      // 2. 动态构建列表
-                      ...methods.map((method) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _buildPaymentMethodItem(
-                          title: method.name.get(AppLocalization.currentLocale!),
-                          subtitle: '',
-                          iconPath: method.photoUrl ?? '',
-                          isAvailable: true,
-                          isSelected: _selectedMethodId == method.id,
-                          onTap:  () {
-                            if(_selectedMethodId != method.id){
-                              setModalState(() {
-                                _selectedMethodId = method.id;
-                              });
-                            }
-                          },
-                        ),
-                      )),
-
-                      const SizedBox(height: 35),
-
-                      // 3. 去付款按钮
-                      SizedBox(
-                        width: double.infinity,
-                        height: 55,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            String countryCode = widget.phone.countryCode
-                                .replaceAll(RegExp(r'\D'), '');
-                            String number = widget.phone.number;
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (otpContext) => OtpInputScreen(
-                                  countryCode: widget.phone.countryCode,
-                                  number: widget.phone.number,
-                                  title: L10n.of(otpContext)!.newAccReg,
-                                  onCompleted: (pin) async {
-                                    var res_ = await Api().post(
-                                      path: '/api/auth/check-otp',
-                                      payload: {
-                                        'phone': {
-                                          'country': countryCode,
-                                          'number': number,
-                                        },
-                                        'otp': pin,
-                                      },
-                                    );
-                                    return res_;
-                                  },
-                                  onSuccess: (completedRes) async{
-                                    if (_selectedMethodId == 3) {
-                                      if(context.mounted){
-                                        _handlePayment(otpContext);
-                                      }
-                                    } else if (_selectedMethodId == 0) {
-                                      // 执行 AliPay 逻辑
-                                    }
-                                  },
-                                ),
-                              ),
-                            );
-
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFF2D55),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child:  Text( L10n.of(context)!.goToPay,style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ));
-          },
-        );
-      },
-    );*/
     PaymentSelectionSheet.show(context: context, title: planTitle, price: price, onConfirm: (selectedId)async{
       setState(() {
       });

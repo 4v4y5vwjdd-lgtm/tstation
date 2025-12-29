@@ -243,6 +243,13 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       PageComponent.title: Translation.fromFieldName('page', accountTermination),
       PageComponent.details: Translation.fromFieldName('details', accountTermination),
     };
+    // 发布声明
+    var publisherStatement = (res.data!['pages'] as List)[4];
+    Global.settings['publisher_statement'] = <PageComponent, Translation>{
+      PageComponent.title: Translation.fromFieldName('page', publisherStatement),
+      PageComponent.details: Translation.fromFieldName('details', publisherStatement),
+    };
+
     AppConnectivity.shareUrl = Global.settings['share_url'];
     AppLocalization.countries = res.data!['countries'];
     AppLocalization.countryMap = {for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()};

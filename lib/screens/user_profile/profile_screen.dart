@@ -22,6 +22,7 @@ import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/compliance_dialog.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -243,26 +244,38 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       );
       return;
     }
-    await Api().get(
-      path: '/api/order/check-limit',
-      queries: {
-        'country_code': AppLocalization.currentCountryCode,
-      },
-    )?.then((res) {
-      if (res.success) {
-        Navigator.of(context)
-            .push(
-          MaterialPageRoute(
-            builder: (context) => const OrderScreen(),
-          ),
-        )
-            .then((value) {
-          _controller?.dismissInfoPopup();
-        });
-      } else {
-        AppToast.info(res.message);
-      }
+    if (!_user.canPost) {
+      genericDialog(
+          context: context,
+          title: L10n.of(context)!.cantPostTitle,
+          msg: L10n.of(context)!.cantPostTip);
+      return;
+    }
+    ComplianceDialog.show(context, onConfirm: ()async{
+      await Api().get(
+        path: '/api/order/check-limit',
+        queries: {
+          'country_code': AppLocalization.currentCountryCode,
+        },
+      )?.then((res) {
+        if (res.success) {
+          if(context.mounted) {
+            Navigator.of(context)
+              .push(
+            MaterialPageRoute(
+              builder: (context) => const OrderScreen(),
+            ),
+          )
+              .then((value) {
+            _controller?.dismissInfoPopup();
+          });
+          }
+        } else {
+          AppToast.info(res.message);
+        }
+      });
     });
+
   }
 /// 卖盲盒
 /// sell Mystery Boxes
@@ -278,14 +291,24 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       );
       return;
     }
-    // TODO 检查任务最大数量??
-    Navigator.of(context).push(
-      MaterialPageRoute(
+    if (!_user.canPost) {
+      genericDialog(
+          context: context,
+          title: L10n.of(context)!.cantPostTitle,
+          msg: L10n.of(context)!.cantPostTip);
+      return;
+    }
+    ComplianceDialog.show(context, onConfirm: (){
+      // TODO 检查任务最大数量??
+      Navigator.of(context).push(
+        MaterialPageRoute(
           builder: (context) => const MysteryOrderScreen(),
-      ),
-    ).then((value){
-      _controller?.dismissInfoPopup();
+        ),
+      ).then((value){
+        _controller?.dismissInfoPopup();
+      });
     });
+
   }
 
   @override

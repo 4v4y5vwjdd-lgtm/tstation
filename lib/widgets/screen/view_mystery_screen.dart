@@ -17,6 +17,7 @@ import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/toast.dart';
@@ -306,28 +307,6 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildRuleItem('04', '报酬与支付', '双方一经确认交易，提出者需预付任务报酬。一旦发布者完成任务并提交成果，由提出者负责审核并在规定时间内确认付款。若未及时操作，系统會自动放款，请确保预留验收时间。'),
 
                           const SizedBox(height: 10),
-
-                          // 底部提示 (保持不变)
-                          // Container(
-                          //   padding: const EdgeInsets.all(12),
-                          //   decoration: BoxDecoration(
-                          //     color: AppColor.primary.withOpacity(0.05),
-                          //     borderRadius: BorderRadius.circular(8),
-                          //   ),
-                          //   child: Row(
-                          //     children: [
-                          //       Icon(Icons.info_outline, size: 16, color: AppColor.primary),
-                          //       const SizedBox(width: 8),
-                          //       Expanded(
-                          //         child: Text(
-                          //           // '注：如遇突发情况无法执行，请至少提前2小时取消任务，以免影响您的信用评分。',
-                          //           '',
-                          //           style: TextStyle(fontSize: 12, color: AppColor.primary),
-                          //         ),
-                          //       ),
-                          //     ],
-                          //   ),
-                          // ),
                         ],
                       ),
                     ),
@@ -450,6 +429,13 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                       ? null
                                       : () {
                                     if (_user.isLoggedIn) {
+                                      if (!_user.canApply) {
+                                        genericDialog(
+                                            context: context,
+                                            title: L10n.of(context)!.cantApplyTitle,
+                                            msg: L10n.of(context)!.cantApplyTip);
+                                        return;
+                                      }
                                       Navigator.of(context).push(MaterialPageRoute(
                                           builder: (context) => ApplyMysteryScreen(order: widget.deal)));
                                     } else {

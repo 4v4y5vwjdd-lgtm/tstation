@@ -32,6 +32,7 @@ import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
+import '../utils/compliance_dialog.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
@@ -170,21 +171,30 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               );
               return;
             }
-            await Api().get(
-              path: '/api/order/check-limit',
-              queries: {
-                'country_code': AppLocalization.currentCountryCode,
-              },
-            )?.then((res) {
-              if (res.success) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const OrderScreen(),
-                  ),
-                );
-              } else {
-                AppToast.info(res.message);
-              }
+            if (!_user.canPost) {
+              genericDialog(
+                  context: context,
+                  title: L10n.of(context)!.cantPostTitle,
+                  msg: L10n.of(context)!.cantPostTip);
+              return;
+            }
+            ComplianceDialog.show(context, onConfirm: ()async{
+              await Api().get(
+                path: '/api/order/check-limit',
+                queries: {
+                  'country_code': AppLocalization.currentCountryCode,
+                },
+              )?.then((res) {
+                if (res.success) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const OrderScreen(),
+                    ),
+                  );
+                } else {
+                  AppToast.info(res.message);
+                }
+              });
             });
           },
           child: Row(
@@ -502,21 +512,32 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           );
                           return;
                         }
-                        await Api().get(
-                          path: '/api/order/check-limit',
-                          queries: {
-                            'country_code': AppLocalization.currentCountryCode,
-                          },
-                        )?.then((res) {
-                          if (res.success) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => const OrderScreen(),
-                              ),
-                            );
-                          } else {
-                            AppToast.info(res.message);
-                          }
+                        if (!_user.canPost) {
+                          genericDialog(
+                              context: context,
+                              title: L10n.of(context)!.cantPostTitle,
+                              msg: L10n.of(context)!.cantPostTip);
+                          return;
+                        }
+                        ComplianceDialog.show(context, onConfirm: ()async{
+                          await Api().get(
+                            path: '/api/order/check-limit',
+                            queries: {
+                              'country_code': AppLocalization.currentCountryCode,
+                            },
+                          )?.then((res) {
+                            if (res.success) {
+                              if(context.mounted){
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const OrderScreen(),
+                                  ),
+                                );
+                              }
+                            } else {
+                              AppToast.info(res.message);
+                            }
+                          });
                         });
                       }
                     },

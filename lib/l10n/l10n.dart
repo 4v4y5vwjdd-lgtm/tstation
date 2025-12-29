@@ -3131,6 +3131,54 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'While the payment is being processed, please check the account status later'**
   String get paymentProcessed;
+
+  /// No description provided for @cantPostTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Star exclusive release is now open! Go and pick up star orders now, and the platform will be open to all users after it is officially launched.'**
+  String get cantPostTip;
+
+  /// No description provided for @cantApplyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account application is restricted, please contact the platform\'s customer service for information.'**
+  String get cantApplyTip;
+
+  /// No description provided for @cantPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing is not supported at this time'**
+  String get cantPostTitle;
+
+  /// No description provided for @cantApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying is not supported at this time'**
+  String get cantApplyTitle;
+
+  /// No description provided for @postTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post compliance tips'**
+  String get postTipTitle;
+
+  /// No description provided for @postTip.
+  ///
+  /// In en, this message translates to:
+  /// **'According to the provisions of the National E-Commerce Law, this platform only supports individual users to carry out the following activities:\n\n· Selling self-produced agricultural and sideline products or cottage industry products\n· Provide unlicensed personal convenient services (such as repairs, housekeeping, etc.)\n· Make sporadic small transactions.\n\nPlease confirm that the content you are about to publish is strictly within the above personal behavior. '**
+  String get postTip;
+
+  /// No description provided for @postTipConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm and promise that I am a service provider, and the content of this release meets the personal exemption conditions stipulated by the above laws, the information is true, and I am willing to bear all legal responsibilities arising therefrom.'**
+  String get postTipConfirm;
+
+  /// No description provided for @goToPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to post'**
+  String get goToPost;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -394,7 +394,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               ),
                             ),
                             Text(
-                              '\$${(widget.order.finalPrice - widget.order.price).toStringAsFixed(2)}',
+                              '\$${(widget.order.price * Global.settings['commission_percentage'] / 100).toStringAsFixed(2)}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -420,7 +420,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               ),
                             ),
                             Text(
-                              '\$${widget.order.finalPrice.toStringAsFixed(2)}',
+                              '\$${widget.order.price.toStringAsFixed(2)}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,

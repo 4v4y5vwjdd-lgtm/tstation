@@ -254,6 +254,13 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
                                               );
                                               return;
                                             }
+                                            if (!_user.canApply) {
+                                              genericDialog(
+                                                  context: context,
+                                                  title: L10n.of(context)!.cantApplyTitle,
+                                                  msg: L10n.of(context)!.cantApplyTip);
+                                              return;
+                                            }
                                             if (!_user.isLoggedIn) {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
