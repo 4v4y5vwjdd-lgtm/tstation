@@ -17,8 +17,10 @@ import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/package.dart';
+import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../order/apis/mystery_order_api.dart';
+import '../do_mystery_screen.dart';
 import '../payment_process_detail_screen.dart';
 
 /// 盲盒结算页面
@@ -544,8 +546,14 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                                           ),
                                         ),
                                         child: Image.network(
-                                          dotenv.env['IMG_HOST']!+(method.photoUrl ?? 'invalid url'),
+                                          /*dotenv.env['IMG_HOST']!+(method.photoUrl ?? 'invalid url')*/'',
                                           fit: BoxFit.fitWidth,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return Image.asset(
+                                              'assets/images/alipay.png',
+                                              fit: BoxFit.fitWidth,
+                                            );
+                                          },
                                         ),
                                       ),
                                     ),
@@ -765,11 +773,13 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                           return;
                         }
                         // TODO: 确认付款
-                        context.loaderOverlay.show();
                         try{
-                          await MysteryOrderApi.settled(orderId: widget.order.id).then((order){
-                            context.loaderOverlay.hide();
-                            Navigator.of(context).pop();
+                          PaymentHandler.handleMysteryOrder(context, order: widget.order, onSuccess: ()async{
+                            await MysteryOrderApi.settled(orderId: widget.order.id).then((order){
+                              if(context.mounted){
+                                Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context)=>DoMysteryScreen( tabIndex: 3,)));
+                              }
+                            });
                           });
                         }finally{
                           if(context.mounted)context.loaderOverlay.hide();

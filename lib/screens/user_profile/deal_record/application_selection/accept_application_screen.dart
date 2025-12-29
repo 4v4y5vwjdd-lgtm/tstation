@@ -506,7 +506,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                           errorBuilder: (context, error, stackTrace) {
                                             return Image.asset(
                                               'assets/images/alipay.png',
-                                              fit: BoxFit.cover,
+                                              fit: BoxFit.fitWidth,
                                             );
                                           },
                                         ),
