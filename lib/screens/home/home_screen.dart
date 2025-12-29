@@ -35,7 +35,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin{
 
-  late final TabController _tabController = TabController(length: 2, vsync: this);
+  late final TabController _tabController = TabController(length: 1, vsync: this);
 
   @override
   void dispose() {
@@ -199,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
         /// Deals display
         // 包含了tab
-        Expanded(
+        /*Expanded(
                   child: ScrollConfiguration(
                       behavior: DisableScrollGlow(),
                       child: Column(
@@ -286,9 +286,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           )
                         ],
                       )),
-                ),
+                ),*/
         // 不包含tab
-        /*Expanded(
+        Expanded(
           child: ScrollConfiguration(
               behavior: DisableScrollGlow(),
               child: StreamProvider<NetworkStatus>(
@@ -313,14 +313,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         // 接任务页面
                         DealGridView(),
                         // 玩盲盒页面
-                        MysteryDealPageView(),
+                        // MysteryDealPageView(),
 
 
                       ]),
                   offlineChild: Container(),
                 ),
               )),
-        ),*/
+        ),
       ],
     );
   }

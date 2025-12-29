@@ -120,7 +120,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (context) => UserInfoScreen(
-                            passedInAvatar: _user.avatarImage!,
+                            // passedInAvatar: _user.avatarImage!,
                           ),
                         ),
                       );

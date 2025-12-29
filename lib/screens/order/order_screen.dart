@@ -277,7 +277,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
-                    TitledTextFormField(
+                    /*TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.photo,
                         style: TextStyle(
@@ -304,7 +304,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         },
                       ),
                       padding: EdgeInsets.zero,
-                    ),
+                    ),*/
                     const SizedBox(
                       height: 5,
                     ),

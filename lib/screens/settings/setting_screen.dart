@@ -95,7 +95,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 MaterialPageRoute(
                                   builder: (context) => UserInfoScreen(
                                     // For avatar edit display when it's updated
-                                    passedInAvatar: _user.avatarImage!,
+                                    // passedInAvatar: _user.avatarImage!,
                                   ),
                                 ),
                               );

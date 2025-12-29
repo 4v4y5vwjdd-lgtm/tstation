@@ -85,7 +85,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (context) => UserInfoScreen(
-                            passedInAvatar: _user.avatarImage!,
+                            // passedInAvatar: _user.avatarImage!,
                           ),
                         ),
                       );

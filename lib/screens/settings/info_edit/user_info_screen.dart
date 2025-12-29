@@ -34,9 +34,9 @@ GetIt _getIt = GetIt.instance;
 class UserInfoScreen extends StatefulWidget {
   const UserInfoScreen({
     super.key,
-    required this.passedInAvatar,
+    /*required this.passedInAvatar,*/
   });
-  final File passedInAvatar;
+  // final File passedInAvatar;
 
   @override
   State<UserInfoScreen> createState() => _UserInfoScreenState();
@@ -87,7 +87,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
                   builder: (context) => UserInfoScreen(
-                    passedInAvatar: _user.avatarImage!,
+                    // passedInAvatar: _user.avatarImage!,
                   ),
                 ),
               );
@@ -109,7 +109,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
   final User _user = _getIt.get<User>();
   @override
   void initState() {
-    _image = widget.passedInAvatar;
+    // _image = widget.passedInAvatar;
     setState(() {});
 
     super.initState();
@@ -154,7 +154,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
               child: Column(
                 children: [
                   // Avatar
-                  Row(
+                  /*Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       GestureDetector(
@@ -183,7 +183,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                         },
                       ),
                     ],
-                  ),
+                  ),*/
                   const SizedBox(
                     height: 35,
                   ),

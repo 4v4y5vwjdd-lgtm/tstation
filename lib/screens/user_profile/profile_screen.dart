@@ -343,7 +343,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                               MaterialPageRoute(
                                 builder: (context) =>
                                     UserInfoScreen(
-                                      passedInAvatar: _user.avatarImage!,
+                                      // passedInAvatar: _user.avatarImage!,
                                     ),
                               ),
                             );
@@ -377,8 +377,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                       MaterialPageRoute(
                                         builder: (context) =>
                                             UserInfoScreen(
-                                              passedInAvatar: _user
-                                                  .avatarImage!,
+                                              /*passedInAvatar: _user
+                                                  .avatarImage!,*/
                                             ),
                                       ),
                                     );
@@ -565,7 +565,35 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                           .of(context)
                           .size
                           .width * 0.29,
-                      child: PopupMenuButton<PostMode>(
+                      child:TextButton(
+                        onPressed: (){
+                          executePost(context, PostMode.buyTime);
+                        },
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColor.primary,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.add,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            const SizedBox(
+                              width: 3,
+                            ),
+                            Text(
+                              L10n.of(context)!.post,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )/* PopupMenuButton<PostMode>(
                         child: TextButton(
                           onPressed:null,
                           style: TextButton.styleFrom(
@@ -618,9 +646,9 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         onSelected: (PostMode mode){
                           executePost(context, mode);
                         },
-                      ),
+                      )*/,
                     ),
-                    SizedBox(
+                    /*SizedBox(
                       width: MediaQuery
                           .of(context)
                           .size
@@ -659,7 +687,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                           ],
                         ),
                       ),
-                    ),
+                    ),*/
                     SizedBox(
                       width: MediaQuery
                           .of(context)

@@ -7,7 +7,6 @@ import 'package:logger/logger.dart';
 
 import '../l10n/l10n.dart';
 import '../models/order.dart';
-import '../screens/user_profile/deal_record/review_screen.dart';
 import '../services/api.dart';
 import '../widgets/screen/paypal_payment_screen.dart';
 import 'toast.dart';
