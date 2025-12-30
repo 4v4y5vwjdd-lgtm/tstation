@@ -298,15 +298,20 @@ class _UserProfileScreenState extends State<UserProfileScreen>
           msg: L10n.of(context)!.cantPostTip);
       return;
     }
-    ComplianceDialog.show(context, onConfirm: (){
+    ComplianceDialog.show(context, onConfirm: ()async{
       // TODO 检查任务最大数量??
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => const MysteryOrderScreen(),
-        ),
-      ).then((value){
-        _controller?.dismissInfoPopup();
+      await MysteryApi.checkLimit().then((res){
+        if(res?.success == true && context.mounted){
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const MysteryOrderScreen(),
+            ),
+          ).then((value){
+            _controller?.dismissInfoPopup();
+          });
+        }
       });
+
     });
 
   }

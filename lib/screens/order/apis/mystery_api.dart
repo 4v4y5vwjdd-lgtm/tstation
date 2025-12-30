@@ -28,6 +28,7 @@ class MysteryApi {
   static const _getStatusCountPath = '$_basePath/statusCount';
   static const _getMyDealsPath = '$_basePath/getMyDeals';
   static const _getDealByIdPath = '$_basePath/getMysteryDealById';
+  static const _checkLimitPath = '$_basePath/check-limit';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -210,6 +211,10 @@ class MysteryApi {
     }else{
       throw Exception(res?.message);
     }
+  }
+
+  static Future<DealResponse?> checkLimit() async{
+    return await Api().get(path: _checkLimitPath);
   }
 
 }
