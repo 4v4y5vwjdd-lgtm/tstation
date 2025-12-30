@@ -50,8 +50,8 @@ class MysteryOrder {
         applicantId: json['applicant_id'],
         orderStatus: json['order_status'],
         createdAt:
-            json['created_at'] == null ? null : toUtc(json['created_at']),
-        updatedAt: toUtc(json['updated_at']),
+            json['created_at'] == null ? null : toLocale(json['created_at']),
+        updatedAt: toLocale(json['updated_at']),
         price: json['price'],
         serviceType: json['service_type'],
         applicantType: json['applicant_type'],
