@@ -49,6 +49,7 @@ import '../screens/user_profile/deal_record/static_records/failed_deal_screen.da
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_all_record.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
+import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
 import '../widgets/navigation.dart';
@@ -2956,5 +2957,147 @@ void mysteryAcceptReplyDialog({
         ],
       ),
     ],
+  );
+}
+
+// 密码验证
+void showPaymentVerifyDialog({
+  required BuildContext context,
+  required String title,
+  // 验证通过后的动作，传入密码供后续业务使用
+  required Function(String password) onVerified,
+}) {
+  final TextEditingController _pwdController = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  String? errorMsg;
+  bool isVerifying = false;
+
+  Dialogs.materialDialog(
+    context: context,
+    title: title,
+    titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: StatefulBuilder(
+      builder: (context, setDialogState) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          child: Form(
+            key: _formKey,
+            child: TextFormField(
+              controller: _pwdController,
+              obscureText: true,
+              onChanged: (val) {
+                if (errorMsg != null) {
+                  setDialogState(() {
+                    errorMsg = null; // 用户开始输入新密码时，清除之前的后端报错
+                  });
+                  _formKey.currentState?.validate();
+                }
+              },
+              enabled: !isVerifying,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(5)),
+                labelText: L10n.of(context)!.enterPwd,
+                errorText: errorMsg,
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return L10n.of(context)!.pwdEmpty;
+                }
+                if (errorMsg != null) {
+                  return errorMsg;
+                }
+                return null;
+              },
+            ),
+          ),
+        );
+      },
+    ),
+    actions: [
+      StatefulBuilder(builder: (context, setDialogState) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildDialogButton(context, L10n.of(context)!.close, isSecondary: true,
+                onPressed: isVerifying ? null : () => Navigator.pop(context)),
+            _buildDialogButton(context, L10n.of(context)!.confirm, isLoading: isVerifying,
+                onPressed: isVerifying ? null : () async {
+                  if (!(_formKey.currentState!.validate())) return;
+
+                  setDialogState(() { isVerifying = true; errorMsg = null; });
+
+                  try {
+                    // 只负责身份验证
+                    var response = await Api().post(
+                      path: '/api/user/check-password',
+                      payload: {'password': _pwdController.text.trim()},
+                    );
+
+                    if (response?.success == true) {
+                      if(context.mounted)Navigator.pop(context); // 验证成功关闭弹窗
+                      onVerified(_pwdController.text.trim()); // 触发后续业务逻辑
+                    } else {
+                      setDialogState(() {
+                        isVerifying = false;
+                        errorMsg = response?.message ?? '密码错误';
+                      });
+                      // 手动触发 Form 校验，使 validator 重新执行并显示 errorMsg
+                      _formKey.currentState?.validate();
+                    }
+                  } catch (e) {
+                    setDialogState(() { isVerifying = false; });
+                    AppToast.alert(e.toString());
+                  }
+                }),
+          ],
+        );
+      }),
+    ],
+  );
+}
+Widget _buildDialogButton(
+    BuildContext context,
+    String title, {
+      required VoidCallback? onPressed,
+      bool isSecondary = false,
+      bool isLoading = false,
+    }) {
+  return SizedBox(
+    // 延续你原始代码中的 0.32 倍屏宽比例
+    width: MediaQuery.of(context).size.width * 0.32,
+    height: 35,
+    child: ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        // 次要按钮使用浅灰色/透明背景，主要按钮使用 AppColor.secondary
+        backgroundColor: isSecondary ? Colors.grey[200] : AppColor.secondary,
+        // 文字颜色适配背景
+        foregroundColor: isSecondary ? AppColor.paragraph : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(5),
+        ),
+        // 当按钮禁用（onPressed 为 null）时的样式
+        disabledBackgroundColor: isSecondary ? Colors.grey[100] : AppColor.secondary.withOpacity(0.6),
+      ),
+      onPressed: onPressed,
+      child: isLoading
+          ? const SizedBox(
+        width: 18,
+        height: 18,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+        ),
+      )
+          : Text(
+        title,
+        style: TextStyle(
+          fontSize: 14,
+          // 次要按钮文字颜色通常较浅
+          color: isSecondary ? AppColor.paragraph : Colors.white,
+        ),
+      ),
+    ),
   );
 }

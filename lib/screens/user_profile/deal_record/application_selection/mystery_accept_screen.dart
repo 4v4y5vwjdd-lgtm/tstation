@@ -15,6 +15,7 @@ import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/package.dart';
 import '../../../../utils/payment_handler.dart';
@@ -772,15 +773,29 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
+
                         // TODO: 确认付款
                         try{
-                          PaymentHandler.handleMysteryOrder(context, order: widget.order, onSuccess: ()async{
-                            await MysteryOrderApi.settled(orderId: widget.order.id).then((order){
-                              if(context.mounted){
-                                Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context)=>DoMysteryScreen( tabIndex: 3,)));
-                              }
-                            });
-                          });
+                          showPaymentVerifyDialog(
+                              context: context,
+                              title: 'title',
+                              onVerified: (password) async {
+                                PaymentHandler.handleMysteryOrder(context,
+                                    order: widget.order, onSuccess: () async {
+                                  await MysteryOrderApi.settled(
+                                          orderId: widget.order.id)
+                                      .then((order) {
+                                    if (context.mounted) {
+                                      Navigator.of(context).pushReplacement(
+                                          MaterialPageRoute(
+                                              builder: (context) =>
+                                                  DoMysteryScreen(
+                                                    tabIndex: 3,
+                                                  )));
+                                    }
+                                  });
+                                });
+                              });
                         }finally{
                           if(context.mounted)context.loaderOverlay.hide();
                         }
