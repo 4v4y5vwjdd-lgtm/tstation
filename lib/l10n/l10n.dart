@@ -3179,6 +3179,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Go to post'**
   String get goToPost;
+
+  /// No description provided for @completeMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete mystery'**
+  String get completeMystery;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

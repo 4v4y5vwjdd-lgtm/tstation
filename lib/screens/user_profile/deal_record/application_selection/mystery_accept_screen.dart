@@ -778,7 +778,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                         try{
                           showPaymentVerifyDialog(
                               context: context,
-                              title: 'title',
+                              title: L10n.of(context)!.completeMystery,
                               onVerified: (password) async {
                                 PaymentHandler.handleMysteryOrder(context,
                                     order: widget.order, onSuccess: () async {

@@ -1601,6 +1601,9 @@ class L10nZh extends L10n {
 
   @override
   String get goToPost => '去发布';
+
+  @override
+  String get completeMystery => '完成盲盒';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3200,4 +3203,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get goToPost => '去發佈';
+
+  @override
+  String get completeMystery => '完成盲盒';
 }

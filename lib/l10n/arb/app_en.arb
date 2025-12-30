@@ -520,5 +520,6 @@
   "postTipTitle": "Post compliance tips",
   "postTip": "According to the provisions of the National E-Commerce Law, this platform only supports individual users to carry out the following activities:\n\n· Selling self-produced agricultural and sideline products or cottage industry products\n· Provide unlicensed personal convenient services (such as repairs, housekeeping, etc.)\n· Make sporadic small transactions.\n\nPlease confirm that the content you are about to publish is strictly within the above personal behavior. ",
   "postTipConfirm": "I confirm and promise that I am a service provider, and the content of this release meets the personal exemption conditions stipulated by the above laws, the information is true, and I am willing to bear all legal responsibilities arising therefrom.",
-  "goToPost": "Go to post"
+  "goToPost": "Go to post",
+  "completeMystery": "Complete mystery"
 }
