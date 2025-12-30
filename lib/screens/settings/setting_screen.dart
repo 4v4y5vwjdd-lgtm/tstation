@@ -38,7 +38,7 @@ class _SettingScreenState extends State<SettingScreen> {
   final User _user = _getIt.get<User>();
   @override
   Widget build(BuildContext context) {
-    final userAgreementTitle = Global.settings['user_agreement_page']
+    /*final userAgreementTitle = Global.settings['user_agreement_page']
     [PageComponent.title]
         ?.get(AppLocalization.currentLocale!) ??
         '';
@@ -52,7 +52,11 @@ class _SettingScreenState extends State<SettingScreen> {
     final privacyDetails = Global.settings['privacy_page']
     [PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??
-        '';
+        '';*/
+
+    final userAgreementTitle =Global.settings['terms_conditions_title'].get(AppLocalization.currentLocale!) ?? '';
+    final privacyTitle = Global.settings['privacy_policy_title'].get(AppLocalization.currentLocale!) ??'';
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -307,7 +311,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         Navigator.of(context).push(MaterialPageRoute(
                             builder: (context) => LegalDocumentPage(
                                 title: userAgreementTitle,
-                                details: userAgreementDetails)));
+                                remark: 'Terms and Conditions')));
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -343,7 +347,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       onPressed: () async {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => LegalDocumentPage(title: privacyTitle, details: privacyDetails),
+                            builder: (context) => LegalDocumentPage(title: privacyTitle, remark: 'Privacy Policy'),
                           ),
                         );
                       },

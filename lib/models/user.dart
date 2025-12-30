@@ -185,7 +185,7 @@ class User {
       active = userData['status'] == 1;
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
-      avatarImage = await getAcatarImage(userData);
+      getAcatarImage(userData).then((file)=>avatarImage = file);
       if (userData['interest'] == null) {
         interest = null;
       } else {

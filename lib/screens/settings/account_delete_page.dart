@@ -107,19 +107,20 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
                    Text(L10n.of(context)!.readAndAgree),
                   GestureDetector(
                     onTap: () {
-                      final terminationTitle = Global.settings['account_termination']
+                      /*final terminationTitle = Global.settings['account_termination']
                       [PageComponent.title]
                           ?.get(AppLocalization.currentLocale!) ??
                           '';
                       final terminationDetails = Global.settings['account_termination']
                       [PageComponent.details]
                           ?.get(AppLocalization.currentLocale!) ??
-                          '';
+                          '';*/
+                      final terminationTitle =Global.settings['account_termination_title'].get(AppLocalization.currentLocale!) ?? '';
 
                       Navigator.of(context).push(MaterialPageRoute(
                           builder: (context) => LegalDocumentPage(
                               title: terminationTitle,
-                              details: terminationDetails)));
+                              remark: 'Account Termination')));
                     },
                     child:  Text(
                       '《${L10n.of(context)!.terminationNotice}》',

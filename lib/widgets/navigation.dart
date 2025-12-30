@@ -17,6 +17,7 @@ import '../main.dart';
 import '../models/address.dart';
 import '../models/deal_notification.dart';
 import '../models/tag.dart';
+import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/authentication/register_pwd_screen.dart';
@@ -142,7 +143,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   void didChangeDependencies() {
-    final userAgreementTitle = Global.settings['user_agreement_page']?[PageComponent.title]
+    /*final userAgreementTitle = Global.settings['user_agreement_page']?[PageComponent.title]
         ?.get(AppLocalization.currentLocale!) ??'';
     final userAgreementDetails = Global.settings['user_agreement_page']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??
@@ -151,11 +152,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         ?.get(AppLocalization.currentLocale!) ??'';
     final privacyDetails = Global.settings['privacy_page']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??
-        '';
+        '';*/
     AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
     setState(() {
 
     });
+    final userAgreementTitle =  Global.settings['terms_conditions_title'].get(AppLocalization.currentLocale!)?? '';
+
+    final privacyTitle = Global.settings['privacy_policy_title'].get(AppLocalization.currentLocale!) ??'';
+
+
     popupMenuItems = [
       if (_user.isLoggedIn) ...[
         PopupMenuItem(
@@ -381,7 +387,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => LegalDocumentPage(
-                    title: userAgreementTitle, details: userAgreementDetails),
+                    title: userAgreementTitle, remark: 'Terms and Conditions'),
               ),
             );
           },
@@ -418,7 +424,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => LegalDocumentPage(
-                    title: privacyTitle, details: privacyDetails),
+                    title: privacyTitle, remark: 'Privacy Policy'),
               ),
             );
           },
