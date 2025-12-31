@@ -78,11 +78,6 @@ Future<void> main() async {
       }
     }),
 
-    AppLanguage.fetchLanguages().catchError((e){
-      GetIt.instance.get<Logger>().e(e.toString());
-      return <AppLanguage>[];
-    }),
-
     GetIt.instance.get<LocalStorage>().read(key: 'lang'),
   ]);
 
@@ -91,18 +86,9 @@ Future<void> main() async {
 
 
   /// Get app locale from local
-  Locale? defaultLocal;
-  try{
-    final  languages = results[1] as List<AppLanguage>;
-    final visible = languages.where((l)=>l.isVisible).toList();
-    final defaultLanguage = visible.firstWhere((l)=>l.isDefaultLang);
-    defaultLocal = localeFromLocal(defaultLanguage.locale);
-  }catch (e){
-    GetIt.instance.get<Logger>().e(e);
-  }
-  final savedLang = results[2] as String?;
+
+  final savedLang = results[1];
   Locale locale = localeFromLocal(savedLang) ??
-      defaultLocal ??
       AppLocalization.defaultLocale.locale;
   runApp(
     DealApp(
@@ -166,6 +152,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         }),
 
 
+       updateLanguageLocale(),
+
+
        fetchShortPages(),
 
         fetchPages(),
@@ -202,6 +191,28 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
     }
   }
+
+  Future<void> updateLanguageLocale()async{
+    final savedLang = await GetIt.instance.get<LocalStorage>().read(key: 'lang');
+    if(localeFromLocal(savedLang) == null){
+      AppLanguage.fetchLanguages().catchError((e){
+        GetIt.instance.get<Logger>().e(e.toString());
+        return <AppLanguage>[];
+      }).then((languages){
+
+        try{
+          Locale? defaultLocal;
+          final visible = languages.where((l)=>l.isVisible).toList();
+          final defaultLanguage = visible.firstWhere((l)=>l.isDefaultLang);
+          defaultLocal = localeFromLocal(defaultLanguage.locale);
+          setLocale(defaultLocal!);
+        }catch (e){
+          GetIt.instance.get<Logger>().e(e);
+        }
+      });
+    }
+  }
+
   void __processAppSettings(DealResponse? res){
 
     LocalStorage lstorage = GetIt.instance.get<LocalStorage>();

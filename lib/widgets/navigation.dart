@@ -143,16 +143,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
   @override
   void didChangeDependencies() {
-    /*final userAgreementTitle = Global.settings['user_agreement_page']?[PageComponent.title]
-        ?.get(AppLocalization.currentLocale!) ??'';
-    final userAgreementDetails = Global.settings['user_agreement_page']?[PageComponent.details]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';
-    final privacyTitle = Global.settings['privacy_page']?[PageComponent.title]
-        ?.get(AppLocalization.currentLocale!) ??'';
-    final privacyDetails = Global.settings['privacy_page']?[PageComponent.details]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';*/
     AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
     setState(() {
 
