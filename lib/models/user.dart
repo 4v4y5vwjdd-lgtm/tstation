@@ -149,9 +149,13 @@ class User {
     BuildContext context,
   ) async {
     try {
-      var res = await Api().get(
-        path: '/api/user',
-      );
+
+      final results = await Future.wait([
+          Api().get(path: '/api/user',)!,
+         getMyStatusCount()
+      ]);
+
+      var res =  results[0] as DealResponse?;
       if (res == null) return; // No internet connection
       if (res.details.status == 401) {
         // Logout when unauthenticated
@@ -191,7 +195,7 @@ class User {
       } else {
         interest = userData['interest'].map<Tag>((e) => Tag.fromJson(e)).toList();
       }
-      statusCount = await User.getStatusCount(id: id!);
+      statusCount = results[1] as  Map<String, dynamic>;
       registerDate = toLocale(userData['created_at']).toString();
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
@@ -209,6 +213,19 @@ class User {
       return null;
     }
   }
+  static Future<Map<String, dynamic>> getMyStatusCount() async {
+    var res = await Api().get(
+      path: '/api/user/count/me',
+      queries: {'country_code': AppLocalization.currentCountryCode},
+    );
+    if (res?.success ?? false) {
+      return res?.data!['counts'];
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return {};
+    }
+  }
+
 
   static Future<PaginatedData<List<Order>>?> fetchUserDealHistory(
     BuildContext context, {

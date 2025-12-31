@@ -94,8 +94,8 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               title: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.network(
-                    methods[index].photoUrl ?? 'invalid url',
+                  Image.asset(
+                    'assets/${methods[index].photoUrl}',
                     height: 15,
                     errorBuilder: (context, error, stackTrace) => Container(),
                   ),

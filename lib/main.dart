@@ -146,40 +146,34 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   Future<void> initialize() async {
     if (!initialized) {
-      final startTime = DateTime.now().millisecondsSinceEpoch;
       initialized = true;
       LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
+      // 加载locationMap
       await Future.wait([
-        /*lstorage.read(key: 'location').then((res) {
+        lstorage.read(key: 'location').then((res) {
           if (res != null) {
             AppLocalization.locationMap = jsonDecode(res);
           }
-        }),*/
-        _timedTask('location', ()=>lstorage.read(key: 'location').then((res) {
-          if (res != null) {
-            AppLocalization.locationMap = jsonDecode(res);
-          }
-        })),
+        }),
 
-        /*Future(() async {
+        // 加载setting 和 city
+        Future(() async {
           await Api().get(path: '/api/settings')?.then((res) {
             // Generic app settings that are managed via CMS
             __processAppSettings(res);
           });
-        }),*/
-        _timedTask('short_pages', ()=>fetchShortPages()),
+        }),
 
 
-        _timedTask('pages', ()=>fetchPages()),
+       fetchShortPages(),
 
-        _timedTask('setting', () async =>  Api().get(path: '/api/settings')?.then((res) {
-          // Generic app settings that are managed via CMS
-          __processAppSettings(res);
-        })),
-
-        _timedTask('User Init', ()async{if (!mounted) return;
-        await User.initialize(context);}),
+        fetchPages(),
+            // 初始化用户
+            () async {
+          if (!mounted) return;
+          await User.initialize(context);
+        }(),
 
         // Get the text for review's criteria
         Review.getCriteria(),
@@ -192,13 +186,12 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           AppLocalization.currentTimeZone = timezoneInfo.identifier;
         }),
 
-        Future((){
-          // Localization for timeago
-          timeago.setLocaleMessages('en', CustomEnMessages());
-          timeago.setLocaleMessages('zh', CustomZhHKMessages());
-          timeago.setLocaleMessages('zh_CN', CustomZhMessages());
-        }),
       ]);
+
+      // Localization for timeago
+      timeago.setLocaleMessages('en', CustomEnMessages());
+      timeago.setLocaleMessages('zh', CustomZhHKMessages());
+      timeago.setLocaleMessages('zh_CN', CustomZhMessages());
 
       /*WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -207,19 +200,10 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         }
       });*/
 
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final endTime = DateTime.now().millisecondsSinceEpoch;
-        debugPrint('进入应用耗时: ${endTime - startTime}ms');
-      });
     }
   }
-  Future<void> _timedTask(String name, Future Function() task) async {
-    final s = DateTime.now().millisecondsSinceEpoch;
-    await task();
-    debugPrint('⏱️ 任务 [$name] 耗时: ${DateTime.now().millisecondsSinceEpoch - s}ms');
-  }
   void __processAppSettings(DealResponse? res){
-    final watch = Stopwatch()..start();
+
     LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
     Global.settings.addAll(res!.data!['settings']);
     try {
@@ -227,8 +211,6 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     } catch (e) {
       _customTextTheme = GoogleFonts.getTextTheme('Montserrat');
     }
-    debugPrint('⏱️ 字体转换耗时: ${watch.elapsedMilliseconds}ms');
-    watch.reset();
 
     AppLocalization.currentCountryCode = Global.settings['country_code'];
     if (AppLocalization.locationMap?['country_code'].toString() != AppLocalization.currentCountryCode.toString()) {
@@ -249,50 +231,14 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         AppColor.setProperty(key, newColor[index]);
       }
     });
-    debugPrint('⏱️ 颜色解析耗时: ${watch.elapsedMilliseconds}ms');
-    watch.reset();
-    /*var paymentPage = (res.data!['pages'] as List).where((e) => e['remark'] == 'Price Info').firstOrNull;
-    Global.settings['payment_page'] = <PageComponent, Translation>{
-      PageComponent.title: Translation.fromFieldName('page', paymentPage),
-      PageComponent.details: Translation.fromFieldName('details', paymentPage),
-    };
-    // 用户协议
-    var userAgreementPage = (res.data!['pages'] as List)[2];
-    Global.settings['user_agreement_page'] = <PageComponent, Translation>{
-      PageComponent.title: Translation.fromFieldName('page', userAgreementPage),
-      PageComponent.details: Translation.fromFieldName('details', userAgreementPage),
-    };
-
-    // 隐私政策
-    var privacyPage = (res.data!['pages'] as List)[1];
-    Global.settings['privacy_page'] = <PageComponent, Translation>{
-      PageComponent.title: Translation.fromFieldName('page', privacyPage),
-      PageComponent.details: Translation.fromFieldName('details', privacyPage),
-    };
-
-    // 账户注销协议
-    var accountTermination = (res.data!['pages'] as List)[3];
-    Global.settings['account_termination'] = <PageComponent, Translation>{
-      PageComponent.title: Translation.fromFieldName('page', accountTermination),
-      PageComponent.details: Translation.fromFieldName('details', accountTermination),
-    };
-    // 发布声明
-    var publisherStatement = (res.data!['pages'] as List)[4];
-    Global.settings['publisher_statement'] = <PageComponent, Translation>{
-      PageComponent.title: Translation.fromFieldName('page', publisherStatement),
-      PageComponent.details: Translation.fromFieldName('details', publisherStatement),
-    };*/
-    debugPrint('⏱️ 页面配置解析耗时: ${watch.elapsedMilliseconds}ms');
-    watch.reset();
     AppConnectivity.shareUrl = Global.settings['share_url'];
     AppLocalization.countries = res.data!['countries'];
     AppLocalization.countryMap = {for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()};
     List countryCodes = AppLocalization.countries!.map((e) => e['dialing_code']).toList();
     AppLocalization.supportedCountries = intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
-    debugPrint('⏱️ 国家列表过滤耗时: ${watch.elapsedMilliseconds}ms');
   }
   
-  // 获取页面名称
+  // 获取长协议名称
   Future<void> fetchPages()async{
     final res = await Api().post(path: 'api/settings/getPages', payload: {
       'remarks': ['Privacy Policy', 'Terms and Conditions', 'Account Termination']
@@ -315,6 +261,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     }
   }
 
+  // 加载部分短协议
   Future<void> fetchShortPages()async{
     final res = await Api().post(path: '/api/settings/getMultiplePages', payload: {
       'remarks': ['Price Info', 'Publisher Identity Statement']
@@ -324,6 +271,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     }
   }
 
+  // 处理短的协议
   void _processShortPages(List pages){
     for (var pageData in pages) {
       String remark = pageData['remark'];

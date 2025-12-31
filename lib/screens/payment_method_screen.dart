@@ -150,8 +150,8 @@ class _PaymentMethodScreen extends State<PaymentMethodScreen> {
                                             width: 1,
                                           ),
                                         ),
-                                        child: Image.network(
-                                          dotenv.env['IMG_HOST']!+(method.photoUrl ?? 'invalid url'),
+                                        child: Image.asset(
+                                          'assets/${method.photoUrl}',
                                           fit: BoxFit.fitWidth,
                                         ),
                                       ),

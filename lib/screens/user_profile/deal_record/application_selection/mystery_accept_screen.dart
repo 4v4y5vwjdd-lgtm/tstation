@@ -546,15 +546,10 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                                             width: 1,
                                           ),
                                         ),
-                                        child: Image.network(
-                                          /*dotenv.env['IMG_HOST']!+(method.photoUrl ?? 'invalid url')*/'',
+                                        child: Image.asset(
+                                          '/assets/${method.photoUrl}',
                                           fit: BoxFit.fitWidth,
-                                          errorBuilder: (context, error, stackTrace) {
-                                            return Image.asset(
-                                              'assets/images/alipay.png',
-                                              fit: BoxFit.fitWidth,
-                                            );
-                                          },
+
                                         ),
                                       ),
                                     ),
@@ -774,7 +769,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                           return;
                         }
 
-                        // TODO: 确认付款
+                        //  确认付款
                         try{
                           showPaymentVerifyDialog(
                               context: context,
