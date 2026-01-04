@@ -169,6 +169,7 @@ class MysteryApi {
   static Future<MysteryDeal?> getMysteryDetails({required int id}) async {
     final res = await Api().get(path: '$_getMysteryDetailsPath/$id');
     if (res?.success ?? false) {
+      GetIt.instance.get<Logger>().d(res!.data!['id']);
       return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }
     return null;

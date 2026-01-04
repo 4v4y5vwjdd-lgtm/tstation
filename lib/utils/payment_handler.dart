@@ -8,21 +8,24 @@ import 'package:logger/logger.dart';
 import '../l10n/l10n.dart';
 import '../models/mystery_order.dart';
 import '../models/order.dart';
+import '../models/partner.dart';
 import '../services/api.dart';
 import '../widgets/screen/paypal_payment_screen.dart';
 import 'toast.dart';
 final _logger = GetIt.instance.get<Logger>();
 class PaymentHandler{
-  static void handleDealOrder(BuildContext context, {required Order order, required Future<void> Function() onSuccess})async{
+  static void handleDealOrder(BuildContext rootContext, {required Order order, required Partner parent,required Future<void> Function() onSuccess})async{
     final Map<String, dynamic> registerData = {
       'price': order.price,
-      'doer_id': order.finalApplicant!.id,
+      'doer_id': parent.id,
       'deal_id': order.id,
       'user_id': order.owner!.id
     };
+    final navigator = Navigator.of(rootContext, rootNavigator: true);
     try{
       showDialog(
-        context: context,
+        context: rootContext,
+        useRootNavigator: true,
         barrierDismissible: false,
         builder: (_) => PopScope(
           canPop: false,
@@ -35,7 +38,7 @@ class PaymentHandler{
                   const CircularProgressIndicator(color: Colors.white),
                   const SizedBox(height: 15),
                   Text(
-                    L10n.of(context)!.jumpPaymentPage,
+                    L10n.of(rootContext)!.jumpPaymentPage,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -49,6 +52,7 @@ class PaymentHandler{
           ),
         ),
       );
+
       // 请求后端 PayPalController@createPayment
       final response = await Api().post(path: '/api/paypal/create-order', payload: registerData);
 
@@ -58,12 +62,13 @@ class PaymentHandler{
         final String? orderId = data['order_id'];
         _logger.d('url: $approvalUrl');
         if (approvalUrl != null) {
-          if (!context.mounted) {
+          if (!rootContext.mounted) {
             _logger.e('context is NULL ');
             return;
           }
-          if(context.mounted)context.loaderOverlay.hide();
-          final res = await Navigator.of(context).pushReplacement(
+
+          if(rootContext.mounted)rootContext.loaderOverlay.hide();
+          final res = await navigator.push(
             MaterialPageRoute(
               builder: (context) => PayPalPaymentScreen(approvalUrl: approvalUrl, successUrl: '/api/paypal/success-order',
               cancelUrl: '/api/paypal/cancel-order',),
@@ -71,21 +76,22 @@ class PaymentHandler{
           );
           // 支付成功, 去后端查询是否成功,防止网络问题.
           if(res == 'success'){
-            if(context.mounted)_verifyPaymentStatus(context, orderId!, onSuccess);
+            if(rootContext.mounted)_verifyPaymentStatus(rootContext, orderId!, onSuccess);
           }else if(res == 'cancel'){
-            if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
+            if(rootContext.mounted)AppToast.alert(L10n.of(rootContext)!.paymentCancel);
           }
         }
       } else {
         _logger.e('后端创建订单失败: ${response?.message}');
-        if(context.mounted)_showSnackBar(context, L10n.of(context)!.createOrderError);
+        if(rootContext.mounted)_showSnackBar(rootContext, L10n.of(rootContext)!.createOrderError);
       }
     }catch(e){
       _logger.e(e.toString());
     }finally{
-
-
-      if(context.mounted)Navigator.of(context, rootNavigator: true).pop();
+      // if(rootContext.mounted)Navigator.of(rootContext, rootNavigator: true).pop();
+      if(navigator.canPop()){
+        navigator.pop();
+      }
     }
   }
 
@@ -132,17 +138,14 @@ class PaymentHandler{
         if (checkRes?.success ?? false) {
           timer.cancel();
 
+          if(context.mounted)context.loaderOverlay.hide();else{GetIt.instance.get<Logger>().i('context is null');}
           await onSuccess();
-
-          if(context.mounted)context.loaderOverlay.hide();
         }else{
           if(context.mounted)AppToast.alert(L10n.of(context)!.paymentFailed);
           _logger.e(checkRes?.message);
         }
       } catch (e) {
         _logger.e('轮询出错: $e');
-      }finally{
-        if(context.mounted)context.loaderOverlay.hide();
       }
     });
   }
@@ -262,16 +265,12 @@ class PaymentHandler{
           timer.cancel();
           if(context.mounted)context.loaderOverlay.hide();
           await onSuccess();
-
-
         }else{
           if(context.mounted)AppToast.alert(L10n.of(context)!.paymentFailed);
           _logger.e(checkRes?.message);
         }
       } catch (e) {
         _logger.e('轮询出错: $e');
-      }finally{
-        if(context.mounted)context.loaderOverlay.hide();
       }
     });
   }

@@ -380,6 +380,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         ),
                                       ),
                                       Text(
+                                        // TODO 改为order_id
                                         '${widget.order.id}',
                                         style: TextStyle(
                                           color: AppColor.paragraph,

@@ -181,7 +181,6 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                 favorite = await favoriteFuture;
               }
               final newDeal = await newDealFuture;
-
               if (newDeal != null && mounted) {
                 context.loaderOverlay.hide();
                 Navigator.of(context).push(
@@ -353,7 +352,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                           Text(
                             priceFormat(
                               context: context,
-                              price: deal.price,
+                              price: deal.price * deal.minServiceDuration,
                               locale: AppLocalization.currentLocale!,
                             ),
                             style: TextStyle(

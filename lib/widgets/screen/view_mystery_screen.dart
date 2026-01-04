@@ -193,7 +193,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '盲盒時薪', // "赏金"
+                                L10n.of(context)!.minimumTotal, // 最低总额
                                 style: TextStyle(
                                   color: AppColor.title,
                                   fontSize: 16,
@@ -201,11 +201,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                priceFormat(
-                                  context: context,
-                                  price: widget.deal.price,
-                                  locale: AppLocalization.currentLocale!,
-                                ),
+                                formatPrice2(price:widget.deal.price * widget.deal.minServiceDuration),
                                 style: TextStyle(
                                   fontSize: 24,
                                   color: AppColor.secondary,
@@ -216,6 +212,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                             ],
                           ),
                           Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
                                 timeAgoDisplay(widget.deal.updateTime),
@@ -225,22 +222,18 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                 ),
                               ),
                               // 3. 浏览量
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      countEstimate(widget.deal.views ?? 0),
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
+                               Row(
+                                children: [
+                                  Text(
+                                    countEstimate(widget.deal.views ?? 0),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
                                     ),
-                                    const SizedBox(width: 5),
-                                    Icon(Icons.visibility, color: AppColor.paragraph, size: 17),
-
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Icon(Icons.visibility, color: AppColor.paragraph, size: 17),
+                                ],
                               ),
                             ],
                           )
@@ -257,8 +250,20 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildInfoRow(
                             icon: Icons.group,
                             label: L10n.of(context)!.maxPeople,
-                            value: widget.deal.maxParticipants == null ? '无限制': '${widget.deal.maxParticipants} 人',
+                            value: widget.deal.maxParticipants == null
+                                ? L10n.of(context)!.noLimit
+                                : L10n.of(context)!
+                                    .personUnit(widget.deal.maxParticipants!),
                             highlight: true,
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(height: 1),
+                          ),
+                          _buildInfoRow(
+                            icon: Icons.currency_yen,
+                            label: L10n.of(context)!.mysteryHourlyWage,
+                            value: formatPrice(widget.deal.price),
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),
@@ -267,16 +272,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildInfoRow(
                             icon: Icons.access_time_filled,
                             label: L10n.of(context)!.miniDuration,
-                            value: '${widget.deal.minServiceDuration}小时',
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(height: 1),
-                          ),
-                          _buildInfoRow(
-                            icon: Icons.person,
-                            label: '发布者',
-                            value: widget.deal.owner?.username ?? '',
+                            value: L10n.of(context)!.hourUnit(widget.deal.minServiceDuration),
                           ),
                         ],
                       ),
@@ -423,7 +419,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
-                                    widget.deal.hasApplied! ? '已申请' : L10n.of(context)!.buyMystery,
+                                    widget.deal.hasApplied! ? L10n.of(context)!.applying : L10n.of(context)!.buyMystery,
                                   ),
                                   onPressed: widget.deal.hasApplied!
                                       ? null

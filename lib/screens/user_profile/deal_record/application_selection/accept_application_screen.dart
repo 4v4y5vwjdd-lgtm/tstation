@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:get_it/get_it.dart';
 
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:photo_view/photo_view.dart';
 
@@ -17,6 +19,7 @@ import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
 import '../payment_process_detail_screen.dart';
@@ -369,10 +372,11 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               ),
                             ),
                             Text(
-                              '\$${(widget.order.price).toStringAsFixed(2)}',
+                             formatPrice(widget.order.price),
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 16,
                                 color: AppColor.paragraph,
+                                fontWeight: FontWeight.bold,
                               ),
                               strutStyle: const StrutStyle(
                                 height: 1.4,
@@ -380,7 +384,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(
+         /*               const SizedBox(
                           height: 10,
                         ),
                         Row(
@@ -430,9 +434,22 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               ),
                             ),
                           ],
-                        ),
+                        ),*/
                         const SizedBox(
                           height: 20,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [Text(
+                            L10n.of(context)!.selectPayment,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppColor.paragraph,
+                            ),
+                          ),],
+                        ),
+                        const SizedBox(
+                          height: 10,
                         ),
                         Form(
                           key: _formKey,
@@ -466,46 +483,21 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       )
                                     : null,
                               ),
-                              child: Wrap(
-                                alignment: WrapAlignment.center,
+                              child: Column(
                                 spacing: 15,
-                                runSpacing: 10,
                                 children: [
                                   for (PaymentMethod method in methods)
-                                    TextButton(
-                                      onPressed: () {
+                                    _buildPaymentMethodItem(
+                                      title: method.name.get(AppLocalization.currentLocale ?? SupportedLocale.zhHk),
+                                      iconPath: method.photoUrl ?? '',
+                                      isSelected: field.value == method.id,
+                                      isAvailable: true,
+                                      onTap: () {
                                         setState(() {
                                           _selectedPaymentMethod = method;
                                           field.didChange(method.id);
                                         });
                                       },
-                                      style: TextButton.styleFrom(
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        padding: EdgeInsets.zero,
-                                        splashFactory: NoSplash.splashFactory,
-                                        foregroundColor: Colors.white,
-                                      ),
-                                      child: Container(
-                                        height: 75,
-                                        width: 120,
-                                        padding: const EdgeInsets.all(5),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(5),
-                                          border: Border.all(
-                                            color: field.hasError
-                                                ? Colors.red
-                                                : field.value == method.id
-                                                    ? AppColor.primary
-                                                    : AppColor.paragraph.withOpacity(0.2),
-                                            width: 1,
-                                          ),
-                                        ),
-                                        child: Image.asset(
-                                          'assets/${method.photoUrl}',
-                                          fit: BoxFit.fitWidth,
-
-                                        ),
-                                      ),
                                     ),
                                 ],
                               ),
@@ -722,36 +714,45 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
-                        await Order.acceptDeal(
-                          dealId: widget.order.id,
-                          applicantId: widget.partner.id,
-                          paymentMethod: _selectedPaymentMethod!.id,
-                        ).then((success) async {
-                          Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                          if (success) {
-                            if (context.mounted) {
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => WaitingDealScreen(
-                                    order: newOrder ?? widget.order,
-                                    partner: widget.partner,
-                                    isOwner: true,
-                                    payment: newOrder?.payment ?? widget.order.payment,
+                        debugPrint('paymentMethod: ${_selectedPaymentMethod!.id}');
+                        // TODO 接受订单,要先付款
+                        if(_selectedPaymentMethod!.id == 3){
+                          // paypal
+                          PaymentHandler.handleDealOrder(context, order: widget.order, parent: widget.partner,
+                              onSuccess: ()async{
+                            await Order.acceptDeal(
+                              dealId: widget.order.id,
+                              applicantId: widget.partner.id,
+                              paymentMethod: _selectedPaymentMethod!.id,
+                            ).then((success) async {
+                              Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                              if (success) {
+                                if (context.mounted) {
+                                  // Navigator.of(context).pop();
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => WaitingDealScreen(
+                                        order: newOrder ?? widget.order,
+                                        partner: widget.partner,
+                                        isOwner: true,
+                                        payment: newOrder?.payment ?? widget.order.payment,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              } else {
+                                if (!context.mounted) return;
+                                Navigator.of(context).pop();
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
                                   ),
-                                ),
-                              );
-                            }
-                          } else {
-                            if (!context.mounted) return;
-                            Navigator.of(context).pop();
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                              ),
-                            );
-                          }
-                        });
+                                );
+                              }
+                            });
+                          });
+                        }
+
                       },
                       label: Text(
                         L10n.of(context)!.confirmPayment,
@@ -765,6 +766,65 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+  Widget _buildPaymentMethodItem({
+    required String title,
+    required String iconPath,
+    bool isSelected = false,
+    bool isAvailable = true,
+    VoidCallback? onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+        decoration: BoxDecoration(
+          color: isAvailable ? const Color(0xFFF0F7FF) : const Color(0xFFF8F8F8),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF0070BA) : Colors.transparent,
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
+              ),
+              child: Image.asset(
+                'assets/$iconPath',
+                width: 20,
+                height: 20,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: isAvailable ? Colors.black87 : Colors.black26,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

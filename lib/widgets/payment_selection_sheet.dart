@@ -57,7 +57,6 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    // 这里保留你原有的 UI 结构
     return SafeArea(
       child: Container(
         decoration: const BoxDecoration(
@@ -79,7 +78,7 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
             final methods = snapshot.data!;
 
             return Column(
-              mainAxisSize: MainAxisSize.min, // 关键：让高度自适应内容
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeader(),
@@ -120,19 +119,17 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
   Widget _buildItem(PaymentMethod method) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: _buildPaymentMethodItem( // 这里调用你原有的具体 item UI
+      child: _buildPaymentMethodItem(
         title: method.name.get(AppLocalization.currentLocale!),
         iconPath: method.photoUrl ?? '',
         isSelected: _selectedId == method.id,
         onTap: () => setState(() => _selectedId = method.id),
-        subtitle: '',
       ),
     );
   }
 // 支付项组件
   Widget _buildPaymentMethodItem({
     required String title,
-    required String subtitle,
     required String iconPath,
     bool isSelected = false,
     bool isAvailable = true,
@@ -151,6 +148,7 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
           ),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
               width: 40,
@@ -160,12 +158,18 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
                 shape: BoxShape.circle,
                 boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
               ),
-              child: const Icon(Icons.payment, size: 20, color: Colors.blue), // 临时图标
+              child: Image.asset(
+                'assets/$iconPath',
+                width: 20,
+                height: 20,
+                fit: BoxFit.contain,
+              ),
             ),
             const SizedBox(width: 15),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     title,
@@ -174,10 +178,6 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
                       fontWeight: FontWeight.bold,
                       color: isAvailable ? Colors.black87 : Colors.black26,
                     ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(fontSize: 13, color: isAvailable ? Colors.black45 : Colors.black26),
                   ),
                 ],
               ),

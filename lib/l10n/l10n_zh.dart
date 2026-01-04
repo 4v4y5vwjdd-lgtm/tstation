@@ -1604,6 +1604,33 @@ class L10nZh extends L10n {
 
   @override
   String get completeMystery => '完成盲盒';
+
+  @override
+  String get minimumTotal => '最低总额';
+
+  @override
+  String get mysteryHourlyWage => '盲盒时薪';
+
+  @override
+  String hourUnit(int hour) {
+    return '$hour小时';
+  }
+
+  @override
+  String personUnit(int person) {
+    return '$person人';
+  }
+
+  @override
+  String get submitApplication => '提交申请';
+
+  @override
+  String cantLess(int amount) {
+    return '不得低于盲盒总额 $amount';
+  }
+
+  @override
+  String get participants => '参与人数';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3181,10 +3208,10 @@ class L10nZhHk extends L10nZh {
   String get paymentProcessed => '支付處理中，請稍後檢查賬戶狀態';
 
   @override
-  String get cantPostTip => '現已開啓明星專屬發佈!立即去接明星訂單，平臺正式上綫后將面嚮所有用戶開放。';
+  String get cantPostTip => '現已開啓明星專屬發佈！立即去接明星訂單，平台正式上綫后將面向所有用戶開放。';
 
   @override
-  String get cantApplyTip => '您賬戶申請已受限制，請聯係平臺客服瞭解。';
+  String get cantApplyTip => '您賬戶申請已受限制，請聯係平台客服了解。';
 
   @override
   String get cantPostTitle => '暫不支持發佈';
@@ -3206,4 +3233,31 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get completeMystery => '完成盲盒';
+
+  @override
+  String get minimumTotal => '最低總額';
+
+  @override
+  String get mysteryHourlyWage => '盲盒時薪';
+
+  @override
+  String hourUnit(int hour) {
+    return '$hour小時';
+  }
+
+  @override
+  String personUnit(int person) {
+    return '$person人';
+  }
+
+  @override
+  String get submitApplication => '提交申請';
+
+  @override
+  String cantLess(int amount) {
+    return '不得低于盲盒总额 $amount';
+  }
+
+  @override
+  String get participants => '參與人數';
 }

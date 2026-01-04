@@ -69,14 +69,14 @@ class UniversalOrderDetailPage extends StatelessWidget {
               children: [
                 _buildInfoItem('服务人数', "${order.applicantCount}人"),
                 _buildInfoItem('服务时长', "${order.applicantTime}小时"),
-                _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
+                // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
                 _buildInfoItem('服务形式', ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
               ],
             ),
             const SizedBox(height: 12),
 
             // 文本摘要区域
-            _buildTextPreview(),
+            // _buildTextPreview(),
 
             const SizedBox(height: 12),
             const Divider(height: 1, thickness: 0.5),

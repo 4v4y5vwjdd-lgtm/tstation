@@ -2919,7 +2919,7 @@ abstract class L10n {
   /// No description provided for @maxPeople.
   ///
   /// In en, this message translates to:
-  /// **'Maximum Number Of People'**
+  /// **'Number of participants'**
   String get maxPeople;
 
   /// No description provided for @deleteMystery.
@@ -3185,6 +3185,48 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Complete mystery'**
   String get completeMystery;
+
+  /// No description provided for @minimumTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Total'**
+  String get minimumTotal;
+
+  /// No description provided for @mysteryHourlyWage.
+  ///
+  /// In en, this message translates to:
+  /// **'mystery hourly wage'**
+  String get mysteryHourlyWage;
+
+  /// No description provided for @hourUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{hour}hours'**
+  String hourUnit(int hour);
+
+  /// No description provided for @personUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{person}Persons'**
+  String personUnit(int person);
+
+  /// No description provided for @submitApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit an application'**
+  String get submitApplication;
+
+  /// No description provided for @cantLess.
+  ///
+  /// In en, this message translates to:
+  /// **'shall not be less than {amount} total mystery'**
+  String cantLess(int amount);
+
+  /// No description provided for @participants.
+  ///
+  /// In en, this message translates to:
+  /// **'participants'**
+  String get participants;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

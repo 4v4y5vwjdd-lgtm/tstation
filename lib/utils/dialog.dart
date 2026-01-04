@@ -948,43 +948,31 @@ void Function()? finishDealDialog({
                     } else {
                       if(!context.mounted) return;
                       context.loaderOverlay.hide();
-                      PaymentSelectionSheet.show(
-                          context: context,
-                          title: '订单支付',
-                          price: deal.price.toString(),
-                          onConfirm: (selectId) {
-                            if (selectId == 3) {
-                              // Paypal
-                              PaymentHandler.handleDealOrder(context,
-                                  order: order, onSuccess: () async {
-                                await Order.finishDeal(
-                                  id: deal.id,
-                                  password: controller.text,
-                                ).then((newDeal) {
-                                  if (!context.mounted) return;
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => ReviewScreen(
-                                        order: newDeal ?? deal,
-                                        partner: partner,
-                                        payment: deal.payment,
-                                        isOwner: true,
-                                      ),
-                                    ),
-                                  );
-                                  context.loaderOverlay.hide();
-                                }).catchError((e) {
-                                  context.loaderOverlay.hide();
-                                  errorMsg = e
-                                      .toString()
-                                      .replaceAll(RegExp(r'Exception: '), '');
-                                  (formKey.currentState as FormState)
-                                      .validate();
-                                });
-                              });
-                            }
-                          });
+                      await Order.finishDeal(
+                        id: deal.id,
+                        password: controller.text,
+                      ).then((newDeal) {
+                        if (!context.mounted) return;
+                        Navigator.of(context).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => ReviewScreen(
+                              order: newDeal ?? deal,
+                              partner: partner,
+                              payment: deal.payment,
+                              isOwner: true,
+                            ),
+                          ),
+                        );
+                        context.loaderOverlay.hide();
+                      }).catchError((e) {
+                        context.loaderOverlay.hide();
+                        errorMsg = e
+                            .toString()
+                            .replaceAll(RegExp(r'Exception: '), '');
+                        (formKey.currentState as FormState)
+                            .validate();
+                      });
                     }
                   },
                 );
@@ -2403,7 +2391,7 @@ void afterCancelDialog(
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 elevation: 0,
-                backgroundColor: AppColor.error,
+                backgroundColor: AppColor.primary,
               ),
               onPressed: () async {
                 Navigator.of(context).pop();
@@ -3064,20 +3052,17 @@ Widget _buildDialogButton(
       bool isLoading = false,
     }) {
   return SizedBox(
-    // 延续你原始代码中的 0.32 倍屏宽比例
+
     width: MediaQuery.of(context).size.width * 0.32,
     height: 35,
     child: ElevatedButton(
       style: ElevatedButton.styleFrom(
         elevation: 0,
-        // 次要按钮使用浅灰色/透明背景，主要按钮使用 AppColor.secondary
         backgroundColor: isSecondary ? Colors.grey[200] : AppColor.secondary,
-        // 文字颜色适配背景
         foregroundColor: isSecondary ? AppColor.paragraph : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(5),
         ),
-        // 当按钮禁用（onPressed 为 null）时的样式
         disabledBackgroundColor: isSecondary ? Colors.grey[100] : AppColor.secondary.withOpacity(0.6),
       ),
       onPressed: onPressed,
@@ -3094,10 +3079,87 @@ Widget _buildDialogButton(
         title,
         style: TextStyle(
           fontSize: 14,
-          // 次要按钮文字颜色通常较浅
           color: isSecondary ? AppColor.paragraph : Colors.white,
         ),
       ),
     ),
+  );
+}
+Future<void> showConfirmDialog({
+  required BuildContext context,
+  required String title,
+  required String msg,
+  String? cancelText,   // 默认“取消”
+  String? confirmText,  // 默认“确认”
+  VoidCallback? onCancel,
+  VoidCallback? onConfirm,
+}) async {
+  await Dialogs.materialDialog(
+    context: context,
+    title: title,
+    msg: msg,
+    msgAlign: TextAlign.center,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          // 取消按钮
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+                side: BorderSide(color: AppColor.paragraph.withOpacity(0.5)),
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+                onCancel?.call();
+              },
+              child: Text(
+                cancelText ?? L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          // 确认按钮
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.secondary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+                onConfirm?.call();
+              },
+              child: Text(
+                confirmText ?? L10n.of(context)!.confirm,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
   );
 }

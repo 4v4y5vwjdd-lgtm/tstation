@@ -1488,7 +1488,7 @@ class L10nEn extends L10n {
   String get miniDuration => 'Minimum Duration';
 
   @override
-  String get maxPeople => 'Maximum Number Of People';
+  String get maxPeople => 'Number of participants';
 
   @override
   String get deleteMystery => 'Delete Mystery';
@@ -1623,4 +1623,31 @@ class L10nEn extends L10n {
 
   @override
   String get completeMystery => 'Complete mystery';
+
+  @override
+  String get minimumTotal => 'Minimum Total';
+
+  @override
+  String get mysteryHourlyWage => 'mystery hourly wage';
+
+  @override
+  String hourUnit(int hour) {
+    return '${hour}hours';
+  }
+
+  @override
+  String personUnit(int person) {
+    return '${person}Persons';
+  }
+
+  @override
+  String get submitApplication => 'Submit an application';
+
+  @override
+  String cantLess(int amount) {
+    return 'shall not be less than $amount total mystery';
+  }
+
+  @override
+  String get participants => 'participants';
 }

@@ -568,6 +568,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 待接单tab
   Widget _buildApplyItem(BuildContext context, GlobalKey<FormState> formKey,
       MysteryDeal deal, num originalPrice) {
+    final bool hasApplied = deal.applicationsCount > 0;
     return Column(
       children: [
         MysteryDealRecord(
@@ -576,14 +577,14 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           buttonsTexts: [
             L10n.of(context)!.unpublish,
             '',
-            '',
+            hasApplied ? L10n.of(context)!.application(deal.applicationsCount) : '',
             /*L10n.of(context)!
                 .editMystery,*/
           ],
           buttonsColors: [
             AppColor.paragraph,
             Colors.transparent,
-            Colors.transparent,
+            hasApplied ? AppColor.secondary: Colors.transparent,
           ],
           buttonOutlined: const [
             true,
@@ -596,7 +597,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               showUnpublishDealDialog(deal: deal, context: context);
             },
             null,
-            null,
+            hasApplied ?(){
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => MysteryApplicantsScreen(
+                    deal: deal,
+                  )));
+            } :null,
           ],
           //  待接单点击事件
           onTap: () {
