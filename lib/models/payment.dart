@@ -48,7 +48,7 @@ class Payment {
       refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,
       refundAmount: double.tryParse(json['refund_amount'].toString()),
       refundTxid: json['refund_txid'],
-      paidAt: json['paid_at'],
+      paidAt: toUtc(json['paid_at']),
       paymentId: json['payment_id'],
       orderId: json['order_id']
     );
