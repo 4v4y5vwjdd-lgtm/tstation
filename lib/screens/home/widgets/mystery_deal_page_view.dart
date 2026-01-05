@@ -142,13 +142,13 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
     final bool noImage = deal.thumbUrls.isEmpty && deal.imageUrls.isEmpty;
 
     return Container(
-      margin: const EdgeInsets.all(4), // 保持与 DealGrid 一致的间距
+      margin: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(3), // 圆角 3
+        borderRadius: BorderRadius.circular(3),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2), // 浅灰色阴影
+            color: Colors.grey.withOpacity(0.2),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 0),
@@ -192,7 +192,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
             }
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 0), // DealGrid 内部似乎没有统一 padding，而是分散控制
+            padding: const EdgeInsets.symmetric(horizontal: 0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -234,7 +234,6 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
 
                     // B. 时间 (发布时间)
                     Container(
-                      // 如果无图，给一点顶部间距
                       padding: EdgeInsets.zero,
                       width: width,
                       child: Text(
@@ -252,7 +251,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                         deal.title,
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
-                          fontSize: noImage ? 20 : 17, // 无图时字号大一点
+                          fontSize: noImage ? 20 : 17,
                         ),
                         maxLines: noImage ? 3 : 2,
                         overflow: TextOverflow.ellipsis,

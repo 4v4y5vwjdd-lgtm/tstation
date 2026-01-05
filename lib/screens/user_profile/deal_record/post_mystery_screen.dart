@@ -28,12 +28,15 @@ import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
 import '../../../widgets/screen/apply_mystery_screen.dart';
+import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
+import '../../order/apis/mystery_favorites_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../../order/models/mystery_order_request.dart';
 import '../../order/mystery_order_screen.dart';
+import '../mystery_deal_record/mystery_application_selection_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
 import '../widgets/mystery_deal_record.dart';
@@ -598,20 +601,52 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             },
             null,
             hasApplied ?(){
-              Navigator.of(context).push(MaterialPageRoute(
+              /*Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => MysteryApplicantsScreen(
+                    deal: deal,
+                  )));*/
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => MysteryApplicationSelectionScreen(
                     deal: deal,
                   )));
             } :null,
           ],
           //  待接单点击事件
-          onTap: () {
+          onTap: ()async {
             context.loaderOverlay.show();
-            Navigator.of(context).push(MaterialPageRoute(
+            /*Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => MysteryApplicantsScreen(
                       deal: deal,
-                    )));
-            context.loaderOverlay.hide();
+                    )));*/
+            final newDealFuture = MysteryApi.getMysteryDetails(id: deal.id);
+            final favoriteFuture =  MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+            final favorite = await favoriteFuture;
+            final newDeal = await newDealFuture;
+            if(context.mounted && newDeal != null){
+              context.loaderOverlay.hide();
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => ViewMysteryScreen(
+                        deal: newDeal,
+                        initFavorite: favorite,
+                        customButtonText: hasApplied
+                            ? L10n.of(context)!
+                                .application(deal.applicationsCount)
+                            : L10n.of(context)!.unpublish,
+                        customButtonColor: Colors.red,
+                        customOnPressed: hasApplied
+                            ? () {
+                                Navigator.of(context).push(MaterialPageRoute(
+                                    builder: (context) =>
+                                        MysteryApplicationSelectionScreen(
+                                          deal: deal,
+                                        )));
+                              }
+                            : () {
+                                showUnpublishDealDialog(
+                                    deal: deal, context: context);
+                              },
+                      )));
+            }
           },
           enableApplicantCount: false,
         ),

@@ -251,7 +251,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       return () async {
         try{
           context.loaderOverlay.show();
-          final dealFuture = MysteryApi.getDealById(id: order.id);
+          final dealFuture = MysteryApi.getDealById(id: order.mysteryId);
           final favoriteFuture = MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId);
           final favorite = await favoriteFuture;
           final deal = await dealFuture;

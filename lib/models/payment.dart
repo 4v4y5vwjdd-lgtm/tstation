@@ -1,3 +1,6 @@
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
 import '../config/definition.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
@@ -14,6 +17,9 @@ class Payment {
   final DateTime? refundTime;
   final double? refundAmount;
   final String? refundTxid;
+  final String paymentId;
+  final String orderId;
+  final DateTime? paidAt;
 
   Payment({
     required this.id,
@@ -22,12 +28,16 @@ class Payment {
     required this.doerId,
     required this.paymentMethod,
     required this.paymentTime,
+    required this.orderId,
+    required this.paymentId,
+    required this.paidAt,
     this.refundTime,
     this.refundAmount,
     this.refundTxid,
   });
 
   static Payment fromJson(Map<String, dynamic> json) {
+    GetIt.instance.get<Logger>().d(json);
     return Payment(
       id: json['id'],
       dealId: json['deal_id'],
@@ -38,6 +48,9 @@ class Payment {
       refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,
       refundAmount: double.tryParse(json['refund_amount'].toString()),
       refundTxid: json['refund_txid'],
+      paidAt: json['paid_at'],
+      paymentId: json['payment_id'],
+      orderId: json['order_id']
     );
   }
 
@@ -49,6 +62,7 @@ class Payment {
       path: '/api/payment/record/$dealId/$doerId',
     );
     if (res?.success ?? false) {
+      GetIt.instance.get<Logger>().d(res!.data!['payment']);
       return fromJson(res!.data!['payment']);
     } else {
       AppToast.alert(res?.message ?? '');

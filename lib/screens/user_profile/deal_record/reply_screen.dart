@@ -49,7 +49,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
   final TextEditingController _controller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool agree = true;
-  int? paymentId;
+  String? paymentId;
   String? paymentMethod;
   String? paymentTime;
   String? finishTime;
@@ -62,7 +62,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
 
   @override
   void initState() {
-    paymentId = widget.payment?.id;
+    paymentId = widget.payment?.paymentId;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
     finishTime = localTimezone(widget.order.completeTime);
@@ -125,7 +125,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${widget.order.id}',
+                                  '${widget.payment?.orderId}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

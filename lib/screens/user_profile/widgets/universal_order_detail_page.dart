@@ -179,7 +179,6 @@ class UniversalOrderDetailPage extends StatelessWidget {
   // 构建用户信息头部
   Widget _buildUserInfoHeader(Partner? user, String label) {
     // GetIt.instance.get<Logger>().d(order.updatedAt!);
-    GetIt.instance.get<Logger>().d(order.updatedAt!.toLocal());
     return Row(
       children: [
         CircleAvatar(

@@ -276,7 +276,7 @@ class FailedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${order?.id ?? ''}',
+                                   payment?.orderId ?? '${order?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -298,7 +298,7 @@ class FailedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${payment?.id ?? ''}',
+                                    payment?.orderId ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -341,7 +341,7 @@ class FailedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    payment?.paymentTime ?? '',
+                                    localTimezone(payment?.paidAt) ?? payment?.paymentTime ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,

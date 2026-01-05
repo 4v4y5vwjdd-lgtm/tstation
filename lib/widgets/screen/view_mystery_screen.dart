@@ -29,8 +29,17 @@ GetIt _getIt = GetIt.instance;
 class ViewMysteryScreen extends StatefulWidget {
   final MysteryDeal deal;
   final bool initFavorite;
+  final String? customButtonText;
+  final Color? customButtonColor;
+  final VoidCallback? customOnPressed;
 
-  const ViewMysteryScreen({super.key, required this.deal, required this.initFavorite});
+  const ViewMysteryScreen(
+      {super.key,
+      required this.deal,
+      required this.initFavorite,
+      this.customButtonText,
+      this.customButtonColor,
+      this.customOnPressed});
 
   @override
   State<ViewMysteryScreen> createState() => _ViewMysteryScreenState();
@@ -355,7 +364,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     ),
                   ),
                   const SizedBox(width: 10), // 固定间距
-                  SmallIconTextButton(
+                  /*SmallIconTextButton(
                     onTap: () async {
                       await Share.shareUri(
                         Uri(
@@ -371,7 +380,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                       color: AppColor.primary,
                       size: 20,
                     ),
-                  ),
+                  ),*/
                   const SizedBox(width: 10), // 固定间距
                   SmallIconTextButton(
                     onTap: () async {
@@ -415,13 +424,18 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   heroTag: null,
                                   elevation: 0,
                                   highlightElevation: 0,
-                                  backgroundColor: Colors.black,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor:widget.customButtonColor ?? (widget.deal.hasApplied! ? AppColor.paragraph.withValues(alpha: 0.2) : AppColor.primary),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
-                                    widget.deal.hasApplied! ? L10n.of(context)!.applying : L10n.of(context)!.buyMystery,
+                                    widget.customButtonText ?? (widget.deal.hasApplied! ? L10n.of(context)!.applying : L10n.of(context)!.buyMystery),
+                                    style: widget.deal.hasApplied! && widget.customButtonText == null ? TextStyle(
+                                      color: AppColor.paragraph.withValues(alpha: 0.5),
+                                      fontSize: 14,
+                                    ) : TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,),
                                   ),
-                                  onPressed: widget.deal.hasApplied!
+                                  onPressed: widget.customOnPressed ?? (widget.deal.hasApplied!
                                       ? null
                                       : () {
                                     if (_user.isLoggedIn) {
@@ -439,7 +453,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                         MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
                                       );
                                     }
-                                  },
+                                  }),
                                 ),
                               ),
                             ),

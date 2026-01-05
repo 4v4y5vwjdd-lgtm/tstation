@@ -55,7 +55,7 @@ class WaitingDealScreen extends StatefulWidget {
 
 class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final TextEditingController controller = TextEditingController();
-  int? paymentId;
+  String? paymentId;
   String? paymentMethod;
   String? paymentTime;
   bool doerFinish = false;
@@ -282,7 +282,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   @override
   void initState() {
     endTime = (widget.order.startTime!.millisecondsSinceEpoch + (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
-    paymentId = widget.payment?.id;
+    paymentId = widget.payment?.paymentId;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
     doerFinish = widget.order.completeTime != null;
@@ -381,7 +381,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                       ),
                                       Text(
                                         // TODO 改为order_id
-                                        '${widget.order.id}',
+                                        '${widget.payment?.orderId}',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -404,7 +404,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ),
                                         ),
                                         Text(
-                                          '${paymentId ?? ''}',
+                                          paymentId ?? '',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -447,7 +447,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ),
                                         ),
                                         Text(
-                                          paymentTime ?? '',
+                                          localTimezone(widget.payment?.paidAt) ?? paymentTime ?? '',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,

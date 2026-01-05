@@ -1045,7 +1045,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             const SizedBox(
                               width: 10,
                             ),
-                            SmallIconTextButton(
+                            /*SmallIconTextButton(
                               onTap: () async {
                                 await Share.shareUri(
                                   Uri(
@@ -1061,7 +1061,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 color: AppColor.primary,
                                 size: 20,
                               ),
-                            ),
+                            ),*/
                             const SizedBox(
                               width: 10,
                             ),

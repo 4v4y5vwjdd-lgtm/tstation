@@ -28,13 +28,14 @@ class PlanSelectionPage extends StatefulWidget {
 
 class _PlanSelectionPageState extends State<PlanSelectionPage> {
   // 记录选中的索引：0为普通，1为尊享
-  PlanMode _mode = PlanMode.Normal;
+  PlanMode _mode = PlanMode.Vip;
 // 3 Paypal
   final TextEditingController _referrerController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false, // 避免输入框顶起提交按钮
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -149,7 +150,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   style: TextStyle(color: Colors.white, fontSize: 18),
                 ),
               ),
-            )
+            ),
+            const SizedBox(height: 100,)
           ],
         ),
       )),

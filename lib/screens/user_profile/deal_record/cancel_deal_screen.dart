@@ -131,7 +131,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${widget.order.id}',
+                                  widget.order.payment?.orderId ?? widget.order.id.toString(),
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
