@@ -368,7 +368,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                               Positioned(
                                                 top: 20,
                                                 right: 10,
-                                                child: TextButton(
+                                                child: SafeArea(child: TextButton(
                                                   onPressed: () {
                                                     Navigator.of(context).pop();
                                                   },
@@ -380,7 +380,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                     Icons.close,
                                                     color: Colors.white,
                                                   ),
-                                                ),
+                                                )),
                                               )
                                             ],
                                           ),
@@ -814,7 +814,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           Positioned(
                                             top: 20,
                                             right: 10,
-                                            child: TextButton(
+                                            child: SafeArea(child: TextButton(
                                               onPressed: () {
                                                 Navigator.of(context).pop();
                                               },
@@ -826,7 +826,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 Icons.close,
                                                 color: Colors.white,
                                               ),
-                                            ),
+                                            ),)
                                           )
                                         ],
                                       ),
