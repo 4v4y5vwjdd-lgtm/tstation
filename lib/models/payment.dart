@@ -17,8 +17,8 @@ class Payment {
   final DateTime? refundTime;
   final double? refundAmount;
   final String? refundTxid;
-  final String paymentId;
-  final String orderId;
+  final String? paymentId;
+  final String? orderId;
   final DateTime? paidAt;
 
   Payment({
@@ -38,20 +38,24 @@ class Payment {
 
   static Payment fromJson(Map<String, dynamic> json) {
     GetIt.instance.get<Logger>().d(json);
-    return Payment(
-      id: json['id'],
-      dealId: json['deal_id'],
-      dealerId: json['user_id'],
-      doerId: json['doer_id'],
-      paymentMethod: Translation.fromFieldName('name', json['payment_method']).get(AppLocalization.currentLocale!),
-      paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
-      refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,
-      refundAmount: double.tryParse(json['refund_amount'].toString()),
-      refundTxid: json['refund_txid'],
-      paidAt: toUtc(json['paid_at']),
-      paymentId: json['payment_id'],
-      orderId: json['order_id']
-    );
+    try{
+      return Payment(
+          id: json['id'],
+          dealId: json['deal_id'],
+          dealerId: json['user_id'],
+          doerId: json['doer_id'],
+          paymentMethod: Translation.fromFieldName('name', json['payment_method']).get(AppLocalization.currentLocale!),
+          paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
+          refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,
+          refundAmount: json['refund_amount'] != null ? double.tryParse(json['refund_amount'].toString()) : null,
+          refundTxid: json['refund_txid'],
+          paidAt: json['paid_at']!=null ? toUtc(json['paid_at']): null,
+          paymentId: json['payment_id'],
+          orderId: json['order_id']
+      );
+    }catch(e){
+      throw Exception(e.toString());
+    }
   }
 
   static Future<Payment?> fetchPaymentDetails({
