@@ -111,19 +111,30 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                       pageBuilder: (context, animation, secondaryAnimation) => Stack(
                                         children: [
                                           PhotoViewGallery.builder(
+
                                             backgroundDecoration: const BoxDecoration(color: Colors.transparent),
                                             itemCount: images.length,
                                             scrollPhysics: const BouncingScrollPhysics(),
                                             builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
                                               minScale: 0.7,
                                               maxScale: 3.5,
-                                              child: Center(
-                                                child: Image.network(images[index]),
+                                              child: Stack(
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () => Navigator.of(context).pop(),
+                                                    child: Container(color: Colors.transparent),
+                                                  ),
+                                                  Center(
+                                                    child: Image.network(images[index]),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                             loadingBuilder: (context, event) => const Center(
                                               child: CircularProgressIndicator(),
                                             ),
+
+
                                           ),
                                           Positioned(
                                             top: 20,

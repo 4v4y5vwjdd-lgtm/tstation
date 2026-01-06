@@ -355,10 +355,18 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
                                                   minScale: 0.7,
                                                   maxScale: 3.5,
-                                                  child: Center(
-                                                    child: Image.network(
-                                                      widget.order.imageUrls[index].toString(),
-                                                    ),
+                                                  child: Stack(
+                                                    children: [
+                                                      GestureDetector(
+                                                        onTap: () => Navigator.of(context).pop(),
+                                                        child: Container(color: Colors.transparent),
+                                                      ),
+                                                      Center(
+                                                        child: Image.network(
+                                                          widget.order.imageUrls[index].toString(),
+                                                        ),
+                                                      )
+                                                    ],
                                                   ),
                                                 ),
                                                 loadingBuilder: (context, event) => const Center(
@@ -801,11 +809,20 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
                                               minScale: 0.7,
                                               maxScale: 3.5,
-                                              child: Center(
-                                                child: Image.network(
-                                                  widget.order.imageUrls[index].toString(),
-                                                ),
-                                              ),
+                                              child: Stack(
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () => Navigator.of(context).pop(),
+                                                    child: Container(color: Colors.transparent),
+                                                  ),
+                                                  Center(
+                                                    child: Image.network(
+                                                      widget.order.imageUrls[index].toString(),
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+
                                             ),
                                             loadingBuilder: (context, event) => const Center(
                                               child: CircularProgressIndicator(),
