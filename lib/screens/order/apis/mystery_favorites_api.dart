@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -36,6 +38,20 @@ class MysteryFavoritesApi{
     }else{
       AppToast.success('取消收藏失敗');
       _logger.e(res?.message);
+    }
+  }
+  static Future<List<Map<String, dynamic>>> fetchFavorites() async {
+    try {
+      var res = await Api().get(
+        path: '/api/mystery_favorites/getFavorites',
+      );
+      if (res?.success ?? false) {
+        return List<Map<String, dynamic>>.from(json.decode(res?.data!['favorites']['mystery_ids']));
+      } else {
+        return [];
+      }
+    } catch (e) {
+      return [];
     }
   }
 
