@@ -128,10 +128,10 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                           Positioned(
                                             top: 20,
                                             right: 10,
-                                            child: TextButton(
+                                            child: SafeArea(child: TextButton(
                                               onPressed: () => Navigator.of(context).pop(),
                                               child: const Icon(Icons.close, color: Colors.white),
-                                            ),
+                                            ),)
                                           )
                                         ],
                                       ),
