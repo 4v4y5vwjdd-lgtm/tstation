@@ -23,7 +23,8 @@ class MysteryOrder {
       required this.mysteryTitle,
       required this.applicant,
       required this.owner,
-      required this.disputeContent});
+      required this.disputeContent,
+      required this.completedAt});
 
   final int id;
   final int mysteryId;
@@ -31,6 +32,7 @@ class MysteryOrder {
   final int? orderStatus;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final DateTime? completedAt;
   final String? applicantContent;
   final num price;
   final String? applicantRequire;
@@ -51,7 +53,8 @@ class MysteryOrder {
         orderStatus: json['order_status'],
         createdAt:
             json['created_at'] == null ? null : toLocale(json['created_at']),
-        updatedAt: toLocale(json['updated_at']),
+        updatedAt: json['updated_at']==null ? null : toLocale(json['updated_at']),
+        completedAt: json['completed_at'] == null ? null : toLocale(json['completed_at']),
         price: json['price'],
         serviceType: json['service_type'],
         applicantType: json['applicant_type'],
@@ -96,6 +99,7 @@ class MysteryOrder {
         mysteryTitle: mysteryTitle,
         owner: owner,
         disputeContent: disputeContent,
+        completedAt: completedAt,
         applicant: applicant // 如果传入了新状态就用新的，否则用旧的
         );
   }

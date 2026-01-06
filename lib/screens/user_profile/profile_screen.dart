@@ -108,18 +108,45 @@ class _UserProfileScreenState extends State<UserProfileScreen>
   }
  // 更新申请的订单各个状态数量
   Widget? _orderBadgeContent(MysteryOrderStatus status) {
-    if (_orderCount.keys.contains(status)) {
-      int count = _orderCount[status]!;
+    int count = 0;
+    if(status == MysteryOrderStatus.settlement){
+      if(_orderCount.keys.contains(MysteryOrderStatus.executing)){
+        count += _orderCount[MysteryOrderStatus.executing]!;
+      }
+      if (_orderCount.keys.contains(status)) {
+        count += _orderCount[status]!;
+      }
+      if(count == 0) return null;
       return _getBadgeContent(count);
+    }else{
+      if (_orderCount.keys.contains(status)) {
+        count += _orderCount[status]!;
+        return _getBadgeContent(count);
+      }
     }
     return null;
   }
 
   // 更新收到的订单你各个状态数量
   Widget? _myOrderBadgeContent(MysteryOrderStatus status){
-    if (_mOrderCount.keys.contains(status)) {
-      int count = _mOrderCount[status]!;
+    int count = 0;
+    if(status == MysteryOrderStatus.executing){
+      if (_mOrderCount.keys.contains(status)) {
+         count  += _mOrderCount[status]!;
+      }
+      if(_mOrderCount.keys.contains(MysteryOrderStatus.pending)){
+        count += _mOrderCount[MysteryOrderStatus.pending]!;
+      }
+      if(_mOrderCount.keys.contains(MysteryOrderStatus.settlement)){
+        count += _mOrderCount[MysteryOrderStatus.settlement]!;
+      }
+      if(count == 0) return null;
       return _getBadgeContent(count);
+    }else{
+      if (_mOrderCount.keys.contains(status)) {
+        int count  = _mOrderCount[status]!;
+        return _getBadgeContent(count);
+      }
     }
     return null;
   }
@@ -208,7 +235,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
         }
       }(),
     ]);
-
     // 统一更新 UI（只调用一次 setState）
     if (mounted) {
       setState(() {
@@ -299,7 +325,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       return;
     }
     ComplianceDialog.show(context, onConfirm: ()async{
-      // TODO 检查任务最大数量??
+      //  检查任务最大数量
       await MysteryApi.checkLimit().then((res){
         if(res?.success == true && context.mounted){
           Navigator.of(context).push(
@@ -665,6 +691,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         ),
                       ),
                     ),
+                    // 收藏
                     SizedBox(
                       width: MediaQuery
                           .of(context)
@@ -964,7 +991,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                           badgeContent: _mysteryBadgeContent(MysteryDealStatus.post),
                                         ),
                                       ),
-                                      // 待执行
+                                      // 待完成 / 待支付 / 待确认
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1178,6 +1205,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               MysteryOrderStatus.applying),
                                         ),
                                       ),
+                                      // 待支付
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1205,7 +1233,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.inProgress,
+                                            '待支付'/*L10n.of(context)!.inProgress*/,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1213,9 +1241,10 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                           badgeContent: _orderBadgeContent(
-                                              MysteryOrderStatus.executing),
+                                              MysteryOrderStatus.pending),
                                         ),
                                       ),
+                                      // 进行中 / 待确认
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)

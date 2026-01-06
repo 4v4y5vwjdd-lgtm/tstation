@@ -37,7 +37,7 @@ class Payment {
   });
 
   static Payment fromJson(Map<String, dynamic> json) {
-    GetIt.instance.get<Logger>().d(json);
+    /*GetIt.instance.get<Logger>().d(json);*/
     try{
       return Payment(
           id: json['id'],

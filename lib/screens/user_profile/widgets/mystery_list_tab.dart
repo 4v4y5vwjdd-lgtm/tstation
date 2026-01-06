@@ -1,15 +1,19 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/mystery_payment.dart';
 import '../../../models/not_completed.dart';
 import '../../../styles/color.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -19,10 +23,13 @@ import '../../order/apis/mystery_favorites_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../../payment_method_screen.dart';
 import '../deal_record/application_selection/mystery_accept_screen.dart';
+import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';
 import '../mystery_deal_record/mystery_not_complete_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
+import '../mystery_deal_record/mystery_payment_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
+import '../mystery_deal_record/waiting_mystery_screen.dart';
 import 'universal_order_detail_page.dart';
 
 /// 接盲盒通用tab页面(用于接盲盒页面)
@@ -181,27 +188,28 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       ];
     }
 
-    // 2. 待结算 (Settling) -> 结算 + 争议
-    else if (widget.status == MysteryOrderStatus.settlement) {
+    // 2. 待确认 (executing and settlement) -> 结算 + 争议
+    else if (widget.status == MysteryOrderStatus.executing) {
       return [
         // 争议按钮
-        OutlinedButton(
-          onPressed: () async {
-            MysteryDeal deal = await MysteryApi.getDealById(id: item.mysteryId);
-            if(context.mounted ) {
-              Navigator.of(context).push(
-              MaterialPageRoute(
-                  builder: (context) =>MysteryNotCompleteScreen(order: item, deal: deal,)
-              )
-            );
-            }
-          },
-          style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-            side:  BorderSide(color: AppColor.warning), // 争议用红色警示
+        if(item.orderStatus == MysteryOrderStatus.settlement.id)
+          OutlinedButton(
+            onPressed: () async {
+              MysteryDeal deal = await MysteryApi.getDealById(id: item.mysteryId);
+              if(context.mounted ) {
+                Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (context) =>MysteryNotCompleteScreen(order: item, deal: deal,)
+                    )
+                );
+              }
+            },
+            style: OutlinedButton.styleFrom(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+              side:  BorderSide(color: AppColor.warning), // 争议用红色警示
+            ),
+            child:  Text('争议'),
           ),
-          child:  Text("争议"),
-        ),
         const SizedBox(width: 8),
         // 结算按钮
         ElevatedButton(
@@ -214,9 +222,25 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
           ),
-          child: const Text("结算"),
+          child: const Text('确认完成'),
         ),
       ];
+    }
+    // 待支付
+    else if(widget.status == MysteryOrderStatus.pending){
+      return [OutlinedButton(
+        onPressed: () {
+          // 支付
+          Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => MysteryPaymentScreen(
+                    order: item, partner: item.owner!)));
+          },
+        style: OutlinedButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          side: const BorderSide(color: Colors.grey),
+        ),
+        child: const Text('确认支付', style: TextStyle(color: Colors.black54)),
+      ),];
     }
     // 其他状态 (待执行、执行中、已完成) -> 暂时无按钮或保持默认
     return [];
@@ -247,7 +271,21 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           if(context.mounted)context.loaderOverlay.hide();
         }
       };
-    }else{
+    }
+    else if(widget.status == MysteryOrderStatus.executing){
+      return () async{
+        final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+        if(context.mounted){
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => WaitingMysteryScreen(
+                  order: order,
+                  partner: order.owner!,
+                  isApplicant: true,
+                  payment: payment)));
+        }
+      };
+    }
+    else{
       return () async {
         try{
           context.loaderOverlay.show();
@@ -295,12 +333,26 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       // setState(() {
       //   _dataList.removeAt(index); // 成功后从列表移除
       // });
-      Navigator.of(context).push(
+      /*Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) =>  MysteryAcceptScreen(order: order, partner: order.owner!),
         ),
-      );
+      );*/
       // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("结算成功")));
+
+      showPaymentVerifyDialog(
+          context: context,
+          title: L10n.of(context)!.completeMystery,
+          onVerified: (password) async {
+            await MysteryOrderApi.settled(orderId: order.id).then((order) {
+              if (mounted) {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => DoMysteryScreen(
+                          tabIndex: 3,
+                        )));
+              }
+            });
+          });
     }
 
   }

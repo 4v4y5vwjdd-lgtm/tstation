@@ -9,6 +9,7 @@ import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 
 import '../../../config/definition.dart';
@@ -125,6 +126,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
+      GetIt.instance.get<Logger>().e(e.toString(), error: e);
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     } finally {}
   }

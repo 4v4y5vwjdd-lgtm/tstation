@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
@@ -424,7 +425,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     _buildDraft(0),
                     // 待接单
                     _buildApplying(1),
-                    // 待完成
+                    // 待完成/待支付/待确认
                     _buildPending(2),
                     // 已完成
                     _buildCompleted(3),
@@ -657,14 +658,16 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 待完成
   Widget _buildWaitingItem(BuildContext context, MysteryOrder order, int index,
       int status, GlobalKey dialogFormKey, TextEditingController controller) {
-    bool isPending = _getOrderStatusId(status) == MysteryOrderStatus.executing;
+    bool isExecuting = _getOrderStatusId(status) == MysteryOrderStatus.executing;
+    bool isPending =  order.orderStatus == MysteryOrderStatus.pending.id;
+    bool isConfirm = order.orderStatus == MysteryOrderStatus.settlement.id;
     return UniversalOrderDetailPage(
       order: order,
       onTap: () async {
         //  跳转订单详情
         try{
           context.loaderOverlay.show();
-          final deal = await MysteryApi.getDealById(id: order.id);
+          final deal = await MysteryApi.getDealById(id: order.mysteryId);
           if (context.mounted) {
             context.loaderOverlay.hide();
             Navigator.push(
@@ -683,7 +686,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       actionButtons: [
         // 按钮1: 确认完成
         ElevatedButton(
-          onPressed: () async {
+          onPressed: isPending ? null : isConfirm ? null : () async {
             //  调用确认完成 API
             context.loaderOverlay.show();
             final newOrder = await MysteryOrderApi.finished(orderId: order.id);
@@ -695,13 +698,17 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               });
             }
           },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: isPending ? AppColor.secondary : AppColor.primary,
+          style: (isPending || isConfirm) ? ElevatedButton.styleFrom(
+            backgroundColor: AppColor.paragraph,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            minimumSize: const Size(0, 32),
+          ): ElevatedButton.styleFrom(
+            backgroundColor: isExecuting ? AppColor.secondary : AppColor.primary,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             minimumSize: const Size(0, 32),
           ),
-          child: Text((isPending ? '确认完成' : '已完成')),
+          child: isPending ? Text('待接单者支付'): isConfirm?Text('待接单者确认'): Text((isExecuting ? '确认完成' : '已完成')),
         ),
       ],
       isPublisher: true,

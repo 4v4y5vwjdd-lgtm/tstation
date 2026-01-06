@@ -28,6 +28,7 @@ import '../../../models/mystery_order.dart';
 import '../../../utils/dialog.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/partner_details_screen.dart';
+import '../deal_record/post_mystery_screen.dart';
 
 
 /// Application list screen
@@ -224,7 +225,10 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                                               if (_applicants[index].partner.applyStatus == ApplyStatus.applying) {
                                                 // GetIt.instance.get<Logger>().d('click');
                                                 showConfirmDialog(context: context, title: '接受盲盒', msg: '确定接受盲盒?', onConfirm: ()async{
-                                                  // final res = await MysteryOrderApi.acceptById(_applicants[index].order.id);
+                                                  final res = await MysteryOrderApi.acceptById(_applicants[index].order.id);
+                                                  if(context.mounted){
+                                                    Navigator.of(context).push(MaterialPageRoute(builder: (_)=>PostMysteryScreen(tabIndex: 2)));
+                                                  }
                                                   GetIt.instance.get<Logger>().d('success');
                                                 });
                                               }

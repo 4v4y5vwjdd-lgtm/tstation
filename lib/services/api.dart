@@ -233,6 +233,7 @@ class DealResponse {
   });
 
   DealResponse.fromJson(Map<String, dynamic> json, this.details) {
+    // GetIt.instance.get<Logger>().d(json);
     success = json['success'];
     message = json['message'];
     data = json['data'];
