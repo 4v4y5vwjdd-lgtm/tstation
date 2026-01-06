@@ -102,7 +102,6 @@ Future<List<PresetAddress>?> fetchCountry() async {
   );
 
   if (res?.data?['location'].isNotEmpty) {
-    _logger.d(res?.data?['location']);
     return res?.data?['location'].map<PresetAddress>((addr) => PresetAddress.fromJson(addr)).toList();
   }
   return [];

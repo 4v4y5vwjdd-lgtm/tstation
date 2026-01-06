@@ -17,6 +17,7 @@ import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/toast.dart';
@@ -28,8 +29,17 @@ GetIt _getIt = GetIt.instance;
 class ViewMysteryScreen extends StatefulWidget {
   final MysteryDeal deal;
   final bool initFavorite;
+  final String? customButtonText;
+  final Color? customButtonColor;
+  final VoidCallback? customOnPressed;
 
-  const ViewMysteryScreen({super.key, required this.deal, required this.initFavorite});
+  const ViewMysteryScreen(
+      {super.key,
+      required this.deal,
+      required this.initFavorite,
+      this.customButtonText,
+      this.customButtonColor,
+      this.customOnPressed});
 
   @override
   State<ViewMysteryScreen> createState() => _ViewMysteryScreenState();
@@ -101,27 +111,38 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                       pageBuilder: (context, animation, secondaryAnimation) => Stack(
                                         children: [
                                           PhotoViewGallery.builder(
+
                                             backgroundDecoration: const BoxDecoration(color: Colors.transparent),
                                             itemCount: images.length,
                                             scrollPhysics: const BouncingScrollPhysics(),
                                             builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
                                               minScale: 0.7,
                                               maxScale: 3.5,
-                                              child: Center(
-                                                child: Image.network(images[index]),
+                                              child: Stack(
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () => Navigator.of(context).pop(),
+                                                    child: Container(color: Colors.transparent),
+                                                  ),
+                                                  Center(
+                                                    child: Image.network(images[index]),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                             loadingBuilder: (context, event) => const Center(
                                               child: CircularProgressIndicator(),
                                             ),
+
+
                                           ),
                                           Positioned(
                                             top: 20,
                                             right: 10,
-                                            child: TextButton(
+                                            child: SafeArea(child: TextButton(
                                               onPressed: () => Navigator.of(context).pop(),
                                               child: const Icon(Icons.close, color: Colors.white),
-                                            ),
+                                            ),)
                                           )
                                         ],
                                       ),
@@ -192,7 +213,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '盲盒時薪', // "赏金"
+                                L10n.of(context)!.minimumTotal, // 最低总额
                                 style: TextStyle(
                                   color: AppColor.title,
                                   fontSize: 16,
@@ -200,11 +221,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                priceFormat(
-                                  context: context,
-                                  price: widget.deal.price,
-                                  locale: AppLocalization.currentLocale!,
-                                ),
+                                formatPrice2(price:widget.deal.price * widget.deal.minServiceDuration),
                                 style: TextStyle(
                                   fontSize: 24,
                                   color: AppColor.secondary,
@@ -215,6 +232,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                             ],
                           ),
                           Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
                                 timeAgoDisplay(widget.deal.updateTime),
@@ -224,22 +242,18 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                 ),
                               ),
                               // 3. 浏览量
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      countEstimate(widget.deal.views ?? 0),
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
+                               Row(
+                                children: [
+                                  Text(
+                                    countEstimate(widget.deal.views ?? 0),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
                                     ),
-                                    const SizedBox(width: 5),
-                                    Icon(Icons.visibility, color: AppColor.paragraph, size: 17),
-
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Icon(Icons.visibility, color: AppColor.paragraph, size: 17),
+                                ],
                               ),
                             ],
                           )
@@ -256,8 +270,20 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildInfoRow(
                             icon: Icons.group,
                             label: L10n.of(context)!.maxPeople,
-                            value: widget.deal.maxParticipants == null ? '无限制': '${widget.deal.maxParticipants} 人',
+                            value: widget.deal.maxParticipants == null
+                                ? L10n.of(context)!.noLimit
+                                : L10n.of(context)!
+                                    .personUnit(widget.deal.maxParticipants!),
                             highlight: true,
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(height: 1),
+                          ),
+                          _buildInfoRow(
+                            icon: Icons.currency_yen,
+                            label: L10n.of(context)!.mysteryHourlyWage,
+                            value: formatPrice(widget.deal.price),
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),
@@ -266,16 +292,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildInfoRow(
                             icon: Icons.access_time_filled,
                             label: L10n.of(context)!.miniDuration,
-                            value: '${widget.deal.minServiceDuration}小时',
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(height: 1),
-                          ),
-                          _buildInfoRow(
-                            icon: Icons.person,
-                            label: '发布者',
-                            value: widget.deal.owner?.username ?? '',
+                            value: L10n.of(context)!.hourUnit(widget.deal.minServiceDuration),
                           ),
                         ],
                       ),
@@ -306,28 +323,6 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           _buildRuleItem('04', '报酬与支付', '双方一经确认交易，提出者需预付任务报酬。一旦发布者完成任务并提交成果，由提出者负责审核并在规定时间内确认付款。若未及时操作，系统會自动放款，请确保预留验收时间。'),
 
                           const SizedBox(height: 10),
-
-                          // 底部提示 (保持不变)
-                          // Container(
-                          //   padding: const EdgeInsets.all(12),
-                          //   decoration: BoxDecoration(
-                          //     color: AppColor.primary.withOpacity(0.05),
-                          //     borderRadius: BorderRadius.circular(8),
-                          //   ),
-                          //   child: Row(
-                          //     children: [
-                          //       Icon(Icons.info_outline, size: 16, color: AppColor.primary),
-                          //       const SizedBox(width: 8),
-                          //       Expanded(
-                          //         child: Text(
-                          //           // '注：如遇突发情况无法执行，请至少提前2小时取消任务，以免影响您的信用评分。',
-                          //           '',
-                          //           style: TextStyle(fontSize: 12, color: AppColor.primary),
-                          //         ),
-                          //       ),
-                          //     ],
-                          //   ),
-                          // ),
                         ],
                       ),
                     ),
@@ -380,7 +375,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     ),
                   ),
                   const SizedBox(width: 10), // 固定间距
-                  SmallIconTextButton(
+                  /*SmallIconTextButton(
                     onTap: () async {
                       await Share.shareUri(
                         Uri(
@@ -396,7 +391,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                       color: AppColor.primary,
                       size: 20,
                     ),
-                  ),
+                  ),*/
                   const SizedBox(width: 10), // 固定间距
                   SmallIconTextButton(
                     onTap: () async {
@@ -440,16 +435,28 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   heroTag: null,
                                   elevation: 0,
                                   highlightElevation: 0,
-                                  backgroundColor: Colors.black,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor:widget.customButtonColor ?? (widget.deal.hasApplied! ? AppColor.paragraph.withValues(alpha: 0.2) : AppColor.primary),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
-                                    widget.deal.hasApplied! ? '已申请' : L10n.of(context)!.buyMystery,
+                                    widget.customButtonText ?? (widget.deal.hasApplied! ? L10n.of(context)!.applying : L10n.of(context)!.buyMystery),
+                                    style: widget.deal.hasApplied! && widget.customButtonText == null ? TextStyle(
+                                      color: AppColor.paragraph.withValues(alpha: 0.5),
+                                      fontSize: 14,
+                                    ) : TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,),
                                   ),
-                                  onPressed: widget.deal.hasApplied!
+                                  onPressed: widget.customOnPressed ?? (widget.deal.hasApplied!
                                       ? null
                                       : () {
                                     if (_user.isLoggedIn) {
+                                      if (!_user.canApply) {
+                                        genericDialog(
+                                            context: context,
+                                            title: L10n.of(context)!.cantApplyTitle,
+                                            msg: L10n.of(context)!.cantApplyTip);
+                                        return;
+                                      }
                                       Navigator.of(context).push(MaterialPageRoute(
                                           builder: (context) => ApplyMysteryScreen(order: widget.deal)));
                                     } else {
@@ -457,7 +464,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                         MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
                                       );
                                     }
-                                  },
+                                  }),
                                 ),
                               ),
                             ),

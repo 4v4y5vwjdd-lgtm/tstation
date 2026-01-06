@@ -202,8 +202,8 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                               if (value.length < 2) {
                                 return L10n.of(context)!.username2Char;
                               }
-                              if (value.length > 10) {
-                                return L10n.of(context)!.username10Char;
+                              if (value.length > 15) {
+                                return L10n.of(context)!.username15Char;
                               }
                               if (value.contains(RegExp(r'\s'))) {
                                 return L10n.of(context)!.usernameNoSpace;
@@ -514,8 +514,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                       );
                     },
                     child: Container(
-                      color: Colors.transparent,
-                      child: Column(
+                      color: Colors.transparent, child: Column(
                         children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,

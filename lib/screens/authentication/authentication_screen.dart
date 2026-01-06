@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/country_picker_dialog.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -8,7 +7,6 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
-import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
@@ -16,10 +14,8 @@ import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
-import '../../widgets/screen/otp_input_screen.dart';
-
+import '../../widgets/screen/plan_select_page.dart';
 import 'login_screen.dart';
-import 'register_pwd_screen.dart';
 import 'widgets/terms_form_field.dart';
 
 GetIt getIt = GetIt.instance;
@@ -69,7 +65,10 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         captchaDialog(
           context: context,
           onConfirm: () {
-            Navigator.push(
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber,))
+            );
+            /*Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => OtpInputScreen(
@@ -104,7 +103,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                   },
                 ),
               ),
-            );
+            );*/
           },
         );
       }

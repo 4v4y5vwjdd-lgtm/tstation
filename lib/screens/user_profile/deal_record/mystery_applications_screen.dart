@@ -97,6 +97,7 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                   mysteryId: widget.deal.id,
                   filters: _filters,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),
+                  onActionCompleted: ()=> _tabController.animateTo(1),
                 ),
                 // Tab 3: 执行中 (status = 3)
                 ApplicantListTab(

@@ -15,7 +15,7 @@ class TermsCheckboxFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userAgreementTitle = Global.settings['user_agreement_page']
+    /*final userAgreementTitle = Global.settings['user_agreement_page']
                 [PageComponent.title]
             ?.get(AppLocalization.currentLocale!) ??
         '';
@@ -29,7 +29,10 @@ class TermsCheckboxFormField extends StatelessWidget {
     final privacyDetails = Global.settings['privacy_page']
                 [PageComponent.details]
             ?.get(AppLocalization.currentLocale!) ??
-        '';
+        '';*/
+    final userAgreementTitle =Global.settings['terms_conditions_title'].get(AppLocalization.currentLocale!) ?? '';
+
+    final privacyTitle = Global.settings['privacy_policy_title'].get(AppLocalization.currentLocale!) ??'';
     return CheckboxFormField(
       title: Text.rich(
         TextSpan(
@@ -46,7 +49,7 @@ class TermsCheckboxFormField extends StatelessWidget {
                     Navigator.of(context).push(MaterialPageRoute(
                         builder: (context) => LegalDocumentPage(
                             title: userAgreementTitle,
-                            details: userAgreementDetails)));
+                            remark: 'Terms and Conditions')));
                   }),
             TextSpan(
               style: const TextStyle(color: Colors.black, fontSize: 14),
@@ -59,7 +62,7 @@ class TermsCheckboxFormField extends StatelessWidget {
                   ..onTap = () async {
                     Navigator.of(context).push(MaterialPageRoute(
                         builder: (context) => LegalDocumentPage(
-                            title: privacyTitle, details: privacyDetails)));
+                            title: privacyTitle, remark: 'Privacy Policy')));
                   }),
           ],
         ),

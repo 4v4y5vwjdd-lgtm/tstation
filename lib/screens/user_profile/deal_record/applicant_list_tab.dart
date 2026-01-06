@@ -5,9 +5,11 @@ import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../enums/mystery_order_status.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/filter_options.dart';
 import '../../../models/mystery_order.dart';
 import '../../../styles/color.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../widgets/no_record.dart';
@@ -21,6 +23,7 @@ class ApplicantListTab extends StatefulWidget {
   final int mysteryId;
   final Function(int) onCountChanged; // 回调总数
   final FilterOptions filters;
+  final VoidCallback? onActionCompleted;
 
   const ApplicantListTab({
     super.key,
@@ -28,6 +31,7 @@ class ApplicantListTab extends StatefulWidget {
     required this.mysteryId,
     required this.onCountChanged,
     required this.filters,
+    this.onActionCompleted,
   });
 
   @override
@@ -161,10 +165,18 @@ class ApplicantListTabState extends State<ApplicantListTab>
     if (widget.status == MysteryOrderStatus.applying.id) {
       return [
         _buildButton(
-            text: '接受',
+            text: L10n.of(context)!.accept,
             color: AppColor.secondary,
-            onPressed: () => _handleAction(
-                () => MysteryOrderApi.acceptById(item.id), index, '接受成功'),
+            onPressed: ()async{
+              showConfirmDialog(context: context, title: '接受盲盒', msg: '确定接受盲盒?', onConfirm: ()async{
+
+                _handleAction(() async {
+                  final res = await MysteryOrderApi.acceptById(item.id);
+                  widget.onActionCompleted?.call();
+                  return res;
+                }, index, '接受成功');
+              });
+            },
             outline: true),
       ];
     }
@@ -198,7 +210,7 @@ class ApplicantListTabState extends State<ApplicantListTab>
       // 判断成功条件 (根据你的 API 返回类型调整)
       bool isSuccess = false;
       if (result is bool) isSuccess = result;
-      if (result != null && result is! bool) isSuccess = true; // 比如返回了对象
+      if (result != null && result is! bool) isSuccess = true;
 
       if (isSuccess && mounted) {
         setState(() {

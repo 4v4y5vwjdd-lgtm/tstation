@@ -115,8 +115,8 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                           controller: _tabController,
                           children: const [
                             MysteryListTab(status: MysteryOrderStatus.applying),
+                            MysteryListTab(status: MysteryOrderStatus.pending), // 待支付
                             MysteryListTab(status: MysteryOrderStatus.executing),
-                            MysteryListTab(status: MysteryOrderStatus.settlement),
                             MysteryListTab(status: MysteryOrderStatus.completed),
                             MysteryListTab(status: MysteryOrderStatus.debatable)
                           ],

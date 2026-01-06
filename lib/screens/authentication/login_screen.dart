@@ -227,7 +227,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               if(res.data!['status'] == 0){
                                 if (!context.mounted) return;
                                 Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (context)=>PlanSelectionPage(userId:res.data!['user_id'], ))
+                                  MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: _phoneNumber, ))
                                 );
                               }
                             } else {
@@ -285,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   User user = _getIt.get<User>();
                                   if(!user.active){
                                     Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                                    PlanSelectionPage(userId: user.id!)));
+                                    PlanSelectionPage(phone: _phoneNumber,)));
                                   }
                                   user.login(token: res.data!['token']);
                                   if (context.mounted) {

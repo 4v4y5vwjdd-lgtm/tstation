@@ -38,14 +38,15 @@ class _TerminationSettingScreenState extends State<TerminationSettingScreen> {
   final User _user = _getIt.get<User>();
   @override
   Widget build(BuildContext context) {
-    final terminationTitle = Global.settings['account_termination']
+    /*final terminationTitle = Global.settings['account_termination']
     [PageComponent.title]
         ?.get(AppLocalization.currentLocale!) ??
         '';
     final terminationDetails = Global.settings['account_termination']
     [PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??
-        '';
+        '';*/
+    final terminationTitle =Global.settings['account_termination_title'].get(AppLocalization.currentLocale!) ?? '';
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -84,7 +85,7 @@ class _TerminationSettingScreenState extends State<TerminationSettingScreen> {
                       onPressed: () async {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => LegalDocumentPage(title: terminationTitle, details: terminationDetails),
+                            builder: (context) => LegalDocumentPage(title: terminationTitle, remark: 'Account Termination'),
                           ),
                         );
                       },

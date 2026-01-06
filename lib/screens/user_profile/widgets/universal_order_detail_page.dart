@@ -1,5 +1,7 @@
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../config/definition.dart';
@@ -67,14 +69,14 @@ class UniversalOrderDetailPage extends StatelessWidget {
               children: [
                 _buildInfoItem('服务人数', "${order.applicantCount}人"),
                 _buildInfoItem('服务时长', "${order.applicantTime}小时"),
-                _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
+                // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
                 _buildInfoItem('服务形式', ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
               ],
             ),
             const SizedBox(height: 12),
 
             // 文本摘要区域
-            _buildTextPreview(),
+            // _buildTextPreview(),
 
             const SizedBox(height: 12),
             const Divider(height: 1, thickness: 0.5),
@@ -176,6 +178,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
 
   // 构建用户信息头部
   Widget _buildUserInfoHeader(Partner? user, String label) {
+    // GetIt.instance.get<Logger>().d(order.updatedAt!);
     return Row(
       children: [
         CircleAvatar(
@@ -207,7 +210,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              '更新于 ${timeAgoDisplay(order.updatedAt!)}',
+              '更新于 ${timeAgoDisplay(toLocale(order.updatedAt!.toString()))}',
               style: const TextStyle(fontSize: 11, color: Colors.grey),
             ),
           ],

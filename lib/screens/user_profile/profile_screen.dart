@@ -22,6 +22,7 @@ import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/compliance_dialog.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -107,18 +108,45 @@ class _UserProfileScreenState extends State<UserProfileScreen>
   }
  // 更新申请的订单各个状态数量
   Widget? _orderBadgeContent(MysteryOrderStatus status) {
-    if (_orderCount.keys.contains(status)) {
-      int count = _orderCount[status]!;
+    int count = 0;
+    if(status == MysteryOrderStatus.settlement){
+      if(_orderCount.keys.contains(MysteryOrderStatus.executing)){
+        count += _orderCount[MysteryOrderStatus.executing]!;
+      }
+      if (_orderCount.keys.contains(status)) {
+        count += _orderCount[status]!;
+      }
+      if(count == 0) return null;
       return _getBadgeContent(count);
+    }else{
+      if (_orderCount.keys.contains(status)) {
+        count += _orderCount[status]!;
+        return _getBadgeContent(count);
+      }
     }
     return null;
   }
 
   // 更新收到的订单你各个状态数量
   Widget? _myOrderBadgeContent(MysteryOrderStatus status){
-    if (_mOrderCount.keys.contains(status)) {
-      int count = _mOrderCount[status]!;
+    int count = 0;
+    if(status == MysteryOrderStatus.executing){
+      if (_mOrderCount.keys.contains(status)) {
+         count  += _mOrderCount[status]!;
+      }
+      if(_mOrderCount.keys.contains(MysteryOrderStatus.pending)){
+        count += _mOrderCount[MysteryOrderStatus.pending]!;
+      }
+      if(_mOrderCount.keys.contains(MysteryOrderStatus.settlement)){
+        count += _mOrderCount[MysteryOrderStatus.settlement]!;
+      }
+      if(count == 0) return null;
       return _getBadgeContent(count);
+    }else{
+      if (_mOrderCount.keys.contains(status)) {
+        int count  = _mOrderCount[status]!;
+        return _getBadgeContent(count);
+      }
     }
     return null;
   }
@@ -207,7 +235,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
         }
       }(),
     ]);
-
     // 统一更新 UI（只调用一次 setState）
     if (mounted) {
       setState(() {
@@ -243,26 +270,38 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       );
       return;
     }
-    await Api().get(
-      path: '/api/order/check-limit',
-      queries: {
-        'country_code': AppLocalization.currentCountryCode,
-      },
-    )?.then((res) {
-      if (res.success) {
-        Navigator.of(context)
-            .push(
-          MaterialPageRoute(
-            builder: (context) => const OrderScreen(),
-          ),
-        )
-            .then((value) {
-          _controller?.dismissInfoPopup();
-        });
-      } else {
-        AppToast.info(res.message);
-      }
+    if (!_user.canPost) {
+      genericDialog(
+          context: context,
+          title: L10n.of(context)!.cantPostTitle,
+          msg: L10n.of(context)!.cantPostTip);
+      return;
+    }
+    ComplianceDialog.show(context, onConfirm: ()async{
+      await Api().get(
+        path: '/api/order/check-limit',
+        queries: {
+          'country_code': AppLocalization.currentCountryCode,
+        },
+      )?.then((res) {
+        if (res.success) {
+          if(context.mounted) {
+            Navigator.of(context)
+              .push(
+            MaterialPageRoute(
+              builder: (context) => const OrderScreen(),
+            ),
+          )
+              .then((value) {
+            _controller?.dismissInfoPopup();
+          });
+          }
+        } else {
+          AppToast.info(res.message);
+        }
+      });
     });
+
   }
 /// 卖盲盒
 /// sell Mystery Boxes
@@ -278,14 +317,29 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       );
       return;
     }
-    // TODO 检查任务最大数量??
-    Navigator.of(context).push(
-      MaterialPageRoute(
-          builder: (context) => const MysteryOrderScreen(),
-      ),
-    ).then((value){
-      _controller?.dismissInfoPopup();
+    if (!_user.canPost) {
+      genericDialog(
+          context: context,
+          title: L10n.of(context)!.cantPostTitle,
+          msg: L10n.of(context)!.cantPostTip);
+      return;
+    }
+    ComplianceDialog.show(context, onConfirm: ()async{
+      //  检查任务最大数量
+      await MysteryApi.checkLimit().then((res){
+        if(res?.success == true && context.mounted){
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const MysteryOrderScreen(),
+            ),
+          ).then((value){
+            _controller?.dismissInfoPopup();
+          });
+        }
+      });
+
     });
+
   }
 
   @override
@@ -637,6 +691,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         ),
                       ),
                     ),
+                    // 收藏
                     SizedBox(
                       width: MediaQuery
                           .of(context)
@@ -936,7 +991,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                           badgeContent: _mysteryBadgeContent(MysteryDealStatus.post),
                                         ),
                                       ),
-                                      // 待执行
+                                      // 待完成 / 待支付 / 待确认
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1150,6 +1205,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               MysteryOrderStatus.applying),
                                         ),
                                       ),
+                                      // 待支付
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1177,7 +1233,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            L10n.of(context)!.inProgress,
+                                            '待支付'/*L10n.of(context)!.inProgress*/,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1185,9 +1241,10 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                           badgeContent: _orderBadgeContent(
-                                              MysteryOrderStatus.executing),
+                                              MysteryOrderStatus.pending),
                                         ),
                                       ),
+                                      // 进行中 / 待确认
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1375,6 +1432,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                     mainAxisAlignment: MainAxisAlignment
                                         .spaceEvenly,
                                     children: [
+                                      // 待发布
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1413,6 +1471,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               OrderStatus.dealerPost.name),
                                         ),
                                       ),
+                                      // 待接单
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1456,6 +1515,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               OrderStatus.dealerApply.name),
                                         ),
                                       ),
+                                      // 待完成
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1494,6 +1554,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               OrderStatus.dealerWaiting.name),
                                         ),
                                       ),
+                                      // 待评价
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)
@@ -1532,6 +1593,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               OrderStatus.dealerRate.name),
                                         ),
                                       ),
+                                      // 回应/失败
                                       SizedBox(
                                         width: MediaQuery
                                             .of(context)

@@ -1,8 +1,13 @@
 
 
 
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
+import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../models/filter_options.dart';
+import '../../../models/mystery_applicant.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/paginated_data.dart';
@@ -221,6 +226,30 @@ class MysteryOrderApi{
       return MysteryOrder.fromJson(res!.data!['order']);
     }else{
       throw Exception(res?.message ?? '');
+    }
+  }
+
+
+  static Future<PaginatedData<List<MysteryApplicant>>?> getApplicantsData(
+      {required int page, required int dealId}) async{
+
+    final request = {
+      'page':page.toString(),
+      'country_code': AppLocalization.currentCountryCode,
+    };
+    var res = await Api().get(
+      path:'/api/mystery_order/getApplicantsData/$dealId',
+      queries:request,
+    );
+    if (res?.success ?? false) {
+      // GetIt.instance.get<Logger>().i(res!.data!);
+      return PaginatedData.fromDealResponse(res!.data!, [
+        for (var mysteryApplicant in res.data!['data'])
+          MysteryApplicant.fromJson(mysteryApplicant)
+      ]);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
     }
   }
 

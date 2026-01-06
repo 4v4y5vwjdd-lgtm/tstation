@@ -244,7 +244,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                         children: [
                           _buildInfoRow(
                             icon: Icons.group,
-                            label: '参与人数',
+                            label: L10n.of(context)!.participants,
                             value: '${widget.order.applicantCount} 人',
                             highlight: true,
                           ),
@@ -257,11 +257,11 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                             label: '服务时长',
                             value: '${widget.order.applicantTime}小时',
                           ),
-                          _buildInfoRow(
-                            icon: Icons.account_circle,
-                            label: '申请类型',
-                            value: ApplicantType.fromId(widget.order.applicantType).getLocalizedLabel(context),
-                          ),
+                          // _buildInfoRow(
+                          //   icon: Icons.account_circle,
+                          //   label: '申请类型',
+                          //   value: ApplicantType.fromId(widget.order.applicantType).getLocalizedLabel(context),
+                          // ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),
                             child: Divider(height: 1),
@@ -336,7 +336,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                     ),
                   ),
                   const SizedBox(width: 10),
-                  SmallIconTextButton(
+                  /*SmallIconTextButton(
                     onTap: () async {
                       await Share.shareUri(
                         Uri(
@@ -352,7 +352,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                       color: AppColor.primary,
                       size: 20,
                     ),
-                  ),
+                  ),*/
                   const SizedBox(width: 10),
                   if (widget.isFavorite != null) ...[
                     SmallIconTextButton(

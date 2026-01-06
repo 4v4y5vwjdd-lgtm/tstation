@@ -153,7 +153,7 @@ class L10nEn extends L10n {
   String get permission => 'Permissions';
 
   @override
-  String get username10Char => 'Username cannot exceed 10 characters';
+  String get username15Char => 'Username cannot exceed 15 characters';
 
   @override
   String get username2Char => 'Username must contain at least 2 characters';
@@ -1488,7 +1488,7 @@ class L10nEn extends L10n {
   String get miniDuration => 'Minimum Duration';
 
   @override
-  String get maxPeople => 'Maximum Number Of People';
+  String get maxPeople => 'Number of participants';
 
   @override
   String get deleteMystery => 'Delete Mystery';
@@ -1545,4 +1545,109 @@ class L10nEn extends L10n {
 
   @override
   String get terminationTip3 => 'After the operation, the account information cannot be recovered, so please proceed with caution';
+
+  @override
+  String get registerUser => 'Register User';
+
+  @override
+  String get normalPlan => 'Normal Plan';
+
+  @override
+  String get vipPlan => 'Vip Plan';
+
+  @override
+  String get introducerPhone => 'Introducer Phone(Optional)';
+
+  @override
+  String get selectPayment => 'Select Payment';
+
+  @override
+  String get goToPay => 'Go To Pay';
+
+  @override
+  String get tabled => 'Tabled';
+
+  @override
+  String get limitTime => 'Available for a limited time';
+
+  @override
+  String get paymentFailed => 'Payment failed';
+
+  @override
+  String get paymentSuccess => 'Payment Success';
+
+  @override
+  String get paymentSuccessTip => 'Payment successful! You are automatically logged in';
+
+  @override
+  String get loadPaymentError => 'Unable to load payment method';
+
+  @override
+  String get jumpPaymentPage => 'Jumping to the payment page...';
+
+  @override
+  String get paymentCancel => 'The payment has been canceled';
+
+  @override
+  String get createOrderError => 'Failed to create a payment order, please try again later';
+
+  @override
+  String get syncingPayment => 'Syncing payment results...';
+
+  @override
+  String get paymentProcessed => 'While the payment is being processed, please check the account status later';
+
+  @override
+  String get cantPostTip => 'Star exclusive release is now open! Go and pick up star orders now, and the platform will be open to all users after it is officially launched.';
+
+  @override
+  String get cantApplyTip => 'Your account application is restricted, please contact the platform\'s customer service for information.';
+
+  @override
+  String get cantPostTitle => 'Publishing is not supported at this time';
+
+  @override
+  String get cantApplyTitle => 'Applying is not supported at this time';
+
+  @override
+  String get postTipTitle => 'Post compliance tips';
+
+  @override
+  String get postTip => 'According to the provisions of the National E-Commerce Law, this platform only supports individual users to carry out the following activities:\n\n· Selling self-produced agricultural and sideline products or cottage industry products\n· Provide unlicensed personal convenient services (such as repairs, housekeeping, etc.)\n· Make sporadic small transactions.\n\nPlease confirm that the content you are about to publish is strictly within the above personal behavior. ';
+
+  @override
+  String get postTipConfirm => 'I confirm and promise that I am a service provider, and the content of this release meets the personal exemption conditions stipulated by the above laws, the information is true, and I am willing to bear all legal responsibilities arising therefrom.';
+
+  @override
+  String get goToPost => 'Go to post';
+
+  @override
+  String get completeMystery => 'Complete mystery';
+
+  @override
+  String get minimumTotal => 'Minimum Total';
+
+  @override
+  String get mysteryHourlyWage => 'mystery hourly wage';
+
+  @override
+  String hourUnit(int hour) {
+    return '${hour}hours';
+  }
+
+  @override
+  String personUnit(int person) {
+    return '${person}Persons';
+  }
+
+  @override
+  String get submitApplication => 'Submit an application';
+
+  @override
+  String cantLess(int amount) {
+    return 'shall not be less than $amount total mystery';
+  }
+
+  @override
+  String get participants => 'participants';
 }

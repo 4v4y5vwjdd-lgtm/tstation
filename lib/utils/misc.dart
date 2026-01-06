@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'package:humanize_duration/humanize_duration.dart';
 import 'package:intl/intl.dart';
@@ -68,17 +69,23 @@ String? localTimezone(DateTime? time) {
 
 /// Make it so that the `timeago` package can correctly recognize the current timestamp as a UTC time
 DateTime toUtc(String time) {
-  DateTime dateTime = DateTime.parse(time);
+  // DateTime dateTime = DateTime.parse(time);
+  //
+  // DateTime utcDateTime = DateTime.utc(
+  //   dateTime.year,
+  //   dateTime.month,
+  //   dateTime.day,
+  //   dateTime.hour,
+  //   dateTime.minute,
+  //   dateTime.second,
+  // );
+  // return utcDateTime;
+  return toLocale(time);
+}
 
-  DateTime utcDateTime = DateTime.utc(
-    dateTime.year,
-    dateTime.month,
-    dateTime.day,
-    dateTime.hour,
-    dateTime.minute,
-    dateTime.second,
-  ).subtract(const Duration(hours: 8)); // 香港时间 -> UTC时间
-  return utcDateTime;
+DateTime toLocale(String time){
+  DateTime dateTime = DateTime.parse(time);
+  return dateTime.toLocal();
 }
 
 enum TimeFormat {
@@ -179,4 +186,31 @@ Future waitUntil(bool Function() variable, [Duration pollInterval = Duration.zer
 
   check();
   return completer.future;
+}
+
+String formatPrice(num price){
+  final currencySymbol = dotenv.env['CURRENCY_SYMBOL'] ?? '';
+
+  final doubleValue = price.toDouble();
+  if (doubleValue == doubleValue.toInt()) {
+    // 是整数，不显示小数部分
+    return '$currencySymbol${doubleValue.toInt()}';
+  } else {
+    // 有小数，强制保留两位
+    return '${dotenv.env['CURRENCY']}$currencySymbol${doubleValue.toStringAsFixed(2)}';
+  }
+}
+
+// 没有HKD的价格
+String formatPrice2({required num price}){
+  final currencySymbol = dotenv.env['CURRENCY_SYMBOL'] ?? '';
+
+  final doubleValue = price.toDouble();
+  if (doubleValue == doubleValue.toInt()) {
+    // 是整数，不显示小数部分
+    return '$currencySymbol${doubleValue.toInt()}';
+  } else {
+    // 有小数，强制保留两位
+    return '$currencySymbol${doubleValue.toStringAsFixed(2)}';
+  }
 }

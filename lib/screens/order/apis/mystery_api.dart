@@ -28,6 +28,7 @@ class MysteryApi {
   static const _getStatusCountPath = '$_basePath/statusCount';
   static const _getMyDealsPath = '$_basePath/getMyDeals';
   static const _getDealByIdPath = '$_basePath/getMysteryDealById';
+  static const _checkLimitPath = '$_basePath/check-limit';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -64,7 +65,7 @@ class MysteryApi {
       queries: queries,
     );
     if(res?.success ?? false){
-      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
       return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
       [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );
@@ -168,6 +169,7 @@ class MysteryApi {
   static Future<MysteryDeal?> getMysteryDetails({required int id}) async {
     final res = await Api().get(path: '$_getMysteryDetailsPath/$id');
     if (res?.success ?? false) {
+      // GetIt.instance.get<Logger>().d(res!.data!['id']);
       return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }
     return null;
@@ -206,10 +208,15 @@ class MysteryApi {
   static Future<MysteryDeal> getDealById({required int id}) async{
     var res = await Api().get(path: '$_getDealByIdPath/$id');
     if (res?.success ?? false) {
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
       return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }else{
       throw Exception(res?.message);
     }
+  }
+
+  static Future<DealResponse?> checkLimit() async{
+    return await Api().get(path: _checkLimitPath);
   }
 
 }

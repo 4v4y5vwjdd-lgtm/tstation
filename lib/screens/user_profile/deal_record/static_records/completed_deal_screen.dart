@@ -340,7 +340,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${widget.order.id}',
+                                    widget.order.payment?.orderId ?? '${widget.order.id}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -384,7 +384,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                     Text(
-                                      widget.order.payment?.paymentTime ?? '',
+                                     localTimezone( widget.order.payment?.paidAt) ??  widget.order.payment?.paymentTime ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,

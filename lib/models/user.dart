@@ -15,6 +15,7 @@ import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../utils/fileio.dart';
 
+import '../utils/misc.dart';
 import 'cancellation.dart';
 import 'order.dart';
 import 'paginated_data.dart';
@@ -59,6 +60,8 @@ class User {
   double balance = 0;
   bool banned = false;
   bool active = true;
+  bool canPost = false;
+  bool canApply= false;
 
   String? _token;
   late bool _loggedIn;
@@ -137,6 +140,8 @@ class User {
     if (res?.success ?? false) {
       banned = res!.data!['ban'] == 1;
       active = res.data!['status'] == 1;
+      canPost = res.data!['can_post'] == 1;
+      canApply = res.data!['can_apply'] == 1;
     }
   }
 
@@ -144,9 +149,13 @@ class User {
     BuildContext context,
   ) async {
     try {
-      var res = await Api().get(
-        path: '/api/user',
-      );
+
+      final results = await Future.wait([
+          Api().get(path: '/api/user',)!,
+         getMyStatusCount()
+      ]);
+
+      var res =  results[0] as DealResponse?;
       if (res == null) return; // No internet connection
       if (res.details.status == 401) {
         // Logout when unauthenticated
@@ -159,6 +168,8 @@ class User {
       }
 
       Map<String, dynamic> userData = res.data!['user'];
+      /*_logger.d(toLocale(userData['created_at']).toString());
+      _logger.i(userData);*/
       id = userData['id'];
       username = userData['username'];
       lastname = userData['lastname'];
@@ -176,21 +187,45 @@ class User {
       balance = double.parse((userData['balance'] ?? 0).toString());
       banned = userData['ban'] == 1;
       active = userData['status'] == 1;
-      avatarImage = await networkImageToTempFile(
-        userData['photo_url'],
-        userData['photo'],
-      );
+      canApply = userData['can_apply'] == 1;
+      canPost = userData['can_post'] == 1;
+      getAcatarImage(userData).then((file)=>avatarImage = file);
       if (userData['interest'] == null) {
         interest = null;
       } else {
         interest = userData['interest'].map<Tag>((e) => Tag.fromJson(e)).toList();
       }
-      statusCount = await User.getStatusCount(id: id!);
-      registerDate = userData['created_at'];
+      statusCount = results[1] as  Map<String, dynamic>;
+      registerDate = toLocale(userData['created_at']).toString();
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
     }
   }
+
+  Future<File?> getAcatarImage(Map<String, dynamic> userData) async{
+    try{
+      return  await networkImageToTempFile(
+        userData['photo_url'],
+        userData['photo'],
+      );
+    }catch(e){
+      _logger.e(e.toString());
+      return null;
+    }
+  }
+  static Future<Map<String, dynamic>> getMyStatusCount() async {
+    var res = await Api().get(
+      path: '/api/user/count/me',
+      queries: {'country_code': AppLocalization.currentCountryCode},
+    );
+    if (res?.success ?? false) {
+      return res?.data!['counts'];
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return {};
+    }
+  }
+
 
   static Future<PaginatedData<List<Order>>?> fetchUserDealHistory(
     BuildContext context, {

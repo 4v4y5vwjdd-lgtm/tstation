@@ -250,7 +250,7 @@ class CancelledDealScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      '${order?.id ?? ''}',
+                                      payment?.orderId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -272,7 +272,7 @@ class CancelledDealScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      '${payment?.id ?? ''}',
+                                      payment?.paymentId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -315,7 +315,7 @@ class CancelledDealScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      payment?.paymentTime ?? '',
+                                      localTimezone(payment?.paidAt) ??  payment?.paymentTime ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,

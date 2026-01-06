@@ -384,11 +384,11 @@ abstract class L10n {
   /// **'Permissions'**
   String get permission;
 
-  /// No description provided for @username10Char.
+  /// No description provided for @username15Char.
   ///
   /// In en, this message translates to:
-  /// **'Username cannot exceed 10 characters'**
-  String get username10Char;
+  /// **'Username cannot exceed 15 characters'**
+  String get username15Char;
 
   /// No description provided for @username2Char.
   ///
@@ -2919,7 +2919,7 @@ abstract class L10n {
   /// No description provided for @maxPeople.
   ///
   /// In en, this message translates to:
-  /// **'Maximum Number Of People'**
+  /// **'Number of participants'**
   String get maxPeople;
 
   /// No description provided for @deleteMystery.
@@ -3029,6 +3029,204 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'After the operation, the account information cannot be recovered, so please proceed with caution'**
   String get terminationTip3;
+
+  /// No description provided for @registerUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Register User'**
+  String get registerUser;
+
+  /// No description provided for @normalPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal Plan'**
+  String get normalPlan;
+
+  /// No description provided for @vipPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Vip Plan'**
+  String get vipPlan;
+
+  /// No description provided for @introducerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Introducer Phone(Optional)'**
+  String get introducerPhone;
+
+  /// No description provided for @selectPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Payment'**
+  String get selectPayment;
+
+  /// No description provided for @goToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Go To Pay'**
+  String get goToPay;
+
+  /// No description provided for @tabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabled'**
+  String get tabled;
+
+  /// No description provided for @limitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Available for a limited time'**
+  String get limitTime;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Success'**
+  String get paymentSuccess;
+
+  /// No description provided for @paymentSuccessTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful! You are automatically logged in'**
+  String get paymentSuccessTip;
+
+  /// No description provided for @loadPaymentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load payment method'**
+  String get loadPaymentError;
+
+  /// No description provided for @jumpPaymentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumping to the payment page...'**
+  String get jumpPaymentPage;
+
+  /// No description provided for @paymentCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment has been canceled'**
+  String get paymentCancel;
+
+  /// No description provided for @createOrderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create a payment order, please try again later'**
+  String get createOrderError;
+
+  /// No description provided for @syncingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing payment results...'**
+  String get syncingPayment;
+
+  /// No description provided for @paymentProcessed.
+  ///
+  /// In en, this message translates to:
+  /// **'While the payment is being processed, please check the account status later'**
+  String get paymentProcessed;
+
+  /// No description provided for @cantPostTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Star exclusive release is now open! Go and pick up star orders now, and the platform will be open to all users after it is officially launched.'**
+  String get cantPostTip;
+
+  /// No description provided for @cantApplyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account application is restricted, please contact the platform\'s customer service for information.'**
+  String get cantApplyTip;
+
+  /// No description provided for @cantPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing is not supported at this time'**
+  String get cantPostTitle;
+
+  /// No description provided for @cantApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying is not supported at this time'**
+  String get cantApplyTitle;
+
+  /// No description provided for @postTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post compliance tips'**
+  String get postTipTitle;
+
+  /// No description provided for @postTip.
+  ///
+  /// In en, this message translates to:
+  /// **'According to the provisions of the National E-Commerce Law, this platform only supports individual users to carry out the following activities:\n\n· Selling self-produced agricultural and sideline products or cottage industry products\n· Provide unlicensed personal convenient services (such as repairs, housekeeping, etc.)\n· Make sporadic small transactions.\n\nPlease confirm that the content you are about to publish is strictly within the above personal behavior. '**
+  String get postTip;
+
+  /// No description provided for @postTipConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm and promise that I am a service provider, and the content of this release meets the personal exemption conditions stipulated by the above laws, the information is true, and I am willing to bear all legal responsibilities arising therefrom.'**
+  String get postTipConfirm;
+
+  /// No description provided for @goToPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to post'**
+  String get goToPost;
+
+  /// No description provided for @completeMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete mystery'**
+  String get completeMystery;
+
+  /// No description provided for @minimumTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Total'**
+  String get minimumTotal;
+
+  /// No description provided for @mysteryHourlyWage.
+  ///
+  /// In en, this message translates to:
+  /// **'mystery hourly wage'**
+  String get mysteryHourlyWage;
+
+  /// No description provided for @hourUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{hour}hours'**
+  String hourUnit(int hour);
+
+  /// No description provided for @personUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{person}Persons'**
+  String personUnit(int person);
+
+  /// No description provided for @submitApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit an application'**
+  String get submitApplication;
+
+  /// No description provided for @cantLess.
+  ///
+  /// In en, this message translates to:
+  /// **'shall not be less than {amount} total mystery'**
+  String cantLess(int amount);
+
+  /// No description provided for @participants.
+  ///
+  /// In en, this message translates to:
+  /// **'participants'**
+  String get participants;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

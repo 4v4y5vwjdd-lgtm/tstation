@@ -9,6 +9,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../config/definition.dart';
+import '../../enums/page_component.dart';
 import '../../enums/sorting_order.dart';
 import '../../enums/supported_locale.dart';
 import '../../enums/verify_status.dart';
@@ -82,7 +83,6 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
   late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
-
   @override
   void initState() {
     Global.dealUpdateTime = widget.order.updateTime;
@@ -275,6 +275,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final publisherStatementTitle = Global.settings['publisher_statement']?[PageComponent.title]
+        ?.get(AppLocalization.currentLocale!) ??'';
+    final publisherStatementContent = Global.settings['publisher_statement']?[PageComponent.details]
+        ?.get(AppLocalization.currentLocale!) ??'';
     return CustomWillPopScope(
       onWillPop: () async {
         setState(() {
@@ -351,10 +355,18 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
                                                   minScale: 0.7,
                                                   maxScale: 3.5,
-                                                  child: Center(
-                                                    child: Image.network(
-                                                      widget.order.imageUrls[index].toString(),
-                                                    ),
+                                                  child: Stack(
+                                                    children: [
+                                                      GestureDetector(
+                                                        onTap: () => Navigator.of(context).pop(),
+                                                        child: Container(color: Colors.transparent),
+                                                      ),
+                                                      Center(
+                                                        child: Image.network(
+                                                          widget.order.imageUrls[index].toString(),
+                                                        ),
+                                                      )
+                                                    ],
                                                   ),
                                                 ),
                                                 loadingBuilder: (context, event) => const Center(
@@ -364,7 +376,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                               Positioned(
                                                 top: 20,
                                                 right: 10,
-                                                child: TextButton(
+                                                child: SafeArea(child: TextButton(
                                                   onPressed: () {
                                                     Navigator.of(context).pop();
                                                   },
@@ -376,7 +388,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                     Icons.close,
                                                     color: Colors.white,
                                                   ),
-                                                ),
+                                                )),
                                               )
                                             ],
                                           ),
@@ -797,11 +809,20 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
                                               minScale: 0.7,
                                               maxScale: 3.5,
-                                              child: Center(
-                                                child: Image.network(
-                                                  widget.order.imageUrls[index].toString(),
-                                                ),
-                                              ),
+                                              child: Stack(
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () => Navigator.of(context).pop(),
+                                                    child: Container(color: Colors.transparent),
+                                                  ),
+                                                  Center(
+                                                    child: Image.network(
+                                                      widget.order.imageUrls[index].toString(),
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+
                                             ),
                                             loadingBuilder: (context, event) => const Center(
                                               child: CircularProgressIndicator(),
@@ -810,7 +831,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           Positioned(
                                             top: 20,
                                             right: 10,
-                                            child: TextButton(
+                                            child: SafeArea(child: TextButton(
                                               onPressed: () {
                                                 Navigator.of(context).pop();
                                               },
@@ -822,7 +843,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                 Icons.close,
                                                 color: Colors.white,
                                               ),
-                                            ),
+                                            ),)
                                           )
                                         ],
                                       ),
@@ -932,6 +953,35 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                       ],
+                      if(dotenv.env['APP_MODE'] == 'CN') ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Expanded(child:  Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    publisherStatementTitle,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: AppColor.title,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Text(
+                                    publisherStatementContent,
+                                    style: TextStyle(color: AppColor.paragraph),
+                                  )
+                                ],
+                              ),)
+                            ],
+                          ),
+                        )
+                      ],
                       if (hasMainFloatingButton || hasSecondaryButton)
                         SizedBox(
                           height: widget.btnDescription != null ? 100 : 65,
@@ -1012,7 +1062,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             const SizedBox(
                               width: 10,
                             ),
-                            SmallIconTextButton(
+                            /*SmallIconTextButton(
                               onTap: () async {
                                 await Share.shareUri(
                                   Uri(
@@ -1028,7 +1078,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 color: AppColor.primary,
                                 size: 20,
                               ),
-                            ),
+                            ),*/
                             const SizedBox(
                               width: 10,
                             ),

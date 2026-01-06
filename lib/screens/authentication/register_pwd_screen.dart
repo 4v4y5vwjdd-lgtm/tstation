@@ -45,7 +45,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
         titleSpacing: 0,
         centerTitle: true,
       ),
-      body: Stack(
+      body: SafeArea(child: Stack(
         children: [
           SizedBox(
             height: MediaQuery.of(context).size.height,
@@ -225,14 +225,16 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
                                 if (context.mounted) {
                                   AppToast.success(L10n.of(context)!.userProfUpdated);
                                   await _getIt.get<User>().fetchUserData(context).then((_) {
-                                    Navigator.of(context).pushAndRemoveUntil(
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return  PlanSelectionPage(userId: _getIt.get<User>().id!);
-                                        },
-                                      ),
-                                      (route) => false,
-                                    );
+                                    if(context.mounted) {
+                                      Navigator.of(context).pushAndRemoveUntil(
+                                        MaterialPageRoute(
+                                          builder: (context) {
+                                            return  DealAppLayout(index: 0);
+                                          },
+                                        ),
+                                            (route) => false,
+                                      );
+                                    }
                                   });
                                 }
                               }
@@ -253,7 +255,7 @@ class _RegisterPwdScreenState extends State<RegisterPwdScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

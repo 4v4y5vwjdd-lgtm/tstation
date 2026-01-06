@@ -150,7 +150,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                   ),
                                   Text(
-                                    widget.order.id.toString(),
+                                    widget.payment?.orderId ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -173,7 +173,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '${widget.payment?.id ?? ''}',
+                                      widget.payment?.paymentId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -216,7 +216,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                       ),
                                     ),
                                     Text(
-                                      widget.payment?.paymentTime ?? '',
+                                      localTimezone(widget.payment?.paidAt) ?? widget.payment?.paymentTime ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,

@@ -53,7 +53,7 @@
   "accSettings": "帳號設定",
   "failObtain": "未能獲取",
   "permission": "權限",
-  "username10Char": "用戶名稱不可多於10個字元",
+  "username15Char": "用戶名稱不可多於15個字元",
   "username2Char": "用戶名稱不可少於2個字元",
   "usernameNoSpace": "用戶名稱不得包含空格",
   "usernameNoEmoji": "用戶名稱不得包含表情符號",
@@ -496,5 +496,59 @@
   "terminationTip2": "請輸入登錄密碼以確認",
   "termination": "注銷",
   "accountInfo": "賬號訊息與管理",
-  "terminationTip3": "操作后賬號信息無法恢復,請謹慎操作"
+  "terminationTip3": "操作后賬號信息無法恢復,請謹慎操作",
+  "registerUser": "注冊用戶",
+  "normalPlan": "普通計劃",
+  "vipPlan": "尊享計劃",
+  "introducerPhone": "介紹人手機號碼(選填)",
+  "selectPayment": "選擇付款方式",
+  "goToPay": "去付款",
+  "tabled": "提交",
+  "limitTime": "限時選購",
+  "paymentFailed": "支付失败",
+  "paymentSuccess": "支付成功",
+  "paymentSuccessTip": "支付成功！已為您自動登錄",
+  "loadPaymentError": "無法加載支付方式",
+  "jumpPaymentPage": "正在跳轉到支付頁面...",
+  "paymentCancel": "支付已取消",
+  "createOrderError": "創建支付訂單失敗，請稍後再試",
+  "syncingPayment": "正在同步支付結果...",
+  "paymentProcessed": "支付處理中，請稍後檢查賬戶狀態",
+  "cantPostTip": "現已開啓明星專屬發佈！立即去接明星訂單，平台正式上綫后將面向所有用戶開放。",
+  "cantApplyTip": "您賬戶申請已受限制，請聯係平台客服了解。",
+  "cantPostTitle": "暫不支持發佈",
+  "cantApplyTitle": "暫不支持申請",
+  "postTipTitle": "發佈合規提示",
+  "postTip": "根據國家《電子商務法》規定，本平臺僅支持個人用戶開展以下活動：\n\n· 銷售自產農副產品或家庭手工業產品\n· 提供無需許可的個人便民勞務（如修理、家政等）\n· 進行零星小額交易\n\n請您確認您即將發佈的內容是嚴格屬於以上個人行爲範疇。",
+  "postTipConfirm": "我確認並承諾本人爲服務提供者，本次發佈內容符合上述法律規定的個人豁免情形，信息真實，並願承擔由此產生的一切法律責任。",
+  "goToPost": "去發佈",
+  "completeMystery": "完成盲盒",
+  "minimumTotal": "最低總額",
+  "mysteryHourlyWage": "盲盒時薪",
+  "hourUnit": "{hour}小時",
+  "@hourUnit": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "personUnit": "{person}人",
+  "@personUnit": {
+    "placeholders": {
+      "person": {
+        "type": "int"
+      }
+    }
+  },
+  "submitApplication": "提交申請",
+  "cantLess": "不得低于盲盒总额 {amount}",
+  "@cantLess": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "participants": "參與人數"
 }

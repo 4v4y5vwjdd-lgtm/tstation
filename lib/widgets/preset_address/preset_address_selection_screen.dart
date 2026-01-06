@@ -409,7 +409,6 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
                                       child: Row(
                                         children: [
                                           ..._countries.map((country) {
-                                            GetIt.instance.get<Logger>().d(country);
                                             return Container(
                                               margin: const EdgeInsets.only(right: 8, bottom: 5),
                                               height: 35.0,

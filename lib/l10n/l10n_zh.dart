@@ -153,7 +153,7 @@ class L10nZh extends L10n {
   String get permission => '权限';
 
   @override
-  String get username10Char => '用户名称不可多于10个字元';
+  String get username15Char => '用户名称不可多于15个字元';
 
   @override
   String get username2Char => '用户名称不可少于2个字元';
@@ -1526,6 +1526,111 @@ class L10nZh extends L10n {
 
   @override
   String get terminationTip3 => '操作后账号信息无法恢复,请谨慎操作';
+
+  @override
+  String get registerUser => '注册用户';
+
+  @override
+  String get normalPlan => '普通计划';
+
+  @override
+  String get vipPlan => '尊享计划';
+
+  @override
+  String get introducerPhone => '介绍人手机号码(选填)';
+
+  @override
+  String get selectPayment => '选择付款方式';
+
+  @override
+  String get goToPay => '去付款';
+
+  @override
+  String get tabled => '提交';
+
+  @override
+  String get limitTime => '限时选购';
+
+  @override
+  String get paymentFailed => '支付失败';
+
+  @override
+  String get paymentSuccess => '支付成功';
+
+  @override
+  String get paymentSuccessTip => '支付成功！已为您自动登录';
+
+  @override
+  String get loadPaymentError => '无法加载支付方式';
+
+  @override
+  String get jumpPaymentPage => '正在跳转到支付页面...';
+
+  @override
+  String get paymentCancel => '支付已取消';
+
+  @override
+  String get createOrderError => '创建支付订单失败，请稍后再试';
+
+  @override
+  String get syncingPayment => '正在同步支付结果...';
+
+  @override
+  String get paymentProcessed => '支付处理中，请稍后检查账户状态';
+
+  @override
+  String get cantPostTip => '现已开启明星专属发布！立即去接明星订单，平台正式上线后将面向所有用户开放。';
+
+  @override
+  String get cantApplyTip => '您账户申请已受限制，请联系平台客服了解。';
+
+  @override
+  String get cantPostTitle => '暂不支持发布';
+
+  @override
+  String get cantApplyTitle => '暂不支持申请';
+
+  @override
+  String get postTipTitle => '发布合规提示';
+
+  @override
+  String get postTip => '根据国家《电子商务法》规定，本平台仅支持个人用户开展以下活动：\n\n· 销售自产农副产品或家庭手工业产品\n· 提供无需许可的个人便民劳务（如修理、家政等）\n· 进行零星小额交易\n\n请您确认您即将发布的内容是严格属于以上个人行为范畴。';
+
+  @override
+  String get postTipConfirm => '我确认并承诺本人为服务提供者，本次发布内容符合上述法律规定的个人豁免情形，信息真实，并愿承担由此产生的一切法律责任。';
+
+  @override
+  String get goToPost => '去发布';
+
+  @override
+  String get completeMystery => '完成盲盒';
+
+  @override
+  String get minimumTotal => '最低总额';
+
+  @override
+  String get mysteryHourlyWage => '盲盒时薪';
+
+  @override
+  String hourUnit(int hour) {
+    return '$hour小时';
+  }
+
+  @override
+  String personUnit(int person) {
+    return '$person人';
+  }
+
+  @override
+  String get submitApplication => '提交申请';
+
+  @override
+  String cantLess(int amount) {
+    return '不得低于盲盒总额 $amount';
+  }
+
+  @override
+  String get participants => '参与人数';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1677,7 +1782,7 @@ class L10nZhHk extends L10nZh {
   String get permission => '權限';
 
   @override
-  String get username10Char => '用戶名稱不可多於10個字元';
+  String get username15Char => '用戶名稱不可多於15個字元';
 
   @override
   String get username2Char => '用戶名稱不可少於2個字元';
@@ -3050,4 +3155,109 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get terminationTip3 => '操作后賬號信息無法恢復,請謹慎操作';
+
+  @override
+  String get registerUser => '注冊用戶';
+
+  @override
+  String get normalPlan => '普通計劃';
+
+  @override
+  String get vipPlan => '尊享計劃';
+
+  @override
+  String get introducerPhone => '介紹人手機號碼(選填)';
+
+  @override
+  String get selectPayment => '選擇付款方式';
+
+  @override
+  String get goToPay => '去付款';
+
+  @override
+  String get tabled => '提交';
+
+  @override
+  String get limitTime => '限時選購';
+
+  @override
+  String get paymentFailed => '支付失败';
+
+  @override
+  String get paymentSuccess => '支付成功';
+
+  @override
+  String get paymentSuccessTip => '支付成功！已為您自動登錄';
+
+  @override
+  String get loadPaymentError => '無法加載支付方式';
+
+  @override
+  String get jumpPaymentPage => '正在跳轉到支付頁面...';
+
+  @override
+  String get paymentCancel => '支付已取消';
+
+  @override
+  String get createOrderError => '創建支付訂單失敗，請稍後再試';
+
+  @override
+  String get syncingPayment => '正在同步支付結果...';
+
+  @override
+  String get paymentProcessed => '支付處理中，請稍後檢查賬戶狀態';
+
+  @override
+  String get cantPostTip => '現已開啓明星專屬發佈！立即去接明星訂單，平台正式上綫后將面向所有用戶開放。';
+
+  @override
+  String get cantApplyTip => '您賬戶申請已受限制，請聯係平台客服了解。';
+
+  @override
+  String get cantPostTitle => '暫不支持發佈';
+
+  @override
+  String get cantApplyTitle => '暫不支持申請';
+
+  @override
+  String get postTipTitle => '發佈合規提示';
+
+  @override
+  String get postTip => '根據國家《電子商務法》規定，本平臺僅支持個人用戶開展以下活動：\n\n· 銷售自產農副產品或家庭手工業產品\n· 提供無需許可的個人便民勞務（如修理、家政等）\n· 進行零星小額交易\n\n請您確認您即將發佈的內容是嚴格屬於以上個人行爲範疇。';
+
+  @override
+  String get postTipConfirm => '我確認並承諾本人爲服務提供者，本次發佈內容符合上述法律規定的個人豁免情形，信息真實，並願承擔由此產生的一切法律責任。';
+
+  @override
+  String get goToPost => '去發佈';
+
+  @override
+  String get completeMystery => '完成盲盒';
+
+  @override
+  String get minimumTotal => '最低總額';
+
+  @override
+  String get mysteryHourlyWage => '盲盒時薪';
+
+  @override
+  String hourUnit(int hour) {
+    return '$hour小時';
+  }
+
+  @override
+  String personUnit(int person) {
+    return '$person人';
+  }
+
+  @override
+  String get submitApplication => '提交申請';
+
+  @override
+  String cantLess(int amount) {
+    return '不得低于盲盒总额 $amount';
+  }
+
+  @override
+  String get participants => '參與人數';
 }
