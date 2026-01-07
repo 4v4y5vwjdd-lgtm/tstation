@@ -1631,6 +1631,18 @@ class L10nZh extends L10n {
 
   @override
   String get participants => '参与人数';
+
+  @override
+  String get mysteryFee => '盲盒费';
+
+  @override
+  String get mysteryDetail => '盲盒资料';
+
+  @override
+  String get pendingPayment => '待支付';
+
+  @override
+  String get mysteryNumber => '盲盒编号';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3260,4 +3272,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get participants => '參與人數';
+
+  @override
+  String get mysteryFee => '盲盒費';
+
+  @override
+  String get mysteryDetail => '盲盒資料';
+
+  @override
+  String get pendingPayment => '待支付';
+
+  @override
+  String get mysteryNumber => '盲盒編號';
 }

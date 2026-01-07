@@ -194,7 +194,7 @@ String formatPrice(num price){
   final doubleValue = price.toDouble();
   if (doubleValue == doubleValue.toInt()) {
     // 是整数，不显示小数部分
-    return '$currencySymbol${doubleValue.toInt()}';
+    return '${dotenv.env['CURRENCY']}$currencySymbol${doubleValue.toInt()}';
   } else {
     // 有小数，强制保留两位
     return '${dotenv.env['CURRENCY']}$currencySymbol${doubleValue.toStringAsFixed(2)}';

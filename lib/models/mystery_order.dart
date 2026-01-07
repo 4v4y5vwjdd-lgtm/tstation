@@ -24,7 +24,8 @@ class MysteryOrder {
       required this.applicant,
       required this.owner,
       required this.disputeContent,
-      required this.completedAt});
+      required this.completedAt,
+      required this.completedRemark});
 
   final int id;
   final int mysteryId;
@@ -44,6 +45,7 @@ class MysteryOrder {
   final String? disputeContent;
   final Partner? applicant; // 申请者
   final Partner? owner; // 发布者
+  final String? completedRemark;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     return MysteryOrder(
@@ -69,6 +71,7 @@ class MysteryOrder {
         owner: getOwnerJson(json) == null
             ? null
             : Partner.fromJson(getOwnerJson(json)!),
+        completedRemark: json['completed_remark'],
         disputeContent: json['dispute_content']);
   }
 
@@ -100,7 +103,8 @@ class MysteryOrder {
         owner: owner,
         disputeContent: disputeContent,
         completedAt: completedAt,
-        applicant: applicant // 如果传入了新状态就用新的，否则用旧的
+        applicant: applicant,
+        completedRemark: completedRemark // 如果传入了新状态就用新的，否则用旧的
         );
   }
 }

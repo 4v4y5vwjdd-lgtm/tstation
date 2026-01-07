@@ -21,10 +21,12 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../enums/service_type.dart';
 import '../../../models/mystery_order.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';
 import '../widgets/mystery_deal_record.dart';
+import '../widgets/mystery_order_detail_card.dart';
 
 
 /// Mystery Payment screen
@@ -99,36 +101,19 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
             child: Column(
               children: [
                 LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Text(
-                      widget.order.mysteryTitle ?? '',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppColor.primary,
-                      ),
-                    ),
-                  )
-                ),
+                  title: L10n.of(context)!.mysteryDetail,
+                    child: MysteryOrderDetailCard(
+                        title: widget.order.mysteryTitle ?? '',
+                        participants: widget.order.applicantCount,
+                        duration: widget.order.applicantTime,
+                        mode: ServiceType.fromId(widget.order.serviceType),
+                        content: widget.order.applicantContent ,
+                        requirements: widget.order.applicantRequire,
+                        showExtraDetails: true,)),
                 const SizedBox(
                   height: 10,
                 ),
-                LayoutBox(
+               /* LayoutBox(
                   title: '你选的发布者',
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12.0),
@@ -339,7 +324,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                       ],
                     ),
                   ),
-                ),
+                ),*/
                 const SizedBox(
                   height: 10,
                 ),
@@ -347,7 +332,6 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                   title: L10n.of(context)!.paymentDetails2,
                   subtitleWidget: GestureDetector(
                     onTap: () {
-                      // TODO may change
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) => const PaymentProcessDetailScreen(),
@@ -385,7 +369,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              L10n.of(context)!.taskFee,
+                              L10n.of(context)!.mysteryFee,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,

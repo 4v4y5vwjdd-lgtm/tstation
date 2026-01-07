@@ -109,7 +109,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
  // 更新申请的订单各个状态数量
   Widget? _orderBadgeContent(MysteryOrderStatus status) {
     int count = 0;
-    if(status == MysteryOrderStatus.settlement){
+    if(status == MysteryOrderStatus.confirm){
       if(_orderCount.keys.contains(MysteryOrderStatus.executing)){
         count += _orderCount[MysteryOrderStatus.executing]!;
       }
@@ -137,8 +137,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       if(_mOrderCount.keys.contains(MysteryOrderStatus.pending)){
         count += _mOrderCount[MysteryOrderStatus.pending]!;
       }
-      if(_mOrderCount.keys.contains(MysteryOrderStatus.settlement)){
-        count += _mOrderCount[MysteryOrderStatus.settlement]!;
+      if(_mOrderCount.keys.contains(MysteryOrderStatus.confirm)){
+        count += _mOrderCount[MysteryOrderStatus.confirm]!;
       }
       if(count == 0) return null;
       return _getBadgeContent(count);
@@ -1233,7 +1233,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '待支付'/*L10n.of(context)!.inProgress*/,
+                                            L10n.of(context)!.pendingPayment,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1280,7 +1280,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                             badgeContent: _orderBadgeContent(
-                                                MysteryOrderStatus.settlement)
+                                                MysteryOrderStatus.confirm)
                                         ),
                                       ),
                                       SizedBox(

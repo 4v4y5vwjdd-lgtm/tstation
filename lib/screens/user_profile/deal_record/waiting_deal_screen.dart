@@ -607,6 +607,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     const SizedBox(
                                       height: 8,
                                     ),
+                                    // TODO 显示完成证明
                                     GestureDetector(
                                       onTap: () {
                                         Navigator.of(context).push(

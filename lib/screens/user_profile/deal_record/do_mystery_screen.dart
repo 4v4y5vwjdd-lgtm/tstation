@@ -93,8 +93,8 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                   ),
                   tabs: _buildTab([
                   MysteryOrderStatus.applying.getLocalizedLabel(context),
-                    MysteryOrderStatus.executing.getLocalizedLabel(context),
-                    MysteryOrderStatus.settlement.getLocalizedLabel(context),
+                    MysteryOrderStatus.pending.getLocalizedLabel(context),
+                    MysteryOrderStatus.confirm.getLocalizedLabel(context),
                     MysteryOrderStatus.completed.getLocalizedLabel(context),
                     MysteryOrderStatus.debatable.getLocalizedLabel(context)
                     ])
@@ -123,7 +123,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                         ),
                       ),
                       offlineChild:
-                      // TODO 离线页面
+                      //  离线页面
                     const NoRecord()
                   ),
                 )

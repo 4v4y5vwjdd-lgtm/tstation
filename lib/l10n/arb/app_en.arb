@@ -549,5 +549,9 @@
       }
     }
   },
-  "participants": "participants"
+  "participants": "participants",
+  "mysteryFee": "Mystery Fee",
+  "mysteryDetail": "Mystery Detail",
+  "pendingPayment": "Pending Payment",
+  "mysteryNumber": "Mystery Number"
 }

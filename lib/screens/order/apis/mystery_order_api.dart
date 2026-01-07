@@ -32,6 +32,7 @@ class MysteryOrderApi{
   static const _getReceivedOrderStatusCountPath = '$_basePath/getReceivedOrderStatusCount';
   static const _submitDisputePath = '$_basePath/submitDispute';
   static const _cancelApplyPath = '$_basePath/cancelApply';
+  static const _getOrderById = '$_basePath/order';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -131,8 +132,12 @@ class MysteryOrderApi{
     return MysteryOrder.fromJson(res.data!['order']);
   }
 
-  static Future<MysteryOrder?> finished({required int orderId}) async{
-    var res = await Api().get(path: '$_finishedPath/$orderId');
+  // 进行中 ---> 待确认
+  static Future<MysteryOrder?> finished({required int orderId, required String completedRemark}) async{
+    final queries = {
+      'completed_remark': completedRemark
+    };
+    var res = await Api().get(path: '$_finishedPath/$orderId', queries: queries);
     if(res == null || !res.success) return null;
 
     return MysteryOrder.fromJson(res.data!['order']);
@@ -250,6 +255,16 @@ class MysteryOrderApi{
     } else {
       AppToast.alert(res?.message ?? '');
       return null;
+    }
+  }
+
+  static Future<MysteryOrder> getOrderById({required int orderId})async{
+    final res = await Api().get(path: '$_getOrderById/$orderId');
+    if(res?.success ?? false){
+      AppToast.success(res?.message??'');
+      return MysteryOrder.fromJson(res!.data!['order']);
+    }else{
+      throw Exception(res?.message ?? '');
     }
   }
 

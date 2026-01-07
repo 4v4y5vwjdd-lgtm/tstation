@@ -550,5 +550,9 @@
       }
     }
   },
-  "participants": "参与人数"
+  "participants": "参与人数",
+  "mysteryFee": "盲盒费",
+  "mysteryDetail": "盲盒资料",
+  "pendingPayment": "待支付",
+  "mysteryNumber": "盲盒编号"
 }

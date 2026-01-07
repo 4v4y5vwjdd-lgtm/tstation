@@ -26,6 +26,7 @@ import '../deal_record/application_selection/mystery_accept_screen.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
+import 'mystery_finish_screen.dart';
 import 'mystery_not_complete_screen.dart';
 GetIt _getIt = GetIt.instance;
 class MysteryOrderDetailScreen extends StatefulWidget {
@@ -284,7 +285,6 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                     // 5. 详细内容
                     _buildFullContentSection(widget.order),
 
-                    // 底部留白，给 FloatingActionButton 腾位置
                     const SizedBox(height: 100),
                   ],
                 ),
@@ -428,7 +428,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
       return const SizedBox.shrink();
     }
 
-    return Column(
+    return Padding(padding: EdgeInsets.symmetric(horizontal: 8), child:
+    Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -448,7 +449,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
             children: [
               if (hasContent) ...[
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     const Icon(Icons.description_outlined, size: 16, color: Colors.grey),
                     const SizedBox(width: 8),
@@ -464,7 +465,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
               ],
               if (hasRequire) ...[
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Icon(Icons.warning_amber_rounded, size: 16, color: AppColor.warning),
                     const SizedBox(width: 8),
@@ -481,7 +482,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
           ),
         ),
       ],
-    );
+    ),);
   }
   Widget _buildInfoRow({
     required IconData icon,
@@ -518,17 +519,9 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
       if(widget.isPublisher){
         return [
           _buildButton('确认完成', () async{
-            context.loaderOverlay.show();
-            try{
-              final newOrder = await MysteryOrderApi.finished(orderId: widget.order.id);
-              if(newOrder != null && mounted){
-                Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (context)=> const PostMysteryScreen(tabIndex: 2))
-                );
-              }
-            }finally {
-              if (mounted) context.loaderOverlay.hide();
-            }
+            Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (context)=> MysteryFinishScreen(id: widget.order.id))
+            );
           })
         ];
       }
@@ -536,7 +529,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
         return [];
       }
     }
-    else if(status == MysteryOrderStatus.settlement){
+    else if(status == MysteryOrderStatus.confirm){
       if(widget.isPublisher) {
         return [];
       } else{

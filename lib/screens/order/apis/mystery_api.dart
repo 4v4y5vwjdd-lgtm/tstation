@@ -219,4 +219,26 @@ class MysteryApi {
     return await Api().get(path: _checkLimitPath);
   }
 
+  // 根据id列表获取mysteryDeal
+  static Future<PaginatedData<List<MysteryDeal>>?> getDealsByIds( {
+    required List<dynamic> ids, required int page}) async{
+    Map<String, dynamic> payload = {
+      'ids': ids,
+      'page': page
+    };
+    var res = await Api().post(
+      path: '$_getDealsPath/ids',
+      payload: payload,
+    );
+    if(res?.success ?? false){
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
+      return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
+          [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
+      );
+    }else{
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
 }

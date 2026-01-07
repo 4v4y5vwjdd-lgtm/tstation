@@ -3227,6 +3227,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'participants'**
   String get participants;
+
+  /// No description provided for @mysteryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Fee'**
+  String get mysteryFee;
+
+  /// No description provided for @mysteryDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Detail'**
+  String get mysteryDetail;
+
+  /// No description provided for @pendingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Payment'**
+  String get pendingPayment;
+
+  /// No description provided for @mysteryNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Number'**
+  String get mysteryNumber;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

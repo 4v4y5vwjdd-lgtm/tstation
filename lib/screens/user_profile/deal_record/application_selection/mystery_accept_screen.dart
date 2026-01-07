@@ -862,9 +862,9 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
           // 2. 详细信息 Grid
           Row(
             children: [
-              Expanded(child: _buildInfoItem("服务人数", "${item.applicantCount}人")),
-              Expanded(child: _buildInfoItem("服务时长", item.applicantTime.toString())),
-              Expanded(child: _buildInfoItem("服务形式", ServiceType.fromId(item.serviceType).getLocalizedLabel(context))),
+              Expanded(child: _buildInfoItem('服务人数', "${item.applicantCount}人")),
+              Expanded(child: _buildInfoItem('服务时长', item.applicantTime.toString())),
+              Expanded(child: _buildInfoItem('服务形式', ServiceType.fromId(item.serviceType).getLocalizedLabel(context))),
             ],
           ),
 
@@ -883,7 +883,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("特殊要求:", style: TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.bold)),
+                  const Text('特殊要求:', style: TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
                     item.applicantRequire!,
@@ -906,7 +906,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("争议:", style: TextStyle(fontSize: 11, color:Colors.red, fontWeight: FontWeight.bold)),
+                  const Text('争议:', style: TextStyle(fontSize: 11, color:Colors.red, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
                     item.disputeContent!,
@@ -926,7 +926,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
               RichText(
                 text: TextSpan(
                   children: [
-                    const TextSpan(text: "申请报价: ", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                    const TextSpan(text: '申请报价: ', style: TextStyle(color: Colors.grey, fontSize: 12)),
                     TextSpan(
                         text: priceFormat(
                             price: widget.order.price,

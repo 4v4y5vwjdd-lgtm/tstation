@@ -1650,4 +1650,16 @@ class L10nEn extends L10n {
 
   @override
   String get participants => 'participants';
+
+  @override
+  String get mysteryFee => 'Mystery Fee';
+
+  @override
+  String get mysteryDetail => 'Mystery Detail';
+
+  @override
+  String get pendingPayment => 'Pending Payment';
+
+  @override
+  String get mysteryNumber => 'Mystery Number';
 }

@@ -37,7 +37,6 @@ class MysteryPayment {
   });
 
   static MysteryPayment fromJson(Map<String, dynamic> json) {
-    GetIt.instance.get<Logger>().d(json);
     try{
       return MysteryPayment(
           id: json['id'],
@@ -65,7 +64,7 @@ class MysteryPayment {
       path: '/api/mystery_payment/record/$orderId',
     );
     if (res?.success ?? false) {
-      GetIt.instance.get<Logger>().d(res!.data!['mysteryPayment']);
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryPayment']);
       if(res!.data!['mysteryPayment'] == null){
         return null;
       }

@@ -74,7 +74,7 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                 _buildTab([
                   MysteryOrderStatus.applying.getLocalizedLabel(context),
                   MysteryOrderStatus.executing.getLocalizedLabel(context),
-                  MysteryOrderStatus.settlement.getLocalizedLabel(context),
+                  MysteryOrderStatus.confirm.getLocalizedLabel(context),
                   MysteryOrderStatus.completed.getLocalizedLabel(context),
                   MysteryOrderStatus.debatable.getLocalizedLabel(context)
                 ]),
@@ -109,8 +109,8 @@ class _MysteryApplicantsScreenState extends State<MysteryApplicantsScreen> with 
                 ),
                 // Tab 1: 待结算 (status = 4)
                 ApplicantListTab(
-                  key:ValueKey(MysteryOrderStatus.settlement.id),
-                  status: MysteryOrderStatus.settlement.id,
+                  key:ValueKey(MysteryOrderStatus.confirm.id),
+                  status: MysteryOrderStatus.confirm.id,
                   mysteryId: widget.deal.id,
                   filters: _filters,
                   onCountChanged: (count) => setState(() => _totalApplicants = count),

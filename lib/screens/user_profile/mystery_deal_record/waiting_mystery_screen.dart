@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
+import '../../../enums/service_type.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
@@ -24,6 +25,7 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
@@ -37,6 +39,9 @@ import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/mystery_deal_record.dart';
+import '../widgets/mystery_order_detail_card.dart';
+import 'mystery_finish_screen.dart';
+import 'mystery_not_complete_screen.dart';
 
 
 /// For status: 14 (dealer waiting), 22 (doer doing), 23 (doer waiting confirmation) -- processing deal
@@ -347,7 +352,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             },
           ),
           title: Text(
-            widget.isApplicant ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+            widget.isApplicant ? L10n.of(context)!.takeMystery : L10n.of(context)!.sellMystery2,
             style: const TextStyle(
               fontSize: 18.0,
               color: Colors.white,
@@ -379,14 +384,13 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        '${L10n.of(context)!.transactionNumber}: ',
+                                        '${L10n.of(context)!.mysteryNumber}: ',
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 14,
                                         ),
                                       ),
                                       Text(
-                                        // TODO 改为order_id
                                         '${widget.payment?.orderId}',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
@@ -396,7 +400,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                       ),
                                     ],
                                   ),
-                                  if (widget.isApplicant) ...[
+                                  if (!widget.isApplicant) ...[
                                     const SizedBox(
                                       height: 5,
                                     ),
@@ -680,47 +684,21 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           ),
                         ],*/
                         LayoutBox(
-                          title: L10n.of(context)!.dealDetail,
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-                            margin: const EdgeInsets.only(bottom: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.03),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Text(
-                              widget.order.mysteryTitle ?? '',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppColor.primary,
-                              ),
-                            ),
-                          )/*MysteryDealRecord(
-                            deal: widget.order.mysteryId,
-                            disableDate: true,
-                            onTap: () async{
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewMysteryScreen(deal: widget.order.mysteryId, initFavorite: null,),
-                                ),
-                              );
-                            },
-                          )*/,
+                          title: L10n.of(context)!.mysteryDetail,
+                          child: MysteryOrderDetailCard(
+                              title: widget.order.mysteryTitle ?? '',
+                              participants: widget.order.applicantCount,
+                              duration: widget.order.applicantTime,
+                              mode: ServiceType.fromId(widget.order.serviceType),
+                              content: widget.order.applicantContent,
+                              requirements:widget.order.applicantRequire,
+                          ),
                         ),
                         const SizedBox(
                           height: 10,
                         ),
                         LayoutBox(
-                          title: widget.isApplicant ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
+                          title: widget.isApplicant ? L10n.of(context)!.dealer : L10n.of(context)!.doer,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                             child: Row(
@@ -838,7 +816,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                         ),
                                       ],
                                     ),
-                                    if (widget.order.orderStatus != MysteryOrderStatus.settlement.id) ...[
+                                    if (widget.order.orderStatus != MysteryOrderStatus.confirm.id) ...[
                                       const SizedBox(
                                         height: 5,
                                       ),
@@ -884,7 +862,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                               ),
                                             ),
                                             onPressed: () {
-                                              // TODO 争议
+                                              // TODO 提出取消
                                               /*dealDisputeDialog(
                                                 context: context,
                                                 order: widget.order,
@@ -897,7 +875,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                         ],
                                       ),
                                     ],
-                                    if (widget.isApplicant && widget.order.orderStatus == MysteryOrderStatus.settlement.id) ...[
+                                    if (widget.isApplicant && widget.order.orderStatus == MysteryOrderStatus.confirm.id) ...[
                                       const SizedBox(
                                         height: 5,
                                       ),
@@ -937,9 +915,17 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                                   ),
                                                 ),
                                               ),
-                                              onPressed: () {
+                                              onPressed: () async {
                                                 if (time == null) {
-                                                  // TODO 争议
+                                                  // TODO 提出未完成
+                                                  MysteryDeal deal = await MysteryApi.getDealById(id: widget.order.mysteryId);
+                                                  if(context.mounted ) {
+                                                    Navigator.of(context).push(
+                                                        MaterialPageRoute(
+                                                            builder: (context) =>MysteryNotCompleteScreen(order: widget.order, deal: deal,)
+                                                        )
+                                                    );
+                                                  }
                                                   /*dealDisputeDialog(
                                                     context: context,
                                                     order: widget.order,
@@ -1003,6 +989,8 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                   ),
                   onPressed: () async {
                     // TODO 提醒确认
+                    AppToast.success('已提醒对方');
+                    Navigator.of(context).pop();
                    /* await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
                       if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                         await Order.finishDealreminder(id: deal.id).then(
@@ -1074,7 +1062,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                   ),
                   onPressed: () async {
                     final GlobalKey formKey = GlobalKey<FormState>();
-                    //TODO 完成弹窗?
+                    // 完成弹窗
                     showPaymentVerifyDialog(
                         context: context,
                         title: L10n.of(context)!.completeMystery,
@@ -1120,11 +1108,11 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                     onPressed: () async {
                       if (time == null) {
                         // TODO 盲盒发布者完成页面?
-                        /*Navigator.of(context).push(
+                        Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
-                            builder: (context) => DoerFinishScreen(id: widget.order.id),
+                            builder: (context) => MysteryFinishScreen(id: widget.order.id),
                           ),
-                        );*/
+                        );
                       }
                     },
                   ),

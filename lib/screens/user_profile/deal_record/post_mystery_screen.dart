@@ -19,6 +19,7 @@ import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/mystery_payment.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
@@ -38,8 +39,10 @@ import '../../order/apis/mystery_order_api.dart';
 import '../../order/models/mystery_order_request.dart';
 import '../../order/mystery_order_screen.dart';
 import '../mystery_deal_record/mystery_application_selection_screen.dart';
+import '../mystery_deal_record/mystery_finish_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
+import '../mystery_deal_record/waiting_mystery_screen.dart';
 import '../widgets/mystery_deal_record.dart';
 import '../widgets/no_record.dart';
 import '../widgets/universal_order_detail_page.dart';
@@ -660,50 +663,66 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       int status, GlobalKey dialogFormKey, TextEditingController controller) {
     bool isExecuting = _getOrderStatusId(status) == MysteryOrderStatus.executing;
     bool isPending =  order.orderStatus == MysteryOrderStatus.pending.id;
-    bool isConfirm = order.orderStatus == MysteryOrderStatus.settlement.id;
+    bool isConfirm = order.orderStatus == MysteryOrderStatus.confirm.id;
     return UniversalOrderDetailPage(
       order: order,
       onTap: () async {
         //  跳转订单详情
-        try{
+        if(isPending){
           context.loaderOverlay.show();
-          final deal = await MysteryApi.getDealById(id: order.mysteryId);
-          if (context.mounted) {
-            context.loaderOverlay.hide();
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => MysteryOrderDetailScreen(
-                      order: order,
-                      isPublisher: true,
+          /*Navigator.of(context).push(MaterialPageRoute(
+                builder: (context) => MysteryApplicantsScreen(
                       deal: deal,
-                    )));
+                    )));*/
+          final newDealFuture = MysteryApi.getMysteryDetails(id: order.mysteryId);
+          final favoriteFuture =  MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId);
+          final favorite = await favoriteFuture;
+          final newDeal = await newDealFuture;
+          if(context.mounted && newDeal != null){
+            context.loaderOverlay.hide();
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (context) => ViewMysteryScreen(
+                  deal: newDeal,
+                  initFavorite: favorite,
+                  customButtonText: '待接单者支付',
+                  customButtonColor: AppColor.paragraph,
+                  customOnPressed: (){},
+                )));
           }
-        }finally{
-          if(context.mounted)context.loaderOverlay.hide();
+        }else if(isExecuting || isConfirm){
+          try{
+            context.loaderOverlay.show();
+            final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+            if (context.mounted) {
+              context.loaderOverlay.hide();
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) =>
+                          WaitingMysteryScreen(
+                          order: order,
+                          partner: order.applicant!,
+                          isApplicant: false,
+                          payment: payment,
+                          enableReminder: isConfirm,)));
+            }
+          }finally{
+            if(context.mounted)context.loaderOverlay.hide();
+          }
         }
       },
       actionButtons: [
         // 按钮1: 确认完成
         ElevatedButton(
           onPressed: isPending ? null : isConfirm ? null : () async {
-            //  调用确认完成 API
-            context.loaderOverlay.show();
-            final newOrder = await MysteryOrderApi.finished(orderId: order.id);
-            if (context.mounted) context.loaderOverlay.hide();
-            if (newOrder == null) {
-            } else {
-              setState(() {
-                _dataSources[status]?.removeAt(index);
-              });
-            }
+            Navigator.of(context).push(MaterialPageRoute(builder: (_)=>MysteryFinishScreen(id: order.id)));
           },
           style: (isPending || isConfirm) ? ElevatedButton.styleFrom(
             backgroundColor: AppColor.paragraph,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             minimumSize: const Size(0, 32),
           ): ElevatedButton.styleFrom(
-            backgroundColor: isExecuting ? AppColor.secondary : AppColor.primary,
+            backgroundColor: AppColor.primary,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             minimumSize: const Size(0, 32),
@@ -865,6 +884,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             : _dataSources[status]!.isEmpty
             ? const NoRecord()
             : ListView.builder(
+          padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
           controller: _scrollControllers[2],
           itemCount: _dataSources[status]!.length,
           itemBuilder: (context, index) {
@@ -900,6 +920,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             : _dataSources[status]!.isEmpty
             ? const NoRecord()
             : ListView.builder(
+          padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
           controller: _scrollControllers[3],
           itemCount: _dataSources[status]!.length,
           itemBuilder: (context, index) {
@@ -930,9 +951,10 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             : _dataSources[status]!.isEmpty
             ? const NoRecord()
             : ListView.separated(
+
           controller: _scrollControllers[4],
           itemCount: _dataSources[status]!.length,
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
           separatorBuilder: (c, i) => const SizedBox(height: 16),
           itemBuilder: (context, index) {
             MysteryOrder order = _dataSources[status]![index];

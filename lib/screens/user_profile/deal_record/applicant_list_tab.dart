@@ -12,6 +12,7 @@ import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../order/apis/mystery_order_api.dart';
+import '../mystery_deal_record/mystery_finish_screen.dart';
 import '../widgets/no_record.dart';
 import '../widgets/universal_order_detail_page.dart';
 
@@ -187,7 +188,9 @@ class ApplicantListTabState extends State<ApplicantListTab>
             text: '完成任务',
             color: AppColor.primary,
             onPressed: () => _handleAction(
-                () => MysteryOrderApi.finished(orderId: item.id),
+                () =>Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(builder: (context)=> MysteryFinishScreen(id: item.id))
+                ),
                 index,
                 '任务已完成'),
             outline: true),

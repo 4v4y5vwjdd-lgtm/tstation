@@ -62,7 +62,6 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     });
   }
 
-  // 模拟 API 请求 (带分页)
   Future<List<MysteryOrder>> _fetchApi(int page) async {
     final res = await MysteryOrderApi.getMyOrdersByStatus(status:widget.status, page:page);
     if(res == null){
@@ -75,16 +74,16 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   // 下拉刷新逻辑
   void _onRefresh() async {
     try {
-      _page = 1; // 重置页码
+      _page = 1;
       var newData = await _fetchApi(_page);
 
       if (mounted) {
         setState(() {
-          _dataList = newData; // 覆盖旧数据
+          _dataList = newData;
         });
-        _refreshController.refreshCompleted(); // 结束刷新状态
+        _refreshController.refreshCompleted();
 
-        // 重置上拉加载的状态（如果之前显示“没有更多”，刷新后需要重置为“还可以加载”）
+
         _refreshController.resetNoData();
       }
     } catch (e) {
@@ -183,7 +182,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             side: const BorderSide(color: Colors.grey),
           ),
-          child: const Text("取消申请", style: TextStyle(color: Colors.black54)),
+          child: const Text('取消申请', style: TextStyle(color: Colors.black54)),
         ),
       ];
     }
@@ -192,7 +191,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     else if (widget.status == MysteryOrderStatus.executing) {
       return [
         // 争议按钮
-        if(item.orderStatus == MysteryOrderStatus.settlement.id)
+        if(item.orderStatus == MysteryOrderStatus.confirm.id)
           OutlinedButton(
             onPressed: () async {
               MysteryDeal deal = await MysteryApi.getDealById(id: item.mysteryId);
@@ -206,15 +205,14 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             },
             style: OutlinedButton.styleFrom(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-              side:  BorderSide(color: AppColor.warning), // 争议用红色警示
+              side:  BorderSide(color: Colors.red),
             ),
-            child:  Text('争议'),
+            child:  Text(L10n.of(context)!.notComplete),
           ),
         const SizedBox(width: 8),
-        // 结算按钮
+        // 任务完成按钮
         ElevatedButton(
           onPressed: () {
-            // TODO: 调用结算 API
             _handleSettleOrder(item, index);
           },
           style: ElevatedButton.styleFrom(
@@ -242,7 +240,6 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         child: const Text('确认支付', style: TextStyle(color: Colors.black54)),
       ),];
     }
-    // 其他状态 (待执行、执行中、已完成) -> 暂时无按钮或保持默认
     return [];
   }
 
