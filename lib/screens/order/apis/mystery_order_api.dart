@@ -33,6 +33,7 @@ class MysteryOrderApi{
   static const _submitDisputePath = '$_basePath/submitDispute';
   static const _cancelApplyPath = '$_basePath/cancelApply';
   static const _getOrderById = '$_basePath/order';
+  static const _cancelOrderPath = '$_basePath/cancelOrder';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -224,6 +225,7 @@ class MysteryOrderApi{
     }
   }
 
+  // 取消申请
   static Future<MysteryOrder> cancelApply({required int orderId})async{
     final res = await Api().get(path: '$_cancelApplyPath/$orderId');
     if(res?.success ?? false){
@@ -234,6 +236,21 @@ class MysteryOrderApi{
     }
   }
 
+  // 取消订单
+  static Future<MysteryOrder> cancelOrder(
+      {required int orderId, String? comment, required String reasonId}) async {
+    final payload = {
+      'order_id': orderId,
+      'comment': comment,
+      'reason': reasonId
+    };
+    final res = await Api().post(path: _cancelOrderPath, payload: payload);
+    if (res?.success ?? false) {
+      return MysteryOrder.fromJson(res!.data!['order']);
+    } else {
+      throw Exception(res?.message ?? '');
+    }
+  }
 
   static Future<PaginatedData<List<MysteryApplicant>>?> getApplicantsData(
       {required int page, required int dealId}) async{
@@ -261,7 +278,6 @@ class MysteryOrderApi{
   static Future<MysteryOrder> getOrderById({required int orderId})async{
     final res = await Api().get(path: '$_getOrderById/$orderId');
     if(res?.success ?? false){
-      AppToast.success(res?.message??'');
       return MysteryOrder.fromJson(res!.data!['order']);
     }else{
       throw Exception(res?.message ?? '');

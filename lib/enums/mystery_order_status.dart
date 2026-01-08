@@ -10,7 +10,8 @@ enum MysteryOrderStatus{
   completed(5, 'Completed'), // 已完成
   debatable(6, 'Debatable'), // 有争议
   cancel(7, 'Cancel'), // 取消
-  failed(8, 'Failed'); // 订单失败
+  failed(8, 'Failed'), // 订单失败
+  withdraw(9, 'Withdraw'); // 取消申请
   final int id;
   final String label;
   const MysteryOrderStatus(this.id, this.label);

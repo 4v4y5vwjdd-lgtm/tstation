@@ -2,29 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/mystery_order.dart';
 
 class MysteryOrderDetailCard extends StatelessWidget {
-  final String title;
-  final int participants;
-  final int duration;
-  final ServiceType mode;
-  final String? content;       // 内容
-  final String? requirements; // 特殊要求
+  final MysteryOrder order;
   final bool showExtraDetails; // 统一控制内容和特殊要求的展示
 
   const MysteryOrderDetailCard({
     super.key,
-    required this.title,
-    required this.participants,
-    required this.duration,
-    required this.mode,
-    required this.content,
-    required this.requirements,
     this.showExtraDetails = true,
+    required this.order,
   });
 
   @override
   Widget build(BuildContext context) {
+    final title = order.mysteryTitle ?? '';
+    final participants = order.applicantCount;
+    final duration = order.applicantTime;
+    final mode = ServiceType.fromId(order.serviceType);
+    final content = order.applicantContent;
+    final requirements = order.applicantRequire;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -48,14 +45,11 @@ class MysteryOrderDetailCard extends StatelessWidget {
               ],
             ),
 
-            // 3. 内容详情 & 特殊要求 (统一控制)
             if (showExtraDetails) ...[
               const Divider(height: 32),
 
-              // 内容 (设定为不为空)
               _buildDataRow('内容', content ?? '', isVertical: true),
 
-              // 特殊要求 (判断是否为空)
               if (requirements != null && requirements!.trim().isNotEmpty) ...[
                 const SizedBox(height: 16),
                 _buildDataRow('特殊要求', requirements!,

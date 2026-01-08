@@ -686,12 +686,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                         LayoutBox(
                           title: L10n.of(context)!.mysteryDetail,
                           child: MysteryOrderDetailCard(
-                              title: widget.order.mysteryTitle ?? '',
-                              participants: widget.order.applicantCount,
-                              duration: widget.order.applicantTime,
-                              mode: ServiceType.fromId(widget.order.serviceType),
-                              content: widget.order.applicantContent,
-                              requirements:widget.order.applicantRequire,
+                             order: widget.order,
                           ),
                         ),
                         const SizedBox(
@@ -863,13 +858,13 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                             ),
                                             onPressed: () {
                                               // TODO 提出取消
-                                              /*dealDisputeDialog(
+                                              mysteryDisputeDialog(
                                                 context: context,
                                                 order: widget.order,
                                                 partner: widget.partner,
-                                                isOwner: widget.isOwner,
+                                                isOwner: widget.order.owner?.id == user.id,
                                                 notComplete: false,
-                                              );*/
+                                              );
                                             },
                                           ),
                                         ],
@@ -1107,7 +1102,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                     ),
                     onPressed: () async {
                       if (time == null) {
-                        // TODO 盲盒发布者完成页面?
+                        //  盲盒发布者完成页面
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
                             builder: (context) => MysteryFinishScreen(id: widget.order.id),

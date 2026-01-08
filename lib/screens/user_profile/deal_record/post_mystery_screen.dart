@@ -42,6 +42,7 @@ import '../mystery_deal_record/mystery_application_selection_screen.dart';
 import '../mystery_deal_record/mystery_finish_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
+import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import '../widgets/mystery_deal_record.dart';
 import '../widgets/no_record.dart';
@@ -743,16 +744,17 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           onTap: () async {
             try{
               context.loaderOverlay.show();
-              final deal = await MysteryApi.getDealById(id: order.id);
+              final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
               if (context.mounted) {
                 Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => MysteryOrderDetailScreen(
-                          order: order,
-                          isPublisher: true,
-                          deal: deal,
-                        )));
+                        builder: (_) =>
+                            MysteryReviewScreen(
+                            order: order,
+                            partner: order.applicant!,
+                            payment: payment,
+                            isOwner: true)));
               }
             }finally{
               if(context.mounted)context.loaderOverlay.hide();

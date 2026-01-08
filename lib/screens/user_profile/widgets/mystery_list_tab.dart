@@ -29,6 +29,7 @@ import '../mystery_deal_record/mystery_not_complete_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_payment_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
+import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import 'universal_order_detail_page.dart';
 
@@ -279,6 +280,26 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                   partner: order.owner!,
                   isApplicant: true,
                   payment: payment)));
+        }
+      };
+    }else if(widget.status == MysteryOrderStatus.completed){
+      return ()async{
+        try{
+          context.loaderOverlay.show();
+          final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+          if (context.mounted) {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) =>
+                        MysteryReviewScreen(
+                            order: order,
+                            partner: order.owner!,
+                            payment: payment,
+                            isOwner: false)));
+          }
+        }finally{
+          if(context.mounted)context.loaderOverlay.hide();
         }
       };
     }

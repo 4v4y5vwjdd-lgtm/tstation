@@ -677,6 +677,19 @@ class Order {
       return [];
     }
   }
+  static Future<List<dynamic>> getMysteryCancellationReason({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/reply/reason/cancel/mystery/$id',
+    );
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return [];
+    }
+  }
 
   static Future<List<dynamic>> getNotCompletedReason() async {
     var res = await Api().get(
