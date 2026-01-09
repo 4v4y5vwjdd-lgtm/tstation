@@ -6,6 +6,7 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -27,6 +28,7 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../widgets/screen/web_screen.dart';
 import '../order/apis/mystery_api.dart';
 import '../order/apis/mystery_order_api.dart';
 import '../order/mystery_order_screen.dart';
@@ -584,9 +586,16 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                      ),
                    ),),
                     TextButton(
-                      onPressed: () {
+                      onPressed: () async {
                         // TODO 贡献值中心
-
+                        final res = await Api().get(path: '/api/user/cvcenter');
+                        final url = res!.data!['url'];
+                        if(!context.mounted)return;
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => WebScreen(approvalUrl: url),
+                          ),
+                        );
                       },
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.zero,

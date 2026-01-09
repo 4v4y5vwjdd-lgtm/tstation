@@ -8,10 +8,14 @@ import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
 import '../../../config/definition.dart';
+import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/cancellation.dart';
+import '../../../models/mystery_order.dart';
+import '../../../models/mystery_payment.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
@@ -27,8 +31,12 @@ import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
 import '../../order/apis/mystery_order_api.dart';
+import '../mystery_deal_record/cancelled_mystery_screen.dart';
+import '../mystery_deal_record/completed_mystery_screen.dart';
+import '../mystery_deal_record/mystery_review_screen.dart';
 import '../widgets/cancel_record.dart';
 import '../widgets/deal_record.dart';
+import '../widgets/mystery_order_detail_card.dart';
 import '../widgets/no_record.dart';
 
 import 'review_screen.dart';
@@ -90,9 +98,6 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
 
   final User user = GetIt.instance.get<User>();
   Partner? partner;
-  final Map<OrderStatus, bool> _dealHasNext = {};
-  final Map<OrderStatus, bool> _mysteryHasNext = {};
-  final Map<OrderStatus, int> _mysteryPage = {};
 
   final List<bool> _selected = [true, false, false];
 
@@ -100,106 +105,34 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     if (_isFetching[status]!) return;
     _isFetching[status] = true;
     PaginatedData<List<dynamic>>? response;
-    List<dynamic> combinedData = [];
     try {
       if (context.mounted) {
-        /*response = status == OrderStatus.doerCancelDealing
-            ? await User.fetchCancellationHistory(
-                context,
-                isPost: false,
-                userId: widget.partnerId,
-                page: _page[status]!,
-                filter: filter ?? 'all',
-              )
-            : await User.fetchUserAcceptDealHistory(
-                context,
-                userId: widget.partnerId,
-                acceptStatus: status,
-                page: _page[status]!,
-                sort: status == OrderStatus.doerDone ? 'review' : null,
-              );*/
-        if(status == OrderStatus.doerCancelDealing){ // 取消
-          var orderResponse = await User.fetchCancellationHistory(
+        if (status == OrderStatus.doerCancelDealing) {
+          response = await User.fetchCancellationHistory(
             context,
             isPost: false,
             userId: widget.partnerId,
             page: _page[status]!,
             filter: filter ?? 'all',
           );
-          if (orderResponse != null) {
-            combinedData.addAll(orderResponse.data);
-            _dealHasNext[status] = orderResponse.hasNextPage();
-            _page[status] = _page[status]! + 1;
-          }
-          _mysteryHasNext[status] = false;
-        }
-      }else if(status == OrderStatus.doerDone){ // 成功
-        var res = await Future.wait([
-          _dealHasNext[status]! ?  User.fetchUserAcceptDealHistory(
-            context,
-            userId: widget.partnerId,
-            acceptStatus: status,
-            page: _page[status]!,
-            sort: status == OrderStatus.doerDone ? 'review' : null,
-          ) : Future.value(null),
-          _mysteryHasNext[status]!
-              ? MysteryOrderApi.getCompletedMysteryOrders(
-                  page: _mysteryPage[status]!, userId: widget.partnerId)
-              : Future.value(null)
-        ]);
-        if (res[0] != null) {
-          var dRes = res[0] as PaginatedData<List<dynamic>>;
-          combinedData.addAll(dRes.data);
-          _dealHasNext[status] = dRes.hasNextPage();
-          _page[status] = _page[status]! + 1;
-        }
-        // 处理盲盒结果
-        if (res[1] != null) {
-          var mRes = res[1] as PaginatedData<List<dynamic>>;
-          combinedData.addAll(mRes.data);
-          _mysteryHasNext[status] = mRes.hasNextPage();
-          _mysteryPage[status] = _mysteryPage[status]! + 1;
-        }
-      }else{ // 失败
-        var res = await Future.wait([
-          _dealHasNext[status]! ?  User.fetchUserAcceptDealHistory(
-            context,
-            userId: widget.partnerId,
-            acceptStatus: status,
-            page: _page[status]!,
-            sort: status == OrderStatus.doerDone ? 'review' : null,
-          ) : Future.value(null),
-          _mysteryHasNext[status]!
-              ? MysteryOrderApi.getFailedMysteryOrders(
-              page: _mysteryPage[status]!,
-              userId: widget.partnerId): Future.value(null)
-        ]);
-        if (res[0] != null) {
-          var dRes = res[0] as PaginatedData<List<dynamic>>;
-          combinedData.addAll(dRes.data);
-          _dealHasNext[status] = dRes.hasNextPage();
-          _page[status] = _page[status]! + 1;
-        }
-        // 处理盲盒结果
-        if (res[1] != null) {
-          var mRes = res[1] as PaginatedData<List<dynamic>>;
-          combinedData.addAll(mRes.data);
-          _mysteryHasNext[status] = mRes.hasNextPage();
-          _mysteryPage[status] = _mysteryPage[status]! + 1;
+        } else if (status == OrderStatus.doerDone) {
+          response = await User.getCompletedOrders(page: _page[status]!, isPost: false);
+        }else{
+          response = await User.getFailedOrders(page: _page[status]!);
         }
       }
-      // _response = response;
-      // if (_response != null) _records[status]!.addAll(_response!.data);
+      _response = response;
+      if (_response != null) _records[status]!.addAll(_response!.data);
       setState(() {
-        _records[status]!.addAll(combinedData);
-        /*_page.update(
+
+        _page.update(
           status,
           (value) => ++value,
           ifAbsent: () => 1,
-        )*/;
+        );
         _isFetching[status] = false;
       });
-      if (!_dealHasNext[status]! && !_mysteryHasNext[status]!) {
+      if (!(_response?.hasNextPage() ?? false)) {
         _refreshController[status]!.loadNoData();
       } else {
         _refreshController[status]!.loadComplete();
@@ -420,53 +353,66 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                       physics: const AlwaysScrollableScrollPhysics(),
                                       itemCount: _records[OrderStatus.doerDone]!.length,
                                       itemBuilder: (context, index) {
-                                        Order order = _records[OrderStatus.doerDone]![index];
-                                        return DealRecord(
-                                          order: order,
-                                          showBorder: true,
-                                          customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
-                                              DateTime(1980, 1, 1),
-                                          onTap: () async {
-                                            context.loaderOverlay.show();
-                                            Partner doer = order.finalApplicant!;
-                                            Review? review = await Order.getReview(recipientId: doer.id, dealId: order.id);
-                                            if ((review?.published ?? true) ||
-                                                user.id == review?.reviewerId ||
-                                                (user.id != review?.reviewerId && user.id != review?.recipientId)) {
-                                              if (!context.mounted) return;
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => CompletedDealScreen(
-                                                    order: order,
-                                                    review: review,
-                                                    doRecord: true,
-                                                  ),
-                                                ),
-                                              );
-                                            } else {
-                                              if (!context.mounted) return;
-                                              genericDialog(
-                                                context: context,
-                                                title: L10n.of(context)!.reviewFirst,
-                                                msg: L10n.of(context)!.checkAfterReview,
-                                                buttonText: L10n.of(context)!.goToReview,
-                                                onDismissed: () {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => ReviewScreen(
-                                                        order: order,
-                                                        partner: order.owner!,
-                                                        payment: order.payment,
-                                                        isOwner: user.id == order.owner!.id,
-                                                      ),
+                                        dynamic order = _records[OrderStatus.doerDone]![index];
+                                        if(order is Order){
+                                          return DealRecord(
+                                            order: order,
+                                            showBorder: true,
+                                            customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
+                                                DateTime(1980, 1, 1),
+                                            onTap: () async {
+                                              context.loaderOverlay.show();
+                                              Partner doer = order.finalApplicant!;
+                                              Review? review = await Order.getReview(recipientId: doer.id, dealId: order.id);
+                                              if ((review?.published ?? true) ||
+                                                  user.id == review?.reviewerId ||
+                                                  (user.id != review?.reviewerId && user.id != review?.recipientId)) {
+                                                if (!context.mounted) return;
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) => CompletedDealScreen(
+                                                      order: order,
+                                                      review: review,
+                                                      doRecord: true,
                                                     ),
-                                                  );
-                                                },
-                                              );
-                                            }
-                                            context.loaderOverlay.hide();
-                                          },
-                                        );
+                                                  ),
+                                                );
+                                              } else {
+                                                if (!context.mounted) return;
+                                                genericDialog(
+                                                  context: context,
+                                                  title: L10n.of(context)!.reviewFirst,
+                                                  msg: L10n.of(context)!.checkAfterReview,
+                                                  buttonText: L10n.of(context)!.goToReview,
+                                                  onDismissed: () {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (context) => ReviewScreen(
+                                                          order: order,
+                                                          partner: order.owner!,
+                                                          payment: order.payment,
+                                                          isOwner: user.id == order.owner!.id,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                );
+                                              }
+                                              context.loaderOverlay.hide();
+                                            },
+                                          );
+                                        }else{
+                                          return Column(
+                                            children: [
+                                              InkWell(
+                                                onTap: () => _handleMysteryOrderTap(order),
+                                                // 抽取盲盒点击逻辑
+                                                child: MysteryOrderDetailCard(
+                                                    order: order),
+                                              )
+                                            ],
+                                          );
+                                        }
                                       },
                                     ),
                         ),
@@ -494,31 +440,35 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                       physics: const AlwaysScrollableScrollPhysics(),
                                       itemCount: _records[OrderStatus.doerFail]!.length,
                                       itemBuilder: (context, index) {
-                                        Order order = _records[OrderStatus.doerFail]![index];
-                                        return DealRecord(
-                                          order: order,
-                                          showBorder: true,
-                                          onTap: () async {
-                                            context.loaderOverlay.show();
-                                            Payment? payment = await Payment.fetchPaymentDetails(
-                                              dealId: order.id,
-                                              doerId: order.finalApplicant!.id,
-                                            );
-                                            NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
-                                            if (!context.mounted) return;
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => FailedDealScreen(
-                                                  order: order,
-                                                  payment: payment,
-                                                  notCompleted: notCompleted!,
-                                                  isOwner: false,
+                                        dynamic order = _records[OrderStatus.doerFail]![index];
+                                        if(order is Order){
+                                          return DealRecord(
+                                            order: order,
+                                            showBorder: true,
+                                            onTap: () async {
+                                              context.loaderOverlay.show();
+                                              Payment? payment = await Payment.fetchPaymentDetails(
+                                                dealId: order.id,
+                                                doerId: order.finalApplicant!.id,
+                                              );
+                                              NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
+                                              if (!context.mounted) return;
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => FailedDealScreen(
+                                                    order: order,
+                                                    payment: payment,
+                                                    notCompleted: notCompleted!,
+                                                    isOwner: false,
+                                                  ),
                                                 ),
-                                              ),
-                                            );
-                                            context.loaderOverlay.hide();
-                                          },
-                                        );
+                                              );
+                                              context.loaderOverlay.hide();
+                                            },
+                                          );
+                                        }else{
+                                          return MysteryOrderDetailCard(order: order);
+                                        }
                                       },
                                     ),
                         ),
@@ -663,35 +613,17 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                         ],
                                       ),
                                     ),
-                                    for (var cancellation in _records[OrderStatus.doerCancelDealing]!) ...[
+                                    for (Cancellation cancellation in _records[OrderStatus.doerCancelDealing]!) ...[
                                       partner != null
                                           ? CancelRecord(
                                               cancellation: cancellation,
                                               user: partner!,
                                               onTap: () async {
-                                                context.loaderOverlay.show();
-                                                Order? order = await Order.getDealById(
-                                                  context: context,
-                                                  ids: cancellation.dealId,
-                                                );
-                                                Payment? payment = await Payment.fetchPaymentDetails(
-                                                  dealId: order!.id,
-                                                  doerId: widget.partnerId == cancellation.cancelUser.id
-                                                      ? cancellation.cancelUser.id
-                                                      : cancellation.partner.id,
-                                                );
-                                                if (!context.mounted) return;
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => CancelledDealScreen(
-                                                      order: order,
-                                                      payment: payment,
-                                                      cancellation: cancellation,
-                                                      userId: widget.partnerId,
-                                                    ),
-                                                  ),
-                                                );
-                                                context.loaderOverlay.hide();
+                                                if(cancellation.type == 'deal'){
+                                                  handleCancelDealOnTap(context, cancellation);
+                                                }else{
+                                                  handleCancelMysteryOnTap(context, cancellation);
+                                                }
                                               },
                                             )
                                           : Container()
@@ -742,5 +674,89 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
         ),
       ),
     );
+  }
+  Future<void> _handleMysteryOrderTap(MysteryOrder order) async {
+    context.loaderOverlay.show();
+    try {
+      var res = await Future.wait([
+        Order.getReview(recipientId: order.owner!.id, dealId: order.id),
+        MysteryPayment.fetchPaymentDetails(orderId: order.id)
+      ]);
+      Review? review = res[0] as Review?;
+      MysteryPayment? payment = res[1] as MysteryPayment?;
+      if(!mounted)return;
+      if (order.orderStatus == MysteryOrderStatus.complete.id) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CompletedMysteryScreen(
+              order: order,
+              review: review,
+              doRecord: true,
+              payment: payment,
+            ),
+          ),
+        );
+      } else {
+        // 如果未评价，跳转评价页面
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => MysteryReviewScreen(
+              order: order,
+              partner: order.applicant!,
+              payment: payment,
+              isOwner: false,
+            ),
+          ),
+        );
+      }
+    } finally {
+      context.loaderOverlay.hide();
+    }
+  }
+  Future<void> handleCancelDealOnTap(BuildContext context, Cancellation cancellation) async{
+    context.loaderOverlay.show();
+    Order? order = await Order.getDealById(
+      context: context,
+      ids: cancellation.dealId,
+    );
+    Payment? payment = await Payment.fetchPaymentDetails(
+      dealId: order!.id,
+      doerId: widget.partnerId == cancellation.cancelUser.id
+          ? cancellation.cancelUser.id
+          : cancellation.partner.id,
+    );
+    if (!context.mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CancelledDealScreen(
+          order: order,
+          payment: payment,
+          cancellation: cancellation,
+          userId: widget.partnerId,
+        ),
+      ),
+    );
+    context.loaderOverlay.hide();
+  }
+
+  Future<void> handleCancelMysteryOnTap(BuildContext context, Cancellation cancellation) async{
+    context.loaderOverlay.show();
+    MysteryOrder? order = await MysteryOrderApi.getOrderById(
+        orderId: cancellation.dealId
+    );
+    MysteryPayment? payment = await MysteryPayment.fetchPaymentDetails(
+      orderId: order.id,
+    );
+    if (!context.mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CancelledMysteryScreen(
+            order: order,
+            payment: payment,
+            cancellation: cancellation,
+            userId: widget.partnerId),
+      ),
+    );
+    context.loaderOverlay.hide();
   }
 }

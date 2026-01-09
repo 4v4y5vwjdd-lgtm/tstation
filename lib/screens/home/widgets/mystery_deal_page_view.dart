@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -7,7 +6,7 @@ import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
-import '../../../l10n/l10n.dart';
+import '../../../enums/mystery_deal_status.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
@@ -16,7 +15,6 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
-import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
 import '../../user_profile/deal_record/post_mystery_screen.dart'; // 建议引入用于图片缓存
@@ -181,11 +179,15 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                 favorite = await favoriteFuture;
               }
               final newDeal = await newDealFuture;
-              if (newDeal != null && mounted) {
+              if (newDeal != null && mounted ) {
                 context.loaderOverlay.hide();
-                Navigator.of(context).push(
+                if(newDeal.statusId == MysteryDealStatus.post.id) {
+                  Navigator.of(context).push(
                   MaterialPageRoute(builder: (context) => ViewMysteryScreen(deal: newDeal, initFavorite: favorite,)),
                 );
+                }else{
+                  genericDialog(context: context, title: '该盲盒已下架', msg: '该盲盒已下架');
+                }
               }
             } finally {
               if (mounted) context.loaderOverlay.hide();

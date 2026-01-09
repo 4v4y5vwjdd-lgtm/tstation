@@ -117,7 +117,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
           ScaffoldMessenger.of(this.context).showSnackBar(
             const SnackBar(content: Text('申请提交成功！等待审核')),
           );
-          Navigator.of(this.context).push(
+          Navigator.of(this.context).pushReplacement(
             MaterialPageRoute(
                 builder: (context) => const DoMysteryScreen(tabIndex: 0,)
             )

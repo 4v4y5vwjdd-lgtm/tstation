@@ -127,6 +127,7 @@ class MysteryApi {
   Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
     var res = await Api().get(path: _unpublishPath + id.toString());
     if(!(res?.success ?? false)){
+      AppToast.alert(res?.message ?? '无法取消刊登');
       return false;
     }else{
       if(context.mounted) {

@@ -108,7 +108,6 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('PayPal 支付')),
       body: WebViewWidget(controller: _controller),
     );
   }

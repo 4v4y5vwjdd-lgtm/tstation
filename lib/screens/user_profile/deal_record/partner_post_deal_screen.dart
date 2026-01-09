@@ -97,9 +97,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
   final List<bool> _canScroll = List.filled(2, false);
   final List<ScrollController> _scrollController = List.generate(2, (_) => ScrollController());
 
-  final Map<OrderStatus, bool> _dealHasNext = {};
-  final Map<OrderStatus, bool> _mysteryHasNext = {};
-  final Map<OrderStatus, int> _mysteryPage = {};
 
   final User user = GetIt.instance.get<User>();
   Partner? partner;
@@ -108,87 +105,35 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
 
   Future<void> _fetch(OrderStatus status, {String? filter}) async {
     if (_isFetching[status]!) return;
-    bool dealDone = !_dealHasNext[status]!;
-    bool mysteryDone = status == OrderStatus.dealerCancelDealing || !_mysteryHasNext[status]!;
-    if (dealDone && mysteryDone) {
-      _refreshController[status]!.loadNoData();
-      return;
-    }
+
     _isFetching[status] = true;
     PaginatedData<List<dynamic>>? response;
-    List<dynamic> combinedData = [];
     try {
       if (context.mounted) {
-        /*response = status == OrderStatus.dealerCancelDealing
+        response = status == OrderStatus.dealerCancelDealing
             ? await User.fetchCancellationHistory(
                 context,
                 userId: widget.partnerId,
                 page: _page[status]!,
                 filter: filter ?? 'all',
               )
-            : await User.fetchUserDealHistory(
-                context,
-                userId: widget.partnerId,
-                status: status,
+            : await User.getCompletedOrders(
                 page: _page[status]!,
                 sort: 'review',
-              );*/
-        if(status == OrderStatus.dealerCancelDealing){
-          var orderResponse = await User.fetchCancellationHistory(
-            context,
-            userId: widget.partnerId,
-            page: _page[status]!,
-            filter: filter ?? 'all',
-          );
-          if (orderResponse != null) {
-            combinedData.addAll(orderResponse.data);
-            _dealHasNext[status] = orderResponse.hasNextPage();
-            _page[status] = _page[status]! + 1;
-          }
-          _mysteryHasNext[status] = false;
-        }else{
-          final res= await Future.wait([
-            _dealHasNext[status]!?User.fetchUserDealHistory(
-              context,
-              userId: widget.partnerId,
-              status: status,
-              page: _page[status]!,
-              sort: 'review',
-            ): Future.value(null),
-            _mysteryHasNext[status]! ? MysteryOrderApi.getMyOrdersByStatus(
-                status: MysteryOrderStatus.complete,
-                page: _page[status]!,
-                sort: 'review') : Future.value(null),
-          ]);
-          if (res[0] != null) {
-            var dRes = res[0] as PaginatedData<List<dynamic>>;
-            combinedData.addAll(dRes.data);
-            _dealHasNext[status] = dRes.hasNextPage();
-            _page[status] = _page[status]! + 1;
-          }
-          // 处理盲盒结果
-          if (res[1] != null) {
-            var mRes = res[1] as PaginatedData<List<dynamic>>;
-            combinedData.addAll(mRes.data);
-            _mysteryHasNext[status] = mRes.hasNextPage();
-            _mysteryPage[status] = _mysteryPage[status]! + 1;
-          }
+              );
 
-        }
       }
-      // _response = response;
-      // _response = combinedData;
-      // if (_response != null) _records[status]!.addAll(_response!.data);
+      _response = response;
+      if (_response != null) _records[status]!.addAll(_response!.data);
       setState(() {
-        _records[status]!.addAll(combinedData);
-        /*_page.update(
+        _page.update(
           status,
           (value) => ++value,
           ifAbsent: () => 1,
-        );*/
+        );
         _isFetching[status] = false;
       });
-      if (!_dealHasNext[status]! && !_mysteryHasNext[status]!) {
+      if (!(_response?.hasNextPage() ?? false)) {
         _refreshController[status]!.loadNoData();
       } else {
         _refreshController[status]!.loadComplete();
@@ -211,9 +156,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       _selected[2] = false;
       _records[_currentPageStatus]!.clear();
       _isFetching[_currentPageStatus] = false;
-      _mysteryPage[_currentPageStatus] = 1;
-      _dealHasNext[_currentPageStatus] = true;
-      _mysteryHasNext[_currentPageStatus] = true;
       _page.update(
         _currentPageStatus,
         (value) => 1,
@@ -237,11 +179,6 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
 
   @override
   void initState() {
-    for (var status in OrderStatus.partnerPostStatuses) {
-      _dealHasNext[status] = true;
-      _mysteryHasNext[status] = true;
-      _mysteryPage[status] = 1;
-    }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       for (int i = 0; i < 2; i++) {
@@ -632,7 +569,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                                 if(cancellation.type == 'deal'){
                                                   handleCancelDealOnTap(context, cancellation);
                                                 }else{
-
+                                                  handleCancelMysteryOnTap(context, cancellation);
                                                 }
                                               },
                                             )

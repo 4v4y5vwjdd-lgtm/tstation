@@ -17,6 +17,7 @@ import '../utils/fileio.dart';
 
 import '../utils/misc.dart';
 import 'cancellation.dart';
+import 'mystery_order.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 import 'payment.dart';
@@ -226,6 +227,82 @@ class User {
     }
   }
 
+  static Future<PaginatedData<List<dynamic>>?> getCompletedOrders(
+      {
+        String? sort,
+        required int page,
+        bool isPost = true,
+      }) async {
+    try {
+      Map<String, String?> queries = {
+        'country_code': AppLocalization.currentCountryCode,
+        'page': page.toString(),
+        'isPost': isPost ? '1' : '0'
+      };
+      if (sort != null) {
+        queries['sort'] = sort;
+      }
+      var res = await Api().get(
+        path: '/api/user/orders/finish',
+        queries: queries,
+      );
+      if (res?.success ?? false) {
+        _logger.i(res!.data!['orders']);
+        return PaginatedData.fromDealResponse(
+          res!.data!['orders'],
+          [for (var order in res.data!['orders']['data'])
+            if(order['order_type'] == 'deal')
+              Order.fromJson(order)
+            else
+              MysteryOrder.fromJson(order)
+          ],
+        );
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return null;
+      }
+    } catch (e) {
+      _logger.e(e.toString(), error: e);
+      return null;
+    }
+  }
+  static Future<PaginatedData<List<dynamic>>?> getFailedOrders(
+      {
+        String? sort,
+        required int page,
+      }) async {
+    try {
+      Map<String, String?> queries = {
+        'country_code': AppLocalization.currentCountryCode,
+        'page': page.toString(),
+      };
+      if (sort != null) {
+        queries['sort'] = sort;
+      }
+      var res = await Api().get(
+        path: '/api/user/orders/failed',
+        queries: queries,
+      );
+      if (res?.success ?? false) {
+        _logger.i(res!.data!['orders']);
+        return PaginatedData.fromDealResponse(
+          res!.data!['orders'],
+          [for (var order in res.data!['orders']['data'])
+            if(order['order_type'] == 'deal')
+              Order.fromJson(order)
+            else
+              MysteryOrder.fromJson(order)
+          ],
+        );
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return null;
+      }
+    } catch (e) {
+      _logger.e(e.toString(), error: e);
+      return null;
+    }
+  }
 
   static Future<PaginatedData<List<Order>>?> fetchUserDealHistory(
     BuildContext context, {
