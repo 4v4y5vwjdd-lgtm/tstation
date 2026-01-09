@@ -1662,4 +1662,13 @@ class L10nEn extends L10n {
 
   @override
   String get mysteryNumber => 'Mystery Number';
+
+  @override
+  String get cvCenter => 'cvCenter';
+
+  @override
+  String get buyTime2 => 'Buy Time';
+
+  @override
+  String get takeTime => 'Take Time';
 }

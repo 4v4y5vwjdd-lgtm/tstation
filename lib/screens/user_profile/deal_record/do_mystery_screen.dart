@@ -95,7 +95,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                   MysteryOrderStatus.applying.getLocalizedLabel(context),
                     MysteryOrderStatus.pending.getLocalizedLabel(context),
                     MysteryOrderStatus.confirm.getLocalizedLabel(context),
-                    MysteryOrderStatus.completed.getLocalizedLabel(context),
+                    MysteryOrderStatus.rate.getLocalizedLabel(context),
                     MysteryOrderStatus.debatable.getLocalizedLabel(context)
                     ])
                 ),
@@ -117,7 +117,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                             MysteryListTab(status: MysteryOrderStatus.applying),
                             MysteryListTab(status: MysteryOrderStatus.pending), // 待支付
                             MysteryListTab(status: MysteryOrderStatus.executing),
-                            MysteryListTab(status: MysteryOrderStatus.completed),
+                            MysteryListTab(status: MysteryOrderStatus.rate),
                             MysteryListTab(status: MysteryOrderStatus.debatable)
                           ],
                         ),

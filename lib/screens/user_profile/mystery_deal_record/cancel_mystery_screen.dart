@@ -343,7 +343,7 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                         if(!context.mounted) return;
                         // 待确认或已完成 无法取消
                         if(order.orderStatus == MysteryOrderStatus.confirm.id || 
-                        order.orderStatus == MysteryOrderStatus.completed.id){
+                        order.orderStatus == MysteryOrderStatus.rate.id){
 
                             genericDialog(
                               context: context,

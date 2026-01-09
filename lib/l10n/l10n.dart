@@ -3251,6 +3251,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Mystery Number'**
   String get mysteryNumber;
+
+  /// No description provided for @cvCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'cvCenter'**
+  String get cvCenter;
+
+  /// No description provided for @buyTime2.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Time'**
+  String get buyTime2;
+
+  /// No description provided for @takeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Time'**
+  String get takeTime;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

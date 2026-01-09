@@ -1643,6 +1643,15 @@ class L10nZh extends L10n {
 
   @override
   String get mysteryNumber => '盲盒编号';
+
+  @override
+  String get cvCenter => '贡献值中心';
+
+  @override
+  String get buyTime2 => '买时间';
+
+  @override
+  String get takeTime => '接时间';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3284,4 +3293,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get mysteryNumber => '盲盒編號';
+
+  @override
+  String get cvCenter => '貢獻值中心';
+
+  @override
+  String get buyTime2 => '買時間';
+
+  @override
+  String get takeTime => '接時間';
 }

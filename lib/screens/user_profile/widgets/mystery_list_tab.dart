@@ -282,7 +282,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                   payment: payment)));
         }
       };
-    }else if(widget.status == MysteryOrderStatus.completed){
+    }else if(widget.status == MysteryOrderStatus.rate){
       return ()async{
         try{
           context.loaderOverlay.show();

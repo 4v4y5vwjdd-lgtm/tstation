@@ -554,5 +554,8 @@
   "mysteryFee": "盲盒费",
   "mysteryDetail": "盲盒资料",
   "pendingPayment": "待支付",
-  "mysteryNumber": "盲盒编号"
+  "mysteryNumber": "盲盒编号",
+  "cvCenter": "贡献值中心",
+  "buyTime2" : "买时间",
+  "takeTime": "接时间"
 }

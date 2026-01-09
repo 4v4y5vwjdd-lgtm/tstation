@@ -2010,7 +2010,7 @@ void mysteryDisputeDialog({
                   Navigator.of(context).pop();
                   final newOrder = await MysteryOrderApi.getOrderById(orderId: order.id);
                   if(!context.mounted)return;
-                  if(newOrder.orderStatus == MysteryOrderStatus.completed.id){
+                  if(newOrder.orderStatus == MysteryOrderStatus.rate.id){
                     genericDialog(
                       context: context,
                       title: L10n.of(context)!.cannotCancel,

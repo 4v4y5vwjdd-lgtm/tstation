@@ -553,5 +553,8 @@
   "mysteryFee": "Mystery Fee",
   "mysteryDetail": "Mystery Detail",
   "pendingPayment": "Pending Payment",
-  "mysteryNumber": "Mystery Number"
+  "mysteryNumber": "Mystery Number",
+  "cvCenter": "cvCenter",
+  "buyTime2" : "Buy Time",
+  "takeTime": "Take Time"
 }

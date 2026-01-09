@@ -25,6 +25,8 @@ class MysteryOrderApi{
   static const _acceptPath = '$_basePath/accept/';
   static const _getOrdersPath = '$_basePath/orders';
   static const _getMyOrdersByStatusPath = '$_basePath/myOrders';
+  static const _getAcceptOrderPath = '$_basePath/orders/accept';
+  static const _getFailedOrderPath = '$_basePath/orders/failed';
   static const _finishedPath = '$_basePath/finished';
   static const _doExecutingPath = '$_basePath/doExecuting';
   static const _settledPath = '$_basePath/settle';
@@ -106,13 +108,63 @@ class MysteryOrderApi{
 
  // 获取用户申请的所有订单(根据状态)
   static Future<PaginatedData<List<MysteryOrder>>?> getMyOrdersByStatus(
-  {required MysteryOrderStatus status, required int page}) async{
+  {required MysteryOrderStatus status, required int page, String? sort,}) async{
 
     final request = {
       'page':page.toString(),
     };
+    if(sort != null){
+      request['sort'] = sort;
+    }
     var res = await Api().get(
       path:'$_getMyOrdersByStatusPath/${status.id}',
+      queries:request,
+    );
+    if (res?.success ?? false) {
+      return PaginatedData.fromDealResponse(res!.data!['orders'], [
+        for (var mysteryOrder in res.data!['orders']['data'])
+          MysteryOrder.fromJson(mysteryOrder)
+      ]);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
+  // 获取我发布的已完成的盲盒
+  static Future<PaginatedData<List<MysteryOrder>>?> getCompletedMysteryOrders(
+      {required int page, required int userId}) async{
+
+    final request = {
+      'page':page.toString(),
+      'user_id': userId.toString()
+    };
+
+    var res = await Api().get(
+      path:_getAcceptOrderPath,
+      queries:request,
+    );
+    if (res?.success ?? false) {
+      return PaginatedData.fromDealResponse(res!.data!['orders'], [
+        for (var mysteryOrder in res.data!['orders']['data'])
+          MysteryOrder.fromJson(mysteryOrder)
+      ]);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+  // 获取我发布的已失败的盲盒
+  static Future<PaginatedData<List<MysteryOrder>>?> getFailedMysteryOrders(
+      {required int page, required int userId}) async{
+
+    final request = {
+      'page':page.toString(),
+      'user_id': userId.toString()
+    };
+
+    var res = await Api().get(
+      path:_getFailedOrderPath,
       queries:request,
     );
     if (res?.success ?? false) {

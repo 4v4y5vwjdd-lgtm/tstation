@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
@@ -11,9 +10,7 @@ import '../../../../enums/apply_status.dart';
 import '../../../../enums/network_status.dart';
 import '../../../../exceptions/no_internet_exception.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../models/order.dart';
 import '../../../../models/paginated_data.dart';
-import '../../../../models/partner.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
@@ -24,7 +21,6 @@ import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/network_aware.dart';
 import '../../../models/mystery_applicant.dart';
 import '../../../models/mystery_deal.dart';
-import '../../../models/mystery_order.dart';
 import '../../../utils/dialog.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/partner_details_screen.dart';

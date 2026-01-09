@@ -126,7 +126,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       case 2:
         return MysteryOrderStatus.executing; //  待完成
       case 3:
-        return MysteryOrderStatus.completed; // 已完成
+        return MysteryOrderStatus.rate; // 已完成
       case 4:
         return MysteryOrderStatus.debatable; // 有争议
       default:

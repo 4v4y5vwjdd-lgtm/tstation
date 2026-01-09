@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../utils/misc.dart';
 import 'partner.dart';
+import 'review.dart';
 
 /// 用于接收申请信息
 @immutable
@@ -25,6 +26,7 @@ class MysteryOrder {
       required this.owner,
       required this.disputeContent,
       required this.completedAt,
+      required this.reviews,
       required this.completedRemark});
 
   final int id;
@@ -46,6 +48,7 @@ class MysteryOrder {
   final Partner? applicant; // 申请者
   final Partner? owner; // 发布者
   final String? completedRemark;
+  final List<Review> reviews;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     return MysteryOrder(
@@ -55,8 +58,11 @@ class MysteryOrder {
         orderStatus: json['order_status'],
         createdAt:
             json['created_at'] == null ? null : toLocale(json['created_at']),
-        updatedAt: json['updated_at']==null ? null : toLocale(json['updated_at']),
-        completedAt: json['completed_at'] == null ? null : toLocale(json['completed_at']),
+        updatedAt:
+            json['updated_at'] == null ? null : toLocale(json['updated_at']),
+        completedAt: json['completed_at'] == null
+            ? null
+            : toLocale(json['completed_at']),
         price: json['price'],
         serviceType: json['service_type'],
         applicantType: json['applicant_type'],
@@ -72,6 +78,12 @@ class MysteryOrder {
             ? null
             : Partner.fromJson(getOwnerJson(json)!),
         completedRemark: json['completed_remark'],
+        reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
+            ? [
+                for (var review in json['reviews'] as List)
+                  Review.fromJson(review)
+              ]
+            : [],
         disputeContent: json['dispute_content']);
   }
 
@@ -104,6 +116,7 @@ class MysteryOrder {
         disputeContent: disputeContent,
         completedAt: completedAt,
         applicant: applicant,
+        reviews: reviews,
         completedRemark: completedRemark // 如果传入了新状态就用新的，否则用旧的
         );
   }

@@ -5,13 +5,17 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/mystery_order.dart';
+import '../../../models/mystery_payment.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/review.dart';
 import '../../../models/translation.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
+import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/static_records/completed_deal_screen.dart';
+import '../mystery_deal_record/completed_mystery_screen.dart';
 
 class RatingRecord extends StatefulWidget {
   final Review review;
@@ -55,22 +59,44 @@ class _RatingRecordState extends State<RatingRecord> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        context.loaderOverlay.show();
-        await Order.getDealById(
-          context: context,
-          ids: widget.review.dealId,
-        ).then((deal) {
+        if(widget.review.type == 'deal'){
+          context.loaderOverlay.show();
+          await Order.getDealById(
+            context: context,
+            ids: widget.review.dealId,
+          ).then((deal) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => CompletedDealScreen(
+                  order: deal,
+                  review: widget.review,
+                  doRecord: !widget.isPost,
+                ),
+              ),
+            );
+            context.loaderOverlay.hide();
+          });
+        }else{
+          context.loaderOverlay.show();
+          final res = await Future.wait([
+            MysteryOrderApi.getOrderById(orderId: widget.review.dealId),
+            MysteryPayment.fetchPaymentDetails(orderId: widget.review.dealId)
+          ]);
+          var order = res[0] as MysteryOrder;
+          var payment = res[1] as MysteryPayment;
+          if(!context.mounted)return ;
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (context) => CompletedDealScreen(
-                order: deal,
+              builder: (context) => CompletedMysteryScreen(
+                order: order,
                 review: widget.review,
-                doRecord: !widget.isPost,
+                doRecord: widget.isPost,
+                payment: payment,
               ),
             ),
           );
           context.loaderOverlay.hide();
-        });
+        }
       },
       child: Container(
         alignment: Alignment.center,

@@ -26,6 +26,7 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
+import '../../order/apis/mystery_order_api.dart';
 import '../widgets/cancel_record.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
@@ -89,6 +90,9 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
 
   final User user = GetIt.instance.get<User>();
   Partner? partner;
+  final Map<OrderStatus, bool> _dealHasNext = {};
+  final Map<OrderStatus, bool> _mysteryHasNext = {};
+  final Map<OrderStatus, int> _mysteryPage = {};
 
   final List<bool> _selected = [true, false, false];
 
@@ -96,9 +100,10 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     if (_isFetching[status]!) return;
     _isFetching[status] = true;
     PaginatedData<List<dynamic>>? response;
+    List<dynamic> combinedData = [];
     try {
       if (context.mounted) {
-        response = status == OrderStatus.doerCancelDealing
+        /*response = status == OrderStatus.doerCancelDealing
             ? await User.fetchCancellationHistory(
                 context,
                 isPost: false,
@@ -112,19 +117,89 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                 acceptStatus: status,
                 page: _page[status]!,
                 sort: status == OrderStatus.doerDone ? 'review' : null,
-              );
+              );*/
+        if(status == OrderStatus.doerCancelDealing){ // 取消
+          var orderResponse = await User.fetchCancellationHistory(
+            context,
+            isPost: false,
+            userId: widget.partnerId,
+            page: _page[status]!,
+            filter: filter ?? 'all',
+          );
+          if (orderResponse != null) {
+            combinedData.addAll(orderResponse.data);
+            _dealHasNext[status] = orderResponse.hasNextPage();
+            _page[status] = _page[status]! + 1;
+          }
+          _mysteryHasNext[status] = false;
+        }
+      }else if(status == OrderStatus.doerDone){ // 成功
+        var res = await Future.wait([
+          _dealHasNext[status]! ?  User.fetchUserAcceptDealHistory(
+            context,
+            userId: widget.partnerId,
+            acceptStatus: status,
+            page: _page[status]!,
+            sort: status == OrderStatus.doerDone ? 'review' : null,
+          ) : Future.value(null),
+          _mysteryHasNext[status]!
+              ? MysteryOrderApi.getCompletedMysteryOrders(
+                  page: _mysteryPage[status]!, userId: widget.partnerId)
+              : Future.value(null)
+        ]);
+        if (res[0] != null) {
+          var dRes = res[0] as PaginatedData<List<dynamic>>;
+          combinedData.addAll(dRes.data);
+          _dealHasNext[status] = dRes.hasNextPage();
+          _page[status] = _page[status]! + 1;
+        }
+        // 处理盲盒结果
+        if (res[1] != null) {
+          var mRes = res[1] as PaginatedData<List<dynamic>>;
+          combinedData.addAll(mRes.data);
+          _mysteryHasNext[status] = mRes.hasNextPage();
+          _mysteryPage[status] = _mysteryPage[status]! + 1;
+        }
+      }else{ // 失败
+        var res = await Future.wait([
+          _dealHasNext[status]! ?  User.fetchUserAcceptDealHistory(
+            context,
+            userId: widget.partnerId,
+            acceptStatus: status,
+            page: _page[status]!,
+            sort: status == OrderStatus.doerDone ? 'review' : null,
+          ) : Future.value(null),
+          _mysteryHasNext[status]!
+              ? MysteryOrderApi.getFailedMysteryOrders(
+              page: _mysteryPage[status]!,
+              userId: widget.partnerId): Future.value(null)
+        ]);
+        if (res[0] != null) {
+          var dRes = res[0] as PaginatedData<List<dynamic>>;
+          combinedData.addAll(dRes.data);
+          _dealHasNext[status] = dRes.hasNextPage();
+          _page[status] = _page[status]! + 1;
+        }
+        // 处理盲盒结果
+        if (res[1] != null) {
+          var mRes = res[1] as PaginatedData<List<dynamic>>;
+          combinedData.addAll(mRes.data);
+          _mysteryHasNext[status] = mRes.hasNextPage();
+          _mysteryPage[status] = _mysteryPage[status]! + 1;
+        }
       }
-      _response = response;
-      if (_response != null) _records[status]!.addAll(_response!.data);
+      // _response = response;
+      // if (_response != null) _records[status]!.addAll(_response!.data);
       setState(() {
-        _page.update(
+        _records[status]!.addAll(combinedData);
+        /*_page.update(
           status,
           (value) => ++value,
           ifAbsent: () => 1,
-        );
+        )*/;
         _isFetching[status] = false;
       });
-      if (!_response!.hasNextPage()) {
+      if (!_dealHasNext[status]! && !_mysteryHasNext[status]!) {
         _refreshController[status]!.loadNoData();
       } else {
         _refreshController[status]!.loadComplete();

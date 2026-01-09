@@ -212,7 +212,7 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                               ),
                             );
                           }
-                        }else if(order.orderStatus == MysteryOrderStatus.completed.id){
+                        }else if(order.orderStatus == MysteryOrderStatus.rate.id){
                           if(!context.mounted)return ;
                           genericDialog(
                             context: context,

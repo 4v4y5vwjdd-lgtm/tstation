@@ -268,7 +268,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                       const SizedBox(
                                         width: 5,
                                       ),
-                                      TextButton(
+                                      /*TextButton(
                                         onPressed: () {},
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
@@ -290,7 +290,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                             ),
                                           ),
                                         ),
-                                      ),
+                                      ),*/
                                     ],
                                   )
                                 ],
