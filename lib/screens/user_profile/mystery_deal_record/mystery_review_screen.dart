@@ -308,7 +308,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                     height: 10,
                   ),
                   LayoutBox(
-                    title: '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer}',
+                    title: '${L10n.of(context)!.rate}${widget.isOwner ? L10n.of(context)!.dealer : L10n.of(context)!.doer}',
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(0, 5, 0, 8),
                       child: Column(
