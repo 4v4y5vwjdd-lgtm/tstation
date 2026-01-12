@@ -6,7 +6,8 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:deal5deal.com</string>
+		<string>applinks:tstation.hk</string>
+		<string>applinks:jbjhk.tstation.hk</string>
 		<string>applinks:jiebujie.cn</string>
 		<string>applinks:www.jiebujie.cn</string>
 	</array>

@@ -43,7 +43,7 @@
 			<string>com.jiebujie.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>jiebujie</string>
+				<string>jbjhk</string>
 			</array>
 		</dict>
 	</array>

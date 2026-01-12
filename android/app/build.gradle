@@ -1,5 +1,8 @@
 plugins {
     id "com.android.application"
+    // START: FlutterFire Configuration
+    id 'com.google.gms.google-services'
+    // END: FlutterFire Configuration
     id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
     id 'com.google.android.libraries.mapsplatform.secrets-gradle-plugin'
@@ -64,7 +67,7 @@ android {
         applicationId "com.jiebujie.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        minSdkVersion 21 // 'google_maps_flutter' requires <= 20
+        minSdkVersion 23 // 'google_maps_flutter' requires <= 20
 
         // Storage permission for Android 13 or higher
         // See: https://github.com/flutter-package/images_picker/issues/92#issuecomment-1291927993

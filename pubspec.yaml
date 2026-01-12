@@ -86,6 +86,12 @@ dependencies:
   url_launcher: ^6.1.10
   workmanager: ^0.7.0
   webview_flutter: ^4.10.0
+  firebase_core: ^3.4.0 # Core Firebase package (MANDATORY)
+  firebase_app_check: ^0.3.2+10
+  firebase_auth: ^5.2.0     # Firebase Authentication
+  cloud_firestore: ^5.2.0   # Cloud Firestore Database
+  firebase_storage: ^12.1.0 # Firebase Storage
+  firebase_messaging: ^15.1.0 # Firebase Push Notifications
 
 dev_dependencies:
   dependency_validator: ^5.0.3

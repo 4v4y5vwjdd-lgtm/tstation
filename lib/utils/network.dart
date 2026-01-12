@@ -98,6 +98,7 @@ void handleDeepLink(Uri deepLink) async {
     }
     print('All Parameters: $queryParams');
   }
+
   final User user = _getIt.get<User>();
   final path = deepLink.path;
   await waitUntil(() => Global.initialized);
@@ -200,6 +201,7 @@ void handleDeepLink(Uri deepLink) async {
       });
     }
   }
+
   if (path.startsWith('/user/')) {
     final userId = path.split('/').last;
     Partner? partner = await Partner.fetchPartnerById(int.parse(userId));
