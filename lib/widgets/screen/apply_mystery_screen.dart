@@ -8,12 +8,15 @@ import 'package:get_it/get_it.dart';
 import 'package:path/path.dart';
 
 import '../../enums/applicant_type.dart';
+import '../../enums/mystery_deal_status.dart';
 import '../../enums/service_type.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
+import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_order_api.dart';
 import '../../screens/user_profile/deal_record/do_mystery_screen.dart';
+import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 
@@ -99,6 +102,11 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
       _isSubmitting = true;
     });
 
+    final newDeal = await MysteryApi.getDealById(id: widget.order.id);
+    if(newDeal.statusId != MysteryDealStatus.post.id){
+      if(!mounted)return;
+      genericDialog(context: this.context, title: '买盲盒失败', msg: '该盲盒已下架', onDismissed: ()=>Navigator.of(this.context).pop());
+    }
     final body = MysteryOrderApi.makeRequestForApply(
         widget.order.id,
         _user.id ?? 0,

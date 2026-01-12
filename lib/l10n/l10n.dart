@@ -3269,6 +3269,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Take Time'**
   String get takeTime;
+
+  /// No description provided for @buyService.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy service'**
+  String get buyService;
+
+  /// No description provided for @missionList.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission List'**
+  String get missionList;
+
+  /// No description provided for @serviceList.
+  ///
+  /// In en, this message translates to:
+  /// **'Service List'**
+  String get serviceList;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

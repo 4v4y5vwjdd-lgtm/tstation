@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/mystery_deal_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
@@ -33,6 +34,7 @@ class MysteryApi {
   /// 发布盲盒任务
   /// post mystery boxes Deal
   static Future<int> postDeal(RequestBody body) {
+    body['country_code'] = AppLocalization.currentCountryCode;
     return  _requestMysteryDeal(_postPath, body);
   }
 

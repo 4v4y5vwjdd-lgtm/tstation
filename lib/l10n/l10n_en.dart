@@ -1671,4 +1671,13 @@ class L10nEn extends L10n {
 
   @override
   String get takeTime => 'Take Time';
+
+  @override
+  String get buyService => 'Buy service';
+
+  @override
+  String get missionList => 'Mission List';
+
+  @override
+  String get serviceList => 'Service List';
 }

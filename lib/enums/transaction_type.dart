@@ -2,8 +2,8 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 
 enum TransactionType {
-  accept,
-  complete,
+  accept,   // 支付
+  complete, // 收款
   refund,
   withdrawn;
 

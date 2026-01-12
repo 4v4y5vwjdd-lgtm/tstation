@@ -38,6 +38,7 @@ import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
 import 'appbar.dart';
+import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -108,6 +109,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future.delayed(const Duration(milliseconds: 250));
+
+      await _checkAppVersion();
+
       if (_user.isLoggedIn) {
         await _user.updateUserStatus();
         if (_user.banned) {
@@ -801,6 +805,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       _currentIndex = index;
       Global.notificationCount = await DealNotification.count();
       if (mounted) setState(() {});
+    }
+  }
+  Future<void> _checkAppVersion() async {
+    try {
+      bool needsUpdate = await SimpleVersionChecker.isUpdateAvailable();
+      if (needsUpdate && mounted) {
+        SimpleVersionChecker.showUpdateDialog(context);
+      }
+    } catch (e) {
+      debugPrint('版本检查失败: $e');
     }
   }
 }

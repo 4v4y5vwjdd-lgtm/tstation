@@ -1,3 +1,4 @@
+/*
 enum SalaryType{
   daily(1, 'daily'),
   hourly(2, 'hourly');
@@ -11,4 +12,4 @@ enum SalaryType{
     return SalaryType.hourly;
   }
 
-}
+}*/

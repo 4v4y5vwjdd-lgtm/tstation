@@ -75,7 +75,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
       context.loaderOverlay.show();
       List criteria = [];
 
-      if (widget.isOwner) {
+      if (!widget.isOwner) {
         criteria = Review.criteriaNames!['do']!;
       } else {
         criteria = Review.criteriaNames!['post']!;
@@ -301,7 +301,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                     height: 10,
                   ),
                   LayoutBox(
-                    title: L10n.of(context)!.dealDetail,
+                    title: L10n.of(context)!.mysteryDetail,
                     child: MysteryOrderDetailCard(order: widget.order),
                   ),
                   const SizedBox(

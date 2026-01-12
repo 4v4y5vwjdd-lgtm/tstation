@@ -1093,7 +1093,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '已完成',
+                                            L10n.of(context)!.pRate,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1345,7 +1345,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '已完成',
+                                            L10n.of(context)!.pRate,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,

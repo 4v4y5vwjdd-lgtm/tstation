@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
@@ -54,7 +55,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   }
 
   Future<void> _selectDate(BuildContext context, DateTime initialValue) async {
-    DateTime? picked;
+    DateTime? picked = initialValue;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -136,6 +137,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
+      GetIt.instance.get<Logger>().i(e.toString());
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }

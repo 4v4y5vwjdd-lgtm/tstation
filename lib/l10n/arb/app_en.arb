@@ -556,5 +556,8 @@
   "mysteryNumber": "Mystery Number",
   "cvCenter": "cvCenter",
   "buyTime2" : "Buy Time",
-  "takeTime": "Take Time"
+  "takeTime": "Take Time",
+  "buyService": "Buy service",
+  "missionList": "Mission List",
+  "serviceList": "Service List"
 }

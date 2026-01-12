@@ -337,14 +337,16 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                   labelPadding: EdgeInsets.zero,
                   indicatorColor: AppColor.secondary,
                   controller: _tabController,
+                  labelColor: AppColor.secondary,
+                  unselectedLabelColor: AppColor.paragraph,
                   tabs: [
-                    // MAY_CHANGE tab文本
+                    //  tab文本
                     Tab(
                       child: Text(
-                        '盲盒',
+                        L10n.of(context)!.serviceList,
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColor.paragraph,
+
                         ),
                         softWrap: false,
                         overflow: TextOverflow.fade,
@@ -352,10 +354,9 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                     ),
                     Tab(
                       child: Text(
-                        '任务',
+                        L10n.of(context)!.missionList,
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColor.paragraph,
                         ),
                         softWrap: false,
                         overflow: TextOverflow.fade,

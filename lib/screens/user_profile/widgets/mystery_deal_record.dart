@@ -161,7 +161,7 @@ class MysteryDealRecord extends StatelessWidget {
                             const SizedBox(
                               height: 5,
                             ),
-                            if (deal.details != null) ...[
+                            /*if (deal.details != null) ...[
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
                                 child: Text(
@@ -175,7 +175,7 @@ class MysteryDealRecord extends StatelessWidget {
                               const SizedBox(
                                 height: 5,
                               ),
-                            ],
+                            ],*/
                             if (!disableUsername)
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
@@ -349,7 +349,7 @@ class MysteryDealRecord extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    if (deal.details != null) ...[
+                                    /*if (deal.details != null) ...[
                                       const SizedBox(
                                         height: 5,
                                       ),
@@ -363,7 +363,7 @@ class MysteryDealRecord extends StatelessWidget {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                    ],
+                                    ],*/
                                     const SizedBox(
                                       height: 5,
                                     ),
@@ -457,9 +457,7 @@ class MysteryDealRecord extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                if (applied(deal.applicantsId, user.id) &&
-                                    deal.finalApplicant != null &&
-                                    deal.finalApplicant!.id != user.id) ...[
+                                /*if () ...[
                                   Text(
                                     L10n.of(context)!.waitingCandidate,
                                     style: TextStyle(
@@ -470,7 +468,7 @@ class MysteryDealRecord extends StatelessWidget {
                                   const SizedBox(
                                     width: 10,
                                   ),
-                                ],
+                                ],*/
                                 for (int i = 0;
                                     i < buttonsOnPressed!.length;
                                     i++) ...[

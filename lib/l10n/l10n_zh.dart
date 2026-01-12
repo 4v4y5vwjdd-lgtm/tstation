@@ -295,7 +295,7 @@ class L10nZh extends L10n {
 
   @override
   String finishTimeLimit(Object mins) {
-    return '$mins分钟后<完成任务>按钮才显示，如$mins分钟内已完成任务可联络发单者确认。';
+    return '$mins分钟后<完成任务>按钮才显示，如$mins分钟内已完成任务可联络买单者确认。';
   }
 
   @override
@@ -326,7 +326,7 @@ class L10nZh extends L10n {
   String get considerBeforeSubmitting => '请考虑才递交';
 
   @override
-  String get submit => '递交';
+  String get submit => '提交';
 
   @override
   String get selectReasonException => '请选择原因';
@@ -808,7 +808,7 @@ class L10nZh extends L10n {
   String get failedToRetrieve => '无法取得记录';
 
   @override
-  String get dealer => '发单者';
+  String get dealer => '买单者';
 
   @override
   String get noDetailComment => '没有详细说明';
@@ -832,7 +832,7 @@ class L10nZh extends L10n {
   String get startTime => '开始时间';
 
   @override
-  String get dealerReview => '发单者评价';
+  String get dealerReview => '买单者评价';
 
   @override
   String get doerReview => '接单者评价';
@@ -859,7 +859,7 @@ class L10nZh extends L10n {
   String get dealerWaitingRespondTip => '请耐心等待接单者回应，若接单者超时未回应，系统将自动确认任务失败。';
 
   @override
-  String get doerWaitingRespondTip => '请耐心等待发单者回应，若发单者超时未回应，系统将自动确认任务完成。';
+  String get doerWaitingRespondTip => '请耐心等待买单者回应，若买单者超时未回应，系统将自动确认任务完成。';
 
   @override
   String waitingRespond(Object partner) {
@@ -1172,7 +1172,7 @@ class L10nZh extends L10n {
   String get newVersionDeal => '任务有更新的版本';
 
   @override
-  String get dealerEdited => '发单者更改了任务资料';
+  String get dealerEdited => '买单者更改了任务资料';
 
   @override
   String get cantEdit => '未能编辑';
@@ -1270,7 +1270,7 @@ class L10nZh extends L10n {
   String get doerFinished => '接单者已完成任务';
 
   @override
-  String get dealerConfirmed => '发单者已确认完成';
+  String get dealerConfirmed => '买单者已确认完成';
 
   @override
   String get partnerCancelled => '对方已提出取消合作';
@@ -1279,7 +1279,7 @@ class L10nZh extends L10n {
   String get cannotRemind => '无法提醒';
 
   @override
-  String get dealerNotComplete => '发单者已提出没有完成';
+  String get dealerNotComplete => '买单者已提出没有完成';
 
   @override
   String get goToReply => '前往回应';
@@ -1430,10 +1430,10 @@ class L10nZh extends L10n {
   String get popularTags => '热门标签';
 
   @override
-  String get buyTime => '发任务(买时间)';
+  String get buyTime => '任务(买时间)';
 
   @override
-  String get sellMystery => '发盲盒(卖时间)';
+  String get sellMystery => '服务(卖时间)';
 
   @override
   String get sellMystery2 => '发盲盒';
@@ -1652,6 +1652,15 @@ class L10nZh extends L10n {
 
   @override
   String get takeTime => '接时间';
+
+  @override
+  String get buyService => '买服务';
+
+  @override
+  String get missionList => '任务单';
+
+  @override
+  String get serviceList => '服务单';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1973,10 +1982,10 @@ class L10nZhHk extends L10nZh {
   String get comment => '詳細説明...';
 
   @override
-  String get considerBeforeSubmitting => '請考慮才遞交';
+  String get considerBeforeSubmitting => '請考慮才提交';
 
   @override
-  String get submit => '遞交';
+  String get submit => '提交';
 
   @override
   String get selectReasonException => '請選擇原因';
@@ -2458,7 +2467,7 @@ class L10nZhHk extends L10nZh {
   String get failedToRetrieve => '無法取得記錄';
 
   @override
-  String get dealer => '發單者';
+  String get dealer => '買單者';
 
   @override
   String get noDetailComment => '沒有詳細説明';
@@ -2482,7 +2491,7 @@ class L10nZhHk extends L10nZh {
   String get startTime => '開始時間';
 
   @override
-  String get dealerReview => '發單者評價';
+  String get dealerReview => '買單者評價';
 
   @override
   String get doerReview => '接單者評價';
@@ -2509,7 +2518,7 @@ class L10nZhHk extends L10nZh {
   String get dealerWaitingRespondTip => '請耐心等待接單者回應，若接單者超時未回應，系統將自動確認任務失敗。';
 
   @override
-  String get doerWaitingRespondTip => '請耐心等待發單者回應，若發單者超時未回應，系統將自動確認任務完成。';
+  String get doerWaitingRespondTip => '請耐心等待買單者回應，若買單者超時未回應，系統將自動確認任務完成。';
 
   @override
   String waitingRespond(Object partner) {
@@ -2822,7 +2831,7 @@ class L10nZhHk extends L10nZh {
   String get newVersionDeal => '任務有更新的版本';
 
   @override
-  String get dealerEdited => '發單者更改了任務資料';
+  String get dealerEdited => '買單者更改了任務資料';
 
   @override
   String get cantEdit => '未能編輯';
@@ -2920,7 +2929,7 @@ class L10nZhHk extends L10nZh {
   String get doerFinished => '接單者已完成任務';
 
   @override
-  String get dealerConfirmed => '發單者已確認完成';
+  String get dealerConfirmed => '買單者已確認完成';
 
   @override
   String get partnerCancelled => '對方已提出取消合作';
@@ -2929,7 +2938,7 @@ class L10nZhHk extends L10nZh {
   String get cannotRemind => '無法提醒';
 
   @override
-  String get dealerNotComplete => '發單者已提出沒有完成';
+  String get dealerNotComplete => '買單者已提出沒有完成';
 
   @override
   String get goToReply => '前往回應';
@@ -3003,7 +3012,7 @@ class L10nZhHk extends L10nZh {
   String get failedDeal2 => '失敗';
 
   @override
-  String get confirmSubmit => '確認遞交';
+  String get confirmSubmit => '確認提交';
 
   @override
   String get requestCsTip => '申請客服審核和調解此任務的爭議。 請注意，在過程中客服會與您聯繫。';
@@ -3080,10 +3089,10 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
-  String get buyTime => '發任務(買时间)';
+  String get buyTime => '任務(買时间)';
 
   @override
-  String get sellMystery => '發盲盒(賣時間)';
+  String get sellMystery => '服務(賣時間)';
 
   @override
   String get sellMystery2 => '發盲盒';
@@ -3302,4 +3311,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get takeTime => '接時間';
+
+  @override
+  String get buyService => '買服務';
+
+  @override
+  String get missionList => '任務單';
+
+  @override
+  String get serviceList => '服務單';
 }

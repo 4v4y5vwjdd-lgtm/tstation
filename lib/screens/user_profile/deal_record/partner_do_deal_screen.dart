@@ -704,7 +704,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
               order: order,
               partner: order.applicant!,
               payment: payment,
-              isOwner: false,
+              isOwner: true,
             ),
           ),
         );

@@ -262,7 +262,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                     const SizedBox(height: 5),
 
                     // D. 详情 (仅在无图时显示)
-                    if (deal.details != null && noImage) ...[
+                    /*if (deal.details != null && noImage) ...[
                       SizedBox(
                         width: width,
                         child: Text(
@@ -273,7 +273,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                         ),
                       ),
                       const SizedBox(height: 10),
-                    ],
+                    ],*/
                   ],
                 ),
 

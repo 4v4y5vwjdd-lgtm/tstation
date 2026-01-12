@@ -6,8 +6,8 @@ enum MysteryOrderStatus{
   applying(1, 'Applying'), // 申请中
   pending(2, 'Pending'), // 待支付
   executing(3, 'Executing'), // 执行中
-  confirm(4, 'Settlement'), // 待确认
-  rate(5, 'Rate'), // 已完成
+  confirm(4, 'Confirm'), // 待确认
+  rate(5, 'Rate'), // 待评价
   debatable(6, 'Debatable'), // 有争议
   cancel(7, 'Cancel'), // 取消订单
   failed(8, 'Failed'), // 订单失败
@@ -34,7 +34,7 @@ extension MysteryOrderStatusLocalized on MysteryOrderStatus{
       case MysteryOrderStatus.confirm:
         return L10n.of(context)!.confirming;
       case MysteryOrderStatus.rate:
-        return '已完成';
+        return L10n.of(context)!.pRate;
       case MysteryOrderStatus.debatable:
         return L10n.of(context)!.pReply;
       case MysteryOrderStatus.pending:

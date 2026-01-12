@@ -227,14 +227,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 labelPadding: EdgeInsets.zero,
                                 controller: _tabController,
                                 indicatorColor: AppColor.secondary,
+                                labelColor: AppColor.secondary,
+                                unselectedLabelColor: AppColor.paragraph,
                                 tabs: [
-                                  // MAY_CHANGE tab文本
+                                  //  tab文本
                                   Tab(
                                     child: Text(
-                                      '玩盲盒',
+                                      L10n.of(context)!.buyService,
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: AppColor.paragraph,
+
                                       ),
                                       softWrap: false,
                                       overflow: TextOverflow.fade,
@@ -245,7 +247,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       L10n.of(context)!.apply,
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: AppColor.paragraph,
                                       ),
                                       softWrap: false,
                                       overflow: TextOverflow.fade,

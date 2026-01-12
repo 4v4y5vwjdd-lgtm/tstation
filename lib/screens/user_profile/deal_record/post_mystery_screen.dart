@@ -7,7 +7,6 @@ import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
@@ -29,9 +28,7 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
-import '../../../widgets/screen/apply_mystery_screen.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
-import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -40,14 +37,12 @@ import '../../order/models/mystery_order_request.dart';
 import '../../order/mystery_order_screen.dart';
 import '../mystery_deal_record/mystery_application_selection_screen.dart';
 import '../mystery_deal_record/mystery_finish_screen.dart';
-import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import '../widgets/mystery_deal_record.dart';
 import '../widgets/no_record.dart';
 import '../widgets/universal_order_detail_page.dart';
-import 'mystery_applications_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 final Logger _logger = _getIt.get<Logger>();
@@ -368,7 +363,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     ),
                     Tab(
                       child: Text(
-                        '已完成',
+                        L10n.of(context)!.pRate,
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColor.paragraph,
@@ -524,7 +519,6 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                 final body = MysteryOrderRequest(
                         title: deal.title,
                         price: deal.price.toDouble(),
-                        salaryType: deal.salaryType,
                         maxParticipants: deal.maxParticipants,
                         // 改为无限制,可空
                         minServiceDuration: deal.minServiceDuration,

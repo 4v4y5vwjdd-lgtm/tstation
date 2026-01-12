@@ -43,7 +43,6 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   final _limitController = TextEditingController();
   final _keyboardController = KeyboardDetectionController();
   final User user = GetIt.instance.get<User>();
-  SalaryType _selectSalaryType = SalaryType.daily;
   List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
   bool _isImageLoading = true;
 
@@ -117,7 +116,6 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       final body = MysteryOrderRequest(
               title: _titleController.text,
               price: double.tryParse(_priceController.text),
-              salaryType: _selectSalaryType,
               maxParticipants: int.tryParse(_limitController.text),// 改为无限制,可空
               minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
       images: await _getImagesBase64())
@@ -166,7 +164,6 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       final body = MysteryOrderRequest(
           title: _titleController.text,
           price: double.tryParse(_priceController.text),
-          salaryType: _selectSalaryType,
           maxParticipants: int.tryParse(_limitController.text), // 改为无限制,可空
           minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
       images: await _getImagesBase64())
@@ -210,7 +207,6 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     if (widget.deal != null) {
       _titleController.text = widget.deal!.title;
       _priceController.text = widget.deal!.price.toString();
-      _selectSalaryType = widget.deal!.salaryType;
       var maxParticipants = '';
       if(widget.deal?.maxParticipants != null) {maxParticipants = widget.deal!.maxParticipants.toString();}
       _limitController.text = maxParticipants;

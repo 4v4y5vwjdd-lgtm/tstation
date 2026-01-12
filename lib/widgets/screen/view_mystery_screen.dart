@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../config/definition.dart';
+import '../../enums/mystery_deal_status.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_favorites_api.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../services/api.dart';
@@ -448,7 +451,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   ),
                                   onPressed: widget.customOnPressed ?? (widget.deal.hasApplied!
                                       ? null
-                                      : () {
+                                      : () async {
                                     if (_user.isLoggedIn) {
                                       if (!_user.canApply) {
                                         genericDialog(
@@ -457,12 +460,24 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                             msg: L10n.of(context)!.cantApplyTip);
                                         return;
                                       }
-                                      Navigator.of(context).push(MaterialPageRoute(
-                                          builder: (context) => ApplyMysteryScreen(order: widget.deal)));
+                                      context.loaderOverlay.show();
+                                      final newDeal = await  MysteryApi.getDealById(id: widget.deal.id);
+                                      if(!context.mounted)return;
+                                      GetIt.instance.get<Logger>().d(newDeal.statusId);
+                                      if(newDeal.statusId == MysteryDealStatus.post.id){
+                                        context.loaderOverlay.hide();
+                                        Navigator.of(context).push(MaterialPageRoute(
+                                            builder: (context) => ApplyMysteryScreen(order: widget.deal)));
+                                      }else{
+                                        context.loaderOverlay.hide();
+                                        genericDialog(context: context, title: '买盲盒失败', msg: '该盲盒已下架', onDismissed: ()=>Navigator.of(context).pop());
+                                      }
                                     } else {
+                                      context.loaderOverlay.hide();
                                       Navigator.of(context).push(
                                         MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
                                       );
+
                                     }
                                   }),
                                 ),
