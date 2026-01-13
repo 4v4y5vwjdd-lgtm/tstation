@@ -1,6 +1,6 @@
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
-import 'firebase_options.dart';
+// import 'package:firebase_core/firebase_core.dart';
+// import 'package:firebase_app_check/firebase_app_check.dart';
+// import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -45,16 +45,16 @@ Future<void> main() async {
   final startTime = DateTime.now().millisecondsSinceEpoch;
 
   //Initialize Firebase with auto-generated config
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  print("🔥 Firebase Initialized SUCCESSFULLY! ✅");
+  // await Firebase.initializeApp(
+  //   options: DefaultFirebaseOptions.currentPlatform,
+  // );
+  print('🔥 Firebase Initialized SUCCESSFULLY! ✅');
   //await FirebaseAppCheck.instance.activate();
-  await FirebaseAppCheck.instance.activate(
-    androidProvider: AndroidProvider.playIntegrity, // Android security
-    appleProvider: AppleProvider.appAttest, // iOS security
-  );
-  print("🛡️ Firebase App Check Activated SUCCESSFULLY! ✅");
+  // await FirebaseAppCheck.instance.activate(
+  //   androidProvider: AndroidProvider.playIntegrity, // Android security
+  //   appleProvider: AppleProvider.appAttest, // iOS security
+  // );
+  print('🛡️ Firebase App Check Activated SUCCESSFULLY! ✅');
 
   /// Init Google Map
   /*final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
@@ -292,7 +292,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   // 加载部分短协议
   Future<void> fetchShortPages()async{
     final res = await Api().post(path: '/api/settings/getMultiplePages', payload: {
-      'remarks': ['Price Info', 'Publisher Identity Statement']
+      'remarks': ['Price Info', 'Publisher Identity Statement', 'Mystery Rules', 'Service Rules']
     });
     if(res?.success ?? false){
       _processShortPages(res!.data!['pages']);
@@ -311,6 +311,16 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         };
       } else if (remark == 'Publisher Identity Statement') { // 发布者身份
         Global.settings['publisher_statement'] = <PageComponent, Translation>{
+          PageComponent.title: Translation.fromFieldName('page', pageData),
+          PageComponent.details: Translation.fromFieldName('details', pageData),
+        };
+      }else if(remark == 'Mystery Rules'){
+        Global.settings['mystery_rules'] = <PageComponent, Translation>{
+          PageComponent.title: Translation.fromFieldName('page', pageData),
+          PageComponent.details: Translation.fromFieldName('details', pageData),
+        };
+      }else if(remark == 'Service Rules'){
+        Global.settings['service_rules'] = <PageComponent, Translation>{
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };

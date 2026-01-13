@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -9,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../config/definition.dart';
 import '../../enums/mystery_deal_status.dart';
+import '../../enums/page_component.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
@@ -51,11 +54,20 @@ class ViewMysteryScreen extends StatefulWidget {
 class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
   final User _user = _getIt.get<User>();
   late bool _isFavorite;
-
+  final List<dynamic> rules = [];
+  late String ruleTitle;
   @override
   void initState() {
     super.initState();
     _isFavorite = widget.initFavorite;
+    String rule = widget.deal.isMystery ? 'mystery_rules' : 'service_rules';
+    final details = Global.settings[rule]?[PageComponent.details]
+          ?.get(AppLocalization.currentLocale!);
+    rules.addAll(jsonDecode(details));
+    ruleTitle = Global.settings[rule]?[PageComponent.title]
+        ?.get(AppLocalization.currentLocale!);
+
+
   }
 
   @override
@@ -263,46 +275,142 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         ],
                       ),
                     ),
-
-
                     // 4. 核心参数 (人数/时长)
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        children: [
-                          _buildInfoRow(
-                            icon: Icons.group,
-                            label: L10n.of(context)!.maxPeople,
-                            value: widget.deal.maxParticipants == null
-                                ? L10n.of(context)!.noLimit
-                                : L10n.of(context)!
-                                    .personUnit(widget.deal.maxParticipants!),
-                            highlight: true,
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(height: 1),
-                          ),
-                          _buildInfoRow(
-                            icon: Icons.currency_yen,
-                            label: L10n.of(context)!.mysteryHourlyWage,
-                            value: formatPrice(widget.deal.price),
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(height: 1),
-                          ),
-                          _buildInfoRow(
-                            icon: Icons.access_time_filled,
-                            label: L10n.of(context)!.miniDuration,
-                            value: L10n.of(context)!.hourUnit(widget.deal.minServiceDuration),
-                          ),
-                        ],
+                    if(!widget.deal.isMystery)...[
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            _buildInfoRow(
+                              icon: Icons.group,
+                              label: L10n.of(context)!.maxPeople,
+                              value: widget.deal.maxParticipants == null
+                                  ? L10n.of(context)!.noLimit
+                                  : L10n.of(context)!
+                                  .personUnit(widget.deal.maxParticipants!),
+                              highlight: true,
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Divider(height: 1),
+                            ),
+                            _buildInfoRow(
+                              icon: Icons.currency_yen,
+                              label: L10n.of(context)!.mysteryHourlyWage,
+                              value: formatPrice(widget.deal.price),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Divider(height: 1),
+                            ),
+                            _buildInfoRow(
+                              icon: Icons.access_time_filled,
+                              label: L10n.of(context)!.miniDuration,
+                              value: L10n.of(context)!.hourUnit(widget.deal.minServiceDuration),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 20),
+
+                      widget.deal.imageUrls.isNotEmpty
+                          ? Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                        child: Wrap(
+                          spacing: 5.0, // 水平子组件之间的间距
+                          runSpacing: 8.0, // 换行后的行与行之间的间距
+                          alignment: WrapAlignment.start, // 子组件的对齐方式
+                          children: [
+                            for (var img in widget.deal.imageUrls.asMap().entries) ...[
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    PageRouteBuilder(
+                                      opaque: false,
+                                      barrierColor: Colors.black.withOpacity(0.7),
+                                      pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                        children: [
+                                          PhotoViewGallery.builder(
+                                            pageController: PageController(initialPage: img.key),
+                                            backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                            itemCount: widget.deal.imageUrls.length,
+                                            scrollPhysics: const BouncingScrollPhysics(),
+                                            builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
+                                                minScale: 0.7,
+                                                maxScale: 3.5,
+                                                child: Stack(
+                                                  children: [
+                                                    GestureDetector(
+                                                      onTap: () => Navigator.of(context).pop(),
+                                                      child: Container(color: Colors.transparent),
+                                                    ),
+                                                    Center(
+                                                      child: Image.network(
+                                                        widget.deal.imageUrls[index].toString(),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+
+                                            ),
+                                            loadingBuilder: (context, event) => const Center(
+                                              child: CircularProgressIndicator(),
+                                            ),
+                                          ),
+                                          Positioned(
+                                              top: 20,
+                                              right: 10,
+                                              child: SafeArea(child: TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                },
+                                                style: TextButton.styleFrom(
+                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  minimumSize: const Size(0, 0),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  color: Colors.white,
+                                                ),
+                                              ),)
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(5),
+                                    child: SizedBox(
+                                      height: 100,
+                                      width: 100,
+                                      child: Image.network(
+                                        widget.deal.thumbUrls.isEmpty || widget.deal.thumbUrls == []
+                                            ? img.value.toString()
+                                            : widget.deal.thumbUrls[img.key].toString(),
+                                        loadingBuilder: (context, child, loadingProgress) {
+                                          if (loadingProgress == null) return child;
+                                          return const Center(
+                                            child: CircularProgressIndicator(),
+                                          );
+                                        },
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ]
+                          ],
+                        ),
+                      )
+                          : Container(),
+                    ],
+
 
                     const SizedBox(height: 20),
-
                     // 5. 规则说明
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -310,7 +418,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '任务规则说明',
+                            ruleTitle,
                             style: TextStyle(
                               fontSize: 16,
                               color: AppColor.title,
@@ -320,10 +428,11 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           const SizedBox(height: 10),
 
                           // 规则列表内容 (保持不变)
-                          _buildRuleItem('01', '内容保密', '申請者提交的盲盒内容在发布者接单前将完全隐藏。请务必清晰、具体地描述盲盒要求。'),
-                          _buildRuleItem('02', '合理与尊重', '盲合内容务必合法合规、不能提岀侵犯他人权益或明显超出常理的要求。盲盒机制基于互信，请尊重对方的时间与劳动，避免恶意或戏谑性申请。'),
-                          _buildRuleItem('03', '修改与撤回', '申请提交后不可修改内容。若发布者尚未接单，您可随时撤回。若对方已接单，请勿无故拒付报酬。频繁取消或拒付将影响您的信用评分，限制未来申请权限。'),
-                          _buildRuleItem('04', '报酬与支付', '双方一经确认交易，提出者需预付任务报酬。一旦发布者完成任务并提交成果，由提出者负责审核并在规定时间内确认付款。若未及时操作，系统會自动放款，请确保预留验收时间。'),
+                          Column(
+                            children: rules.map((rule){
+                              return _buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
+                            }).toList(),
+                          ),
 
                           const SizedBox(height: 10),
                         ],
@@ -441,7 +550,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   backgroundColor:widget.customButtonColor ?? (widget.deal.hasApplied! ? AppColor.paragraph.withValues(alpha: 0.2) : AppColor.primary),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
-                                    widget.customButtonText ?? (widget.deal.hasApplied! ? L10n.of(context)!.applying : L10n.of(context)!.buyMystery),
+                                    widget.customButtonText ?? (widget.deal.hasApplied! ? L10n.of(context)!.applying : L10n.of(context)!.buyService),
                                     style: widget.deal.hasApplied! && widget.customButtonText == null ? TextStyle(
                                       color: AppColor.paragraph.withValues(alpha: 0.5),
                                       fontSize: 14,
@@ -463,7 +572,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                       context.loaderOverlay.show();
                                       final newDeal = await  MysteryApi.getDealById(id: widget.deal.id);
                                       if(!context.mounted)return;
-                                      GetIt.instance.get<Logger>().d(newDeal.statusId);
+                                      // GetIt.instance.get<Logger>().d(newDeal.statusId);
                                       if(newDeal.statusId == MysteryDealStatus.post.id){
                                         context.loaderOverlay.hide();
                                         Navigator.of(context).push(MaterialPageRoute(

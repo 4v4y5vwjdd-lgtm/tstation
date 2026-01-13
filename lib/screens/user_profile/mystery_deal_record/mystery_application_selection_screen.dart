@@ -137,7 +137,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
             child: Column(
               children: [
                 LayoutBox(
-                  title: '盲盒资料',
+                  title: L10n.of(context)!.mysteryDetail,
                   child:Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
@@ -413,17 +413,19 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                      children: [
-                                        _buildDataVerticalItem('人数', '${_applicants[index].order.applicantCount} 人'),
-                                        _buildDataVerticalItem('时长', '${_applicants[index].order.applicantTime} 小时'),
-                                        _buildDataVerticalItem('价钱', formatPrice2(price: _applicants[index].order.price)),
-                                      ],
+                                  if(!widget.deal.isMystery)...[
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                        children: [
+                                          _buildDataVerticalItem('人数', '${_applicants[index].order.applicantCount} 人'),
+                                          _buildDataVerticalItem('时长', '${_applicants[index].order.applicantTime} 小时'),
+                                          _buildDataVerticalItem('价钱', formatPrice2(price: _applicants[index].order.price)),
+                                        ],
+                                      ),
                                     ),
-                                  ),
+                                  ]
                                 ],
                               );
                             },

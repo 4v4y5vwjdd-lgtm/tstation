@@ -1625,10 +1625,10 @@ class L10nEn extends L10n {
   String get completeMystery => 'Complete mystery';
 
   @override
-  String get minimumTotal => 'Minimum Total';
+  String get minimumTotal => 'Minimum';
 
   @override
-  String get mysteryHourlyWage => 'mystery hourly wage';
+  String get mysteryHourlyWage => 'service hourly wage';
 
   @override
   String hourUnit(int hour) {
@@ -1680,4 +1680,19 @@ class L10nEn extends L10n {
 
   @override
   String get serviceList => 'Service List';
+
+  @override
+  String get postService => 'Post Service';
+
+  @override
+  String get giveMystery => 'give me Mystery';
+
+  @override
+  String get establishService => 'Establish Service';
+
+  @override
+  String get establishMystery => 'Establish Mystery';
+
+  @override
+  String get mystery => 'Mystery';
 }

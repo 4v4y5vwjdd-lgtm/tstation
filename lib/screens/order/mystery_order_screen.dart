@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +13,6 @@ import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
-import '../../enums/salary_type.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
@@ -28,8 +29,8 @@ import 'models/mystery_order_request.dart';
 final _logger = GetIt.instance.get<Logger>();
 class MysteryOrderScreen extends StatefulWidget {
   final MysteryDeal? deal;
-
-  const MysteryOrderScreen({super.key, this.deal});
+  final bool isMystery;
+  const MysteryOrderScreen({super.key, this.deal, this.isMystery = false});
 
   @override
   State<MysteryOrderScreen> createState() => _MysteryOrderScreenState();
@@ -86,7 +87,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
         List<int> imageBytes = await file.readAsBytes();
         base64List.add(base64Encode(imageBytes));
       } catch (e) {
-        _logger.e("Image encode error: $e");
+        _logger.e('Image encode error: $e');
       }
     }
     return base64List;
@@ -118,6 +119,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
               price: double.tryParse(_priceController.text),
               maxParticipants: int.tryParse(_limitController.text),// 改为无限制,可空
               minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+      isMystery: widget.isMystery,
       images: await _getImagesBase64())
           .toJson()
         ..removeWhere((k, v) => v == null);
@@ -166,6 +168,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
           price: double.tryParse(_priceController.text),
           maxParticipants: int.tryParse(_limitController.text), // 改为无限制,可空
           minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+          isMystery: widget.isMystery,
       images: await _getImagesBase64())
           .toJson()
         ..removeWhere((k, v) => v == null);
@@ -240,8 +243,9 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                 },
               ),
               title: Text(
-                widget.deal != null ? L10n.of(context)!.editDeal
-                    : L10n.of(context)!.sellMystery,
+                // TODO 编辑服务?
+                widget.deal != null ? widget.isMystery ? L10n.of(context)!.editMystery: L10n.of(context)!.editMystery
+                    : widget.isMystery ? L10n.of(context)!.establishMystery : L10n.of(context)!.establishService,
                 style: const TextStyle(fontSize: 18.0, color: Colors.white),
               ),
               centerTitle: true,
@@ -262,17 +266,18 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                             TextFormField(
                               controller: _titleController,
                               maxLength: 50,
+                              maxLines: 3,
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
-                                hintText: "请输入标题 (1-50字)",
+                                hintText: '请输入标题 (1-50字)',
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                               ),
                               validator: (value) {
-                                if (value == null || value.isEmpty) return "标题不能为空";
-                                if (value.length > 50) return "标题不能超过50个字符";
+                                if (value == null || value.isEmpty) return '标题不能为空';
+                                if (value.length > 50) return '标题不能超过50个字符';
                                 return null;
                               },
                             ),
@@ -287,7 +292,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _buildLabel(L10n.of(context)!.hourlyWage),
+                                      _buildLabel(widget.isMystery ? '金额' : L10n.of(context)!.hourlyWage ),
                                       TextFormField(
                                         controller: _priceController,
                                         keyboardType: TextInputType.number,
@@ -296,74 +301,77 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                           FilteringTextInputFormatter.digitsOnly,
                                         ],
                                         decoration: InputDecoration(
-                                          hintText: "0",
-                                          prefixText: "¥ ",
+                                          hintText: '0',
+                                          prefixText: dotenv.env['CURRENCY_SYMBOL'],
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                         ),
                                         validator: (value) {
-                                          if (value == null || value.isEmpty) return "请输入金额";
+                                          if (value == null || value.isEmpty) return '请输入金额';
                                           return null;
                                         },
                                       ),
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 16), // 中间间距
-
-                                // 右侧：最低服务时长 (改为默认1)
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      _buildLabel(L10n.of(context)!.miniDuration),
-                                      TextFormField(
-                                        controller: _minServiceController,
-                                        keyboardType: TextInputType.number,
-                                        textInputAction: TextInputAction.next,
-                                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                        decoration: InputDecoration(
-                                          // 修改：提示默认值
-                                          hintText: '最低是1',
-                                          suffixText: '小时',
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(8),
+                                if(!widget.isMystery)...[
+                                  const SizedBox(width: 16), // 中间间距
+                                  // 右侧：最低服务时长 (改为默认1)
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        _buildLabel(L10n.of(context)!.miniDuration),
+                                        TextFormField(
+                                          controller: _minServiceController,
+                                          keyboardType: TextInputType.number,
+                                          textInputAction: TextInputAction.next,
+                                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                          decoration: InputDecoration(
+                                            // 修改：提示默认值
+                                            hintText: '最低是1',
+                                            suffixText: '小时',
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                           ),
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                      ],
+                                    ),
+                                  ),]
                               ],
                             ),
-                            const SizedBox(height: 16),
+
 
                             // 3. 参与人数限制 (改为默认无限制)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildLabel(L10n.of(context)!.maxPeople),
-                                TextFormField(
-                                  controller: _limitController,
-                                  keyboardType: TextInputType.number,
-                                  textInputAction: TextInputAction.done,
-                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                  decoration: InputDecoration(
-                                    // 修改：提示默认无限制
-                                    hintText: '默认为无限制',
-                                    suffixText: '人',
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                            if(!widget.isMystery)...[
+                              const SizedBox(height: 16),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildLabel(L10n.of(context)!.maxPeople),
+                                  TextFormField(
+                                    controller: _limitController,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.done,
+                                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                    decoration: InputDecoration(
+                                      // 修改：提示默认无限制
+                                      hintText: '默认为无限制',
+                                      suffixText: '人',
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                     ),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                                    validator: null,
                                   ),
-                                  validator: null,
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                            ],
                             const SizedBox(height: 16),
                             TitledTextFormField(
                               title: Text(
@@ -384,7 +392,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                     : null,
                                 boxWidth: 120,
                                 boxHeight: 120,
-                                capacity: 1,
+                                capacity: widget.isMystery ? 1 : 5,
                                 onChanged: (images) => _selectedFiles = images,
                                 onLoaded: (isLoading) {
                                   setState(() {

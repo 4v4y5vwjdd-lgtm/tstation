@@ -235,8 +235,11 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         final double? val = double.tryParse(value);
                         if (val == null) return '格式错误';
                         
-                        if (val < amount) {
+                        if (val < amount && !widget.order.isMystery) {
                           return '金额不能低于 ${formatPrice2(price: amount)}';
+                        }
+                        if(widget.order.isMystery && val < widget.order.price){
+                          return '金额不能低于 ${formatPrice2(price: widget.order.price)}';
                         }
                         return null;
                       },

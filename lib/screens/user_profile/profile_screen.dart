@@ -33,6 +33,7 @@ import '../order/apis/mystery_api.dart';
 import '../order/apis/mystery_order_api.dart';
 import '../order/mystery_order_screen.dart';
 import '../order/order_screen.dart';
+import '../order/service_screen.dart';
 import '../settings/info_edit/user_info_screen.dart';
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
@@ -254,6 +255,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
         break;
       case PostMode.sellMystery:
         sellMystery(context);
+      case PostMode.giveMystery:
+        giveMystery(context);
         break;
     }
   }
@@ -333,6 +336,63 @@ class _UserProfileScreenState extends State<UserProfileScreen>
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) => const MysteryOrderScreen(),
+            ),
+          ).then((value){
+            _controller?.dismissInfoPopup();
+          });
+        }
+      });
+
+    });
+
+  }
+
+  void giveMystery(BuildContext context) async{
+    await _user.updateUserStatus();
+    if (!context.mounted) return;
+    if (!_user.active) {
+      genericDialog(
+        context: context,
+        title: L10n.of(context)!.cannotCreate,
+        msg: L10n.of(context)!.inactiveUser,
+      );
+      return;
+    }
+    if (!_user.canPost) {
+      genericDialog(
+          context: context,
+          title: L10n.of(context)!.cantPostTitle,
+          msg: L10n.of(context)!.cantPostTip);
+      return;
+    }
+    ComplianceDialog.show(context, onConfirm: ()async{
+      //  检查任务最大数量
+      await MysteryApi.hasMystery().then((deal){
+        /*if(res?.success == true && context.mounted){
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              // TODO 给我盲盒
+              builder: (context) => MysteryOrderScreen(),
+            ),
+          ).then((value){
+            _controller?.dismissInfoPopup();
+          });
+        }*/
+        if(context.mounted && deal == null) {
+          Navigator.of(context).push(
+          MaterialPageRoute(
+            // TODO 给我盲盒
+            builder: (context) => MysteryOrderScreen(deal: deal, isMystery: true,),
+          ),
+        ).then((value){
+          _controller?.dismissInfoPopup();
+        });
+        }else if(context.mounted && deal != null){
+          final tabIndex = deal.statusId == MysteryDealStatus.post.id ? 1 : 0;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              // TODO 给我盲盒
+              builder: (context) => PostMysteryScreen(tabIndex: tabIndex,),
             ),
           ).then((value){
             _controller?.dismissInfoPopup();
@@ -659,28 +719,18 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                             ],
                           ),
                         ),
-                        itemBuilder: (context) => [
-                          PopupMenuItem<PostMode>(
-                            value: PostMode.buyTime,
-                            child: Row(
-                              children:  [
-                                const Icon(Icons.work_history, size: 18),
-                                const SizedBox(width: 8),
-                                Text(PostMode.buyTime.getLocalizedLabel(context)),
-                              ],
-                            ),
-                          ),
-                          PopupMenuItem<PostMode>(
-                            value: PostMode.sellMystery,
-                            child: Row(
-                              children:  [
-                                const Icon(Icons.view_in_ar, size: 18),
-                                const SizedBox(width: 8),
-                                Text(PostMode.sellMystery.getLocalizedLabel(context)),
-                              ],
-                            ),
-                          ),
-                        ],
+                        itemBuilder: (context) => PostMode.values.map((mode){
+                          return PopupMenuItem<PostMode>(
+                              value: mode,
+                              child: Row(
+                                children:  [
+                                  Icon(mode.icon, size: 18),
+                                  const SizedBox(width: 8),
+                                  Text(mode.getLocalizedLabel(context)),
+                                ],
+                              ),
+                            );
+                        }).toList(),
                         onSelected: (PostMode mode){
                           executePost(context, mode);
                         },
@@ -822,13 +872,14 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         },
                         controller: _tabController,
                         indicatorColor: AppColor.secondary,
+                        labelColor: AppColor.secondary,
+                        unselectedLabelColor: AppColor.paragraph,
                         tabs: [
                           Tab(
                             child: Text(
-                              L10n.of(context)!.mysteryList,
+                              L10n.of(context)!.serviceList,
                               style: TextStyle(
                                 fontSize: 14,
-                                color: AppColor.paragraph,
                               ),
                               softWrap: false,
                               overflow: TextOverflow.fade,
@@ -839,7 +890,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                               L10n.of(context)!.dealList,
                               style: TextStyle(
                                 fontSize: 14,
-                                color: AppColor.paragraph,
                               ),
                               softWrap: false,
                               overflow: TextOverflow.fade,
@@ -894,7 +944,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                     children: [
                                       Text(
                                     //  卖盲盒tab
-                                        L10n.of(context)!.sellMystery2,
+                                        L10n.of(context)!.postService,
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 16,
@@ -1163,7 +1213,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                         .spaceBetween,
                                     children: [
                                       Text(
-                                        L10n.of(context)!.takeMystery,
+                                        L10n.of(context)!.buyService,
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 16,

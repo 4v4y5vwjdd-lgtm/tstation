@@ -522,8 +522,8 @@
   "postTipConfirm": "I confirm and promise that I am a service provider, and the content of this release meets the personal exemption conditions stipulated by the above laws, the information is true, and I am willing to bear all legal responsibilities arising therefrom.",
   "goToPost": "Go to post",
   "completeMystery": "Complete mystery",
-  "minimumTotal": "Minimum Total",
-  "mysteryHourlyWage": "mystery hourly wage",
+  "minimumTotal": "Minimum",
+  "mysteryHourlyWage": "service hourly wage",
   "hourUnit": "{hour}hours",
   "@hourUnit": {
     "placeholders": {
@@ -559,5 +559,10 @@
   "takeTime": "Take Time",
   "buyService": "Buy service",
   "missionList": "Mission List",
-  "serviceList": "Service List"
+  "serviceList": "Service List",
+  "postService": "Post Service",
+  "giveMystery": "give me Mystery",
+  "establishService": "Establish Service",
+  "establishMystery": "Establish Mystery",
+  "mystery": "Mystery"
 }

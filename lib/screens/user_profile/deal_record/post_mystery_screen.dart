@@ -501,7 +501,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             //  编辑按钮
             () {
               Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => MysteryOrderScreen(deal: deal),
+                builder: (context) => MysteryOrderScreen(deal: deal, isMystery: deal.isMystery,),
               ));
             },
             // 发布按钮

@@ -3189,13 +3189,13 @@ abstract class L10n {
   /// No description provided for @minimumTotal.
   ///
   /// In en, this message translates to:
-  /// **'Minimum Total'**
+  /// **'Minimum'**
   String get minimumTotal;
 
   /// No description provided for @mysteryHourlyWage.
   ///
   /// In en, this message translates to:
-  /// **'mystery hourly wage'**
+  /// **'service hourly wage'**
   String get mysteryHourlyWage;
 
   /// No description provided for @hourUnit.
@@ -3287,6 +3287,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Service List'**
   String get serviceList;
+
+  /// No description provided for @postService.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Service'**
+  String get postService;
+
+  /// No description provided for @giveMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'give me Mystery'**
+  String get giveMystery;
+
+  /// No description provided for @establishService.
+  ///
+  /// In en, this message translates to:
+  /// **'Establish Service'**
+  String get establishService;
+
+  /// No description provided for @establishMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Establish Mystery'**
+  String get establishMystery;
+
+  /// No description provided for @mystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery'**
+  String get mystery;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -523,8 +523,8 @@
   "postTipConfirm": "我確認並承諾本人爲服務提供者，本次發佈內容符合上述法律規定的個人豁免情形，信息真實，並願承擔由此產生的一切法律責任。",
   "goToPost": "去發佈",
   "completeMystery": "完成盲盒",
-  "minimumTotal": "最低總額",
-  "mysteryHourlyWage": "盲盒時薪",
+  "minimumTotal": "最低",
+  "mysteryHourlyWage": "服務時薪",
   "hourUnit": "{hour}小時",
   "@hourUnit": {
     "placeholders": {
@@ -560,5 +560,10 @@
   "takeTime": "接時間",
   "buyService": "買服務",
   "missionList": "任務單",
-  "serviceList": "服務單"
+  "serviceList": "服務單",
+  "postService": "發服務",
+  "giveMystery": "給我盲盒",
+  "establishService": "建立服務",
+  "establishMystery": "建立盲盒",
+  "mystery": "盲盒"
 }

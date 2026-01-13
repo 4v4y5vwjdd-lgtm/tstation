@@ -523,8 +523,8 @@
   "postTipConfirm": "我确认并承诺本人为服务提供者，本次发布内容符合上述法律规定的个人豁免情形，信息真实，并愿承担由此产生的一切法律责任。",
   "goToPost": "去发布",
   "completeMystery": "完成盲盒",
-  "minimumTotal": "最低总额",
-  "mysteryHourlyWage": "盲盒时薪",
+  "minimumTotal": "最低",
+  "mysteryHourlyWage": "服务时薪",
   "hourUnit": "{hour}小时",
   "@hourUnit": {
     "placeholders": {
@@ -560,5 +560,11 @@
   "takeTime": "接时间",
   "buyService": "买服务",
   "missionList": "任务单",
-  "serviceList": "服务单"
+  "serviceList": "服务单",
+  "postService": "发服务",
+  "giveMystery": "给我盲盒",
+  "establishService": "建立服务",
+  "establishMystery": "建立盲盒",
+  "mystery": "盲盒"
+
 }

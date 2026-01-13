@@ -34,7 +34,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final targetUser = isPublisher ? order.applicant : order.owner;
-    final userLabel = isPublisher ? "申请人" : "发布者";
+    final userLabel = isPublisher ? L10n.of(context)!.dealer : L10n.of(context)!.doer;
 
     return GestureDetector(
       onTap: onTap,

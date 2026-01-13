@@ -2,14 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 
-import '../config/definition.dart';
-import '../enums/salary_type.dart';
-import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../utils/misc.dart';
 import 'partner.dart';
 import 'review.dart';
-import 'translation.dart';
 
 /// 接收mystery响应
 @immutable
@@ -21,7 +17,7 @@ class MysteryDeal {
     required this.price,
 
     this.statusId,
-
+    required this.isMystery,
     this.verify,
     this.views,
     this.cancelRecord,
@@ -63,6 +59,7 @@ class MysteryDeal {
   final List<Uri?> imageUrls;
   final List<Uri?> thumbUrls;
   final List<String?> thumbNames;
+  final bool isMystery;
 
   static MysteryDeal fromJson(Map<String, dynamic> json) {
     return MysteryDeal(
@@ -96,6 +93,7 @@ class MysteryDeal {
         applicationsCount: json['applications_count'] ?? 0,
         hasApplied: json['has_applied'],
         myApplicantId: json['my_application_id'],
+        isMystery: json['mystery'] == 1,
         thumbNames: json['thumb'] == null || (json['thumb'] as List).isEmpty
             ? []
             : (json['thumb'] as List)

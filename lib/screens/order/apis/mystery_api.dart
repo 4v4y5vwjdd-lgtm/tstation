@@ -30,6 +30,7 @@ class MysteryApi {
   static const _getMyDealsPath = '$_basePath/getMyDeals';
   static const _getDealByIdPath = '$_basePath/getMysteryDealById';
   static const _checkLimitPath = '$_basePath/check-limit';
+  static const _hasMysteryPath = '$_basePath/hasMystery';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -41,7 +42,7 @@ class MysteryApi {
   /// 保存到草稿
   /// save to draft
   static Future<int> draftDeal(RequestBody body) {
-
+    body['country_code'] = AppLocalization.currentCountryCode;
     return  _requestMysteryDeal(_draftPath, body);
   }
 
@@ -172,7 +173,16 @@ class MysteryApi {
   static Future<MysteryDeal?> getMysteryDetails({required int id}) async {
     final res = await Api().get(path: '$_getMysteryDetailsPath/$id');
     if (res?.success ?? false) {
-      // GetIt.instance.get<Logger>().d(res!.data!['id']);
+      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
+    }
+    return null;
+  }
+  static Future<MysteryDeal?> hasMystery() async {
+    final res = await Api().get(path: _hasMysteryPath);
+    if (res?.success ?? false) {
+      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
+      if(res!.data!['mysteryDeal'] == null) return null;
       return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }
     return null;

@@ -27,7 +27,8 @@ class MysteryOrder {
       required this.disputeContent,
       required this.completedAt,
       required this.reviews,
-      required this.completedRemark});
+      required this.completedRemark,
+        required this.isMystery,});
 
   final int id;
   final int mysteryId;
@@ -49,6 +50,7 @@ class MysteryOrder {
   final Partner? owner; // 发布者
   final String? completedRemark;
   final List<Review> reviews;
+  final bool isMystery;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     return MysteryOrder(
@@ -78,6 +80,7 @@ class MysteryOrder {
             ? null
             : Partner.fromJson(getOwnerJson(json)!),
         completedRemark: json['completed_remark'],
+        isMystery: json['mystery']['mystery'] == 1,
         reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
             ? [
                 for (var review in json['reviews'] as List)
@@ -117,6 +120,7 @@ class MysteryOrder {
         completedAt: completedAt,
         applicant: applicant,
         reviews: reviews,
+        isMystery: isMystery,
         completedRemark: completedRemark // 如果传入了新状态就用新的，否则用旧的
         );
   }

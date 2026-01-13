@@ -1,9 +1,6 @@
 
 import 'package:flutter/cupertino.dart';
 
-import '../../../enums/salary_type.dart';
-
-
 ///   发送请求盲盒任务数据
 @immutable
 class MysteryOrderRequest{
@@ -13,12 +10,14 @@ class MysteryOrderRequest{
     required this.maxParticipants,
     required this.minServiceDuration,
     required this.images,
+    this.isMystery = false
   });
   final String title;
   final double? price;
   final int? maxParticipants;
   final int minServiceDuration;
   final List<String>? images; // 存储Base64的字符串列表
+  final bool isMystery;
 
   /// 转换为api发送时的json格式
   Map<String, dynamic> toJson(){
@@ -27,7 +26,8 @@ class MysteryOrderRequest{
       'price': price,
       'max_participants': maxParticipants,
       'min_service_duration': minServiceDuration,
-      'images': images
+      'images': images,
+      'mystery': isMystery
     };
   }
   @override

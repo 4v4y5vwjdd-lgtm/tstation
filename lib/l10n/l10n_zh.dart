@@ -1606,10 +1606,10 @@ class L10nZh extends L10n {
   String get completeMystery => '完成盲盒';
 
   @override
-  String get minimumTotal => '最低总额';
+  String get minimumTotal => '最低';
 
   @override
-  String get mysteryHourlyWage => '盲盒时薪';
+  String get mysteryHourlyWage => '服务时薪';
 
   @override
   String hourUnit(int hour) {
@@ -1661,6 +1661,21 @@ class L10nZh extends L10n {
 
   @override
   String get serviceList => '服务单';
+
+  @override
+  String get postService => '发服务';
+
+  @override
+  String get giveMystery => '给我盲盒';
+
+  @override
+  String get establishService => '建立服务';
+
+  @override
+  String get establishMystery => '建立盲盒';
+
+  @override
+  String get mystery => '盲盒';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3265,10 +3280,10 @@ class L10nZhHk extends L10nZh {
   String get completeMystery => '完成盲盒';
 
   @override
-  String get minimumTotal => '最低總額';
+  String get minimumTotal => '最低';
 
   @override
-  String get mysteryHourlyWage => '盲盒時薪';
+  String get mysteryHourlyWage => '服務時薪';
 
   @override
   String hourUnit(int hour) {
@@ -3320,4 +3335,19 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get serviceList => '服務單';
+
+  @override
+  String get postService => '發服務';
+
+  @override
+  String get giveMystery => '給我盲盒';
+
+  @override
+  String get establishService => '建立服務';
+
+  @override
+  String get establishMystery => '建立盲盒';
+
+  @override
+  String get mystery => '盲盒';
 }
