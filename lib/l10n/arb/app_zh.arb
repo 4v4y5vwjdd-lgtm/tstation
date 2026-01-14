@@ -555,7 +555,7 @@
   "mysteryDetail": "盲盒资料",
   "pendingPayment": "待支付",
   "mysteryNumber": "盲盒编号",
-  "cvCenter": "贡献值中心",
+  "cvCenter": "贡献值/推广中心",
   "buyTime2" : "买时间",
   "takeTime": "接时间",
   "buyService": "买服务",
@@ -565,6 +565,19 @@
   "giveMystery": "给我盲盒",
   "establishService": "建立服务",
   "establishMystery": "建立盲盒",
-  "mystery": "盲盒"
+  "mystery": "盲盒",
+  "artistVerify": "艺人认证",
+  "findNewVersion": "发现新版本",
+  "newVersionTip": "最新版本 {version} 可用,请更新以获得最新功能与修复。",
+  "@newVersionTip": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "稍后",
+  "updating": "立即更新"
+
 
 }

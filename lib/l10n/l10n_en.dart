@@ -1664,7 +1664,7 @@ class L10nEn extends L10n {
   String get mysteryNumber => 'Mystery Number';
 
   @override
-  String get cvCenter => 'cvCenter';
+  String get cvCenter => 'Contribution Value/Promotion Center';
 
   @override
   String get buyTime2 => 'Buy Time';
@@ -1695,4 +1695,21 @@ class L10nEn extends L10n {
 
   @override
   String get mystery => 'Mystery';
+
+  @override
+  String get artistVerify => 'Artist Verify';
+
+  @override
+  String get findNewVersion => 'Find New Version';
+
+  @override
+  String newVersionTip(String version) {
+    return 'The latest version $version is available, please update to get the latest features and fixes.';
+  }
+
+  @override
+  String get later => 'later';
+
+  @override
+  String get updating => 'updating';
 }

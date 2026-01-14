@@ -1,7 +1,7 @@
 plugins {
     id "com.android.application"
     // START: FlutterFire Configuration
-//    id 'com.google.gms.google-services'
+    id 'com.google.gms.google-services'
     // END: FlutterFire Configuration
     id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
@@ -117,9 +117,9 @@ secrets {
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.22"
     implementation 'androidx.core:core-splashscreen:1.0.0-beta02'
-    /*implementation 'com.google.android.gms:play-services-location:21.1.0'
+    implementation 'com.google.android.gms:play-services-location:21.1.0'
     implementation 'com.google.android.gms:play-services-auth:20.7.0'
-    implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'*/
+    implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'
     //銀聯商務支付
     implementation fileTree(dir: 'libs', include: ['*.jar']) //综合支付开发包
     implementation(name: 'qmf-ppplugin-android-3.1.7-ali', ext: 'aar') //综合支付开发包

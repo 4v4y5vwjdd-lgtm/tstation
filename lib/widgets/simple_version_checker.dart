@@ -5,6 +5,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/l10n.dart';
+
 class SimpleVersionChecker {
   /// （发布新版本时改这里）
   static String get latestVersion => dotenv.env['VERSION'] ?? '1.0.0';
@@ -42,19 +44,19 @@ class SimpleVersionChecker {
       context: context,
       barrierDismissible: true,
       builder: (context) => AlertDialog(
-        title: const Text('发现新版本'),
-        content: Text('最新版本 $latestVersion 可用，请更新以获得最新功能与修复。'),
+        title:  Text(L10n.of(context)!.findNewVersion),
+        content: Text(L10n.of(context)!.newVersionTip(latestVersion)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('稍后'),
+            child: Text(L10n.of(context)!.later),
           ),
           ElevatedButton(
             onPressed: () {
               _launchStore();
               Navigator.pop(context);
             },
-            child: const Text('立即更新'),
+            child:  Text(L10n.of(context)!.updating),
           ),
         ],
       ),

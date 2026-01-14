@@ -554,7 +554,7 @@
   "mysteryDetail": "Mystery Detail",
   "pendingPayment": "Pending Payment",
   "mysteryNumber": "Mystery Number",
-  "cvCenter": "cvCenter",
+  "cvCenter": "Contribution Value/Promotion Center",
   "buyTime2" : "Buy Time",
   "takeTime": "Take Time",
   "buyService": "Buy service",
@@ -564,5 +564,17 @@
   "giveMystery": "give me Mystery",
   "establishService": "Establish Service",
   "establishMystery": "Establish Mystery",
-  "mystery": "Mystery"
+  "mystery": "Mystery",
+  "artistVerify": "Artist Verify",
+  "findNewVersion": "Find New Version",
+  "newVersionTip": "The latest version {version} is available, please update to get the latest features and fixes.",
+  "@newVersionTip": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "later",
+  "updating": "updating"
 }

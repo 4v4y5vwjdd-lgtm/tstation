@@ -3255,7 +3255,7 @@ abstract class L10n {
   /// No description provided for @cvCenter.
   ///
   /// In en, this message translates to:
-  /// **'cvCenter'**
+  /// **'Contribution Value/Promotion Center'**
   String get cvCenter;
 
   /// No description provided for @buyTime2.
@@ -3317,6 +3317,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Mystery'**
   String get mystery;
+
+  /// No description provided for @artistVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist Verify'**
+  String get artistVerify;
+
+  /// No description provided for @findNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Find New Version'**
+  String get findNewVersion;
+
+  /// No description provided for @newVersionTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest version {version} is available, please update to get the latest features and fixes.'**
+  String newVersionTip(String version);
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'later'**
+  String get later;
+
+  /// No description provided for @updating.
+  ///
+  /// In en, this message translates to:
+  /// **'updating'**
+  String get updating;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

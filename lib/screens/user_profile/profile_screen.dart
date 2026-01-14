@@ -645,39 +645,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                        ],
                      ),
                    ),),
-                    TextButton(
-                      onPressed: () async {
-                        // TODO 贡献值中心
-                        final res = await Api().get(path: '/api/user/cvcenter');
-                        final url = res!.data!['url'];
-                        if(!context.mounted)return;
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => WebScreen(approvalUrl: url),
-                          ),
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: Size.zero,
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColor.secondary,
-                          border: Border.all(color: AppColor.secondary),
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Text(
-                          L10n.of(context)!.cvCenter,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    )
                   ],
                 ),
               ),

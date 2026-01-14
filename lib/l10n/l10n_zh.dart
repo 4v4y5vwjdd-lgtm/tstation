@@ -1645,7 +1645,7 @@ class L10nZh extends L10n {
   String get mysteryNumber => '盲盒编号';
 
   @override
-  String get cvCenter => '贡献值中心';
+  String get cvCenter => '贡献值/推广中心';
 
   @override
   String get buyTime2 => '买时间';
@@ -1676,6 +1676,23 @@ class L10nZh extends L10n {
 
   @override
   String get mystery => '盲盒';
+
+  @override
+  String get artistVerify => '艺人认证';
+
+  @override
+  String get findNewVersion => '发现新版本';
+
+  @override
+  String newVersionTip(String version) {
+    return '最新版本 $version 可用,请更新以获得最新功能与修复。';
+  }
+
+  @override
+  String get later => '稍后';
+
+  @override
+  String get updating => '立即更新';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3319,7 +3336,7 @@ class L10nZhHk extends L10nZh {
   String get mysteryNumber => '盲盒編號';
 
   @override
-  String get cvCenter => '貢獻值中心';
+  String get cvCenter => '貢獻值/推廣中心';
 
   @override
   String get buyTime2 => '買時間';
@@ -3350,4 +3367,21 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get mystery => '盲盒';
+
+  @override
+  String get artistVerify => '藝人認證';
+
+  @override
+  String get findNewVersion => '發現新版本';
+
+  @override
+  String newVersionTip(String version) {
+    return '最新版本 $version 可用,請更新以獲得最新功能與修復。';
+  }
+
+  @override
+  String get later => '稍後';
+
+  @override
+  String get updating => '立即更新';
 }

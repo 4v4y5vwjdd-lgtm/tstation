@@ -1,6 +1,6 @@
-// import 'package:firebase_core/firebase_core.dart';
-// import 'package:firebase_app_check/firebase_app_check.dart';
-// import 'firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -44,16 +44,16 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final startTime = DateTime.now().millisecondsSinceEpoch;
 
-  //Initialize Firebase with auto-generated config
-  // await Firebase.initializeApp(
-  //   options: DefaultFirebaseOptions.currentPlatform,
-  // );
+  // Initialize Firebase with auto-generated config
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   print('🔥 Firebase Initialized SUCCESSFULLY! ✅');
-  //await FirebaseAppCheck.instance.activate();
-  // await FirebaseAppCheck.instance.activate(
-  //   androidProvider: AndroidProvider.playIntegrity, // Android security
-  //   appleProvider: AppleProvider.appAttest, // iOS security
-  // );
+  await FirebaseAppCheck.instance.activate();
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: AndroidProvider.playIntegrity, // Android security
+    appleProvider: AppleProvider.appAttest, // iOS security
+  );
   print('🛡️ Firebase App Check Activated SUCCESSFULLY! ✅');
 
   /// Init Google Map
