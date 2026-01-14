@@ -316,7 +316,7 @@ class MysteryOrderApi{
       queries:request,
     );
     if (res?.success ?? false) {
-      // GetIt.instance.get<Logger>().i(res!.data!);
+      GetIt.instance.get<Logger>().i(res!.data!);
       return PaginatedData.fromDealResponse(res!.data!, [
         for (var mysteryApplicant in res.data!['data'])
           MysteryApplicant.fromJson(mysteryApplicant)

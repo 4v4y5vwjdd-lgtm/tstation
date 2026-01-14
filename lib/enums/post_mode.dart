@@ -26,11 +26,11 @@ extension PostModeIcon on PostMode {
   IconData get icon {
     switch (this) {
       case PostMode.buyTime:
-        return Icons.work_history;
+        return Icons.tips_and_updates;
       case PostMode.sellMystery:
-        return Icons.view_in_ar;
+        return Icons.volunteer_activism;
       case PostMode.giveMystery:
-        return Icons.view_in_ar;
+        return Icons.help_center;
       default:
         return Icons.help_outline;
     }

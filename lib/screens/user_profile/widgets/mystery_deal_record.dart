@@ -239,34 +239,48 @@ class MysteryDealRecord extends StatelessWidget {
                                       ),
                                     )
                                         :*/
-                                      Column(
-                                        crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            deal.maxParticipants == null
-                                                ? '无限制参与人数'
-                                                : '最多参与人数: ${deal.maxParticipants}人',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: AppColor.primary,
+                                      if(!deal.isMystery)...[
+                                        Column(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              deal.maxParticipants == null
+                                                  ? L10n.of(context)!
+                                                  .maxPeopleUnit(
+                                                  L10n.of(context)!
+                                                      .noLimit)
+                                                  : L10n.of(context)!
+                                                  .maxPeopleUnit(L10n.of(
+                                                  context)!
+                                                  .personUnit(deal
+                                                  .maxParticipants!)),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: AppColor.primary,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              softWrap: false,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            softWrap: false,
-                                          ),
-                                          Text(
-                                            '最低服务时长: ${deal.minServiceDuration}小时',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: AppColor.primary,
+                                            Text(
+                                              L10n.of(context)!.minTimeUnit(
+                                                  L10n.of(context)!.hourUnit(
+                                                      deal.minServiceDuration)),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: AppColor.primary,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              softWrap: false,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            softWrap: false,
-                                          ),
-                                        ],
-                                      )
+                                          ],
+                                        )
+                                      ],
+                                      if(deal.isMystery)...[
+                                        SizedBox()
+                                      ]
                                     ],
                                   ),
                                   Text(
@@ -392,35 +406,49 @@ class MysteryDealRecord extends StatelessWidget {
                                           crossAxisAlignment: CrossAxisAlignment.end,
                                           children: [
 
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    deal.maxParticipants == null
-                                                        ? '无限制参与人数'
-                                                        : '最多参与人数: ${deal.maxParticipants}人',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: AppColor.paragraph, // 建议改回 AppColor.primary 保持一致?
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    softWrap: false,
-                                                  ),
-                                                  Text(
-                                                    '最低服务时长: ${deal.minServiceDuration}小时',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: AppColor.paragraph,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    softWrap: false,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
+                                           if(!deal.isMystery)...[
+                                             Expanded(
+                                               child: Column(
+                                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                                 children: [
+                                                   Text(
+                                                     deal.maxParticipants == null
+                                                         ? L10n.of(context)!
+                                                         .maxPeopleUnit(
+                                                         L10n.of(context)!
+                                                             .noLimit)
+                                                         : L10n.of(context)!
+                                                         .maxPeopleUnit(L10n.of(
+                                                         context)!
+                                                         .personUnit(deal
+                                                         .maxParticipants!)),
+                                                     style: TextStyle(
+                                                       fontSize: 12,
+                                                       color: AppColor.paragraph,
+                                                     ),
+                                                     maxLines: 1,
+                                                     overflow: TextOverflow.ellipsis,
+                                                     softWrap: false,
+                                                   ),
+                                                   Text(
+                                                     L10n.of(context)!.minTimeUnit(
+                                                         L10n.of(context)!.hourUnit(
+                                                             deal.minServiceDuration)),
+                                                     style: TextStyle(
+                                                       fontSize: 12,
+                                                       color: AppColor.paragraph,
+                                                     ),
+                                                     maxLines: 1,
+                                                     overflow: TextOverflow.ellipsis,
+                                                     softWrap: false,
+                                                   ),
+                                                 ],
+                                               ),
+                                             )
+                                           ],
+                                            if(deal.isMystery)...[
+                                              SizedBox()
+                                            ],
 
                                             // Price
                                             Padding(

@@ -1179,7 +1179,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                         .spaceBetween,
                                     children: [
                                       Text(
-                                        L10n.of(context)!.buyService,
+                                        L10n.of(context)!.buyService2,
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 16,

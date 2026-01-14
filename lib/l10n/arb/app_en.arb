@@ -471,8 +471,8 @@
   "hourlyWage": "Hourly Wage",
   "miniDuration": "Minimum Duration",
   "maxPeople": "Number of participants",
-  "deleteMystery": "Delete Mystery",
-  "editMystery": "Edit Mystery",
+  "delete": "Delete",
+  "edit2": "Edit",
   "buyMystery": "Buy Mystery",
   "mysteryDraft": "Mystery Draft",
   "mysteryPublished": "Mystery Published",
@@ -560,12 +560,12 @@
   "buyService": "Buy service",
   "missionList": "Mission List",
   "serviceList": "Service List",
-  "postService": "Post Service",
+  "postService": "Post Service/Mystery",
   "giveMystery": "give me Mystery",
   "establishService": "Establish Service",
   "establishMystery": "Establish Mystery",
   "mystery": "Mystery",
-  "artistVerify": "Artist Verify",
+  "artistVerify": "Celebrity/Artist Verify",
   "findNewVersion": "Find New Version",
   "newVersionTip": "The latest version {version} is available, please update to get the latest features and fixes.",
   "@newVersionTip": {
@@ -576,5 +576,36 @@
     }
   },
   "later": "later",
-  "updating": "updating"
+  "updating": "updating",
+  "mysteryTitleTip": "Self-introduction (10-50)",
+  "serviceTitleTip": "Please enter a title (5-30)",
+  "minPrice": "Lowest price",
+  "minPriceTip": "Please enter the price",
+  "titleEmptyTip": "The title cannot be empty",
+  "defaultUnlimited": "Unlimited by default",
+  "maxPeopleUnit": "Maximum number of people: {people}",
+  "@maxPeopleUnit": {
+    "placeholders": {
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "minTimeUnit": "Minimum time: {time}",
+  "@minTimeUnit": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hour": "hour",
+  "editService": "Edit Service",
+  "titleMaxTip": "The title cannot exceed {count} characters",
+  "titleMinTip": "The title cannot be less than {count} characters",
+  "photoWithNumber": "Photos (up to {count})",
+  "editMystery": "Edit Mystery",
+  "buyService2": "Buy Service/Mystery",
+  "serviceDetail": "Service Detail"
+
 }

@@ -51,7 +51,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
       child: Scaffold(
         appBar: AppBar(
           title:  Text(
-            L10n.of(context)!.takeMystery,
+            L10n.of(context)!.buyService2,
             style: TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,

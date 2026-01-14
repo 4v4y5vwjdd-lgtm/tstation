@@ -6,6 +6,7 @@ import '../enums/verify_status.dart';
 import '../utils/misc.dart';
 import 'partner.dart';
 import 'review.dart';
+import 'tag.dart';
 
 /// 接收mystery响应
 @immutable
@@ -15,13 +16,15 @@ class MysteryDeal {
     required this.title,
     required this.priceHistory,
     required this.price,
-
+    this.tags,
+    this.details,
     this.statusId,
     required this.isMystery,
     this.verify,
     this.views,
     this.cancelRecord,
     this.owner,
+    required this.mysteryId,
     required this.reviews,
     required this.createTime,
     required this.updateTime,
@@ -60,6 +63,9 @@ class MysteryDeal {
   final List<Uri?> thumbUrls;
   final List<String?> thumbNames;
   final bool isMystery;
+  final List<Tag>? tags;
+  final String? details;
+  final String mysteryId;
 
   static MysteryDeal fromJson(Map<String, dynamic> json) {
     return MysteryDeal(
@@ -103,6 +109,11 @@ class MysteryDeal {
             ? []
             : (json['thumb'] as List).map((img) => Uri.parse(img['url'].toString())).toList()),
         imageUrls: json['images'] == null ? [] : (json['images'] as List).map((e) => Uri.parse(e['url'].toString())).toList(),
+        tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty
+            ? []
+            : (jsonDecode(json['tags']) as List).map<Tag>((e) => Tag(text: e)).toList(),
+        details: json['details'],
+        mysteryId: json['mystery_id'],
         // 3. 获取图片名称列表 (PhotoFormField 回显必须)
         imageNames: json['images'] == null ? [] : (json['images'] as List).map((e) => e['name'].toString()).toList());
   }

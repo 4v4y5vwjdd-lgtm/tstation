@@ -15,6 +15,7 @@ import '../../enums/page_component.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
+import '../../models/tag.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/order/apis/mystery_api.dart';
@@ -78,7 +79,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
         : widget.deal.thumbUrls.isNotEmpty
         ? widget.deal.thumbUrls.map((e) => e.toString()).toList()
         : [];
-
+    final price = widget.deal.price * widget.deal.minServiceDuration;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -236,13 +237,29 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                formatPrice2(price:widget.deal.price * widget.deal.minServiceDuration),
+                                ('\$${currency.format(price )}')
+                                    .split('.')[0],
                                 style: TextStyle(
-                                  fontSize: 24,
+                                  fontSize: 20,
                                   color: AppColor.secondary,
                                   fontWeight: FontWeight.w600,
-                                  height: 1,
                                 ),
+                              ),
+                              if (('\$${currency.format(price)}')
+                                      .split('.')
+                                      .length >
+                                  1)
+                                Text(
+                                  '.${('\$${currency.format(price)}').split('.')[1]}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.secondary,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              const SizedBox(
+                                width: 4,
                               ),
                             ],
                           ),
@@ -311,8 +328,105 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
-
+                      if (widget.deal.tags != null && widget.deal.tags!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Flexible(
+                                child: Wrap(
+                                  runSpacing: 0,
+                                  spacing: 8,
+                                  children: List.generate(
+                                    widget.deal.tags?.length ?? 0,
+                                        (index) {
+                                      Tag tag = widget.deal.tags![index];
+                                      return GestureDetector(
+                                        onTap: () {
+                                          /*Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => SearchResultScreen(
+                                                onFilter: () {
+                                                  Navigator.of(context).pushAndRemoveUntil(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => DealAppLayout(
+                                                        index: 1,
+                                                        tags: [tag],
+                                                      ),
+                                                    ),
+                                                        (route) => false,
+                                                  );
+                                                },
+                                                query: SearchQuery(
+                                                  tags: [tag],
+                                                  radius: 0,
+                                                  sortingOptions: Map.fromIterable(
+                                                    SortingOption.values,
+                                                    value: (e) => SortingOrder.none,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          );*/
+                                        },
+                                        child: Text(
+                                          '#${tag.text}',
+                                          style: TextStyle(
+                                            color: AppColor.secondary,
+                                            fontSize: 15,
+                                          ),
+                                          strutStyle: const StrutStyle(
+                                            height: 1.5,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  L10n.of(context)!.content,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: AppColor.title,
+                                  ),
+                                ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                if (widget.deal.details != null) ...[
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.9,
+                                    child: Text(
+                                      widget.deal.details ?? '',
+                                      style: TextStyle(color: AppColor.paragraph),
+                                      softWrap: true,
+                                    ),
+                                  ),
+                                ] else ...[
+                                  Text(
+                                    L10n.of(context)!.notProvided,
+                                    style: TextStyle(color: AppColor.paragraph),
+                                  ),
+                                ]
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                       widget.deal.imageUrls.isNotEmpty
                           ? Padding(
                         padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
@@ -487,13 +601,13 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     ),
                   ),
                   const SizedBox(width: 10), // 固定间距
-                  /*SmallIconTextButton(
+                  SmallIconTextButton(
                     onTap: () async {
                       await Share.shareUri(
                         Uri(
                           scheme: 'https',
                           host: AppConnectivity.shareUrl,
-                          path: 'mysteryDeal/${widget.deal.id}',
+                          path: 'mystery/${widget.deal.mysteryId}',
                         ),
                       );
                     },
@@ -503,7 +617,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                       color: AppColor.primary,
                       size: 20,
                     ),
-                  ),*/
+                  ),
                   const SizedBox(width: 10), // 固定间距
                   SmallIconTextButton(
                     onTap: () async {
@@ -550,7 +664,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   backgroundColor:widget.customButtonColor ?? (widget.deal.hasApplied! ? AppColor.paragraph.withValues(alpha: 0.2) : AppColor.primary),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
-                                    widget.customButtonText ?? (widget.deal.hasApplied! ? L10n.of(context)!.applying : L10n.of(context)!.buyService),
+                                    widget.customButtonText ?? (widget.deal.hasApplied! ? L10n.of(context)!.applying : widget.deal.isMystery ?L10n.of(context)!.buyMystery: L10n.of(context)!.buyService),
                                     style: widget.deal.hasApplied! && widget.customButtonText == null ? TextStyle(
                                       color: AppColor.paragraph.withValues(alpha: 0.5),
                                       fontSize: 14,

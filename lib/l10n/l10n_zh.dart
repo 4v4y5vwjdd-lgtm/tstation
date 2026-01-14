@@ -1445,7 +1445,7 @@ class L10nZh extends L10n {
   String get offline => '线下';
 
   @override
-  String get person => '个人';
+  String get person => '人';
 
   @override
   String get enterPrise => '企业';
@@ -1472,13 +1472,13 @@ class L10nZh extends L10n {
   String get maxPeople => '最多人数';
 
   @override
-  String get deleteMystery => '删除盲盒';
+  String get delete => '删除';
 
   @override
-  String get editMystery => '编辑盲盒';
+  String get edit2 => '编辑';
 
   @override
-  String get buyMystery => '买盲盒';
+  String get buyMystery => '给他盲盒任务';
 
   @override
   String get mysteryDraft => '待上线';
@@ -1490,7 +1490,7 @@ class L10nZh extends L10n {
   String get mysteryArchived => '已下架';
 
   @override
-  String get noLimit => '无限制';
+  String get noLimit => '无限';
 
   @override
   String get terminationAccount => '永久注销账号';
@@ -1663,7 +1663,7 @@ class L10nZh extends L10n {
   String get serviceList => '服务单';
 
   @override
-  String get postService => '发服务';
+  String get postService => '发服务/盲盒';
 
   @override
   String get giveMystery => '给我盲盒';
@@ -1678,7 +1678,7 @@ class L10nZh extends L10n {
   String get mystery => '盲盒';
 
   @override
-  String get artistVerify => '艺人认证';
+  String get artistVerify => '名人/艺人认证';
 
   @override
   String get findNewVersion => '发现新版本';
@@ -1693,6 +1693,64 @@ class L10nZh extends L10n {
 
   @override
   String get updating => '立即更新';
+
+  @override
+  String get mysteryTitleTip => '自我介绍(10-50)';
+
+  @override
+  String get serviceTitleTip => '请输入标题(5-30)';
+
+  @override
+  String get minPrice => '最低价格';
+
+  @override
+  String get minPriceTip => '请输入价格';
+
+  @override
+  String get titleEmptyTip => '标题不能为空';
+
+  @override
+  String get defaultUnlimited => '默认无限制';
+
+  @override
+  String maxPeopleUnit(String people) {
+    return '最多人数: $people';
+  }
+
+  @override
+  String minTimeUnit(String time) {
+    return '最低时间: $time';
+  }
+
+  @override
+  String get hour => '小时';
+
+  @override
+  String get editService => '编辑服务';
+
+  @override
+  String titleMaxTip(Object count) {
+    return '标题不能超过$count个字符';
+  }
+
+  @override
+  String titleMinTip(Object count) {
+    return '标题不能少于$count个字符';
+  }
+
+  @override
+  String photoWithNumber(Object count) {
+    return '照片 (最多$count张)';
+  }
+
+  @override
+  String get editMystery => '编辑盲盒';
+
+  @override
+  String get buyService2 => '买服务/盲盒';
+
+  @override
+  String get serviceDetail => '服务资料';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3136,7 +3194,7 @@ class L10nZhHk extends L10nZh {
   String get offline => '綫下';
 
   @override
-  String get person => '個人';
+  String get person => '人';
 
   @override
   String get enterPrise => '企業';
@@ -3163,13 +3221,13 @@ class L10nZhHk extends L10nZh {
   String get maxPeople => '最多人數';
 
   @override
-  String get deleteMystery => '刪除盲盒';
+  String get delete => '刪除';
 
   @override
-  String get editMystery => '編輯盲盒';
+  String get edit2 => '編輯';
 
   @override
-  String get buyMystery => '買盲盒';
+  String get buyMystery => '給佢盲盒任務';
 
   @override
   String get mysteryDraft => '待上綫';
@@ -3181,7 +3239,7 @@ class L10nZhHk extends L10nZh {
   String get mysteryArchived => '已下架';
 
   @override
-  String get noLimit => '無限制';
+  String get noLimit => '無限';
 
   @override
   String get terminationAccount => '永久注銷賬號';
@@ -3354,7 +3412,7 @@ class L10nZhHk extends L10nZh {
   String get serviceList => '服務單';
 
   @override
-  String get postService => '發服務';
+  String get postService => '發服務/盲盒';
 
   @override
   String get giveMystery => '給我盲盒';
@@ -3369,7 +3427,7 @@ class L10nZhHk extends L10nZh {
   String get mystery => '盲盒';
 
   @override
-  String get artistVerify => '藝人認證';
+  String get artistVerify => '名人/藝人認證';
 
   @override
   String get findNewVersion => '發現新版本';
@@ -3384,4 +3442,62 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get updating => '立即更新';
+
+  @override
+  String get mysteryTitleTip => '自我介紹(10-50)';
+
+  @override
+  String get serviceTitleTip => '請輸入標題(5-30)';
+
+  @override
+  String get minPrice => '最低價格';
+
+  @override
+  String get minPriceTip => '請輸入價格';
+
+  @override
+  String get titleEmptyTip => '標題不能為空';
+
+  @override
+  String get defaultUnlimited => '默認無限制';
+
+  @override
+  String maxPeopleUnit(String people) {
+    return '最多人數: $people';
+  }
+
+  @override
+  String minTimeUnit(String time) {
+    return '最低時間: $time';
+  }
+
+  @override
+  String get hour => '小時';
+
+  @override
+  String get editService => '編輯服務';
+
+  @override
+  String titleMaxTip(Object count) {
+    return '標題不能超過$count個字符';
+  }
+
+  @override
+  String titleMinTip(Object count) {
+    return '標題不能少於$count個字符';
+  }
+
+  @override
+  String photoWithNumber(Object count) {
+    return '照片 (最多$count張)';
+  }
+
+  @override
+  String get editMystery => '編輯盲盒';
+
+  @override
+  String get buyService2 => '買服務/盲盒';
+
+  @override
+  String get serviceDetail => '服務資料';
 }

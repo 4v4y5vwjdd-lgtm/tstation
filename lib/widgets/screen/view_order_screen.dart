@@ -1062,13 +1062,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             const SizedBox(
                               width: 10,
                             ),
-                            /*SmallIconTextButton(
+                            SmallIconTextButton(
                               onTap: () async {
                                 await Share.shareUri(
                                   Uri(
                                     scheme: 'https',
                                     host: AppConnectivity.shareUrl,
-                                    path: 'deal/${widget.order.id}',
+                                    path: 'deal/${widget.order.dealId}',
                                   ),
                                 );
                               },
@@ -1078,7 +1078,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 color: AppColor.primary,
                                 size: 20,
                               ),
-                            ),*/
+                            ),
                             const SizedBox(
                               width: 10,
                             ),

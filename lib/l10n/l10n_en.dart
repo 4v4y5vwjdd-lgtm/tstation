@@ -1491,10 +1491,10 @@ class L10nEn extends L10n {
   String get maxPeople => 'Number of participants';
 
   @override
-  String get deleteMystery => 'Delete Mystery';
+  String get delete => 'Delete';
 
   @override
-  String get editMystery => 'Edit Mystery';
+  String get edit2 => 'Edit';
 
   @override
   String get buyMystery => 'Buy Mystery';
@@ -1682,7 +1682,7 @@ class L10nEn extends L10n {
   String get serviceList => 'Service List';
 
   @override
-  String get postService => 'Post Service';
+  String get postService => 'Post Service/Mystery';
 
   @override
   String get giveMystery => 'give me Mystery';
@@ -1697,7 +1697,7 @@ class L10nEn extends L10n {
   String get mystery => 'Mystery';
 
   @override
-  String get artistVerify => 'Artist Verify';
+  String get artistVerify => 'Celebrity/Artist Verify';
 
   @override
   String get findNewVersion => 'Find New Version';
@@ -1712,4 +1712,62 @@ class L10nEn extends L10n {
 
   @override
   String get updating => 'updating';
+
+  @override
+  String get mysteryTitleTip => 'Self-introduction (10-50)';
+
+  @override
+  String get serviceTitleTip => 'Please enter a title (5-30)';
+
+  @override
+  String get minPrice => 'Lowest price';
+
+  @override
+  String get minPriceTip => 'Please enter the price';
+
+  @override
+  String get titleEmptyTip => 'The title cannot be empty';
+
+  @override
+  String get defaultUnlimited => 'Unlimited by default';
+
+  @override
+  String maxPeopleUnit(String people) {
+    return 'Maximum number of people: $people';
+  }
+
+  @override
+  String minTimeUnit(String time) {
+    return 'Minimum time: $time';
+  }
+
+  @override
+  String get hour => 'hour';
+
+  @override
+  String get editService => 'Edit Service';
+
+  @override
+  String titleMaxTip(Object count) {
+    return 'The title cannot exceed $count characters';
+  }
+
+  @override
+  String titleMinTip(Object count) {
+    return 'The title cannot be less than $count characters';
+  }
+
+  @override
+  String photoWithNumber(Object count) {
+    return 'Photos (up to $count)';
+  }
+
+  @override
+  String get editMystery => 'Edit Mystery';
+
+  @override
+  String get buyService2 => 'Buy Service/Mystery';
+
+  @override
+  String get serviceDetail => 'Service Detail';
 }

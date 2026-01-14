@@ -34,6 +34,7 @@ import 'user.dart';
 class Order {
   const Order({
     required this.id,
+    required this.dealId,
     required this.title,
     required this.priceHistory,
     required this.price,
@@ -107,6 +108,7 @@ class Order {
   final DateTime? startTime;
   final DateTime? cancelTime;
   final String? completedRemarks;
+  final String dealId;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
@@ -177,6 +179,7 @@ class Order {
       cancelTime: json['cancelled_at'] != null ? toUtc(json['cancelled_at']) : null,
       remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
       completedRemarks: json['completed_remarks'],
+      dealId: json['deal_id']
     );
   }
 

@@ -77,6 +77,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
+      GetIt.instance.get<Logger>().e(e.toString());
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }

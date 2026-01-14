@@ -336,13 +336,13 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                     ),
                   ),
                   const SizedBox(width: 10),
-                  /*SmallIconTextButton(
+                  SmallIconTextButton(
                     onTap: () async {
                       await Share.shareUri(
                         Uri(
                           scheme: 'https',
                           host: AppConnectivity.shareUrl,
-                          path: 'mysteryDeal/${widget.deal.id}',
+                          path: 'mystery/${widget.deal.mysteryId}',
                         ),
                       );
                     },
@@ -352,7 +352,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                       color: AppColor.primary,
                       size: 20,
                     ),
-                  ),*/
+                  ),
                   const SizedBox(width: 10),
                   if (widget.isFavorite != null) ...[
                     SmallIconTextButton(

@@ -2922,17 +2922,17 @@ abstract class L10n {
   /// **'Number of participants'**
   String get maxPeople;
 
-  /// No description provided for @deleteMystery.
+  /// No description provided for @delete.
   ///
   /// In en, this message translates to:
-  /// **'Delete Mystery'**
-  String get deleteMystery;
+  /// **'Delete'**
+  String get delete;
 
-  /// No description provided for @editMystery.
+  /// No description provided for @edit2.
   ///
   /// In en, this message translates to:
-  /// **'Edit Mystery'**
-  String get editMystery;
+  /// **'Edit'**
+  String get edit2;
 
   /// No description provided for @buyMystery.
   ///
@@ -3291,7 +3291,7 @@ abstract class L10n {
   /// No description provided for @postService.
   ///
   /// In en, this message translates to:
-  /// **'Post Service'**
+  /// **'Post Service/Mystery'**
   String get postService;
 
   /// No description provided for @giveMystery.
@@ -3321,7 +3321,7 @@ abstract class L10n {
   /// No description provided for @artistVerify.
   ///
   /// In en, this message translates to:
-  /// **'Artist Verify'**
+  /// **'Celebrity/Artist Verify'**
   String get artistVerify;
 
   /// No description provided for @findNewVersion.
@@ -3347,6 +3347,102 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'updating'**
   String get updating;
+
+  /// No description provided for @mysteryTitleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-introduction (10-50)'**
+  String get mysteryTitleTip;
+
+  /// No description provided for @serviceTitleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title (5-30)'**
+  String get serviceTitleTip;
+
+  /// No description provided for @minPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get minPrice;
+
+  /// No description provided for @minPriceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the price'**
+  String get minPriceTip;
+
+  /// No description provided for @titleEmptyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The title cannot be empty'**
+  String get titleEmptyTip;
+
+  /// No description provided for @defaultUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited by default'**
+  String get defaultUnlimited;
+
+  /// No description provided for @maxPeopleUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum number of people: {people}'**
+  String maxPeopleUnit(String people);
+
+  /// No description provided for @minTimeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum time: {time}'**
+  String minTimeUnit(String time);
+
+  /// No description provided for @hour.
+  ///
+  /// In en, this message translates to:
+  /// **'hour'**
+  String get hour;
+
+  /// No description provided for @editService.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Service'**
+  String get editService;
+
+  /// No description provided for @titleMaxTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The title cannot exceed {count} characters'**
+  String titleMaxTip(Object count);
+
+  /// No description provided for @titleMinTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The title cannot be less than {count} characters'**
+  String titleMinTip(Object count);
+
+  /// No description provided for @photoWithNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos (up to {count})'**
+  String photoWithNumber(Object count);
+
+  /// No description provided for @editMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Mystery'**
+  String get editMystery;
+
+  /// No description provided for @buyService2.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Service/Mystery'**
+  String get buyService2;
+
+  /// No description provided for @serviceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Detail'**
+  String get serviceDetail;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

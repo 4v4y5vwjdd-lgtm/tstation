@@ -285,7 +285,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             },
           ),
           title: Text(
-            L10n.of(context)!.sellMystery2,
+            L10n.of(context)!.postService,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -546,8 +546,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             }
           ],
           buttonsTexts: [
-            L10n.of(context)!.deleteMystery,
-            L10n.of(context)!.editMystery,
+            L10n.of(context)!.delete,
+            L10n.of(context)!.edit2,
             L10n.of(context)!.publish,
           ],
           buttonsColors: [

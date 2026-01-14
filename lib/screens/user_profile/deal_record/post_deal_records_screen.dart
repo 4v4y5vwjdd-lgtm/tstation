@@ -423,8 +423,8 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                    },
                                  ],
                                  buttonsTexts: [
-                                   L10n.of(context)!.deleteDeal,
-                                   L10n.of(context)!.editDeal,
+                                   L10n.of(context)!.delete,
+                                   L10n.of(context)!.edit2,
                                    L10n.of(context)!.publish,
                                  ],
                                  buttonsColors: [
@@ -444,7 +444,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                          order: order,
                                          deletable: true,
                                          floatingButtonText: Text(
-                                           L10n.of(context)!.editDeal,
+                                           L10n.of(context)!.edit2,
                                            style: const TextStyle(
                                              color: Colors.white,
                                              fontSize: 14,
@@ -542,7 +542,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                  ]
                                      : [
                                    L10n.of(context)!.unpublish,
-                                   L10n.of(context)!.editDeal,
+                                   L10n.of(context)!.edit2,
                                    L10n.of(context)!.extraFee,
                                  ],
                                  buttonsColors: [
@@ -629,7 +629,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                            floatingButtonText: applied
                                                ? null
                                                : Text(
-                                             L10n.of(context)!.editDeal,
+                                             L10n.of(context)!.edit2,
                                              style: const TextStyle(
                                                color: Colors.white,
                                                fontSize: 14,
