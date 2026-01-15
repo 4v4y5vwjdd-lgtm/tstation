@@ -102,7 +102,7 @@ void handleDeepLink(Uri deepLink) async {
   final User user = _getIt.get<User>();
   final path = deepLink.path;
   await waitUntil(() => Global.initialized);
-  if (path.startsWith('/deal/')) {
+  if (path.startsWith('/app/deal/')) {
     final dealId = path.split('/').last;
     Order? order = await Order.getDealById(context: navigatorKey.currentContext!, ids: int.tryParse(dealId));
     if (order == null) return;
@@ -202,7 +202,7 @@ void handleDeepLink(Uri deepLink) async {
     }
   }
 
-  if (path.startsWith('/user/')) {
+  if (path.startsWith('/app/user/')) {
     final userId = path.split('/').last;
     Partner? partner = await Partner.fetchPartnerById(int.parse(userId));
     if (partner == null) return;

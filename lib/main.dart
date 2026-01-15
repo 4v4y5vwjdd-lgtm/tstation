@@ -92,7 +92,6 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  print('🔥 Firebase Initialized SUCCESSFULLY! ✅');
   await FirebaseAppCheck.instance.activate();
   await FirebaseAppCheck.instance.activate(
     androidProvider: AndroidProvider.playIntegrity, // Android security
@@ -100,9 +99,8 @@ Future<void> main() async {
   );
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
-  print('🛡️ Firebase App Check Activated SUCCESSFULLY! ✅');
   await PushNotificationService.initialize();
+
   /// Init Google Map
   /*final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
   if (mapsImplementation is GoogleMapsFlutterAndroid) {
