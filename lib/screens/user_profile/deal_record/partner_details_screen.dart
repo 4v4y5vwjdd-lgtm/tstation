@@ -201,7 +201,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           Uri(
                             scheme: 'https',
                             host: AppConnectivity.shareUrl,
-                            path: 'user/${widget.partner.id}',
+                            path: '/app/user/${widget.partner.id}',
                           ),
                         );
                       },
@@ -250,7 +250,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                 ),
               ],
         title: Image.asset(
-          dotenv.env['APP_ICON']!,
+          'assets/images/icon_108x108.png',
           width: 35,
           height: 35,
           errorBuilder: (context, error, stackTrace) => Image.asset(

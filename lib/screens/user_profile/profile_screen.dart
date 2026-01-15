@@ -50,8 +50,8 @@ import 'transaction_record/transactions_history_screen.dart';
 GetIt _getIt = GetIt.instance;
 final _logger = _getIt.get<Logger>();
 class UserProfileScreen extends StatefulWidget {
-  final bool isActive;
-  const UserProfileScreen({super.key, required this.isActive});
+
+  const UserProfileScreen({super.key});
 
   @override
   State<UserProfileScreen> createState() => _UserProfileScreenState();
@@ -153,13 +153,13 @@ class _UserProfileScreenState extends State<UserProfileScreen>
     return null;
   }
 
-  @override
+  /*@override
   void didUpdateWidget(covariant UserProfileScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.isActive && widget.isActive) {
       updateMysteryCount(); // 每次进入都刷新
     }
-  }
+  }*/
 
 
   @override
@@ -190,10 +190,12 @@ class _UserProfileScreenState extends State<UserProfileScreen>
         );
       }
       await Future.delayed(Duration.zero, () async {
-        count = await User.getStatusCount(id: _user.id!);
-        updateMysteryCount();
-        if (mounted) {
-          score = await Partner.fetchPartnerScores(context, id: _user.id!);
+        if(_user.isLoggedIn){
+          count = await User.getStatusCount(id: _user.id!);
+          updateMysteryCount();
+          if (mounted) {
+            score = await Partner.fetchPartnerScores(context, id: _user.id!);
+          }
         }
       });
       if (mounted) {
@@ -407,7 +409,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
   Widget build(BuildContext context) {
     super.build(context);
     // Dismiss popup when tap anywhere on screen other than the popup content
-    return GestureDetector(
+    return _user.isLoggedIn ? GestureDetector(
       onTap: () {
         if (_user.description != null) {
           _controller?.dismissInfoPopup();
@@ -448,202 +450,202 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         ),
                       ),
                     ),
-                   Expanded(child:  Container(
-                     padding: const EdgeInsets.only(left: 20),
-                     /*width: MediaQuery
+                    Expanded(child:  Container(
+                      padding: const EdgeInsets.only(left: 20),
+                      /*width: MediaQuery
                          .of(context)
                          .size
                          .width * 0.64,*/
-                     child: _user.username == ''
-                         ? const Center(child: CircularProgressIndicator())
-                         : Column(
-                       crossAxisAlignment: CrossAxisAlignment.start,
-                       children: [
-                         Row(
-                           children: [
-                             GestureDetector(
-                               onTap: () async {
-                                 await _user.fetchUserData(context);
-                                 if (context.mounted) {
-                                   Navigator.of(context).push(
-                                     MaterialPageRoute(
-                                       builder: (context) =>
-                                           UserInfoScreen(
-                                             passedInAvatar: _user
-                                                 .avatarImage!,
-                                           ),
-                                     ),
-                                   );
-                                 }
-                               },
-                               child: Text(
-                                 _user.username,
-                                 style: TextStyle(
-                                   height: 1.3,
-                                   fontSize: 16,
-                                   color: AppColor.title,
-                                 ),
-                               ),
-                             ),
-                             if (_user.showTitle)
-                               _user.title?.id == 1
-                                   ? const Icon(
-                                 Icons.male,
-                                 color: Color(0xff00affa),
-                                 size: 20,
-                               )
-                                   : Icon(
-                                 Icons.female,
-                                 color: Colors.pinkAccent.shade400,
-                                 size: 20,
-                               ),
-                           ],
-                         ),
-                         if (_user.showAge && _user.dob != null)
-                           Row(
-                             children: [
-                               Text(
-                                 L10n.of(context)!.ageTitle,
-                                 style: TextStyle(
-                                   color: AppColor.paragraph,
-                                   fontSize: 12,
-                                 ),
-                                 strutStyle: AppLocalization.currentLocale ==
-                                     SupportedLocale.en
-                                     ? const StrutStyle(
-                                   height: 1.4,
-                                 )
-                                     : null,
-                               ),
-                               const SizedBox(
-                                 width: 3,
-                               ),
-                               Text(
-                                 '${calculateAge(
-                                     DateTime.parse(_user.dob!))}${L10n.of(
-                                     context)!.age}',
-                                 style: TextStyle(
-                                   fontSize: 14,
-                                   color: AppColor.title,
-                                 ),
-                                 strutStyle: const StrutStyle(
-                                   height: 1.4,
-                                 ),
-                               ),
-                             ],
-                           ),
-                         Row(
-                           children: [
-                             Text(
-                               L10n.of(context)!.register,
-                               style: TextStyle(
-                                 color: AppColor.paragraph,
-                                 fontSize: 12,
-                               ),
-                               strutStyle: AppLocalization.currentLocale ==
-                                   SupportedLocale.en
-                                   ? const StrutStyle(
-                                 height: 1.4,
-                               )
-                                   : null,
-                             ),
-                             const SizedBox(
-                               width: 3,
-                             ),
-                             Text(
-                               DateFormat('yyyy-MM-dd')
-                                   .format(DateTime.parse(_user.registerDate))
-                                   .toString(),
-                               style: TextStyle(
-                                 fontSize: 14,
-                                 color: AppColor.title,
-                               ),
-                               strutStyle: const StrutStyle(
-                                 height: 1.4,
-                               ),
-                             ),
-                           ],
-                         ),
-                         _user.description == null || (_user.description
-                             ?.isEmpty ?? true)
-                             ? Container()
-                             : InfoPopupWidget(
-                           onControllerCreated: (controller) {
-                             setState(() {
-                               _controller = controller;
-                             });
-                           },
-                           contentOffset: Offset(
-                             -MediaQuery
-                                 .of(context)
-                                 .size
-                                 .width * 0.1,
-                             3,
-                           ),
-                           indicatorOffset: Offset(
-                             -MediaQuery
-                                 .of(context)
-                                 .size
-                                 .width * 0.165,
-                             3,
-                           ),
-                           dismissTriggerBehavior: PopupDismissTriggerBehavior
-                               .manuel,
-                           customContent: () =>
-                               Container(
-                                 width: MediaQuery
-                                     .of(context)
-                                     .size
-                                     .width * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: Colors.white,
-                                   borderRadius: BorderRadius.circular(8),
-                                   border: Border.all(
-                                     color: Colors.grey,
-                                   ),
-                                 ),
-                                 padding: const EdgeInsets.all(8),
-                                 child: Text(
-                                   _user.description!,
-                                   style: const TextStyle(
-                                     fontSize: 14,
-                                   ),
-                                 ),
-                               ),
-                           arrowTheme: InfoPopupArrowTheme(
-                             color: AppColor.primary,
-                           ),
-                           child: GestureDetector(
-                             onTap: () {
-                               _controller!.isShowing
-                                   ? _controller!.dismissInfoPopup()
-                                   : _controller!.show();
-                             },
-                             child: Row(
-                               children: [
-                                 Expanded(
-                                   child: Text(
-                                     _user.description!,
-                                     style: TextStyle(
-                                       fontSize: 14,
-                                       color: AppColor.title,
-                                     ),
-                                     maxLines: 1,
-                                     overflow: TextOverflow.clip,
-                                     softWrap: false,
-                                   ),
-                                 ),
-                                 Icon(
-                                   Icons.arrow_drop_down,
-                                   color: AppColor.primary,
-                                 ),
-                               ],
-                             ),
-                           ),
-                         ),
-                       ],
-                     ),
-                   ),),
+                      child: _user.username == ''
+                          ? const Center(child: CircularProgressIndicator())
+                          : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () async {
+                                  await _user.fetchUserData(context);
+                                  if (context.mounted) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            UserInfoScreen(
+                                              passedInAvatar: _user
+                                                  .avatarImage!,
+                                            ),
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: Text(
+                                  _user.username,
+                                  style: TextStyle(
+                                    height: 1.3,
+                                    fontSize: 16,
+                                    color: AppColor.title,
+                                  ),
+                                ),
+                              ),
+                              if (_user.showTitle)
+                                _user.title?.id == 1
+                                    ? const Icon(
+                                  Icons.male,
+                                  color: Color(0xff00affa),
+                                  size: 20,
+                                )
+                                    : Icon(
+                                  Icons.female,
+                                  color: Colors.pinkAccent.shade400,
+                                  size: 20,
+                                ),
+                            ],
+                          ),
+                          if (_user.showAge && _user.dob != null)
+                            Row(
+                              children: [
+                                Text(
+                                  L10n.of(context)!.ageTitle,
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 12,
+                                  ),
+                                  strutStyle: AppLocalization.currentLocale ==
+                                      SupportedLocale.en
+                                      ? const StrutStyle(
+                                    height: 1.4,
+                                  )
+                                      : null,
+                                ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
+                                Text(
+                                  '${calculateAge(
+                                      DateTime.parse(_user.dob!))}${L10n.of(
+                                      context)!.age}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                  ),
+                                  strutStyle: const StrutStyle(
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          Row(
+                            children: [
+                              Text(
+                                L10n.of(context)!.register,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 12,
+                                ),
+                                strutStyle: AppLocalization.currentLocale ==
+                                    SupportedLocale.en
+                                    ? const StrutStyle(
+                                  height: 1.4,
+                                )
+                                    : null,
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                DateFormat('yyyy-MM-dd')
+                                    .format(DateTime.parse(_user.registerDate))
+                                    .toString(),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.title,
+                                ),
+                                strutStyle: const StrutStyle(
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                          _user.description == null || (_user.description
+                              ?.isEmpty ?? true)
+                              ? Container()
+                              : InfoPopupWidget(
+                            onControllerCreated: (controller) {
+                              setState(() {
+                                _controller = controller;
+                              });
+                            },
+                            contentOffset: Offset(
+                              -MediaQuery
+                                  .of(context)
+                                  .size
+                                  .width * 0.1,
+                              3,
+                            ),
+                            indicatorOffset: Offset(
+                              -MediaQuery
+                                  .of(context)
+                                  .size
+                                  .width * 0.165,
+                              3,
+                            ),
+                            dismissTriggerBehavior: PopupDismissTriggerBehavior
+                                .manuel,
+                            customContent: () =>
+                                Container(
+                                  width: MediaQuery
+                                      .of(context)
+                                      .size
+                                      .width * 0.9,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(
+                                    _user.description!,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                            arrowTheme: InfoPopupArrowTheme(
+                              color: AppColor.primary,
+                            ),
+                            child: GestureDetector(
+                              onTap: () {
+                                _controller!.isShowing
+                                    ? _controller!.dismissInfoPopup()
+                                    : _controller!.show();
+                              },
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _user.description!,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.title,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.clip,
+                                      softWrap: false,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_drop_down,
+                                    color: AppColor.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),),
                   ],
                 ),
               ),
@@ -687,15 +689,15 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         ),
                         itemBuilder: (context) => PostMode.values.map((mode){
                           return PopupMenuItem<PostMode>(
-                              value: mode,
-                              child: Row(
-                                children:  [
-                                  Icon(mode.icon, size: 18),
-                                  const SizedBox(width: 8),
-                                  Text(mode.getLocalizedLabel(context)),
-                                ],
-                              ),
-                            );
+                            value: mode,
+                            child: Row(
+                              children:  [
+                                Icon(mode.icon, size: 18),
+                                const SizedBox(width: 8),
+                                Text(mode.getLocalizedLabel(context)),
+                              ],
+                            ),
+                          );
                         }).toList(),
                         onSelected: (PostMode mode){
                           executePost(context, mode);
@@ -909,7 +911,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                         .spaceBetween,
                                     children: [
                                       Text(
-                                    //  卖盲盒tab
+                                        //  卖盲盒tab
                                         L10n.of(context)!.postService,
                                         style: TextStyle(
                                           color: AppColor.title,
@@ -1231,7 +1233,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               MaterialPageRoute(
                                                 builder: (context) =>
                                                 //  玩盲盒
-                                                 const DoMysteryScreen(tabIndex: 0),
+                                                const DoMysteryScreen(tabIndex: 0),
                                               ),
                                             )
                                                 .then((value) {
@@ -1302,34 +1304,34 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             .size
                                             .width * 0.17,
                                         child: IconTextButton(
-                                          onPress: () {
-                                            Navigator.of(context)
-                                                .push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                const DoMysteryScreen(
-                                                  tabIndex: 2,
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoMysteryScreen(
+                                                    tabIndex: 2,
+                                                  ),
                                                 ),
-                                              ),
-                                            )
-                                                .then((value) {
-                                              _controller?.dismissInfoPopup();
-                                            });
-                                          },
-                                          icon: Icon(
-                                            Symbols.assignment_turned_in,
-                                            color: AppColor.primary,
-                                            size: 30,
-                                            weight: 300,
-                                          ),
-                                          text: Text(
-                                            L10n.of(context)!.confirming,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 13,
+                                              )
+                                                  .then((value) {
+                                                _controller?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: Icon(
+                                              Symbols.assignment_turned_in,
+                                              color: AppColor.primary,
+                                              size: 30,
+                                              weight: 300,
                                             ),
-                                            textAlign: TextAlign.center,
-                                          ),
+                                            text: Text(
+                                              L10n.of(context)!.confirming,
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
                                             badgeContent: _orderBadgeContent(
                                                 MysteryOrderStatus.confirm)
                                         ),
@@ -1340,34 +1342,34 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             .size
                                             .width * 0.17,
                                         child: IconTextButton(
-                                          onPress: () {
-                                            Navigator.of(context)
-                                                .push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                const DoMysteryScreen(
-                                                  tabIndex: 3,
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoMysteryScreen(
+                                                    tabIndex: 3,
+                                                  ),
                                                 ),
-                                              ),
-                                            )
-                                                .then((value) {
-                                              _controller?.dismissInfoPopup();
-                                            });
-                                          },
-                                          icon: Icon(
-                                            Symbols.reviews,
-                                            color: AppColor.primary,
-                                            size: 30,
-                                            weight: 300,
-                                          ),
-                                          text: Text(
-                                            L10n.of(context)!.pRate,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 13,
+                                              )
+                                                  .then((value) {
+                                                _controller?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: Icon(
+                                              Symbols.reviews,
+                                              color: AppColor.primary,
+                                              size: 30,
+                                              weight: 300,
                                             ),
-                                            textAlign: TextAlign.center,
-                                          ),
+                                            text: Text(
+                                              L10n.of(context)!.pRate,
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
                                             badgeContent: _orderBadgeContent(
                                                 MysteryOrderStatus.rate)
                                         ),
@@ -2741,6 +2743,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
           ),
         ),
       ),
-    );
+    ): SizedBox();
   }
 }

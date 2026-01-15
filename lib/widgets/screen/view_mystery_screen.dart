@@ -24,6 +24,7 @@ import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
@@ -70,6 +71,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
 
 
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -526,6 +528,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
 
                     const SizedBox(height: 20),
                     // 5. 规则说明
+                    if(dotenv.env['APP_MODE'] == 'CN')
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Column(
@@ -544,7 +547,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           // 规则列表内容 (保持不变)
                           Column(
                             children: rules.map((rule){
-                              return _buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
+                              return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
                             }).toList(),
                           ),
 
@@ -607,7 +610,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         Uri(
                           scheme: 'https',
                           host: AppConnectivity.shareUrl,
-                          path: 'mystery/${widget.deal.mysteryId}',
+                          path: '/app/mystery/${widget.deal.mysteryId}',
                         ),
                       );
                     },
@@ -748,48 +751,5 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
     );
   }
 
-  Widget _buildRuleItem(String index, String title, String content) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            index,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColor.secondary.withOpacity(0.5),
-              fontFamily: 'monospace',
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.title,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  content,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColor.paragraph,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+
 }

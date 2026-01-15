@@ -1,5 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -30,6 +32,7 @@ import 'models/translation.dart';
 import 'models/user.dart';
 import 'services/api.dart';
 import 'services/local_storage.dart';
+import 'services/push_notification_service.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
 import 'utils/misc.dart';
@@ -40,22 +43,66 @@ import 'widgets/navigation.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // 后台收到 Data 消息时的处理（即使不写逻辑，注册了也能消除报错）
+  _getIt.get<Logger>().i("后台收到消息: ${message.sentTime}: \n ${message.messageId}");
+}
+// 定义高优先级通道
+const AndroidNotificationChannel channel = AndroidNotificationChannel(
+  'high_importance_channel', // ID，需与后端/XML一致
+  '重要通知', // 名称
+  description: '此通道用于显示重要提醒。',
+  importance: Importance.max, // 必须是 max 才能弹横幅
+  playSound: true,
+);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final startTime = DateTime.now().millisecondsSinceEpoch;
+
+
+  // 2. 初始化 Flutter Local Notifications
+  const AndroidInitializationSettings initializationSettingsAndroid =
+  AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const InitializationSettings initializationSettings = InitializationSettings(
+    android: initializationSettingsAndroid,
+    iOS: DarwinInitializationSettings(), // iOS 初始化
+  );
+
+  await flutterLocalNotificationsPlugin.initialize(
+    initializationSettings,
+    onDidReceiveNotificationResponse: (NotificationResponse response) {
+      // 点击通知后的处理逻辑
+      print("点击了通知: ${response.payload}");
+    },
+  );
+
+  // 3. 在 Android 上创建通道（高版本必须手动创建）
+  final androidImplementation = flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  await androidImplementation?.createNotificationChannel(channel);
+
 
   // Initialize Firebase with auto-generated config
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
   print('🔥 Firebase Initialized SUCCESSFULLY! ✅');
   await FirebaseAppCheck.instance.activate();
   await FirebaseAppCheck.instance.activate(
     androidProvider: AndroidProvider.playIntegrity, // Android security
     appleProvider: AppleProvider.appAttest, // iOS security
   );
-  print('🛡️ Firebase App Check Activated SUCCESSFULLY! ✅');
 
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  print('🛡️ Firebase App Check Activated SUCCESSFULLY! ✅');
+  await PushNotificationService.initialize();
   /// Init Google Map
   /*final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
   if (mapsImplementation is GoogleMapsFlutterAndroid) {
@@ -292,7 +339,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   // 加载部分短协议
   Future<void> fetchShortPages()async{
     final res = await Api().post(path: '/api/settings/getMultiplePages', payload: {
-      'remarks': ['Price Info', 'Publisher Identity Statement', 'Mystery Rules', 'Service Rules']
+      'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules']
     });
     if(res?.success ?? false){
       _processShortPages(res!.data!['pages']);
@@ -309,8 +356,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };
-      } else if (remark == 'Publisher Identity Statement') { // 发布者身份
-        Global.settings['publisher_statement'] = <PageComponent, Translation>{
+      } else if (remark == 'Deal Rules') { // 发布者身份
+        Global.settings['deal_rules'] = <PageComponent, Translation>{
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };

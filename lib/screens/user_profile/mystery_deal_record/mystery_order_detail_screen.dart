@@ -70,7 +70,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Image.asset(
-          dotenv.env['APP_ICON']!,
+          dotenv.env['APP_ICON'] ?? 'assets/images/icon_108x108.png',
           width: 35,
           height: 35,
           errorBuilder: (context, error, stackTrace) => Image.asset(
@@ -342,7 +342,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                         Uri(
                           scheme: 'https',
                           host: AppConnectivity.shareUrl,
-                          path: 'mystery/${widget.deal.mysteryId}',
+                          path: '/app/mystery/${widget.deal.mysteryId}',
                         ),
                       );
                     },

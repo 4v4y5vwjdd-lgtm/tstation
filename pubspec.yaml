@@ -92,6 +92,7 @@ dependencies:
   cloud_firestore: ^5.2.0   # Cloud Firestore Database
   firebase_storage: ^12.1.0 # Firebase Storage
   firebase_messaging: ^15.1.0 # Firebase Push Notifications
+  flutter_local_notifications: ^18.0.1
 
 dev_dependencies:
   dependency_validator: ^5.0.3

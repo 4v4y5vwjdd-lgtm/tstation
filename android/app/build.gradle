@@ -41,6 +41,7 @@ android {
 
 
     compileOptions {
+        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
@@ -125,4 +126,6 @@ dependencies {
     implementation(name: 'qmf-ppplugin-android-3.1.7-ali', ext: 'aar') //综合支付开发包
     implementation 'com.tencent.mm.opensdk:wechat-sdk-android-without-mta:6.8.0' //微信支付
     api 'com.alipay.sdk:alipaysdk-android:+@aar' //支付宝支付
+
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 }

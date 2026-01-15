@@ -13,6 +13,7 @@ import '../enums/payment_type.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
+import '../services/push_notification_service.dart';
 import '../utils/fileio.dart';
 
 import '../utils/misc.dart';
@@ -65,6 +66,7 @@ class User {
   bool canApply= false;
 
   String? _token;
+  String? fcm_token;
   late bool _loggedIn;
   late final LocalStorage _lstorage;
 
@@ -190,6 +192,26 @@ class User {
       active = userData['status'] == 1;
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
+      fcm_token = userData['fcm_token'];
+      final currentDeviceToken = await PushNotificationService.fetchUserToken();
+      if(currentDeviceToken == null){
+        _logger.d('FCM Token 获取失败');
+      }
+      // 如果本地拿到了 Token，且与服务器存的不一致（或者是服务器没存）
+      if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
+        _logger.i('检测到 FCM Token 变动，正在同步到服务器...');
+
+        // 调用你写的 updateUserFcmToken 接口
+        final  res = await Api().post(
+            path: '/api/user/fcm-token',
+            payload: {'fcm_token': currentDeviceToken}
+        );
+
+        if (res?.success ?? false) {
+          fcm_token = currentDeviceToken;
+          _logger.d('FCM Token 同步成功');
+        }
+      }
       getAcatarImage(userData).then((file)=>avatarImage = file);
       if (userData['interest'] == null) {
         interest = null;

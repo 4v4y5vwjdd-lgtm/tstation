@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -27,6 +29,7 @@ import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
@@ -275,10 +278,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final publisherStatementTitle = Global.settings['publisher_statement']?[PageComponent.title]
+    final ruleTitle = Global.settings['deal_rules']?[PageComponent.title]
         ?.get(AppLocalization.currentLocale!) ??'';
-    final publisherStatementContent = Global.settings['publisher_statement']?[PageComponent.details]
+    final details = Global.settings['deal_rules']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??'';
+    final rules = jsonDecode(details);
     return CustomWillPopScope(
       onWillPop: () async {
         setState(() {
@@ -963,7 +967,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    publisherStatementTitle,
+                                    ruleTitle,
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: AppColor.title,
@@ -972,10 +976,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   const SizedBox(
                                     height: 5,
                                   ),
-                                  Text(
-                                    publisherStatementContent,
-                                    style: TextStyle(color: AppColor.paragraph),
-                                  )
+                                  Column(
+                                    children: rules.map((rule){
+                                      return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
+                                    }).toList(),
+                                  ),
                                 ],
                               ),)
                             ],
@@ -1068,7 +1073,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   Uri(
                                     scheme: 'https',
                                     host: AppConnectivity.shareUrl,
-                                    path: 'deal/${widget.order.dealId}',
+                                    path: '/app/deal/${widget.order.dealId}',
                                   ),
                                 );
                               },
