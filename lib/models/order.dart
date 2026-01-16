@@ -229,6 +229,35 @@ class Order {
     return null;
   }
 
+  static Future<Order?> getDealByDealId({
+    required BuildContext context,
+    required int? dealId,
+  }) async {
+    try {
+      if(dealId == null) {
+        return null;
+      }
+      Map<String, String> query;
+      query = {
+        'deal_id': dealId.toString(),
+      };
+
+      var res = await Api().get(
+        path: '/api/order/by-dealId',
+        queries: query,
+      );
+      if (res?.success ?? false) {
+        return Order.fromJson(res!.data!['deal']);
+      } else {
+        AppToast.alert(res?.message ?? '');
+      }
+    } catch (e) {
+      if (context.mounted) AppToast.alert(L10n.of(context)!.unknownError);
+      return null;
+    }
+    return null;
+  }
+
   static Future<PaginatedData<List<Order>>?> search({Map<String, String?>? query}) async {
     var res = await Api().get(
       path: '/api/order',

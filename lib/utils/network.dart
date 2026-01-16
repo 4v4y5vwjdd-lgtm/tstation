@@ -10,12 +10,16 @@ import '../../config/definition.dart';
 import '../enums/network_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/mystery_deal.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/order/apis/mystery_api.dart';
+import '../screens/order/apis/mystery_favorites_api.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../styles/color.dart';
+import '../widgets/screen/view_mystery_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
 
 import 'deal.dart';
@@ -102,9 +106,10 @@ void handleDeepLink(Uri deepLink) async {
   final User user = _getIt.get<User>();
   final path = deepLink.path;
   await waitUntil(() => Global.initialized);
+
   if (path.startsWith('/app/deal/')) {
     final dealId = path.split('/').last;
-    Order? order = await Order.getDealById(context: navigatorKey.currentContext!, ids: int.tryParse(dealId));
+    Order? order = await Order.getDealByDealId(context: navigatorKey.currentContext!, dealId: int.tryParse(dealId));
     if (order == null) return;
     if (!navigatorKey.currentContext!.mounted) return;
     bool isOwner = user.id == order.owner?.id;
@@ -200,6 +205,30 @@ void handleDeepLink(Uri deepLink) async {
         navigatorKey.currentContext!.loaderOverlay.hide();
       });
     }
+  }
+
+  if (path.startsWith('/app/mystery/')){
+    final mysteryId = path.split('/').last;
+    MysteryDeal deal =  await MysteryApi.getDealByMysteryId(id: int.parse(mysteryId));
+    if(deal.owner?.id == user.id){
+      final favorite =   await MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+      Navigator.of(navigatorKey.currentContext!).push(
+        MaterialPageRoute(
+          builder: (context) => ViewMysteryScreen(deal: deal, initFavorite: favorite),
+        ),
+      );
+    }else{
+      bool favorite = false;
+      if(user.isLoggedIn){
+        favorite =  await MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+      }
+      Navigator.of(navigatorKey.currentContext!).push(
+        MaterialPageRoute(
+          builder: (context) => ViewMysteryScreen(deal: deal, initFavorite: favorite),
+        ),
+      );
+    }
+
   }
 
   if (path.startsWith('/app/user/')) {

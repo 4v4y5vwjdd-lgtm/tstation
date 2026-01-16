@@ -8,6 +8,7 @@ import '../../../config/definition.dart';
 import '../../../enums/applicant_type.dart';
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
+import '../../../main.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
@@ -67,10 +68,10 @@ class UniversalOrderDetailPage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildInfoItem('服务人数', "${order.applicantCount}人"),
-                _buildInfoItem('服务时长', "${order.applicantTime}小时"),
+                _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
+                _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
                 // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
-                _buildInfoItem('服务形式', ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
+                _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
               ],
             ),
             const SizedBox(height: 12),
@@ -88,7 +89,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text("报价", style: TextStyle(fontSize: 10, color: Colors.grey)),
+                     Text( L10n.of(context)!.price, style: TextStyle(fontSize: 10, color: Colors.grey)),
                     Text(
                       priceFormat(price: order.price, locale: AppLocalization.getCurrentLocale(context), context: context),
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
@@ -178,56 +179,65 @@ class UniversalOrderDetailPage extends StatelessWidget {
 
   // 构建用户信息头部
   Widget _buildUserInfoHeader(Partner? user, String label) {
-    // GetIt.instance.get<Logger>().d(order.updatedAt!);
     return Row(
+      // 关键：让 Row 的子组件分布在两头
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        CircleAvatar(
-          radius: 16,
-          backgroundImage: NetworkImage(user?.avatar ?? ''),
-          onBackgroundImageError: (_, __) {},
-        ),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // 左侧区域：头像 + 名称 + 标签
+        // 不使用 Expanded，让其根据内容自动撑开
+        Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Text(
-                  user?.username ?? 'Unknown',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(width: 6),
-                // 简单的角色标签
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                  decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(3)
-                  ),
-                  child: Text(label, style: const TextStyle(fontSize: 9, color: Colors.grey)),
-                )
-              ],
+            CircleAvatar(
+              radius: 16,
+              backgroundImage: NetworkImage(user?.avatar ?? ''),
+              onBackgroundImageError: (_, __) {},
+              backgroundColor: Colors.grey.shade200,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(width: 8),
             Text(
-              '更新于 ${timeAgoDisplay(toLocale(order.updatedAt!.toString()))}',
-              style: const TextStyle(fontSize: 11, color: Colors.grey),
+              user?.username ?? 'Unknown',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(3)),
+              child: Text(label, style: const TextStyle(fontSize: 9, color: Colors.grey)),
             ),
           ],
         ),
-        if(statusName != null)...[
-          const Spacer(),
-          Text(
-            statusName!,
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColor.title,
-              decoration: TextDecoration.underline,
-              decorationColor: Colors.red,
-              decorationThickness: 1.2,
-            ),
+
+        // 右侧区域：时间 + 状态
+        // 如果你担心这里也会被挤压，可以包裹在一个 Flexible(fit: FlexFit.loose) 里
+        Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '更新于 ${timeAgoDisplay(toLocale(order.updatedAt!.toString()))}',
+                style: const TextStyle(fontSize: 10, color: Colors.grey),
+              ),
+              if (statusName != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  statusName!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColor.title,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Colors.red,
+                    decorationThickness: 1.2,
+                  ),
+                ),
+              ]
+            ],
           ),
-        ]
+        ),
       ],
     );
   }
@@ -244,7 +254,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          /*Row(
             children: [
               Icon(Icons.inventory_2_outlined, size: 14, color: AppColor.primary),
               const SizedBox(width: 6),
@@ -254,7 +264,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 4),*/
           Text(
             order.mysteryTitle??'', // 盲盒标题
             maxLines: 1,
@@ -268,11 +278,10 @@ class UniversalOrderDetailPage extends StatelessWidget {
 
   // 简单的信息列
   Widget _buildInfoItem(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
         Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-        const SizedBox(height: 2),
+        const SizedBox(width: 2),
         Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
       ],
     );

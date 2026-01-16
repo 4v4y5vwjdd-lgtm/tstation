@@ -33,6 +33,7 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';
@@ -1068,15 +1069,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               width: 10,
                             ),
                             SmallIconTextButton(
-                              onTap: () async {
-                                await Share.shareUri(
-                                  Uri(
-                                    scheme: 'https',
-                                    host: AppConnectivity.shareUrl,
-                                    path: '/app/deal/${widget.order.dealId}',
-                                  ),
-                                );
-                              },
+                              onTap: () => ShareUtil.shareOrder(context, order: widget.order),
                               text: L10n.of(context)!.share,
                               child: Icon(
                                 Icons.share,

@@ -17,6 +17,7 @@ import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../../../utils/share_util.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/small_icon_text_button.dart';
 import '../../authentication/authentication_screen.dart';
@@ -337,15 +338,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                   ),
                   const SizedBox(width: 10),
                   SmallIconTextButton(
-                    onTap: () async {
-                      await Share.shareUri(
-                        Uri(
-                          scheme: 'https',
-                          host: AppConnectivity.shareUrl,
-                          path: '/app/mystery/${widget.deal.mysteryId}',
-                        ),
-                      );
-                    },
+                    onTap: () => ShareUtil.shareService(context, deal: widget.deal),
                     text: L10n.of(context)!.share,
                     child: Icon(
                       Icons.share,

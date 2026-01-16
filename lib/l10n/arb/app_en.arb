@@ -541,11 +541,11 @@
     }
   },
   "submitApplication": "Submit an application",
-  "cantLess": "shall not be less than {amount} total mystery",
+  "cantLess": "Minimum {amount}",
   "@cantLess": {
     "placeholders": {
       "amount": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -606,6 +606,27 @@
   "photoWithNumber": "Photos (up to {count})",
   "editMystery": "Edit Mystery",
   "buyService2": "Buy Service/Mystery",
-  "serviceDetail": "Service Detail"
-
+  "serviceDetail": "Service Detail",
+  "reward": "Reward",
+  "quote" : "Quote",
+  "purchaseItems": "Purchase Items",
+  "purchaseAmount": "Purchase Amount",
+  "executionForm": "Execution form",
+  "executionContent": "Execution Content",
+  "executionContentTip": "Please briefly describe your needs",
+  "chosePartner": "Chose Partner",
+  "itemDetail": "Item Detail",
+  "acceptCooperation": "Accept cooperation",
+  "confirmCooperation": "Confirm Cooperation",
+  "toBePaid": "To Be Paid",
+  "serviceFee2": "Service Fee",
+  "form": "From",
+  "orderNumber": "Order Number",
+  "orderInfo": "Order Info",
+  "serviceDuration": "Service Duration",
+  "serviceForm": "Service Form",
+  "requireTip": "Special Requirements (Optional)",
+  "servicePeoples": "Number of people served",
+  "noLimit2": "No Limited",
+  "require": "Requirement"
 }

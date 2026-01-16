@@ -325,7 +325,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                  title: L10n.of(context)!.itemDetail,
                   child: Column(
                     children: [
                       if (user.id == widget.order.owner?.id || user.id == widget.order.applicant?.id)

@@ -125,7 +125,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
           },
         ),
         title: Text(
-          L10n.of(context)!.selectDoer,
+          L10n.of(context)!.chosePartner,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -138,7 +138,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
             child: Column(
               children: [
                 LayoutBox(
-                  title: L10n.of(context)!.mysteryDetail,
+                  title: L10n.of(context)!.itemDetail,
                   child:Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
@@ -221,12 +221,11 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                                             onPressed: () {
                                               if (_applicants[index].partner.applyStatus == ApplyStatus.applying) {
                                                 // GetIt.instance.get<Logger>().d('click');
-                                                showConfirmDialog(context: context, title: '接受盲盒', msg: '确定接受盲盒?', onConfirm: ()async{
+                                                showConfirmDialog(context: context, title:  L10n.of(context)!.acceptCooperation, msg:  L10n.of(context)!.confirmCooperation, onConfirm: ()async{
                                                   final res = await MysteryOrderApi.acceptById(_applicants[index].order.id);
                                                   if(context.mounted){
                                                     Navigator.of(context).push(MaterialPageRoute(builder: (_)=>PostMysteryScreen(tabIndex: 2)));
                                                   }
-                                                  GetIt.instance.get<Logger>().d('success');
                                                 });
                                               }
                                             },

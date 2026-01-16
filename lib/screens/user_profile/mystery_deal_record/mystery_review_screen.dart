@@ -301,7 +301,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                     height: 10,
                   ),
                   LayoutBox(
-                    title: L10n.of(context)!.mysteryDetail,
+                    title: L10n.of(context)!.itemDetail,
                     child: MysteryOrderDetailCard(order: widget.order),
                   ),
                   const SizedBox(

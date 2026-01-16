@@ -252,7 +252,7 @@
   "cannotComplainNotComplete": "您已经提出两次没有完成\n请联络客服处理本次投诉",
   "contactCs": "联络客服",
   "reminded": "已提醒",
-  "remindedDealer": "已联络发者确认完成任务",
+  "remindedDealer": "已联络买单者确认完成任务",
   "connectToInternet": "请连接网络后继续...",
   "failToConnect": "连接失败",
   "retry": "重试",
@@ -367,7 +367,7 @@
   "maxTagsException": "标签数量已达上限",
   "tagNoSpecialChar": "标签不得包含特殊或表情符号",
   "confirmPayment": "确认付款",
-  "paymentDetails2": "付款资料",
+  "paymentDetails2": "预付款资料",
   "paymentProcess": "收费细明",
   "confirming": "待确认",
   "back": "返回",
@@ -542,11 +542,11 @@
     }
   },
   "submitApplication": "提交申请",
-  "cantLess": "不得低于盲盒总额 {amount}",
+  "cantLess": "最低 {amount}",
   "@cantLess": {
     "placeholders": {
       "amount": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -607,5 +607,27 @@
   "photoWithNumber": "照片 (最多{count}张)",
   "editMystery": "编辑盲盒",
   "buyService2": "买服务/盲盒",
-  "serviceDetail": "服务资料"
+  "serviceDetail": "服务资料",
+  "reward": "报酬",
+  "quote" : "开价",
+  "purchaseItems": "购买项目",
+  "purchaseAmount": "购买金额",
+  "executionForm": "执行形式",
+  "executionContent": "执行内容",
+  "executionContentTip": "请简述你的需求",
+  "chosePartner": "选择合作者",
+  "itemDetail": "项目资料",
+  "acceptCooperation": "接收合作",
+  "confirmCooperation": "确认合作开始",
+  "toBePaid": "待买单者支付",
+  "serviceFee2": "服务费",
+  "form": "形式",
+  "orderNumber": "订单编号",
+  "orderInfo": "订单资料",
+  "serviceDuration": "服务时长",
+  "serviceForm": "服务形式",
+  "requireTip": "特殊要求 (选填)",
+  "servicePeoples": "服务人数",
+  "noLimit2": "无限制",
+  "require": "特殊要求"
 }

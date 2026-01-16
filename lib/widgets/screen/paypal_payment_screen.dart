@@ -107,8 +107,8 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return SafeArea(child: Scaffold(
       body: WebViewWidget(controller: _controller),
-    );
+    ));
   }
 }

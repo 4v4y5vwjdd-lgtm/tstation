@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import '../utils/misc.dart';
 import 'partner.dart';
@@ -28,7 +30,8 @@ class MysteryOrder {
       required this.completedAt,
       required this.reviews,
       required this.completedRemark,
-        required this.isMystery,});
+      required this.isMystery,
+      this.evident});
 
   final int id;
   final int mysteryId;
@@ -51,6 +54,7 @@ class MysteryOrder {
   final String? completedRemark;
   final List<Review> reviews;
   final bool isMystery;
+  final String? evident;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     return MysteryOrder(
@@ -87,6 +91,9 @@ class MysteryOrder {
                   Review.fromJson(review)
               ]
             : [],
+        evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
+            ? (json['evident'] as List)[0]['url'].toString()
+            : null,
         disputeContent: json['dispute_content']);
   }
 
@@ -94,34 +101,5 @@ class MysteryOrder {
     if (json['mystery'] == null) return null;
     if (json['mystery']['user'] == null) return null;
     return json['mystery'];
-  }
-
-  MysteryOrder copyWith({
-    int? status,
-    // 如果需要修改其他字段也可以加在这里
-  }) {
-    return MysteryOrder(
-        id: id,
-        mysteryId: mysteryId,
-        applicantId: applicantId,
-        orderStatus: status ?? orderStatus,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
-        applicantContent: applicantContent,
-        price: price,
-        applicantRequire: applicantRequire,
-        serviceType: serviceType,
-        applicantType: applicantType,
-        applicantTime: applicantTime,
-        applicantCount: applicantCount,
-        mysteryTitle: mysteryTitle,
-        owner: owner,
-        disputeContent: disputeContent,
-        completedAt: completedAt,
-        applicant: applicant,
-        reviews: reviews,
-        isMystery: isMystery,
-        completedRemark: completedRemark // 如果传入了新状态就用新的，否则用旧的
-        );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
+import '../../../styles/color.dart';
 
 class MysteryOrderDetailCard extends StatelessWidget {
   final MysteryOrder order;
@@ -41,18 +42,18 @@ class MysteryOrderDetailCard extends StatelessWidget {
               children: [
                 Expanded(child: _buildDataRow('人数', L10n.of(context)!.personUnit(participants)),),
                 Expanded(child: _buildDataRow('时长', L10n.of(context)!.hourUnit(duration)),),
-                Expanded(child: _buildDataRow('模式', mode.getLocalizedLabel(context)),)
+                Expanded(child: _buildDataRow( L10n.of(context)!.form, mode.getLocalizedLabel(context)),)
               ],
             ),
 
             if (showExtraDetails) ...[
               const Divider(height: 32),
 
-              _buildDataRow('内容', content ?? '', isVertical: true),
+              _buildContent(L10n.of(context)!.content, content ?? '', isVertical: true),
 
-              if (requirements != null && requirements!.trim().isNotEmpty) ...[
+              if (requirements != null && requirements.trim().isNotEmpty) ...[
                 const SizedBox(height: 16),
-                _buildDataRow('特殊要求', requirements!,
+                _buildContent(L10n.of(context)!.require, requirements,
                     isVertical: true,
                     textColor: Colors.red
                 ),
@@ -66,20 +67,44 @@ class MysteryOrderDetailCard extends StatelessWidget {
 
   Widget _buildDataRow(String label, String value, {bool isVertical = false, Color? textColor}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontSize: 13, color: AppColor.paragraph),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            value,
+            style: TextStyle(
+                fontSize: 15,
+                color: textColor ??  AppColor.primary,
+                fontWeight: FontWeight.w500
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent(String label, String value, {bool isVertical = false, Color? textColor}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 13, color: Colors.grey[500]),
+            style: TextStyle(fontSize: 13, color: AppColor.paragraph),
           ),
           const SizedBox(height: 4),
           Text(
             value,
             style: TextStyle(
                 fontSize: 15,
-                color: textColor ?? Colors.black87,
+                color: textColor ?? AppColor.primary,
                 fontWeight: FontWeight.w500
             ),
           ),

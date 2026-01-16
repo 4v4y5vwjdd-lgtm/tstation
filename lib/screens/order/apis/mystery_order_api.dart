@@ -186,11 +186,13 @@ class MysteryOrderApi{
   }
 
   // 进行中 ---> 待确认
-  static Future<MysteryOrder?> finished({required int orderId, required String completedRemark}) async{
+  static Future<MysteryOrder?> finished({required int orderId, required String completedRemark, String? image}) async{
     final queries = {
-      'completed_remark': completedRemark
+      'order_id': orderId,
+      'completed_remark': completedRemark,
+      'image': image
     };
-    var res = await Api().get(path: '$_finishedPath/$orderId', queries: queries);
+    var res = await Api().post(path: _finishedPath, payload: queries);
     if(res == null || !res.success) return null;
 
     return MysteryOrder.fromJson(res.data!['order']);

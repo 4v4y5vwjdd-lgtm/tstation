@@ -32,6 +32,7 @@ import 'models/translation.dart';
 import 'models/user.dart';
 import 'services/api.dart';
 import 'services/local_storage.dart';
+import 'services/notification_handler.dart';
 import 'services/push_notification_service.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
@@ -40,6 +41,7 @@ import 'utils/network.dart';
 import 'utils/package.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
+import 'widgets/simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -75,8 +77,14 @@ Future<void> main() async {
   await flutterLocalNotificationsPlugin.initialize(
     initializationSettings,
     onDidReceiveNotificationResponse: (NotificationResponse response) {
-      // 点击通知后的处理逻辑
-      print("点击了通知: ${response.payload}");
+      if(response.payload != null){
+        try{
+          final Map<String, dynamic> data = jsonDecode(response.payload!);
+          NotificationHandler.handle(data);
+        }catch(e){
+          _getIt.get<Logger>().e(e.toString());
+        }
+      }
     },
   );
 
@@ -309,6 +317,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     AppLocalization.countryMap = {for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()};
     List countryCodes = AppLocalization.countries!.map((e) => e['dialing_code']).toList();
     AppLocalization.supportedCountries = intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
+    // 设置最新版本号
+    SimpleVersionChecker.setServerVersion(version: Global.settings['app_version']);
   }
   
   // 获取长协议名称

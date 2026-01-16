@@ -55,7 +55,7 @@ String priceFormat({
         return '${L10n.of(context)!.around}$tenK${L10n.of(context)!.tenK}';
       }
     } else {
-      return '\$${currency.format(price)}';
+      return '${dotenv.env['CURRENCY_SYMBOL']}${currency.format(price)}';
     }
   }
 }

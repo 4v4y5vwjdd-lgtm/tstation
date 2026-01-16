@@ -28,6 +28,7 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../small_icon_text_button.dart';
 import 'apply_mystery_screen.dart';
@@ -314,7 +315,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                               child: Divider(height: 1),
                             ),
                             _buildInfoRow(
-                              icon: Icons.currency_yen,
+                              icon: Icons.payment,
                               label: L10n.of(context)!.mysteryHourlyWage,
                               value: formatPrice(widget.deal.price),
                             ),
@@ -605,15 +606,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                   ),
                   const SizedBox(width: 10), // 固定间距
                   SmallIconTextButton(
-                    onTap: () async {
-                      await Share.shareUri(
-                        Uri(
-                          scheme: 'https',
-                          host: AppConnectivity.shareUrl,
-                          path: '/app/mystery/${widget.deal.mysteryId}',
-                        ),
-                      );
-                    },
+                    onTap: ()=>ShareUtil.shareService(context, deal: widget.deal),
                     text: L10n.of(context)!.share,
                     child: Icon(
                       Icons.share,

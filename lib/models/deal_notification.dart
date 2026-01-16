@@ -1,4 +1,7 @@
 
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../utils/toast.dart';
@@ -54,6 +57,21 @@ class DealNotification {
       );
     }
     return null;
+  }
+
+  static Future<DealNotification?> getNotification({required int noticeId}) async {
+    var res = await Api().get(
+      path: '/api/notification/$noticeId',
+    );
+    try{
+      if (res?.success ?? false) {
+        return DealNotification.fromJson(res!.data!['data']);
+      }
+      return null;
+    }catch(e){
+      GetIt.instance.get<Logger>().e(e.toString(), error: e);
+      return null;
+    }
   }
 
   static Future<int?> read({

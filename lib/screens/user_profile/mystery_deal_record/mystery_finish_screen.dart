@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -204,7 +205,11 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                         if (!(_formKey.currentState as FormState).validate()) return;
                         final order = await MysteryOrderApi.getOrderById(orderId: widget.id);
                         if(order.orderStatus == MysteryOrderStatus.executing.id){
-                          await MysteryOrderApi.finished(orderId: widget.id, completedRemark: _controller.text);
+                          await MysteryOrderApi.finished(
+                            orderId: widget.id,
+                            completedRemark: _controller.text,
+                            image: image != null ? base64Encode(image!.readAsBytesSync()) : null
+                          );
                           if(context.mounted){
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(

@@ -9,7 +9,11 @@ import '../l10n/l10n.dart';
 
 class SimpleVersionChecker {
   /// （发布新版本时改这里）
-  static String get latestVersion => dotenv.env['VERSION'] ?? '1.0.0';
+  static String _serverVersion = '1.0.0';
+  static String get latestVersion => _serverVersion;
+  static void setServerVersion({required String version}){
+    _serverVersion = version;
+  }
   /// 判断是否需要更新
   static Future<bool> isUpdateAvailable() async {
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();

@@ -43,8 +43,6 @@ import '../widgets/mystery_order_detail_card.dart';
 import 'mystery_finish_screen.dart';
 import 'mystery_not_complete_screen.dart';
 
-
-/// For status: 14 (dealer waiting), 22 (doer doing), 23 (doer waiting confirmation) -- processing deal
 class WaitingMysteryScreen extends StatefulWidget {
   final MysteryOrder order;
   final Partner partner;
@@ -352,7 +350,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             },
           ),
           title: Text(
-            widget.isApplicant ? L10n.of(context)!.takeMystery : L10n.of(context)!.sellMystery2,
+            L10n.of(context)!.orderInfo,
             style: const TextStyle(
               fontSize: 18.0,
               color: Colors.white,
@@ -384,7 +382,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        '${L10n.of(context)!.mysteryNumber}: ',
+                                        '${L10n.of(context)!.orderNumber}: ',
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 14,
@@ -400,7 +398,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                       ),
                                     ],
                                   ),
-                                  if (!widget.isApplicant) ...[
+                                  if (widget.isApplicant) ...[
                                     const SizedBox(
                                       height: 5,
                                     ),
@@ -489,10 +487,10 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                       ),
                                     ],
                                   ),
-                                  /*if (widget.isOwner &&
+                                  if (widget.isApplicant &&
                                       widget.order.evident == null &&
-                                      widget.order.completedRemarks == null &&
-                                      widget.order.completeTime != null) ...[
+                                      widget.order.completedRemark == null &&
+                                      widget.order.completedAt != null) ...[
                                     const SizedBox(
                                       height: 5,
                                     ),
@@ -506,7 +504,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                           ),
                                         ),
                                         Text(
-                                          localTimezone(widget.order.completeTime)!,
+                                          localTimezone(widget.order.completedAt)!,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -515,7 +513,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                         ),
                                       ],
                                     )
-                                  ],*/
+                                  ],
                                   if (widget.order.orderStatus == MysteryOrderStatus.executing.id) ...[
                                     const SizedBox(
                                       height: 5,
@@ -555,7 +553,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           height: 10,
                         ),
                         // TODO 完成留言
-                        /*if (widget.order.evident != null || widget.order.completedRemarks != null) ...[
+                        if (widget.order.evident != null || widget.order.completedRemark != null) ...[
                           LayoutBox(
                             title: L10n.of(context)!.completeDeal,
                             child: Padding(
@@ -573,7 +571,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                         ),
                                       ),
                                       Text(
-                                        localTimezone(widget.order.completeTime) ?? '',
+                                        localTimezone(widget.order.completedAt) ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -595,7 +593,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                           ),
                                         ),
                                         TextSpan(
-                                          text: widget.order.completedRemarks,
+                                          text: widget.order.completedRemark,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -682,9 +680,9 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           const SizedBox(
                             height: 10,
                           ),
-                        ],*/
+                        ],
                         LayoutBox(
-                          title: L10n.of(context)!.mysteryDetail,
+                          title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
                           child: MysteryOrderDetailCard(
                              order: widget.order,
                           ),
@@ -693,7 +691,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           height: 10,
                         ),
                         LayoutBox(
-                          title: widget.isApplicant ? L10n.of(context)!.dealer : L10n.of(context)!.doer,
+                          title: widget.isApplicant ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                             child: Row(

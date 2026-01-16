@@ -420,7 +420,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                     height: 10,
                   ),
                   LayoutBox(
-                    title: order?.isMystery ?? true ? L10n.of(context)!.mysteryDetail: L10n.of(context)!.serviceDetail,
+                    title: L10n.of(context)!.itemDetail,
                     child: order != null
                         ? MysteryOrderDetailCard(order: order!)
                         : Container(),

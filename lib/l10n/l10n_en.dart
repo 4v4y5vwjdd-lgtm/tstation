@@ -1644,8 +1644,8 @@ class L10nEn extends L10n {
   String get submitApplication => 'Submit an application';
 
   @override
-  String cantLess(int amount) {
-    return 'shall not be less than $amount total mystery';
+  String cantLess(String amount) {
+    return 'Minimum $amount';
   }
 
   @override
@@ -1770,4 +1770,70 @@ class L10nEn extends L10n {
 
   @override
   String get serviceDetail => 'Service Detail';
+
+  @override
+  String get reward => 'Reward';
+
+  @override
+  String get quote => 'Quote';
+
+  @override
+  String get purchaseItems => 'Purchase Items';
+
+  @override
+  String get purchaseAmount => 'Purchase Amount';
+
+  @override
+  String get executionForm => 'Execution form';
+
+  @override
+  String get executionContent => 'Execution Content';
+
+  @override
+  String get executionContentTip => 'Please briefly describe your needs';
+
+  @override
+  String get chosePartner => 'Chose Partner';
+
+  @override
+  String get itemDetail => 'Item Detail';
+
+  @override
+  String get acceptCooperation => 'Accept cooperation';
+
+  @override
+  String get confirmCooperation => 'Confirm Cooperation';
+
+  @override
+  String get toBePaid => 'To Be Paid';
+
+  @override
+  String get serviceFee2 => 'Service Fee';
+
+  @override
+  String get form => 'From';
+
+  @override
+  String get orderNumber => 'Order Number';
+
+  @override
+  String get orderInfo => 'Order Info';
+
+  @override
+  String get serviceDuration => 'Service Duration';
+
+  @override
+  String get serviceForm => 'Service Form';
+
+  @override
+  String get requireTip => 'Special Requirements (Optional)';
+
+  @override
+  String get servicePeoples => 'Number of people served';
+
+  @override
+  String get noLimit2 => 'No Limited';
+
+  @override
+  String get require => 'Requirement';
 }

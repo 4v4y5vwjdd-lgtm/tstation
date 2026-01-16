@@ -17,6 +17,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -174,17 +175,14 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     // 1. 申请中 (Applying) -> 取消申请
     if (widget.status == MysteryOrderStatus.applying) {
       return [
-        OutlinedButton(
+        CustomDealButton(
+          text: L10n.of(context)!.cancelApply,
           onPressed: () {
-            // 取消申请
             _handleCancelApply(item.id, index);
           },
-          style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            side: const BorderSide(color: Colors.grey),
-          ),
-          child: const Text('取消申请', style: TextStyle(color: Colors.black54)),
-        ),
+          color: AppColor.primary,
+          isOutlined: false,
+        )
       ];
     }
 
@@ -193,7 +191,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       return [
         // 争议按钮
         if(item.orderStatus == MysteryOrderStatus.confirm.id)
-          OutlinedButton(
+          /*OutlinedButton(
             onPressed: () async {
               MysteryDeal deal = await MysteryApi.getDealById(id: item.mysteryId);
               if(context.mounted ) {
@@ -210,36 +208,29 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             ),
             child:  Text(L10n.of(context)!.notComplete),
           ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 8),*/
         // 任务完成按钮
-        ElevatedButton(
-          onPressed: () {
-            _handleSettleOrder(item, index);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColor.primary,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-          ),
-          child: const Text('确认完成'),
-        ),
+        CustomDealButton(
+          text: L10n.of(context)!.done,
+          onPressed: () => _handleSettleOrder(item, index),
+          color: AppColor.primary,
+          isOutlined: false,
+        )
       ];
     }
     // 待支付
     else if(widget.status == MysteryOrderStatus.pending){
-      return [OutlinedButton(
-        onPressed: () {
-          // 支付
-          Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => MysteryPaymentScreen(
-                    order: item, partner: item.owner!)));
-          },
-        style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          side: const BorderSide(color: Colors.grey),
-        ),
-        child: const Text('确认支付', style: TextStyle(color: Colors.black54)),
-      ),];
+      return [
+        CustomDealButton(
+            text: '确认支付',
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) =>
+                      MysteryPaymentScreen(order: item, partner: item.owner!)));
+            },
+            color: AppColor.primary,
+        isOutlined: false,)
+      ];
     }
     return [];
   }

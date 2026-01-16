@@ -101,7 +101,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
             child: Column(
               children: [
                 LayoutBox(
-                  title: L10n.of(context)!.mysteryDetail,
+                  title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
                     child: MysteryOrderDetailCard(
                        order: widget.order,
                         showExtraDetails: true,)),
@@ -364,7 +364,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              L10n.of(context)!.mysteryFee,
+                              widget.order.isMystery ?  L10n.of(context)!.mysteryFee :  L10n.of(context)!.serviceFee2,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,

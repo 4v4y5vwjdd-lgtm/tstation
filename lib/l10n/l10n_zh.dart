@@ -790,7 +790,7 @@ class L10nZh extends L10n {
   String get reminded => '已提醒';
 
   @override
-  String get remindedDealer => '已联络发者确认完成任务';
+  String get remindedDealer => '已联络买单者确认完成任务';
 
   @override
   String get connectToInternet => '请连接网络后继续...';
@@ -1151,7 +1151,7 @@ class L10nZh extends L10n {
   String get confirmPayment => '确认付款';
 
   @override
-  String get paymentDetails2 => '付款资料';
+  String get paymentDetails2 => '预付款资料';
 
   @override
   String get paymentProcess => '收费细明';
@@ -1625,8 +1625,8 @@ class L10nZh extends L10n {
   String get submitApplication => '提交申请';
 
   @override
-  String cantLess(int amount) {
-    return '不得低于盲盒总额 $amount';
+  String cantLess(String amount) {
+    return '最低 $amount';
   }
 
   @override
@@ -1751,6 +1751,72 @@ class L10nZh extends L10n {
 
   @override
   String get serviceDetail => '服务资料';
+
+  @override
+  String get reward => '报酬';
+
+  @override
+  String get quote => '开价';
+
+  @override
+  String get purchaseItems => '购买项目';
+
+  @override
+  String get purchaseAmount => '购买金额';
+
+  @override
+  String get executionForm => '执行形式';
+
+  @override
+  String get executionContent => '执行内容';
+
+  @override
+  String get executionContentTip => '请简述你的需求';
+
+  @override
+  String get chosePartner => '选择合作者';
+
+  @override
+  String get itemDetail => '项目资料';
+
+  @override
+  String get acceptCooperation => '接收合作';
+
+  @override
+  String get confirmCooperation => '确认合作开始';
+
+  @override
+  String get toBePaid => '待买单者支付';
+
+  @override
+  String get serviceFee2 => '服务费';
+
+  @override
+  String get form => '形式';
+
+  @override
+  String get orderNumber => '订单编号';
+
+  @override
+  String get orderInfo => '订单资料';
+
+  @override
+  String get serviceDuration => '服务时长';
+
+  @override
+  String get serviceForm => '服务形式';
+
+  @override
+  String get requireTip => '特殊要求 (选填)';
+
+  @override
+  String get servicePeoples => '服务人数';
+
+  @override
+  String get noLimit2 => '无限制';
+
+  @override
+  String get require => '特殊要求';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2539,7 +2605,7 @@ class L10nZhHk extends L10nZh {
   String get reminded => '已提醒';
 
   @override
-  String get remindedDealer => '已通知發者確認完成任務';
+  String get remindedDealer => '已通知買單者確認完成任務';
 
   @override
   String get connectToInternet => '請連接網絡後繼續...';
@@ -2900,7 +2966,7 @@ class L10nZhHk extends L10nZh {
   String get confirmPayment => '確認付款';
 
   @override
-  String get paymentDetails2 => '付款資料';
+  String get paymentDetails2 => '預付款資料';
 
   @override
   String get paymentProcess => '收費細明';
@@ -3374,8 +3440,8 @@ class L10nZhHk extends L10nZh {
   String get submitApplication => '提交申請';
 
   @override
-  String cantLess(int amount) {
-    return '不得低于盲盒总额 $amount';
+  String cantLess(String amount) {
+    return '最低 $amount';
   }
 
   @override
@@ -3500,4 +3566,70 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get serviceDetail => '服務資料';
+
+  @override
+  String get reward => '報酬';
+
+  @override
+  String get quote => '開價';
+
+  @override
+  String get purchaseItems => '購買項目';
+
+  @override
+  String get purchaseAmount => '購買金額';
+
+  @override
+  String get executionForm => '執行形式';
+
+  @override
+  String get executionContent => '執行內容';
+
+  @override
+  String get executionContentTip => '請簡述您的需求';
+
+  @override
+  String get chosePartner => '選擇合作者';
+
+  @override
+  String get itemDetail => '項目資料';
+
+  @override
+  String get acceptCooperation => '接受合作';
+
+  @override
+  String get confirmCooperation => '確認合作開始';
+
+  @override
+  String get toBePaid => '待買單者支付';
+
+  @override
+  String get serviceFee2 => '服務費';
+
+  @override
+  String get form => '形式';
+
+  @override
+  String get orderNumber => '訂單編號';
+
+  @override
+  String get orderInfo => '訂單資料';
+
+  @override
+  String get serviceDuration => '服務時長';
+
+  @override
+  String get serviceForm => '服務形式';
+
+  @override
+  String get requireTip => '特殊要求 (選填)';
+
+  @override
+  String get servicePeoples => '服務人數';
+
+  @override
+  String get noLimit2 => '無限制';
+
+  @override
+  String get require => '特殊要求';
 }

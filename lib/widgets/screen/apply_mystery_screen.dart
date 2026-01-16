@@ -7,6 +7,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path/path.dart';
 
+import '../../config/definition.dart';
 import '../../enums/applicant_type.dart';
 import '../../enums/mystery_deal_status.dart';
 import '../../enums/service_type.dart';
@@ -146,7 +147,8 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     // const int maxPeople = 10;
     return Scaffold(
       appBar: AppBar(
-        title:  Text(L10n.of(context)!.buyMystery),
+        title:  Text(L10n.of(context)!.purchaseItems),
+        centerTitle: true,
         elevation: 0,
       ),
       body: Column(
@@ -175,7 +177,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         helperText: widget.order.maxParticipants != null
                             ? '限制: 1 - ${ L10n.of(context)!.personUnit(widget.order.maxParticipants!)}'
                             :  L10n.of(context)!.noLimit,
-                        suffixText: "人",
+                        suffixText: L10n.of(context)!.person,
                         border: const OutlineInputBorder(),
                       ),
                       validator: (value) {
@@ -197,9 +199,9 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                       keyboardType: TextInputType.number,
                       inputFormatters: [ FilteringTextInputFormatter.digitsOnly],
                       decoration: InputDecoration(
-                        labelText: '服务时长',
+                        labelText: L10n.of(context)!.serviceDuration,
                         helperText: '限制: 最低${widget.order.minServiceDuration}小时',
-                        suffixText: '小時',
+                        suffixText:  L10n.of(context)!.hour,
                         border: const OutlineInputBorder(),
                       ),
                       validator: (value) {
@@ -220,12 +222,11 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         // FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                       ],
                       decoration: InputDecoration(
-                        labelText: '申请金额 (${dotenv.env['CURRENCY_SYMBOL']})',
-                        helperText: L10n.of(context)!.cantLess(
-                            (widget.order.price *
-                                    (int.tryParse(_timeController.text) ??
-                                        widget.order.minServiceDuration))
-                                .toInt()),
+                        labelText: '${L10n.of(context)!.purchaseAmount} (${dotenv.env['CURRENCY_SYMBOL']})',
+                        helperText: L10n.of(context)!.cantLess(priceFormat(price: (widget.order.price *
+                            (int.tryParse(_timeController.text) ??
+                                widget.order.minServiceDuration))
+                            , locale: AppLocalization.currentLocale!, context: context)),
                         prefixText: '${dotenv.env['CURRENCY_SYMBOL']} ',
                         border: const OutlineInputBorder(),
                       ),
@@ -245,16 +246,16 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                       },
                     ),
                     const SizedBox(height: 24),
-                    _buildSectionTitle('服务选项'),
+                    /*_buildSectionTitle('服务选项'),*/
                     //  服务形式下拉列表
                     DropdownButtonFormField<ServiceType>(
-                      decoration: const InputDecoration(
-                        labelText: '服务形式',
+                      decoration:  InputDecoration(
+                        labelText: L10n.of(context)!.executionForm,
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       value: _selectServiceType,
-                      // 直接使用 ServiceType.values 生成选项
+
                       items: ServiceType.values.map((type) {
                         return DropdownMenuItem<ServiceType>(
                           value: type,
@@ -292,17 +293,17 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                     ),*/
                     const SizedBox(height: 24),
 
-                    _buildSectionTitle('申请内容'),
+                    _buildSectionTitle(L10n.of(context)!.executionContent),
 
                     // 申请内容 (必填)
                     TextFormField(
                       controller: _contentController,
                       maxLines: 4,
                       maxLength: 500,
-                      decoration: const InputDecoration(
-                        labelText: '申请内容 (必填)',
+                      decoration:  InputDecoration(
+
                         alignLabelWithHint: true,
-                        hintText: '请简述您的执行计划、优势或过往经验...',
+                        hintText: L10n.of(context)!.executionContentTip,
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) {
@@ -317,13 +318,17 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                     TextFormField(
                       controller: _specialReqController,
                       maxLines: 2,
-                      maxLength: 200,
-                      decoration: const InputDecoration(
-                        labelText: '特殊要求 (选填)',
+                      maxLength: 100,
+                      decoration:  InputDecoration(
+                        labelText:  L10n.of(context)!.requireTip,
                         alignLabelWithHint: true,
                         hintText: '如有特殊时间或条件要求请备注...',
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) {
+                        if (value!=null && value.length > 100) return '特殊要求不得多于100字';
+                        return null;
+                      },
                     ),
 
                     const SizedBox(height: 50), // 底部留白
@@ -410,7 +415,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '盲盒时薪: ${formatPrice2(price: widget.order.price)}',
+                  '盲盒时薪: ${priceFormat(price: widget.order.price, locale: AppLocalization.currentLocale!, context: this.context)}',
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
               ],

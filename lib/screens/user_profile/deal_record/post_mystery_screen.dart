@@ -27,6 +27,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/network_aware.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../order/apis/mystery_api.dart';
@@ -679,7 +680,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                 builder: (context) => ViewMysteryScreen(
                   deal: newDeal,
                   initFavorite: favorite,
-                  customButtonText: '待接单者支付',
+                  customButtonText: L10n.of(context)!.toBePaid,
                   customButtonColor: AppColor.paragraph,
                   customOnPressed: (){},
                 )));
@@ -708,7 +709,21 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       },
       actionButtons: [
         // 按钮1: 确认完成
-        ElevatedButton(
+
+        CustomDealButton(
+            text: isPending
+                ? L10n.of(context)!.toBePaid
+                : isConfirm
+                    ? L10n.of(context)!.remindConfirm
+                    : isExecuting
+                        ? L10n.of(context)!.done
+                        : '已完成',
+            onPressed: isPending ? null : isConfirm ? null : () async {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_)=>MysteryFinishScreen(id: order.id)));
+            },
+            color: (isPending || isConfirm) ? AppColor.paragraph : AppColor.primary,
+        isOutlined: false,),
+        /*ElevatedButton(
           onPressed: isPending ? null : isConfirm ? null : () async {
             Navigator.of(context).push(MaterialPageRoute(builder: (_)=>MysteryFinishScreen(id: order.id)));
           },
@@ -722,8 +737,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             padding: const EdgeInsets.symmetric(horizontal: 12),
             minimumSize: const Size(0, 32),
           ),
-          child: isPending ? Text('待接单者支付'): isConfirm?Text('待接单者确认'): Text((isExecuting ? '确认完成' : '已完成')),
-        ),
+          child: isPending ? Text(L10n.of(context)!.toBePaid): isConfirm?Text(L10n.of(context)!.remindConfirm): Text((isExecuting ? L10n.of(context)!.done : '已完成')),
+        ),*/
       ],
       isPublisher: true,
     );

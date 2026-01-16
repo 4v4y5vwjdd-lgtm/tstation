@@ -3219,8 +3219,8 @@ abstract class L10n {
   /// No description provided for @cantLess.
   ///
   /// In en, this message translates to:
-  /// **'shall not be less than {amount} total mystery'**
-  String cantLess(int amount);
+  /// **'Minimum {amount}'**
+  String cantLess(String amount);
 
   /// No description provided for @participants.
   ///
@@ -3443,6 +3443,138 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Service Detail'**
   String get serviceDetail;
+
+  /// No description provided for @reward.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward'**
+  String get reward;
+
+  /// No description provided for @quote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get quote;
+
+  /// No description provided for @purchaseItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Items'**
+  String get purchaseItems;
+
+  /// No description provided for @purchaseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Amount'**
+  String get purchaseAmount;
+
+  /// No description provided for @executionForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution form'**
+  String get executionForm;
+
+  /// No description provided for @executionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution Content'**
+  String get executionContent;
+
+  /// No description provided for @executionContentTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please briefly describe your needs'**
+  String get executionContentTip;
+
+  /// No description provided for @chosePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Chose Partner'**
+  String get chosePartner;
+
+  /// No description provided for @itemDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Detail'**
+  String get itemDetail;
+
+  /// No description provided for @acceptCooperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept cooperation'**
+  String get acceptCooperation;
+
+  /// No description provided for @confirmCooperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Cooperation'**
+  String get confirmCooperation;
+
+  /// No description provided for @toBePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'To Be Paid'**
+  String get toBePaid;
+
+  /// No description provided for @serviceFee2.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Fee'**
+  String get serviceFee2;
+
+  /// No description provided for @form.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get form;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Number'**
+  String get orderNumber;
+
+  /// No description provided for @orderInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Info'**
+  String get orderInfo;
+
+  /// No description provided for @serviceDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Duration'**
+  String get serviceDuration;
+
+  /// No description provided for @serviceForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Form'**
+  String get serviceForm;
+
+  /// No description provided for @requireTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Special Requirements (Optional)'**
+  String get requireTip;
+
+  /// No description provided for @servicePeoples.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of people served'**
+  String get servicePeoples;
+
+  /// No description provided for @noLimit2.
+  ///
+  /// In en, this message translates to:
+  /// **'No Limited'**
+  String get noLimit2;
+
+  /// No description provided for @require.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirement'**
+  String get require;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
