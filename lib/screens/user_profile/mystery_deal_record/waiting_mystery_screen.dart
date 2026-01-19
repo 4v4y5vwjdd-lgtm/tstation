@@ -1058,7 +1058,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                     // 完成弹窗
                     showPaymentVerifyDialog(
                         context: context,
-                        title: L10n.of(context)!.completeMystery,
+                        title: L10n.of(context)!.completeOrder,
                         onVerified: (password) async {
                           await MysteryOrderApi.settled(orderId: widget.order.id).then((order) {
                             if (context.mounted) {

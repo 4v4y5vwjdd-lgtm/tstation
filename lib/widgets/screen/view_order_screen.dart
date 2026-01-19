@@ -37,6 +37,7 @@ import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';
+import '../rule_detail_screen.dart';
 import '../small_icon_text_button.dart';
 import '../view_order_map.dart';
 
@@ -87,6 +88,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
   late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
+
+
   @override
   void initState() {
     Global.dealUpdateTime = widget.order.updateTime;
@@ -269,7 +272,36 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               ],
             ),
           ),
-        ]
+        ],
+        const PopupMenuDivider(
+          height: 5,
+        ),
+        PopupMenuItem(
+          value: 5,
+          onTap: () {
+            final ruleTitle = Global.settings['deal_rules']?[PageComponent.title]
+                ?.get(AppLocalization.currentLocale!) ??'';
+            final details = Global.settings['deal_rules']?[PageComponent.details]
+                ?.get(AppLocalization.currentLocale!) ??'';
+            final rules = jsonDecode(details);
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) =>
+                    RuleDetailScreen(title: ruleTitle, rules: rules)));
+          },
+          child: Row(
+            children: [
+              Text.rich(TextSpan(children: [
+                TextSpan(
+                  text: L10n.of(context)!.playExplain,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ])),
+            ],
+          ),
+        ),
       ];
       popupMenuButtons.removeAt(0);
     });
@@ -958,7 +990,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                       ],
-                      if(dotenv.env['APP_MODE'] == 'CN') ...[
+                      // if(dotenv.env['APP_MODE'] == 'CN')
                         Padding(
                           padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                           child: Row(
@@ -986,8 +1018,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               ),)
                             ],
                           ),
-                        )
-                      ],
+                        ),
                       if (hasMainFloatingButton || hasSecondaryButton)
                         SizedBox(
                           height: widget.btnDescription != null ? 100 : 65,

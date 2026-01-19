@@ -230,7 +230,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           },
         ),
         title: Text(
-          L10n.of(context)!.postDeal,
+          L10n.of(context)!.buyTime2,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -277,7 +277,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                     tabs: [
                       Tab(
                         child: Text(
-                          L10n.of(context)!.completedDeal.split(RegExp(r' '))[0],
+                          L10n.of(context)!.completedDeal2.split(RegExp(r' '))[0],
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColor.paragraph,
@@ -286,7 +286,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                       ),
                       Tab(
                         child: Text(
-                          L10n.of(context)!.cancelDeal.split(RegExp(r' '))[0],
+                          L10n.of(context)!.cancel.split(RegExp(r' '))[0],
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColor.paragraph,

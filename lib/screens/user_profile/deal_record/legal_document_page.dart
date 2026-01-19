@@ -75,9 +75,8 @@ class LegalDocumentPage extends StatelessWidget {
 
           final details = snapshot.data!;
 
-          // 使用 SafeArea 保护内容区域
+
           return SafeArea(
-            // top: false, // 如果你希望内容一直延伸到状态栏下方，可以设为 false
             child: ScrollConfiguration(
               behavior: DisableScrollGlow(),
               child: SingleChildScrollView(
@@ -85,7 +84,6 @@ class LegalDocumentPage extends StatelessWidget {
                   padding: const EdgeInsets.all(12.0),
                   child: LayoutBox(
                     child: Padding(
-                      // 这里保留了你原有的底部 Padding，配合 SafeArea 会更安全
                       padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
                       child: Column(
                         children: [

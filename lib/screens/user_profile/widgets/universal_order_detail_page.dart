@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+import 'package:path/path.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../config/definition.dart';
@@ -77,10 +78,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             const SizedBox(height: 12),
 
             // 文本摘要区域
-            // _buildTextPreview(),
-
-            const SizedBox(height: 12),
-            const Divider(height: 1, thickness: 0.5),
+            _buildTextPreview(context),
             const SizedBox(height: 12),
 
             // 5. 底部价格与按钮
@@ -91,7 +89,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                   children: [
                      Text( L10n.of(context)!.price, style: TextStyle(fontSize: 10, color: Colors.grey)),
                     Text(
-                      priceFormat(price: order.price, locale: AppLocalization.getCurrentLocale(context), context: context),
+                      formatPrice2(price: order.price),
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
                     ),
                   ],
@@ -107,7 +105,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
   }
 
   // 构建文本摘要
-  Widget _buildTextPreview() {
+  Widget _buildTextPreview(BuildContext context) {
     // 如果既没有申请说明，也没有特殊要求，返回空
     if ((order.applicantContent == null || order.applicantContent!.isEmpty) &&
         (order.applicantRequire == null || order.applicantRequire!.isEmpty)) {
@@ -164,7 +162,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '特殊要求: ${order.applicantRequire}',
+                    '${L10n.of(context)!.require}: ${order.applicantRequire}',
                     style:  TextStyle(fontSize: 13, color: AppColor.warning), // 用醒目颜色
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -219,7 +217,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '更新于 ${timeAgoDisplay(toLocale(order.updatedAt!.toString()))}',
+                timeAgoDisplay(toLocale(order.updatedAt!.toString())),
                 style: const TextStyle(fontSize: 10, color: Colors.grey),
               ),
               if (statusName != null) ...[

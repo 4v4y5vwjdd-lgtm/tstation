@@ -14,7 +14,8 @@ class DealNotification {
   final int? cancelId;
   final int noticeId;
   final Translation text;
-  final Order? order;
+  final bool mystery;
+  final dynamic order;
   DateTime? readAt;
   final DateTime createdAt;
 
@@ -25,6 +26,7 @@ class DealNotification {
     required this.text,
     this.readAt,
     required this.order,
+    required this.mystery,
     required this.createdAt,
   });
 
@@ -37,6 +39,7 @@ class DealNotification {
       readAt: json['read'] == null ? null : toUtc(json['read']),
       order: json['deal'] == null ? null : Order.fromJson(json['deal']),
       createdAt: toUtc(json['created_at']),
+      mystery: json['mystery'] == '1' ? true : false
     );
   }
 

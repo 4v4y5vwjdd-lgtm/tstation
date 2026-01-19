@@ -6,6 +6,7 @@ import 'package:logger/logger.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
+import '../../../enums/sort_options.dart';
 import '../../../models/filter_options.dart';
 import '../../../models/mystery_applicant.dart';
 import '../../../models/mystery_not_complete.dart';
@@ -307,11 +308,12 @@ class MysteryOrderApi{
   }
 
   static Future<PaginatedData<List<MysteryApplicant>>?> getApplicantsData(
-      {required int page, required int dealId}) async{
+      {required int page, required int dealId, SortOption? option}) async{
 
     final request = {
       'page':page.toString(),
       'country_code': AppLocalization.currentCountryCode,
+      if(option != null) 'sort':option.name
     };
     var res = await Api().get(
       path:'/api/mystery_order/getApplicantsData/$dealId',

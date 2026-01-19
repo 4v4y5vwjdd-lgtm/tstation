@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
@@ -157,7 +158,7 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
-      tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty
+      tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty  || json['tags'] == '[]'
           ? []
           : (jsonDecode(json['tags']) as List).map<Tag>((e) => Tag(text: e)).toList(),
       verify: VerifyStatus.fromFieldName(json['verify']),
@@ -181,6 +182,7 @@ class Order {
       completedRemarks: json['completed_remarks'],
       dealId: json['deal_id']
     );
+
   }
 
   /// Deal actions
@@ -231,7 +233,7 @@ class Order {
 
   static Future<Order?> getDealByDealId({
     required BuildContext context,
-    required int? dealId,
+    required String? dealId,
   }) async {
     try {
       if(dealId == null) {
@@ -239,7 +241,7 @@ class Order {
       }
       Map<String, String> query;
       query = {
-        'deal_id': dealId.toString(),
+        'deal_id': dealId,
       };
 
       var res = await Api().get(

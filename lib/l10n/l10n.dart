@@ -3180,11 +3180,11 @@ abstract class L10n {
   /// **'Go to post'**
   String get goToPost;
 
-  /// No description provided for @completeMystery.
+  /// No description provided for @completeOrder.
   ///
   /// In en, this message translates to:
-  /// **'Complete mystery'**
-  String get completeMystery;
+  /// **'Complete Order'**
+  String get completeOrder;
 
   /// No description provided for @minimumTotal.
   ///
@@ -3333,7 +3333,7 @@ abstract class L10n {
   /// No description provided for @newVersionTip.
   ///
   /// In en, this message translates to:
-  /// **'The latest version {version} is available, please update to get the latest features and fixes.'**
+  /// **'The latest version {version} is available，please update to get the latest features and fixes.'**
   String newVersionTip(String version);
 
   /// No description provided for @later.
@@ -3549,7 +3549,7 @@ abstract class L10n {
   /// No description provided for @serviceForm.
   ///
   /// In en, this message translates to:
-  /// **'Service Form'**
+  /// **'Form'**
   String get serviceForm;
 
   /// No description provided for @requireTip.
@@ -3575,6 +3575,192 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Requirement'**
   String get require;
+
+  /// No description provided for @noLimit1.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit on the number of people'**
+  String get noLimit1;
+
+  /// No description provided for @peopleCap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people cap'**
+  String peopleCap(Object count);
+
+  /// No description provided for @itemHourlyWage.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Hourly Wage'**
+  String get itemHourlyWage;
+
+  /// No description provided for @baseInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Base Info'**
+  String get baseInfo;
+
+  /// No description provided for @peopleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the number of people'**
+  String get peopleTip;
+
+  /// No description provided for @durationTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the duration'**
+  String get durationTip;
+
+  /// No description provided for @applyContentTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in the application content'**
+  String get applyContentTip;
+
+  /// No description provided for @amountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the amount'**
+  String get amountTip;
+
+  /// No description provided for @maxPeopleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Exceeding the maximum number limit ({people} people'**
+  String maxPeopleTip(Object people);
+
+  /// No description provided for @minDurationTip.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {duration} hours'**
+  String minDurationTip(Object duration);
+
+  /// No description provided for @requireHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please note if there are special times or conditions...'**
+  String get requireHint;
+
+  /// No description provided for @amountCantLess.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount cannot be less than {amountStr}'**
+  String amountCantLess(Object amountStr);
+
+  /// No description provided for @formatError.
+  ///
+  /// In en, this message translates to:
+  /// **'Format Error'**
+  String get formatError;
+
+  /// No description provided for @maxRequireTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Special requirements should not exceed {count} words'**
+  String maxRequireTip(Object count);
+
+  /// No description provided for @minApplyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Too little, please enter at least {count} words'**
+  String minApplyTip(Object count);
+
+  /// No description provided for @maxApplyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Too much content, enter {count} words at most'**
+  String maxApplyTip(Object count);
+
+  /// No description provided for @minParticipantsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} people participated'**
+  String minParticipantsTip(Object count);
+
+  /// No description provided for @maxParticipantsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} people participated'**
+  String maxParticipantsTip(Object count);
+
+  /// No description provided for @limitParticipantsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: 1-{count} people'**
+  String limitParticipantsHelper(Object count);
+
+  /// No description provided for @limitDurationHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: minimum {count} hours'**
+  String limitDurationHelper(Object count);
+
+  /// No description provided for @priceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (high to low)'**
+  String get priceDesc;
+
+  /// No description provided for @priceAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (low to high)'**
+  String get priceAsc;
+
+  /// No description provided for @durationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (high to low)'**
+  String get durationDesc;
+
+  /// No description provided for @durationAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (low to high)'**
+  String get durationAsc;
+
+  /// No description provided for @noApplicants.
+  ///
+  /// In en, this message translates to:
+  /// **'No Applicants'**
+  String get noApplicants;
+
+  /// No description provided for @confirmAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Accept'**
+  String get confirmAccept;
+
+  /// No description provided for @playExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Explain'**
+  String get playExplain;
+
+  /// No description provided for @serviceTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Service transactions'**
+  String get serviceTran;
+
+  /// No description provided for @mysteryTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery transactions'**
+  String get mysteryTran;
+
+  /// No description provided for @dealTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal transactions'**
+  String get dealTran;
+
+  /// No description provided for @membershipReg.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership registration'**
+  String get membershipReg;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

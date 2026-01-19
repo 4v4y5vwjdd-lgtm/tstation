@@ -19,6 +19,7 @@ import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/share_util.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/small_icon_text_button.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -35,12 +36,14 @@ class MysteryOrderDetailScreen extends StatefulWidget {
   final MysteryDeal deal;
   final bool isPublisher; // true = 当前用户是发布者 → 显示申请人信息
   final bool? isFavorite;
+  final List<Widget>? actions; // 新增：从外部传入按钮列表
   const MysteryOrderDetailScreen({
     super.key,
     required this.order,
     required this.isPublisher,
     this.isFavorite,
     required this.deal,
+    this.actions,
   });
   @override
   State<StatefulWidget> createState() => _MysteryOrderDetailScreenState();
@@ -201,7 +204,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '盲盒時薪', // "赏金"
+                                L10n.of(context)!.price, // "赏金"
                                 style: TextStyle(
                                   color: AppColor.title,
                                   fontSize: 16,
@@ -209,10 +212,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                priceFormat(
-                                  context: context,
+                                formatPrice2(
                                   price: widget.order.price,
-                                  locale: AppLocalization.currentLocale!,
                                 ),
                                 style: TextStyle(
                                   fontSize: 24,
@@ -246,8 +247,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                         children: [
                           _buildInfoRow(
                             icon: Icons.group,
-                            label: L10n.of(context)!.participants,
-                            value: '${widget.order.applicantCount} 人',
+                            label: L10n.of(context)!.servicePeoples,
+                            value: L10n.of(context)!.personUnit(widget.order.applicantCount),
                             highlight: true,
                           ),
                           const Padding(
@@ -256,8 +257,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                           ),
                           _buildInfoRow(
                             icon: Icons.access_time_filled,
-                            label: '服务时长',
-                            value: '${widget.order.applicantTime}小时',
+                            label: L10n.of(context)!.serviceDuration,
+                            value: L10n.of(context)!.hourUnit(widget.order.applicantTime),
                           ),
                           // _buildInfoRow(
                           //   icon: Icons.account_circle,
@@ -271,8 +272,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                           _buildInfoRow(
                             icon: Icons.person,
                             label: widget.isPublisher
-                                ? L10n.of(context)!.doer
-                                : L10n.of(context)!.dealer,
+                                ? L10n.of(context)!.dealer
+                                : L10n.of(context)!.doer,
                             value: !widget.isPublisher
                                 ? widget.deal.owner?.username ?? ''
                                 : widget.order.applicant!.username,
@@ -329,15 +330,15 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                       }
                     },
                     text: !widget.isPublisher
-                        ? L10n.of(context)!.dealer2
-                        : L10n.of(context)!.doer2,
+                        ? L10n.of(context)!.doer2
+                        : L10n.of(context)!.dealer2,
                     child: Icon(
                       Icons.person_outline,
                       color: AppColor.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  SmallIconTextButton(
+                  /*SmallIconTextButton(
                     onTap: () => ShareUtil.shareService(context, deal: widget.deal),
                     text: L10n.of(context)!.share,
                     child: Icon(
@@ -375,15 +376,18 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                       ),
                     ),
                     const SizedBox(width: 10),
-                  ],
+                  ],*/
 
                   // --- 右侧：可扩展的操作按钮组（平均分配剩余空间）---
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final status = MysteryOrderStatus.fromId(widget.order.orderStatus!);
-                        final buttonCount = _buildActions(status).length;
+
+                        final actionWidgets = widget.actions ?? [];
+                        final buttonCount = actionWidgets.length;
+
                         if (buttonCount == 0) return const SizedBox();
+
 
 
                         const spacing = 8.0;
@@ -393,7 +397,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
 
                         return Row(
                           children: List.generate(buttonCount, (index) {
-                            final button = _buildActions(status)[index];
+                            final button = actionWidgets[index];
                             return SizedBox(
                               width: buttonWidth,
                               child: button,
@@ -412,7 +416,6 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
     );
   }
 
-  // --- 完整内容区域（申请说明 + 特殊要求）---
   Widget _buildFullContentSection(MysteryOrder order) {
     final hasContent = (order.applicantContent?.isNotEmpty ?? false);
     final hasRequire = (order.applicantRequire?.isNotEmpty ?? false);
@@ -421,61 +424,58 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
       return const SizedBox.shrink();
     }
 
-    return Padding(padding: EdgeInsets.symmetric(horizontal: 8), child:
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '任务内容',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColor.title),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF9F9F9),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (hasContent) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.description_outlined, size: 16, color: Colors.grey),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        order.applicantContent!,
-                        style: const TextStyle(fontSize: 14, height: 1.5),
-                      ),
-                    ),
-                  ],
-                ),
-                if (hasRequire) const SizedBox(height: 12),
-              ],
-              if (hasRequire) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(Icons.warning_amber_rounded, size: 16, color: AppColor.warning),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '特殊要求: ${order.applicantRequire}',
-                        style: TextStyle(fontSize: 14, color: AppColor.warning, height: 1.5),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    ),);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child:  Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // --- 申请内容部分 ---
+          if (hasContent) ...[
+            Text(
+              L10n.of(context)!.content, // "内容"
+              style:  TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.primary
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              order.applicantContent!,
+              style:  TextStyle(
+                fontSize: 14,
+                height: 1.6,
+                color: AppColor.primary,
+              ),
+            ),
+            if (hasRequire) const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+            ),
+          ],
+
+          // --- 特殊要求部分 ---
+          if (hasRequire) ...[
+            Text(
+              L10n.of(context)!.require, // "要求"
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.error
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              order.applicantRequire!,
+              style: TextStyle(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: AppColor.error.withValues(alpha: 0.9)
+              ),
+            ),
+          ],
+        ],
+      )
+    );
   }
   Widget _buildInfoRow({
     required IconData icon,
@@ -501,87 +501,6 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
           ),
         ),
       ],
-    );
-  }
-
-  List<Widget> _buildActions(MysteryOrderStatus status){
-    if(status == MysteryOrderStatus.applying){
-      return [];
-    }
-    else if(status == MysteryOrderStatus.executing){
-      if(widget.isPublisher){
-        return [
-          _buildButton('确认完成', () async{
-            Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context)=> MysteryFinishScreen(id: widget.order.id))
-            );
-          })
-        ];
-      }
-      else{
-        return [];
-      }
-    }
-    else if(status == MysteryOrderStatus.confirm){
-      if(widget.isPublisher) {
-        return [];
-      } else{
-        return [
-          _buildButton('爭議', (){
-            Navigator.of(context).push(
-                MaterialPageRoute(
-                builder: (context) => MysteryNotCompleteScreen(
-                    order: widget.order, deal: widget.deal)));
-          }),
-          _buildButton('結算', (){
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) =>  MysteryAcceptScreen(order: widget.order, partner: widget.order.owner!),
-              ),
-            );
-          })
-
-        ];
-      }
-    }
-    else if(status == MysteryOrderStatus.applying){
-      if(!widget.isPublisher){
-        return [
-          _buildButton('取消申請', () async{
-            try{
-              context.loaderOverlay.show();
-              await MysteryOrderApi.cancelApply(orderId: widget.order.id);
-              if(mounted){
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder:
-                  (context) => const DoMysteryScreen(tabIndex: 0,))
-                );
-              }
-            }catch(e){
-              AppToast.alert('取消申請失敗');
-            }finally{
-              if(mounted)context.loaderOverlay.hide();
-            }
-          })
-        ];
-      }else{
-        return [];
-      }
-    }
-    else{
-      return [];
-    }
-  }
-  Widget _buildButton(String text, VoidCallback onPressed){
-    return FloatingActionButton.extended(
-      heroTag: null,
-      elevation: 0,
-      highlightElevation: 0,
-      backgroundColor: Colors.black,
-      foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-      label: Text(text),
-      onPressed: onPressed
     );
   }
 }

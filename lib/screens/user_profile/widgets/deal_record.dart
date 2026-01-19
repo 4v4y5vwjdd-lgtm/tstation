@@ -235,10 +235,8 @@ class DealRecord extends StatelessWidget {
                                   ],
                                 ),
                                 Text(
-                                  priceFormat(
-                                    context: context,
+                                  formatPrice2(
                                     price: order.price,
-                                    locale: AppLocalization.currentLocale!,
                                   ),
                                   style: TextStyle(
                                     fontSize: 16,
@@ -398,10 +396,8 @@ class DealRecord extends StatelessWidget {
                                           // Price
                                           Expanded(
                                             child: Text(
-                                              priceFormat(
-                                                context: context,
+                                              formatPrice2(
                                                 price: order.price,
-                                                locale: AppLocalization.currentLocale!,
                                               ),
                                               style: TextStyle(
                                                 fontSize: 16,

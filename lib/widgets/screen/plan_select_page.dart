@@ -9,7 +9,6 @@ import 'package:logger/logger.dart';
 
 import '../../enums/plan_mode.dart';
 import '../../l10n/l10n.dart';
-import '../../main.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/register_pwd_screen.dart';
 import '../../services/api.dart';
@@ -35,7 +34,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false, // 避免输入框顶起提交按钮
+      resizeToAvoidBottomInset: true, // 避免输入框顶起提交按钮
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -48,86 +47,93 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height: 20),
-             Text(
-               L10n.of(context)!.registerUser,
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.2,
-              ),
-            ),
-            const SizedBox(height: 40),
-
-            // 计划卡片容器
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                // 如果需要外层橙色边框可以取消下面注释
-                // border: Border.all(color: Colors.orange.withOpacity(0.5), width: 2),
-              ),
-              child: Row(
+            Expanded(child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // 普通计划
-                  Expanded(
-                    child: _buildCard(
-                      title: PlanMode.Normal.getLocalizedLabel(context),
-                      price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}${PlanMode.getPrice(PlanMode.Normal)}',
-                      index: PlanMode.Normal.id,
+                  const SizedBox(height: 20),
+                  Text(
+                    L10n.of(context)!.registerUser,
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
                     ),
                   ),
-                  const SizedBox(width: 15),
-                  // 尊享计划
-                  Expanded(
-                    child: _buildCard(
-                      title: PlanMode.Vip.getLocalizedLabel(context),
-                      price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}${PlanMode.getPrice(PlanMode.Vip)}',
-                      index: PlanMode.Vip.id,
-                      isLimited: true, // 开启限时选购标签
+                  const SizedBox(height: 40),
+
+                  // 计划卡片容器
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      // 如果需要外层橙色边框可以取消下面注释
+                      // border: Border.all(color: Colors.orange.withOpacity(0.5), width: 2),
+                    ),
+                    child: Row(
+                      children: [
+                        // 普通计划
+                        Expanded(
+                          child: _buildCard(
+                            title: PlanMode.Normal.getLocalizedLabel(context),
+                            price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}${PlanMode.getPrice(PlanMode.Normal)}',
+                            index: PlanMode.Normal.id,
+                          ),
+                        ),
+                        const SizedBox(width: 15),
+                        // 尊享计划
+                        Expanded(
+                          child: _buildCard(
+                            title: PlanMode.Vip.getLocalizedLabel(context),
+                            price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}${PlanMode.getPrice(PlanMode.Vip)}',
+                            index: PlanMode.Vip.id,
+                            isLimited: true, // 开启限时选购标签
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        L10n.of(context)!.introducerPhone,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: _referrerController,
+                        keyboardType: TextInputType.phone,
+                        decoration: InputDecoration(
+                          hintText:  L10n.of(context)!.introducerPhone,
+                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                          filled: true,
+                          fillColor: Colors.grey.shade50,
+                          // 默认边框
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey.shade200),
+                          ),
+                          // 聚焦边框
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Colors.black, width: 1),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  // const Spacer(),
                 ],
               ),
-            ),
-            const SizedBox(height: 20),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                 Text(
-                  L10n.of(context)!.introducerPhone,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Colors.black87,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextFormField(
-                  controller: _referrerController,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    hintText:  L10n.of(context)!.introducerPhone,
-                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                    filled: true,
-                    fillColor: Colors.grey.shade50,
-                    // 默认边框
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey.shade200),
-                    ),
-                    // 聚焦边框
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.black, width: 1),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-
+            )),
+            SizedBox(height: 50,),
             // 提交按钮
             SizedBox(
               width: double.infinity,
@@ -151,7 +157,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 100,)
+            const SizedBox(height: 50,)
           ],
         ),
       )),

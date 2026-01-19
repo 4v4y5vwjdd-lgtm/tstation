@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:path/path.dart';
 
 import '../../../../enums/transaction_type.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/transaction.dart';
 import '../../../../models/user.dart';
@@ -58,7 +60,7 @@ class TransactionRecord extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          /*tran.order.title*/getTitleFromCategory(tran.category),
+                          /*tran.order.title*/_getTitleFromCategory(context, tran.category),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 2,
                         ),
@@ -104,13 +106,16 @@ class TransactionRecord extends StatelessWidget {
     );
   }
 
-  String getTitleFromCategory(String category){
+  String _getTitleFromCategory(BuildContext context, String category){
     if(category == 'deal'){
-      return '任务交易';
+      return L10n.of(context)!.dealTran;
     }else if(category == 'mystery'){
-      return '盲盒交易';
-    }else{
-      return '会员注册';
+      return L10n.of(context)!.mysteryTran;
+    }else if(category == 'service'){
+      return L10n.of(context)!.serviceTran;
+    }
+    else{
+      return L10n.of(context)!.membershipReg;
     }
   }
 

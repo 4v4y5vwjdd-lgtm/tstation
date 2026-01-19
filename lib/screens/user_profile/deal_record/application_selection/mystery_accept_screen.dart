@@ -123,7 +123,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                                 color: AppColor.primary.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: Text("盲盒", style: TextStyle(fontSize: 10, color: AppColor.primary)),
+                              child: Text('盲盒', style: TextStyle(fontSize: 10, color: AppColor.primary)),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -440,7 +440,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                               ),
                             ),
                             Text(
-                              priceFormat(price: widget.order.price * 0.1, locale: AppLocalization.currentLocale!, context: context),
+                              formatPrice2(price: widget.order.price * 0.1),
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -773,7 +773,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                         try{
                           showPaymentVerifyDialog(
                               context: context,
-                              title: L10n.of(context)!.completeMystery,
+                              title: L10n.of(context)!.completeOrder,
                               onVerified: (password) async {
                                 PaymentHandler.handleMysteryOrder(context,
                                     order: widget.order, onSuccess: () async {
@@ -928,10 +928,9 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                   children: [
                     const TextSpan(text: '申请报价: ', style: TextStyle(color: Colors.grey, fontSize: 12)),
                     TextSpan(
-                        text: priceFormat(
+                        text: formatPrice2(
                             price: widget.order.price,
-                            locale: AppLocalization.currentLocale!,
-                            context: context),
+                            ),
                         style: const TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold)
                     ),
                   ],

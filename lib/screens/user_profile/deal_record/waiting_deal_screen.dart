@@ -616,15 +616,24 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             barrierColor: Colors.black.withOpacity(0.7),
                                             pageBuilder: (context, animation, secondaryAnimation) => Stack(
                                               children: [
+
                                                 PhotoView.customChild(
                                                   backgroundDecoration: const BoxDecoration(color: Colors.transparent),
                                                   minScale: 0.7,
                                                   maxScale: 3.5,
-                                                  child: Center(
-                                                    child: Image.network(
-                                                      widget.order.evident.toString(),
-                                                    ),
-                                                  ),
+                                                  child: Stack(
+                                                    children: [
+                                                      GestureDetector(
+                                                        onTap: () => Navigator.of(context).pop(),
+                                                        child: Container(color: Colors.transparent),
+                                                      ),
+                                                      Center(
+                                                        child: Image.network(
+                                                          widget.order.evident.toString(),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  )
                                                 ),
                                                 Positioned(
                                                   top: 20,
@@ -637,10 +646,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                                       minimumSize: const Size(0, 0),
                                                     ),
-                                                    child: const Icon(
+                                                    child: SafeArea(child: const Icon(
                                                       Icons.close,
                                                       color: Colors.white,
-                                                    ),
+                                                    ),)
                                                   ),
                                                 )
                                               ],

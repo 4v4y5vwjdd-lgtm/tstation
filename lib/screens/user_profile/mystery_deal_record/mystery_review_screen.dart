@@ -117,7 +117,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
             },
           ),
           title: Text(
-            widget.isOwner ? L10n.of(context)!.sellMystery2 : L10n.of(context)!.takeMystery,
+            L10n.of(context)!.orderInfo,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -141,7 +141,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.mysteryNumber}: ',
+                                    '${L10n.of(context)!.orderNumber}: ',
                                     style: TextStyle(
                                       color: AppColor.title,
                                       fontSize: 14,
@@ -160,7 +160,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                               const SizedBox(
                                 height: 5,
                               ),
-                              if (widget.isOwner) ...[
+                              if (!widget.isOwner) ...[
                                 Row(
                                   children: [
                                     Text(

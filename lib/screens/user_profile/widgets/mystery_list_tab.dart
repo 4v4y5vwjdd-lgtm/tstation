@@ -351,7 +351,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
 
       showPaymentVerifyDialog(
           context: context,
-          title: L10n.of(context)!.completeMystery,
+          title: L10n.of(context)!.completeOrder,
           onVerified: (password) async {
             await MysteryOrderApi.settled(orderId: order.id).then((order) {
               if (mounted) {

@@ -80,18 +80,22 @@ Uri buildAppUri({
 /// Deep Linking
 void handleDeepLink(Uri deepLink) async {
   final scheme = deepLink.scheme;
-  if(scheme=="jbjalipaymini" && deepLink.host=="backfromalipay"){
+
+  print(deepLink.toString());
+  if(scheme=='https' && deepLink.host=='jbjhk.tstation.hk'/*scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'*/){
     print("AAAAAAA deepLink");
+
+
     print(deepLink);
 
     //String aaa = "jbjalipaymini://backfromalipay?errCode=1000&errStr=%E7%94%A8%E6%88%B7%E5%8F%96%E6%B6%88%E6%94%AF%E4%BB%98";
     //Uri deepLinksss = Uri.parse(aaa);
 
     // Get all query parameters
-    Map<String, String> queryParams = deepLink.queryParameters;
+    /*Map<String, String> queryParams = deepLink.queryParameters;
+
     List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
     int errCode = int.parse(queryParams['errCode']!);
-
     if (codeArray.contains(errCode)) {
       String? errStr = queryParams['errStr'];
       if (errStr != null) {
@@ -100,116 +104,119 @@ void handleDeepLink(Uri deepLink) async {
     }else{
       AppToast.success("支付成功");
     }
-    print('All Parameters: $queryParams');
-  }
-
-  final User user = _getIt.get<User>();
-  final path = deepLink.path;
-  await waitUntil(() => Global.initialized);
-
-  if (path.startsWith('/app/deal/')) {
-    final dealId = path.split('/').last;
-    Order? order = await Order.getDealByDealId(context: navigatorKey.currentContext!, dealId: int.tryParse(dealId));
-    if (order == null) return;
-    if (!navigatorKey.currentContext!.mounted) return;
-    bool isOwner = user.id == order.owner?.id;
-    if (isOwner) {
-      await pagePresetByStatus(
-        context: navigatorKey.currentContext!,
-        order: order,
-        user: user,
-      ).then((page) {
-        Navigator.of(navigatorKey.currentContext!).push(
-          MaterialPageRoute(
-            builder: (context) => page,
-          ),
-        );
-      });
-    } else {
-      bool apply = applied(
-        order.applicantsId,
-        user.id,
-      );
-      bool cancelledDeal = cannotApply(
-        order.cancelRecord,
-        order.cancelApplicantsId,
-        user.id,
-      );
-      navigatorKey.currentContext!.loaderOverlay.show();
-      await Order.viewDeal(
-        order: order,
-        context: navigatorKey.currentContext!,
-      ).then((deal) {
-        if (deal != null) {
+    print('All Parameters: $queryParams');*/
+    final User user = _getIt.get<User>();
+    final path = deepLink.path;
+    await waitUntil(() => Global.initialized);
+    if (path.startsWith('/app/deal/')) {
+      final dealId = path.split('/').last;
+      Order? order = await Order.getDealByDealId(context: navigatorKey.currentContext!, dealId: (dealId));
+      if (order == null) return;
+      if (!navigatorKey.currentContext!.mounted) return;
+      bool isOwner = user.id == order.owner?.id;
+      if (isOwner) {
+        await pagePresetByStatus(
+          context: navigatorKey.currentContext!,
+          order: order,
+          user: user,
+        ).then((page) {
           Navigator.of(navigatorKey.currentContext!).push(
             MaterialPageRoute(
-              builder: (context) => ViewOrderScreen(
-                enableShare: true,
-                order: deal,
-                floatingButtonColor: apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
-                reportable: true,
-                floatingButtonText: apply
-                    ? Text(
-                        L10n.of(context)!.applied,
-                        style: TextStyle(
-                          color: AppColor.paragraph.withOpacity(0.5),
-                          fontSize: 14,
-                        ),
-                      )
-                    : cancelledDeal
-                        ? Text(
-                            L10n.of(context)!.cannotApply,
-                            style: TextStyle(
-                              color: AppColor.paragraph.withOpacity(0.5),
-                              fontSize: 14,
-                            ),
-                          )
-                        : Text(
-                            L10n.of(context)!.apply,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                            ),
-                          ),
-                floatingButtonAction: apply || cancelledDeal
-                    ? () {}
-                    : () async {
-                        await user.updateUserStatus();
-                        if (!context.mounted) return;
-                        if (!user.active) {
-                          genericDialog(
-                            context: context,
-                            title: L10n.of(context)!.cannotApply2,
-                            msg: L10n.of(context)!.inactiveUser,
-                          );
-                          return;
-                        }
-                        if (!user.isLoggedIn) {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const AuthenticationScreen(),
-                            ),
-                          );
-                          return;
-                        }
-                        applyConfirmationDialog(
-                          context: context,
-                          order: order,
-                        );
-                      },
-                btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
-              ),
+              builder: (context) => page,
             ),
           );
-        }
-        navigatorKey.currentContext!.loaderOverlay.hide();
-      });
+        });
+      } else {
+        bool apply = applied(
+          order.applicantsId,
+          user.id,
+        );
+        bool cancelledDeal = cannotApply(
+          order.cancelRecord,
+          order.cancelApplicantsId,
+          user.id,
+        );
+        navigatorKey.currentContext!.loaderOverlay.show();
+        await Order.viewDeal(
+          order: order,
+          context: navigatorKey.currentContext!,
+        ).then((deal) {
+          if (deal != null) {
+            Navigator.of(navigatorKey.currentContext!).push(
+              MaterialPageRoute(
+                builder: (context) => ViewOrderScreen(
+                  enableShare: true,
+                  order: deal,
+                  floatingButtonColor: apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                  reportable: true,
+                  floatingButtonText: apply
+                      ? Text(
+                    L10n.of(context)!.applied,
+                    style: TextStyle(
+                      color: AppColor.paragraph.withOpacity(0.5),
+                      fontSize: 14,
+                    ),
+                  )
+                      : cancelledDeal
+                      ? Text(
+                    L10n.of(context)!.cannotApply,
+                    style: TextStyle(
+                      color: AppColor.paragraph.withOpacity(0.5),
+                      fontSize: 14,
+                    ),
+                  )
+                      : Text(
+                    L10n.of(context)!.apply,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                  floatingButtonAction: apply || cancelledDeal
+                      ? () {}
+                      : () async {
+                    await user.updateUserStatus();
+                    if (!context.mounted) return;
+                    if (!user.active) {
+                      genericDialog(
+                        context: context,
+                        title: L10n.of(context)!.cannotApply2,
+                        msg: L10n.of(context)!.inactiveUser,
+                      );
+                      return;
+                    }
+                    if (!user.isLoggedIn) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const AuthenticationScreen(),
+                        ),
+                      );
+                      return;
+                    }
+                    applyConfirmationDialog(
+                      context: context,
+                      order: order,
+                    );
+                  },
+                  btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                ),
+              ),
+            );
+          }
+          navigatorKey.currentContext!.loaderOverlay.hide();
+        });
+      }
     }
-  }
 
-  if (path.startsWith('/app/mystery/')){
-    final mysteryId = path.split('/').last;
-    MysteryDeal deal =  await MysteryApi.getDealByMysteryId(id: int.parse(mysteryId));
+    if (path.startsWith('/app/mystery/')){
+      /*Navigator.of(navigatorKey.currentContext!).push(
+      MaterialPageRoute(
+        builder: (context) => DebugIdScreen(rawId: deepLink.toString(),),
+      ),
+    );*/
+      final mysteryId = path.split('/').last;
+
+      MysteryDeal deal =  await MysteryApi.getDealByMysteryId(id:mysteryId);
     if(deal.owner?.id == user.id){
       final favorite =   await MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
       Navigator.of(navigatorKey.currentContext!).push(
@@ -229,17 +236,20 @@ void handleDeepLink(Uri deepLink) async {
       );
     }
 
+    }
+
+    if (path.startsWith('/app/user/')) {
+      final userId = path.split('/').last;
+      Partner? partner = await Partner.fetchPartnerById(int.parse(userId));
+      if (partner == null) return;
+      if (!navigatorKey.currentContext!.mounted) return;
+      navigatorKey.currentState!.push(
+        MaterialPageRoute(
+          builder: (context) => PartnerDetailsScreen(partner: partner),
+        ),
+      );
+    }
   }
 
-  if (path.startsWith('/app/user/')) {
-    final userId = path.split('/').last;
-    Partner? partner = await Partner.fetchPartnerById(int.parse(userId));
-    if (partner == null) return;
-    if (!navigatorKey.currentContext!.mounted) return;
-    navigatorKey.currentState!.push(
-      MaterialPageRoute(
-        builder: (context) => PartnerDetailsScreen(partner: partner),
-      ),
-    );
-  }
+
 }

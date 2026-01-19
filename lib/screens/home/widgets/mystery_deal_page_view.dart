@@ -323,7 +323,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                               // 右侧：人数
                               Flexible(
                                 child: Text(
-                                  deal.maxParticipants == null ? '人数无限制' : '${deal.maxParticipants}人',
+                                  deal.maxParticipants == null ? L10n.of(context)!.noLimit1 : L10n.of(context)!.peopleCap(deal.maxParticipants!),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColor.paragraph,

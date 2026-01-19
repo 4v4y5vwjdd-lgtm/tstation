@@ -37,18 +37,17 @@ class MysteryOrderDetailCard extends StatelessWidget {
               title,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
+
+            const Divider(height: 32),
             Row(
               children: [
-                Expanded(child: _buildDataRow('人数', L10n.of(context)!.personUnit(participants)),),
-                Expanded(child: _buildDataRow('时长', L10n.of(context)!.hourUnit(duration)),),
-                Expanded(child: _buildDataRow( L10n.of(context)!.form, mode.getLocalizedLabel(context)),)
+                Expanded(child: _buildDataRow(L10n.of(context)!.servicePeoples, L10n.of(context)!.personUnit(participants)),),
+                Expanded(child: _buildDataRow(L10n.of(context)!.serviceDuration, L10n.of(context)!.hourUnit(duration)),),
+                Expanded(child: _buildDataRow( L10n.of(context)!.serviceForm, mode.getLocalizedLabel(context)),)
               ],
             ),
-
+            const SizedBox(height: 8),
             if (showExtraDetails) ...[
-              const Divider(height: 32),
-
               _buildContent(L10n.of(context)!.content, content ?? '', isVertical: true),
 
               if (requirements != null && requirements.trim().isNotEmpty) ...[

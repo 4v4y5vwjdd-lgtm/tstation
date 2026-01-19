@@ -190,27 +190,11 @@ Future waitUntil(bool Function() variable, [Duration pollInterval = Duration.zer
 
 String formatPrice(num price){
   final currencySymbol = dotenv.env['CURRENCY_SYMBOL'] ?? '';
-
-  final doubleValue = price.toDouble();
-  if (doubleValue == doubleValue.toInt()) {
-    // 是整数，不显示小数部分
-    return '${dotenv.env['CURRENCY']}$currencySymbol${doubleValue.toInt()}';
-  } else {
-    // 有小数，强制保留两位
-    return '${dotenv.env['CURRENCY']}$currencySymbol${doubleValue.toStringAsFixed(2)}';
-  }
+  return '${dotenv.env['CURRENCY']}$currencySymbol${currency.format(price)}';
 }
 
 // 没有HKD的价格
 String formatPrice2({required num price}){
   final currencySymbol = dotenv.env['CURRENCY_SYMBOL'] ?? '';
-
-  final doubleValue = price.toDouble();
-  if (doubleValue == doubleValue.toInt()) {
-    // 是整数，不显示小数部分
-    return '$currencySymbol${doubleValue.toInt()}';
-  } else {
-    // 有小数，强制保留两位
-    return '$currencySymbol${doubleValue.toStringAsFixed(2)}';
-  }
+  return '$currencySymbol${currency.format(price)}';
 }

@@ -14,13 +14,16 @@ import '../../enums/mystery_deal_status.dart';
 import '../../enums/page_component.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
+import '../../main.dart';
 import '../../models/mystery_deal.dart';
+import '../../models/partner.dart';
 import '../../models/tag.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_favorites_api.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
+import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
@@ -30,6 +33,8 @@ import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
+import '../popup_menu.dart';
+import '../rule_detail_screen.dart';
 import '../small_icon_text_button.dart';
 import 'apply_mystery_screen.dart';
 
@@ -41,14 +46,19 @@ class ViewMysteryScreen extends StatefulWidget {
   final String? customButtonText;
   final Color? customButtonColor;
   final VoidCallback? customOnPressed;
+  final bool deletable;
+  final bool reportable;
 
-  const ViewMysteryScreen(
-      {super.key,
-      required this.deal,
-      required this.initFavorite,
-      this.customButtonText,
-      this.customButtonColor,
-      this.customOnPressed});
+  const ViewMysteryScreen({
+    super.key,
+    required this.deal,
+    required this.initFavorite,
+    this.customButtonText,
+    this.customButtonColor,
+    this.customOnPressed,
+    this.deletable = false,
+    this.reportable = false,
+  });
 
   @override
   State<ViewMysteryScreen> createState() => _ViewMysteryScreenState();
@@ -59,6 +69,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
   late bool _isFavorite;
   final List<dynamic> rules = [];
   late String ruleTitle;
+  List<PopupMenuEntry> popupMenuButtons = [];
   @override
   void initState() {
     super.initState();
@@ -70,6 +81,184 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
     ruleTitle = Global.settings[rule]?[PageComponent.title]
         ?.get(AppLocalization.currentLocale!);
 
+
+    Future.delayed(Duration.zero, () {
+
+      setState(() {
+        popupMenuButtons = [
+          if(widget.customOnPressed == null)...[
+            const PopupMenuDivider(
+              height: 5,
+            ),
+            PopupMenuItem(
+              value: 0,
+              onTap: () async {
+                if (_user.isLoggedIn) {
+                  if (!_user.canApply) {
+                    genericDialog(
+                        context: context,
+                        title: L10n.of(context)!.cantApplyTitle,
+                        msg: L10n.of(context)!.cantApplyTip);
+                    return;
+                  }
+                  context.loaderOverlay.show();
+                  final newDeal = await  MysteryApi.getDealById(id: widget.deal.id);
+                  if(!mounted)return;
+                  // GetIt.instance.get<Logger>().d(newDeal.statusId);
+                  if(newDeal.statusId == MysteryDealStatus.post.id){
+                    context.loaderOverlay.hide();
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) => ApplyMysteryScreen(order: widget.deal)));
+                  }else{
+                    context.loaderOverlay.hide();
+                    genericDialog(context: context, title: '买盲盒失败', msg: '该盲盒已下架', onDismissed: ()=>Navigator.of(context).pop());
+                  }
+                } else {
+                  context.loaderOverlay.hide();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
+                  );
+
+                }
+              },
+              child: Row(
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      text: (widget.deal.hasApplied! ? L10n.of(context)!.applying : widget.deal.isMystery ?L10n.of(context)!.buyMystery: L10n.of(context)!.buyService),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (widget.customOnPressed != null) ...[
+            const PopupMenuDivider(
+              height: 5,
+            ),
+            PopupMenuItem(
+              value: 1,
+              onTap: () {
+                widget.customOnPressed?.call();
+              },
+              child: Row(
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      text: widget.customButtonText ?? '',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          /*if (widget.deletable) ...[
+          const PopupMenuDivider(
+            height: 5,
+          ),
+          PopupMenuItem(
+            value: 2,
+            onTap: () {
+              deleteDealDialog(
+                context: context,
+                order: widget.order,
+              );
+            },
+            child: Row(
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: L10n.of(context)!.deleteDeal,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],*/
+          if (widget.reportable) ...[
+            const PopupMenuDivider(
+              height: 5,
+            ),
+            PopupMenuItem(
+              value: 2,
+              onTap: () async {
+                // TODO 举报
+                /*Partner? owner = await Partner.fetchPartnerById(widget.deal.owner!.id);
+              if (_user.isLoggedIn) {
+                if (!mounted) return;
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ReportScreen(
+                      order: widget.order,
+                      partner: owner,
+                      type: ReportType.deal,
+                    ),
+                  ),
+                );
+              } else {
+                if (!mounted) return;
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const AuthenticationScreen(),
+                  ),
+                );
+              }*/
+              },
+              child: Row(
+                children: [
+                  Text.rich(TextSpan(children: [
+                    TextSpan(
+                      text: L10n.of(context)!.report,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ])),
+                ],
+              ),
+            ),
+          ],
+          const PopupMenuDivider(
+            height: 5,
+          ),
+          PopupMenuItem(
+            value: 3,
+            onTap: () async {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) =>
+                      RuleDetailScreen(title: ruleTitle, rules: rules)));
+            },
+            child: Row(
+              children: [
+                Text.rich(TextSpan(children: [
+                  TextSpan(
+                    text: L10n.of(context)!.playExplain,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ])),
+              ],
+            ),
+          ),
+        ];
+      });
+      // popupMenuButtons.removeAt(0);
+    });
 
   }
 
@@ -86,6 +275,13 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
+        actions: popupMenuButtons.isNotEmpty
+            ? <Widget>[
+          PopupMenu(
+            items: popupMenuButtons,
+          ),
+        ]
+            : null,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
@@ -529,7 +725,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
 
                     const SizedBox(height: 20),
                     // 5. 规则说明
-                    if(dotenv.env['APP_MODE'] == 'CN')
+                    // if(dotenv.env['APP_MODE'] == 'CN')
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Column(
@@ -660,7 +856,12 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   backgroundColor:widget.customButtonColor ?? (widget.deal.hasApplied! ? AppColor.paragraph.withValues(alpha: 0.2) : AppColor.primary),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   label: Text(
-                                    widget.customButtonText ?? (widget.deal.hasApplied! ? L10n.of(context)!.applying : widget.deal.isMystery ?L10n.of(context)!.buyMystery: L10n.of(context)!.buyService),
+                                    widget.customButtonText ??
+                                        (widget.deal.hasApplied!
+                                            ? L10n.of(context)!.applying
+                                            : widget.deal.isMystery
+                                                ? L10n.of(context)!.buyMystery
+                                                : L10n.of(context)!.buyService),
                                     style: widget.deal.hasApplied! && widget.customButtonText == null ? TextStyle(
                                       color: AppColor.paragraph.withValues(alpha: 0.5),
                                       fontSize: 14,

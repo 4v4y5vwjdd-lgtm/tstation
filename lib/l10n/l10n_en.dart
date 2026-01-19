@@ -1622,7 +1622,7 @@ class L10nEn extends L10n {
   String get goToPost => 'Go to post';
 
   @override
-  String get completeMystery => 'Complete mystery';
+  String get completeOrder => 'Complete Order';
 
   @override
   String get minimumTotal => 'Minimum';
@@ -1704,7 +1704,7 @@ class L10nEn extends L10n {
 
   @override
   String newVersionTip(String version) {
-    return 'The latest version $version is available, please update to get the latest features and fixes.';
+    return 'The latest version $version is available，please update to get the latest features and fixes.';
   }
 
   @override
@@ -1823,7 +1823,7 @@ class L10nEn extends L10n {
   String get serviceDuration => 'Service Duration';
 
   @override
-  String get serviceForm => 'Service Form';
+  String get serviceForm => 'Form';
 
   @override
   String get requireTip => 'Special Requirements (Optional)';
@@ -1836,4 +1836,119 @@ class L10nEn extends L10n {
 
   @override
   String get require => 'Requirement';
+
+  @override
+  String get noLimit1 => 'No limit on the number of people';
+
+  @override
+  String peopleCap(Object count) {
+    return '$count people cap';
+  }
+
+  @override
+  String get itemHourlyWage => 'Item Hourly Wage';
+
+  @override
+  String get baseInfo => 'Base Info';
+
+  @override
+  String get peopleTip => 'Please enter the number of people';
+
+  @override
+  String get durationTip => 'Please enter the duration';
+
+  @override
+  String get applyContentTip => 'Please fill in the application content';
+
+  @override
+  String get amountTip => 'Please enter the amount';
+
+  @override
+  String maxPeopleTip(Object people) {
+    return 'Exceeding the maximum number limit ($people people';
+  }
+
+  @override
+  String minDurationTip(Object duration) {
+    return 'At least $duration hours';
+  }
+
+  @override
+  String get requireHint => 'Please note if there are special times or conditions...';
+
+  @override
+  String amountCantLess(Object amountStr) {
+    return 'The amount cannot be less than $amountStr';
+  }
+
+  @override
+  String get formatError => 'Format Error';
+
+  @override
+  String maxRequireTip(Object count) {
+    return 'Special requirements should not exceed $count words';
+  }
+
+  @override
+  String minApplyTip(Object count) {
+    return 'Too little, please enter at least $count words';
+  }
+
+  @override
+  String maxApplyTip(Object count) {
+    return 'Too much content, enter $count words at most';
+  }
+
+  @override
+  String minParticipantsTip(Object count) {
+    return 'At least $count people participated';
+  }
+
+  @override
+  String maxParticipantsTip(Object count) {
+    return 'Up to $count people participated';
+  }
+
+  @override
+  String limitParticipantsHelper(Object count) {
+    return 'Limit: 1-$count people';
+  }
+
+  @override
+  String limitDurationHelper(Object count) {
+    return 'Limit: minimum $count hours';
+  }
+
+  @override
+  String get priceDesc => 'Price (high to low)';
+
+  @override
+  String get priceAsc => 'Price (low to high)';
+
+  @override
+  String get durationDesc => 'Duration (high to low)';
+
+  @override
+  String get durationAsc => 'Duration (low to high)';
+
+  @override
+  String get noApplicants => 'No Applicants';
+
+  @override
+  String get confirmAccept => 'Confirm Accept';
+
+  @override
+  String get playExplain => 'Play Explain';
+
+  @override
+  String get serviceTran => 'Service transactions';
+
+  @override
+  String get mysteryTran => 'Mystery transactions';
+
+  @override
+  String get dealTran => 'Deal transactions';
+
+  @override
+  String get membershipReg => 'Membership registration';
 }

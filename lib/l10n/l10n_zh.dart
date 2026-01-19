@@ -1603,7 +1603,7 @@ class L10nZh extends L10n {
   String get goToPost => '去发布';
 
   @override
-  String get completeMystery => '完成盲盒';
+  String get completeOrder => '确认订单完成';
 
   @override
   String get minimumTotal => '最低';
@@ -1685,7 +1685,7 @@ class L10nZh extends L10n {
 
   @override
   String newVersionTip(String version) {
-    return '最新版本 $version 可用,请更新以获得最新功能与修复。';
+    return '最新版本 $version 可用，请更新以获得最新功能与修复。';
   }
 
   @override
@@ -1801,22 +1801,137 @@ class L10nZh extends L10n {
   String get orderInfo => '订单资料';
 
   @override
-  String get serviceDuration => '服务时长';
+  String get serviceDuration => '时长';
 
   @override
-  String get serviceForm => '服务形式';
+  String get serviceForm => '形式';
 
   @override
   String get requireTip => '特殊要求 (选填)';
 
   @override
-  String get servicePeoples => '服务人数';
+  String get servicePeoples => '人限';
 
   @override
   String get noLimit2 => '无限制';
 
   @override
   String get require => '特殊要求';
+
+  @override
+  String get noLimit1 => '人数无限制';
+
+  @override
+  String peopleCap(Object count) {
+    return '$count人上限';
+  }
+
+  @override
+  String get itemHourlyWage => '项目时薪';
+
+  @override
+  String get baseInfo => '基本信息';
+
+  @override
+  String get peopleTip => '请输入人数';
+
+  @override
+  String get durationTip => '请输入时长';
+
+  @override
+  String get applyContentTip => '请填写申请内容';
+
+  @override
+  String get amountTip => '请输入金额';
+
+  @override
+  String maxPeopleTip(Object people) {
+    return '超过最大人数限制($people人)';
+  }
+
+  @override
+  String minDurationTip(Object duration) {
+    return '至少$duration小时';
+  }
+
+  @override
+  String get requireHint => '如有特殊时间或条件要求请备注...';
+
+  @override
+  String amountCantLess(Object amountStr) {
+    return '金额不能低于$amountStr';
+  }
+
+  @override
+  String get formatError => '格式错误';
+
+  @override
+  String maxRequireTip(Object count) {
+    return '特殊要求不得多于$count字';
+  }
+
+  @override
+  String minApplyTip(Object count) {
+    return '内容太少，请至少输入$count个字';
+  }
+
+  @override
+  String maxApplyTip(Object count) {
+    return '内容太多，至多输入$count个字';
+  }
+
+  @override
+  String minParticipantsTip(Object count) {
+    return '至少$count人参与';
+  }
+
+  @override
+  String maxParticipantsTip(Object count) {
+    return '至多$count人参与';
+  }
+
+  @override
+  String limitParticipantsHelper(Object count) {
+    return '限制: 1-$count人';
+  }
+
+  @override
+  String limitDurationHelper(Object count) {
+    return '限制: 最低$count小时';
+  }
+
+  @override
+  String get priceDesc => '价格 (高至低)';
+
+  @override
+  String get priceAsc => '价格 (低至高)';
+
+  @override
+  String get durationDesc => '时长 (高至低)';
+
+  @override
+  String get durationAsc => '时长 (低至高)';
+
+  @override
+  String get noApplicants => '未有申请者';
+
+  @override
+  String get confirmAccept => '确认接受';
+
+  @override
+  String get playExplain => '玩法说明';
+
+  @override
+  String get serviceTran => '服务交易';
+
+  @override
+  String get mysteryTran => '盲盒交易';
+
+  @override
+  String get dealTran => '任务交易';
+
+  @override
+  String get membershipReg => '会员注册';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3418,7 +3533,7 @@ class L10nZhHk extends L10nZh {
   String get goToPost => '去發佈';
 
   @override
-  String get completeMystery => '完成盲盒';
+  String get completeOrder => '確認訂單完成';
 
   @override
   String get minimumTotal => '最低';
@@ -3500,7 +3615,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String newVersionTip(String version) {
-    return '最新版本 $version 可用,請更新以獲得最新功能與修復。';
+    return '最新版本 $version 可用，請更新以獲得最新功能與修復。';
   }
 
   @override
@@ -3616,20 +3731,135 @@ class L10nZhHk extends L10nZh {
   String get orderInfo => '訂單資料';
 
   @override
-  String get serviceDuration => '服務時長';
+  String get serviceDuration => '時長';
 
   @override
-  String get serviceForm => '服務形式';
+  String get serviceForm => '形式';
 
   @override
   String get requireTip => '特殊要求 (選填)';
 
   @override
-  String get servicePeoples => '服務人數';
+  String get servicePeoples => '人限';
 
   @override
   String get noLimit2 => '無限制';
 
   @override
   String get require => '特殊要求';
+
+  @override
+  String get noLimit1 => '人數無限制';
+
+  @override
+  String peopleCap(Object count) {
+    return '$count人上限';
+  }
+
+  @override
+  String get itemHourlyWage => '項目時薪';
+
+  @override
+  String get baseInfo => '基本訊息';
+
+  @override
+  String get peopleTip => '請輸入人數';
+
+  @override
+  String get durationTip => '請輸入時長';
+
+  @override
+  String get applyContentTip => '請填寫申請內容';
+
+  @override
+  String get amountTip => '請輸入金額';
+
+  @override
+  String maxPeopleTip(Object people) {
+    return '超過最大人數限制($people人)';
+  }
+
+  @override
+  String minDurationTip(Object duration) {
+    return '至少$duration小時';
+  }
+
+  @override
+  String get requireHint => '如有特殊時間或條件要求請備註...';
+
+  @override
+  String amountCantLess(Object amountStr) {
+    return '金額不能低於$amountStr';
+  }
+
+  @override
+  String get formatError => '格式錯誤';
+
+  @override
+  String maxRequireTip(Object count) {
+    return '特殊要求不得多於$count字';
+  }
+
+  @override
+  String minApplyTip(Object count) {
+    return '內容太少，請至少輸入$count個字';
+  }
+
+  @override
+  String maxApplyTip(Object count) {
+    return '內容太多，至多輸入$count個字';
+  }
+
+  @override
+  String minParticipantsTip(Object count) {
+    return '至少$count人蔘與';
+  }
+
+  @override
+  String maxParticipantsTip(Object count) {
+    return '至多$count人蔘與';
+  }
+
+  @override
+  String limitParticipantsHelper(Object count) {
+    return '限制: 1-$count人';
+  }
+
+  @override
+  String limitDurationHelper(Object count) {
+    return '限制: 最低$count小時';
+  }
+
+  @override
+  String get priceDesc => '價格 (高至低)';
+
+  @override
+  String get priceAsc => '價格 (低至高)';
+
+  @override
+  String get durationDesc => '時長 (高至低)';
+
+  @override
+  String get durationAsc => '時長 (低至高)';
+
+  @override
+  String get noApplicants => '未有申請者';
+
+  @override
+  String get confirmAccept => '確認接受';
+
+  @override
+  String get playExplain => '玩法説明';
+
+  @override
+  String get serviceTran => '服務交易';
+
+  @override
+  String get mysteryTran => '盲盒交易';
+
+  @override
+  String get dealTran => '任務交易';
+
+  @override
+  String get membershipReg => '會員註冊';
 }

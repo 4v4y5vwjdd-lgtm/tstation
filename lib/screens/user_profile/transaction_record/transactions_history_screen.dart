@@ -16,6 +16,7 @@ import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -231,46 +232,50 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                   const SizedBox(
                                     height: 5,
                                   ),
-                                  Text(
-                                    '\$${_user.balance.toString()}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      TextButton(
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.zero,
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          minimumSize: Size.zero,
-                                        ),
-                                        onPressed: () {},
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            border: Border.all(color: AppColor.secondary),
-                                            borderRadius: BorderRadius.circular(5),
-                                          ),
-                                          child: Text(
-                                            L10n.of(context)!.withdraw,
-                                            style: TextStyle(
-                                              color: AppColor.secondary,
-                                              fontSize: 14,
-                                            ),
-                                          ),
+                                      Text(
+                                        formatPrice2(price: _user.balance),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 18,
                                         ),
                                       ),
                                       const SizedBox(
-                                        width: 5,
+                                        height: 5,
                                       ),
-                                      /*TextButton(
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          TextButton(
+                                            style: TextButton.styleFrom(
+                                              padding: EdgeInsets.zero,
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              minimumSize: Size.zero,
+                                            ),
+                                            onPressed: () {},
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                border: Border.all(color: AppColor.secondary),
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              child: Text(
+                                                L10n.of(context)!.withdraw,
+                                                style: TextStyle(
+                                                  color: AppColor.secondary,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 5,
+                                          ),
+                                          /*TextButton(
                                         onPressed: () {},
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
@@ -293,6 +298,8 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                           ),
                                         ),
                                       ),*/
+                                        ],
+                                      )
                                     ],
                                   )
                                 ],

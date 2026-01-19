@@ -225,7 +225,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
           },
         ),
         title: Text(
-          L10n.of(context)!.doDeal,
+          L10n.of(context)!.takeTime,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -271,7 +271,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                     tabs: [
                       Tab(
                         child: Text(
-                          L10n.of(context)!.completedDeal.split(RegExp(r' '))[0],
+                          L10n.of(context)!.completedDeal2.split(RegExp(r' '))[0],
                           style: TextStyle(
                             fontSize: 13,
                             color: AppColor.paragraph,
@@ -280,7 +280,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                       ),
                       Tab(
                         child: Text(
-                          L10n.of(context)!.failedDeal.split(RegExp(r' '))[0],
+                          L10n.of(context)!.failedDeal2.split(RegExp(r' '))[0],
                           style: TextStyle(
                             fontSize: 13,
                             color: AppColor.paragraph,
@@ -289,7 +289,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                       ),
                       Tab(
                         child: Text(
-                          L10n.of(context)!.cancelDeal.split(RegExp(r' '))[0],
+                          L10n.of(context)!.cancel.split(RegExp(r' '))[0],
                           style: TextStyle(
                             color: AppColor.paragraph,
                             fontSize: 13,

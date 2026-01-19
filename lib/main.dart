@@ -364,7 +364,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };
-      } else if (remark == 'Deal Rules') { // 发布者身份
+      } else if (remark == 'Deal Rules') {
         Global.settings['deal_rules'] = <PageComponent, Translation>{
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),

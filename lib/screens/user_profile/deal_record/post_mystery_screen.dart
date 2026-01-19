@@ -130,7 +130,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     }
   }
 
-  Future<void> _fetch(int tabIndex) async {
+  Future<void> _fetch(int tabIndex, {bool isRefresh = false}) async {
     if (_isFetching[tabIndex]!) return;
     _isFetching[tabIndex] = true;
     PaginatedData<List<dynamic>>? response;
@@ -155,7 +155,13 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         }
       }
       _response = response;
-      if (_response != null) _dataSources[tabIndex]!.addAll(_response!.data);
+      if (_response != null){
+        if(isRefresh){
+          _dataSources[tabIndex] = _response!.data;
+        }else{
+          _dataSources[tabIndex]!.addAll(_response!.data);
+        }
+      }
 
       setState(() {
         _pages.update(
@@ -178,21 +184,22 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       // Handled by NetworkAware widget
     } catch (e) {
       _logger.e(e.toString());
+      _isFetching[tabIndex] = false;
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }
 
   Future<void> _refresh() async {
     setState(() {
-      _dataSources[_currentPage]!.clear();
-      _isFetching[_currentPage] = false;
+      // _dataSources[_currentPage]!.clear();
+      // _isFetching[_currentPage] = false;
       _pages.update(
         _currentPage,
         (value) => 1,
         ifAbsent: () => 1,
       );
     });
-    await _fetch(_currentPage);
+    await _fetch(_currentPage, isRefresh: true);
     _refreshControllers[_currentPage]!
         .refreshCompleted(resetFooterState: false);
   }
@@ -201,11 +208,10 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   void _loadIfNeeded() async {
     // if(_hasLoaded[_currentPageStatus]!) return;
     if (!_isFetching[_currentPage]! && _dataSources[_currentPage]!.isEmpty) {
-      context.loaderOverlay.show();
+      /*setState(() {
+        _isFetching[_currentPage] = true;
+      });*/
       await _fetch(_currentPage);
-      if (mounted) {
-        context.loaderOverlay.hide();
-      }
     }
   }
 
@@ -815,6 +821,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   // 草稿(待发布)
   Widget _buildDraft(int status) {
+    final List<dynamic> data = _dataSources[status]!;
+    final bool isLoading = _isFetching[status]!;
     return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
@@ -827,9 +835,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           hide: !_canScroll[0] || _dataSources[status]!.isEmpty,
         ),
         controller: _refreshControllers[status]!,
-        child: _isFetching[status]!
-            ? Container()
-            : _dataSources[status]!.isEmpty
+        child: (isLoading && data.isEmpty)
+            ?const Center(child: CircularProgressIndicator())
+            : data.isEmpty
             ? const NoRecord()
             : ListView.builder(
           controller: _scrollControllers[0],
@@ -845,6 +853,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   // 待接单
   Widget _buildApplying(int status) {
+    final List<dynamic> data = _dataSources[status]!;
+    final bool isLoading = _isFetching[status]!;
     return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
@@ -857,9 +867,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           hide: /*!_canScroll[1] ||*/ _dataSources[status]!.isEmpty,
         ),
         controller: _refreshControllers[status]!,
-        child: _isFetching[status]!
-            ? Container()
-            : _dataSources[status]!.isEmpty
+        child:(isLoading && data.isEmpty)
+            ?const Center(child: CircularProgressIndicator())
+            : data.isEmpty
             ? const NoRecord()
             : ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -878,6 +888,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   // 待完成
   Widget _buildPending(int status) {
+    final List<dynamic> data = _dataSources[status]!;
+    final bool isLoading = _isFetching[status]!;
     return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
@@ -890,9 +902,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           hide: !_canScroll[2] || _dataSources[status]!.isEmpty,
         ),
         controller: _refreshControllers[status]!,
-        child: _isFetching[status]!
-            ? Container()
-            : _dataSources[status]!.isEmpty
+        child: (isLoading && data.isEmpty)
+            ?const Center(child: CircularProgressIndicator())
+            : data.isEmpty
             ? const NoRecord()
             : ListView.builder(
           padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
@@ -914,6 +926,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   // 已完成
   Widget _buildCompleted(int status) {
+    final List<dynamic> data = _dataSources[status]!;
+    final bool isLoading = _isFetching[status]!;
     return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
@@ -926,9 +940,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           hide: !_canScroll[3] || _dataSources[status]!.isEmpty,
         ),
         controller: _refreshControllers[status]!,
-        child: _isFetching[status]!
-            ? Container()
-            : _dataSources[status]!.isEmpty
+        child: (isLoading && data.isEmpty)
+            ?const Center(child: CircularProgressIndicator())
+            : data.isEmpty
             ? const NoRecord()
             : ListView.builder(
           padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
@@ -945,6 +959,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
 
   // 争议订单
   Widget _buildDebatable(int status) {
+    final List<dynamic> data = _dataSources[status]!;
+    final bool isLoading = _isFetching[status]!;
     return SizedBox.expand(
       child: ptr.SmartRefresher(
         enablePullDown: true,
@@ -957,9 +973,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           hide: !_canScroll[4] || _dataSources[status]!.isEmpty,
         ),
         controller: _refreshControllers[status]!,
-        child: _isFetching[status]!
-            ? Container()
-            : _dataSources[status]!.isEmpty
+        child: (isLoading && data.isEmpty)
+            ?const Center(child: CircularProgressIndicator())
+            : data.isEmpty
             ? const NoRecord()
             : ListView.separated(
 

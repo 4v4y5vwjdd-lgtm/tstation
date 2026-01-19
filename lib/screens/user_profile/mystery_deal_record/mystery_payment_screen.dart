@@ -104,7 +104,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                   title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
                     child: MysteryOrderDetailCard(
                        order: widget.order,
-                        showExtraDetails: true,)),
+                        showExtraDetails: !widget.order.isMystery,)),
                 const SizedBox(
                   height: 10,
                 ),
@@ -749,7 +749,8 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
     bool isAvailable = true,
     VoidCallback? onTap,
   }) {
-    return GestureDetector(
+    return Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+    child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
@@ -799,6 +800,6 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
           ],
         ),
       ),
-    );
+    ),);
   }
 }
