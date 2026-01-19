@@ -1010,7 +1010,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     height: 5,
                                   ),
                                   Column(
-                                    children: rules.map((rule){
+                                    children: rules.map<Widget>((rule){
                                       return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
                                     }).toList(),
                                   ),
