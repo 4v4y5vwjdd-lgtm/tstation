@@ -3761,6 +3761,96 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Membership registration'**
   String get membershipReg;
+
+  /// No description provided for @postSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Success'**
+  String get postSuccess;
+
+  /// No description provided for @postFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Failed'**
+  String get postFailed;
+
+  /// No description provided for @saveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'save Success'**
+  String get saveSuccess;
+
+  /// No description provided for @notCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the order taker does not complete the task, the application is not completed.'**
+  String get notCompleteTip;
+
+  /// No description provided for @cancelDealTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the task is wrong or there is a problem with cooperation, the task can be canceled.'**
+  String get cancelDealTip;
+
+  /// No description provided for @canceledApply.
+  ///
+  /// In en, this message translates to:
+  /// **'You have canceled your application'**
+  String get canceledApply;
+
+  /// No description provided for @payFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmation failed, please contact customer service'**
+  String get payFailedTip;
+
+  /// No description provided for @acceptCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has accepted the completion of the task'**
+  String get acceptCompleteTip;
+
+  /// No description provided for @changeToPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The task status has changed to Pending Evaluation'**
+  String get changeToPending;
+
+  /// No description provided for @itemFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Finished'**
+  String get itemFinished;
+
+  /// No description provided for @rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rating;
+
+  /// No description provided for @applySuccessTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Application submitted successfully! Waiting for review'**
+  String get applySuccessTip;
+
+  /// No description provided for @applyFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Application failed! Unknown error'**
+  String get applyFailedTip;
+
+  /// No description provided for @itemRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The project has been taken off the shelves'**
+  String get itemRemoved;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Failed'**
+  String get loadFailed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

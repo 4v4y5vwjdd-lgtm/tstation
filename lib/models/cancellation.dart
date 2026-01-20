@@ -52,4 +52,23 @@ class Cancellation {
       return null;
     }
   }
+
+  // 获取盲盒的取消内容
+  static Future<Cancellation?> fetchByOrderId({
+    required int orderId,
+  }) async {
+    final queries = {
+      'order_id': orderId.toString()
+    };
+    var res = await Api().get(
+      path: '/api/mystery_order/cancellation',
+      queries: queries
+    );
+    if (res?.success ?? false) {
+      return Cancellation.fromJson(res!.data!['cancellation']);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
 }

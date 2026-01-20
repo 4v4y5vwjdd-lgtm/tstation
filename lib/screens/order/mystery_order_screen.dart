@@ -153,7 +153,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
         if (context.mounted) {
           showNoInternetDialog(context: context);
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Save Success')));
+              .showSnackBar( SnackBar(content: Text(L10n.of(context)!.saveSuccess)));
           completer.complete(null);
         }
       }
@@ -163,7 +163,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       }else {
         // 其他错误
         if (context.mounted) {
-          AppToast.alert('Unknow Error');
+          AppToast.alert(L10n.of(context)!.unknownError);
           _logger.e(e.toString());
         }
         completer.complete(null);
@@ -200,14 +200,14 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       }
       if(context.mounted) {
         ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Post Success')));
+          .showSnackBar( SnackBar(content: Text(L10n.of(context)!.postSuccess)));
       }
     }catch(e){
       if(e is InternetConnectionException){
         if (context.mounted) {
           showNoInternetDialog(context: context);
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Post Fail')));
+              .showSnackBar( SnackBar(content: Text(L10n.of(context)!.postFailed)));
           completer.complete(null);
         }
       } else if(e is TimeoutException){

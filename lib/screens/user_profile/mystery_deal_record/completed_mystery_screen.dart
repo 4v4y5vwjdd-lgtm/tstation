@@ -77,7 +77,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
           },
         ),
         title: Text(
-          widget.doRecord ? '接盲盒评级' : '发盲盒评级',
+          L10n.of(context)!.rating,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -90,7 +90,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
             child: Column(
               children: [
                 LayoutBox(
-                  title: '盲盒完成',
+                  title: L10n.of(context)!.itemFinished,
                   subtitle: localTimezone(widget.review?.createTime) ?? '',
                   child: widget.review?.rating == null || !(widget.review?.published ?? false)
                       ? Padding(
@@ -337,7 +337,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.mysteryNumber}: ',
+                                    '${L10n.of(context)!.orderNumber}: ',
                                     style: TextStyle(
                                       color: AppColor.title,
                                       fontSize: 14,

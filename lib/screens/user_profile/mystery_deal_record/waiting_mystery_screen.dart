@@ -32,6 +32,7 @@ import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../../order/apis/mystery_api.dart';
+import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/doer_finish_screen.dart';
@@ -42,6 +43,8 @@ import '../widgets/mystery_deal_record.dart';
 import '../widgets/mystery_order_detail_card.dart';
 import 'mystery_finish_screen.dart';
 import 'mystery_not_complete_screen.dart';
+import 'mystery_reply_screen.dart';
+import 'mystery_review_screen.dart';
 
 class WaitingMysteryScreen extends StatefulWidget {
   final MysteryOrder order;
@@ -817,7 +820,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '如任務有誤或合作問題可取消任務。',
+                                            L10n.of(context)!.cancelDealTip,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 14,
@@ -876,7 +879,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '如接單者沒有完成任務，可申請沒有完成。',
+                                          L10n.of(context)!.notCompleteTip,
                                             style: TextStyle(
                                               fontSize: 14,
                                               color: AppColor.paragraph,
@@ -982,8 +985,66 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                   ),
                   onPressed: () async {
                     // TODO 提醒确认
-                    AppToast.success('已提醒对方');
-                    Navigator.of(context).pop();
+                    final newOrder = await MysteryOrderApi.getOrderById(orderId: widget.order.id);
+                    final orderStatus = newOrder.orderStatus != null ?
+                    MysteryOrderStatus.fromId(newOrder.orderStatus!) : null;
+                    if(orderStatus == MysteryOrderStatus.executing || orderStatus == MysteryOrderStatus.confirm){
+                      final res = await MysteryOrderApi.doReminder(orderId: newOrder.id);
+                      if(!context.mounted)return;
+                      genericDialog(
+                        context: context,
+                        title: L10n.of(context)!.reminded,
+                        msg: res,
+                      );
+                    }else if(orderStatus == MysteryOrderStatus.complete){
+                      if(!context.mounted)return;
+                      genericDialog(
+                        context: context,
+                        title: L10n.of(context)!.cannotRemind,
+                        msg: L10n.of(context)!.dealerConfirmed,
+                        buttonText: L10n.of(context)!.goToReview,
+                        onDismissed: () async {
+                          final payment = await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
+                          if(!context.mounted)return;
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => MysteryReviewScreen(
+                                order: newOrder,
+                                partner: newOrder.applicant!,
+                                payment: payment,
+                                isOwner: true,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    }else if(orderStatus == MysteryOrderStatus.debatable){
+                      final notCompleteFuture =  MysteryDebateApi.getDebate(orderId: newOrder.id);
+                      final dealFuture =  MysteryApi.getDealById(id: newOrder.mysteryId);
+                      final notComplete = await notCompleteFuture;
+                      final deal = await dealFuture;
+                      if (!context.mounted) return;
+                      genericDialog(
+                        context: context,
+                        title: L10n.of(context)!.cannotRemind,
+                        msg: L10n.of(context)!.dealerNotComplete,
+                        buttonText: L10n.of(context)!.goToReply,
+                        onDismissed: () async {
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (context) => MysteryReplyScreen(
+                                order: newOrder,
+                                partner: newOrder.applicant!,
+                                notCompleted: notComplete,
+                                isOwner: true,
+                                deal: deal,
+
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    }
                    /* await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
                       if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
                         await Order.finishDealreminder(id: deal.id).then(

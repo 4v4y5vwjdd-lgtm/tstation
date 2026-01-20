@@ -380,7 +380,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         ),
                                       ),
                                       Text(
-                                        // TODO 改为order_id
+                                        //  改为order_id
                                         '${widget.payment?.orderId}',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
@@ -826,7 +826,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '如任務有誤或合作問題可取消任務。',
+                                            L10n.of(context)!.cancelDealTip,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 14,
@@ -884,7 +884,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '如接單者沒有完成任務，可申請沒有完成。',
+                                            L10n.of(context)!.notCompleteTip,
                                             style: TextStyle(
                                               fontSize: 14,
                                               color: AppColor.paragraph,

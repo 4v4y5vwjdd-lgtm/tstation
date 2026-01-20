@@ -153,9 +153,9 @@ class PaymentHandler{
   static void handleMysteryOrder(BuildContext context, {required MysteryOrder order, required Future<void> Function() onSuccess})async{
     final Map<String, dynamic> registerData = {
       'price': order.price,
-      'doer_id': order.applicantId,
+      'applicant_id': order.owner!.id, // 收钱
       'mystery_id': order.id,
-      'user_id': order.owner!.id
+      'user_id': order.applicantId, // 付钱
     };
     try{
       showDialog(

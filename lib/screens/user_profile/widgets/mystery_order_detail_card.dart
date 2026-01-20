@@ -4,6 +4,7 @@ import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
 import '../../../styles/color.dart';
+import '../../../utils/misc.dart';
 
 class MysteryOrderDetailCard extends StatelessWidget {
   final MysteryOrder order;
@@ -41,9 +42,23 @@ class MysteryOrderDetailCard extends StatelessWidget {
             const Divider(height: 32),
             Row(
               children: [
-                Expanded(child: _buildDataRow(L10n.of(context)!.servicePeoples, L10n.of(context)!.personUnit(participants)),),
-                Expanded(child: _buildDataRow(L10n.of(context)!.serviceDuration, L10n.of(context)!.hourUnit(duration)),),
-                Expanded(child: _buildDataRow( L10n.of(context)!.serviceForm, mode.getLocalizedLabel(context)),)
+                Expanded(
+                  child: _buildDataRow(L10n.of(context)!.servicePeoples,
+                      L10n.of(context)!.personUnit(participants)),
+                ),
+                Expanded(
+                  child: _buildDataRow(L10n.of(context)!.serviceDuration,
+                      L10n.of(context)!.hourUnit(duration)),
+                ),
+                Expanded(
+                  child: _buildDataRow(L10n.of(context)!.serviceForm,
+                      mode.getLocalizedLabel(context)),
+                ),
+                Expanded(
+                  child: _buildDataRow(
+                      L10n.of(context)!.price, formatPrice2(price: order.price),
+                      textColor: AppColor.secondary),
+                )
               ],
             ),
             const SizedBox(height: 8),
@@ -72,13 +87,12 @@ class MysteryOrderDetailCard extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 13, color: AppColor.paragraph),
+            style: TextStyle(fontSize: 12, color: AppColor.paragraph),
           ),
-          const SizedBox(width: 4),
           Text(
             value,
             style: TextStyle(
-                fontSize: 15,
+                fontSize: 13,
                 color: textColor ??  AppColor.primary,
                 fontWeight: FontWeight.w500
             ),

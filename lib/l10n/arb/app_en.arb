@@ -659,5 +659,20 @@
   "serviceTran": "Service transactions",
   "mysteryTran": "Mystery transactions",
   "dealTran": "Deal transactions",
-  "membershipReg": "Membership registration"
+  "membershipReg": "Membership registration",
+  "postSuccess": "Post Success",
+  "postFailed": "Post Failed",
+  "saveSuccess": "save Success",
+  "notCompleteTip": "If the order taker does not complete the task, the application is not completed.",
+  "cancelDealTip": "If the task is wrong or there is a problem with cooperation, the task can be canceled.",
+  "canceledApply": "You have canceled your application",
+  "payFailedTip": "Payment confirmation failed, please contact customer service",
+  "acceptCompleteTip": "The other party has accepted the completion of the task",
+  "changeToPending": "The task status has changed to Pending Evaluation",
+  "itemFinished": "Item Finished",
+  "rating": "Rating",
+  "applySuccessTip": "Application submitted successfully! Waiting for review",
+  "applyFailedTip": "Application failed! Unknown error",
+  "itemRemoved" : "The project has been taken off the shelves",
+  "loadFailed": "Load Failed"
 }

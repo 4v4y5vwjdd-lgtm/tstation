@@ -34,7 +34,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: true, // 避免输入框顶起提交按钮
+      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -312,7 +312,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     final Map<String, String> registerData = {
       'phone': widget.phone.number,
       'countryCode': widget.phone.countryCode,
-      'type': _mode.label,
+      'type': _mode.getLocalizedLabel(context),
       'price':  PlanMode.getPrice(_mode),
       'referral_code': _referrerController.text
     };
@@ -336,7 +336,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.none, // 2. 或者强行指定没有装饰
+                      decoration: TextDecoration.none,
                     ),
                   ),
                 ],

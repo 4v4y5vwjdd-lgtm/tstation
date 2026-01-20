@@ -202,7 +202,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                       MaterialPageRoute(builder: (context) => ViewMysteryScreen(deal: newDeal, initFavorite: favorite,)),
                     );
                   }else{
-                    genericDialog(context: context, title: '该盲盒已下架', msg: '该盲盒已下架');
+                    genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemRemoved);
                   }
                 }
               } finally {

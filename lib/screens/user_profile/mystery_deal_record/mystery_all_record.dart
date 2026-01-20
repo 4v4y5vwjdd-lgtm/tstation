@@ -123,7 +123,7 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
           },
         ),
         title: Text(
-         L10n.of(context)!.sellMystery2,
+         L10n.of(context)!.postService,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

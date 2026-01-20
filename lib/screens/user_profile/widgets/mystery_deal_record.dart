@@ -246,15 +246,8 @@ class MysteryDealRecord extends StatelessWidget {
                                           children: [
                                             Text(
                                               deal.maxParticipants == null
-                                                  ? L10n.of(context)!
-                                                  .maxPeopleUnit(
-                                                  L10n.of(context)!
-                                                      .noLimit)
-                                                  : L10n.of(context)!
-                                                  .maxPeopleUnit(L10n.of(
-                                                  context)!
-                                                  .personUnit(deal
-                                                  .maxParticipants!)),
+                                                  ? '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.noLimit}'
+                                                  : '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.personUnit(deal.maxParticipants!)}',
                                               style: TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
@@ -264,9 +257,7 @@ class MysteryDealRecord extends StatelessWidget {
                                               softWrap: false,
                                             ),
                                             Text(
-                                              L10n.of(context)!.minTimeUnit(
-                                                  L10n.of(context)!.hourUnit(
-                                                      deal.minServiceDuration)),
+                                              '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
                                               style: TextStyle(
                                                 fontSize: 12,
                                                 color: AppColor.primary,
@@ -411,16 +402,9 @@ class MysteryDealRecord extends StatelessWidget {
                                                  children: [
                                                    Text(
                                                      deal.maxParticipants == null
-                                                         ? L10n.of(context)!
-                                                         .maxPeopleUnit(
-                                                         L10n.of(context)!
-                                                             .noLimit)
-                                                         : L10n.of(context)!
-                                                         .maxPeopleUnit(L10n.of(
-                                                         context)!
-                                                         .personUnit(deal
-                                                         .maxParticipants!)),
-                                                     style: TextStyle(
+                                                         ? '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.noLimit}'
+                                                          : '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.personUnit(deal.maxParticipants!)}',
+                                                      style: TextStyle(
                                                        fontSize: 12,
                                                        color: AppColor.paragraph,
                                                      ),
@@ -429,9 +413,7 @@ class MysteryDealRecord extends StatelessWidget {
                                                      softWrap: false,
                                                    ),
                                                    Text(
-                                                     L10n.of(context)!.minTimeUnit(
-                                                         L10n.of(context)!.hourUnit(
-                                                             deal.minServiceDuration)),
+                                                     '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
                                                      style: TextStyle(
                                                        fontSize: 12,
                                                        color: AppColor.paragraph,

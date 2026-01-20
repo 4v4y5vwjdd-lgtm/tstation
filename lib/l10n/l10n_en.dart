@@ -1951,4 +1951,49 @@ class L10nEn extends L10n {
 
   @override
   String get membershipReg => 'Membership registration';
+
+  @override
+  String get postSuccess => 'Post Success';
+
+  @override
+  String get postFailed => 'Post Failed';
+
+  @override
+  String get saveSuccess => 'save Success';
+
+  @override
+  String get notCompleteTip => 'If the order taker does not complete the task, the application is not completed.';
+
+  @override
+  String get cancelDealTip => 'If the task is wrong or there is a problem with cooperation, the task can be canceled.';
+
+  @override
+  String get canceledApply => 'You have canceled your application';
+
+  @override
+  String get payFailedTip => 'Payment confirmation failed, please contact customer service';
+
+  @override
+  String get acceptCompleteTip => 'The other party has accepted the completion of the task';
+
+  @override
+  String get changeToPending => 'The task status has changed to Pending Evaluation';
+
+  @override
+  String get itemFinished => 'Item Finished';
+
+  @override
+  String get rating => 'Rating';
+
+  @override
+  String get applySuccessTip => 'Application submitted successfully! Waiting for review';
+
+  @override
+  String get applyFailedTip => 'Application failed! Unknown error';
+
+  @override
+  String get itemRemoved => 'The project has been taken off the shelves';
+
+  @override
+  String get loadFailed => 'Load Failed';
 }

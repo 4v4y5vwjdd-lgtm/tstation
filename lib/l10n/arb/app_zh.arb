@@ -660,5 +660,20 @@
   "serviceTran": "服务交易",
   "mysteryTran": "盲盒交易",
   "dealTran": "任务交易",
-  "membershipReg": "会员注册"
+  "membershipReg": "会员注册",
+  "postSuccess": "发布成功",
+  "postFailed": "发布失败",
+  "saveSuccess": "保存成功",
+  "notCompleteTip": "如接单者没有完成任务，可申请没有完成。",
+  "cancelDealTip": "如任务有误或合作问题可取消任务。",
+  "canceledApply": "您已经取消申请",
+  "payFailedTip": "支付确认失败，请联系客服",
+  "acceptCompleteTip": "对方已接受任务完成",
+  "changeToPending": "任务状态已转为待评价",
+  "itemFinished": "项目完成",
+  "rating": "评级",
+  "applySuccessTip": "申请提交成功！等待审核",
+  "applyFailedTip": "申请失败! 未知错误",
+  "itemRemoved" : "该项目已下架",
+  "loadFailed": "加载失败"
 }

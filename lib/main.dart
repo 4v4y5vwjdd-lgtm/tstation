@@ -49,8 +49,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // 后台收到 Data 消息时的处理（即使不写逻辑，注册了也能消除报错）
-  _getIt.get<Logger>().i("后台收到消息: ${message.sentTime}: \n ${message.messageId}");
+
+  _getIt.get<Logger>().i('后台收到消息: ${message.sentTime}: \n ${message.messageId}');
 }
 // 定义高优先级通道
 const AndroidNotificationChannel channel = AndroidNotificationChannel(

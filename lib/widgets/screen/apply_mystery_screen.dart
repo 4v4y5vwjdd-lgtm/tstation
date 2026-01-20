@@ -106,7 +106,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     final newDeal = await MysteryApi.getDealById(id: widget.order.id);
     if(newDeal.statusId != MysteryDealStatus.post.id){
       if(!mounted)return;
-      genericDialog(context: this.context, title: '买盲盒失败', msg: '该盲盒已下架', onDismissed: ()=>Navigator.of(this.context).pop());
+      genericDialog(context: this.context, title: L10n.of(this.context)!.failedDeal2, msg: L10n.of(this.context)!.itemRemoved, onDismissed: ()=>Navigator.of(this.context).pop());
     }
     final body = MysteryOrderApi.makeRequestForApply(
         widget.order.id,
@@ -124,7 +124,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
       if(res){
         if (mounted) {
           ScaffoldMessenger.of(this.context).showSnackBar(
-            const SnackBar(content: Text('申请提交成功！等待审核')),
+             SnackBar(content: Text(L10n.of(this.context)!.applySuccessTip)),
           );
           Navigator.of(this.context).pushReplacement(
             MaterialPageRoute(
@@ -133,7 +133,9 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
           ); // 返回上一页
         }
       }else{
-        AppToast.alert('申请提交失败');
+        if(mounted) {
+          AppToast.alert(L10n.of(this.context)!.applyFailedTip);
+        }
       }
     });
 

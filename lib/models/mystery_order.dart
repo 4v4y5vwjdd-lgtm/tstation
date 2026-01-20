@@ -31,7 +31,9 @@ class MysteryOrder {
       required this.reviews,
       required this.completedRemark,
       required this.isMystery,
-      this.evident});
+      this.evident,
+      required this.imageUrls,
+      required this.thumbUrls});
 
   final int id;
   final int mysteryId;
@@ -55,6 +57,8 @@ class MysteryOrder {
   final List<Review> reviews;
   final bool isMystery;
   final String? evident;
+  final List<Uri?> imageUrls;
+  final List<Uri?> thumbUrls;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     return MysteryOrder(
@@ -94,6 +98,8 @@ class MysteryOrder {
         evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
             ? (json['evident'] as List)[0]['url'].toString()
             : null,
+        imageUrls: getImagesUrl(json, 'images'),
+        thumbUrls: getImagesUrl(json, 'thumb'),
         disputeContent: json['dispute_content']);
   }
 
@@ -101,5 +107,28 @@ class MysteryOrder {
     if (json['mystery'] == null) return null;
     if (json['mystery']['user'] == null) return null;
     return json['mystery'];
+  }
+
+  static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key){
+    final images = json['mystery'][key];
+
+    if (images == null || images is! List) {
+      return [];
+    }
+
+    return images.map<Uri?>((dynamic item) {
+      if (item is! Map<String, dynamic>) return null;
+
+      final urlStr = item['url'] as String?;
+      if (urlStr == null) return null;
+
+      // 可选：验证是否是有效 URI
+      try {
+        return Uri.parse(urlStr);
+      } catch (e) {
+        GetIt.instance.get<Logger>().i(e.toString());
+        return null; // 或记录日志
+      }
+    }).toList();
   }
 }

@@ -660,5 +660,19 @@
   "serviceTran": "服務交易",
   "mysteryTran": "盲盒交易",
   "dealTran": "任務交易",
-  "membershipReg": "會員註冊"
+  "membershipReg": "會員註冊",
+  "postSuccess": "發佈成功",
+  "postFailed": "發佈失敗",
+  "notCompleteTip": "如接單者沒有完成任務，可申請沒有完成。",
+  "cancelDealTip": "如任務有誤或合作問題可取消任務。",
+  "canceledApply": "您已經取消申請",
+  "payFailedTip": "支付確認失敗，請聯繫客服",
+  "acceptCompleteTip": "對方已接受任務完成",
+  "changeToPending": "任務狀態已轉爲待評價",
+  "itemFinished": "項目完成",
+  "rating": "評級",
+  "applySuccessTip": "申請提交成功！等待審核",
+  "applyFailedTip": "申請失敗! 未知錯誤",
+  "itemRemoved" : "該項目已下架",
+  "loadFailed": "加載失敗"
 }

@@ -42,7 +42,6 @@ class PushNotificationService {
     // 【前台】当 App 正在运行时收到消息
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async{
       if (dotenv.env['FIREBASE']! == 'true') {
-
         final type = message.data['type'];
         if(type == NotificationHandler.TYPE_LOGOUT){
           NotificationHandler.handle(message.data);
@@ -55,7 +54,9 @@ class PushNotificationService {
     // 【后台点击】用户点击通知栏消息进入 App
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       final notification = message.data;
-      NotificationHandler.handle(notification);
+      if (dotenv.env['FIREBASE']! == 'true') {
+        NotificationHandler.handle(notification);
+      }
     });
 
     // 【Token 刷新】监听 Token 变动

@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
@@ -101,13 +103,12 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
 
       if (mounted) {
         if (newData.isEmpty) {
-          // 如果没有新数据，告诉控制器“没有更多数据了”
           _refreshController.loadNoData();
         } else {
           setState(() {
-            _dataList.addAll(newData); // 追加数据
+            _dataList.addAll(newData);
           });
-          _refreshController.loadComplete(); // 结束加载状态
+          _refreshController.loadComplete();
         }
       }
     } catch (e) {
@@ -118,43 +119,18 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
     return SmartRefresher(
-      enablePullDown: true, // 开启下拉刷新
-      enablePullUp: true,   // 开启上拉加载
+      enablePullDown: true,
+      enablePullUp: true,
       controller: _refreshController,
       onRefresh: _onRefresh,
       onLoading: _onLoading,
-      // 自定义头部 (可选)
-      header: const ClassicHeader(
-        idleText: "下拉刷新",
-        releaseText: "松开刷新",
-        refreshingText: "正在刷新...",
-        completeText: "刷新完成",
-      ),
-      // 自定义底部 (可选)
-      footer: CustomFooter(
-        builder: (BuildContext context, LoadStatus? mode) {
-          Widget body;
-          if (mode == LoadStatus.idle) {
-            body = const Text("上拉加载更多");
-          } else if (mode == LoadStatus.loading) {
-            body = const CircularProgressIndicator();
-          } else if (mode == LoadStatus.failed) {
-            body = const Text("加载失败！点击重试！");
-          } else if (mode == LoadStatus.canLoading) {
-            body = const Text("松手加载更多");
-          } else {
-            body = const Text("--- 我是有底线的 ---");
-          }
-          return SizedBox(
-            height: 55.0,
-            child: Center(child: body),
-          );
-        },
-      ),
+
+      header: customHeader(),
+
+      footer: customFooter(),
       child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),// 强制可以滚动
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         itemCount: _dataList.length,
         separatorBuilder: (c, i) => const SizedBox(height: 16),
@@ -191,24 +167,6 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       return [
         // 争议按钮
         if(item.orderStatus == MysteryOrderStatus.confirm.id)
-          /*OutlinedButton(
-            onPressed: () async {
-              MysteryDeal deal = await MysteryApi.getDealById(id: item.mysteryId);
-              if(context.mounted ) {
-                Navigator.of(context).push(
-                    MaterialPageRoute(
-                        builder: (context) =>MysteryNotCompleteScreen(order: item, deal: deal,)
-                    )
-                );
-              }
-            },
-            style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-              side:  BorderSide(color: Colors.red),
-            ),
-            child:  Text(L10n.of(context)!.notComplete),
-          ),
-        const SizedBox(width: 8),*/
         // 任务完成按钮
         CustomDealButton(
           text: L10n.of(context)!.done,
@@ -222,7 +180,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     else if(widget.status == MysteryOrderStatus.pending){
       return [
         CustomDealButton(
-            text: '确认支付',
+            text: L10n.of(context)!.confirmPayment,
             onPressed: () {
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) =>
@@ -324,7 +282,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       context.loaderOverlay.show();
       await MysteryOrderApi.cancelApply(orderId: orderId);
     }catch(e){
-      AppToast.alert(e.toString());
+      GetIt.instance.get<Logger>().e(e.toString(), error: e);
     }finally{
       if(mounted)context.loaderOverlay.hide();
     }
@@ -332,23 +290,13 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       setState(() {
         _dataList.removeAt(index); // 成功后从列表移除
       });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("已取消申请")));
+      ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(L10n.of(context)!.cancelApply)));
     }
   }
 
   // 结算订单
   Future<void> _handleSettleOrder(MysteryOrder order, int index) async {
     if (mounted) {
-      // setState(() {
-      //   _dataList.removeAt(index); // 成功后从列表移除
-      // });
-      /*Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) =>  MysteryAcceptScreen(order: order, partner: order.owner!),
-        ),
-      );*/
-      // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("结算成功")));
-
       showPaymentVerifyDialog(
           context: context,
           title: L10n.of(context)!.completeOrder,

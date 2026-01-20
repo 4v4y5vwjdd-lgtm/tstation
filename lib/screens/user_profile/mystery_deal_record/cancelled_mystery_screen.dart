@@ -243,7 +243,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                 Row(
                                   children: [
                                     Text(
-                                      '${L10n.of(context)!.mysteryNumber}: ',
+                                      '${L10n.of(context)!.orderNumber}: ',
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 14,

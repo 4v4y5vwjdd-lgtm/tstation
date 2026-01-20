@@ -12,6 +12,7 @@ import '../../../enums/mystery_order_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/tag.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -282,7 +283,69 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                    if (widget.deal.tags != null && widget.deal.tags!.isNotEmpty)...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
+                              child: Wrap(
+                                runSpacing: 0,
+                                spacing: 8,
+                                children: List.generate(
+                                  widget.deal.tags?.length ?? 0,
+                                      (index) {
+                                    Tag tag = widget.deal.tags![index];
+                                    return GestureDetector(
+                                      onTap: () {
+                                        /*Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => SearchResultScreen(
+                                                onFilter: () {
+                                                  Navigator.of(context).pushAndRemoveUntil(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => DealAppLayout(
+                                                        index: 1,
+                                                        tags: [tag],
+                                                      ),
+                                                    ),
+                                                        (route) => false,
+                                                  );
+                                                },
+                                                query: SearchQuery(
+                                                  tags: [tag],
+                                                  radius: 0,
+                                                  sortingOptions: Map.fromIterable(
+                                                    SortingOption.values,
+                                                    value: (e) => SortingOrder.none,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          );*/
+                                      },
+                                      child: Text(
+                                        '#${tag.text}',
+                                        style: TextStyle(
+                                          color: AppColor.secondary,
+                                          fontSize: 15,
+                                        ),
+                                        strutStyle: const StrutStyle(
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10,)
+                    ],
 
                     // 5. 详细内容
                     _buildFullContentSection(widget.order),

@@ -213,7 +213,7 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                           if(context.mounted){
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
-                                builder: (context) => PostMysteryScreen(tabIndex: 3),
+                                builder: (context) => PostMysteryScreen(tabIndex: 2),
                               ),
                             );
                           }

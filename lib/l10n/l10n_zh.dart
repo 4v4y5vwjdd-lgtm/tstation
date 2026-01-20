@@ -1932,6 +1932,51 @@ class L10nZh extends L10n {
 
   @override
   String get membershipReg => '会员注册';
+
+  @override
+  String get postSuccess => '发布成功';
+
+  @override
+  String get postFailed => '发布失败';
+
+  @override
+  String get saveSuccess => '保存成功';
+
+  @override
+  String get notCompleteTip => '如接单者没有完成任务，可申请没有完成。';
+
+  @override
+  String get cancelDealTip => '如任务有误或合作问题可取消任务。';
+
+  @override
+  String get canceledApply => '您已经取消申请';
+
+  @override
+  String get payFailedTip => '支付确认失败，请联系客服';
+
+  @override
+  String get acceptCompleteTip => '对方已接受任务完成';
+
+  @override
+  String get changeToPending => '任务状态已转为待评价';
+
+  @override
+  String get itemFinished => '项目完成';
+
+  @override
+  String get rating => '评级';
+
+  @override
+  String get applySuccessTip => '申请提交成功！等待审核';
+
+  @override
+  String get applyFailedTip => '申请失败! 未知错误';
+
+  @override
+  String get itemRemoved => '该项目已下架';
+
+  @override
+  String get loadFailed => '加载失败';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3862,4 +3907,46 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get membershipReg => '會員註冊';
+
+  @override
+  String get postSuccess => '發佈成功';
+
+  @override
+  String get postFailed => '發佈失敗';
+
+  @override
+  String get notCompleteTip => '如接單者沒有完成任務，可申請沒有完成。';
+
+  @override
+  String get cancelDealTip => '如任務有誤或合作問題可取消任務。';
+
+  @override
+  String get canceledApply => '您已經取消申請';
+
+  @override
+  String get payFailedTip => '支付確認失敗，請聯繫客服';
+
+  @override
+  String get acceptCompleteTip => '對方已接受任務完成';
+
+  @override
+  String get changeToPending => '任務狀態已轉爲待評價';
+
+  @override
+  String get itemFinished => '項目完成';
+
+  @override
+  String get rating => '評級';
+
+  @override
+  String get applySuccessTip => '申請提交成功！等待審核';
+
+  @override
+  String get applyFailedTip => '申請失敗! 未知錯誤';
+
+  @override
+  String get itemRemoved => '該項目已下架';
+
+  @override
+  String get loadFailed => '加載失敗';
 }

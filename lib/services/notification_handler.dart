@@ -8,13 +8,24 @@ import 'package:logger/logger.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/cancellation.dart';
 import '../models/deal_notification.dart';
+import '../models/mystery_deal.dart';
+import '../models/mystery_not_complete.dart';
+import '../models/mystery_order.dart';
+import '../models/mystery_payment.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/review.dart';
 import '../models/user.dart';
+import '../screens/order/apis/mystery_api.dart';
+import '../screens/order/apis/mystery_debate_api.dart';
+import '../screens/user_profile/deal_record/do_mystery_screen.dart';
+import '../screens/user_profile/deal_record/post_mystery_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
+import '../screens/user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
+import '../screens/user_profile/mystery_deal_record/mystery_reply_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../utils/deal.dart';
 import '../utils/dialog.dart';
@@ -48,6 +59,79 @@ class NotificationHandler{
       }else{
         _logger.e('Notification is NULL');
       }
+    }
+
+    if(type == TYPE_MYSTERY){
+      final notice = await DealNotification.getNotification(noticeId: noticeId);
+      _logger.i(notice);
+      MysteryOrder order = notice!.order as MysteryOrder;
+      final noticeId2 = notice.noticeId;
+
+      switch(noticeId2){
+        case 1:
+        // 有新的接单者
+          _pushPage(PostMysteryScreen(tabIndex: 1));
+          break;
+        case 2:
+        // 选中待支付
+          _pushPage(DoMysteryScreen(tabIndex: 1));
+          break;
+        case 3:
+        // 任务完成待确认
+          _pushPage(DoMysteryScreen(tabIndex: 2));
+          break;
+        case 4:
+        // 任务完成待评价
+          _pushPage(PostMysteryScreen(tabIndex: 3));
+          break;
+        case 5:
+          final isOwner = order.applicantId == _user.id;
+          final page = isOwner ? PostMysteryScreen(tabIndex: 3) : DoMysteryScreen(tabIndex: 3);
+          _pushPage(page);
+        case 7:
+        case 8:
+        // 接单者取消任务
+          final res = await Future.wait([
+            MysteryPayment.fetchPaymentDetails(orderId: order!.id),
+            Cancellation.fetchByOrderId(orderId: order.id)
+          ]);
+          final payment = res[0] as MysteryPayment;
+          final cancellation = res[1] as Cancellation;
+
+          _pushPage(CancelledMysteryScreen(
+              order: order,
+              payment: payment,
+              cancellation: cancellation,
+              userId: _user.id!));
+          // CancelledMysteryScreen()
+          // 发单者取消任务
+          break;
+        case 11:
+        // 任务提醒
+          _pushPage(DoMysteryScreen(tabIndex: 2));
+          break;
+      //未完成待回应
+        case 10:
+        case 12:
+          final res = await Future.wait([
+            MysteryDebateApi.getDebate(orderId: order!.id),
+            MysteryApi.getDealById(id: order.mysteryId)
+          ]);
+          final notCompleted = res[0] as MysteryNotComplete;
+          final deal = res[1] as MysteryDeal;
+          _pushPage(MysteryReplyScreen(
+              order: order,
+              partner: order.applicant!,
+              notCompleted: notCompleted,
+              isOwner: true,
+              deal: deal));
+          break;
+
+        case 16:
+          break;
+
+      }
+      _markAsRead(notice, mystery: true);
     }
 
   }
@@ -98,7 +182,7 @@ class NotificationHandler{
           } else {
             // non-review case
             if (notification.noticeId == 6 && !applied(notification.order?.applicantsId, _user.id)) {
-              AppToast.alert('您已經取消申請');
+              AppToast.alert(L10n.of(context)!.canceledApply);
             }
             if (!context.mounted) return;
             if (notification.order?.verify == VerifyStatus.warning || notification.order?.verify == VerifyStatus.checking) {
@@ -159,11 +243,11 @@ class NotificationHandler{
       _markAsRead(notification);
   }
 
-  static Future<void> _markAsRead(DealNotification notification) async {
+  static Future<void> _markAsRead(DealNotification notification, {bool mystery =false}) async {
     if (notification.order != null) {
-      await DealNotification.read(dealId: notification.order!.id, noticeId: notification.noticeId);
+      await DealNotification.read(dealId: notification.order!.id, noticeId: notification.noticeId, mystery: mystery);
     } else {
-      await DealNotification.read(id: notification.id);
+      await DealNotification.read(id: notification.id, mystery: mystery);
     }
     notification.readAt = DateTime.now();
   }

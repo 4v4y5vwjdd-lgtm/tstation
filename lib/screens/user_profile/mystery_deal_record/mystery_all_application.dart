@@ -120,7 +120,7 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
           },
         ),
         title: Text(
-          L10n.of(context)!.takeMystery,
+          L10n.of(context)!.buyService2,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

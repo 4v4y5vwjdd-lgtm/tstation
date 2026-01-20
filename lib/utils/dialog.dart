@@ -2959,7 +2959,7 @@ void mysteryAcceptReplyDialog({
       fontWeight: FontWeight.w600,
     ),
     msg:
-        '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
+        '*${isOwner ? L10n.of(context)!.doerAgreeNotCompleteTip : L10n.of(context)!.dealerAgreeNotCompleteTip}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),

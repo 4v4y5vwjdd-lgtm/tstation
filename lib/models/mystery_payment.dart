@@ -24,8 +24,8 @@ class MysteryPayment {
   MysteryPayment({
     required this.id,
     required this.dealId,
-    required this.mysteryId,
-    required this.doerId,
+    required this.mysteryId, // 盲盒发布者,收款人
+    required this.doerId, // 付款
     required this.paymentMethod,
     required this.paymentTime,
     required this.orderId,
@@ -41,8 +41,8 @@ class MysteryPayment {
       return MysteryPayment(
           id: json['id'],
           dealId: json['mystery_id'],
-          mysteryId: json['user_id'],
-          doerId: json['doer_id'],
+          mysteryId: json['applicant_id'],
+          doerId: json['user_id'],
           paymentMethod: Translation.fromFieldName('name', json['payment_method']).get(AppLocalization.currentLocale!),
           paymentTime: localTimezone(DateTime.tryParse(json['created_at'] ?? '')),
           refundTime: json['refunded_at'] != null ? toUtc(json['refunded_at']) : null,

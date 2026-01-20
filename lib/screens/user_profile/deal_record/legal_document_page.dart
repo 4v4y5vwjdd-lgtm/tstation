@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/translation.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
@@ -58,7 +59,7 @@ class LegalDocumentPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('加载失败'),
+                   Text(L10n.of(context)!.loadFailed),
                   TextButton(
                     onPressed: () {
                       // 简单强制刷新的方案
@@ -66,7 +67,7 @@ class LegalDocumentPage extends StatelessWidget {
                         builder: (_) => LegalDocumentPage(title: title, remark: remark),
                       ));
                     },
-                    child: const Text('重试'),
+                    child:  Text(L10n.of(context)!.retry),
                   ),
                 ],
               ),

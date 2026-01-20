@@ -37,6 +37,7 @@ class MysteryOrderApi{
   static const _cancelApplyPath = '$_basePath/cancelApply';
   static const _getOrderById = '$_basePath/order';
   static const _cancelOrderPath = '$_basePath/cancelOrder';
+  static const _doReminderPath = '$_basePath/reminder';
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
@@ -284,7 +285,6 @@ class MysteryOrderApi{
   static Future<MysteryOrder> cancelApply({required int orderId})async{
     final res = await Api().get(path: '$_cancelApplyPath/$orderId');
     if(res?.success ?? false){
-      AppToast.success(res?.message??'');
       return MysteryOrder.fromJson(res!.data!['order']);
     }else{
       throw Exception(res?.message ?? '');
@@ -339,6 +339,11 @@ class MysteryOrderApi{
       throw Exception(res?.message ?? '');
     }
   }
+  static Future<String> doReminder({required int orderId})async{
+    final res = await Api().get(path: '$_doReminderPath/$orderId');
+    return res?.message ?? '';
+  }
+
 
   static RequestBody makeRequestForApply(
       int mysteryId,

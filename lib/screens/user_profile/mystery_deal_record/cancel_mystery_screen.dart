@@ -124,7 +124,7 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                             Row(
                               children: [
                                 Text(
-                                  '${L10n.of(context)!.mysteryNumber}: ',
+                                  '${L10n.of(context)!.orderNumber}: ',
                                   style: TextStyle(
                                     color: AppColor.title,
                                     fontSize: 14,
@@ -140,7 +140,7 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                                 ),
                               ],
                             ),
-                            if (isOwner) ...[
+                            if (!isOwner) ...[
                               const SizedBox(
                                 height: 5,
                               ),
