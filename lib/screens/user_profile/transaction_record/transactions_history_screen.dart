@@ -42,7 +42,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   int _page = 1;
   final ScrollController _scrollController = ScrollController();
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
-  TransactionType? selectedFilterType;
+  TransactionType? selectedFilterType = TransactionType.accept;
   bool filterDate = false;
 
   void _scrollListener() {
@@ -151,7 +151,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
       _isFetching = false;
       _page = 1;
     });
-    await _fetch();
+    await _fetch(type: selectedFilterType);
     _refreshController.refreshCompleted(resetFooterState: false);
   }
 
@@ -159,7 +159,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetch();
+      await _fetch(type: selectedFilterType);
       setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });
@@ -210,7 +210,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                         enablePullUp: true,
                         onRefresh: _refresh,
                         onLoading: () {
-                          _fetch();
+                          _fetch(type: selectedFilterType);
                         },
                         footer: customFooter(
                           hide: !_canScroll || _transactions.isEmpty,
@@ -311,7 +311,8 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                               child: ListView(
                                 scrollDirection: Axis.horizontal,
                                 children: [
-                                  TextButton(
+                                  // 全部
+                                  /*TextButton(
                                     onPressed: () {
                                       if (!filterDate && selectedFilterType == null) {
                                         return;
@@ -347,7 +348,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ),*/
                                   const SizedBox(
                                     width: 5,
                                   ),

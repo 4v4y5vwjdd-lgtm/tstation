@@ -291,7 +291,13 @@ class L10nZh extends L10n {
   String get doerFinishTip => '如接单者完成任务请按<确定完成>';
 
   @override
+  String get doerFinishOrderTip2 => '如完成订单请按<订单完成>';
+
+  @override
   String get doerFinishTip2 => '如完成任务请按<任务完成>';
+
+  @override
+  String get doerFinishOrderTip => '如接单者完成订单请按<确定完成>';
 
   @override
   String finishTimeLimit(Object mins) {
@@ -1949,6 +1955,9 @@ class L10nZh extends L10n {
   String get cancelDealTip => '如任务有误或合作问题可取消任务。';
 
   @override
+  String get cancelOrderTip => '如订单有误或合作问题可取消订单。';
+
+  @override
   String get canceledApply => '您已经取消申请';
 
   @override
@@ -1977,6 +1986,54 @@ class L10nZh extends L10n {
 
   @override
   String get loadFailed => '加载失败';
+
+  @override
+  String get withdrawal => '提现';
+
+  @override
+  String get completedOrder => '订单完成';
+
+  @override
+  String get notCompleteOrderTip => '如接单者没有完成订单，可申请没有完成。';
+
+  @override
+  String get reviewAccount => '审核账户';
+
+  @override
+  String get accountBannedTip => '您的帐户已被封锁，详细内容如下。如有任何问题，请联络客服。';
+
+  @override
+  String get accountBannedTip2 => '您的帐户已被禁用，详细内容如下：';
+
+  @override
+  String get known => '知道了';
+
+  @override
+  String get cancellationSuccess => '注销成功';
+
+  @override
+  String get deleteItem => '删除项目';
+
+  @override
+  String get sureDeleteItem => '确定删除项目? 此操作不可被撤销。';
+
+  @override
+  String get dealerNoRespondTip2 => '若您超时未回应，系统将自动确认订单完成。';
+
+  @override
+  String get doerNoRespondTip2 => '若您超时未回应，系统将自动确认订单失败。';
+
+  @override
+  String get dealerWaitingRespondTip2 => '请耐心等待接单者回应，若接单者超时未回应，系统将自动确认订单失败。';
+
+  @override
+  String get doerWaitingRespondTip2 => '请耐心等待买单者回应，若买单者超时未回应，系统将自动确认订单完成。';
+
+  @override
+  String get doerAgreeNotCompleteTip2 => '接受代表订单没有完成因此不会获得订单费';
+
+  @override
+  String get dealerAgreeNotCompleteTip2 => '接受代表您确定订单完成';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2266,7 +2323,13 @@ class L10nZhHk extends L10nZh {
   String get doerFinishTip => '如接單者完成任務請按<確定完成>';
 
   @override
+  String get doerFinishOrderTip2 => '如完成訂單請按<訂單完成>';
+
+  @override
   String get doerFinishTip2 => '如完成任務請按<任務完成>';
+
+  @override
+  String get doerFinishOrderTip => '如接單者完成訂單請按<確定完成>';
 
   @override
   String finishTimeLimit(Object mins) {
@@ -3921,6 +3984,9 @@ class L10nZhHk extends L10nZh {
   String get cancelDealTip => '如任務有誤或合作問題可取消任務。';
 
   @override
+  String get cancelOrderTip => '如訂單有誤或合作問題可取消訂單。';
+
+  @override
   String get canceledApply => '您已經取消申請';
 
   @override
@@ -3949,4 +4015,52 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get loadFailed => '加載失敗';
+
+  @override
+  String get withdrawal => '提現';
+
+  @override
+  String get completedOrder => '訂單完成';
+
+  @override
+  String get notCompleteOrderTip => '如接單者沒有完成订单，可申請沒有完成。';
+
+  @override
+  String get reviewAccount => '審核賬戶';
+
+  @override
+  String get accountBannedTip => '您的帳戶已被封鎖，詳細內容如下。如有任何問題，請聯絡客服。';
+
+  @override
+  String get accountBannedTip2 => '您的帳戶已被禁用，詳細內容如下：';
+
+  @override
+  String get known => '知道了';
+
+  @override
+  String get cancellationSuccess => '註銷成功';
+
+  @override
+  String get deleteItem => '刪除項目';
+
+  @override
+  String get sureDeleteItem => '確定刪除項目? 此操作不可被撤銷。';
+
+  @override
+  String get dealerNoRespondTip2 => '若您超時未回應，系統將自動確認訂單完成。';
+
+  @override
+  String get doerNoRespondTip2 => '若您超時未回應，系統將自動確認訂單失敗。';
+
+  @override
+  String get dealerWaitingRespondTip2 => '請耐心等待接單者回應，若接單者超時未回應，系統將自動確認訂單失敗。';
+
+  @override
+  String get doerWaitingRespondTip2 => '請耐心等待買單者回應，若買單者超時未回應，系統將自動確認訂單完成。';
+
+  @override
+  String get doerAgreeNotCompleteTip2 => '接受代表訂單沒有完成因此不會獲得訂單費';
+
+  @override
+  String get dealerAgreeNotCompleteTip2 => '接受代表您確定訂單完成';
 }

@@ -338,7 +338,7 @@ class CancelledDealScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        '\$${payment?.refundAmount}',
+                                        formatPrice2(price: payment?.refundAmount??0),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,

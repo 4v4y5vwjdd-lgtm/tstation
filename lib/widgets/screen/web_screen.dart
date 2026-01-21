@@ -27,10 +27,26 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadRequest(Uri.parse(widget.approvalUrl));
   }
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(child: Scaffold(
+    return PopScope(
+      canPop: false,
+        onPopInvokedWithResult: (didPop, result) async{
+        if(didPop) return;
+        if (await _controller.canGoBack()) {
+          // 如果可以返回上一页，则执行网页后退
+          await _controller.goBack();
+          } else {
+          // 如果已经在网页首页，则退出当前 Flutter 页面回到 App
+          if (context.mounted) {
+          Navigator.of(context).pop();
+          }
+          }
+        },
+        child: SafeArea(
+            child: Scaffold(
       body: WebViewWidget(controller: _controller),
-    ));
+    )));
   }
 }

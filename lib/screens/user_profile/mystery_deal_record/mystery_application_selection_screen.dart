@@ -139,7 +139,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
       body: Column(
         children: [
           LayoutBox(
-            title: L10n.of(context)!.itemDetail,
+            title: widget.deal.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
             child:Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
@@ -728,12 +728,12 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
 
     setState(() {
       _currentSort = newSort;
-      _page = 1;          // 重置页码
-      _applicants.clear(); // 清空当前列表
+      _page = 1;
+      _applicants.clear();
     });
 
     context.loaderOverlay.show();
-    await _fetch(); // 重新抓取
+    await _fetch();
     if (mounted) context.loaderOverlay.hide();
 
     _refreshController.refreshCompleted(resetFooterState: true);
@@ -745,7 +745,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
       showConfirmDialog(context: context, title:  L10n.of(context)!.acceptCooperation, msg:  L10n.of(context)!.confirmCooperation, onConfirm: ()async{
         final res = await MysteryOrderApi.acceptById(applicant.order.id);
         if(mounted){
-          Navigator.of(context).push(MaterialPageRoute(builder: (_)=>PostMysteryScreen(tabIndex: 2)));
+          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=>PostMysteryScreen(tabIndex: 2)));
         }
       });
     }

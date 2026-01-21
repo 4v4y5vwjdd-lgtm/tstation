@@ -199,7 +199,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
                   context.loaderOverlay.hide();
                   if(newDeal.statusId == MysteryDealStatus.post.id) {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => ViewMysteryScreen(deal: newDeal, initFavorite: favorite,)),
+                      MaterialPageRoute(builder: (context) => ViewMysteryScreen(deal: newDeal, initFavorite: favorite, reportable: true,)),
                     );
                   }else{
                     genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemRemoved);

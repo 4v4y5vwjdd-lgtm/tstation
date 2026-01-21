@@ -195,15 +195,15 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
               value: 2,
               onTap: () async {
                 // TODO 举报
-                /*Partner? owner = await Partner.fetchPartnerById(widget.deal.owner!.id);
+                Partner? owner = await Partner.fetchPartnerById(widget.deal.owner!.id);
               if (_user.isLoggedIn) {
                 if (!mounted) return;
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) => ReportScreen(
-                      order: widget.order,
+                      mystery: widget.deal,
                       partner: owner,
-                      type: ReportType.deal,
+                      type: ReportType.mystery,
                     ),
                   ),
                 );
@@ -214,7 +214,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     builder: (context) => const AuthenticationScreen(),
                   ),
                 );
-              }*/
+              }
               },
               child: Row(
                 children: [

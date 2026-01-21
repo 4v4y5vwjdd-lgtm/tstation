@@ -55,7 +55,7 @@ class CancelledMysteryScreen extends StatelessWidget {
             },
           ),
           title: Text(
-            L10n.of(context)!.cancelDeal,
+            L10n.of(context)!.cancel,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -338,7 +338,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        '\$${payment?.refundAmount}',
+                                        formatPrice2(price: payment?.refundAmount??0),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -420,7 +420,11 @@ class CancelledMysteryScreen extends StatelessWidget {
                     height: 10,
                   ),
                   LayoutBox(
-                    title: L10n.of(context)!.itemDetail,
+                    title: order == null
+                        ? L10n.of(context)!.itemDetail
+                        : order!.isMystery
+                            ? L10n.of(context)!.mysteryDetail
+                            : L10n.of(context)!.serviceDetail,
                     child: order != null
                         ? MysteryOrderDetailCard(order: order!)
                         : Container(),

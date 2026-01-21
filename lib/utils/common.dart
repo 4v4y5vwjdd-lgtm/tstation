@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import '../styles/color.dart';
 
@@ -47,6 +49,13 @@ Widget buildRuleItem(String index, String title, String content) {
     ),
   );
 }
-
+String parseLocale(String? locale){
+  // GetIt.instance.get<Logger>().i(locale);
+  if(locale == null || locale == 'zhHK') {
+    return 'zh-Hant';
+  }else{
+    return locale;
+  }
+}
 
 

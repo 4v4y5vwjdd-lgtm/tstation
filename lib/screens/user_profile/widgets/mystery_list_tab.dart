@@ -140,7 +140,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             isPublisher: false,
             actionButtons:
                 _buildActionButtons(context, _dataList[index], index),
-            onTap: _buildOnTap(context, _dataList[index]),
+            onTap: _buildOnTap(context, _dataList[index], index),
           );
         },
       ),
@@ -193,7 +193,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     return [];
   }
 
-  Function()? _buildOnTap(BuildContext context, MysteryOrder order){
+  Function()? _buildOnTap(BuildContext context, MysteryOrder order, int index){
     // 有争议
     if(widget.status == MysteryOrderStatus.debatable){
       return () async{
@@ -253,6 +253,30 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       };
     }
     else{
+       List<Widget>? actions;
+      if(widget.status == MysteryOrderStatus.applying){
+        actions = [
+          CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: (){
+            _handleCancelApply(order.id, index);
+          }, color: AppColor.primary, isOutlined: false,
+            fontSize: 15,
+            height: 50,)
+        ];
+      }else if(widget.status == MysteryOrderStatus.pending){
+        actions = [
+          CustomDealButton(
+            text: L10n.of(context)!.confirmPayment,
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) =>
+                      MysteryPaymentScreen(order: order, partner: order.owner!)));
+            },
+            color: AppColor.primary,
+            isOutlined: false,
+          fontSize: 15,
+          height: 50,)
+        ];
+      }
       return () async {
         try{
           context.loaderOverlay.show();
@@ -266,7 +290,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                     MysteryOrderDetailScreen(order: order,
                       isPublisher: false,
                       isFavorite: favorite,
-                      deal: deal,))
+                      deal: deal,
+                    actions: actions,))
             );
           }
         }finally{

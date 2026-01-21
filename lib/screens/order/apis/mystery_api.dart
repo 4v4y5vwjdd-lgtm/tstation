@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
@@ -32,6 +34,7 @@ class MysteryApi {
   static const _checkLimitPath = '$_basePath/check-limit';
   static const _hasMysteryPath = '$_basePath/hasMystery';
   static const _detailsByMysteryId = '$_basePath/mysteryByMysteryId';
+  static const _reportMysteryPath = '/api/report/mystery';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -92,9 +95,9 @@ class MysteryApi {
     var res = await Api().delete(path: _deleteDealPath + id.toString());
 
     if(res?.success ?? false){
-      AppToast.success(res?.message ?? '');
+      /*AppToast.success(res?.message ?? '');*/
     }else{
-      AppToast.alert(res?.message ?? '');
+      // AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -102,7 +105,7 @@ class MysteryApi {
   static Future<MysteryDeal> publishDeal(RequestBody request) async{
     var res = await Api().post(path: _publishDealPath, payload: request);
     if(!(res?.success ?? false)){
-      AppToast.alert(res?.message ?? '');
+      // AppToast.alert(res?.message ?? '');
       throw Exception(res?.message);
     }else{
       final deal = MysteryDeal.fromJson(res!.data!['mysteryDeal']);
@@ -122,7 +125,7 @@ class MysteryApi {
       payload: body,
     );
     if (res?.success ?? false) {
-      AppToast.success(res?.message ?? '');
+      // AppToast.success(res?.message ?? '');
     } else {
       throw Exception(res?.message);
     }
@@ -131,11 +134,11 @@ class MysteryApi {
   Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
     var res = await Api().get(path: _unpublishPath + id.toString());
     if(!(res?.success ?? false)){
-      AppToast.alert(res?.message ?? '无法取消刊登');
+      AppToast.alert(L10n.of(context)!.unknownError);
       return false;
     }else{
       if(context.mounted) {
-        AppToast.success(L10n.of(context)!.published);
+        AppToast.success(L10n.of(context)!.unpublished);
       }
       return true;
     }
@@ -150,7 +153,7 @@ class MysteryApi {
     };
     var res = await  Api().post(path: _priceUpdatePath, payload: body);
     if(res?.success ?? false){
-      AppToast.success(res?.message ?? '');
+      // AppToast.success(res?.message ?? '');
     }else{
       AppToast.alert(res?.message ?? '');
     }
@@ -262,6 +265,35 @@ class MysteryApi {
     }else{
       AppToast.alert(res?.message ?? '');
       return null;
+    }
+  }
+
+
+  static Future<bool> reportMystery({
+    required int id,
+    int? userId,
+    String? comment,
+    required String reasonId,
+    List<String>? images,
+  }) async {
+    try {
+      var res = await Api().post(path:_reportMysteryPath, payload: {
+        'id': id,
+        'reporter_id': userId,
+        'comment': comment,
+        'reasons': reasonId,
+        'images': images,
+      });
+      if (res?.success ?? false) {
+        AppToast.success(res?.message ?? '');
+        return true;
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return false;
+      }
+    } on TimeoutException catch (_) {
+      AppToast.alert('Timeout');
+      return false;
     }
   }
 

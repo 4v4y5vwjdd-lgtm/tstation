@@ -76,6 +76,7 @@ class DealAppLayout extends StatefulWidget {
 }
 
 class _DealAppLayoutState extends State<DealAppLayout> {
+  final GlobalKey<UserProfileScreenState> _profileKey = GlobalKey<UserProfileScreenState>();
   late final List<Widget> pages = [
     const HomeScreen(),
     SearchScreen(
@@ -92,7 +93,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         setState(() {});
       },
     ),
-    UserProfileScreen()
+    UserProfileScreen(key: _profileKey,)
   ];
   int _currentIndex = 0;
   int lastTime = 0;
@@ -804,6 +805,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
       _currentIndex = index;
       Global.notificationCount = await DealNotification.count();
+
+      if (index == 4) {
+        _profileKey.currentState?.fetchData();
+      }
       if (mounted) setState(() {});
     }
   }

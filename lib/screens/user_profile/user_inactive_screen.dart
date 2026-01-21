@@ -44,8 +44,8 @@ class UserInactiveScreen extends StatelessWidget {
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
-          title: const Text(
-            '審核賬戶',
+          title:  Text(
+            L10n.of(context)!.reviewAccount,
             style: TextStyle(
               fontSize: 18.0,
               color: Colors.white,
@@ -70,7 +70,7 @@ class UserInactiveScreen extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  banned ? '您的帳戶已被封鎖，詳細內容如下。如有任何問題，請聯絡客服。' : '您的帳戶已被禁用，詳細內容如下：',
+                                  banned ? L10n.of(context)!.accountBannedTip : L10n.of(context)!.accountBannedTip2,
                                   style: const TextStyle(
                                     color: Colors.black,
                                     fontSize: 14,
@@ -165,7 +165,7 @@ class UserInactiveScreen extends StatelessWidget {
                           width: 3,
                         ),
                         Text(
-                          '聯絡客服',
+                          L10n.of(context)!.contactCs,
                           style: TextStyle(
                             color: AppColor.primary,
                             fontSize: 14,
@@ -198,8 +198,8 @@ class UserInactiveScreen extends StatelessWidget {
                       highlightElevation: 0,
                       backgroundColor: AppColor.primary.withOpacity(0.7),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: const Text(
-                        '知道了',
+                      label:  Text(
+                        L10n.of(context)!.known,
                         style: TextStyle(color: Colors.white),
                       ),
                     ),

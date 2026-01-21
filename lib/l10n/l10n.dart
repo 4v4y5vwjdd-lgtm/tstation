@@ -660,11 +660,23 @@ abstract class L10n {
   /// **'If doer completed the deal press <Done>'**
   String get doerFinishTip;
 
+  /// No description provided for @doerFinishOrderTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you\'ve completed the order press <Complete Order>'**
+  String get doerFinishOrderTip2;
+
   /// No description provided for @doerFinishTip2.
   ///
   /// In en, this message translates to:
   /// **'If you\'ve completed the deal press <Complete deal>'**
   String get doerFinishTip2;
+
+  /// No description provided for @doerFinishOrderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If doer completed the Order press <Done>'**
+  String get doerFinishOrderTip;
 
   /// No description provided for @finishTimeLimit.
   ///
@@ -3792,6 +3804,12 @@ abstract class L10n {
   /// **'If the task is wrong or there is a problem with cooperation, the task can be canceled.'**
   String get cancelDealTip;
 
+  /// No description provided for @cancelOrderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the order is wrong or there is a cooperation problem, the order can be canceled'**
+  String get cancelOrderTip;
+
   /// No description provided for @canceledApply.
   ///
   /// In en, this message translates to:
@@ -3851,6 +3869,102 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Load Failed'**
   String get loadFailed;
+
+  /// No description provided for @withdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get withdrawal;
+
+  /// No description provided for @completedOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Finished'**
+  String get completedOrder;
+
+  /// No description provided for @notCompleteOrderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the order taker does not complete the order, the application is not completed.'**
+  String get notCompleteOrderTip;
+
+  /// No description provided for @reviewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Account'**
+  String get reviewAccount;
+
+  /// No description provided for @accountBannedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been blocked, details below. If you have any questions, please contact customer service. '**
+  String get accountBannedTip;
+
+  /// No description provided for @accountBannedTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been disabled, details are as follows:'**
+  String get accountBannedTip2;
+
+  /// No description provided for @known.
+  ///
+  /// In en, this message translates to:
+  /// **'Known'**
+  String get known;
+
+  /// No description provided for @cancellationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful cancellation'**
+  String get cancellationSuccess;
+
+  /// No description provided for @deleteItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Item'**
+  String get deleteItem;
+
+  /// No description provided for @sureDeleteItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Sure to delete an item? This action cannot be reversed.'**
+  String get sureDeleteItem;
+
+  /// No description provided for @dealerNoRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not respond after the timeout, the system will automatically confirm the completion of the order.'**
+  String get dealerNoRespondTip2;
+
+  /// No description provided for @doerNoRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not respond after the timeout, the system will automatically confirm that the order failed.'**
+  String get doerNoRespondTip2;
+
+  /// No description provided for @dealerWaitingRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait patiently for the taker to respond, if the taker does not respond after the timeout, the system will automatically confirm the order failure.'**
+  String get dealerWaitingRespondTip2;
+
+  /// No description provided for @doerWaitingRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait patiently for the buyer to respond, if the buyer does not respond after the timeout, the system will automatically confirm the order completion.'**
+  String get doerWaitingRespondTip2;
+
+  /// No description provided for @doerAgreeNotCompleteTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptance means the order is not completed and therefore no order fee will be charged'**
+  String get doerAgreeNotCompleteTip2;
+
+  /// No description provided for @dealerAgreeNotCompleteTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept confirms the order completion on your behalf'**
+  String get dealerAgreeNotCompleteTip2;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

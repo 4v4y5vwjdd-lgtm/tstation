@@ -65,7 +65,7 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
           },
         ),
         title: Text(
-          L10n.of(context)!.completeDeal,
+          L10n.of(context)!.completedOrder,
           style: const TextStyle(
             fontSize: 18.0,
             color: Colors.white,
@@ -81,7 +81,7 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
             child: Column(
               children: [
                 LayoutBox(
-                  title: L10n.of(context)!.completeDeal,
+                  title: L10n.of(context)!.completedOrder,
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Column(

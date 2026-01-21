@@ -5,15 +5,18 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+import 'package:timezone/timezone.dart';
 
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/payment_type.dart';
+import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../services/push_notification_service.dart';
+import '../utils/common.dart';
 import '../utils/fileio.dart';
 
 import '../utils/misc.dart';
@@ -128,6 +131,7 @@ class User {
     var res = await Api().get(
       path: '/api/report/declined/user/$id',
     );
+    _logger.d(res?.data);
     if (res?.success ?? false) {
       banned = res!.data!['ban'] == 1;
       active = res.data!['status'] == 1;
@@ -155,7 +159,8 @@ class User {
 
       final results = await Future.wait([
           Api().get(path: '/api/user',)!,
-         getMyStatusCount()
+         getMyStatusCount(),
+        GetIt.instance.get<LocalStorage>().read(key: 'lang')
       ]);
 
       var res =  results[0] as DealResponse?;
@@ -166,7 +171,9 @@ class User {
         id = null;
         _loggedIn = false;
         _lstorage.delete(key: 'userToken');
-        AppToast.alert('已登出');
+        if(context.mounted){
+          AppToast.alert(L10n.of(context)!.logout);
+        }
         return;
       }
 
@@ -197,11 +204,7 @@ class User {
       if(currentDeviceToken == null){
         _logger.d('FCM Token 获取失败');
       }
-      // 如果本地拿到了 Token，且与服务器存的不一致（或者是服务器没存）
       if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
-        _logger.i('检测到 FCM Token 变动，正在同步到服务器...');
-
-        // 调用你写的 updateUserFcmToken 接口
         final  res = await Api().post(
             path: '/api/user/fcm-token',
             payload: {'fcm_token': currentDeviceToken}
@@ -209,8 +212,13 @@ class User {
 
         if (res?.success ?? false) {
           fcm_token = currentDeviceToken;
-          _logger.d('FCM Token 同步成功');
         }
+      }
+      // 同步语言
+      var lang = results[2] as String?;
+      var locale = parseLocale(lang);
+      if(userData['locale'] == null ||  locale != userData['locale']){
+        updateLocale(locale);
       }
       getAcatarImage(userData).then((file)=>avatarImage = file);
       if (userData['interest'] == null) {
@@ -224,6 +232,15 @@ class User {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
     }
   }
+
+  static Future<void> updateLocale(String locale)async{
+    var res = await Api().post(
+      path: '/api/user/locale',
+      payload: {'lang': locale},
+    );
+  }
+
+
 
   Future<File?> getAcatarImage(Map<String, dynamic> userData) async{
     try{

@@ -291,7 +291,13 @@ class L10nEn extends L10n {
   String get doerFinishTip => 'If doer completed the deal press <Done>';
 
   @override
+  String get doerFinishOrderTip2 => 'If you\'ve completed the order press <Complete Order>';
+
+  @override
   String get doerFinishTip2 => 'If you\'ve completed the deal press <Complete deal>';
+
+  @override
+  String get doerFinishOrderTip => 'If doer completed the Order press <Done>';
 
   @override
   String finishTimeLimit(Object mins) {
@@ -1968,6 +1974,9 @@ class L10nEn extends L10n {
   String get cancelDealTip => 'If the task is wrong or there is a problem with cooperation, the task can be canceled.';
 
   @override
+  String get cancelOrderTip => 'If the order is wrong or there is a cooperation problem, the order can be canceled';
+
+  @override
   String get canceledApply => 'You have canceled your application';
 
   @override
@@ -1996,4 +2005,52 @@ class L10nEn extends L10n {
 
   @override
   String get loadFailed => 'Load Failed';
+
+  @override
+  String get withdrawal => 'Withdrawal';
+
+  @override
+  String get completedOrder => 'Order Finished';
+
+  @override
+  String get notCompleteOrderTip => 'If the order taker does not complete the order, the application is not completed.';
+
+  @override
+  String get reviewAccount => 'Review Account';
+
+  @override
+  String get accountBannedTip => 'Your account has been blocked, details below. If you have any questions, please contact customer service. ';
+
+  @override
+  String get accountBannedTip2 => 'Your account has been disabled, details are as follows:';
+
+  @override
+  String get known => 'Known';
+
+  @override
+  String get cancellationSuccess => 'Successful cancellation';
+
+  @override
+  String get deleteItem => 'Delete Item';
+
+  @override
+  String get sureDeleteItem => 'Sure to delete an item? This action cannot be reversed.';
+
+  @override
+  String get dealerNoRespondTip2 => 'If you do not respond after the timeout, the system will automatically confirm the completion of the order.';
+
+  @override
+  String get doerNoRespondTip2 => 'If you do not respond after the timeout, the system will automatically confirm that the order failed.';
+
+  @override
+  String get dealerWaitingRespondTip2 => 'Please wait patiently for the taker to respond, if the taker does not respond after the timeout, the system will automatically confirm the order failure.';
+
+  @override
+  String get doerWaitingRespondTip2 => 'Please wait patiently for the buyer to respond, if the buyer does not respond after the timeout, the system will automatically confirm the order completion.';
+
+  @override
+  String get doerAgreeNotCompleteTip2 => 'Acceptance means the order is not completed and therefore no order fee will be charged';
+
+  @override
+  String get dealerAgreeNotCompleteTip2 => 'Accept confirms the order completion on your behalf';
 }

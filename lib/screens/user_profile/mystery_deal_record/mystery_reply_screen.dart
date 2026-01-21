@@ -99,7 +99,8 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
           },
         ),
         title: Text(
-          widget.isOwner ? L10n.of(context)!.postService : L10n.of(context)!.buyService2,
+         /* widget.isOwner ? L10n.of(context)!.postService : L10n.of(context)!.buyService2,*/
+          L10n.of(context)!.notComplete,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -220,7 +221,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: L10n.of(context)!.itemDetail,
+                  title: widget.deal.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
                   child: MysteryDealRecord(
                     deal: widget.deal,
                     disableDate: true,
@@ -431,8 +432,8 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                             width: MediaQuery.of(context).size.width * 0.9,
                             child: Text(
                               widget.isOwner
-                                  ? L10n.of(context)!.doerWaitingRespondTip
-                                  : L10n.of(context)!.dealerWaitingRespondTip,
+                                  ? L10n.of(context)!.doerWaitingRespondTip2
+                                  : L10n.of(context)!.dealerWaitingRespondTip2,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -485,8 +486,8 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                             width: MediaQuery.of(context).size.width * 0.9,
                             child: Text(
                               widget.isOwner
-                                  ? L10n.of(context)!.doerNoRespondTip
-                                  : L10n.of(context)!.dealerNoRespondTip,
+                                  ? L10n.of(context)!.doerNoRespondTip2
+                                  : L10n.of(context)!.dealerNoRespondTip2,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -543,7 +544,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Text(
-                      '*${widget.isOwner ? L10n.of(context)!.doerAgreeNotCompleteTip : L10n.of(context)!.dealerAgreeNotCompleteTip}',
+                      '*${widget.isOwner ? L10n.of(context)!.doerAgreeNotCompleteTip2 : L10n.of(context)!.dealerAgreeNotCompleteTip2}',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColor.paragraph,

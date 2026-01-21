@@ -63,6 +63,7 @@ import '../widgets/navigation.dart';
 import '../widgets/payment_selection_sheet.dart';
 import '../widgets/screen/view_order_screen.dart';
 
+import 'common.dart';
 import 'location.dart';
 import 'payment_handler.dart';
 
@@ -1447,11 +1448,13 @@ void applyConfirmationDialog({
 void deleteDealsDialog(
     {required BuildContext context,
     required VoidCallback cannelPressed, // 取消事件
-    required VoidCallback confirmPressed // 确认事件
+    required VoidCallback confirmPressed, // 确认事件
+      String? title,
+      String? msg
     }) {
   Dialogs.materialDialog(
     context: context,
-    title: L10n.of(context)!.deleteDeal,
+    title: title ?? L10n.of(context)!.deleteDeal,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
@@ -1459,7 +1462,7 @@ void deleteDealsDialog(
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
-    msg: L10n.of(context)!.sureDelete,
+    msg: msg ??  L10n.of(context)!.sureDelete,
     msgAlign: TextAlign.center,
     actions: [
       Row(
@@ -2054,12 +2057,18 @@ void mysteryDisputeDialog({
                     // TODO 已取消界面
                   }else{
                     if((notComplete && isOwner)){
-                      final deal = await MysteryApi.getDealById(id: newOrder.mysteryId);
+                      final res = await Future.wait([
+                        MysteryApi.getDealById(id: newOrder.mysteryId),
+                        MysteryPayment.fetchPaymentDetails(orderId: newOrder.id)
+                      ]);
+                      final deal = res[0] as MysteryDeal;
+                      final payment = res[1] as MysteryPayment;
                       if(context.mounted){
                         Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
                             MysteryNotCompleteScreen(
                               deal: deal,
                               order: newOrder,
+                              payment: payment
                             )
                         ));
                       }
@@ -2233,6 +2242,7 @@ void languageSwitch(BuildContext context) {
                           AppLocalization.getCurrentLocale(context);
                     });
                     lstorage.write(key: 'lang', value: lang.locale);
+                    User.updateLocale(parseLocale(lang.locale));
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
                         builder: (context) => const DealAppLayout(index: 0),
@@ -2959,7 +2969,7 @@ void mysteryAcceptReplyDialog({
       fontWeight: FontWeight.w600,
     ),
     msg:
-        '*${isOwner ? L10n.of(context)!.doerAgreeNotCompleteTip : L10n.of(context)!.dealerAgreeNotCompleteTip}',
+        '*${isOwner ? L10n.of(context)!.doerAgreeNotCompleteTip2 : L10n.of(context)!.dealerAgreeNotCompleteTip2}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
@@ -3050,11 +3060,13 @@ void mysteryAcceptReplyDialog({
                       return;
                     }
                     context.loaderOverlay.show();
+
                     await MysteryDebateApi.reply(
                       orderId: order.id,
                       agree: 1,
                       password: controller.text,
                     ).then((notCompleted) async {
+                      final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
                       await MysteryApi.getDealById(id: order.mysteryId)
                           .then((deal) {
                         if (context.mounted) {
@@ -3070,6 +3082,7 @@ void mysteryAcceptReplyDialog({
                                       order: order,
                                       isOwner: isOwner,
                                       notCompleted: notCompleted,
+                                payment: payment,
                                     ),
                             ),
                           );
@@ -3180,7 +3193,7 @@ void showPaymentVerifyDialog({
                     } else {
                       setDialogState(() {
                         isVerifying = false;
-                        errorMsg = response?.message ?? '密码错误';
+                        errorMsg = L10n.of(context)!.unknownError;
                       });
                       // 手动触发 Form 校验，使 validator 重新执行并显示 errorMsg
                       _formKey.currentState?.validate();

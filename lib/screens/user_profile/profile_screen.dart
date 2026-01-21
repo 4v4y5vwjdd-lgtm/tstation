@@ -6,7 +6,6 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../models/user.dart';
 import '../../config/definition.dart';
@@ -16,6 +15,7 @@ import '../../enums/order_status.dart';
 import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
+import '../../main.dart';
 import '../../models/partner.dart';
 import '../../models/review.dart';
 import '../../models/translation.dart';
@@ -28,7 +28,6 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../widgets/screen/web_screen.dart';
 import '../order/apis/mystery_api.dart';
 import '../order/apis/mystery_order_api.dart';
 import '../order/mystery_order_screen.dart';
@@ -54,11 +53,11 @@ class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
 
   @override
-  State<UserProfileScreen> createState() => _UserProfileScreenState();
+  State<UserProfileScreen> createState() => UserProfileScreenState();
 }
 
-class _UserProfileScreenState extends State<UserProfileScreen>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin  {
+class UserProfileScreenState extends State<UserProfileScreen>
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin, RouteAware  {
 
   @override
   bool get wantKeepAlive => true;
@@ -84,6 +83,16 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       return _getBadgeContent(count);
     }
     return null;
+  }
+  @override
+  void didPopNext() {
+    fetchData();
+  }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 订阅路由观察器
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
   }
 
   Widget _getBadgeContent(int count){
@@ -191,7 +200,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       }
       await Future.delayed(Duration.zero, () async {
         if(_user.isLoggedIn){
-          count = await User.getStatusCount(id: _user.id!);
           updateMysteryCount();
           if (mounted) {
             score = await Partner.fetchPartnerScores(context, id: _user.id!);
@@ -208,10 +216,20 @@ class _UserProfileScreenState extends State<UserProfileScreen>
 
   }
 
+  void fetchData() async{
+    if(_user.isLoggedIn){
+      updateMysteryCount();
+      if (mounted) {
+        score = await Partner.fetchPartnerScores(context, id: _user.id!);
+      }
+    }
+  }
+
   void updateMysteryCount() async {
     Map<MysteryDealStatus, int> newCount = {};
     Map<MysteryOrderStatus, int> newOrderCount = {};
     Map<MysteryOrderStatus, int> newMOrderCount = {};
+    Map<String, dynamic> dealCount = {};
     // 并行更新,同时避免一个请求失败,其他的都请求失败.
     await Future.wait([
       // 更新发布盲盒各个状态数量
@@ -238,10 +256,12 @@ class _UserProfileScreenState extends State<UserProfileScreen>
           _logger.d('mOrderCount 失败: $e');
         }
       }(),
+      User.getStatusCount(id: _user.id!).then((res){dealCount = res;})
     ]);
     // 统一更新 UI（只调用一次 setState）
     if (mounted) {
       setState(() {
+        count = dealCount;
         _mysteryCount = newCount;
         _orderCount = newOrderCount;
         _mOrderCount = newMOrderCount;

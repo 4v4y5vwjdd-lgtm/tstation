@@ -45,7 +45,7 @@ import 'widgets/simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-
+final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -411,6 +411,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     super.dispose();
   }
 
+
   @override
   Widget build(BuildContext context) {
     // Config for loader overlay
@@ -431,6 +432,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         hideFooterWhenNotFull: true,
         enableBallisticLoad: false,
         child: MaterialApp(
+          navigatorObservers: [routeObserver],
           navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
           title: dotenv.env['APP_NAME']!,

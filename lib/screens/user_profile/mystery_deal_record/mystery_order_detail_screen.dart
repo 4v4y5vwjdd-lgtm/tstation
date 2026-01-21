@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../config/definition.dart';
 import '../../../enums/applicant_type.dart';
 import '../../../enums/mystery_order_status.dart';
+import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
@@ -37,7 +38,7 @@ class MysteryOrderDetailScreen extends StatefulWidget {
   final MysteryDeal deal;
   final bool isPublisher; // true = 当前用户是发布者 → 显示申请人信息
   final bool? isFavorite;
-  final List<Widget>? actions; // 新增：从外部传入按钮列表
+  final List<Widget>? actions;
   const MysteryOrderDetailScreen({
     super.key,
     required this.order,
@@ -271,13 +272,9 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                             child: Divider(height: 1),
                           ),
                           _buildInfoRow(
-                            icon: Icons.person,
-                            label: widget.isPublisher
-                                ? L10n.of(context)!.dealer
-                                : L10n.of(context)!.doer,
-                            value: !widget.isPublisher
-                                ? widget.deal.owner?.username ?? ''
-                                : widget.order.applicant!.username,
+                            icon: Icons.account_circle,
+                            label: L10n.of(context)!.serviceForm,
+                            value: ServiceType.fromId( widget.order.serviceType).getLocalizedLabel(context)
                           ),
                         ],
                       ),
@@ -548,11 +545,11 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
   }) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: Colors.grey[600]),
+        Icon(icon, size: 20, color: AppColor.paragraph),
         const SizedBox(width: 8),
         Text(
           label,
-          style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+          style: TextStyle(fontSize: 14, color: AppColor.paragraph),
         ),
         const Spacer(),
         Text(
@@ -560,7 +557,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: highlight ? Colors.black87 : Colors.grey[800],
+            color: highlight ? Colors.black87 : AppColor.paragraph,
           ),
         ),
       ],

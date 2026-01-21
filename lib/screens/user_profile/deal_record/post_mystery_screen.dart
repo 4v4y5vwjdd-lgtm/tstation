@@ -492,6 +492,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             //  删除按钮
             () {
               deleteDealsDialog(
+                title: L10n.of(context)!.deleteItem,
+                  msg: L10n.of(context)!.sureDeleteItem,
                   context: context,
                   cannelPressed: () {
                     Navigator.of(context).pop();
@@ -722,7 +724,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                 : isConfirm
                     ? L10n.of(context)!.remindConfirm
                     : isExecuting
-                        ? L10n.of(context)!.done
+                        ? L10n.of(context)!.completedOrder
                         : L10n.of(context)!.completedDeal2,
             onPressed: isPending ? null : isConfirm ? () async {
               //  提醒确认
