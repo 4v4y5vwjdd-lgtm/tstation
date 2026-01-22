@@ -693,5 +693,9 @@
   "dealerWaitingRespondTip2": "Please wait patiently for the taker to respond, if the taker does not respond after the timeout, the system will automatically confirm the order failure." ,
   "doerWaitingRespondTip2": "Please wait patiently for the buyer to respond, if the buyer does not respond after the timeout, the system will automatically confirm the order completion.",
   "doerAgreeNotCompleteTip2": "Acceptance means the order is not completed and therefore no order fee will be charged",
-  "dealerAgreeNotCompleteTip2": "Accept confirms the order completion on your behalf"
+  "dealerAgreeNotCompleteTip2": "Accept confirms the order completion on your behalf",
+  "emptyChatTip": "No chat history yet, go say hello",
+  "contact": "Contact",
+  "timeTran": "Time Transaction",
+  "newMessage": "new Message"
 }

@@ -8,6 +8,7 @@ import 'package:photo_view/photo_view.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../config/definition.dart';
+import '../../../enums/order_type.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/not_completed.dart';
@@ -22,6 +23,7 @@ import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 
@@ -71,7 +73,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final User user = GetIt.instance.get<User>();
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
-    return widget.enableReminder
+    List<PopupMenuEntry<dynamic>> buttons =  widget.enableReminder
         ? [
             PopupMenuItem(
               value: 0,
@@ -277,6 +279,32 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               ),
             ),
           ];
+
+    buttons.add(PopupMenuItem(
+      value: 0,
+      onTap: (){
+        Navigator.of(context).push(
+            MaterialPageRoute(
+                builder: (_) => OrderChatScreen(
+                  type: OrderType.deal,
+                  orderId: widget.order.id,
+                  partner: widget.partner,
+                )));
+      },
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Text(
+            L10n.of(context)!.contact,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    ));
+    return buttons;
   }
 
   @override
@@ -699,261 +727,261 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                         const SizedBox(
                           height: 10,
                         ),
-                        LayoutBox(
-                          title: widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                            child: Row(
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.username.substring(0, 2) : L10n.of(context)!.username}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => PartnerDetailsScreen(partner: widget.partner),
-                                              ),
-                                            );
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            minimumSize: const Size(0, 0),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.person,
-                                                color: AppColor.paragraph,
-                                                size: 16,
-                                              ),
-                                              Text(
-                                                widget.partner.username,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph,
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.name.substring(0, 2) : L10n.of(context)!.name}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          '$partnerName',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.phoneNumber.substring(0, 2) : L10n.of(context)!.phoneNumber}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          widget.partner.phone!,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                          width: 8,
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            minimumSize: const Size(0, 0),
-                                            backgroundColor: AppColor.primary,
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
-                                            child: Text(
-                                              L10n.of(context)!.callNow,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (widget.order.acceptStatusId != 22) ...[
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            L10n.of(context)!.cancelDealTip,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: 5,
-                                          ),
-                                          OutlinedButton(
-                                            style: ButtonStyle(
-                                              padding: WidgetStateProperty.all(
-                                                EdgeInsets.zero,
-                                              ),
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                              minimumSize: WidgetStateProperty.all(Size.zero),
-                                              side: WidgetStateProperty.all(
-                                                BorderSide(
-                                                  color: AppColor.paragraph,
-                                                ),
-                                              ),
-                                              shape: WidgetStateProperty.all(
-                                                RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(5),
-                                                ),
-                                              ),
-                                            ),
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
-                                              child: Text(
-                                                L10n.of(context)!.proposeCancelDeal,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            onPressed: () {
-                                              dealDisputeDialog(
-                                                context: context,
-                                                order: widget.order,
-                                                partner: widget.partner,
-                                                isOwner: widget.isOwner,
-                                                notComplete: false,
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                    if (widget.isOwner && widget.order.acceptStatusId == 22) ...[
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            L10n.of(context)!.notCompleteTip,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.paragraph,
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: 5,
-                                          ),
-                                          CountdownTimer(
-                                            endTime: endTime,
-                                            onEnd: () {
-                                              countdownEnded = true;
-                                            },
-                                            widgetBuilder: (context, time) => OutlinedButton(
-                                              style: ButtonStyle(
-                                                padding: WidgetStateProperty.all(
-                                                  EdgeInsets.zero,
-                                                ),
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                minimumSize: WidgetStateProperty.all(Size.zero),
-                                                side: WidgetStateProperty.all(
-                                                  BorderSide(
-                                                    color: time == null ? AppColor.paragraph : AppColor.paragraph.withOpacity(0.2),
-                                                  ),
-                                                ),
-                                                shape: WidgetStateProperty.all(
-                                                  RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(5),
-                                                  ),
-                                                ),
-                                              ),
-                                              onPressed: () {
-                                                if (time == null) {
-                                                  dealDisputeDialog(
-                                                    context: context,
-                                                    order: widget.order,
-                                                    partner: widget.partner,
-                                                    isOwner: widget.isOwner,
-                                                    notComplete: true,
-                                                  );
-                                                }
-                                              },
-                                              child: Padding(
-                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
-                                                child: Text(
-                                                  time == null
-                                                      ? (widget.order.acceptStatusId == 32)
-                                                          ? L10n.of(context)!
-                                                              .waitForRespond(L10n.of(context)!.doer)
-                                                              .replaceAll(RegExp(r"Doer's "), '')
-                                                          : L10n.of(context)!.notComplete
-                                                      : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: time != null ? AppColor.paragraph.withOpacity(0.5) : AppColor.paragraph,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    ],
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        // LayoutBox(
+                        //   title: widget.isOwner ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
+                        //   child: Padding(
+                        //     padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                        //     child: Row(
+                        //       children: [
+                        //         Column(
+                        //           crossAxisAlignment: CrossAxisAlignment.start,
+                        //           children: [
+                        //             Row(
+                        //               children: [
+                        //                 Text(
+                        //                   '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.username.substring(0, 2) : L10n.of(context)!.username}: ',
+                        //                   style: TextStyle(
+                        //                     color: AppColor.title,
+                        //                     fontSize: 14,
+                        //                   ),
+                        //                 ),
+                        //                 TextButton(
+                        //                   onPressed: () {
+                        //                     Navigator.of(context).push(
+                        //                       MaterialPageRoute(
+                        //                         builder: (context) => PartnerDetailsScreen(partner: widget.partner),
+                        //                       ),
+                        //                     );
+                        //                   },
+                        //                   style: TextButton.styleFrom(
+                        //                     padding: EdgeInsets.zero,
+                        //                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        //                     minimumSize: const Size(0, 0),
+                        //                   ),
+                        //                   child: Row(
+                        //                     mainAxisSize: MainAxisSize.min,
+                        //                     children: [
+                        //                       Icon(
+                        //                         Icons.person,
+                        //                         color: AppColor.paragraph,
+                        //                         size: 16,
+                        //                       ),
+                        //                       Text(
+                        //                         widget.partner.username,
+                        //                         style: TextStyle(
+                        //                           color: AppColor.paragraph,
+                        //                           fontSize: 14,
+                        //                           fontWeight: FontWeight.w400,
+                        //                         ),
+                        //                       ),
+                        //                     ],
+                        //                   ),
+                        //                 ),
+                        //               ],
+                        //             ),
+                        //             const SizedBox(
+                        //               height: 5,
+                        //             ),
+                        //             Row(
+                        //               children: [
+                        //                 Text(
+                        //                   '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.name.substring(0, 2) : L10n.of(context)!.name}: ',
+                        //                   style: TextStyle(
+                        //                     color: AppColor.title,
+                        //                     fontSize: 14,
+                        //                   ),
+                        //                 ),
+                        //                 Text(
+                        //                   '$partnerName',
+                        //                   style: TextStyle(
+                        //                     color: AppColor.paragraph,
+                        //                     fontSize: 14,
+                        //                   ),
+                        //                 ),
+                        //               ],
+                        //             ),
+                        //             const SizedBox(
+                        //               height: 5,
+                        //             ),
+                        //             Row(
+                        //               children: [
+                        //                 Text(
+                        //                   '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.phoneNumber.substring(0, 2) : L10n.of(context)!.phoneNumber}: ',
+                        //                   style: TextStyle(
+                        //                     color: AppColor.title,
+                        //                     fontSize: 14,
+                        //                   ),
+                        //                 ),
+                        //                 Text(
+                        //                   widget.partner.phone!,
+                        //                   style: TextStyle(
+                        //                     color: AppColor.paragraph,
+                        //                     fontSize: 14,
+                        //                   ),
+                        //                 ),
+                        //                 const SizedBox(
+                        //                   width: 8,
+                        //                 ),
+                        //                 TextButton(
+                        //                   onPressed: () {
+                        //                     broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
+                        //                   },
+                        //                   style: TextButton.styleFrom(
+                        //                     padding: EdgeInsets.zero,
+                        //                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        //                     minimumSize: const Size(0, 0),
+                        //                     backgroundColor: AppColor.primary,
+                        //                   ),
+                        //                   child: Padding(
+                        //                     padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
+                        //                     child: Text(
+                        //                       L10n.of(context)!.callNow,
+                        //                       style: const TextStyle(
+                        //                         color: Colors.white,
+                        //                         fontSize: 12,
+                        //                         fontWeight: FontWeight.w400,
+                        //                       ),
+                        //                     ),
+                        //                   ),
+                        //                 ),
+                        //               ],
+                        //             ),
+                        //             if (widget.order.acceptStatusId != 22) ...[
+                        //               const SizedBox(
+                        //                 height: 5,
+                        //               ),
+                        //               Row(
+                        //                 crossAxisAlignment: CrossAxisAlignment.start,
+                        //                 children: [
+                        //                   Text(
+                        //                     L10n.of(context)!.cancelDealTip,
+                        //                     style: TextStyle(
+                        //                       color: AppColor.paragraph,
+                        //                       fontSize: 14,
+                        //                     ),
+                        //                   ),
+                        //                   const SizedBox(
+                        //                     width: 5,
+                        //                   ),
+                        //                   OutlinedButton(
+                        //                     style: ButtonStyle(
+                        //                       padding: WidgetStateProperty.all(
+                        //                         EdgeInsets.zero,
+                        //                       ),
+                        //                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        //                       minimumSize: WidgetStateProperty.all(Size.zero),
+                        //                       side: WidgetStateProperty.all(
+                        //                         BorderSide(
+                        //                           color: AppColor.paragraph,
+                        //                         ),
+                        //                       ),
+                        //                       shape: WidgetStateProperty.all(
+                        //                         RoundedRectangleBorder(
+                        //                           borderRadius: BorderRadius.circular(5),
+                        //                         ),
+                        //                       ),
+                        //                     ),
+                        //                     child: Padding(
+                        //                       padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
+                        //                       child: Text(
+                        //                         L10n.of(context)!.proposeCancelDeal,
+                        //                         style: TextStyle(
+                        //                           color: AppColor.paragraph,
+                        //                           fontSize: 12,
+                        //                         ),
+                        //                       ),
+                        //                     ),
+                        //                     onPressed: () {
+                        //                       dealDisputeDialog(
+                        //                         context: context,
+                        //                         order: widget.order,
+                        //                         partner: widget.partner,
+                        //                         isOwner: widget.isOwner,
+                        //                         notComplete: false,
+                        //                       );
+                        //                     },
+                        //                   ),
+                        //                 ],
+                        //               ),
+                        //             ],
+                        //             if (widget.isOwner && widget.order.acceptStatusId == 22) ...[
+                        //               const SizedBox(
+                        //                 height: 5,
+                        //               ),
+                        //               Row(
+                        //                 crossAxisAlignment: CrossAxisAlignment.start,
+                        //                 children: [
+                        //                   Text(
+                        //                     L10n.of(context)!.notCompleteTip,
+                        //                     style: TextStyle(
+                        //                       fontSize: 14,
+                        //                       color: AppColor.paragraph,
+                        //                     ),
+                        //                   ),
+                        //                   const SizedBox(
+                        //                     width: 5,
+                        //                   ),
+                        //                   CountdownTimer(
+                        //                     endTime: endTime,
+                        //                     onEnd: () {
+                        //                       countdownEnded = true;
+                        //                     },
+                        //                     widgetBuilder: (context, time) => OutlinedButton(
+                        //                       style: ButtonStyle(
+                        //                         padding: WidgetStateProperty.all(
+                        //                           EdgeInsets.zero,
+                        //                         ),
+                        //                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        //                         minimumSize: WidgetStateProperty.all(Size.zero),
+                        //                         side: WidgetStateProperty.all(
+                        //                           BorderSide(
+                        //                             color: time == null ? AppColor.paragraph : AppColor.paragraph.withOpacity(0.2),
+                        //                           ),
+                        //                         ),
+                        //                         shape: WidgetStateProperty.all(
+                        //                           RoundedRectangleBorder(
+                        //                             borderRadius: BorderRadius.circular(5),
+                        //                           ),
+                        //                         ),
+                        //                       ),
+                        //                       onPressed: () {
+                        //                         if (time == null) {
+                        //                           dealDisputeDialog(
+                        //                             context: context,
+                        //                             order: widget.order,
+                        //                             partner: widget.partner,
+                        //                             isOwner: widget.isOwner,
+                        //                             notComplete: true,
+                        //                           );
+                        //                         }
+                        //                       },
+                        //                       child: Padding(
+                        //                         padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
+                        //                         child: Text(
+                        //                           time == null
+                        //                               ? (widget.order.acceptStatusId == 32)
+                        //                                   ? L10n.of(context)!
+                        //                                       .waitForRespond(L10n.of(context)!.doer)
+                        //                                       .replaceAll(RegExp(r"Doer's "), '')
+                        //                                   : L10n.of(context)!.notComplete
+                        //                               : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
+                        //                           style: TextStyle(
+                        //                             fontSize: 12,
+                        //                             color: time != null ? AppColor.paragraph.withOpacity(0.5) : AppColor.paragraph,
+                        //                           ),
+                        //                         ),
+                        //                       ),
+                        //                     ),
+                        //                   ),
+                        //                 ],
+                        //               )
+                        //             ],
+                        //           ],
+                        //         ),
+                        //       ],
+                        //     ),
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),

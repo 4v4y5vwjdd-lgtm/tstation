@@ -2034,6 +2034,18 @@ class L10nZh extends L10n {
 
   @override
   String get dealerAgreeNotCompleteTip2 => '接受代表您确定订单完成';
+
+  @override
+  String get emptyChatTip => '暂无聊天记录, 快去打个招呼吧';
+
+  @override
+  String get contact => '联系对方';
+
+  @override
+  String get timeTran => '时间交易';
+
+  @override
+  String get newMessage => '有新的信息';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4063,4 +4075,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get dealerAgreeNotCompleteTip2 => '接受代表您確定訂單完成';
+
+  @override
+  String get emptyChatTip => '暫無聊天記錄, 快去打個招呼吧';
+
+  @override
+  String get contact => '聯繫對方';
+
+  @override
+  String get timeTran => '時間交易';
+
+  @override
+  String get newMessage => '有新的信息';
 }

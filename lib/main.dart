@@ -31,6 +31,7 @@ import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
 import 'services/api.dart';
+import 'services/chat_status_service.dart';
 import 'services/local_storage.dart';
 import 'services/notification_handler.dart';
 import 'services/push_notification_service.dart';
@@ -49,8 +50,10 @@ final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<v
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-
-  _getIt.get<Logger>().i('后台收到消息: ${message.sentTime}: \n ${message.messageId}');
+  if (message.data['type'] == NotificationHandler.TYPE_CHAT_MESSAGE) {
+     PushNotificationService.showLocalNotification(message);
+     print('后台信息: ${message.data}');
+  }
 }
 // 定义高优先级通道
 const AndroidNotificationChannel channel = AndroidNotificationChannel(
@@ -125,6 +128,8 @@ Future<void> main() async {
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
     instanceName: 'msgLogger',
   );
+  // 初始化聊天状态
+  _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
   _getIt.registerSingleton<LocalStorage>(LocalStorage());
 
 

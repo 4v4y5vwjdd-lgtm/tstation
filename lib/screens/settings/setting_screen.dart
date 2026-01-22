@@ -222,7 +222,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           ],
                         ),
                       ),
-                      Divider(
+                      /*Divider(
                         height: 0,
                         color: AppColor.paragraph,
                       ),
@@ -263,7 +263,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             )
                           ],
                         ),
-                      ),
+                      ),*/
                       Divider(
                         height: 0,
                         color: AppColor.paragraph,

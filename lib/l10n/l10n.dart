@@ -3965,6 +3965,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Accept confirms the order completion on your behalf'**
   String get dealerAgreeNotCompleteTip2;
+
+  /// No description provided for @emptyChatTip.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat history yet, go say hello'**
+  String get emptyChatTip;
+
+  /// No description provided for @contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contact;
+
+  /// No description provided for @timeTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Transaction'**
+  String get timeTran;
+
+  /// No description provided for @newMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'new Message'**
+  String get newMessage;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

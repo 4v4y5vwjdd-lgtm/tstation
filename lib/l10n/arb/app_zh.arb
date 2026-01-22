@@ -694,5 +694,9 @@
   "known": "知道了",
   "cancellationSuccess": "注销成功",
   "deleteItem": "删除项目",
-  "sureDeleteItem": "确定删除项目? 此操作不可被撤销。"
+  "sureDeleteItem": "确定删除项目? 此操作不可被撤销。",
+  "emptyChatTip": "暂无聊天记录, 快去打个招呼吧",
+  "contact": "联系对方",
+  "timeTran": "时间交易",
+  "newMessage": "有新的信息"
 }

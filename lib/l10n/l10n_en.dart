@@ -2053,4 +2053,16 @@ class L10nEn extends L10n {
 
   @override
   String get dealerAgreeNotCompleteTip2 => 'Accept confirms the order completion on your behalf';
+
+  @override
+  String get emptyChatTip => 'No chat history yet, go say hello';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get timeTran => 'Time Transaction';
+
+  @override
+  String get newMessage => 'new Message';
 }

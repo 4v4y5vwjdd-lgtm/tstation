@@ -39,20 +39,22 @@ class NotificationHandler{
   static const  TYPE_LOGOUT = 'force_logout';
   static const TYPE_DEAL = 'deal';
   static const TYPE_MYSTERY = 'mystery';
+  static const TYPE_CHAT_MESSAGE = 'chatMessage';
   static User get _user => GetIt.instance.get<User>();
   static Logger get _logger => GetIt.instance.get<Logger>();
   static BuildContext? get _context => navigatorKey.currentContext;
   static Future<void> handle(Map<String, dynamic> data) async{
     final String type = data['type'];
-    final int noticeId = int.parse(data['notice_id']);
+
     if(type == TYPE_LOGOUT){
       if(_user.isLoggedIn){
-        await _user.logout();
         _pushAndRemoveUntil(const DealAppLayout(index: 0));
+        await _user.logout();
       }
     }
 
     if(type == TYPE_DEAL){
+      final int noticeId = int.parse(data['notice_id']);
       final notice = await DealNotification.getNotification(noticeId: noticeId);
       if(notice != null){
         _handlerDeal(notice);
@@ -62,6 +64,7 @@ class NotificationHandler{
     }
 
     if(type == TYPE_MYSTERY){
+      final int noticeId = int.parse(data['notice_id']);
       final notice = await DealNotification.getNotification(noticeId: noticeId);
       _logger.i(notice);
       MysteryOrder order = notice!.order as MysteryOrder;

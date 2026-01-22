@@ -693,5 +693,9 @@
   "dealerWaitingRespondTip2": "請耐心等待接單者回應，若接單者超時未回應，系統將自動確認訂單失敗。",
   "doerWaitingRespondTip2": "請耐心等待買單者回應，若買單者超時未回應，系統將自動確認訂單完成。",
   "doerAgreeNotCompleteTip2": "接受代表訂單沒有完成因此不會獲得訂單費",
-  "dealerAgreeNotCompleteTip2": "接受代表您確定訂單完成"
+  "dealerAgreeNotCompleteTip2": "接受代表您確定訂單完成",
+  "emptyChatTip": "暫無聊天記錄, 快去打個招呼吧",
+  "contact": "聯繫對方",
+  "timeTran": "時間交易",
+  "newMessage": "有新的信息"
 }

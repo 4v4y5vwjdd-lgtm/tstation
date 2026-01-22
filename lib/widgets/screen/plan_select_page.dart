@@ -3,15 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/country_picker_dialog.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
+import '../../config/definition.dart';
 import '../../enums/plan_mode.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/register_pwd_screen.dart';
 import '../../services/api.dart';
+import '../../styles/color.dart';
+import '../../styles/input_decorations.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
 import 'otp_input_screen.dart';
@@ -30,6 +36,12 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   PlanMode _mode = PlanMode.Vip;
 // 3 Paypal
   final TextEditingController _referrerController = TextEditingController();
+  PhoneNumber _phoneNumber = PhoneNumber(
+    countryISOCode: AppLocalization.defaultCountry.code,
+    countryCode: '+${AppLocalization.defaultCountry.dialCode}',
+    number: '',
+  );
+  Map<String, dynamic>? errorMsg = {};
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +88,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         Expanded(
                           child: _buildCard(
                             title: PlanMode.Normal.getLocalizedLabel(context),
-                            price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}${PlanMode.getPrice(PlanMode.Normal)}',
+                            price: formatPrice(int.parse(PlanMode.getPrice(PlanMode.Normal))),
                             index: PlanMode.Normal.id,
                           ),
                         ),
@@ -85,7 +97,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         Expanded(
                           child: _buildCard(
                             title: PlanMode.Vip.getLocalizedLabel(context),
-                            price: '${dotenv.env['CURRENCY']!}${dotenv.env['CURRENCY_SYMBOL']!}${PlanMode.getPrice(PlanMode.Vip)}',
+                            price: formatPrice(int.parse(PlanMode.getPrice(PlanMode.Vip))),
                             index: PlanMode.Vip.id,
                             isLimited: true, // 开启限时选购标签
                           ),
@@ -106,26 +118,40 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      TextFormField(
-                        controller: _referrerController,
-                        keyboardType: TextInputType.phone,
-                        decoration: InputDecoration(
-                          hintText:  L10n.of(context)!.introducerPhone,
-                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                          filled: true,
-                          fillColor: Colors.grey.shade50,
-                          // 默认边框
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
-                          ),
-                          // 聚焦边框
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Colors.black, width: 1),
+                      IntlPhoneField(
+                        dropdownIcon: Icon(
+                          Icons.arrow_drop_down,
+                          color: AppColor.primary,
+                        ),
+                        autofocus: true,
+                        invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
+                        initialCountryCode: AppLocalization.defaultCountry.code,
+                        countries: AppLocalization.supportedCountries,
+                        pickerDialogStyle: PickerDialogStyle(
+                          searchFieldInputDecoration: InputDecoration(
+                            hintText: L10n.of(context)!.searchCountry,
                           ),
                         ),
+                        languageCode: AppLocalization.currentLanguageCode,
+                        decoration: UlDealInputDecoration(
+                          counterText: '',
+                          label: Text(L10n.of(context)!.phoneNumber),
+                          errorText: errorMsg?['phone'],
+                          contentPadding: const EdgeInsets.only(bottom: 16.0),
+                        ),
+                        onChanged: (phone) {
+                          setState(() {
+                            _phoneNumber = phone;
+                            errorMsg?['phone'] = null;
+                          });
+                        },
+                        onCountryChanged: (country) {
+                          _phoneNumber = PhoneNumber(
+                            countryISOCode: country.code,
+                            countryCode: country.dialCode,
+                            number: _phoneNumber.number,
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -308,14 +334,18 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
   // 处理支付逻辑
   Future<void> _handlePayment(BuildContext context) async {
+    String countryCode = _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '');
+    String number = _phoneNumber.number;
     // 1. 获取用户选择的计划数据
     final Map<String, String> registerData = {
       'phone': widget.phone.number,
       'countryCode': widget.phone.countryCode,
       'type': _mode.getLocalizedLabel(context),
       'price':  PlanMode.getPrice(_mode),
-      'referral_code': _referrerController.text
+      'referral_country': countryCode,
+      'referral_number': number
     };
+
     try{
       showDialog(
         context: context,

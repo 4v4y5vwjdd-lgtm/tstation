@@ -7,9 +7,12 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+import '../enums/order_type.dart';
+import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/user.dart';
 import 'api.dart';
+import 'chat_status_service.dart';
 import 'notification_handler.dart';
 
 final _logger = GetIt.instance.get<Logger>();
@@ -41,12 +44,23 @@ class PushNotificationService {
   static void _initMessageListeners() {
     // 【前台】当 App 正在运行时收到消息
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async{
+      print('${message.data}');
+      final chatStatus = GetIt.instance.get<ChatStatusService>();
       if (dotenv.env['FIREBASE']! == 'true') {
         final type = message.data['type'];
         if(type == NotificationHandler.TYPE_LOGOUT){
           NotificationHandler.handle(message.data);
         }
-        _showLocalNotification(message);
+        if(type == NotificationHandler.TYPE_CHAT_MESSAGE){
+          int orderId = int.parse(message.data['order_id']);
+          OrderType type = OrderType.fromString(message.data['order_type']);
+          String channelId = chatStatus.getChannelId(type, orderId);
+          if(!chatStatus.isCurrentChat(channelId)){
+            showLocalNotification(message);
+          }else{
+            chatStatus.notifyNewMessage(message.data);
+          }
+        }
       }
     });
 
@@ -80,15 +94,15 @@ class PushNotificationService {
     }
   }
 
-  static void _showLocalNotification(RemoteMessage message){
+  static void showLocalNotification(RemoteMessage message){
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
 
     if (notification != null && android != null) {
       flutterLocalNotificationsPlugin.show(
         notification.hashCode,
-        notification.title,
-        notification.body,
+        message.data['title']?? notification.title,
+         message.data['content'] ?? notification.body,
         NotificationDetails(
           android: AndroidNotificationDetails(
             channel.id,

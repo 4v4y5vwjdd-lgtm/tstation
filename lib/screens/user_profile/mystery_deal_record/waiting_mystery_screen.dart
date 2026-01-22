@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../enums/service_type.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
@@ -30,6 +31,7 @@ import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../../order/apis/mystery_api.dart';
@@ -86,7 +88,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
     final status = MysteryOrderStatus.fromId(widget.order.orderStatus!);
-    return widget.enableReminder
+    List<PopupMenuEntry<dynamic>> buttons =  widget.enableReminder
         ? [
       PopupMenuItem(
         value: 0,
@@ -189,6 +191,31 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         ),
       ),
     ];
+    buttons.add(PopupMenuItem(
+      value: 0,
+      onTap: (){
+        Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => OrderChatScreen(
+                    type: OrderType.mystery,
+                    orderId: widget.order.id,
+                    partner: widget.partner,
+                  )));
+      },
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Text(
+            L10n.of(context)!.contact,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    ),);
+    return buttons;
   }
 
   @override
@@ -601,7 +628,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                         const SizedBox(
                           height: 10,
                         ),
-                        LayoutBox(
+                        /*LayoutBox(
                           title: widget.isApplicant ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
@@ -813,14 +840,14 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                               onPressed: () async {
                                                 if (time == null) {
                                                   // TODO 提出未完成
-                                                  /*MysteryDeal deal = await MysteryApi.getDealById(id: widget.order.mysteryId);
+                                                  *//*MysteryDeal deal = await MysteryApi.getDealById(id: widget.order.mysteryId);
                                                   if(context.mounted ) {
                                                     Navigator.of(context).push(
                                                         MaterialPageRoute(
                                                             builder: (context) =>MysteryNotCompleteScreen(order: widget.order, deal: deal,)
                                                         )
                                                     );
-                                                  }*/
+                                                  }*//*
                                                   _onNotComplete();
                                                 }
                                               },
@@ -850,7 +877,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                               ],
                             ),
                           ),
-                        ),
+                        ),*/
                       ],
                     ),
                   ),
