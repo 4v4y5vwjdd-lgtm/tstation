@@ -660,11 +660,23 @@ abstract class L10n {
   /// **'If doer completed the deal press <Done>'**
   String get doerFinishTip;
 
+  /// No description provided for @doerFinishOrderTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you\'ve completed the order press <Complete Order>'**
+  String get doerFinishOrderTip2;
+
   /// No description provided for @doerFinishTip2.
   ///
   /// In en, this message translates to:
   /// **'If you\'ve completed the deal press <Complete deal>'**
   String get doerFinishTip2;
+
+  /// No description provided for @doerFinishOrderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If doer completed the Order press <Done>'**
+  String get doerFinishOrderTip;
 
   /// No description provided for @finishTimeLimit.
   ///
@@ -2922,17 +2934,17 @@ abstract class L10n {
   /// **'Number of participants'**
   String get maxPeople;
 
-  /// No description provided for @deleteMystery.
+  /// No description provided for @delete.
   ///
   /// In en, this message translates to:
-  /// **'Delete Mystery'**
-  String get deleteMystery;
+  /// **'Delete'**
+  String get delete;
 
-  /// No description provided for @editMystery.
+  /// No description provided for @edit2.
   ///
   /// In en, this message translates to:
-  /// **'Edit Mystery'**
-  String get editMystery;
+  /// **'Edit'**
+  String get edit2;
 
   /// No description provided for @buyMystery.
   ///
@@ -3180,22 +3192,22 @@ abstract class L10n {
   /// **'Go to post'**
   String get goToPost;
 
-  /// No description provided for @completeMystery.
+  /// No description provided for @completeOrder.
   ///
   /// In en, this message translates to:
-  /// **'Complete mystery'**
-  String get completeMystery;
+  /// **'Complete Order'**
+  String get completeOrder;
 
   /// No description provided for @minimumTotal.
   ///
   /// In en, this message translates to:
-  /// **'Minimum Total'**
+  /// **'Minimum'**
   String get minimumTotal;
 
   /// No description provided for @mysteryHourlyWage.
   ///
   /// In en, this message translates to:
-  /// **'mystery hourly wage'**
+  /// **'service hourly wage'**
   String get mysteryHourlyWage;
 
   /// No description provided for @hourUnit.
@@ -3219,14 +3231,764 @@ abstract class L10n {
   /// No description provided for @cantLess.
   ///
   /// In en, this message translates to:
-  /// **'shall not be less than {amount} total mystery'**
-  String cantLess(int amount);
+  /// **'Minimum {amount}'**
+  String cantLess(String amount);
 
   /// No description provided for @participants.
   ///
   /// In en, this message translates to:
   /// **'participants'**
   String get participants;
+
+  /// No description provided for @mysteryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Fee'**
+  String get mysteryFee;
+
+  /// No description provided for @mysteryDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Detail'**
+  String get mysteryDetail;
+
+  /// No description provided for @pendingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Payment'**
+  String get pendingPayment;
+
+  /// No description provided for @mysteryNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Number'**
+  String get mysteryNumber;
+
+  /// No description provided for @cvCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution Value/Promotion Center'**
+  String get cvCenter;
+
+  /// No description provided for @buyTime2.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Time'**
+  String get buyTime2;
+
+  /// No description provided for @takeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Time'**
+  String get takeTime;
+
+  /// No description provided for @buyService.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy service'**
+  String get buyService;
+
+  /// No description provided for @missionList.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission List'**
+  String get missionList;
+
+  /// No description provided for @serviceList.
+  ///
+  /// In en, this message translates to:
+  /// **'Service List'**
+  String get serviceList;
+
+  /// No description provided for @postService.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Service/Mystery'**
+  String get postService;
+
+  /// No description provided for @giveMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'give me Mystery'**
+  String get giveMystery;
+
+  /// No description provided for @establishService.
+  ///
+  /// In en, this message translates to:
+  /// **'Establish Service'**
+  String get establishService;
+
+  /// No description provided for @establishMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Establish Mystery'**
+  String get establishMystery;
+
+  /// No description provided for @mystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery'**
+  String get mystery;
+
+  /// No description provided for @artistVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrity/Artist Verify'**
+  String get artistVerify;
+
+  /// No description provided for @findNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Find New Version'**
+  String get findNewVersion;
+
+  /// No description provided for @newVersionTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest version {version} is available，please update to get the latest features and fixes.'**
+  String newVersionTip(String version);
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'later'**
+  String get later;
+
+  /// No description provided for @updating.
+  ///
+  /// In en, this message translates to:
+  /// **'updating'**
+  String get updating;
+
+  /// No description provided for @mysteryTitleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-introduction (10-50)'**
+  String get mysteryTitleTip;
+
+  /// No description provided for @serviceTitleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title (5-30)'**
+  String get serviceTitleTip;
+
+  /// No description provided for @minPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get minPrice;
+
+  /// No description provided for @minPriceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the price'**
+  String get minPriceTip;
+
+  /// No description provided for @titleEmptyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The title cannot be empty'**
+  String get titleEmptyTip;
+
+  /// No description provided for @defaultUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited by default'**
+  String get defaultUnlimited;
+
+  /// No description provided for @maxPeopleUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum number of people: {people}'**
+  String maxPeopleUnit(String people);
+
+  /// No description provided for @minTimeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum time: {time}'**
+  String minTimeUnit(String time);
+
+  /// No description provided for @hour.
+  ///
+  /// In en, this message translates to:
+  /// **'hour'**
+  String get hour;
+
+  /// No description provided for @editService.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Service'**
+  String get editService;
+
+  /// No description provided for @titleMaxTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The title cannot exceed {count} characters'**
+  String titleMaxTip(Object count);
+
+  /// No description provided for @titleMinTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The title cannot be less than {count} characters'**
+  String titleMinTip(Object count);
+
+  /// No description provided for @photoWithNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos (up to {count})'**
+  String photoWithNumber(Object count);
+
+  /// No description provided for @editMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Mystery'**
+  String get editMystery;
+
+  /// No description provided for @buyService2.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Service/Mystery'**
+  String get buyService2;
+
+  /// No description provided for @serviceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Detail'**
+  String get serviceDetail;
+
+  /// No description provided for @reward.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward'**
+  String get reward;
+
+  /// No description provided for @quote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get quote;
+
+  /// No description provided for @purchaseItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Items'**
+  String get purchaseItems;
+
+  /// No description provided for @purchaseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Amount'**
+  String get purchaseAmount;
+
+  /// No description provided for @executionForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution form'**
+  String get executionForm;
+
+  /// No description provided for @executionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution Content'**
+  String get executionContent;
+
+  /// No description provided for @executionContentTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please briefly describe your needs'**
+  String get executionContentTip;
+
+  /// No description provided for @chosePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Chose Partner'**
+  String get chosePartner;
+
+  /// No description provided for @itemDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Detail'**
+  String get itemDetail;
+
+  /// No description provided for @acceptCooperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept cooperation'**
+  String get acceptCooperation;
+
+  /// No description provided for @confirmCooperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Cooperation'**
+  String get confirmCooperation;
+
+  /// No description provided for @toBePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'To Be Paid'**
+  String get toBePaid;
+
+  /// No description provided for @serviceFee2.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Fee'**
+  String get serviceFee2;
+
+  /// No description provided for @form.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get form;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Number'**
+  String get orderNumber;
+
+  /// No description provided for @orderInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Info'**
+  String get orderInfo;
+
+  /// No description provided for @serviceDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Duration'**
+  String get serviceDuration;
+
+  /// No description provided for @serviceForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get serviceForm;
+
+  /// No description provided for @requireTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Special Requirements (Optional)'**
+  String get requireTip;
+
+  /// No description provided for @servicePeoples.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of people served'**
+  String get servicePeoples;
+
+  /// No description provided for @noLimit2.
+  ///
+  /// In en, this message translates to:
+  /// **'No Limited'**
+  String get noLimit2;
+
+  /// No description provided for @require.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirement'**
+  String get require;
+
+  /// No description provided for @noLimit1.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit on the number of people'**
+  String get noLimit1;
+
+  /// No description provided for @peopleCap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people cap'**
+  String peopleCap(Object count);
+
+  /// No description provided for @itemHourlyWage.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Hourly Wage'**
+  String get itemHourlyWage;
+
+  /// No description provided for @baseInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Base Info'**
+  String get baseInfo;
+
+  /// No description provided for @peopleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the number of people'**
+  String get peopleTip;
+
+  /// No description provided for @durationTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the duration'**
+  String get durationTip;
+
+  /// No description provided for @applyContentTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in the application content'**
+  String get applyContentTip;
+
+  /// No description provided for @amountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the amount'**
+  String get amountTip;
+
+  /// No description provided for @maxPeopleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Exceeding the maximum number limit ({people} people'**
+  String maxPeopleTip(Object people);
+
+  /// No description provided for @minDurationTip.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {duration} hours'**
+  String minDurationTip(Object duration);
+
+  /// No description provided for @requireHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please note if there are special times or conditions...'**
+  String get requireHint;
+
+  /// No description provided for @amountCantLess.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount cannot be less than {amountStr}'**
+  String amountCantLess(Object amountStr);
+
+  /// No description provided for @formatError.
+  ///
+  /// In en, this message translates to:
+  /// **'Format Error'**
+  String get formatError;
+
+  /// No description provided for @maxRequireTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Special requirements should not exceed {count} words'**
+  String maxRequireTip(Object count);
+
+  /// No description provided for @minApplyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Too little, please enter at least {count} words'**
+  String minApplyTip(Object count);
+
+  /// No description provided for @maxApplyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Too much content, enter {count} words at most'**
+  String maxApplyTip(Object count);
+
+  /// No description provided for @minParticipantsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} people participated'**
+  String minParticipantsTip(Object count);
+
+  /// No description provided for @maxParticipantsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} people participated'**
+  String maxParticipantsTip(Object count);
+
+  /// No description provided for @limitParticipantsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: 1-{count} people'**
+  String limitParticipantsHelper(Object count);
+
+  /// No description provided for @limitDurationHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: minimum {count} hours'**
+  String limitDurationHelper(Object count);
+
+  /// No description provided for @priceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (high to low)'**
+  String get priceDesc;
+
+  /// No description provided for @priceAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (low to high)'**
+  String get priceAsc;
+
+  /// No description provided for @durationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (high to low)'**
+  String get durationDesc;
+
+  /// No description provided for @durationAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (low to high)'**
+  String get durationAsc;
+
+  /// No description provided for @noApplicants.
+  ///
+  /// In en, this message translates to:
+  /// **'No Applicants'**
+  String get noApplicants;
+
+  /// No description provided for @confirmAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Accept'**
+  String get confirmAccept;
+
+  /// No description provided for @playExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Explain'**
+  String get playExplain;
+
+  /// No description provided for @serviceTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Service transactions'**
+  String get serviceTran;
+
+  /// No description provided for @mysteryTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery transactions'**
+  String get mysteryTran;
+
+  /// No description provided for @dealTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal transactions'**
+  String get dealTran;
+
+  /// No description provided for @membershipReg.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership registration'**
+  String get membershipReg;
+
+  /// No description provided for @postSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Success'**
+  String get postSuccess;
+
+  /// No description provided for @postFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Failed'**
+  String get postFailed;
+
+  /// No description provided for @saveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'save Success'**
+  String get saveSuccess;
+
+  /// No description provided for @notCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the order taker does not complete the task, the application is not completed.'**
+  String get notCompleteTip;
+
+  /// No description provided for @cancelDealTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the task is wrong or there is a problem with cooperation, the task can be canceled.'**
+  String get cancelDealTip;
+
+  /// No description provided for @cancelOrderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the order is wrong or there is a cooperation problem, the order can be canceled'**
+  String get cancelOrderTip;
+
+  /// No description provided for @canceledApply.
+  ///
+  /// In en, this message translates to:
+  /// **'You have canceled your application'**
+  String get canceledApply;
+
+  /// No description provided for @payFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmation failed, please contact customer service'**
+  String get payFailedTip;
+
+  /// No description provided for @acceptCompleteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has accepted the completion of the task'**
+  String get acceptCompleteTip;
+
+  /// No description provided for @changeToPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The task status has changed to Pending Evaluation'**
+  String get changeToPending;
+
+  /// No description provided for @itemFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Finished'**
+  String get itemFinished;
+
+  /// No description provided for @rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rating;
+
+  /// No description provided for @applySuccessTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Application submitted successfully! Waiting for review'**
+  String get applySuccessTip;
+
+  /// No description provided for @applyFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Application failed! Unknown error'**
+  String get applyFailedTip;
+
+  /// No description provided for @itemRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The project has been taken off the shelves'**
+  String get itemRemoved;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Failed'**
+  String get loadFailed;
+
+  /// No description provided for @withdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get withdrawal;
+
+  /// No description provided for @completedOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Finished'**
+  String get completedOrder;
+
+  /// No description provided for @notCompleteOrderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the order taker does not complete the order, the application is not completed.'**
+  String get notCompleteOrderTip;
+
+  /// No description provided for @reviewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Account'**
+  String get reviewAccount;
+
+  /// No description provided for @accountBannedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been blocked, details below. If you have any questions, please contact customer service. '**
+  String get accountBannedTip;
+
+  /// No description provided for @accountBannedTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been disabled, details are as follows:'**
+  String get accountBannedTip2;
+
+  /// No description provided for @known.
+  ///
+  /// In en, this message translates to:
+  /// **'Known'**
+  String get known;
+
+  /// No description provided for @cancellationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful cancellation'**
+  String get cancellationSuccess;
+
+  /// No description provided for @deleteItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Item'**
+  String get deleteItem;
+
+  /// No description provided for @sureDeleteItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Sure to delete an item? This action cannot be reversed.'**
+  String get sureDeleteItem;
+
+  /// No description provided for @dealerNoRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not respond after the timeout, the system will automatically confirm the completion of the order.'**
+  String get dealerNoRespondTip2;
+
+  /// No description provided for @doerNoRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not respond after the timeout, the system will automatically confirm that the order failed.'**
+  String get doerNoRespondTip2;
+
+  /// No description provided for @dealerWaitingRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait patiently for the taker to respond, if the taker does not respond after the timeout, the system will automatically confirm the order failure.'**
+  String get dealerWaitingRespondTip2;
+
+  /// No description provided for @doerWaitingRespondTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait patiently for the buyer to respond, if the buyer does not respond after the timeout, the system will automatically confirm the order completion.'**
+  String get doerWaitingRespondTip2;
+
+  /// No description provided for @doerAgreeNotCompleteTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptance means the order is not completed and therefore no order fee will be charged'**
+  String get doerAgreeNotCompleteTip2;
+
+  /// No description provided for @dealerAgreeNotCompleteTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept confirms the order completion on your behalf'**
+  String get dealerAgreeNotCompleteTip2;
+
+  /// No description provided for @emptyChatTip.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat history yet, go say hello'**
+  String get emptyChatTip;
+
+  /// No description provided for @contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contact;
+
+  /// No description provided for @timeTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Transaction'**
+  String get timeTran;
+
+  /// No description provided for @newMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'new Message'**
+  String get newMessage;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

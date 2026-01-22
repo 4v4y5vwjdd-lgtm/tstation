@@ -1,8 +1,11 @@
 
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/mystery_deal_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
@@ -29,17 +32,21 @@ class MysteryApi {
   static const _getMyDealsPath = '$_basePath/getMyDeals';
   static const _getDealByIdPath = '$_basePath/getMysteryDealById';
   static const _checkLimitPath = '$_basePath/check-limit';
+  static const _hasMysteryPath = '$_basePath/hasMystery';
+  static const _detailsByMysteryId = '$_basePath/mysteryByMysteryId';
+  static const _reportMysteryPath = '/api/report/mystery';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
   static Future<int> postDeal(RequestBody body) {
+    body['country_code'] = AppLocalization.currentCountryCode;
     return  _requestMysteryDeal(_postPath, body);
   }
 
   /// 保存到草稿
   /// save to draft
   static Future<int> draftDeal(RequestBody body) {
-
+    body['country_code'] = AppLocalization.currentCountryCode;
     return  _requestMysteryDeal(_draftPath, body);
   }
 
@@ -88,9 +95,9 @@ class MysteryApi {
     var res = await Api().delete(path: _deleteDealPath + id.toString());
 
     if(res?.success ?? false){
-      AppToast.success(res?.message ?? '');
+      /*AppToast.success(res?.message ?? '');*/
     }else{
-      AppToast.alert(res?.message ?? '');
+      // AppToast.alert(res?.message ?? '');
     }
   }
 
@@ -98,7 +105,7 @@ class MysteryApi {
   static Future<MysteryDeal> publishDeal(RequestBody request) async{
     var res = await Api().post(path: _publishDealPath, payload: request);
     if(!(res?.success ?? false)){
-      AppToast.alert(res?.message ?? '');
+      // AppToast.alert(res?.message ?? '');
       throw Exception(res?.message);
     }else{
       final deal = MysteryDeal.fromJson(res!.data!['mysteryDeal']);
@@ -118,7 +125,7 @@ class MysteryApi {
       payload: body,
     );
     if (res?.success ?? false) {
-      AppToast.success(res?.message ?? '');
+      // AppToast.success(res?.message ?? '');
     } else {
       throw Exception(res?.message);
     }
@@ -127,10 +134,11 @@ class MysteryApi {
   Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
     var res = await Api().get(path: _unpublishPath + id.toString());
     if(!(res?.success ?? false)){
+      AppToast.alert(L10n.of(context)!.unknownError);
       return false;
     }else{
       if(context.mounted) {
-        AppToast.success(L10n.of(context)!.published);
+        AppToast.success(L10n.of(context)!.unpublished);
       }
       return true;
     }
@@ -145,7 +153,7 @@ class MysteryApi {
     };
     var res = await  Api().post(path: _priceUpdatePath, payload: body);
     if(res?.success ?? false){
-      AppToast.success(res?.message ?? '');
+      // AppToast.success(res?.message ?? '');
     }else{
       AppToast.alert(res?.message ?? '');
     }
@@ -169,7 +177,16 @@ class MysteryApi {
   static Future<MysteryDeal?> getMysteryDetails({required int id}) async {
     final res = await Api().get(path: '$_getMysteryDetailsPath/$id');
     if (res?.success ?? false) {
-      // GetIt.instance.get<Logger>().d(res!.data!['id']);
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
+    }
+    return null;
+  }
+  static Future<MysteryDeal?> hasMystery() async {
+    final res = await Api().get(path: _hasMysteryPath);
+    if (res?.success ?? false) {
+      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
+      if(res!.data!['mysteryDeal'] == null) return null;
       return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }
     return null;
@@ -215,8 +232,69 @@ class MysteryApi {
     }
   }
 
+  static Future<MysteryDeal> getDealByMysteryId({required String id}) async{
+    var res = await Api().get(path: '$_detailsByMysteryId/$id');
+    if (res?.success ?? false) {
+      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
+    }else{
+      throw Exception(res?.message);
+    }
+  }
+
   static Future<DealResponse?> checkLimit() async{
     return await Api().get(path: _checkLimitPath);
+  }
+
+  // 根据id列表获取mysteryDeal
+  static Future<PaginatedData<List<MysteryDeal>>?> getDealsByIds( {
+    required List<dynamic> ids, required int page}) async{
+    Map<String, dynamic> payload = {
+      'ids': ids,
+      'page': page
+    };
+    var res = await Api().post(
+      path: '$_getDealsPath/ids',
+      payload: payload,
+    );
+    if(res?.success ?? false){
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
+      return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
+          [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
+      );
+    }else{
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+
+
+  static Future<bool> reportMystery({
+    required int id,
+    int? userId,
+    String? comment,
+    required String reasonId,
+    List<String>? images,
+  }) async {
+    try {
+      var res = await Api().post(path:_reportMysteryPath, payload: {
+        'id': id,
+        'reporter_id': userId,
+        'comment': comment,
+        'reasons': reasonId,
+        'images': images,
+      });
+      if (res?.success ?? false) {
+        AppToast.success(res?.message ?? '');
+        return true;
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return false;
+      }
+    } on TimeoutException catch (_) {
+      AppToast.alert('Timeout');
+      return false;
+    }
   }
 
 }

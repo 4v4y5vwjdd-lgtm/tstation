@@ -17,6 +17,7 @@ import '../../../models/order.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
+import '../enums/mystery_order_status.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
@@ -24,6 +25,7 @@ import '../models/app_language.dart';
 import '../models/cancellation.dart';
 import '../models/mystery_deal.dart';
 import '../models/mystery_order.dart';
+import '../models/mystery_payment.dart';
 import '../models/not_completed.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
@@ -33,11 +35,13 @@ import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_debate_api.dart';
+import '../screens/order/apis/mystery_order_api.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/user_profile/deal_record/all_record_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
 import '../screens/user_profile/deal_record/cancel_deal_screen.dart';
 import '../screens/user_profile/deal_record/do_deal_records_screen.dart';
+import '../screens/user_profile/deal_record/do_mystery_screen.dart';
 import '../screens/user_profile/deal_record/not_complete_screen.dart';
 import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../screens/user_profile/deal_record/post_mystery_screen.dart';
@@ -47,8 +51,11 @@ import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
+import '../screens/user_profile/mystery_deal_record/cancel_mystery_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_all_record.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
+import '../screens/user_profile/mystery_deal_record/mystery_not_complete_screen.dart';
+import '../screens/user_profile/mystery_deal_record/waiting_mystery_screen.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
@@ -56,6 +63,7 @@ import '../widgets/navigation.dart';
 import '../widgets/payment_selection_sheet.dart';
 import '../widgets/screen/view_order_screen.dart';
 
+import 'common.dart';
 import 'location.dart';
 import 'payment_handler.dart';
 
@@ -1440,11 +1448,13 @@ void applyConfirmationDialog({
 void deleteDealsDialog(
     {required BuildContext context,
     required VoidCallback cannelPressed, // 取消事件
-    required VoidCallback confirmPressed // 确认事件
+    required VoidCallback confirmPressed, // 确认事件
+      String? title,
+      String? msg
     }) {
   Dialogs.materialDialog(
     context: context,
-    title: L10n.of(context)!.deleteDeal,
+    title: title ?? L10n.of(context)!.deleteDeal,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
@@ -1452,7 +1462,7 @@ void deleteDealsDialog(
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
-    msg: L10n.of(context)!.sureDelete,
+    msg: msg ??  L10n.of(context)!.sureDelete,
     msgAlign: TextAlign.center,
     actions: [
       Row(
@@ -1941,6 +1951,157 @@ void dealDisputeDialog({
   );
 }
 
+// 处理盲盒提出取消
+void mysteryDisputeDialog({
+  required MysteryOrder order,
+  required Partner partner,
+  required bool isOwner,
+  required bool notComplete,
+  required BuildContext context,
+}) {
+  final User user = GetIt.instance.get<User>();
+  Dialogs.materialDialog(
+    context: context,
+    title: (notComplete && isOwner)
+        ? '${L10n.of(context)!.propose}${L10n.of(context)!.notComplete}'
+        : L10n.of(context)!.proposeCancelDeal,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msg: (notComplete && isOwner)
+        ? L10n.of(context)!.sureNotComplete
+        : '${L10n.of(context)!.cancelDealConfirm}\n${L10n.of(context)!.cancelDealRecordTip}',
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.error,
+              ),
+              onPressed: () async {
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                  final newOrder = await MysteryOrderApi.getOrderById(orderId: order.id);
+                  if(!context.mounted)return;
+                  if(newOrder.orderStatus == MysteryOrderStatus.rate.id){
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cannotCancel,
+                      msg: L10n.of(context)!.dealerConfirmed,
+                      buttonText: isOwner
+                          ? L10n.of(context)!.checkNow
+                          : L10n.of(context)!.goToReview,
+                      onDismissed: () {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => isOwner ? PostMysteryScreen(tabIndex: 3)
+                            : DoMysteryScreen(tabIndex: 3),
+                          ),
+                        );
+                      },
+                    );
+                  }else if(newOrder.orderStatus == MysteryOrderStatus.confirm.id){
+                    genericDialog(
+                      context: context,
+                      title: L10n.of(context)!.cannotCancel,
+                      msg: L10n.of(context)!.doerFinished,
+                      buttonText: isOwner
+                          ? L10n.of(context)!.checkNow
+                          : L10n.of(context)!.goToReview,
+                      onDismissed: () async{
+                        final payment = await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
+                        if(!context.mounted)return ;
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => WaitingMysteryScreen(
+                              order: newOrder,
+                              partner: partner,
+                              isApplicant: !isOwner,
+                              payment: payment,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  }else if(newOrder.orderStatus == MysteryOrderStatus.cancel.id){
+                    // TODO 已取消界面
+                  }else{
+                    if((notComplete && isOwner)){
+                      final res = await Future.wait([
+                        MysteryApi.getDealById(id: newOrder.mysteryId),
+                        MysteryPayment.fetchPaymentDetails(orderId: newOrder.id)
+                      ]);
+                      final deal = res[0] as MysteryDeal;
+                      final payment = res[1] as MysteryPayment;
+                      if(context.mounted){
+                        Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
+                            MysteryNotCompleteScreen(
+                              deal: deal,
+                              order: newOrder,
+                              payment: payment
+                            )
+                        ));
+                      }
+                    }else{
+                      final payment = await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
+                      if(context.mounted){
+                        Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
+                            CancelMysteryScreen(order: newOrder,
+                              isOwner: isOwner,
+                              partner: partner,
+                              payment:payment,
+                            ),
+                        ));
+                      }
+                    }
+                  }
+                }
+              },
+              child: Text(
+                L10n.of(context)!.confirm,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
 void showNoInternetDialog({
   Function()? action,
   required BuildContext context,
@@ -2081,6 +2242,7 @@ void languageSwitch(BuildContext context) {
                           AppLocalization.getCurrentLocale(context);
                     });
                     lstorage.write(key: 'lang', value: lang.locale);
+                    User.updateLocale(parseLocale(lang.locale));
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
                         builder: (context) => const DealAppLayout(index: 0),
@@ -2807,7 +2969,7 @@ void mysteryAcceptReplyDialog({
       fontWeight: FontWeight.w600,
     ),
     msg:
-        '*${isOwner ? L10n.of(context)!.dealerAgreeNotCompleteTip : L10n.of(context)!.doerAgreeNotCompleteTip}',
+        '*${isOwner ? L10n.of(context)!.doerAgreeNotCompleteTip2 : L10n.of(context)!.dealerAgreeNotCompleteTip2}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
@@ -2898,11 +3060,13 @@ void mysteryAcceptReplyDialog({
                       return;
                     }
                     context.loaderOverlay.show();
+
                     await MysteryDebateApi.reply(
                       orderId: order.id,
                       agree: 1,
                       password: controller.text,
                     ).then((notCompleted) async {
+                      final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
                       await MysteryApi.getDealById(id: order.mysteryId)
                           .then((deal) {
                         if (context.mounted) {
@@ -2918,6 +3082,7 @@ void mysteryAcceptReplyDialog({
                                       order: order,
                                       isOwner: isOwner,
                                       notCompleted: notCompleted,
+                                payment: payment,
                                     ),
                             ),
                           );
@@ -3028,7 +3193,7 @@ void showPaymentVerifyDialog({
                     } else {
                       setDialogState(() {
                         isVerifying = false;
-                        errorMsg = response?.message ?? '密码错误';
+                        errorMsg = L10n.of(context)!.unknownError;
                       });
                       // 手动触发 Form 校验，使 validator 重新执行并显示 errorMsg
                       _formKey.currentState?.validate();

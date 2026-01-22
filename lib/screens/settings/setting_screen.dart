@@ -17,6 +17,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
+import '../../widgets/screen/web_screen.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 
 import '../user_profile/deal_record/legal_document_page.dart';
@@ -76,6 +77,49 @@ class _SettingScreenState extends State<SettingScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
+              // 貢獻值/推廣中心
+              if(_user.isLoggedIn)
+                Container(
+                  margin: const EdgeInsets.all(8),
+                  decoration: roundedBoxWithShadow,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(0, 0),
+                      splashFactory: NoSplash.splashFactory,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () async {
+                      final res = await Api().get(path: '/api/user/cvcenter');
+                      final url = res!.data!['url'];
+                      if(!context.mounted)return;
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => WebScreen(approvalUrl: url),
+                        ),
+                      );
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          L10n.of(context)!.cvCenter,
+                          style: TextStyle(
+                            color: AppColor.title,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          color: AppColor.paragraph,
+                          size: 16,
+                        )
+                      ],
+                    ),
+                  ),
+                ),
               if (_user.isLoggedIn)
                 Container(
                   margin: const EdgeInsets.all(8),
@@ -178,6 +222,48 @@ class _SettingScreenState extends State<SettingScreen> {
                           ],
                         ),
                       ),
+                      /*Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
+                      ),
+                      // 艺人认证
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () async {
+                          final res = await Api().get(path: '/api/user/artistVerify');
+                          final url = res!.data!['url'];
+                          if(!context.mounted)return;
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => WebScreen(approvalUrl: url),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(context)!.artistVerify,
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColor.paragraph,
+                              size: 16,
+                            )
+                          ],
+                        ),
+                      ),*/
                       Divider(
                         height: 0,
                         color: AppColor.paragraph,

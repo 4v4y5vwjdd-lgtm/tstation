@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../../models/translation.dart';
 import '../../../utils/toast.dart';
@@ -34,6 +35,7 @@ import 'user.dart';
 class Order {
   const Order({
     required this.id,
+    required this.dealId,
     required this.title,
     required this.priceHistory,
     required this.price,
@@ -107,6 +109,7 @@ class Order {
   final DateTime? startTime;
   final DateTime? cancelTime;
   final String? completedRemarks;
+  final String dealId;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
@@ -155,7 +158,7 @@ class Order {
               .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
               .firstOrNull
           : null,
-      tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty
+      tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty  || json['tags'] == '[]'
           ? []
           : (jsonDecode(json['tags']) as List).map<Tag>((e) => Tag(text: e)).toList(),
       verify: VerifyStatus.fromFieldName(json['verify']),
@@ -177,7 +180,9 @@ class Order {
       cancelTime: json['cancelled_at'] != null ? toUtc(json['cancelled_at']) : null,
       remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
       completedRemarks: json['completed_remarks'],
+      dealId: json['deal_id']
     );
+
   }
 
   /// Deal actions
@@ -216,6 +221,35 @@ class Order {
                 res!.data!['deals'],
                 [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
               );
+      } else {
+        AppToast.alert(res?.message ?? '');
+      }
+    } catch (e) {
+      if (context.mounted) AppToast.alert(L10n.of(context)!.unknownError);
+      return null;
+    }
+    return null;
+  }
+
+  static Future<Order?> getDealByDealId({
+    required BuildContext context,
+    required String? dealId,
+  }) async {
+    try {
+      if(dealId == null) {
+        return null;
+      }
+      Map<String, String> query;
+      query = {
+        'deal_id': dealId,
+      };
+
+      var res = await Api().get(
+        path: '/api/order/by-dealId',
+        queries: query,
+      );
+      if (res?.success ?? false) {
+        return Order.fromJson(res!.data!['deal']);
       } else {
         AppToast.alert(res?.message ?? '');
       }
@@ -669,6 +703,19 @@ class Order {
   }) async {
     var res = await Api().get(
       path: '/api/reply/reason/cancel/$id',
+    );
+    if (res?.success ?? false) {
+      return res?.data!['reason'];
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return [];
+    }
+  }
+  static Future<List<dynamic>> getMysteryCancellationReason({
+    required int id,
+  }) async {
+    var res = await Api().get(
+      path: '/api/reply/reason/cancel/mystery/$id',
     );
     if (res?.success ?? false) {
       return res?.data!['reason'];

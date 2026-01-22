@@ -1,0 +1,61 @@
+import 'package:flutter/cupertino.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
+import '../styles/color.dart';
+
+// 构建规则项
+Widget buildRuleItem(String index, String title, String content) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 16.0),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          index,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: AppColor.secondary.withOpacity(0.5),
+            fontFamily: 'monospace',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.title,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                content,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColor.paragraph,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+String parseLocale(String? locale){
+  // GetIt.instance.get<Logger>().i(locale);
+  if(locale == null || locale == 'zhHK') {
+    return 'zh-Hant';
+  }else{
+    return locale;
+  }
+}
+
+

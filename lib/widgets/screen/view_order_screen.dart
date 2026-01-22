@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -27,12 +29,15 @@ import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';
+import '../rule_detail_screen.dart';
 import '../small_icon_text_button.dart';
 import '../view_order_map.dart';
 
@@ -83,6 +88,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   List<PopupMenuEntry> popupMenuButtons = [];
   bool isFavorite = false;
   late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
+
+
   @override
   void initState() {
     Global.dealUpdateTime = widget.order.updateTime;
@@ -265,7 +272,36 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
               ],
             ),
           ),
-        ]
+        ],
+        const PopupMenuDivider(
+          height: 5,
+        ),
+        PopupMenuItem(
+          value: 5,
+          onTap: () {
+            final ruleTitle = Global.settings['deal_rules']?[PageComponent.title]
+                ?.get(AppLocalization.currentLocale!) ??'';
+            final details = Global.settings['deal_rules']?[PageComponent.details]
+                ?.get(AppLocalization.currentLocale!) ??'';
+            final rules = jsonDecode(details);
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) =>
+                    RuleDetailScreen(title: ruleTitle, rules: rules)));
+          },
+          child: Row(
+            children: [
+              Text.rich(TextSpan(children: [
+                TextSpan(
+                  text: L10n.of(context)!.playExplain,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ])),
+            ],
+          ),
+        ),
       ];
       popupMenuButtons.removeAt(0);
     });
@@ -275,10 +311,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final publisherStatementTitle = Global.settings['publisher_statement']?[PageComponent.title]
+    final ruleTitle = Global.settings['deal_rules']?[PageComponent.title]
         ?.get(AppLocalization.currentLocale!) ??'';
-    final publisherStatementContent = Global.settings['publisher_statement']?[PageComponent.details]
+    final details = Global.settings['deal_rules']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??'';
+    final rules = jsonDecode(details);
     return CustomWillPopScope(
       onWillPop: () async {
         setState(() {
@@ -953,7 +990,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           ),
                         ),
                       ],
-                      if(dotenv.env['APP_MODE'] == 'CN') ...[
+                      // if(dotenv.env['APP_MODE'] == 'CN')
                         Padding(
                           padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                           child: Row(
@@ -963,7 +1000,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    publisherStatementTitle,
+                                    ruleTitle,
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: AppColor.title,
@@ -972,16 +1009,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   const SizedBox(
                                     height: 5,
                                   ),
-                                  Text(
-                                    publisherStatementContent,
-                                    style: TextStyle(color: AppColor.paragraph),
-                                  )
+                                  Column(
+                                    children: rules.map<Widget>((rule){
+                                      return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
+                                    }).toList(),
+                                  ),
                                 ],
                               ),)
                             ],
                           ),
-                        )
-                      ],
+                        ),
                       if (hasMainFloatingButton || hasSecondaryButton)
                         SizedBox(
                           height: widget.btnDescription != null ? 100 : 65,
@@ -1062,23 +1099,15 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             const SizedBox(
                               width: 10,
                             ),
-                            /*SmallIconTextButton(
-                              onTap: () async {
-                                await Share.shareUri(
-                                  Uri(
-                                    scheme: 'https',
-                                    host: AppConnectivity.shareUrl,
-                                    path: 'deal/${widget.order.id}',
-                                  ),
-                                );
-                              },
+                            SmallIconTextButton(
+                              onTap: () => ShareUtil.shareOrder(context, order: widget.order),
                               text: L10n.of(context)!.share,
                               child: Icon(
                                 Icons.share,
                                 color: AppColor.primary,
                                 size: 20,
                               ),
-                            ),*/
+                            ),
                             const SizedBox(
                               width: 10,
                             ),

@@ -279,7 +279,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     ),
                     TitledTextFormField(
                       title: Text(
-                        L10n.of(context)!.photo,
+                        L10n.of(context)!.photoWithNumber(3),
                         style: TextStyle(
                           fontSize: 15,
                           color: AppColor.title,

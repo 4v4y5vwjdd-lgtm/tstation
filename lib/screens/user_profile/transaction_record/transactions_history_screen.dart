@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
@@ -15,6 +16,7 @@ import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
@@ -40,7 +42,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   int _page = 1;
   final ScrollController _scrollController = ScrollController();
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
-  TransactionType? selectedFilterType;
+  TransactionType? selectedFilterType = TransactionType.accept;
   bool filterDate = false;
 
   void _scrollListener() {
@@ -54,7 +56,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   }
 
   Future<void> _selectDate(BuildContext context, DateTime initialValue) async {
-    DateTime? picked;
+    DateTime? picked = initialValue;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -136,6 +138,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware widget
     } catch (e) {
+      GetIt.instance.get<Logger>().i(e.toString());
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
     }
   }
@@ -148,7 +151,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
       _isFetching = false;
       _page = 1;
     });
-    await _fetch();
+    await _fetch(type: selectedFilterType);
     _refreshController.refreshCompleted(resetFooterState: false);
   }
 
@@ -156,7 +159,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _fetch();
+      await _fetch(type: selectedFilterType);
       setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });
@@ -207,7 +210,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                         enablePullUp: true,
                         onRefresh: _refresh,
                         onLoading: () {
-                          _fetch();
+                          _fetch(type: selectedFilterType);
                         },
                         footer: customFooter(
                           hide: !_canScroll || _transactions.isEmpty,
@@ -229,46 +232,50 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                   const SizedBox(
                                     height: 5,
                                   ),
-                                  Text(
-                                    '\$${_user.balance.toString()}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      TextButton(
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.zero,
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          minimumSize: Size.zero,
-                                        ),
-                                        onPressed: () {},
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            border: Border.all(color: AppColor.secondary),
-                                            borderRadius: BorderRadius.circular(5),
-                                          ),
-                                          child: Text(
-                                            L10n.of(context)!.withdraw,
-                                            style: TextStyle(
-                                              color: AppColor.secondary,
-                                              fontSize: 14,
-                                            ),
-                                          ),
+                                      Text(
+                                        formatPrice2(price: _user.balance),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 18,
                                         ),
                                       ),
                                       const SizedBox(
-                                        width: 5,
+                                        height: 5,
                                       ),
-                                      TextButton(
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          TextButton(
+                                            style: TextButton.styleFrom(
+                                              padding: EdgeInsets.zero,
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              minimumSize: Size.zero,
+                                            ),
+                                            onPressed: () {},
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                border: Border.all(color: AppColor.secondary),
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              child: Text(
+                                                L10n.of(context)!.withdraw,
+                                                style: TextStyle(
+                                                  color: AppColor.secondary,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 5,
+                                          ),
+                                          /*TextButton(
                                         onPressed: () {},
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
@@ -290,7 +297,9 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                             ),
                                           ),
                                         ),
-                                      ),
+                                      ),*/
+                                        ],
+                                      )
                                     ],
                                   )
                                 ],
@@ -302,7 +311,8 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                               child: ListView(
                                 scrollDirection: Axis.horizontal,
                                 children: [
-                                  TextButton(
+                                  // 全部
+                                  /*TextButton(
                                     onPressed: () {
                                       if (!filterDate && selectedFilterType == null) {
                                         return;
@@ -338,7 +348,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ),*/
                                   const SizedBox(
                                     width: 5,
                                   ),

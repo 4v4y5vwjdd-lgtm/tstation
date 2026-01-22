@@ -9,15 +9,19 @@ import 'package:share_plus/share_plus.dart';
 import '../../../config/definition.dart';
 import '../../../enums/applicant_type.dart';
 import '../../../enums/mystery_order_status.dart';
+import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/tag.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../../../utils/share_util.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/small_icon_text_button.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -26,6 +30,7 @@ import '../deal_record/application_selection/mystery_accept_screen.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
+import 'mystery_finish_screen.dart';
 import 'mystery_not_complete_screen.dart';
 GetIt _getIt = GetIt.instance;
 class MysteryOrderDetailScreen extends StatefulWidget {
@@ -33,12 +38,14 @@ class MysteryOrderDetailScreen extends StatefulWidget {
   final MysteryDeal deal;
   final bool isPublisher; // true = 当前用户是发布者 → 显示申请人信息
   final bool? isFavorite;
+  final List<Widget>? actions;
   const MysteryOrderDetailScreen({
     super.key,
     required this.order,
     required this.isPublisher,
     this.isFavorite,
     required this.deal,
+    this.actions,
   });
   @override
   State<StatefulWidget> createState() => _MysteryOrderDetailScreenState();
@@ -69,7 +76,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Image.asset(
-          dotenv.env['APP_ICON']!,
+          dotenv.env['APP_ICON'] ?? 'assets/images/icon_108x108.png',
           width: 35,
           height: 35,
           errorBuilder: (context, error, stackTrace) => Image.asset(
@@ -199,7 +206,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '盲盒時薪', // "赏金"
+                                L10n.of(context)!.price, // "赏金"
                                 style: TextStyle(
                                   color: AppColor.title,
                                   fontSize: 16,
@@ -207,10 +214,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                priceFormat(
-                                  context: context,
+                                formatPrice2(
                                   price: widget.order.price,
-                                  locale: AppLocalization.currentLocale!,
                                 ),
                                 style: TextStyle(
                                   fontSize: 24,
@@ -244,8 +249,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                         children: [
                           _buildInfoRow(
                             icon: Icons.group,
-                            label: L10n.of(context)!.participants,
-                            value: '${widget.order.applicantCount} 人',
+                            label: L10n.of(context)!.servicePeoples,
+                            value: L10n.of(context)!.personUnit(widget.order.applicantCount),
                             highlight: true,
                           ),
                           const Padding(
@@ -254,8 +259,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                           ),
                           _buildInfoRow(
                             icon: Icons.access_time_filled,
-                            label: '服务时长',
-                            value: '${widget.order.applicantTime}小时',
+                            label: L10n.of(context)!.serviceDuration,
+                            value: L10n.of(context)!.hourUnit(widget.order.applicantTime),
                           ),
                           // _buildInfoRow(
                           //   icon: Icons.account_circle,
@@ -267,24 +272,81 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                             child: Divider(height: 1),
                           ),
                           _buildInfoRow(
-                            icon: Icons.person,
-                            label: widget.isPublisher
-                                ? L10n.of(context)!.doer
-                                : L10n.of(context)!.dealer,
-                            value: !widget.isPublisher
-                                ? widget.deal.owner?.username ?? ''
-                                : widget.order.applicant!.username,
+                            icon: Icons.account_circle,
+                            label: L10n.of(context)!.serviceForm,
+                            value: ServiceType.fromId( widget.order.serviceType).getLocalizedLabel(context)
                           ),
                         ],
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                    if (widget.deal.tags != null && widget.deal.tags!.isNotEmpty)...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
+                              child: Wrap(
+                                runSpacing: 0,
+                                spacing: 8,
+                                children: List.generate(
+                                  widget.deal.tags?.length ?? 0,
+                                      (index) {
+                                    Tag tag = widget.deal.tags![index];
+                                    return GestureDetector(
+                                      onTap: () {
+                                        /*Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => SearchResultScreen(
+                                                onFilter: () {
+                                                  Navigator.of(context).pushAndRemoveUntil(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => DealAppLayout(
+                                                        index: 1,
+                                                        tags: [tag],
+                                                      ),
+                                                    ),
+                                                        (route) => false,
+                                                  );
+                                                },
+                                                query: SearchQuery(
+                                                  tags: [tag],
+                                                  radius: 0,
+                                                  sortingOptions: Map.fromIterable(
+                                                    SortingOption.values,
+                                                    value: (e) => SortingOrder.none,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          );*/
+                                      },
+                                      child: Text(
+                                        '#${tag.text}',
+                                        style: TextStyle(
+                                          color: AppColor.secondary,
+                                          fontSize: 15,
+                                        ),
+                                        strutStyle: const StrutStyle(
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10,)
+                    ],
 
                     // 5. 详细内容
                     _buildFullContentSection(widget.order),
 
-                    // 底部留白，给 FloatingActionButton 腾位置
                     const SizedBox(height: 100),
                   ],
                 ),
@@ -328,8 +390,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                       }
                     },
                     text: !widget.isPublisher
-                        ? L10n.of(context)!.dealer2
-                        : L10n.of(context)!.doer2,
+                        ? L10n.of(context)!.doer2
+                        : L10n.of(context)!.dealer2,
                     child: Icon(
                       Icons.person_outline,
                       color: AppColor.primary,
@@ -337,22 +399,14 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                   ),
                   const SizedBox(width: 10),
                   /*SmallIconTextButton(
-                    onTap: () async {
-                      await Share.shareUri(
-                        Uri(
-                          scheme: 'https',
-                          host: AppConnectivity.shareUrl,
-                          path: 'mysteryDeal/${widget.deal.id}',
-                        ),
-                      );
-                    },
+                    onTap: () => ShareUtil.shareService(context, deal: widget.deal),
                     text: L10n.of(context)!.share,
                     child: Icon(
                       Icons.share,
                       color: AppColor.primary,
                       size: 20,
                     ),
-                  ),*/
+                  ),
                   const SizedBox(width: 10),
                   if (widget.isFavorite != null) ...[
                     SmallIconTextButton(
@@ -382,15 +436,18 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                       ),
                     ),
                     const SizedBox(width: 10),
-                  ],
+                  ],*/
 
                   // --- 右侧：可扩展的操作按钮组（平均分配剩余空间）---
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final status = MysteryOrderStatus.fromId(widget.order.orderStatus!);
-                        final buttonCount = _buildActions(status).length;
+
+                        final actionWidgets = widget.actions ?? [];
+                        final buttonCount = actionWidgets.length;
+
                         if (buttonCount == 0) return const SizedBox();
+
 
 
                         const spacing = 8.0;
@@ -400,7 +457,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
 
                         return Row(
                           children: List.generate(buttonCount, (index) {
-                            final button = _buildActions(status)[index];
+                            final button = actionWidgets[index];
                             return SizedBox(
                               width: buttonWidth,
                               child: button,
@@ -419,7 +476,6 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
     );
   }
 
-  // --- 完整内容区域（申请说明 + 特殊要求）---
   Widget _buildFullContentSection(MysteryOrder order) {
     final hasContent = (order.applicantContent?.isNotEmpty ?? false);
     final hasRequire = (order.applicantRequire?.isNotEmpty ?? false);
@@ -428,59 +484,57 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
       return const SizedBox.shrink();
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '任务内容',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColor.title),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF9F9F9),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (hasContent) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.description_outlined, size: 16, color: Colors.grey),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        order.applicantContent!,
-                        style: const TextStyle(fontSize: 14, height: 1.5),
-                      ),
-                    ),
-                  ],
-                ),
-                if (hasRequire) const SizedBox(height: 12),
-              ],
-              if (hasRequire) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.warning_amber_rounded, size: 16, color: AppColor.warning),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '特殊要求: ${order.applicantRequire}',
-                        style: TextStyle(fontSize: 14, color: AppColor.warning, height: 1.5),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child:  Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // --- 申请内容部分 ---
+          if (hasContent) ...[
+            Text(
+              L10n.of(context)!.content, // "内容"
+              style:  TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.primary
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              order.applicantContent!,
+              style:  TextStyle(
+                fontSize: 14,
+                height: 1.6,
+                color: AppColor.primary,
+              ),
+            ),
+            if (hasRequire) const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+            ),
+          ],
+
+          // --- 特殊要求部分 ---
+          if (hasRequire) ...[
+            Text(
+              L10n.of(context)!.require, // "要求"
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.error
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              order.applicantRequire!,
+              style: TextStyle(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: AppColor.error.withValues(alpha: 0.9)
+              ),
+            ),
+          ],
+        ],
+      )
     );
   }
   Widget _buildInfoRow({
@@ -491,11 +545,11 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
   }) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: Colors.grey[600]),
+        Icon(icon, size: 20, color: AppColor.paragraph),
         const SizedBox(width: 8),
         Text(
           label,
-          style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+          style: TextStyle(fontSize: 14, color: AppColor.paragraph),
         ),
         const Spacer(),
         Text(
@@ -503,99 +557,10 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: highlight ? Colors.black87 : Colors.grey[800],
+            color: highlight ? Colors.black87 : AppColor.paragraph,
           ),
         ),
       ],
-    );
-  }
-
-  List<Widget> _buildActions(MysteryOrderStatus status){
-    if(status == MysteryOrderStatus.applying){
-      return [];
-    }
-    else if(status == MysteryOrderStatus.executing){
-      if(widget.isPublisher){
-        return [
-          _buildButton('确认完成', () async{
-            context.loaderOverlay.show();
-            try{
-              final newOrder = await MysteryOrderApi.finished(orderId: widget.order.id);
-              if(newOrder != null && mounted){
-                Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (context)=> const PostMysteryScreen(tabIndex: 2))
-                );
-              }
-            }finally {
-              if (mounted) context.loaderOverlay.hide();
-            }
-          })
-        ];
-      }
-      else{
-        return [];
-      }
-    }
-    else if(status == MysteryOrderStatus.settlement){
-      if(widget.isPublisher) {
-        return [];
-      } else{
-        return [
-          _buildButton('爭議', (){
-            Navigator.of(context).push(
-                MaterialPageRoute(
-                builder: (context) => MysteryNotCompleteScreen(
-                    order: widget.order, deal: widget.deal)));
-          }),
-          _buildButton('結算', (){
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) =>  MysteryAcceptScreen(order: widget.order, partner: widget.order.owner!),
-              ),
-            );
-          })
-
-        ];
-      }
-    }
-    else if(status == MysteryOrderStatus.applying){
-      if(!widget.isPublisher){
-        return [
-          _buildButton('取消申請', () async{
-            try{
-              context.loaderOverlay.show();
-              await MysteryOrderApi.cancelApply(orderId: widget.order.id);
-              if(mounted){
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder:
-                  (context) => const DoMysteryScreen(tabIndex: 0,))
-                );
-              }
-            }catch(e){
-              AppToast.alert('取消申請失敗');
-            }finally{
-              if(mounted)context.loaderOverlay.hide();
-            }
-          })
-        ];
-      }else{
-        return [];
-      }
-    }
-    else{
-      return [];
-    }
-  }
-  Widget _buildButton(String text, VoidCallback onPressed){
-    return FloatingActionButton.extended(
-      heroTag: null,
-      elevation: 0,
-      highlightElevation: 0,
-      backgroundColor: Colors.black,
-      foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-      label: Text(text),
-      onPressed: onPressed
     );
   }
 }

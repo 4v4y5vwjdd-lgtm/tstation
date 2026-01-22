@@ -55,4 +55,24 @@ class MysteryFavoritesApi{
     }
   }
 
+  static Future<bool> massRemoveFavorites({required List<String> ids}) async {
+    try {
+      List<int> idList = ids.map<int>((e) => int.parse(e)).toList();
+      var res = await Api().delete(
+        path: '/api/mystery_favorites/favorites',
+        payload: {
+          'ids':idList
+        }
+      );
+      if (res?.success ?? false) {
+        AppToast.success(res!.message);
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      _logger.e(e.toString(), error: e);
+      return false;
+    }
+  }
 }

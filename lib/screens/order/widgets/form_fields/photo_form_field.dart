@@ -95,7 +95,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
     try {
       // 1. 获取临时目录
       Directory tempDir = await getTemporaryDirectory();
-      String filename = "${DateTime.now().millisecondsSinceEpoch}";
+      String filename = '${DateTime.now().millisecondsSinceEpoch}';
       String extension = path.extension(pickedFile.path).replaceFirst('.', '');
       if (extension.isEmpty) extension = 'jpg'; // 兜底方案
 

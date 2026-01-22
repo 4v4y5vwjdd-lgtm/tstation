@@ -123,7 +123,7 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
           },
         ),
         title: Text(
-         L10n.of(context)!.sellMystery2,
+         L10n.of(context)!.postService,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -191,7 +191,7 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
 
   Widget? getWidgetByStatus(MysteryDeal deal){
     if(deal.statusId == MysteryDealStatus.post.id){
-      return MysteryApplicantsScreen(deal: deal,);
+      return PostMysteryScreen(tabIndex: 1);
     }else if(deal.statusId == MysteryDealStatus.pending.id){
       return const PostMysteryScreen(tabIndex: 0);
     }else{ // 已下架

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -6,10 +7,12 @@ import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../main.dart';
 import '../../models/app_language.dart';
+import '../../models/user.dart';
 import '../../services/local_storage.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 
@@ -96,18 +99,17 @@ class LanguageScreen extends StatelessWidget {
                                     splashFactory: NoSplash.splashFactory,
                                     foregroundColor: Colors.white,
                                   ),
-                                  onPressed: () {
+                                  onPressed: () async {
                                     // 提示并设置语言
                                     AppToast.success(L10n.of(context)!.langUpdated);
                                     DealApp.setLocale(context, locale);
-
                                     // 状态同步
                                     WidgetsBinding.instance.addPostFrameCallback((_) {
                                       AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
                                     });
-
                                     // 持久化存储
                                     lstorage.write(key: 'lang', value: lang.locale);
+                                    User.updateLocale(parseLocale(lang.locale));
                                     Navigator.of(context).pop();
                                   },
                                   child: Row(

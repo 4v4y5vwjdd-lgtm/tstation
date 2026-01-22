@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
 import '../../../models/translation.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
@@ -58,7 +59,7 @@ class LegalDocumentPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('加载失败'),
+                   Text(L10n.of(context)!.loadFailed),
                   TextButton(
                     onPressed: () {
                       // 简单强制刷新的方案
@@ -66,7 +67,7 @@ class LegalDocumentPage extends StatelessWidget {
                         builder: (_) => LegalDocumentPage(title: title, remark: remark),
                       ));
                     },
-                    child: const Text('重试'),
+                    child:  Text(L10n.of(context)!.retry),
                   ),
                 ],
               ),
@@ -75,9 +76,8 @@ class LegalDocumentPage extends StatelessWidget {
 
           final details = snapshot.data!;
 
-          // 使用 SafeArea 保护内容区域
+
           return SafeArea(
-            // top: false, // 如果你希望内容一直延伸到状态栏下方，可以设为 false
             child: ScrollConfiguration(
               behavior: DisableScrollGlow(),
               child: SingleChildScrollView(
@@ -85,7 +85,6 @@ class LegalDocumentPage extends StatelessWidget {
                   padding: const EdgeInsets.all(12.0),
                   child: LayoutBox(
                     child: Padding(
-                      // 这里保留了你原有的底部 Padding，配合 SafeArea 会更安全
                       padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
                       child: Column(
                         children: [

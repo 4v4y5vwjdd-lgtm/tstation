@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
@@ -17,6 +19,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -29,6 +32,7 @@ import '../mystery_deal_record/mystery_not_complete_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_payment_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
+import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import 'universal_order_detail_page.dart';
 
@@ -62,7 +66,6 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     });
   }
 
-  // 模拟 API 请求 (带分页)
   Future<List<MysteryOrder>> _fetchApi(int page) async {
     final res = await MysteryOrderApi.getMyOrdersByStatus(status:widget.status, page:page);
     if(res == null){
@@ -75,16 +78,16 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   // 下拉刷新逻辑
   void _onRefresh() async {
     try {
-      _page = 1; // 重置页码
+      _page = 1;
       var newData = await _fetchApi(_page);
 
       if (mounted) {
         setState(() {
-          _dataList = newData; // 覆盖旧数据
+          _dataList = newData;
         });
-        _refreshController.refreshCompleted(); // 结束刷新状态
+        _refreshController.refreshCompleted();
 
-        // 重置上拉加载的状态（如果之前显示“没有更多”，刷新后需要重置为“还可以加载”）
+
         _refreshController.resetNoData();
       }
     } catch (e) {
@@ -100,13 +103,12 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
 
       if (mounted) {
         if (newData.isEmpty) {
-          // 如果没有新数据，告诉控制器“没有更多数据了”
           _refreshController.loadNoData();
         } else {
           setState(() {
-            _dataList.addAll(newData); // 追加数据
+            _dataList.addAll(newData);
           });
-          _refreshController.loadComplete(); // 结束加载状态
+          _refreshController.loadComplete();
         }
       }
     } catch (e) {
@@ -117,43 +119,18 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
     return SmartRefresher(
-      enablePullDown: true, // 开启下拉刷新
-      enablePullUp: true,   // 开启上拉加载
+      enablePullDown: true,
+      enablePullUp: true,
       controller: _refreshController,
       onRefresh: _onRefresh,
       onLoading: _onLoading,
-      // 自定义头部 (可选)
-      header: const ClassicHeader(
-        idleText: "下拉刷新",
-        releaseText: "松开刷新",
-        refreshingText: "正在刷新...",
-        completeText: "刷新完成",
-      ),
-      // 自定义底部 (可选)
-      footer: CustomFooter(
-        builder: (BuildContext context, LoadStatus? mode) {
-          Widget body;
-          if (mode == LoadStatus.idle) {
-            body = const Text("上拉加载更多");
-          } else if (mode == LoadStatus.loading) {
-            body = const CircularProgressIndicator();
-          } else if (mode == LoadStatus.failed) {
-            body = const Text("加载失败！点击重试！");
-          } else if (mode == LoadStatus.canLoading) {
-            body = const Text("松手加载更多");
-          } else {
-            body = const Text("--- 我是有底线的 ---");
-          }
-          return SizedBox(
-            height: 55.0,
-            child: Center(child: body),
-          );
-        },
-      ),
+
+      header: customHeader(),
+
+      footer: customFooter(),
       child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),// 强制可以滚动
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         itemCount: _dataList.length,
         separatorBuilder: (c, i) => const SizedBox(height: 16),
@@ -163,7 +140,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             isPublisher: false,
             actionButtons:
                 _buildActionButtons(context, _dataList[index], index),
-            onTap: _buildOnTap(context, _dataList[index]),
+            onTap: _buildOnTap(context, _dataList[index], index),
           );
         },
       ),
@@ -174,17 +151,14 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     // 1. 申请中 (Applying) -> 取消申请
     if (widget.status == MysteryOrderStatus.applying) {
       return [
-        OutlinedButton(
+        CustomDealButton(
+          text: L10n.of(context)!.cancelApply,
           onPressed: () {
-            // 取消申请
             _handleCancelApply(item.id, index);
           },
-          style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            side: const BorderSide(color: Colors.grey),
-          ),
-          child: const Text("取消申请", style: TextStyle(color: Colors.black54)),
-        ),
+          color: AppColor.primary,
+          isOutlined: false,
+        )
       ];
     }
 
@@ -192,61 +166,34 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     else if (widget.status == MysteryOrderStatus.executing) {
       return [
         // 争议按钮
-        if(item.orderStatus == MysteryOrderStatus.settlement.id)
-          OutlinedButton(
-            onPressed: () async {
-              MysteryDeal deal = await MysteryApi.getDealById(id: item.mysteryId);
-              if(context.mounted ) {
-                Navigator.of(context).push(
-                    MaterialPageRoute(
-                        builder: (context) =>MysteryNotCompleteScreen(order: item, deal: deal,)
-                    )
-                );
-              }
-            },
-            style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-              side:  BorderSide(color: AppColor.warning), // 争议用红色警示
-            ),
-            child:  Text('争议'),
-          ),
-        const SizedBox(width: 8),
-        // 结算按钮
-        ElevatedButton(
-          onPressed: () {
-            // TODO: 调用结算 API
-            _handleSettleOrder(item, index);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColor.primary,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-          ),
-          child: const Text('确认完成'),
-        ),
+        if(item.orderStatus == MysteryOrderStatus.confirm.id)
+        // 任务完成按钮
+        CustomDealButton(
+          text: L10n.of(context)!.done,
+          onPressed: () => _handleSettleOrder(item, index),
+          color: AppColor.primary,
+          isOutlined: false,
+        )
       ];
     }
     // 待支付
     else if(widget.status == MysteryOrderStatus.pending){
-      return [OutlinedButton(
-        onPressed: () {
-          // 支付
-          Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => MysteryPaymentScreen(
-                    order: item, partner: item.owner!)));
-          },
-        style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          side: const BorderSide(color: Colors.grey),
-        ),
-        child: const Text('确认支付', style: TextStyle(color: Colors.black54)),
-      ),];
+      return [
+        CustomDealButton(
+            text: L10n.of(context)!.confirmPayment,
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) =>
+                      MysteryPaymentScreen(order: item, partner: item.owner!)));
+            },
+            color: AppColor.primary,
+        isOutlined: false,)
+      ];
     }
-    // 其他状态 (待执行、执行中、已完成) -> 暂时无按钮或保持默认
     return [];
   }
 
-  Function()? _buildOnTap(BuildContext context, MysteryOrder order){
+  Function()? _buildOnTap(BuildContext context, MysteryOrder order, int index){
     // 有争议
     if(widget.status == MysteryOrderStatus.debatable){
       return () async{
@@ -284,8 +231,52 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                   payment: payment)));
         }
       };
+    }else if(widget.status == MysteryOrderStatus.rate){
+      return ()async{
+        try{
+          context.loaderOverlay.show();
+          final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+          if (context.mounted) {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) =>
+                        MysteryReviewScreen(
+                            order: order,
+                            partner: order.owner!,
+                            payment: payment,
+                            isOwner: false)));
+          }
+        }finally{
+          if(context.mounted)context.loaderOverlay.hide();
+        }
+      };
     }
     else{
+       List<Widget>? actions;
+      if(widget.status == MysteryOrderStatus.applying){
+        actions = [
+          CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: (){
+            _handleCancelApply(order.id, index);
+          }, color: AppColor.primary, isOutlined: false,
+            fontSize: 15,
+            height: 50,)
+        ];
+      }else if(widget.status == MysteryOrderStatus.pending){
+        actions = [
+          CustomDealButton(
+            text: L10n.of(context)!.confirmPayment,
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) =>
+                      MysteryPaymentScreen(order: order, partner: order.owner!)));
+            },
+            color: AppColor.primary,
+            isOutlined: false,
+          fontSize: 15,
+          height: 50,)
+        ];
+      }
       return () async {
         try{
           context.loaderOverlay.show();
@@ -299,7 +290,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                     MysteryOrderDetailScreen(order: order,
                       isPublisher: false,
                       isFavorite: favorite,
-                      deal: deal,))
+                      deal: deal,
+                    actions: actions,))
             );
           }
         }finally{
@@ -315,7 +307,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       context.loaderOverlay.show();
       await MysteryOrderApi.cancelApply(orderId: orderId);
     }catch(e){
-      AppToast.alert(e.toString());
+      GetIt.instance.get<Logger>().e(e.toString(), error: e);
     }finally{
       if(mounted)context.loaderOverlay.hide();
     }
@@ -323,26 +315,16 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       setState(() {
         _dataList.removeAt(index); // 成功后从列表移除
       });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("已取消申请")));
+      ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(L10n.of(context)!.cancelApply)));
     }
   }
 
   // 结算订单
   Future<void> _handleSettleOrder(MysteryOrder order, int index) async {
     if (mounted) {
-      // setState(() {
-      //   _dataList.removeAt(index); // 成功后从列表移除
-      // });
-      /*Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) =>  MysteryAcceptScreen(order: order, partner: order.owner!),
-        ),
-      );*/
-      // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("结算成功")));
-
       showPaymentVerifyDialog(
           context: context,
-          title: L10n.of(context)!.completeMystery,
+          title: L10n.of(context)!.completeOrder,
           onVerified: (password) async {
             await MysteryOrderApi.settled(orderId: order.id).then((order) {
               if (mounted) {

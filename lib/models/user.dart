@@ -5,18 +5,23 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+import 'package:timezone/timezone.dart';
 
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/payment_type.dart';
+import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
+import '../services/push_notification_service.dart';
+import '../utils/common.dart';
 import '../utils/fileio.dart';
 
 import '../utils/misc.dart';
 import 'cancellation.dart';
+import 'mystery_order.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 import 'payment.dart';
@@ -64,6 +69,7 @@ class User {
   bool canApply= false;
 
   String? _token;
+  String? fcm_token;
   late bool _loggedIn;
   late final LocalStorage _lstorage;
 
@@ -125,6 +131,7 @@ class User {
     var res = await Api().get(
       path: '/api/report/declined/user/$id',
     );
+    _logger.d(res?.data);
     if (res?.success ?? false) {
       banned = res!.data!['ban'] == 1;
       active = res.data!['status'] == 1;
@@ -152,7 +159,8 @@ class User {
 
       final results = await Future.wait([
           Api().get(path: '/api/user',)!,
-         getMyStatusCount()
+         getMyStatusCount(),
+        GetIt.instance.get<LocalStorage>().read(key: 'lang')
       ]);
 
       var res =  results[0] as DealResponse?;
@@ -163,7 +171,9 @@ class User {
         id = null;
         _loggedIn = false;
         _lstorage.delete(key: 'userToken');
-        AppToast.alert('已登出');
+        if(context.mounted){
+          AppToast.alert(L10n.of(context)!.logout);
+        }
         return;
       }
 
@@ -189,6 +199,27 @@ class User {
       active = userData['status'] == 1;
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
+      fcm_token = userData['fcm_token'];
+      final currentDeviceToken = await PushNotificationService.fetchUserToken();
+      if(currentDeviceToken == null){
+        _logger.d('FCM Token 获取失败');
+      }
+      if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
+        final  res = await Api().post(
+            path: '/api/user/fcm-token',
+            payload: {'fcm_token': currentDeviceToken}
+        );
+
+        if (res?.success ?? false) {
+          fcm_token = currentDeviceToken;
+        }
+      }
+      // 同步语言
+      var lang = results[2] as String?;
+      var locale = parseLocale(lang);
+      if(userData['locale'] == null ||  locale != userData['locale']){
+        updateLocale(locale);
+      }
       getAcatarImage(userData).then((file)=>avatarImage = file);
       if (userData['interest'] == null) {
         interest = null;
@@ -201,6 +232,15 @@ class User {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
     }
   }
+
+  static Future<void> updateLocale(String locale)async{
+    var res = await Api().post(
+      path: '/api/user/locale',
+      payload: {'lang': locale},
+    );
+  }
+
+
 
   Future<File?> getAcatarImage(Map<String, dynamic> userData) async{
     try{
@@ -226,6 +266,82 @@ class User {
     }
   }
 
+  static Future<PaginatedData<List<dynamic>>?> getCompletedOrders(
+      {
+        String? sort,
+        required int page,
+        bool isPost = true,
+      }) async {
+    try {
+      Map<String, String?> queries = {
+        'country_code': AppLocalization.currentCountryCode,
+        'page': page.toString(),
+        'isPost': isPost ? '1' : '0'
+      };
+      if (sort != null) {
+        queries['sort'] = sort;
+      }
+      var res = await Api().get(
+        path: '/api/user/orders/finish',
+        queries: queries,
+      );
+      if (res?.success ?? false) {
+        _logger.i(res!.data!['orders']);
+        return PaginatedData.fromDealResponse(
+          res!.data!['orders'],
+          [for (var order in res.data!['orders']['data'])
+            if(order['order_type'] == 'deal')
+              Order.fromJson(order)
+            else
+              MysteryOrder.fromJson(order)
+          ],
+        );
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return null;
+      }
+    } catch (e) {
+      _logger.e(e.toString(), error: e);
+      return null;
+    }
+  }
+  static Future<PaginatedData<List<dynamic>>?> getFailedOrders(
+      {
+        String? sort,
+        required int page,
+      }) async {
+    try {
+      Map<String, String?> queries = {
+        'country_code': AppLocalization.currentCountryCode,
+        'page': page.toString(),
+      };
+      if (sort != null) {
+        queries['sort'] = sort;
+      }
+      var res = await Api().get(
+        path: '/api/user/orders/failed',
+        queries: queries,
+      );
+      if (res?.success ?? false) {
+        _logger.i(res!.data!['orders']);
+        return PaginatedData.fromDealResponse(
+          res!.data!['orders'],
+          [for (var order in res.data!['orders']['data'])
+            if(order['order_type'] == 'deal')
+              Order.fromJson(order)
+            else
+              MysteryOrder.fromJson(order)
+          ],
+        );
+      } else {
+        AppToast.alert(res?.message ?? '');
+        return null;
+      }
+    } catch (e) {
+      _logger.e(e.toString(), error: e);
+      return null;
+    }
+  }
 
   static Future<PaginatedData<List<Order>>?> fetchUserDealHistory(
     BuildContext context, {

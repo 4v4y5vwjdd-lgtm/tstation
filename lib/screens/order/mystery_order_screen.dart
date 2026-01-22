@@ -2,6 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+import '../../config/definition.dart';
+import '../../models/tag.dart';
+import '../../styles/input_decorations.dart';
+import '../../widgets/tag/component/tag_form_field.dart';
 import 'widgets/form_fields/photo_form_field.dart';
 import 'widgets/titled_form_field.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +17,6 @@ import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
-import '../../enums/salary_type.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
@@ -28,8 +33,8 @@ import 'models/mystery_order_request.dart';
 final _logger = GetIt.instance.get<Logger>();
 class MysteryOrderScreen extends StatefulWidget {
   final MysteryDeal? deal;
-
-  const MysteryOrderScreen({super.key, this.deal});
+  final bool isMystery;
+  const MysteryOrderScreen({super.key, this.deal, this.isMystery = false});
 
   @override
   State<MysteryOrderScreen> createState() => _MysteryOrderScreenState();
@@ -42,10 +47,16 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   final _minServiceController = TextEditingController(text: '1');
   final _limitController = TextEditingController();
   final _keyboardController = KeyboardDetectionController();
+  final _contentController = TextEditingController();
+  List<Tag>? _selectedTags = [];
   final User user = GetIt.instance.get<User>();
-  SalaryType _selectSalaryType = SalaryType.daily;
   List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
   bool _isImageLoading = true;
+
+
+  int titleMinLen = 0;
+  int titleMaxLen = 0;
+  int photoNumber = 0;
 
   /// 判断用户是否填写完毕
   bool get _canPost {
@@ -87,7 +98,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
         List<int> imageBytes = await file.readAsBytes();
         base64List.add(base64Encode(imageBytes));
       } catch (e) {
-        _logger.e("Image encode error: $e");
+        _logger.e('Image encode error: $e');
       }
     }
     return base64List;
@@ -117,10 +128,13 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       final body = MysteryOrderRequest(
               title: _titleController.text,
               price: double.tryParse(_priceController.text),
-              salaryType: _selectSalaryType,
-              maxParticipants: int.tryParse(_limitController.text),// 改为无限制,可空
+              maxParticipants: int.tryParse(_limitController.text),
+              // 改为无限制,可空
               minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
-      images: await _getImagesBase64())
+              isMystery: widget.isMystery,
+              images: await _getImagesBase64(),
+              details: _contentController.text,
+              tags: _selectedTags)
           .toJson()
         ..removeWhere((k, v) => v == null);
       if (widget.deal == null) {
@@ -139,7 +153,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
         if (context.mounted) {
           showNoInternetDialog(context: context);
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Save Success')));
+              .showSnackBar( SnackBar(content: Text(L10n.of(context)!.saveSuccess)));
           completer.complete(null);
         }
       }
@@ -149,7 +163,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       }else {
         // 其他错误
         if (context.mounted) {
-          AppToast.alert('Unknow Error');
+          AppToast.alert(L10n.of(context)!.unknownError);
           _logger.e(e.toString());
         }
         completer.complete(null);
@@ -164,12 +178,15 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-          title: _titleController.text,
-          price: double.tryParse(_priceController.text),
-          salaryType: _selectSalaryType,
-          maxParticipants: int.tryParse(_limitController.text), // 改为无限制,可空
-          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
-      images: await _getImagesBase64())
+              title: _titleController.text,
+              price: double.tryParse(_priceController.text),
+              maxParticipants: int.tryParse(_limitController.text),
+              // 改为无限制,可空
+              minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+              isMystery: widget.isMystery,
+              images: await _getImagesBase64(),
+              details: _contentController.text,
+              tags: _selectedTags)
           .toJson()
         ..removeWhere((k, v) => v == null);
       if(widget.deal == null){
@@ -183,14 +200,14 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       }
       if(context.mounted) {
         ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Post Success')));
+          .showSnackBar( SnackBar(content: Text(L10n.of(context)!.postSuccess)));
       }
     }catch(e){
       if(e is InternetConnectionException){
         if (context.mounted) {
           showNoInternetDialog(context: context);
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Post Fail')));
+              .showSnackBar( SnackBar(content: Text(L10n.of(context)!.postFailed)));
           completer.complete(null);
         }
       } else if(e is TimeoutException){
@@ -210,12 +227,15 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     if (widget.deal != null) {
       _titleController.text = widget.deal!.title;
       _priceController.text = widget.deal!.price.toString();
-      _selectSalaryType = widget.deal!.salaryType;
       var maxParticipants = '';
+      _contentController.text = widget.deal?.details ?? '';
       if(widget.deal?.maxParticipants != null) {maxParticipants = widget.deal!.maxParticipants.toString();}
       _limitController.text = maxParticipants;
       _minServiceController.text = widget.deal!.minServiceDuration.toString();
     }
+    titleMinLen = widget.isMystery ? 10 : 5;
+    titleMaxLen = widget.isMystery ? 50 : 30;
+    photoNumber = widget.isMystery ? 1 : 3;
     super.initState();
   }
 
@@ -225,6 +245,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     _priceController.dispose();
     _minServiceController.dispose();
     _limitController.dispose();
+    _contentController.dispose();
     super.dispose();
   }
 
@@ -244,11 +265,12 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                 },
               ),
               title: Text(
-                widget.deal != null ? L10n.of(context)!.editDeal
-                    : L10n.of(context)!.sellMystery,
+                widget.deal != null ? widget.isMystery ? L10n.of(context)!.editMystery: L10n.of(context)!.editService
+                    : widget.isMystery ? L10n.of(context)!.establishMystery : L10n.of(context)!.establishService,
                 style: const TextStyle(fontSize: 18.0, color: Colors.white),
               ),
               centerTitle: true,
+
             ),
             body: SafeArea(
               child: Column(
@@ -265,18 +287,20 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                             _buildLabel(L10n.of(context)!.title),
                             TextFormField(
                               controller: _titleController,
-                              maxLength: 50,
+                              maxLength: titleMaxLen,
+                              maxLines: 3,
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
-                                hintText: "请输入标题 (1-50字)",
+                                hintText: widget.isMystery ? L10n.of(context)!.mysteryTitleTip : L10n.of(context)!.serviceTitleTip,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                               ),
                               validator: (value) {
-                                if (value == null || value.isEmpty) return "标题不能为空";
-                                if (value.length > 50) return "标题不能超过50个字符";
+                                if (value == null || value.isEmpty) return L10n.of(context)!.titleEmptyTip;
+                                if (value.length > titleMaxLen) return L10n.of(context)!.titleMaxTip(titleMaxLen);
+                                if(value.length < titleMinLen) return L10n.of(context)!.titleMinTip(titleMinLen);
                                 return null;
                               },
                             ),
@@ -291,7 +315,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _buildLabel(L10n.of(context)!.hourlyWage),
+                                      _buildLabel(widget.isMystery ? L10n.of(context)!.minPrice : L10n.of(context)!.hourlyWage ),
                                       TextFormField(
                                         controller: _priceController,
                                         keyboardType: TextInputType.number,
@@ -300,78 +324,139 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                           FilteringTextInputFormatter.digitsOnly,
                                         ],
                                         decoration: InputDecoration(
-                                          hintText: "0",
-                                          prefixText: "¥ ",
+                                          hintText: '0',
+                                          prefixText: dotenv.env['CURRENCY_SYMBOL'],
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                         ),
                                         validator: (value) {
-                                          if (value == null || value.isEmpty) return "请输入金额";
+                                          if (value == null || value.isEmpty) return L10n.of(context)!.minPriceTip;
                                           return null;
                                         },
                                       ),
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 16), // 中间间距
-
-                                // 右侧：最低服务时长 (改为默认1)
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      _buildLabel(L10n.of(context)!.miniDuration),
-                                      TextFormField(
-                                        controller: _minServiceController,
-                                        keyboardType: TextInputType.number,
-                                        textInputAction: TextInputAction.next,
-                                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                        decoration: InputDecoration(
-                                          // 修改：提示默认值
-                                          hintText: '最低是1',
-                                          suffixText: '小时',
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(8),
+                                if(!widget.isMystery)...[
+                                  const SizedBox(width: 16), // 中间间距
+                                  // 右侧：最低服务时长 (改为默认1)
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        _buildLabel(L10n.of(context)!.miniDuration),
+                                        TextFormField(
+                                          controller: _minServiceController,
+                                          keyboardType: TextInputType.number,
+                                          textInputAction: TextInputAction.next,
+                                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                          decoration: InputDecoration(
+                                            // 修改：提示默认值
+                                            hintText: '最低1 ',
+                                            suffixText: L10n.of(context)!.hour,
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                           ),
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                      ],
+                                    ),
+                                  ),]
                               ],
                             ),
-                            const SizedBox(height: 16),
+
 
                             // 3. 参与人数限制 (改为默认无限制)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildLabel(L10n.of(context)!.maxPeople),
-                                TextFormField(
-                                  controller: _limitController,
-                                  keyboardType: TextInputType.number,
-                                  textInputAction: TextInputAction.done,
-                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                  decoration: InputDecoration(
-                                    // 修改：提示默认无限制
-                                    hintText: '默认为无限制',
-                                    suffixText: '人',
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                            if(!widget.isMystery)...[
+                              const SizedBox(height: 16),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildLabel(L10n.of(context)!.maxPeople),
+                                  TextFormField(
+                                    controller: _limitController,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.done,
+                                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                    decoration: InputDecoration(
+                                      hintText: L10n.of(context)!.defaultUnlimited,
+                                      suffixText: L10n.of(context)!.person,
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                     ),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                                    validator: null,
                                   ),
-                                  validator: null,
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              TitledTextFormField(
+                                title: Text(
+                                  '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: AppColor.title,
+                                  ),
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
+                                field: TagFormField(
+                                  initialValues: widget.deal?.tags,
+                                  capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
+                                  boxHeight: 30,
+                                  onChanged: (values) {
+                                    _selectedTags = values.toList();
+                                  },
+                                  onDeleted: (values) {
+                                    setState(() {
+                                      _selectedTags!.remove(values);
+                                    });
+                                  },
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                              ),
+                              TitledTextFormField(
+                                title: Text(
+                                  L10n.of(context)!.content,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: AppColor.title,
+                                  ),
+                                ),
+                                field: TextFormField(
+                                  maxLength: 500,
+                                  controller: _contentController,
+                                  onChanged: (_) => setState(() {
+                                    // to update the counterText
+                                  }),
+                                  maxLines: 5,
+                                  keyboardType: TextInputType.multiline,
+                                  decoration: OlDealInputDecoration(
+                                    counterText: '${_contentController.text.length} / 500',
+                                    counterStyle: TextStyle(
+                                      color: AppColor.paragraph,
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 13.0,
+                                      horizontal: 10.0,
+                                    ),
+                                  ),
+                                  minLines: 5,
+                                  validator: (String? value) => null,
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                              ),
+                            ],
+
+                            if(widget.isMystery)
+                              const SizedBox(height: 16),
                             TitledTextFormField(
                               title: Text(
-                                L10n.of(context)!.photo,
+                                widget.isMystery ?
+                                L10n.of(context)!.photo:
+                                L10n.of(context)!.photoWithNumber(photoNumber),
                                 style: TextStyle(
                                   fontSize: 15,
                                   color: AppColor.title,
@@ -388,7 +473,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                     : null,
                                 boxWidth: 120,
                                 boxHeight: 120,
-                                capacity: 1,
+                                capacity: photoNumber,
                                 onChanged: (images) => _selectedFiles = images,
                                 onLoaded: (isLoading) {
                                   setState(() {

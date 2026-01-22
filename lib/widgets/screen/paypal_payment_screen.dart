@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../../l10n/l10n.dart';
 import '../../screens/authentication/register_pwd_screen.dart';
 import '../../services/api.dart';
 import '../../utils/toast.dart';
@@ -62,7 +63,7 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
               } catch (e) {
                 if(mounted){
                   context.loaderOverlay.hide();
-                  AppToast.alert('支付确认失败，请联系客服');
+                  AppToast.alert(L10n.of(context)!.payFailedTip);
                   Navigator.pop(context, 'error');
                 }
               }
@@ -107,9 +108,8 @@ class _PayPalPaymentScreenState extends State<PayPalPaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('PayPal 支付')),
+    return SafeArea(child: Scaffold(
       body: WebViewWidget(controller: _controller),
-    );
+    ));
   }
 }

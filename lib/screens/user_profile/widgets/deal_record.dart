@@ -235,10 +235,8 @@ class DealRecord extends StatelessWidget {
                                   ],
                                 ),
                                 Text(
-                                  priceFormat(
-                                    context: context,
+                                  formatPrice2(
                                     price: order.price,
-                                    locale: AppLocalization.currentLocale!,
                                   ),
                                   style: TextStyle(
                                     fontSize: 16,
@@ -310,19 +308,21 @@ class DealRecord extends StatelessWidget {
                                 const SizedBox(
                                   width: 8,
                                 ),
-                                Column(
+                                Expanded(child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     // Title
-                                    SizedBox(
+                                    /*SizedBox(
                                       width: MediaQuery.of(context).size.width * 0.6,
-                                      child: Text(
-                                        order.title,
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                        ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
+                                      child:
+                                    ),*/
+                                    Text(
+                                      order.title,
+                                      style: const TextStyle(
+                                        fontSize: 17,
                                       ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                     if (order.details != null) ...[
                                       const SizedBox(
@@ -355,26 +355,26 @@ class DealRecord extends StatelessWidget {
                                                 // No circle dot icon in flutter default library
                                                 order.address?.radius != 0 && order.address != null
                                                     ? Padding(
-                                                        padding: const EdgeInsets.only(top: 3.0),
-                                                        child: ColorFiltered(
-                                                          colorFilter: ColorFilter.mode(
-                                                            AppColor.primary,
-                                                            BlendMode.srcIn,
-                                                          ),
-                                                          child: Image.asset(
-                                                            'assets/images/circle-dot.png',
-                                                            height: 12,
-                                                          ),
-                                                        ),
-                                                      )
+                                                  padding: const EdgeInsets.only(top: 3.0),
+                                                  child: ColorFiltered(
+                                                    colorFilter: ColorFilter.mode(
+                                                      AppColor.primary,
+                                                      BlendMode.srcIn,
+                                                    ),
+                                                    child: Image.asset(
+                                                      'assets/images/circle-dot.png',
+                                                      height: 12,
+                                                    ),
+                                                  ),
+                                                )
                                                     : Padding(
-                                                        padding: const EdgeInsets.only(top: 3.5),
-                                                        child: Icon(
-                                                          Icons.location_pin,
-                                                          color: AppColor.primary,
-                                                          size: 14,
-                                                        ),
-                                                      ),
+                                                  padding: const EdgeInsets.only(top: 3.5),
+                                                  child: Icon(
+                                                    Icons.location_pin,
+                                                    color: AppColor.primary,
+                                                    size: 14,
+                                                  ),
+                                                ),
                                                 const SizedBox(
                                                   width: 2,
                                                 ),
@@ -396,10 +396,8 @@ class DealRecord extends StatelessWidget {
                                           // Price
                                           Expanded(
                                             child: Text(
-                                              priceFormat(
-                                                context: context,
+                                              formatPrice2(
                                                 price: order.price,
-                                                locale: AppLocalization.currentLocale!,
                                               ),
                                               style: TextStyle(
                                                 fontSize: 16,
@@ -414,20 +412,20 @@ class DealRecord extends StatelessWidget {
                                     ),
                                     order.statusId == 14 && order.remindedTime != null && order.owner?.id == user.id && enableReminder
                                         ? Container(
-                                            padding: const EdgeInsets.only(top: 10),
-                                            width: MediaQuery.of(context).size.width * 0.62,
-                                            child: Text(
-                                              L10n.of(context)!.doerComplete,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: AppColor.primary,
-                                              ),
-                                              textAlign: TextAlign.end,
-                                            ),
-                                          )
+                                      padding: const EdgeInsets.only(top: 10),
+                                      width: MediaQuery.of(context).size.width * 0.62,
+                                      child: Text(
+                                        L10n.of(context)!.doerComplete,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColor.primary,
+                                        ),
+                                        textAlign: TextAlign.end,
+                                      ),
+                                    )
                                         : Container(),
                                   ],
-                                ),
+                                )),
                               ],
                             ),
                           ],

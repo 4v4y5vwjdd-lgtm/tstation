@@ -1,7 +1,10 @@
 import 'package:flutter/cupertino.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import '../utils/misc.dart';
 import 'partner.dart';
+import 'review.dart';
 
 /// 用于接收申请信息
 @immutable
@@ -24,7 +27,13 @@ class MysteryOrder {
       required this.applicant,
       required this.owner,
       required this.disputeContent,
-      required this.completedAt});
+      required this.completedAt,
+      required this.reviews,
+      required this.completedRemark,
+      required this.isMystery,
+      this.evident,
+      required this.imageUrls,
+      required this.thumbUrls});
 
   final int id;
   final int mysteryId;
@@ -44,6 +53,12 @@ class MysteryOrder {
   final String? disputeContent;
   final Partner? applicant; // 申请者
   final Partner? owner; // 发布者
+  final String? completedRemark;
+  final List<Review> reviews;
+  final bool isMystery;
+  final String? evident;
+  final List<Uri?> imageUrls;
+  final List<Uri?> thumbUrls;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     return MysteryOrder(
@@ -53,8 +68,11 @@ class MysteryOrder {
         orderStatus: json['order_status'],
         createdAt:
             json['created_at'] == null ? null : toLocale(json['created_at']),
-        updatedAt: json['updated_at']==null ? null : toLocale(json['updated_at']),
-        completedAt: json['completed_at'] == null ? null : toLocale(json['completed_at']),
+        updatedAt:
+            json['updated_at'] == null ? null : toLocale(json['updated_at']),
+        completedAt: json['completed_at'] == null
+            ? null
+            : toLocale(json['completed_at']),
         price: json['price'],
         serviceType: json['service_type'],
         applicantType: json['applicant_type'],
@@ -69,6 +87,19 @@ class MysteryOrder {
         owner: getOwnerJson(json) == null
             ? null
             : Partner.fromJson(getOwnerJson(json)!),
+        completedRemark: json['completed_remark'],
+        isMystery: json['mystery']['mystery'] == 1,
+        reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
+            ? [
+                for (var review in json['reviews'] as List)
+                  Review.fromJson(review)
+              ]
+            : [],
+        evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
+            ? (json['evident'] as List)[0]['url'].toString()
+            : null,
+        imageUrls: getImagesUrl(json, 'images'),
+        thumbUrls: getImagesUrl(json, 'thumb'),
         disputeContent: json['dispute_content']);
   }
 
@@ -78,29 +109,26 @@ class MysteryOrder {
     return json['mystery'];
   }
 
-  MysteryOrder copyWith({
-    int? status,
-    // 如果需要修改其他字段也可以加在这里
-  }) {
-    return MysteryOrder(
-        id: id,
-        mysteryId: mysteryId,
-        applicantId: applicantId,
-        orderStatus: status ?? orderStatus,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
-        applicantContent: applicantContent,
-        price: price,
-        applicantRequire: applicantRequire,
-        serviceType: serviceType,
-        applicantType: applicantType,
-        applicantTime: applicantTime,
-        applicantCount: applicantCount,
-        mysteryTitle: mysteryTitle,
-        owner: owner,
-        disputeContent: disputeContent,
-        completedAt: completedAt,
-        applicant: applicant // 如果传入了新状态就用新的，否则用旧的
-        );
+  static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key){
+    final images = json['mystery'][key];
+
+    if (images == null || images is! List) {
+      return [];
+    }
+
+    return images.map<Uri?>((dynamic item) {
+      if (item is! Map<String, dynamic>) return null;
+
+      final urlStr = item['url'] as String?;
+      if (urlStr == null) return null;
+
+      // 可选：验证是否是有效 URI
+      try {
+        return Uri.parse(urlStr);
+      } catch (e) {
+        GetIt.instance.get<Logger>().i(e.toString());
+        return null; // 或记录日志
+      }
+    }).toList();
   }
 }

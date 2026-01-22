@@ -6,11 +6,13 @@ enum MysteryOrderStatus{
   applying(1, 'Applying'), // 申请中
   pending(2, 'Pending'), // 待支付
   executing(3, 'Executing'), // 执行中
-  settlement(4, 'Settlement'), // 待确认
-  completed(5, 'Completed'), // 已完成
+  confirm(4, 'Confirm'), // 待确认
+  rate(5, 'Rate'), // 待评价
   debatable(6, 'Debatable'), // 有争议
-  cancel(7, 'Cancel'), // 取消
-  failed(8, 'Failed'); // 订单失败
+  cancel(7, 'Cancel'), // 取消订单
+  failed(8, 'Failed'), // 订单失败
+  withdraw(9, 'Withdraw'), // 取消申请
+  complete(10, 'Completed'); // 完成订单
   final int id;
   final String label;
   const MysteryOrderStatus(this.id, this.label);
@@ -29,14 +31,14 @@ extension MysteryOrderStatusLocalized on MysteryOrderStatus{
         return L10n.of(context)!.pApply;
       case MysteryOrderStatus.executing:
         return L10n.of(context)!.inProgress;
-      case MysteryOrderStatus.settlement:
+      case MysteryOrderStatus.confirm:
         return L10n.of(context)!.confirming;
-      case MysteryOrderStatus.completed:
-        return '已完成';
+      case MysteryOrderStatus.rate:
+        return L10n.of(context)!.pRate;
       case MysteryOrderStatus.debatable:
         return L10n.of(context)!.pReply;
       case MysteryOrderStatus.pending:
-        return '待支付';
+        return L10n.of(context)!.pendingPayment;
       default:
         return '';
     }

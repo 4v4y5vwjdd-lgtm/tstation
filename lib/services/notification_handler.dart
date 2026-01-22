@@ -1,0 +1,257 @@
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
+
+import '../enums/verify_status.dart';
+import '../l10n/l10n.dart';
+import '../main.dart';
+import '../models/cancellation.dart';
+import '../models/deal_notification.dart';
+import '../models/mystery_deal.dart';
+import '../models/mystery_not_complete.dart';
+import '../models/mystery_order.dart';
+import '../models/mystery_payment.dart';
+import '../models/order.dart';
+import '../models/partner.dart';
+import '../models/review.dart';
+import '../models/user.dart';
+import '../screens/order/apis/mystery_api.dart';
+import '../screens/order/apis/mystery_debate_api.dart';
+import '../screens/user_profile/deal_record/do_mystery_screen.dart';
+import '../screens/user_profile/deal_record/post_mystery_screen.dart';
+import '../screens/user_profile/deal_record/review_screen.dart';
+import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
+import '../screens/user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
+import '../screens/user_profile/mystery_deal_record/mystery_reply_screen.dart';
+import '../screens/user_profile/user_inactive_screen.dart';
+import '../utils/deal.dart';
+import '../utils/dialog.dart';
+import '../utils/toast.dart';
+import '../widgets/navigation.dart';
+
+
+
+
+class NotificationHandler{
+  static const  TYPE_LOGOUT = 'force_logout';
+  static const TYPE_DEAL = 'deal';
+  static const TYPE_MYSTERY = 'mystery';
+  static const TYPE_CHAT_MESSAGE = 'chatMessage';
+  static User get _user => GetIt.instance.get<User>();
+  static Logger get _logger => GetIt.instance.get<Logger>();
+  static BuildContext? get _context => navigatorKey.currentContext;
+  static Future<void> handle(Map<String, dynamic> data) async{
+    final String type = data['type'];
+
+    if(type == TYPE_LOGOUT){
+      if(_user.isLoggedIn){
+        _pushAndRemoveUntil(const DealAppLayout(index: 0));
+        await _user.logout();
+      }
+    }
+
+    if(type == TYPE_DEAL){
+      final int noticeId = int.parse(data['notice_id']);
+      final notice = await DealNotification.getNotification(noticeId: noticeId);
+      if(notice != null){
+        _handlerDeal(notice);
+      }else{
+        _logger.e('Notification is NULL');
+      }
+    }
+
+    if(type == TYPE_MYSTERY){
+      final int noticeId = int.parse(data['notice_id']);
+      final notice = await DealNotification.getNotification(noticeId: noticeId);
+      _logger.i(notice);
+      MysteryOrder order = notice!.order as MysteryOrder;
+      final noticeId2 = notice.noticeId;
+
+      switch(noticeId2){
+        case 1:
+        // 有新的接单者
+          _pushPage(PostMysteryScreen(tabIndex: 1));
+          break;
+        case 2:
+        // 选中待支付
+          _pushPage(DoMysteryScreen(tabIndex: 1));
+          break;
+        case 3:
+        // 任务完成待确认
+          _pushPage(DoMysteryScreen(tabIndex: 2));
+          break;
+        case 4:
+        // 任务完成待评价
+          _pushPage(PostMysteryScreen(tabIndex: 3));
+          break;
+        case 5:
+          final isOwner = order.applicantId == _user.id;
+          final page = isOwner ? PostMysteryScreen(tabIndex: 3) : DoMysteryScreen(tabIndex: 3);
+          _pushPage(page);
+        case 7:
+        case 8:
+        // 接单者取消任务
+          final res = await Future.wait([
+            MysteryPayment.fetchPaymentDetails(orderId: order!.id),
+            Cancellation.fetchByOrderId(orderId: order.id)
+          ]);
+          final payment = res[0] as MysteryPayment;
+          final cancellation = res[1] as Cancellation;
+
+          _pushPage(CancelledMysteryScreen(
+              order: order,
+              payment: payment,
+              cancellation: cancellation,
+              userId: _user.id!));
+          // CancelledMysteryScreen()
+          // 发单者取消任务
+          break;
+        case 11:
+        // 任务提醒
+          _pushPage(DoMysteryScreen(tabIndex: 2));
+          break;
+      //未完成待回应
+        case 10:
+        case 12:
+          final res = await Future.wait([
+            MysteryDebateApi.getDebate(orderId: order!.id),
+            MysteryApi.getDealById(id: order.mysteryId)
+          ]);
+          final notCompleted = res[0] as MysteryNotComplete;
+          final deal = res[1] as MysteryDeal;
+          _pushPage(MysteryReplyScreen(
+              order: order,
+              partner: order.applicant!,
+              notCompleted: notCompleted,
+              isOwner: true,
+              deal: deal));
+          break;
+
+        case 16:
+          break;
+
+      }
+      _markAsRead(notice, mystery: true);
+    }
+
+  }
+
+
+  static void _pushPage(Widget page) {
+    navigatorKey.currentState?.push(MaterialPageRoute(builder: (_) => page));
+  }
+
+  static void _pushAndRemoveUntil(Widget page) {
+    navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => page), (route) => false,
+    );
+  }
+
+  static void _handlerDeal(DealNotification notification) async{
+    final context = _context;
+    if (context == null) return;
+    if (!(notification.noticeId == 9 || notification.noticeId == 13)) {
+        if (notification.order != null) {
+          context.loaderOverlay.show();
+          // check for unpublished review
+          Review? review = await Order.getReview(recipientId: _user.id!, dealId: notification.order!.id);
+          if ((notification.order?.acceptStatusId == 29 || notification.order?.statusId == 18) && !(review?.published ?? true)) {
+            Partner doer = notification.order!.finalApplicant!;
+            Partner dealer = notification.order!.owner!;
+            bool isOwner = _user.id == dealer.id;
+            if (!context.mounted) return;
+            context.loaderOverlay.hide();
+            genericDialog(
+              context: context,
+              title: L10n.of(context)!.reviewFirst,
+              msg: L10n.of(context)!.checkAfterReview,
+              buttonText: L10n.of(context)!.goToReview,
+              onDismissed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ReviewScreen(
+                      order: notification.order!,
+                      partner: isOwner ? doer : dealer,
+                      payment: notification.order!.payment,
+                      isOwner: isOwner,
+                    ),
+                  ),
+                );
+              },
+            );
+          } else {
+            // non-review case
+            if (notification.noticeId == 6 && !applied(notification.order?.applicantsId, _user.id)) {
+              AppToast.alert(L10n.of(context)!.canceledApply);
+            }
+            if (!context.mounted) return;
+            if (notification.order?.verify == VerifyStatus.warning || notification.order?.verify == VerifyStatus.checking) {
+              await Order.getDeclinedDetails(id: notification.order!.id).then((details) {
+                context.loaderOverlay.hide();
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => ClosedDealScreen(
+                      order: notification.order!,
+                      declinedDetails: details,
+                    ),
+                  ),
+                );
+              });
+            } else {
+              Widget page = await pagePresetByStatus(
+                order: notification.order!,
+                user: _user,
+                cancelId: notification.cancelId,
+                context: context,
+              );
+              if (!context.mounted) return;
+              context.loaderOverlay.hide();
+              if (page is! Container) {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => page,
+                  ),
+                );
+              }
+            }
+          }
+        } else {
+          // User status case
+          context.loaderOverlay.show();
+          Map<String, dynamic> resData = await _user.fetchDeclinedDetails();
+          if (!context.mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => UserInactiveScreen(
+                details: resData['declined'],
+              ),
+            ),
+          );
+          context.loaderOverlay.hide();
+        }
+      } else {
+        // Go to homepage case
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const DealAppLayout(index: 0),
+          ),
+              (route) => false,
+        );
+      }
+
+      /// To pass the updated number of notifications to bottom nav and app bar
+      _markAsRead(notification);
+  }
+
+  static Future<void> _markAsRead(DealNotification notification, {bool mystery =false}) async {
+    if (notification.order != null) {
+      await DealNotification.read(dealId: notification.order!.id, noticeId: notification.noticeId, mystery: mystery);
+    } else {
+      await DealNotification.read(id: notification.id, mystery: mystery);
+    }
+    notification.readAt = DateTime.now();
+  }
+}

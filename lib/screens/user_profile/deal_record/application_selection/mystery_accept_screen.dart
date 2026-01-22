@@ -123,7 +123,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                                 color: AppColor.primary.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: Text("盲盒", style: TextStyle(fontSize: 10, color: AppColor.primary)),
+                              child: Text('盲盒', style: TextStyle(fontSize: 10, color: AppColor.primary)),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -440,7 +440,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                               ),
                             ),
                             Text(
-                              priceFormat(price: widget.order.price * 0.1, locale: AppLocalization.currentLocale!, context: context),
+                              formatPrice2(price: widget.order.price * 0.1),
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.paragraph,
@@ -773,7 +773,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
                         try{
                           showPaymentVerifyDialog(
                               context: context,
-                              title: L10n.of(context)!.completeMystery,
+                              title: L10n.of(context)!.completeOrder,
                               onVerified: (password) async {
                                 PaymentHandler.handleMysteryOrder(context,
                                     order: widget.order, onSuccess: () async {
@@ -862,9 +862,9 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
           // 2. 详细信息 Grid
           Row(
             children: [
-              Expanded(child: _buildInfoItem("服务人数", "${item.applicantCount}人")),
-              Expanded(child: _buildInfoItem("服务时长", item.applicantTime.toString())),
-              Expanded(child: _buildInfoItem("服务形式", ServiceType.fromId(item.serviceType).getLocalizedLabel(context))),
+              Expanded(child: _buildInfoItem('服务人数', "${item.applicantCount}人")),
+              Expanded(child: _buildInfoItem('服务时长', item.applicantTime.toString())),
+              Expanded(child: _buildInfoItem('服务形式', ServiceType.fromId(item.serviceType).getLocalizedLabel(context))),
             ],
           ),
 
@@ -883,7 +883,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("特殊要求:", style: TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.bold)),
+                  const Text('特殊要求:', style: TextStyle(fontSize: 11, color: Colors.orange, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
                     item.applicantRequire!,
@@ -906,7 +906,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("争议:", style: TextStyle(fontSize: 11, color:Colors.red, fontWeight: FontWeight.bold)),
+                  const Text('争议:', style: TextStyle(fontSize: 11, color:Colors.red, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
                     item.disputeContent!,
@@ -926,12 +926,11 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
               RichText(
                 text: TextSpan(
                   children: [
-                    const TextSpan(text: "申请报价: ", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                    const TextSpan(text: '申请报价: ', style: TextStyle(color: Colors.grey, fontSize: 12)),
                     TextSpan(
-                        text: priceFormat(
+                        text: formatPrice2(
                             price: widget.order.price,
-                            locale: AppLocalization.currentLocale!,
-                            context: context),
+                            ),
                         style: const TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold)
                     ),
                   ],
@@ -972,7 +971,7 @@ class _MysteryAcceptScreenState extends State<MysteryAcceptScreen> {
   }
 
   Color _getStatusColor(int status) {
-    if (MysteryOrderStatus.fromId(status) == MysteryOrderStatus.cancel) {
+    if (MysteryOrderStatus.fromId(status) == MysteryOrderStatus.withdraw) {
       return Colors.red;
     } else {
       return Colors.black;

@@ -291,7 +291,13 @@ class L10nEn extends L10n {
   String get doerFinishTip => 'If doer completed the deal press <Done>';
 
   @override
+  String get doerFinishOrderTip2 => 'If you\'ve completed the order press <Complete Order>';
+
+  @override
   String get doerFinishTip2 => 'If you\'ve completed the deal press <Complete deal>';
+
+  @override
+  String get doerFinishOrderTip => 'If doer completed the Order press <Done>';
 
   @override
   String finishTimeLimit(Object mins) {
@@ -1491,10 +1497,10 @@ class L10nEn extends L10n {
   String get maxPeople => 'Number of participants';
 
   @override
-  String get deleteMystery => 'Delete Mystery';
+  String get delete => 'Delete';
 
   @override
-  String get editMystery => 'Edit Mystery';
+  String get edit2 => 'Edit';
 
   @override
   String get buyMystery => 'Buy Mystery';
@@ -1622,13 +1628,13 @@ class L10nEn extends L10n {
   String get goToPost => 'Go to post';
 
   @override
-  String get completeMystery => 'Complete mystery';
+  String get completeOrder => 'Complete Order';
 
   @override
-  String get minimumTotal => 'Minimum Total';
+  String get minimumTotal => 'Minimum';
 
   @override
-  String get mysteryHourlyWage => 'mystery hourly wage';
+  String get mysteryHourlyWage => 'service hourly wage';
 
   @override
   String hourUnit(int hour) {
@@ -1644,10 +1650,419 @@ class L10nEn extends L10n {
   String get submitApplication => 'Submit an application';
 
   @override
-  String cantLess(int amount) {
-    return 'shall not be less than $amount total mystery';
+  String cantLess(String amount) {
+    return 'Minimum $amount';
   }
 
   @override
   String get participants => 'participants';
+
+  @override
+  String get mysteryFee => 'Mystery Fee';
+
+  @override
+  String get mysteryDetail => 'Mystery Detail';
+
+  @override
+  String get pendingPayment => 'Pending Payment';
+
+  @override
+  String get mysteryNumber => 'Mystery Number';
+
+  @override
+  String get cvCenter => 'Contribution Value/Promotion Center';
+
+  @override
+  String get buyTime2 => 'Buy Time';
+
+  @override
+  String get takeTime => 'Take Time';
+
+  @override
+  String get buyService => 'Buy service';
+
+  @override
+  String get missionList => 'Mission List';
+
+  @override
+  String get serviceList => 'Service List';
+
+  @override
+  String get postService => 'Post Service/Mystery';
+
+  @override
+  String get giveMystery => 'give me Mystery';
+
+  @override
+  String get establishService => 'Establish Service';
+
+  @override
+  String get establishMystery => 'Establish Mystery';
+
+  @override
+  String get mystery => 'Mystery';
+
+  @override
+  String get artistVerify => 'Celebrity/Artist Verify';
+
+  @override
+  String get findNewVersion => 'Find New Version';
+
+  @override
+  String newVersionTip(String version) {
+    return 'The latest version $version is available，please update to get the latest features and fixes.';
+  }
+
+  @override
+  String get later => 'later';
+
+  @override
+  String get updating => 'updating';
+
+  @override
+  String get mysteryTitleTip => 'Self-introduction (10-50)';
+
+  @override
+  String get serviceTitleTip => 'Please enter a title (5-30)';
+
+  @override
+  String get minPrice => 'Lowest price';
+
+  @override
+  String get minPriceTip => 'Please enter the price';
+
+  @override
+  String get titleEmptyTip => 'The title cannot be empty';
+
+  @override
+  String get defaultUnlimited => 'Unlimited by default';
+
+  @override
+  String maxPeopleUnit(String people) {
+    return 'Maximum number of people: $people';
+  }
+
+  @override
+  String minTimeUnit(String time) {
+    return 'Minimum time: $time';
+  }
+
+  @override
+  String get hour => 'hour';
+
+  @override
+  String get editService => 'Edit Service';
+
+  @override
+  String titleMaxTip(Object count) {
+    return 'The title cannot exceed $count characters';
+  }
+
+  @override
+  String titleMinTip(Object count) {
+    return 'The title cannot be less than $count characters';
+  }
+
+  @override
+  String photoWithNumber(Object count) {
+    return 'Photos (up to $count)';
+  }
+
+  @override
+  String get editMystery => 'Edit Mystery';
+
+  @override
+  String get buyService2 => 'Buy Service/Mystery';
+
+  @override
+  String get serviceDetail => 'Service Detail';
+
+  @override
+  String get reward => 'Reward';
+
+  @override
+  String get quote => 'Quote';
+
+  @override
+  String get purchaseItems => 'Purchase Items';
+
+  @override
+  String get purchaseAmount => 'Purchase Amount';
+
+  @override
+  String get executionForm => 'Execution form';
+
+  @override
+  String get executionContent => 'Execution Content';
+
+  @override
+  String get executionContentTip => 'Please briefly describe your needs';
+
+  @override
+  String get chosePartner => 'Chose Partner';
+
+  @override
+  String get itemDetail => 'Item Detail';
+
+  @override
+  String get acceptCooperation => 'Accept cooperation';
+
+  @override
+  String get confirmCooperation => 'Confirm Cooperation';
+
+  @override
+  String get toBePaid => 'To Be Paid';
+
+  @override
+  String get serviceFee2 => 'Service Fee';
+
+  @override
+  String get form => 'From';
+
+  @override
+  String get orderNumber => 'Order Number';
+
+  @override
+  String get orderInfo => 'Order Info';
+
+  @override
+  String get serviceDuration => 'Service Duration';
+
+  @override
+  String get serviceForm => 'Form';
+
+  @override
+  String get requireTip => 'Special Requirements (Optional)';
+
+  @override
+  String get servicePeoples => 'Number of people served';
+
+  @override
+  String get noLimit2 => 'No Limited';
+
+  @override
+  String get require => 'Requirement';
+
+  @override
+  String get noLimit1 => 'No limit on the number of people';
+
+  @override
+  String peopleCap(Object count) {
+    return '$count people cap';
+  }
+
+  @override
+  String get itemHourlyWage => 'Item Hourly Wage';
+
+  @override
+  String get baseInfo => 'Base Info';
+
+  @override
+  String get peopleTip => 'Please enter the number of people';
+
+  @override
+  String get durationTip => 'Please enter the duration';
+
+  @override
+  String get applyContentTip => 'Please fill in the application content';
+
+  @override
+  String get amountTip => 'Please enter the amount';
+
+  @override
+  String maxPeopleTip(Object people) {
+    return 'Exceeding the maximum number limit ($people people';
+  }
+
+  @override
+  String minDurationTip(Object duration) {
+    return 'At least $duration hours';
+  }
+
+  @override
+  String get requireHint => 'Please note if there are special times or conditions...';
+
+  @override
+  String amountCantLess(Object amountStr) {
+    return 'The amount cannot be less than $amountStr';
+  }
+
+  @override
+  String get formatError => 'Format Error';
+
+  @override
+  String maxRequireTip(Object count) {
+    return 'Special requirements should not exceed $count words';
+  }
+
+  @override
+  String minApplyTip(Object count) {
+    return 'Too little, please enter at least $count words';
+  }
+
+  @override
+  String maxApplyTip(Object count) {
+    return 'Too much content, enter $count words at most';
+  }
+
+  @override
+  String minParticipantsTip(Object count) {
+    return 'At least $count people participated';
+  }
+
+  @override
+  String maxParticipantsTip(Object count) {
+    return 'Up to $count people participated';
+  }
+
+  @override
+  String limitParticipantsHelper(Object count) {
+    return 'Limit: 1-$count people';
+  }
+
+  @override
+  String limitDurationHelper(Object count) {
+    return 'Limit: minimum $count hours';
+  }
+
+  @override
+  String get priceDesc => 'Price (high to low)';
+
+  @override
+  String get priceAsc => 'Price (low to high)';
+
+  @override
+  String get durationDesc => 'Duration (high to low)';
+
+  @override
+  String get durationAsc => 'Duration (low to high)';
+
+  @override
+  String get noApplicants => 'No Applicants';
+
+  @override
+  String get confirmAccept => 'Confirm Accept';
+
+  @override
+  String get playExplain => 'Play Explain';
+
+  @override
+  String get serviceTran => 'Service transactions';
+
+  @override
+  String get mysteryTran => 'Mystery transactions';
+
+  @override
+  String get dealTran => 'Deal transactions';
+
+  @override
+  String get membershipReg => 'Membership registration';
+
+  @override
+  String get postSuccess => 'Post Success';
+
+  @override
+  String get postFailed => 'Post Failed';
+
+  @override
+  String get saveSuccess => 'save Success';
+
+  @override
+  String get notCompleteTip => 'If the order taker does not complete the task, the application is not completed.';
+
+  @override
+  String get cancelDealTip => 'If the task is wrong or there is a problem with cooperation, the task can be canceled.';
+
+  @override
+  String get cancelOrderTip => 'If the order is wrong or there is a cooperation problem, the order can be canceled';
+
+  @override
+  String get canceledApply => 'You have canceled your application';
+
+  @override
+  String get payFailedTip => 'Payment confirmation failed, please contact customer service';
+
+  @override
+  String get acceptCompleteTip => 'The other party has accepted the completion of the task';
+
+  @override
+  String get changeToPending => 'The task status has changed to Pending Evaluation';
+
+  @override
+  String get itemFinished => 'Item Finished';
+
+  @override
+  String get rating => 'Rating';
+
+  @override
+  String get applySuccessTip => 'Application submitted successfully! Waiting for review';
+
+  @override
+  String get applyFailedTip => 'Application failed! Unknown error';
+
+  @override
+  String get itemRemoved => 'The project has been taken off the shelves';
+
+  @override
+  String get loadFailed => 'Load Failed';
+
+  @override
+  String get withdrawal => 'Withdrawal';
+
+  @override
+  String get completedOrder => 'Order Finished';
+
+  @override
+  String get notCompleteOrderTip => 'If the order taker does not complete the order, the application is not completed.';
+
+  @override
+  String get reviewAccount => 'Review Account';
+
+  @override
+  String get accountBannedTip => 'Your account has been blocked, details below. If you have any questions, please contact customer service. ';
+
+  @override
+  String get accountBannedTip2 => 'Your account has been disabled, details are as follows:';
+
+  @override
+  String get known => 'Known';
+
+  @override
+  String get cancellationSuccess => 'Successful cancellation';
+
+  @override
+  String get deleteItem => 'Delete Item';
+
+  @override
+  String get sureDeleteItem => 'Sure to delete an item? This action cannot be reversed.';
+
+  @override
+  String get dealerNoRespondTip2 => 'If you do not respond after the timeout, the system will automatically confirm the completion of the order.';
+
+  @override
+  String get doerNoRespondTip2 => 'If you do not respond after the timeout, the system will automatically confirm that the order failed.';
+
+  @override
+  String get dealerWaitingRespondTip2 => 'Please wait patiently for the taker to respond, if the taker does not respond after the timeout, the system will automatically confirm the order failure.';
+
+  @override
+  String get doerWaitingRespondTip2 => 'Please wait patiently for the buyer to respond, if the buyer does not respond after the timeout, the system will automatically confirm the order completion.';
+
+  @override
+  String get doerAgreeNotCompleteTip2 => 'Acceptance means the order is not completed and therefore no order fee will be charged';
+
+  @override
+  String get dealerAgreeNotCompleteTip2 => 'Accept confirms the order completion on your behalf';
+
+  @override
+  String get emptyChatTip => 'No chat history yet, go say hello';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get timeTran => 'Time Transaction';
+
+  @override
+  String get newMessage => 'new Message';
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 import '../services/api.dart';
 
@@ -17,6 +19,7 @@ class Review {
   final bool published;
   final DateTime createTime;
   final DateTime updateTime;
+  final String type;
 
   Review({
     required this.id,
@@ -30,6 +33,7 @@ class Review {
     required this.published,
     required this.createTime,
     required this.updateTime,
+    required this.type
   });
 
   static Review fromJson(Map<String, dynamic> json) {
@@ -45,6 +49,7 @@ class Review {
       published: json['published'] == 1,
       createTime: DateTime.parse(json['created_at']),
       updateTime: DateTime.parse(json['updated_at']),
+      type: json['type']
     );
   }
 

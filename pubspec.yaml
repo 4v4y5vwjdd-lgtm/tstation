@@ -16,7 +16,7 @@ publish_to: none # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 
-version: 1.0.6+2
+version: 1.0.7+7
 
 environment:
   sdk: ">=3.0.0 <3.10.0"
@@ -86,6 +86,16 @@ dependencies:
   url_launcher: ^6.1.10
   workmanager: ^0.7.0
   webview_flutter: ^4.10.0
+  firebase_core: ^3.4.0 # Core Firebase package (MANDATORY)
+  firebase_app_check: ^0.3.2+10
+  firebase_auth: ^5.2.0     # Firebase Authentication
+  cloud_firestore: ^5.2.0   # Cloud Firestore Database
+  firebase_storage: ^12.1.0 # Firebase Storage
+  firebase_messaging: ^15.1.0 # Firebase Push Notifications
+  firebase_database: ^11.3.10
+  flutter_local_notifications: ^18.0.1
+  flutter_chat_ui: ^1.6.14 # 界面库
+  flutter_chat_types: ^3.6.2 # 数据模型库
 
 dev_dependencies:
   dependency_validator: ^5.0.3

@@ -291,11 +291,17 @@ class L10nZh extends L10n {
   String get doerFinishTip => '如接单者完成任务请按<确定完成>';
 
   @override
+  String get doerFinishOrderTip2 => '如完成订单请按<订单完成>';
+
+  @override
   String get doerFinishTip2 => '如完成任务请按<任务完成>';
 
   @override
+  String get doerFinishOrderTip => '如接单者完成订单请按<确定完成>';
+
+  @override
   String finishTimeLimit(Object mins) {
-    return '$mins分钟后<完成任务>按钮才显示，如$mins分钟内已完成任务可联络发单者确认。';
+    return '$mins分钟后<完成任务>按钮才显示，如$mins分钟内已完成任务可联络买单者确认。';
   }
 
   @override
@@ -326,7 +332,7 @@ class L10nZh extends L10n {
   String get considerBeforeSubmitting => '请考虑才递交';
 
   @override
-  String get submit => '递交';
+  String get submit => '提交';
 
   @override
   String get selectReasonException => '请选择原因';
@@ -790,7 +796,7 @@ class L10nZh extends L10n {
   String get reminded => '已提醒';
 
   @override
-  String get remindedDealer => '已联络发者确认完成任务';
+  String get remindedDealer => '已联络买单者确认完成任务';
 
   @override
   String get connectToInternet => '请连接网络后继续...';
@@ -808,7 +814,7 @@ class L10nZh extends L10n {
   String get failedToRetrieve => '无法取得记录';
 
   @override
-  String get dealer => '发单者';
+  String get dealer => '买单者';
 
   @override
   String get noDetailComment => '没有详细说明';
@@ -832,7 +838,7 @@ class L10nZh extends L10n {
   String get startTime => '开始时间';
 
   @override
-  String get dealerReview => '发单者评价';
+  String get dealerReview => '买单者评价';
 
   @override
   String get doerReview => '接单者评价';
@@ -859,7 +865,7 @@ class L10nZh extends L10n {
   String get dealerWaitingRespondTip => '请耐心等待接单者回应，若接单者超时未回应，系统将自动确认任务失败。';
 
   @override
-  String get doerWaitingRespondTip => '请耐心等待发单者回应，若发单者超时未回应，系统将自动确认任务完成。';
+  String get doerWaitingRespondTip => '请耐心等待买单者回应，若买单者超时未回应，系统将自动确认任务完成。';
 
   @override
   String waitingRespond(Object partner) {
@@ -1151,7 +1157,7 @@ class L10nZh extends L10n {
   String get confirmPayment => '确认付款';
 
   @override
-  String get paymentDetails2 => '付款资料';
+  String get paymentDetails2 => '预付款资料';
 
   @override
   String get paymentProcess => '收费细明';
@@ -1172,7 +1178,7 @@ class L10nZh extends L10n {
   String get newVersionDeal => '任务有更新的版本';
 
   @override
-  String get dealerEdited => '发单者更改了任务资料';
+  String get dealerEdited => '买单者更改了任务资料';
 
   @override
   String get cantEdit => '未能编辑';
@@ -1270,7 +1276,7 @@ class L10nZh extends L10n {
   String get doerFinished => '接单者已完成任务';
 
   @override
-  String get dealerConfirmed => '发单者已确认完成';
+  String get dealerConfirmed => '买单者已确认完成';
 
   @override
   String get partnerCancelled => '对方已提出取消合作';
@@ -1279,7 +1285,7 @@ class L10nZh extends L10n {
   String get cannotRemind => '无法提醒';
 
   @override
-  String get dealerNotComplete => '发单者已提出没有完成';
+  String get dealerNotComplete => '买单者已提出没有完成';
 
   @override
   String get goToReply => '前往回应';
@@ -1430,10 +1436,10 @@ class L10nZh extends L10n {
   String get popularTags => '热门标签';
 
   @override
-  String get buyTime => '发任务(买时间)';
+  String get buyTime => '任务(买时间)';
 
   @override
-  String get sellMystery => '发盲盒(卖时间)';
+  String get sellMystery => '服务(卖时间)';
 
   @override
   String get sellMystery2 => '发盲盒';
@@ -1445,7 +1451,7 @@ class L10nZh extends L10n {
   String get offline => '线下';
 
   @override
-  String get person => '个人';
+  String get person => '人';
 
   @override
   String get enterPrise => '企业';
@@ -1472,13 +1478,13 @@ class L10nZh extends L10n {
   String get maxPeople => '最多人数';
 
   @override
-  String get deleteMystery => '删除盲盒';
+  String get delete => '删除';
 
   @override
-  String get editMystery => '编辑盲盒';
+  String get edit2 => '编辑';
 
   @override
-  String get buyMystery => '买盲盒';
+  String get buyMystery => '给他盲盒任务';
 
   @override
   String get mysteryDraft => '待上线';
@@ -1490,7 +1496,7 @@ class L10nZh extends L10n {
   String get mysteryArchived => '已下架';
 
   @override
-  String get noLimit => '无限制';
+  String get noLimit => '无限';
 
   @override
   String get terminationAccount => '永久注销账号';
@@ -1603,13 +1609,13 @@ class L10nZh extends L10n {
   String get goToPost => '去发布';
 
   @override
-  String get completeMystery => '完成盲盒';
+  String get completeOrder => '确认订单完成';
 
   @override
-  String get minimumTotal => '最低总额';
+  String get minimumTotal => '最低';
 
   @override
-  String get mysteryHourlyWage => '盲盒时薪';
+  String get mysteryHourlyWage => '服务时薪';
 
   @override
   String hourUnit(int hour) {
@@ -1625,12 +1631,421 @@ class L10nZh extends L10n {
   String get submitApplication => '提交申请';
 
   @override
-  String cantLess(int amount) {
-    return '不得低于盲盒总额 $amount';
+  String cantLess(String amount) {
+    return '最低 $amount';
   }
 
   @override
   String get participants => '参与人数';
+
+  @override
+  String get mysteryFee => '盲盒费';
+
+  @override
+  String get mysteryDetail => '盲盒资料';
+
+  @override
+  String get pendingPayment => '待支付';
+
+  @override
+  String get mysteryNumber => '盲盒编号';
+
+  @override
+  String get cvCenter => '贡献值/推广中心';
+
+  @override
+  String get buyTime2 => '买时间';
+
+  @override
+  String get takeTime => '接时间';
+
+  @override
+  String get buyService => '买服务';
+
+  @override
+  String get missionList => '任务单';
+
+  @override
+  String get serviceList => '服务单';
+
+  @override
+  String get postService => '发服务/盲盒';
+
+  @override
+  String get giveMystery => '给我盲盒';
+
+  @override
+  String get establishService => '建立服务';
+
+  @override
+  String get establishMystery => '建立盲盒';
+
+  @override
+  String get mystery => '盲盒';
+
+  @override
+  String get artistVerify => '名人/艺人认证';
+
+  @override
+  String get findNewVersion => '发现新版本';
+
+  @override
+  String newVersionTip(String version) {
+    return '最新版本 $version 可用，请更新以获得最新功能与修复。';
+  }
+
+  @override
+  String get later => '稍后';
+
+  @override
+  String get updating => '立即更新';
+
+  @override
+  String get mysteryTitleTip => '自我介绍(10-50)';
+
+  @override
+  String get serviceTitleTip => '请输入标题(5-30)';
+
+  @override
+  String get minPrice => '最低价格';
+
+  @override
+  String get minPriceTip => '请输入价格';
+
+  @override
+  String get titleEmptyTip => '标题不能为空';
+
+  @override
+  String get defaultUnlimited => '默认无限制';
+
+  @override
+  String maxPeopleUnit(String people) {
+    return '最多人数: $people';
+  }
+
+  @override
+  String minTimeUnit(String time) {
+    return '最低时间: $time';
+  }
+
+  @override
+  String get hour => '小时';
+
+  @override
+  String get editService => '编辑服务';
+
+  @override
+  String titleMaxTip(Object count) {
+    return '标题不能超过$count个字符';
+  }
+
+  @override
+  String titleMinTip(Object count) {
+    return '标题不能少于$count个字符';
+  }
+
+  @override
+  String photoWithNumber(Object count) {
+    return '照片 (最多$count张)';
+  }
+
+  @override
+  String get editMystery => '编辑盲盒';
+
+  @override
+  String get buyService2 => '买服务/盲盒';
+
+  @override
+  String get serviceDetail => '服务资料';
+
+  @override
+  String get reward => '报酬';
+
+  @override
+  String get quote => '开价';
+
+  @override
+  String get purchaseItems => '购买项目';
+
+  @override
+  String get purchaseAmount => '购买金额';
+
+  @override
+  String get executionForm => '执行形式';
+
+  @override
+  String get executionContent => '执行内容';
+
+  @override
+  String get executionContentTip => '请简述你的需求';
+
+  @override
+  String get chosePartner => '选择合作者';
+
+  @override
+  String get itemDetail => '项目资料';
+
+  @override
+  String get acceptCooperation => '接收合作';
+
+  @override
+  String get confirmCooperation => '确认合作开始';
+
+  @override
+  String get toBePaid => '待买单者支付';
+
+  @override
+  String get serviceFee2 => '服务费';
+
+  @override
+  String get form => '形式';
+
+  @override
+  String get orderNumber => '订单编号';
+
+  @override
+  String get orderInfo => '订单资料';
+
+  @override
+  String get serviceDuration => '时长';
+
+  @override
+  String get serviceForm => '形式';
+
+  @override
+  String get requireTip => '特殊要求 (选填)';
+
+  @override
+  String get servicePeoples => '人限';
+
+  @override
+  String get noLimit2 => '无限制';
+
+  @override
+  String get require => '特殊要求';
+
+  @override
+  String get noLimit1 => '人数无限制';
+
+  @override
+  String peopleCap(Object count) {
+    return '$count人上限';
+  }
+
+  @override
+  String get itemHourlyWage => '项目时薪';
+
+  @override
+  String get baseInfo => '基本信息';
+
+  @override
+  String get peopleTip => '请输入人数';
+
+  @override
+  String get durationTip => '请输入时长';
+
+  @override
+  String get applyContentTip => '请填写申请内容';
+
+  @override
+  String get amountTip => '请输入金额';
+
+  @override
+  String maxPeopleTip(Object people) {
+    return '超过最大人数限制($people人)';
+  }
+
+  @override
+  String minDurationTip(Object duration) {
+    return '至少$duration小时';
+  }
+
+  @override
+  String get requireHint => '如有特殊时间或条件要求请备注...';
+
+  @override
+  String amountCantLess(Object amountStr) {
+    return '金额不能低于$amountStr';
+  }
+
+  @override
+  String get formatError => '格式错误';
+
+  @override
+  String maxRequireTip(Object count) {
+    return '特殊要求不得多于$count字';
+  }
+
+  @override
+  String minApplyTip(Object count) {
+    return '内容太少，请至少输入$count个字';
+  }
+
+  @override
+  String maxApplyTip(Object count) {
+    return '内容太多，至多输入$count个字';
+  }
+
+  @override
+  String minParticipantsTip(Object count) {
+    return '至少$count人参与';
+  }
+
+  @override
+  String maxParticipantsTip(Object count) {
+    return '至多$count人参与';
+  }
+
+  @override
+  String limitParticipantsHelper(Object count) {
+    return '限制: 1-$count人';
+  }
+
+  @override
+  String limitDurationHelper(Object count) {
+    return '限制: 最低$count小时';
+  }
+
+  @override
+  String get priceDesc => '价格 (高至低)';
+
+  @override
+  String get priceAsc => '价格 (低至高)';
+
+  @override
+  String get durationDesc => '时长 (高至低)';
+
+  @override
+  String get durationAsc => '时长 (低至高)';
+
+  @override
+  String get noApplicants => '未有申请者';
+
+  @override
+  String get confirmAccept => '确认接受';
+
+  @override
+  String get playExplain => '玩法说明';
+
+  @override
+  String get serviceTran => '服务交易';
+
+  @override
+  String get mysteryTran => '盲盒交易';
+
+  @override
+  String get dealTran => '任务交易';
+
+  @override
+  String get membershipReg => '会员注册';
+
+  @override
+  String get postSuccess => '发布成功';
+
+  @override
+  String get postFailed => '发布失败';
+
+  @override
+  String get saveSuccess => '保存成功';
+
+  @override
+  String get notCompleteTip => '如接单者没有完成任务，可申请没有完成。';
+
+  @override
+  String get cancelDealTip => '如任务有误或合作问题可取消任务。';
+
+  @override
+  String get cancelOrderTip => '如订单有误或合作问题可取消订单。';
+
+  @override
+  String get canceledApply => '您已经取消申请';
+
+  @override
+  String get payFailedTip => '支付确认失败，请联系客服';
+
+  @override
+  String get acceptCompleteTip => '对方已接受任务完成';
+
+  @override
+  String get changeToPending => '任务状态已转为待评价';
+
+  @override
+  String get itemFinished => '项目完成';
+
+  @override
+  String get rating => '评级';
+
+  @override
+  String get applySuccessTip => '申请提交成功！等待审核';
+
+  @override
+  String get applyFailedTip => '申请失败! 未知错误';
+
+  @override
+  String get itemRemoved => '该项目已下架';
+
+  @override
+  String get loadFailed => '加载失败';
+
+  @override
+  String get withdrawal => '提现';
+
+  @override
+  String get completedOrder => '订单完成';
+
+  @override
+  String get notCompleteOrderTip => '如接单者没有完成订单，可申请没有完成。';
+
+  @override
+  String get reviewAccount => '审核账户';
+
+  @override
+  String get accountBannedTip => '您的帐户已被封锁，详细内容如下。如有任何问题，请联络客服。';
+
+  @override
+  String get accountBannedTip2 => '您的帐户已被禁用，详细内容如下：';
+
+  @override
+  String get known => '知道了';
+
+  @override
+  String get cancellationSuccess => '注销成功';
+
+  @override
+  String get deleteItem => '删除项目';
+
+  @override
+  String get sureDeleteItem => '确定删除项目? 此操作不可被撤销。';
+
+  @override
+  String get dealerNoRespondTip2 => '若您超时未回应，系统将自动确认订单完成。';
+
+  @override
+  String get doerNoRespondTip2 => '若您超时未回应，系统将自动确认订单失败。';
+
+  @override
+  String get dealerWaitingRespondTip2 => '请耐心等待接单者回应，若接单者超时未回应，系统将自动确认订单失败。';
+
+  @override
+  String get doerWaitingRespondTip2 => '请耐心等待买单者回应，若买单者超时未回应，系统将自动确认订单完成。';
+
+  @override
+  String get doerAgreeNotCompleteTip2 => '接受代表订单没有完成因此不会获得订单费';
+
+  @override
+  String get dealerAgreeNotCompleteTip2 => '接受代表您确定订单完成';
+
+  @override
+  String get emptyChatTip => '暂无聊天记录, 快去打个招呼吧';
+
+  @override
+  String get contact => '联系对方';
+
+  @override
+  String get timeTran => '时间交易';
+
+  @override
+  String get newMessage => '有新的信息';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -1920,7 +2335,13 @@ class L10nZhHk extends L10nZh {
   String get doerFinishTip => '如接單者完成任務請按<確定完成>';
 
   @override
+  String get doerFinishOrderTip2 => '如完成訂單請按<訂單完成>';
+
+  @override
   String get doerFinishTip2 => '如完成任務請按<任務完成>';
+
+  @override
+  String get doerFinishOrderTip => '如接單者完成訂單請按<確定完成>';
 
   @override
   String finishTimeLimit(Object mins) {
@@ -1952,10 +2373,10 @@ class L10nZhHk extends L10nZh {
   String get comment => '詳細説明...';
 
   @override
-  String get considerBeforeSubmitting => '請考慮才遞交';
+  String get considerBeforeSubmitting => '請考慮才提交';
 
   @override
-  String get submit => '遞交';
+  String get submit => '提交';
 
   @override
   String get selectReasonException => '請選擇原因';
@@ -2419,7 +2840,7 @@ class L10nZhHk extends L10nZh {
   String get reminded => '已提醒';
 
   @override
-  String get remindedDealer => '已通知發者確認完成任務';
+  String get remindedDealer => '已通知買單者確認完成任務';
 
   @override
   String get connectToInternet => '請連接網絡後繼續...';
@@ -2437,7 +2858,7 @@ class L10nZhHk extends L10nZh {
   String get failedToRetrieve => '無法取得記錄';
 
   @override
-  String get dealer => '發單者';
+  String get dealer => '買單者';
 
   @override
   String get noDetailComment => '沒有詳細説明';
@@ -2461,7 +2882,7 @@ class L10nZhHk extends L10nZh {
   String get startTime => '開始時間';
 
   @override
-  String get dealerReview => '發單者評價';
+  String get dealerReview => '買單者評價';
 
   @override
   String get doerReview => '接單者評價';
@@ -2488,7 +2909,7 @@ class L10nZhHk extends L10nZh {
   String get dealerWaitingRespondTip => '請耐心等待接單者回應，若接單者超時未回應，系統將自動確認任務失敗。';
 
   @override
-  String get doerWaitingRespondTip => '請耐心等待發單者回應，若發單者超時未回應，系統將自動確認任務完成。';
+  String get doerWaitingRespondTip => '請耐心等待買單者回應，若買單者超時未回應，系統將自動確認任務完成。';
 
   @override
   String waitingRespond(Object partner) {
@@ -2780,7 +3201,7 @@ class L10nZhHk extends L10nZh {
   String get confirmPayment => '確認付款';
 
   @override
-  String get paymentDetails2 => '付款資料';
+  String get paymentDetails2 => '預付款資料';
 
   @override
   String get paymentProcess => '收費細明';
@@ -2801,7 +3222,7 @@ class L10nZhHk extends L10nZh {
   String get newVersionDeal => '任務有更新的版本';
 
   @override
-  String get dealerEdited => '發單者更改了任務資料';
+  String get dealerEdited => '買單者更改了任務資料';
 
   @override
   String get cantEdit => '未能編輯';
@@ -2899,7 +3320,7 @@ class L10nZhHk extends L10nZh {
   String get doerFinished => '接單者已完成任務';
 
   @override
-  String get dealerConfirmed => '發單者已確認完成';
+  String get dealerConfirmed => '買單者已確認完成';
 
   @override
   String get partnerCancelled => '對方已提出取消合作';
@@ -2908,7 +3329,7 @@ class L10nZhHk extends L10nZh {
   String get cannotRemind => '無法提醒';
 
   @override
-  String get dealerNotComplete => '發單者已提出沒有完成';
+  String get dealerNotComplete => '買單者已提出沒有完成';
 
   @override
   String get goToReply => '前往回應';
@@ -2982,7 +3403,7 @@ class L10nZhHk extends L10nZh {
   String get failedDeal2 => '失敗';
 
   @override
-  String get confirmSubmit => '確認遞交';
+  String get confirmSubmit => '確認提交';
 
   @override
   String get requestCsTip => '申請客服審核和調解此任務的爭議。 請注意，在過程中客服會與您聯繫。';
@@ -3059,10 +3480,10 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
-  String get buyTime => '發任務(買时间)';
+  String get buyTime => '任務(買时间)';
 
   @override
-  String get sellMystery => '發盲盒(賣時間)';
+  String get sellMystery => '服務(賣時間)';
 
   @override
   String get sellMystery2 => '發盲盒';
@@ -3074,7 +3495,7 @@ class L10nZhHk extends L10nZh {
   String get offline => '綫下';
 
   @override
-  String get person => '個人';
+  String get person => '人';
 
   @override
   String get enterPrise => '企業';
@@ -3101,13 +3522,13 @@ class L10nZhHk extends L10nZh {
   String get maxPeople => '最多人數';
 
   @override
-  String get deleteMystery => '刪除盲盒';
+  String get delete => '刪除';
 
   @override
-  String get editMystery => '編輯盲盒';
+  String get edit2 => '編輯';
 
   @override
-  String get buyMystery => '買盲盒';
+  String get buyMystery => '給佢盲盒任務';
 
   @override
   String get mysteryDraft => '待上綫';
@@ -3119,7 +3540,7 @@ class L10nZhHk extends L10nZh {
   String get mysteryArchived => '已下架';
 
   @override
-  String get noLimit => '無限制';
+  String get noLimit => '無限';
 
   @override
   String get terminationAccount => '永久注銷賬號';
@@ -3232,13 +3653,13 @@ class L10nZhHk extends L10nZh {
   String get goToPost => '去發佈';
 
   @override
-  String get completeMystery => '完成盲盒';
+  String get completeOrder => '確認訂單完成';
 
   @override
-  String get minimumTotal => '最低總額';
+  String get minimumTotal => '最低';
 
   @override
-  String get mysteryHourlyWage => '盲盒時薪';
+  String get mysteryHourlyWage => '服務時薪';
 
   @override
   String hourUnit(int hour) {
@@ -3254,10 +3675,416 @@ class L10nZhHk extends L10nZh {
   String get submitApplication => '提交申請';
 
   @override
-  String cantLess(int amount) {
-    return '不得低于盲盒总额 $amount';
+  String cantLess(String amount) {
+    return '最低 $amount';
   }
 
   @override
   String get participants => '參與人數';
+
+  @override
+  String get mysteryFee => '盲盒費';
+
+  @override
+  String get mysteryDetail => '盲盒資料';
+
+  @override
+  String get pendingPayment => '待支付';
+
+  @override
+  String get mysteryNumber => '盲盒編號';
+
+  @override
+  String get cvCenter => '貢獻值/推廣中心';
+
+  @override
+  String get buyTime2 => '買時間';
+
+  @override
+  String get takeTime => '接時間';
+
+  @override
+  String get buyService => '買服務';
+
+  @override
+  String get missionList => '任務單';
+
+  @override
+  String get serviceList => '服務單';
+
+  @override
+  String get postService => '發服務/盲盒';
+
+  @override
+  String get giveMystery => '給我盲盒';
+
+  @override
+  String get establishService => '建立服務';
+
+  @override
+  String get establishMystery => '建立盲盒';
+
+  @override
+  String get mystery => '盲盒';
+
+  @override
+  String get artistVerify => '名人/藝人認證';
+
+  @override
+  String get findNewVersion => '發現新版本';
+
+  @override
+  String newVersionTip(String version) {
+    return '最新版本 $version 可用，請更新以獲得最新功能與修復。';
+  }
+
+  @override
+  String get later => '稍後';
+
+  @override
+  String get updating => '立即更新';
+
+  @override
+  String get mysteryTitleTip => '自我介紹(10-50)';
+
+  @override
+  String get serviceTitleTip => '請輸入標題(5-30)';
+
+  @override
+  String get minPrice => '最低價格';
+
+  @override
+  String get minPriceTip => '請輸入價格';
+
+  @override
+  String get titleEmptyTip => '標題不能為空';
+
+  @override
+  String get defaultUnlimited => '默認無限制';
+
+  @override
+  String maxPeopleUnit(String people) {
+    return '最多人數: $people';
+  }
+
+  @override
+  String minTimeUnit(String time) {
+    return '最低時間: $time';
+  }
+
+  @override
+  String get hour => '小時';
+
+  @override
+  String get editService => '編輯服務';
+
+  @override
+  String titleMaxTip(Object count) {
+    return '標題不能超過$count個字符';
+  }
+
+  @override
+  String titleMinTip(Object count) {
+    return '標題不能少於$count個字符';
+  }
+
+  @override
+  String photoWithNumber(Object count) {
+    return '照片 (最多$count張)';
+  }
+
+  @override
+  String get editMystery => '編輯盲盒';
+
+  @override
+  String get buyService2 => '買服務/盲盒';
+
+  @override
+  String get serviceDetail => '服務資料';
+
+  @override
+  String get reward => '報酬';
+
+  @override
+  String get quote => '開價';
+
+  @override
+  String get purchaseItems => '購買項目';
+
+  @override
+  String get purchaseAmount => '購買金額';
+
+  @override
+  String get executionForm => '執行形式';
+
+  @override
+  String get executionContent => '執行內容';
+
+  @override
+  String get executionContentTip => '請簡述您的需求';
+
+  @override
+  String get chosePartner => '選擇合作者';
+
+  @override
+  String get itemDetail => '項目資料';
+
+  @override
+  String get acceptCooperation => '接受合作';
+
+  @override
+  String get confirmCooperation => '確認合作開始';
+
+  @override
+  String get toBePaid => '待買單者支付';
+
+  @override
+  String get serviceFee2 => '服務費';
+
+  @override
+  String get form => '形式';
+
+  @override
+  String get orderNumber => '訂單編號';
+
+  @override
+  String get orderInfo => '訂單資料';
+
+  @override
+  String get serviceDuration => '時長';
+
+  @override
+  String get serviceForm => '形式';
+
+  @override
+  String get requireTip => '特殊要求 (選填)';
+
+  @override
+  String get servicePeoples => '人限';
+
+  @override
+  String get noLimit2 => '無限制';
+
+  @override
+  String get require => '特殊要求';
+
+  @override
+  String get noLimit1 => '人數無限制';
+
+  @override
+  String peopleCap(Object count) {
+    return '$count人上限';
+  }
+
+  @override
+  String get itemHourlyWage => '項目時薪';
+
+  @override
+  String get baseInfo => '基本訊息';
+
+  @override
+  String get peopleTip => '請輸入人數';
+
+  @override
+  String get durationTip => '請輸入時長';
+
+  @override
+  String get applyContentTip => '請填寫申請內容';
+
+  @override
+  String get amountTip => '請輸入金額';
+
+  @override
+  String maxPeopleTip(Object people) {
+    return '超過最大人數限制($people人)';
+  }
+
+  @override
+  String minDurationTip(Object duration) {
+    return '至少$duration小時';
+  }
+
+  @override
+  String get requireHint => '如有特殊時間或條件要求請備註...';
+
+  @override
+  String amountCantLess(Object amountStr) {
+    return '金額不能低於$amountStr';
+  }
+
+  @override
+  String get formatError => '格式錯誤';
+
+  @override
+  String maxRequireTip(Object count) {
+    return '特殊要求不得多於$count字';
+  }
+
+  @override
+  String minApplyTip(Object count) {
+    return '內容太少，請至少輸入$count個字';
+  }
+
+  @override
+  String maxApplyTip(Object count) {
+    return '內容太多，至多輸入$count個字';
+  }
+
+  @override
+  String minParticipantsTip(Object count) {
+    return '至少$count人蔘與';
+  }
+
+  @override
+  String maxParticipantsTip(Object count) {
+    return '至多$count人蔘與';
+  }
+
+  @override
+  String limitParticipantsHelper(Object count) {
+    return '限制: 1-$count人';
+  }
+
+  @override
+  String limitDurationHelper(Object count) {
+    return '限制: 最低$count小時';
+  }
+
+  @override
+  String get priceDesc => '價格 (高至低)';
+
+  @override
+  String get priceAsc => '價格 (低至高)';
+
+  @override
+  String get durationDesc => '時長 (高至低)';
+
+  @override
+  String get durationAsc => '時長 (低至高)';
+
+  @override
+  String get noApplicants => '未有申請者';
+
+  @override
+  String get confirmAccept => '確認接受';
+
+  @override
+  String get playExplain => '玩法説明';
+
+  @override
+  String get serviceTran => '服務交易';
+
+  @override
+  String get mysteryTran => '盲盒交易';
+
+  @override
+  String get dealTran => '任務交易';
+
+  @override
+  String get membershipReg => '會員註冊';
+
+  @override
+  String get postSuccess => '發佈成功';
+
+  @override
+  String get postFailed => '發佈失敗';
+
+  @override
+  String get notCompleteTip => '如接單者沒有完成任務，可申請沒有完成。';
+
+  @override
+  String get cancelDealTip => '如任務有誤或合作問題可取消任務。';
+
+  @override
+  String get cancelOrderTip => '如訂單有誤或合作問題可取消訂單。';
+
+  @override
+  String get canceledApply => '您已經取消申請';
+
+  @override
+  String get payFailedTip => '支付確認失敗，請聯繫客服';
+
+  @override
+  String get acceptCompleteTip => '對方已接受任務完成';
+
+  @override
+  String get changeToPending => '任務狀態已轉爲待評價';
+
+  @override
+  String get itemFinished => '項目完成';
+
+  @override
+  String get rating => '評級';
+
+  @override
+  String get applySuccessTip => '申請提交成功！等待審核';
+
+  @override
+  String get applyFailedTip => '申請失敗! 未知錯誤';
+
+  @override
+  String get itemRemoved => '該項目已下架';
+
+  @override
+  String get loadFailed => '加載失敗';
+
+  @override
+  String get withdrawal => '提現';
+
+  @override
+  String get completedOrder => '訂單完成';
+
+  @override
+  String get notCompleteOrderTip => '如接單者沒有完成订单，可申請沒有完成。';
+
+  @override
+  String get reviewAccount => '審核賬戶';
+
+  @override
+  String get accountBannedTip => '您的帳戶已被封鎖，詳細內容如下。如有任何問題，請聯絡客服。';
+
+  @override
+  String get accountBannedTip2 => '您的帳戶已被禁用，詳細內容如下：';
+
+  @override
+  String get known => '知道了';
+
+  @override
+  String get cancellationSuccess => '註銷成功';
+
+  @override
+  String get deleteItem => '刪除項目';
+
+  @override
+  String get sureDeleteItem => '確定刪除項目? 此操作不可被撤銷。';
+
+  @override
+  String get dealerNoRespondTip2 => '若您超時未回應，系統將自動確認訂單完成。';
+
+  @override
+  String get doerNoRespondTip2 => '若您超時未回應，系統將自動確認訂單失敗。';
+
+  @override
+  String get dealerWaitingRespondTip2 => '請耐心等待接單者回應，若接單者超時未回應，系統將自動確認訂單失敗。';
+
+  @override
+  String get doerWaitingRespondTip2 => '請耐心等待買單者回應，若買單者超時未回應，系統將自動確認訂單完成。';
+
+  @override
+  String get doerAgreeNotCompleteTip2 => '接受代表訂單沒有完成因此不會獲得訂單費';
+
+  @override
+  String get dealerAgreeNotCompleteTip2 => '接受代表您確定訂單完成';
+
+  @override
+  String get emptyChatTip => '暫無聊天記錄, 快去打個招呼吧';
+
+  @override
+  String get contact => '聯繫對方';
+
+  @override
+  String get timeTran => '時間交易';
+
+  @override
+  String get newMessage => '有新的信息';
 }

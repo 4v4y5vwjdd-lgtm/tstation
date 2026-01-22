@@ -14,20 +14,21 @@ import '../../../../widgets/layout_box.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/mystery_payment.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_deal_record.dart';
 
 class MysteryFailedOrderScreen extends StatelessWidget {
   final MysteryOrder? order;
   final bool isOwner;
-  // final Payment? payment;
+  final MysteryPayment? payment;
   final MysteryDeal deal;
   final MysteryNotComplete notCompleted;
   const MysteryFailedOrderScreen({
     super.key,
     this.order,
     required this.isOwner,
-    // required this.payment,
+    required this.payment,
     required this.notCompleted,
     required this.deal,
   });
@@ -46,7 +47,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          isOwner ? L10n.of(context)!.postService : L10n.of(context)!.buyService2,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -291,7 +292,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                               const SizedBox(
                                 height: 5,
                               ),
-                              /*Row(
+                              Row(
                                 children: [
                                   Text(
                                     '${L10n.of(context)!.paymentNumber}: ',
@@ -309,11 +310,11 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ],
-                              ),*/
+                              ),
                               const SizedBox(
                                 height: 5,
                               ),
-                              /*Row(
+                              Row(
                                 children: [
                                   Text(
                                     '${L10n.of(context)!.paymentMethod}: ',
@@ -330,11 +331,11 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ],
-                              ),*/
+                              ),
                               const SizedBox(
                                 height: 5,
                               ),
-                              /*Row(
+                              Row(
                                 children: [
                                   Text(
                                     '${L10n.of(context)!.paymentTime}: ',
@@ -367,7 +368,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      '\$${payment?.refundAmount}',
+                                      formatPrice2(price: payment?.refundAmount??0),
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -437,7 +438,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ]
-                              ],*/
+                              ],
                             ],
                           ),
                         ],

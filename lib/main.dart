@@ -1,3 +1,8 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -26,7 +31,10 @@ import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
 import 'services/api.dart';
+import 'services/chat_status_service.dart';
 import 'services/local_storage.dart';
+import 'services/notification_handler.dart';
+import 'services/push_notification_service.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
 import 'utils/misc.dart';
@@ -34,12 +42,76 @@ import 'utils/network.dart';
 import 'utils/package.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
+import 'widgets/simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  if (message.data['type'] == NotificationHandler.TYPE_CHAT_MESSAGE) {
+     PushNotificationService.showLocalNotification(message);
+     print('后台信息: ${message.data}');
+  }
+}
+// 定义高优先级通道
+const AndroidNotificationChannel channel = AndroidNotificationChannel(
+  'high_importance_channel', // ID，需与后端/XML一致
+  '重要通知', // 名称
+  description: '此通道用于显示重要提醒。',
+  importance: Importance.max, // 必须是 max 才能弹横幅
+  playSound: true,
+);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final startTime = DateTime.now().millisecondsSinceEpoch;
+
+
+  // 2. 初始化 Flutter Local Notifications
+  const AndroidInitializationSettings initializationSettingsAndroid =
+  AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const InitializationSettings initializationSettings = InitializationSettings(
+    android: initializationSettingsAndroid,
+    iOS: DarwinInitializationSettings(), // iOS 初始化
+  );
+
+  await flutterLocalNotificationsPlugin.initialize(
+    initializationSettings,
+    onDidReceiveNotificationResponse: (NotificationResponse response) {
+      if(response.payload != null){
+        try{
+          final Map<String, dynamic> data = jsonDecode(response.payload!);
+          NotificationHandler.handle(data);
+        }catch(e){
+          _getIt.get<Logger>().e(e.toString());
+        }
+      }
+    },
+  );
+
+  // 3. 在 Android 上创建通道（高版本必须手动创建）
+  final androidImplementation = flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  await androidImplementation?.createNotificationChannel(channel);
+
+
+  // Initialize Firebase with auto-generated config
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  await FirebaseAppCheck.instance.activate();
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: AndroidProvider.playIntegrity, // Android security
+    appleProvider: AppleProvider.appAttest, // iOS security
+  );
+
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  await PushNotificationService.initialize();
+
   /// Init Google Map
   /*final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
   if (mapsImplementation is GoogleMapsFlutterAndroid) {
@@ -56,6 +128,8 @@ Future<void> main() async {
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
     instanceName: 'msgLogger',
   );
+  // 初始化聊天状态
+  _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
   _getIt.registerSingleton<LocalStorage>(LocalStorage());
 
 
@@ -80,6 +154,7 @@ Future<void> main() async {
 
     GetIt.instance.get<LocalStorage>().read(key: 'lang'),
   ]);
+
 
 
 
@@ -247,6 +322,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     AppLocalization.countryMap = {for (var country in AppLocalization.countries!) country['dialing_code'].toString(): country['code'].toString()};
     List countryCodes = AppLocalization.countries!.map((e) => e['dialing_code']).toList();
     AppLocalization.supportedCountries = intl_phone.countries.where((e) => countryCodes.contains(e.dialCode)).toList();
+    // 设置最新版本号
+    SimpleVersionChecker.setServerVersion(version: Global.settings['app_version']);
   }
   
   // 获取长协议名称
@@ -275,7 +352,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   // 加载部分短协议
   Future<void> fetchShortPages()async{
     final res = await Api().post(path: '/api/settings/getMultiplePages', payload: {
-      'remarks': ['Price Info', 'Publisher Identity Statement']
+      'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules']
     });
     if(res?.success ?? false){
       _processShortPages(res!.data!['pages']);
@@ -292,8 +369,18 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };
-      } else if (remark == 'Publisher Identity Statement') { // 发布者身份
-        Global.settings['publisher_statement'] = <PageComponent, Translation>{
+      } else if (remark == 'Deal Rules') {
+        Global.settings['deal_rules'] = <PageComponent, Translation>{
+          PageComponent.title: Translation.fromFieldName('page', pageData),
+          PageComponent.details: Translation.fromFieldName('details', pageData),
+        };
+      }else if(remark == 'Mystery Rules'){
+        Global.settings['mystery_rules'] = <PageComponent, Translation>{
+          PageComponent.title: Translation.fromFieldName('page', pageData),
+          PageComponent.details: Translation.fromFieldName('details', pageData),
+        };
+      }else if(remark == 'Service Rules'){
+        Global.settings['service_rules'] = <PageComponent, Translation>{
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };
@@ -329,6 +416,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     super.dispose();
   }
 
+
   @override
   Widget build(BuildContext context) {
     // Config for loader overlay
@@ -349,6 +437,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         hideFooterWhenNotFull: true,
         enableBallisticLoad: false,
         child: MaterialApp(
+          navigatorObservers: [routeObserver],
           navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
           title: dotenv.env['APP_NAME']!,

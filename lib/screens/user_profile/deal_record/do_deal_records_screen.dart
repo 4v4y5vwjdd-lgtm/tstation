@@ -706,8 +706,8 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                     context.loaderOverlay.hide();
                                     genericDialog(
                                       context: context,
-                                      title: '對方已接受任務完成',
-                                      msg: '任務狀態已轉爲待評價',
+                                      title: L10n.of(context)!.acceptCompleteTip,
+                                      msg: L10n.of(context)!.changeToPending,
                                       buttonText: L10n.of(context)!.goToReview,
                                       onDismissed: () async {
                                         context.loaderOverlay.show();

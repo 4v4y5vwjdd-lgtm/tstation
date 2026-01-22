@@ -8,6 +8,7 @@ import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/mystery_payment.dart';
 import '../../../models/order.dart';
 import '../../../models/translation.dart';
 import '../../../styles/color.dart';
@@ -24,11 +25,12 @@ class MysteryNotCompleteScreen extends StatefulWidget {
   final MysteryOrder order;
   // final Partner partner;
   final MysteryDeal deal;
-
+  final MysteryPayment? payment;
   const MysteryNotCompleteScreen({
     super.key,
     required this.order,
-    required this.deal
+    required this.deal,
+    required this.payment
     // required this.partner,
 
   });
@@ -115,14 +117,14 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                             Row(
                               children: [
                                 Text(
-                                  '${L10n.of(context)!.transactionNumber}: ',
+                                  '${L10n.of(context)!.orderNumber}: ',
                                   style: TextStyle(
                                     color: AppColor.title,
                                     fontSize: 14,
                                   ),
                                 ),
                                 Text(
-                                  '${widget.order.id}',
+                                  '${widget.payment?.orderId}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -154,8 +156,8 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                                 ),
                               ],
                             ),
-                            // TODO 修改为完成时间
-                            if (widget.order.updatedAt != null) ...[
+
+                            if (widget.order.completedAt != null) ...[
                               const SizedBox(
                                 height: 5,
                               ),
@@ -169,7 +171,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                                     ),
                                   ),
                                   Text(
-                                    localTimezone(widget.order.updatedAt) ?? '',
+                                    localTimezone(widget.order.completedAt) ?? '',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -189,7 +191,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
+                  title: widget.deal.isMystery ? L10n.of(context)!.mysteryDetail: L10n.of(context)!.serviceDetail,
                   // 加载盲盒详情
                   child: MysteryDealRecord(
                     deal: widget.deal,

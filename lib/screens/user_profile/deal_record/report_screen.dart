@@ -10,6 +10,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/mystery_deal.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/translation.dart';
@@ -20,24 +21,29 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
+import '../../order/apis/mystery_api.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
+import '../widgets/mystery_deal_record.dart';
 
 GetIt _getIt = GetIt.instance;
 
 enum ReportType {
   deal,
   user,
+  mystery
 }
 
 class ReportScreen extends StatefulWidget {
   final Order? order;
   final Partner? partner;
+  final MysteryDeal? mystery;
   final ReportType type;
   const ReportScreen({
     super.key,
     this.order,
     this.partner,
+    this.mystery,
     required this.type,
   });
 
@@ -258,14 +264,21 @@ class _ReportScreenState extends State<ReportScreen> {
                           ),
                         ),
                       )
-                    : LayoutBox(
+                    : widget.type == ReportType.deal ?LayoutBox(
                         title: L10n.of(context)!.dealDetail,
                         child: DealRecord(
                           order: widget.order!,
                           showBorder: false,
                           disableDate: true,
                         ),
-                      ),
+                      ) : LayoutBox(
+                  title: widget.mystery!.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                  child: MysteryDealRecord(
+                    deal: widget.mystery!,
+                    showBorder: false,
+                    disableDate: true,
+                  ),
+                ) ,
                 const SizedBox(
                   height: 10,
                 ),
@@ -503,7 +516,36 @@ class _ReportScreenState extends State<ReportScreen> {
                               });
                             },
                           );
-                        } else if (widget.partner != null) {
+                        }else if(widget.mystery != null){
+                          captchaDialog(
+                            context: context,
+                            onConfirm: () async {
+                              context.loaderOverlay.show();
+                              await MysteryApi.reportMystery(
+                                id: widget.mystery!.id,
+                                userId: user.isLoggedIn ? user.id : null,
+                                comment: _controller.text,
+                                reasonId: json.encode(selectedReasonIds),
+                                images: _selectedImages
+                                    ?.map((e) =>
+                                    base64Encode((e.readAsBytesSync())))
+                                    .toList(),
+                              ).then((success) {
+                                if(!context.mounted) return;
+                                Navigator.of(context).pop();
+                                if (success) {
+                                  genericDialog(
+                                    context: context,
+                                    title: L10n.of(context)!.reportSubmitted,
+                                    msg: L10n.of(context)!.reportTip,
+                                  );
+                                }
+                                context.loaderOverlay.hide();
+                              });
+                            },
+                          );
+                        }
+                        else if (widget.partner != null) {
                           captchaDialog(
                             context: context,
                             onConfirm: () async {

@@ -7,13 +7,17 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path/path.dart';
 
+import '../../config/definition.dart';
 import '../../enums/applicant_type.dart';
+import '../../enums/mystery_deal_status.dart';
 import '../../enums/service_type.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
+import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_order_api.dart';
 import '../../screens/user_profile/deal_record/do_mystery_screen.dart';
+import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 
@@ -99,6 +103,11 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
       _isSubmitting = true;
     });
 
+    final newDeal = await MysteryApi.getDealById(id: widget.order.id);
+    if(newDeal.statusId != MysteryDealStatus.post.id){
+      if(!mounted)return;
+      genericDialog(context: this.context, title: L10n.of(this.context)!.failedDeal2, msg: L10n.of(this.context)!.itemRemoved, onDismissed: ()=>Navigator.of(this.context).pop());
+    }
     final body = MysteryOrderApi.makeRequestForApply(
         widget.order.id,
         _user.id ?? 0,
@@ -115,16 +124,18 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
       if(res){
         if (mounted) {
           ScaffoldMessenger.of(this.context).showSnackBar(
-            const SnackBar(content: Text('申请提交成功！等待审核')),
+             SnackBar(content: Text(L10n.of(this.context)!.applySuccessTip)),
           );
-          Navigator.of(this.context).push(
+          Navigator.of(this.context).pushReplacement(
             MaterialPageRoute(
                 builder: (context) => const DoMysteryScreen(tabIndex: 0,)
             )
           ); // 返回上一页
         }
       }else{
-        AppToast.alert('申请提交失败');
+        if(mounted) {
+          AppToast.alert(L10n.of(this.context)!.applyFailedTip);
+        }
       }
     });
 
@@ -138,7 +149,8 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     // const int maxPeople = 10;
     return Scaffold(
       appBar: AppBar(
-        title:  Text(L10n.of(context)!.buyMystery),
+        title:  Text(L10n.of(context)!.purchaseItems),
+        centerTitle: true,
         elevation: 0,
       ),
       body: Column(
@@ -155,7 +167,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildSectionTitle('基础信息'),
+                    _buildSectionTitle(L10n.of(context)!.baseInfo),
                     const SizedBox(height: 16),
                     // 参与人数
                     TextFormField(
@@ -165,18 +177,18 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                       decoration: InputDecoration(
                         labelText: L10n.of(context)!.participants,
                         helperText: widget.order.maxParticipants != null
-                            ? '限制: 1 - ${ L10n.of(context)!.personUnit(widget.order.maxParticipants!)}'
+                            ? L10n.of(context)!.limitParticipantsHelper(widget.order.maxParticipants!)
                             :  L10n.of(context)!.noLimit,
-                        suffixText: "人",
+                        suffixText: L10n.of(context)!.person,
                         border: const OutlineInputBorder(),
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) return '请输入人数';
+                        if (value == null || value.isEmpty) return L10n.of(context)!.peopleTip;
                         final int? val = int.tryParse(value);
-                        if (val == null) return '格式错误';
-                        if (val < 1) return '至少1人参与';
+                        if (val == null) return L10n.of(context)!.formatError;
+                        if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
                         if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
-                          return '超过最大人数限制 (${ L10n.of(context)!.personUnit(widget.order.maxParticipants!)})';
+                          return L10n.of(context)!.maxParticipantsTip(widget.order.maxParticipants!);
                         }
                         return null;
                       },
@@ -189,16 +201,19 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                       keyboardType: TextInputType.number,
                       inputFormatters: [ FilteringTextInputFormatter.digitsOnly],
                       decoration: InputDecoration(
-                        labelText: '服务时长',
-                        helperText: '限制: 最低${widget.order.minServiceDuration}小时',
-                        suffixText: '小時',
+                        labelText: L10n.of(context)!.serviceDuration,
+                        helperText: L10n.of(context)!.limitDurationHelper(widget.order.minServiceDuration),
+                        suffixText:  L10n.of(context)!.hour,
                         border: const OutlineInputBorder(),
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) return '请输入时长';
+                        if (value == null || value.isEmpty) return L10n.of(context)!.durationTip;
                         final int? val = int.tryParse(value);
-                        if (val == null) return '格式错误';
-                        if (val < widget.order.minServiceDuration) return '至少${widget.order.minServiceDuration}小时';
+                        if (val == null) return L10n.of(context)!.formatError;
+                        if (val < widget.order.minServiceDuration) {
+                          return L10n.of(context)!
+                              .minDurationTip(widget.order.minServiceDuration);
+                        }
                         return null;
                       },
                     ),
@@ -212,38 +227,43 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         // FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                       ],
                       decoration: InputDecoration(
-                        labelText: '申请金额 (${dotenv.env['CURRENCY_SYMBOL']})',
-                        helperText: L10n.of(context)!.cantLess(
-                            (widget.order.price *
-                                    (int.tryParse(_timeController.text) ??
-                                        widget.order.minServiceDuration))
-                                .toInt()),
+                        labelText: '${L10n.of(context)!.purchaseAmount} (${dotenv.env['CURRENCY_SYMBOL']})',
+                        helperText: L10n.of(context)!.cantLess(formatPrice2(price: (widget.order.price *
+                            (int.tryParse(_timeController.text) ??
+                                widget.order.minServiceDuration)))),
                         prefixText: '${dotenv.env['CURRENCY_SYMBOL']} ',
                         border: const OutlineInputBorder(),
                       ),
                       validator: (value) {
                         final amount = widget.order.price * int.parse(_timeController.text);
-                        if (value == null || value.isEmpty) return '请输入金额';
+                        if (value == null || value.isEmpty) return L10n.of(context)!.amountTip;
                         final double? val = double.tryParse(value);
-                        if (val == null) return '格式错误';
+                        if (val == null) return L10n.of(context)!.formatError;
                         
-                        if (val < amount) {
-                          return '金额不能低于 ${formatPrice2(price: amount)}';
+                        if (val < amount && !widget.order.isMystery) {
+                          return L10n.of(context)!.amountCantLess(formatPrice2(
+                              price: amount,
+                             ));
+                        }
+                        if(widget.order.isMystery && val < widget.order.price){
+                          return L10n.of(context)!.amountCantLess(formatPrice2(
+                              price: widget.order.price,
+                              ));
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: 24),
-                    _buildSectionTitle('服务选项'),
+                    /*_buildSectionTitle('服务选项'),*/
                     //  服务形式下拉列表
                     DropdownButtonFormField<ServiceType>(
-                      decoration: const InputDecoration(
-                        labelText: '服务形式',
+                      decoration:  InputDecoration(
+                        labelText: L10n.of(context)!.executionForm,
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       value: _selectServiceType,
-                      // 直接使用 ServiceType.values 生成选项
+
                       items: ServiceType.values.map((type) {
                         return DropdownMenuItem<ServiceType>(
                           value: type,
@@ -281,22 +301,23 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                     ),*/
                     const SizedBox(height: 24),
 
-                    _buildSectionTitle('申请内容'),
+                    _buildSectionTitle(L10n.of(context)!.executionContent),
 
                     // 申请内容 (必填)
                     TextFormField(
                       controller: _contentController,
                       maxLines: 4,
                       maxLength: 500,
-                      decoration: const InputDecoration(
-                        labelText: '申请内容 (必填)',
+                      decoration:  InputDecoration(
+
                         alignLabelWithHint: true,
-                        hintText: '请简述您的执行计划、优势或过往经验...',
+                        hintText: L10n.of(context)!.executionContentTip,
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) return '请填写申请内容';
-                        if (value.length < 10) return '内容太少，请至少输入10个字';
+                        if (value == null || value.isEmpty) return L10n.of(context)!.applyContentTip;
+                        if (value.length < 10) return L10n.of(context)!.minApplyTip(10);
+                        if(value.length > 500) return L10n.of(context)!.maxApplyTip(500);
                         return null;
                       },
                     ),
@@ -306,13 +327,17 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                     TextFormField(
                       controller: _specialReqController,
                       maxLines: 2,
-                      maxLength: 200,
-                      decoration: const InputDecoration(
-                        labelText: '特殊要求 (选填)',
+                      maxLength: 100,
+                      decoration:  InputDecoration(
+                        labelText:  L10n.of(context)!.requireTip,
                         alignLabelWithHint: true,
-                        hintText: '如有特殊时间或条件要求请备注...',
+                        hintText: L10n.of(context)!.requireHint,
                         border: OutlineInputBorder(),
                       ),
+                      validator: (value) {
+                        if (value!=null && value.length > 100) return L10n.of(context)!.maxRequireTip(100);
+                        return null;
+                      },
                     ),
 
                     const SizedBox(height: 50), // 底部留白
@@ -399,7 +424,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '盲盒时薪: ${formatPrice2(price: widget.order.price)}',
+                  '${L10n.of(this.context)!.itemHourlyWage}: ${formatPrice2(price: widget.order.price)}',
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
               ],

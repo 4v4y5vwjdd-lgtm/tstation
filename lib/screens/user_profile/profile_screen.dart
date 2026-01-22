@@ -15,6 +15,7 @@ import '../../enums/order_status.dart';
 import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
+import '../../main.dart';
 import '../../models/partner.dart';
 import '../../models/review.dart';
 import '../../models/translation.dart';
@@ -48,15 +49,15 @@ import 'transaction_record/transactions_history_screen.dart';
 GetIt _getIt = GetIt.instance;
 final _logger = _getIt.get<Logger>();
 class UserProfileScreen extends StatefulWidget {
-  final bool isActive;
-  const UserProfileScreen({super.key, required this.isActive});
+
+  const UserProfileScreen({super.key});
 
   @override
-  State<UserProfileScreen> createState() => _UserProfileScreenState();
+  State<UserProfileScreen> createState() => UserProfileScreenState();
 }
 
-class _UserProfileScreenState extends State<UserProfileScreen>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin  {
+class UserProfileScreenState extends State<UserProfileScreen>
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin, RouteAware  {
 
   @override
   bool get wantKeepAlive => true;
@@ -82,6 +83,16 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       return _getBadgeContent(count);
     }
     return null;
+  }
+  @override
+  void didPopNext() {
+    fetchData();
+  }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 订阅路由观察器
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
   }
 
   Widget _getBadgeContent(int count){
@@ -109,7 +120,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
  // 更新申请的订单各个状态数量
   Widget? _orderBadgeContent(MysteryOrderStatus status) {
     int count = 0;
-    if(status == MysteryOrderStatus.settlement){
+    if(status == MysteryOrderStatus.confirm){
       if(_orderCount.keys.contains(MysteryOrderStatus.executing)){
         count += _orderCount[MysteryOrderStatus.executing]!;
       }
@@ -137,8 +148,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
       if(_mOrderCount.keys.contains(MysteryOrderStatus.pending)){
         count += _mOrderCount[MysteryOrderStatus.pending]!;
       }
-      if(_mOrderCount.keys.contains(MysteryOrderStatus.settlement)){
-        count += _mOrderCount[MysteryOrderStatus.settlement]!;
+      if(_mOrderCount.keys.contains(MysteryOrderStatus.confirm)){
+        count += _mOrderCount[MysteryOrderStatus.confirm]!;
       }
       if(count == 0) return null;
       return _getBadgeContent(count);
@@ -151,13 +162,13 @@ class _UserProfileScreenState extends State<UserProfileScreen>
     return null;
   }
 
-  @override
+  /*@override
   void didUpdateWidget(covariant UserProfileScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.isActive && widget.isActive) {
       updateMysteryCount(); // 每次进入都刷新
     }
-  }
+  }*/
 
 
   @override
@@ -188,10 +199,11 @@ class _UserProfileScreenState extends State<UserProfileScreen>
         );
       }
       await Future.delayed(Duration.zero, () async {
-        count = await User.getStatusCount(id: _user.id!);
-        updateMysteryCount();
-        if (mounted) {
-          score = await Partner.fetchPartnerScores(context, id: _user.id!);
+        if(_user.isLoggedIn){
+          updateMysteryCount();
+          if (mounted) {
+            score = await Partner.fetchPartnerScores(context, id: _user.id!);
+          }
         }
       });
       if (mounted) {
@@ -204,10 +216,20 @@ class _UserProfileScreenState extends State<UserProfileScreen>
 
   }
 
+  void fetchData() async{
+    if(_user.isLoggedIn){
+      updateMysteryCount();
+      if (mounted) {
+        score = await Partner.fetchPartnerScores(context, id: _user.id!);
+      }
+    }
+  }
+
   void updateMysteryCount() async {
     Map<MysteryDealStatus, int> newCount = {};
     Map<MysteryOrderStatus, int> newOrderCount = {};
     Map<MysteryOrderStatus, int> newMOrderCount = {};
+    Map<String, dynamic> dealCount = {};
     // 并行更新,同时避免一个请求失败,其他的都请求失败.
     await Future.wait([
       // 更新发布盲盒各个状态数量
@@ -234,10 +256,12 @@ class _UserProfileScreenState extends State<UserProfileScreen>
           _logger.d('mOrderCount 失败: $e');
         }
       }(),
+      User.getStatusCount(id: _user.id!).then((res){dealCount = res;})
     ]);
     // 统一更新 UI（只调用一次 setState）
     if (mounted) {
       setState(() {
+        count = dealCount;
         _mysteryCount = newCount;
         _orderCount = newOrderCount;
         _mOrderCount = newMOrderCount;
@@ -252,6 +276,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
         break;
       case PostMode.sellMystery:
         sellMystery(context);
+      case PostMode.giveMystery:
+        giveMystery(context);
         break;
     }
   }
@@ -342,11 +368,68 @@ class _UserProfileScreenState extends State<UserProfileScreen>
 
   }
 
+  void giveMystery(BuildContext context) async{
+    await _user.updateUserStatus();
+    if (!context.mounted) return;
+    if (!_user.active) {
+      genericDialog(
+        context: context,
+        title: L10n.of(context)!.cannotCreate,
+        msg: L10n.of(context)!.inactiveUser,
+      );
+      return;
+    }
+    if (!_user.canPost) {
+      genericDialog(
+          context: context,
+          title: L10n.of(context)!.cantPostTitle,
+          msg: L10n.of(context)!.cantPostTip);
+      return;
+    }
+    ComplianceDialog.show(context, onConfirm: ()async{
+      //  检查任务最大数量
+      await MysteryApi.hasMystery().then((deal){
+        /*if(res?.success == true && context.mounted){
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              // TODO 给我盲盒
+              builder: (context) => MysteryOrderScreen(),
+            ),
+          ).then((value){
+            _controller?.dismissInfoPopup();
+          });
+        }*/
+        if(context.mounted && deal == null) {
+          Navigator.of(context).push(
+          MaterialPageRoute(
+            // TODO 给我盲盒
+            builder: (context) => MysteryOrderScreen(deal: deal, isMystery: true,),
+          ),
+        ).then((value){
+          _controller?.dismissInfoPopup();
+        });
+        }else if(context.mounted && deal != null){
+          final tabIndex = deal.statusId == MysteryDealStatus.post.id ? 1 : 0;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              // TODO 给我盲盒
+              builder: (context) => PostMysteryScreen(tabIndex: tabIndex,),
+            ),
+          ).then((value){
+            _controller?.dismissInfoPopup();
+          });
+        }
+      });
+
+    });
+
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     // Dismiss popup when tap anywhere on screen other than the popup content
-    return GestureDetector(
+    return _user.isLoggedIn ? GestureDetector(
       onTap: () {
         if (_user.description != null) {
           _controller?.dismissInfoPopup();
@@ -387,12 +470,12 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         ),
                       ),
                     ),
-                    Container(
+                    Expanded(child:  Container(
                       padding: const EdgeInsets.only(left: 20),
-                      width: MediaQuery
-                          .of(context)
-                          .size
-                          .width * 0.64,
+                      /*width: MediaQuery
+                         .of(context)
+                         .size
+                         .width * 0.64,*/
                       child: _user.username == ''
                           ? const Center(child: CircularProgressIndicator())
                           : Column(
@@ -582,7 +665,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                           ),
                         ],
                       ),
-                    ),
+                    ),),
                   ],
                 ),
               ),
@@ -624,28 +707,18 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                             ],
                           ),
                         ),
-                        itemBuilder: (context) => [
-                          PopupMenuItem<PostMode>(
-                            value: PostMode.buyTime,
+                        itemBuilder: (context) => PostMode.values.map((mode){
+                          return PopupMenuItem<PostMode>(
+                            value: mode,
                             child: Row(
                               children:  [
-                                const Icon(Icons.work_history, size: 18),
+                                Icon(mode.icon, size: 18),
                                 const SizedBox(width: 8),
-                                Text(PostMode.buyTime.getLocalizedLabel(context)),
+                                Text(mode.getLocalizedLabel(context)),
                               ],
                             ),
-                          ),
-                          PopupMenuItem<PostMode>(
-                            value: PostMode.sellMystery,
-                            child: Row(
-                              children:  [
-                                const Icon(Icons.view_in_ar, size: 18),
-                                const SizedBox(width: 8),
-                                Text(PostMode.sellMystery.getLocalizedLabel(context)),
-                              ],
-                            ),
-                          ),
-                        ],
+                          );
+                        }).toList(),
                         onSelected: (PostMode mode){
                           executePost(context, mode);
                         },
@@ -787,13 +860,14 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                         },
                         controller: _tabController,
                         indicatorColor: AppColor.secondary,
+                        labelColor: AppColor.secondary,
+                        unselectedLabelColor: AppColor.paragraph,
                         tabs: [
                           Tab(
                             child: Text(
-                              L10n.of(context)!.mysteryList,
+                              L10n.of(context)!.serviceList,
                               style: TextStyle(
                                 fontSize: 14,
-                                color: AppColor.paragraph,
                               ),
                               softWrap: false,
                               overflow: TextOverflow.fade,
@@ -804,7 +878,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                               L10n.of(context)!.dealList,
                               style: TextStyle(
                                 fontSize: 14,
-                                color: AppColor.paragraph,
                               ),
                               softWrap: false,
                               overflow: TextOverflow.fade,
@@ -858,8 +931,8 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                         .spaceBetween,
                                     children: [
                                       Text(
-                                    //  卖盲盒tab
-                                        L10n.of(context)!.sellMystery2,
+                                        //  卖盲盒tab
+                                        L10n.of(context)!.postService,
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 16,
@@ -1058,7 +1131,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '已完成',
+                                            L10n.of(context)!.pRate,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1066,7 +1139,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             textAlign: TextAlign.center,
                                           ),
                                           badgeContent: _myOrderBadgeContent(
-                                              MysteryOrderStatus.completed),
+                                              MysteryOrderStatus.rate),
                                         ),
                                       ),
                                       // 回应/失败
@@ -1128,7 +1201,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                         .spaceBetween,
                                     children: [
                                       Text(
-                                        L10n.of(context)!.takeMystery,
+                                        L10n.of(context)!.buyService2,
                                         style: TextStyle(
                                           color: AppColor.title,
                                           fontSize: 16,
@@ -1180,7 +1253,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               MaterialPageRoute(
                                                 builder: (context) =>
                                                 //  玩盲盒
-                                                 const DoMysteryScreen(tabIndex: 0),
+                                                const DoMysteryScreen(tabIndex: 0),
                                               ),
                                             )
                                                 .then((value) {
@@ -1233,7 +1306,7 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             weight: 300,
                                           ),
                                           text: Text(
-                                            '待支付'/*L10n.of(context)!.inProgress*/,
+                                            L10n.of(context)!.pendingPayment,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 13,
@@ -1251,36 +1324,36 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             .size
                                             .width * 0.17,
                                         child: IconTextButton(
-                                          onPress: () {
-                                            Navigator.of(context)
-                                                .push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                const DoMysteryScreen(
-                                                  tabIndex: 2,
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoMysteryScreen(
+                                                    tabIndex: 2,
+                                                  ),
                                                 ),
-                                              ),
-                                            )
-                                                .then((value) {
-                                              _controller?.dismissInfoPopup();
-                                            });
-                                          },
-                                          icon: Icon(
-                                            Symbols.assignment_turned_in,
-                                            color: AppColor.primary,
-                                            size: 30,
-                                            weight: 300,
-                                          ),
-                                          text: Text(
-                                            L10n.of(context)!.confirming,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 13,
+                                              )
+                                                  .then((value) {
+                                                _controller?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: Icon(
+                                              Symbols.assignment_turned_in,
+                                              color: AppColor.primary,
+                                              size: 30,
+                                              weight: 300,
                                             ),
-                                            textAlign: TextAlign.center,
-                                          ),
+                                            text: Text(
+                                              L10n.of(context)!.confirming,
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
                                             badgeContent: _orderBadgeContent(
-                                                MysteryOrderStatus.settlement)
+                                                MysteryOrderStatus.confirm)
                                         ),
                                       ),
                                       SizedBox(
@@ -1289,36 +1362,36 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                             .size
                                             .width * 0.17,
                                         child: IconTextButton(
-                                          onPress: () {
-                                            Navigator.of(context)
-                                                .push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                const DoMysteryScreen(
-                                                  tabIndex: 3,
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoMysteryScreen(
+                                                    tabIndex: 3,
+                                                  ),
                                                 ),
-                                              ),
-                                            )
-                                                .then((value) {
-                                              _controller?.dismissInfoPopup();
-                                            });
-                                          },
-                                          icon: Icon(
-                                            Symbols.reviews,
-                                            color: AppColor.primary,
-                                            size: 30,
-                                            weight: 300,
-                                          ),
-                                          text: Text(
-                                            '已完成',
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 13,
+                                              )
+                                                  .then((value) {
+                                                _controller?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: Icon(
+                                              Symbols.reviews,
+                                              color: AppColor.primary,
+                                              size: 30,
+                                              weight: 300,
                                             ),
-                                            textAlign: TextAlign.center,
-                                          ),
+                                            text: Text(
+                                              L10n.of(context)!.pRate,
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
                                             badgeContent: _orderBadgeContent(
-                                                MysteryOrderStatus.completed)
+                                                MysteryOrderStatus.rate)
                                         ),
                                       ),
                                       SizedBox(
@@ -1916,9 +1989,9 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                                     .currentLocale ==
                                                     SupportedLocale.en
                                                     ? '${L10n.of(context)!
-                                                    .postDeal.split(' ')[0]}\n'
+                                                    .buyTime2.split(' ')[0]}\n'
                                                     : '${L10n.of(context)!
-                                                    .postDeal.substring(
+                                                    .buyTime2.substring(
                                                     0, 1)}\n',
                                                 style: TextStyle(
                                                   fontSize: 22,
@@ -1929,9 +2002,9 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                                 text: AppLocalization
                                                     .currentLocale ==
                                                     SupportedLocale.en
-                                                    ? L10n.of(context)!.postDeal
+                                                    ? L10n.of(context)!.buyTime2
                                                     .split(' ')[1]
-                                                    : L10n.of(context)!.postDeal
+                                                    : L10n.of(context)!.buyTime2
                                                     .substring(1),
                                                 style: TextStyle(
                                                   fontSize: 15,
@@ -2282,9 +2355,9 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               text: AppLocalization
                                                   .currentLocale ==
                                                   SupportedLocale.en
-                                                  ? '${L10n.of(context)!.doDeal
+                                                  ? '${L10n.of(context)!.takeTime
                                                   .split(' ')[0]}\n'
-                                                  : '${L10n.of(context)!.doDeal
+                                                  : '${L10n.of(context)!.takeTime
                                                   .substring(0, 1)}\n',
                                               style: TextStyle(
                                                 fontSize: 22,
@@ -2295,9 +2368,9 @@ class _UserProfileScreenState extends State<UserProfileScreen>
                                               text: AppLocalization
                                                   .currentLocale ==
                                                   SupportedLocale.en
-                                                  ? L10n.of(context)!.doDeal
+                                                  ? L10n.of(context)!.takeTime
                                                   .split(' ')[1]
-                                                  : L10n.of(context)!.doDeal
+                                                  : L10n.of(context)!.takeTime
                                                   .substring(1),
                                               style: TextStyle(
                                                 fontSize: 15,
@@ -2690,6 +2763,6 @@ class _UserProfileScreenState extends State<UserProfileScreen>
           ),
         ),
       ),
-    );
+    ): SizedBox();
   }
 }

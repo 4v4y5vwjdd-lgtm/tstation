@@ -38,6 +38,7 @@ import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
 import 'appbar.dart';
+import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -75,6 +76,7 @@ class DealAppLayout extends StatefulWidget {
 }
 
 class _DealAppLayoutState extends State<DealAppLayout> {
+  final GlobalKey<UserProfileScreenState> _profileKey = GlobalKey<UserProfileScreenState>();
   late final List<Widget> pages = [
     const HomeScreen(),
     SearchScreen(
@@ -91,7 +93,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         setState(() {});
       },
     ),
-    UserProfileScreen( isActive: _currentIndex == 4,)
+    UserProfileScreen(key: _profileKey,)
   ];
   int _currentIndex = 0;
   int lastTime = 0;
@@ -108,6 +110,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future.delayed(const Duration(milliseconds: 250));
+
+      await _checkAppVersion();
+
       if (_user.isLoggedIn) {
         await _user.updateUserStatus();
         if (_user.banned) {
@@ -800,7 +805,21 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
       _currentIndex = index;
       Global.notificationCount = await DealNotification.count();
+
+      if (index == 4) {
+        _profileKey.currentState?.fetchData();
+      }
       if (mounted) setState(() {});
+    }
+  }
+  Future<void> _checkAppVersion() async {
+    try {
+      bool needsUpdate = await SimpleVersionChecker.isUpdateAvailable();
+      if (needsUpdate && mounted) {
+        SimpleVersionChecker.showUpdateDialog(context);
+      }
+    } catch (e) {
+      debugPrint('版本检查失败: $e');
     }
   }
 }
