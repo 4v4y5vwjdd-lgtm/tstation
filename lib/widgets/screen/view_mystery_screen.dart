@@ -101,6 +101,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         msg: L10n.of(context)!.cantApplyTip);
                     return;
                   }
+                  if(widget.deal.hasApplied!) return;
                   context.loaderOverlay.show();
                   final newDeal = await  MysteryApi.getDealById(id: widget.deal.id);
                   if(!mounted)return;

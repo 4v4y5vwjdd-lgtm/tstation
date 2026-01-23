@@ -1,10 +1,15 @@
 
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
+import '../enums/order_type.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
@@ -31,6 +36,7 @@ import '../utils/deal.dart';
 import '../utils/dialog.dart';
 import '../utils/toast.dart';
 import '../widgets/navigation.dart';
+import '../widgets/screen/order_chat_screen.dart';
 
 
 
@@ -135,6 +141,14 @@ class NotificationHandler{
 
       }
       _markAsRead(notice, mystery: true);
+    }
+
+    if(type == TYPE_CHAT_MESSAGE){
+      final id = int.parse(data['sender_id']);
+      final type = OrderType.fromString(data['order_type']);
+      final orderId = data['order_id'];
+      final partner = await Partner.fetchPartnerById(id);
+      _pushPage(OrderChatScreen(type: type, orderId: orderId, partner: partner!));
     }
 
   }
@@ -253,5 +267,18 @@ class NotificationHandler{
       await DealNotification.read(id: notification.id, mystery: mystery);
     }
     notification.readAt = DateTime.now();
+  }
+
+  static Future<void> clearBadge() async {
+    if (Platform.isIOS) {
+      try {
+        const platform = MethodChannel('badgeChannel/badge');
+        await platform.invokeMethod('clearBadge');
+      } catch (e) {
+        debugPrint('清除角标失败: $e');
+      }
+    }
+    // Android 通常只需取消所有通知栏消息
+    await flutterLocalNotificationsPlugin.cancelAll();
   }
 }

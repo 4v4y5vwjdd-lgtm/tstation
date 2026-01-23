@@ -123,7 +123,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                           Icons.arrow_drop_down,
                           color: AppColor.primary,
                         ),
-                        autofocus: true,
+                        autofocus: false,
                         invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
                         initialCountryCode: AppLocalization.defaultCountry.code,
                         countries: AppLocalization.supportedCountries,

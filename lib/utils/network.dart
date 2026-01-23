@@ -80,13 +80,8 @@ Uri buildAppUri({
 /// Deep Linking
 void handleDeepLink(Uri deepLink) async {
   final scheme = deepLink.scheme;
-
-  print(deepLink.toString());
-  if(scheme=='https' && deepLink.host=='jbjhk.tstation.hk'/*scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'*/){
-    print("AAAAAAA deepLink");
-
-
-    print(deepLink);
+  final share_host = AppConnectivity.shareUrl;
+  if(scheme=='https' && deepLink.host==share_host/*scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'*/){
 
     //String aaa = "jbjalipaymini://backfromalipay?errCode=1000&errStr=%E7%94%A8%E6%88%B7%E5%8F%96%E6%B6%88%E6%94%AF%E4%BB%98";
     //Uri deepLinksss = Uri.parse(aaa);

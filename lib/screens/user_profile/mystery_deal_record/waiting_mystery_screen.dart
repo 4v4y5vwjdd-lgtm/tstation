@@ -192,13 +192,13 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
       ),
     ];
     buttons.add(PopupMenuItem(
-      value: 0,
+      value: 3,
       onTap: (){
         Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => OrderChatScreen(
                     type: OrderType.mystery,
-                    orderId: widget.order.id,
+                    orderId: widget.payment?.orderId ?? '',
                     partner: widget.partner,
                   )));
       },
@@ -220,7 +220,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   @override
   void initState() {
-    endTime = (widget.order.createdAt!.millisecondsSinceEpoch + (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
+    endTime = ((widget.order.startAt?.millisecondsSinceEpoch ?? 0) + (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.paymentId;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;

@@ -16,6 +16,7 @@ class MysteryOrder {
       required this.orderStatus,
       required this.createdAt,
       required this.updatedAt,
+      required this.startAt,
       required this.price,
       required this.serviceType,
       required this.applicantType,
@@ -42,6 +43,7 @@ class MysteryOrder {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? completedAt;
+  final DateTime? startAt;
   final String? applicantContent;
   final num price;
   final String? applicantRequire;
@@ -61,6 +63,7 @@ class MysteryOrder {
   final List<Uri?> thumbUrls;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
+    GetIt.I.get<Logger>().i(json);
     return MysteryOrder(
         id: json['id'],
         mysteryId: json['mystery_id'],
@@ -73,6 +76,9 @@ class MysteryOrder {
         completedAt: json['completed_at'] == null
             ? null
             : toLocale(json['completed_at']),
+        startAt:json['start_at'] == null
+            ? null
+            :  toLocale(json['start_at']),
         price: json['price'],
         serviceType: json['service_type'],
         applicantType: json['applicant_type'],

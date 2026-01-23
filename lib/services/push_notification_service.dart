@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
@@ -38,6 +39,11 @@ class PushNotificationService {
       // 初始化消息监听
       _initMessageListeners();
     }
+
+    RemoteMessage? initialMessage = await _fcm.getInitialMessage();
+    if (initialMessage != null) {
+      NotificationHandler.handle(initialMessage.data);
+    }
   }
 
   // 2. 监听消息（前台/后台/完全退出）
@@ -52,14 +58,17 @@ class PushNotificationService {
           NotificationHandler.handle(message.data);
         }
         if(type == NotificationHandler.TYPE_CHAT_MESSAGE){
-          int orderId = int.parse(message.data['order_id']);
+          String orderId = message.data['order_id'];
           OrderType type = OrderType.fromString(message.data['order_type']);
           String channelId = chatStatus.getChannelId(type, orderId);
           if(!chatStatus.isCurrentChat(channelId)){
             showLocalNotification(message);
           }else{
             chatStatus.notifyNewMessage(message.data);
+            NotificationHandler.clearBadge();
           }
+        }else{
+          showLocalNotification(message);
         }
       }
     });
@@ -70,6 +79,7 @@ class PushNotificationService {
       final notification = message.data;
       if (dotenv.env['FIREBASE']! == 'true') {
         NotificationHandler.handle(notification);
+        NotificationHandler.clearBadge();
       }
     });
 
@@ -124,4 +134,7 @@ class PushNotificationService {
     String? token = await _fcm.getToken();
     return token;
   }
+
+
+
 }

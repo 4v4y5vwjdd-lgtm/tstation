@@ -281,13 +281,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
           ];
 
     buttons.add(PopupMenuItem(
-      value: 0,
+      value: 3,
       onTap: (){
         Navigator.of(context).push(
             MaterialPageRoute(
                 builder: (_) => OrderChatScreen(
                   type: OrderType.deal,
-                  orderId: widget.order.id,
+                  orderId: widget.payment?.orderId ?? '',
                   partner: widget.partner,
                 )));
       },

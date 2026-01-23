@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../utils/toast.dart';
@@ -28,6 +31,7 @@ class NotCompleted {
   });
 
   static NotCompleted fromJson(Map<String, dynamic> json) {
+    GetIt.I.get<Logger>().i(json);
     return NotCompleted(
       comment: json['comment'],
       reasons: json['reasons'],

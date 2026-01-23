@@ -4,14 +4,14 @@ import '../enums/order_type.dart';
 
 class ChatStatusService {
   OrderType? currentType;
-  int? currentOrderId;
+  String? currentOrderId;
   final _messageStreamController = StreamController<Map<String, dynamic>>.broadcast();
   Stream<Map<String, dynamic>> get messageStream => _messageStreamController.stream;
   // 收到消息时，调用这个方法发往流
   void notifyNewMessage(Map<String, dynamic> data) {
     _messageStreamController.add(data);
   }
-  String getChannelId(OrderType type, int orderId) {
+  String getChannelId(OrderType type, String orderId) {
     return '${type.name}_$orderId';
   }
 
@@ -19,7 +19,7 @@ class ChatStatusService {
     return 'chats/$channelId/messages';
   }
 
-  void setActiveChat(OrderType type, int orderId) {
+  void setActiveChat(OrderType type, String orderId) {
     currentType = type;
     currentOrderId = orderId;
   }

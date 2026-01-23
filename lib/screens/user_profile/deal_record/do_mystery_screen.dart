@@ -2,12 +2,14 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/network.dart';
@@ -32,6 +34,14 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
 
   @override
   void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      context.loaderOverlay.show();
+      await User.checkFailedOrCompleted(context);
+      /*for (int i = 0; i < 5; i++) {
+        await _fetch(_getStatusFromIndex(i));
+      }*/
+      if (mounted) context.loaderOverlay.hide();
+    });
     super.initState();
   }
 

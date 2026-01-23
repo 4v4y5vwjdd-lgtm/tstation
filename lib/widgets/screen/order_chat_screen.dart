@@ -20,7 +20,7 @@ import '../../styles/color.dart';
 class OrderChatScreen extends StatefulWidget{
 
   final OrderType type;
-  final int orderId;
+  final String orderId; // payment 中的orderId
   final Partner partner;
 
   const OrderChatScreen({super.key, required this.type,

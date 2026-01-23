@@ -50,8 +50,9 @@ final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<v
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  if (message.data['type'] == NotificationHandler.TYPE_CHAT_MESSAGE) {
-     PushNotificationService.showLocalNotification(message);
+  final type = message.data['type'];
+  if (type == NotificationHandler.TYPE_CHAT_MESSAGE) {
+     // PushNotificationService.showLocalNotification(message);
      print('后台信息: ${message.data}');
   }
 }
