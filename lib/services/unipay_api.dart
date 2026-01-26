@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../utils/toast.dart';
-import 'api_mem.dart';
+import 'api.dart';
 
 
 class UnipayApi {
@@ -13,7 +13,7 @@ class UnipayApi {
     required String orderDesc,
     required int totalAmount,
   }) async {
-    var res = await api_mem().post(
+    var res = await Api().post(
       path: paymentURL,
       payload: {
         'paymentMethodID': paymentMethodID,
