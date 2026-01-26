@@ -2042,10 +2042,25 @@ class L10nZh extends L10n {
   String get contact => '联系对方';
 
   @override
-  String get timeTran => '时间交易';
+  String get timeTran => '返回时间交易';
 
   @override
   String get newMessage => '有新的信息';
+
+  @override
+  String get playMystery => '玩盲盒';
+
+  @override
+  String get searchType => '搜寻类型';
+
+  @override
+  String get failedOrder => '订单失败';
+
+  @override
+  String get acceptNotCompleted => '对方已接受没有完成';
+
+  @override
+  String get changedToFailed => '任务状态已转为任务失败';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4083,8 +4098,23 @@ class L10nZhHk extends L10nZh {
   String get contact => '聯繫對方';
 
   @override
-  String get timeTran => '時間交易';
+  String get timeTran => '返回時間交易';
 
   @override
   String get newMessage => '有新的信息';
+
+  @override
+  String get playMystery => '玩盲盒';
+
+  @override
+  String get searchType => '搜尋類型';
+
+  @override
+  String get failedOrder => '訂單失敗';
+
+  @override
+  String get acceptNotCompleted => '對方已接受沒有完成';
+
+  @override
+  String get changedToFailed => '任務狀態已轉爲任務失敗';
 }

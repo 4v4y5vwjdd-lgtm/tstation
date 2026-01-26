@@ -14,6 +14,7 @@ import '../../../enums/order_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
+import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
 import '../../../models/not_completed.dart';
@@ -30,9 +31,11 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
+import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../mystery_deal_record/cancelled_mystery_screen.dart';
 import '../mystery_deal_record/completed_mystery_screen.dart';
+import '../mystery_deal_record/failed_mystery_screen.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../widgets/cancel_record.dart';
 import '../widgets/deal_record.dart';
@@ -467,7 +470,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                             },
                                           );
                                         }else{
-                                          return MysteryOrderDetailCard(order: order);
+                                          return MysteryOrderDetailCard(order: order, onTap: ()=>handleFailedMysteryOnTap(context, order),);
                                         }
                                       },
                                     ),
@@ -755,6 +758,29 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
             payment: payment,
             cancellation: cancellation,
             userId: widget.partnerId),
+      ),
+    );
+    context.loaderOverlay.hide();
+  }
+
+  Future<void> handleFailedMysteryOnTap(BuildContext context, MysteryOrder order) async{
+    context.loaderOverlay.show();
+    final res = await Future.wait([
+      MysteryOrderApi.getOrderById(
+          orderId: order.id
+      ),
+      MysteryPayment.fetchPaymentDetails(
+        orderId: order.id,
+      ),
+      MysteryDebateApi.getDebate(orderId: order.id)
+    ]);
+    MysteryOrder? newOrder = res[0] as MysteryOrder?;
+    MysteryPayment? payment =  res[1] as MysteryPayment?;
+    MysteryNotComplete notComplete = res[2] as MysteryNotComplete;
+    if (!context.mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => FailedMysteryScreen(isOwner: true, payment: payment, notCompleted: notComplete, order: newOrder,)
       ),
     );
     context.loaderOverlay.hide();

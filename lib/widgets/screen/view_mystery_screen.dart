@@ -12,16 +12,21 @@ import 'package:share_plus/share_plus.dart';
 import '../../config/definition.dart';
 import '../../enums/mystery_deal_status.dart';
 import '../../enums/page_component.dart';
+import '../../enums/sorting_order.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../main.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/partner.dart';
+import '../../models/search_query.dart';
 import '../../models/tag.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_favorites_api.dart';
+import '../../screens/search/enums/sorting_option.dart';
+import '../../screens/search/search_result_screen.dart';
+import '../../screens/search/search_screen.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
@@ -33,6 +38,7 @@ import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
+import '../navigation.dart';
 import '../popup_menu.dart';
 import '../rule_detail_screen.dart';
 import '../small_icon_text_button.dart';
@@ -545,9 +551,10 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                       Tag tag = widget.deal.tags![index];
                                       return GestureDetector(
                                         onTap: () {
-                                          /*Navigator.of(context).push(
+                                          Navigator.of(context).push(
                                             MaterialPageRoute(
                                               builder: (context) => SearchResultScreen(
+                                                type: SearchType.service,
                                                 onFilter: () {
                                                   Navigator.of(context).pushAndRemoveUntil(
                                                     MaterialPageRoute(
@@ -569,7 +576,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                                 ),
                                               ),
                                             ),
-                                          );*/
+                                          );
                                         },
                                         child: Text(
                                           '#${tag.text}',

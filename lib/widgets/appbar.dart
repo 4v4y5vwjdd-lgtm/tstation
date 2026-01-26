@@ -183,7 +183,7 @@ AppBar buildAppBar(
         },
       ),
       title: Text(
-        L10n.of(navigatorKey.currentContext!)!.searchDeal,
+        L10n.of(navigatorKey.currentContext!)!.search,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 18,

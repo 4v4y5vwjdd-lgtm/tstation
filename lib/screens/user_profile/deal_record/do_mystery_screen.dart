@@ -55,6 +55,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
+        // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
         Navigator.of(context).pop();
         return true;
       },
@@ -70,6 +71,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
+              // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
               Navigator.of(context).pop();
             },
           ),

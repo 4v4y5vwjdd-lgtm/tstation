@@ -35,6 +35,7 @@ class MysteryApi {
   static const _hasMysteryPath = '$_basePath/hasMystery';
   static const _detailsByMysteryId = '$_basePath/mysteryByMysteryId';
   static const _reportMysteryPath = '/api/report/mystery';
+  static const _searchPath = '$_basePath/mysteryDeals';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -266,6 +267,12 @@ class MysteryApi {
       AppToast.alert(res?.message ?? '');
       return null;
     }
+  }
+
+  static Future<PaginatedData<List<MysteryDeal>>?> search({Map<String, String?>? query}) async{
+    var res = await Api().get(path: _searchPath, queries: query);
+    if(res == null) return null;
+    return PaginatedData.fromDealResponse(res.data!['mysteryDeals'], [for (var deal in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(deal)]);
   }
 
 

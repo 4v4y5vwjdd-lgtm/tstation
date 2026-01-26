@@ -51,7 +51,7 @@ Widget buildRuleItem(String index, String title, String content) {
 }
 String parseLocale(String? locale){
   // GetIt.instance.get<Logger>().i(locale);
-  if(locale == null || locale == 'zhHK') {
+  if(locale == null || locale == 'zhHK' || locale == 'zh_HK') {
     return 'zh-Hant';
   }else{
     return locale;

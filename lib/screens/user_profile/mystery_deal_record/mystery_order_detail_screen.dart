@@ -26,7 +26,6 @@ import '../../../widgets/small_icon_text_button.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_favorites_api.dart';
 import '../../order/apis/mystery_order_api.dart';
-import '../deal_record/application_selection/mystery_accept_screen.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';

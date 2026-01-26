@@ -3989,6 +3989,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'new Message'**
   String get newMessage;
+
+  /// No description provided for @playMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Mystery'**
+  String get playMystery;
+
+  /// No description provided for @searchType.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Type'**
+  String get searchType;
+
+  /// No description provided for @failedOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed Order'**
+  String get failedOrder;
+
+  /// No description provided for @acceptNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has accepted but not completed'**
+  String get acceptNotCompleted;
+
+  /// No description provided for @changedToFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The task status has changed to Task Failed'**
+  String get changedToFailed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

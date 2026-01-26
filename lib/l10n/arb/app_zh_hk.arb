@@ -696,6 +696,11 @@
   "dealerAgreeNotCompleteTip2": "接受代表您確定訂單完成",
   "emptyChatTip": "暫無聊天記錄, 快去打個招呼吧",
   "contact": "聯繫對方",
-  "timeTran": "時間交易",
-  "newMessage": "有新的信息"
+  "timeTran": "返回時間交易",
+  "newMessage": "有新的信息",
+  "playMystery": "玩盲盒",
+  "searchType": "搜尋類型",
+  "failedOrder": "訂單失敗",
+  "acceptNotCompleted": "對方已接受沒有完成",
+  "changedToFailed": "任務狀態已轉爲任務失敗"
 }

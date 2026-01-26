@@ -2065,4 +2065,19 @@ class L10nEn extends L10n {
 
   @override
   String get newMessage => 'new Message';
+
+  @override
+  String get playMystery => 'Play Mystery';
+
+  @override
+  String get searchType => 'Search Type';
+
+  @override
+  String get failedOrder => 'Failed Order';
+
+  @override
+  String get acceptNotCompleted => 'The other party has accepted but not completed';
+
+  @override
+  String get changedToFailed => 'The task status has changed to Task Failed';
 }

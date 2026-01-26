@@ -12,6 +12,7 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
+import '../../utils/launch_utils.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/screen/plan_select_page.dart';
@@ -135,15 +136,15 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             );
           },
         ),
-        /*actions: [
+        actions: [
           TextButton(
-            onPressed: () => '',
+            onPressed: (){LaunchUtils.openWhatsApp();},
             child: Text(
               L10n.of(context)!.help,
               style: const TextStyle(color: Colors.grey),
             ),
           )
-        ],*/
+        ],
       ),
       body: Container(
         padding: const EdgeInsets.all(30.0),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
@@ -11,21 +10,16 @@ import '../../../enums/network_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
-import '../../../models/mystery_order.dart';
-import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/deal.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
 import '../../order/apis/mystery_api.dart';
-import '../deal_record/mystery_applications_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
-import '../widgets/deal_record.dart';
 import '../widgets/mystery_deal_record.dart';
 import '../widgets/no_record.dart';
 

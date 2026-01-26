@@ -278,7 +278,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pop(true);
+        // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
+        Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
@@ -288,8 +289,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              // 使用 pop() 直接返回上一个路由
-              Navigator.of(context).pop(true);
+              Navigator.of(context).pop();
+              // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
             },
           ),
           title: Text(

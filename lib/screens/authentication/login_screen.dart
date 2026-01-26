@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
@@ -12,9 +11,9 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
+import '../../utils/launch_utils.dart';
 import '../../utils/misc.dart';
 import '../../widgets/navigation.dart';
-
 import '../../widgets/screen/otp_input_screen.dart';
 import '../../widgets/screen/plan_select_page.dart';
 import '../user_profile/user_inactive_screen.dart';
@@ -91,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () {},
+            onPressed: () {LaunchUtils.openWhatsApp();},
             child: Text(
               L10n.of(context)!.help,
               style: const TextStyle(color: Colors.grey),
@@ -308,11 +307,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
                     child: Text(_loginMode.nextMode().toLocalizedString(context)),
                   ),
-                  TextButton(
+                  /*TextButton(
                     onPressed: () {},
                     style: TextButton.styleFrom(foregroundColor: AppColor.paragraph),
                     child: Text(L10n.of(context)!.encounteredProblem),
-                  )
+                  )*/
                 ],
               )
             ],

@@ -27,6 +27,9 @@ import 'enums/sorting_option.dart';
 import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
+/// 接任務、買服務、玩盲盒
+enum SearchType{deal, service, mystery}
+
 class SearchScreen extends StatefulWidget {
   // Initial values
   final List<Tag>? tags;
@@ -49,6 +52,21 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _keywordContoller = TextEditingController();
+
+  SearchType _selectedType = SearchType.deal; // 默认 接任务
+  Map<SortingOption, SortingOrder> get _filteredSortingOptions {
+    final baseOptions = widget.sortingOptions ?? _query.sortingOptions!;
+
+    // 只有“接任务”才显示距离排序
+    if (_selectedType == SearchType.deal) {
+      return baseOptions;
+    }
+
+    // 服务和盲盒模式：排除距离，只保留“价格”和“最新”
+    return Map.fromEntries(
+        baseOptions.entries.where((e) => e.key != SortingOption.distance)
+    );
+  }
   final List<Tag> _tags = [];
   bool covered = false;
   final bodyKey = GlobalKey();
@@ -98,6 +116,11 @@ class _SearchScreenState extends State<SearchScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildSectionTitle(L10n.of(context)!.searchType),
+                  const SizedBox(height: 10),
+                  _buildTypeSelector(),
+                  const Divider(thickness: 1.1, height: 28),
+                  const SizedBox(height: 10),
                   Text(
                     L10n.of(context)!.sorting,
                     style: TextStyle(
@@ -109,7 +132,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     height: 5,
                   ),
                   SortingToggleButton(
-                    values: widget.sortingOptions ?? _query.sortingOptions!,
+                    values: _filteredSortingOptions,
                     onChanged: (option, ordering) async {
                       if (option == SortingOption.distance) {
                         if (Platform.isIOS) {
@@ -182,111 +205,115 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                   ),
-                  const Divider(
-                    thickness: 1.1,
-                    height: 28,
-                  ),
-                  TitledTextFormField.nopad(
-                    title: Text(
-                      '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColor.title,
+                  if(!(_selectedType == SearchType.mystery))...[
+                    const Divider(
+                      thickness: 1.1,
+                      height: 28,
+                    ),
+                    TitledTextFormField.nopad(
+                      title: Text(
+                        '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
+                        ),
+                      ),
+                      field: TagFormField(
+                        initialValues: widget.tags,
+                        canCreate: false,
+                        capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
+                        boxHeight: 30,
+                        onChanged: (value) {
+                          _tags.addAll(value);
+                        },
+                        onDeleted: (value) {
+                          setState(() {
+                            _tags.removeWhere((e) => e == value);
+                          });
+                        },
                       ),
                     ),
-                    field: TagFormField(
-                      initialValues: widget.tags,
-                      canCreate: false,
-                      capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
-                      boxHeight: 30,
-                      onChanged: (value) {
-                        _tags.addAll(value);
-                      },
-                      onDeleted: (value) {
-                        setState(() {
-                          _tags.removeWhere((e) => e == value);
-                        });
-                      },
-                    ),
-                  ),
+                  ],
                   const Divider(
                     thickness: 1.1,
                     height: 28,
                   ),
                   TitledRangeSlider(
                     const RangeValues(0.0, 1000.0),
-                    title: '${L10n.of(context)!.taskFee} ',
+                    title: _selectedType == SearchType.deal ? '${L10n.of(context)!.taskFee} ' : '${L10n.of(context)!.price} ',
                     upperCap: 1000.0,
                     onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
                   ),
-                  const Divider(
-                    thickness: 1.1,
-                    height: 28,
-                  ),
-                  TitledTextFormField.nopad(
-                    title: Text(
-                      L10n.of(context)!.area,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColor.title,
-                      ),
+                  if(_selectedType == SearchType.deal)...[
+                    const Divider(
+                      thickness: 1.1,
+                      height: 28,
                     ),
-                    field: SizedBox(
-                      height: 40.0,
-                      width: MediaQuery.of(context).size.width,
-                      child: PlaceSearchBox(
-                        minListHeight: 40.0,
-                        maxListHeight: 160,
-                        initialValue: widget.address,
-                        type: PresetAddress,
-                        onSelected: (address) {
-                          _query = _query.copyWith(
-                            address: Optional(
-                              (address as PresetAddress).toJson()..removeWhere((k, v) => v == null),
-                            ),
-                          );
-                        },
-                        onCleared: () {
-                          _query = _query.copyWith(address: Optional(null));
-                        },
-                      ),
-                    ),
-                  ),
-                  const Divider(
-                    thickness: 1.1,
-                    height: 28,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ToggleFormField(
-                        title: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: L10n.of(context)!.specifyRange,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: AppColor.title,
-                                ),
-                              ),
-                              TextSpan(
-                                text: '\n${L10n.of(context)!.mapRangeSearch}',
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          ),
+                    TitledTextFormField.nopad(
+                      title: Text(
+                        L10n.of(context)!.area,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColor.title,
                         ),
-                        initialValue: _query.radius! > 0 || (widget.radius ?? 0) > 0,
-                        onChanged: (value) {
-                          _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
-                        },
                       ),
-                    ],
-                  ),
+                      field: SizedBox(
+                        height: 40.0,
+                        width: MediaQuery.of(context).size.width,
+                        child: PlaceSearchBox(
+                          minListHeight: 40.0,
+                          maxListHeight: 160,
+                          initialValue: widget.address,
+                          type: PresetAddress,
+                          onSelected: (address) {
+                            _query = _query.copyWith(
+                              address: Optional(
+                                (address as PresetAddress).toJson()..removeWhere((k, v) => v == null),
+                              ),
+                            );
+                          },
+                          onCleared: () {
+                            _query = _query.copyWith(address: Optional(null));
+                          },
+                        ),
+                      ),
+                    ),
+                    const Divider(
+                      thickness: 1.1,
+                      height: 28,
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ToggleFormField(
+                          title: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: L10n.of(context)!.specifyRange,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: AppColor.title,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '\n${L10n.of(context)!.mapRangeSearch}',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          initialValue: _query.radius! > 0 || (widget.radius ?? 0) > 0,
+                          onChanged: (value) {
+                            _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -321,6 +348,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       );
 
                       return SearchResultScreen(
+                        type: _selectedType,
                         query: _query,
                         onQueryChanged: (option, ordering) {
                           setState(() {
@@ -343,6 +371,92 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildTypeSelector() {
+    return Row(
+      children: [
+        _typeButton(SearchType.deal, L10n.of(context)!.doDeal),
+        const SizedBox(width: 8),
+        _typeButton(SearchType.service, L10n.of(context)!.buyService),
+        const SizedBox(width: 8),
+        _typeButton(SearchType.mystery, L10n.of(context)!.playMystery),
+      ],
+    );
+  }
+
+  Widget _typeButton(SearchType type, String label) {
+    bool isSelected = _selectedType == type;
+    return Expanded(
+      child: InkWell(
+        onTap: (){
+          if(isSelected) return;
+          setState(() {
+            _selectedType = type;
+
+            // 如果切换到了不支持“距离”的类型（服务或盲盒）
+            if (_selectedType != SearchType.deal) {
+              // 检查当前是否选中了距离排序
+              if (_query.sortingOptions?[SortingOption.distance] != SortingOrder.none) {
+                _query.sortingOptions?.updateAll((key, value) => SortingOrder.none);
+              }
+            }
+          });
+
+        },
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColor.primary :AppColor.paragraph.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(5),
+            border: Border.all(
+              color: isSelected ? AppColor.primary : AppColor.paragraph,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? Colors.white : AppColor.paragraph,
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // 辅助样式和搜索跳转
+  Widget _buildSectionTitle(String text) => Text(text, style: TextStyle(fontSize: 15, color: AppColor.title));
+  Widget _buildTitleStyle(String text) => Text(text, style: TextStyle(fontSize: 15, color: AppColor.title));
+
+  Widget _buildFloatingSearchButton() {
+    return Positioned(
+      key: floatingButtonKey,
+      bottom: 35,
+      child: SizedBox(
+        width: MediaQuery.of(context).size.width * 0.9,
+        child: FloatingActionButton.extended(
+          backgroundColor: AppColor.primary.withOpacity(0.8),
+          onPressed: () {
+            // 根据 _selectedType 传递不同的参数
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => SearchResultScreen(
+                  query: _query.copyWith(
+                    tags: Optional(_tags),
+                    keyword: Optional(_keywordContoller.text),
+                    // 这里可以根据 _selectedType 处理对应的状态过滤
+                  ),
+                ),
+              ),
+            );
+          },
+          label: Text(L10n.of(context)!.search, style: const TextStyle(color: Colors.white, fontSize: 16)),
+        ),
+      ),
     );
   }
 }

@@ -63,7 +63,7 @@ class MysteryOrder {
   final List<Uri?> thumbUrls;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
-    GetIt.I.get<Logger>().i(json);
+    // GetIt.I.get<Logger>().i(json);
     return MysteryOrder(
         id: json['id'],
         mysteryId: json['mystery_id'],

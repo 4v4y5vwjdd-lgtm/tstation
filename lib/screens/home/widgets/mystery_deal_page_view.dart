@@ -210,7 +210,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
               }
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 0),
+              padding: const EdgeInsets.all(8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

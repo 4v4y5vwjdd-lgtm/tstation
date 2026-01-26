@@ -697,5 +697,10 @@
   "emptyChatTip": "No chat history yet, go say hello",
   "contact": "Contact",
   "timeTran": "Time Transaction",
-  "newMessage": "new Message"
+  "newMessage": "new Message",
+  "playMystery": "Play Mystery",
+  "searchType": "Search Type",
+  "failedOrder": "Failed Order",
+  "acceptNotCompleted": "The other party has accepted but not completed",
+  "changedToFailed": "The task status has changed to Task Failed"
 }

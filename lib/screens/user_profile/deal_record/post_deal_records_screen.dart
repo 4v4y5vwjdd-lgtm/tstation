@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -25,13 +24,11 @@ import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
-import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../../order/order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
-
 import 'application_selection/application_selection_screen.dart';
 import 'reply_screen.dart';
 import 'review_screen.dart';
@@ -883,8 +880,8 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                      context.loaderOverlay.hide();
                                      genericDialog(
                                        context: context,
-                                       title: '對方已接受沒有完成',
-                                       msg: '任務狀態已轉爲任務失敗',
+                                       title: L10n.of(context)!.acceptNotCompleted,
+                                       msg: L10n.of(context)!.changedToFailed,
                                        buttonText: L10n.of(context)!.checkNow,
                                        onDismissed: () {
                                          Navigator.of(context)

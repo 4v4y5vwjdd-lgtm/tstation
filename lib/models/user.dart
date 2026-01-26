@@ -323,7 +323,7 @@ class User {
         queries: queries,
       );
       if (res?.success ?? false) {
-        _logger.i(res!.data!['orders']);
+        // _logger.i(res!.data!['orders']);
         return PaginatedData.fromDealResponse(
           res!.data!['orders'],
           [for (var order in res.data!['orders']['data'])

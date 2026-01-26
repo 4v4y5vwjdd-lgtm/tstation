@@ -697,6 +697,11 @@
   "sureDeleteItem": "确定删除项目? 此操作不可被撤销。",
   "emptyChatTip": "暂无聊天记录, 快去打个招呼吧",
   "contact": "联系对方",
-  "timeTran": "时间交易",
-  "newMessage": "有新的信息"
+  "timeTran": "返回时间交易",
+  "newMessage": "有新的信息",
+  "playMystery": "玩盲盒",
+  "searchType": "搜寻类型",
+  "failedOrder": "订单失败",
+  "acceptNotCompleted": "对方已接受没有完成",
+  "changedToFailed": "任务状态已转为任务失败"
 }

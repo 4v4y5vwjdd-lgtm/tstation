@@ -408,8 +408,6 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     }catch(e){
       _logger.e(e.toString());
     }finally{
-
-
       if(context.mounted)Navigator.of(context, rootNavigator: true).pop();
     }
 
@@ -474,8 +472,6 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         }
       } catch (e) {
         _logger.e('轮询出错: $e');
-      }finally{
-        if(mounted)context.loaderOverlay.hide();
       }
     });
   }
