@@ -551,6 +551,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                       Tag tag = widget.deal.tags![index];
                                       return GestureDetector(
                                         onTap: () {
+                                          // GetIt.instance.get<Logger>().i('click');
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
                                               builder: (context) => SearchResultScreen(

@@ -276,7 +276,7 @@ class MysteryDealRecord extends StatelessWidget {
                                   ),
                                   Text(
                                     formatPrice2(
-                                      price: deal.price,
+                                      price: deal.price * deal.minServiceDuration,
                                     ),
                                     style: TextStyle(
                                       fontSize: 16,
@@ -435,7 +435,7 @@ class MysteryDealRecord extends StatelessWidget {
                                               padding: const EdgeInsets.only(left: 4.0),
                                               child: Text(
                                                 formatPrice2(
-                                                  price: deal.price,
+                                                  price: deal.price * deal.minServiceDuration,
                                                 ),
                                                 style: TextStyle(
                                                   fontSize: 16,
