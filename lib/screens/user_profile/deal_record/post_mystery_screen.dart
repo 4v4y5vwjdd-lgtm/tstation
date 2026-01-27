@@ -590,6 +590,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           buttonsTexts: [
             L10n.of(context)!.unpublish,
             '',
+
             hasApplied ? L10n.of(context)!.application(deal.applicationsCount) : '',
             /*L10n.of(context)!
                 .editMystery,*/
@@ -988,7 +989,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     );
   }
 
-  // 已完成
+  // 待评价
   Widget _buildCompleted(int status) {
     final List<dynamic> data = _dataSources[status]!;
     final bool isLoading = _isFetching[status]!;

@@ -702,5 +702,9 @@
   "searchType": "搜尋類型",
   "failedOrder": "訂單失敗",
   "acceptNotCompleted": "對方已接受沒有完成",
-  "changedToFailed": "任務狀態已轉爲任務失敗"
+  "changedToFailed": "任務狀態已轉爲任務失敗",
+  "camera": "拍照",
+  "gallery": "從相簿選擇",
+  "fileTooLarge": "圖片大小不能超過{size}MB",
+  "searchDealTip": "搜尋任務單適用"
 }

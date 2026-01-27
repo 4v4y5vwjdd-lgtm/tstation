@@ -67,6 +67,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
           children: [
             Column(
               children: [
+                Text(L10n.of(context)!.searchDealTip),
                 TitledTextFormField.nopad(
                   title: Text(
                     L10n.of(context)!.area,
@@ -130,6 +131,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                         });
                       },
                     ),
+
                   ],
                 ),
               ],
@@ -154,7 +156,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
 
                           return SearchResultScreen(
                             query: _query,
-                            onFilter: () {
+                            onFilter: (type) {
                               Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
                                   builder: (context) => DealAppLayout(
@@ -162,6 +164,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                                     lastIndex: 0,
                                     address: initialValue,
                                     radius: initialRadius,
+                                    type: type,
                                   ),
                                 ),
                                     (route) => false,

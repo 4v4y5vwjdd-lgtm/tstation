@@ -115,13 +115,14 @@ AppBar buildAppBar(
                   );
                   return SearchResultScreen(
                     query: query,
-                    onFilter: () {
+                    onFilter: (type) {
                       Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
                         MaterialPageRoute(
                           builder: (context) => DealAppLayout(
                             index: 1,
                             lastIndex: 0,
                             keyword: value,
+                            type: type,
                           ),
                         ),
                         (route) => false,

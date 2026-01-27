@@ -58,6 +58,7 @@ class _OrderScreenState extends State<OrderScreen> {
   Address? _selectedAddress;
   bool _isLoading = true;
   bool _notUpdated = false;
+  bool _isSubmiting = false;
   final _keyboardController = KeyboardDetectionController();
   NewOrder _getOrder() {
     return NewOrder(
@@ -329,6 +330,8 @@ class _OrderScreenState extends State<OrderScreen> {
                                     : () async {
                                   closeKeyboard();
                                   if (!_formKey.currentState!.validate()) return;
+                                  if(_isSubmiting) return;
+                                  _isSubmiting = true;
                                   await user.updateUserStatus();
                                   if (!context.mounted) return;
                                   if (!user.active) {
@@ -350,6 +353,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                     if (!context.mounted) return;
                                     context.loaderOverlay.hide();
                                   });
+                                  _isSubmiting =false;
                                 },
                                 heroTag: null,
                                 elevation: 0,
@@ -372,6 +376,8 @@ class _OrderScreenState extends State<OrderScreen> {
                                 : () async {
                               closeKeyboard();
                               if (!_formKey.currentState!.validate()) return;
+                              if(_isSubmiting)return;
+                              _isSubmiting = true;
                               await user.updateUserStatus();
                               if (!context.mounted) return;
                               if (!user.active) {
@@ -402,6 +408,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                 }
                                 context.loaderOverlay.hide();
                               });
+                              _isSubmiting = false;
                             },
                             heroTag: null,
                             elevation: 0,

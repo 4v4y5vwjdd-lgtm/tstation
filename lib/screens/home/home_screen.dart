@@ -115,13 +115,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             MaterialPageRoute(
                               builder: (context) => SearchResultScreen(
                                 query: query,
-                                onFilter: () {
+                                onFilter: (type) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
                                       builder: (context) => DealAppLayout(
                                         index: 1,
                                         lastIndex: 0,
                                         tags: selectedOptions,
+                                        type: type,
                                       ),
                                     ),
                                     (route) => false,

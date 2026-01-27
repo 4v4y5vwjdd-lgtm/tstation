@@ -170,54 +170,57 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                     _buildSectionTitle(L10n.of(context)!.baseInfo),
                     const SizedBox(height: 16),
                     // 参与人数
-                    TextFormField(
-                      controller: _countController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(
-                        labelText: L10n.of(context)!.participants,
-                        helperText: widget.order.maxParticipants != null
-                            ? L10n.of(context)!.limitParticipantsHelper(widget.order.maxParticipants!)
-                            :  L10n.of(context)!.noLimit,
-                        suffixText: L10n.of(context)!.person,
-                        border: const OutlineInputBorder(),
+                    if(!widget.order.isMystery)...[
+                      TextFormField(
+                        controller: _countController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: InputDecoration(
+                          labelText: L10n.of(context)!.participants,
+                          helperText: widget.order.maxParticipants != null
+                              ? L10n.of(context)!.limitParticipantsHelper(widget.order.maxParticipants!)
+                              :  L10n.of(context)!.noLimit,
+                          suffixText: L10n.of(context)!.person,
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) return L10n.of(context)!.peopleTip;
+                          final int? val = int.tryParse(value);
+                          if (val == null) return L10n.of(context)!.formatError;
+                          if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
+                          if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
+                            return L10n.of(context)!.maxParticipantsTip(widget.order.maxParticipants!);
+                          }
+                          return null;
+                        },
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return L10n.of(context)!.peopleTip;
-                        final int? val = int.tryParse(value);
-                        if (val == null) return L10n.of(context)!.formatError;
-                        if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
-                        if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
-                          return L10n.of(context)!.maxParticipantsTip(widget.order.maxParticipants!);
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 24),
+                      const SizedBox(height: 24),
+                      // 服务时长
+                      TextFormField(
+                        controller: _timeController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [ FilteringTextInputFormatter.digitsOnly],
+                        decoration: InputDecoration(
+                          labelText: L10n.of(context)!.serviceDuration,
+                          helperText: L10n.of(context)!.limitDurationHelper(widget.order.minServiceDuration),
+                          suffixText:  L10n.of(context)!.hour,
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) return L10n.of(context)!.durationTip;
+                          final int? val = int.tryParse(value);
+                          if (val == null) return L10n.of(context)!.formatError;
+                          if (val < widget.order.minServiceDuration) {
+                            return L10n.of(context)!
+                                .minDurationTip(widget.order.minServiceDuration);
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                    ],
 
-                    // 服务时长
-                    TextFormField(
-                      controller: _timeController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [ FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(
-                        labelText: L10n.of(context)!.serviceDuration,
-                        helperText: L10n.of(context)!.limitDurationHelper(widget.order.minServiceDuration),
-                        suffixText:  L10n.of(context)!.hour,
-                        border: const OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return L10n.of(context)!.durationTip;
-                        final int? val = int.tryParse(value);
-                        if (val == null) return L10n.of(context)!.formatError;
-                        if (val < widget.order.minServiceDuration) {
-                          return L10n.of(context)!
-                              .minDurationTip(widget.order.minServiceDuration);
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 24),
+
                     // 申请金额
                     TextFormField(
                       controller: _amountController,
@@ -424,6 +427,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
+                  widget.order.isMystery ? '${L10n.of(this.context)!.minPrice}: ${formatPrice2(price: widget.order.price)}':
                   '${L10n.of(this.context)!.itemHourlyWage}: ${formatPrice2(price: widget.order.price)}',
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),

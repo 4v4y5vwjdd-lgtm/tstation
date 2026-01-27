@@ -703,5 +703,9 @@
   "searchType": "搜寻类型",
   "failedOrder": "订单失败",
   "acceptNotCompleted": "对方已接受没有完成",
-  "changedToFailed": "任务状态已转为任务失败"
+  "changedToFailed": "任务状态已转为任务失败",
+  "camera": "拍照",
+  "gallery": "从相册选择",
+  "fileTooLarge": "图片大小不能超过{size}MB",
+  "searchDealTip": "搜寻任务单适用"
 }

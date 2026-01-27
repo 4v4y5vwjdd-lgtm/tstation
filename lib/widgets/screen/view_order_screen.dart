@@ -744,12 +744,13 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
                                               builder: (context) => SearchResultScreen(
-                                                onFilter: () {
+                                                onFilter: (type) {
                                                   Navigator.of(context).pushAndRemoveUntil(
                                                     MaterialPageRoute(
                                                       builder: (context) => DealAppLayout(
                                                         index: 1,
                                                         tags: [tag],
+                                                        type: type,
                                                       ),
                                                     ),
                                                         (route) => false,

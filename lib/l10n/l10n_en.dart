@@ -2080,4 +2080,18 @@ class L10nEn extends L10n {
 
   @override
   String get changedToFailed => 'The task status has changed to Task Failed';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Select from Album';
+
+  @override
+  String fileTooLarge(Object size) {
+    return 'The size of the image cannot exceed ${size}MB';
+  }
+
+  @override
+  String get searchDealTip => 'Search for deal sheets';
 }

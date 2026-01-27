@@ -4019,6 +4019,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The task status has changed to Task Failed'**
   String get changedToFailed;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Select from Album'**
+  String get gallery;
+
+  /// No description provided for @fileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The size of the image cannot exceed {size}MB'**
+  String fileTooLarge(Object size);
+
+  /// No description provided for @searchDealTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for deal sheets'**
+  String get searchDealTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

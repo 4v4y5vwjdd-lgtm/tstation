@@ -2061,6 +2061,20 @@ class L10nZh extends L10n {
 
   @override
   String get changedToFailed => '任务状态已转为任务失败';
+
+  @override
+  String get camera => '拍照';
+
+  @override
+  String get gallery => '从相册选择';
+
+  @override
+  String fileTooLarge(Object size) {
+    return '图片大小不能超过${size}MB';
+  }
+
+  @override
+  String get searchDealTip => '搜寻任务单适用';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4117,4 +4131,18 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get changedToFailed => '任務狀態已轉爲任務失敗';
+
+  @override
+  String get camera => '拍照';
+
+  @override
+  String get gallery => '從相簿選擇';
+
+  @override
+  String fileTooLarge(Object size) {
+    return '圖片大小不能超過${size}MB';
+  }
+
+  @override
+  String get searchDealTip => '搜尋任務單適用';
 }

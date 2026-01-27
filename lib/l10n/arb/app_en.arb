@@ -702,5 +702,9 @@
   "searchType": "Search Type",
   "failedOrder": "Failed Order",
   "acceptNotCompleted": "The other party has accepted but not completed",
-  "changedToFailed": "The task status has changed to Task Failed"
+  "changedToFailed": "The task status has changed to Task Failed",
+  "camera": "Camera",
+  "gallery": "Select from Album",
+  "fileTooLarge": "The size of the image cannot exceed {size}MB",
+  "searchDealTip": "Search for deal sheets"
 }

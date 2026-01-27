@@ -37,6 +37,7 @@ class SearchScreen extends StatefulWidget {
   final double? radius;
   final dynamic keyword;
   final Map<SortingOption, SortingOrder>? sortingOptions;
+  final SearchType? type;
   const SearchScreen({
     super.key,
     this.tags,
@@ -44,6 +45,7 @@ class SearchScreen extends StatefulWidget {
     this.radius,
     this.keyword,
     this.sortingOptions,
+    this.type
   });
 
   @override
@@ -81,6 +83,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void initState() {
+    if(widget.type != null) _selectedType = widget.type!;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future.delayed(Duration.zero, () {
         setState(() {
@@ -353,6 +356,11 @@ class _SearchScreenState extends State<SearchScreen> {
                         onQueryChanged: (option, ordering) {
                           setState(() {
                             _updateSortingOption(option, ordering);
+                          });
+                        },
+                        onTypeChanged: (newType){
+                          setState(() {
+                            _selectedType = newType;
                           });
                         },
                       );

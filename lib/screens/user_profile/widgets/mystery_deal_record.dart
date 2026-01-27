@@ -176,7 +176,7 @@ class MysteryDealRecord extends StatelessWidget {
                               const SizedBox(
                                 height: 5,
                               ),
-                              /*if (deal.details != null) ...[
+                              if (deal.details != null) ...[
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
                                 child: Text(
@@ -190,7 +190,7 @@ class MysteryDealRecord extends StatelessWidget {
                               const SizedBox(
                                 height: 5,
                               ),
-                            ],*/
+                            ],
                               if (!disableUsername)
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.start,
@@ -286,14 +286,97 @@ class MysteryDealRecord extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                            ] else ...[
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              SizedBox(height: 15,),
+                              if (buttonsOnPressed != null) ...[
+                                const SizedBox(height: 15,),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    /*if () ...[
+                                  Text(
+                                    L10n.of(context)!.waitingCandidate,
+                                    style: TextStyle(
+                                      color: AppColor.secondary,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 10,
+                                  ),
+                                ],*/
+                                    for (int i = 0;
+                                    i < buttonsOnPressed!.length;
+                                    i++) ...[
+                                      const SizedBox(
+                                        width: 2.5,
+                                      ),
+                                      OutlinedButton(
+                                        onPressed: buttonsOnPressed![i],
+                                        style: ButtonStyle(
+                                          shape: WidgetStateProperty.all(
+                                            RoundedRectangleBorder(
+                                              borderRadius:
+                                              BorderRadius.circular(5.0),
+                                            ),
+                                          ),
+                                          side: WidgetStateProperty.all(
+                                            BorderSide(
+                                              color: buttonsColors![i],
+                                            ),
+                                          ),
+                                          tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                          backgroundColor:
+                                          (buttonOutlined?[i] ?? true)
+                                              ? null
+                                              : WidgetStateProperty.all(
+                                            buttonsColors![i],
+                                          ),
+                                          padding: WidgetStateProperty.all(
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 10),
+                                          ),
+                                          minimumSize: WidgetStateProperty.all(
+                                            const Size(0, 30),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          capitalize(buttonsTexts![i]),
+                                          style: TextStyle(
+                                            color: (buttonOutlined?[i] ?? true)
+                                                ? buttonsColors![i]
+                                                : Colors.white,
+                                            fontSize: 13,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                      i == 0 && buttonsOnPressed!.length == 3
+                                          ? Expanded(child: Container())
+                                          : const SizedBox(
+                                        width: 2.5,
+                                      ),
+                                    ],
+                                  ],
+                                )
+                              ],
+                              /*SizedBox(
+                                width: double.infinity,
+                                child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  Column(
+
+                                ],),)*/
+                            ] else ...[
+                              /*const SizedBox(
+                                height: 5,
+                              ),*/
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                // crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       // Image
                                       Container(
@@ -317,168 +400,172 @@ class MysteryDealRecord extends StatelessWidget {
                                         ),
                                       ),
                                       const SizedBox(
-                                        height: 10,
+                                        width: 10,
                                       ),
-                                      // Username
-                                      if (!disableUsername)
-                                        SizedBox(
-                                          width: 100,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.person_sharp,
-                                                color: AppColor.paragraph,
-                                                size: 20,
+                                      Expanded(
+                                        child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          // Title
+                                          SizedBox(
+                                            // width: MediaQuery.of(context).size.width * 0.6,
+                                            child: Text(
+                                              deal.title,
+                                              style: const TextStyle(
+                                                fontSize: 17,
                                               ),
-                                              Flexible(
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          if (deal.details != null) ...[
+                                              const SizedBox(
+                                                height: 5,
+                                              ),
+                                              SizedBox(
+                                                /*width: MediaQuery.of(context)
+                                                        .size
+                                                        .width *
+                                                    0.6,*/
                                                 child: Text(
-                                                  deal.owner?.username ?? '',
+                                                  deal.details!,
                                                   style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: AppColor.paragraph,
-                                                  ),
-                                                  overflow: TextOverflow.ellipsis,
+                                                      fontSize: 12,
+                                                      color:
+                                                          AppColor.paragraph),
+                                                  maxLines: 3,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
                                             ],
+                                            const SizedBox(
+                                            height: 5,
                                           ),
-                                        ),
 
+                                          // 底部信息行 (左边信息，右边价格)
+                                          SizedBox(
+                                            // width: MediaQuery.of(context).size.width * 0.6,
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                                              crossAxisAlignment: CrossAxisAlignment.end,
+                                              children: [
+                                                if(!deal.isMystery)...[
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Text(
+                                                          deal.maxParticipants == null
+                                                              ? '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.noLimit}'
+                                                              : '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.personUnit(deal.maxParticipants!)}',
+                                                          style: TextStyle(
+                                                            fontSize: 12,
+                                                            color: AppColor.paragraph,
+                                                          ),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          softWrap: false,
+                                                        ),
+                                                        Text(
+                                                          '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
+                                                          style: TextStyle(
+                                                            fontSize: 12,
+                                                            color: AppColor.paragraph,
+                                                          ),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          softWrap: false,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  )
+                                                ],
+                                                if(deal.isMystery)...[
+                                                  SizedBox()
+                                                ],
+                                                // Price
+                                                Padding(
+                                                  padding: const EdgeInsets.only(left: 4.0),
+                                                  child: Text(
+                                                    formatPrice2(
+                                                      price: deal.price * deal.minServiceDuration,
+                                                    ),
+                                                    style: TextStyle(
+                                                      fontSize: 16,
+                                                      color: AppColor.secondary,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                    textAlign: TextAlign.end,
+                                                  ),
+                                                ),
+
+                                              ],
+                                            ),
+                                          ),
+
+                                          deal.statusId == 14 &&
+                                              deal.remindedTime != null &&
+                                              deal.owner?.id == user.id &&
+                                              enableReminder
+                                              ? Container(
+                                            padding: const EdgeInsets.only(top: 10),
+                                            width: MediaQuery.of(context).size.width * 0.62,
+                                            child: Text(
+                                              L10n.of(context)!.doerComplete,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: AppColor.primary,
+                                              ),
+                                              textAlign: TextAlign.end,
+                                            ),
+                                          )
+                                              : Container(),
+                                        ],
+                                      ),)
                                     ],
                                   ),
                                   const SizedBox(
-                                    width: 8,
+                                    height: 8,
                                   ),
-                                  Column(
-
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // Title
-                                      SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.6,
-                                        child: Text(
-                                          deal.title,
-                                          style: const TextStyle(
-                                            fontSize: 17,
-                                          ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      /*if (deal.details != null) ...[
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.6,
-                                        child: Text(
-                                          deal.details!,
-                                          style: TextStyle(
-                                              fontSize: 12, color: AppColor.paragraph),
-                                          maxLines: 3,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],*/
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-
-                                      // 底部信息行 (左边信息，右边价格)
-                                      SizedBox(
-                                        width: MediaQuery.of(context).size.width * 0.6,
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-
-                                           if(!deal.isMystery)...[
-                                             Expanded(
-                                               child: Column(
-                                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                                 children: [
-                                                   Text(
-                                                     deal.maxParticipants == null
-                                                         ? '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.noLimit}'
-                                                          : '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.personUnit(deal.maxParticipants!)}',
-                                                      style: TextStyle(
-                                                       fontSize: 12,
-                                                       color: AppColor.paragraph,
-                                                     ),
-                                                     maxLines: 1,
-                                                     overflow: TextOverflow.ellipsis,
-                                                     softWrap: false,
-                                                   ),
-                                                   Text(
-                                                     '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
-                                                     style: TextStyle(
-                                                       fontSize: 12,
-                                                       color: AppColor.paragraph,
-                                                     ),
-                                                     maxLines: 1,
-                                                     overflow: TextOverflow.ellipsis,
-                                                     softWrap: false,
-                                                   ),
-                                                 ],
-                                               ),
-                                             )
-                                           ],
-                                            if(deal.isMystery)...[
-                                              SizedBox()
-                                            ],
-
-                                            // Price
-                                            Padding(
-                                              padding: const EdgeInsets.only(left: 4.0),
-                                              child: Text(
-                                                formatPrice2(
-                                                  price: deal.price * deal.minServiceDuration,
+                                  // Username
+                                  SizedBox(
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        if (!disableUsername)
+                                          SizedBox(
+                                            width: 100,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.start,
+                                              children: [
+                                                Icon(
+                                                  Icons.person_sharp,
+                                                  color: AppColor.paragraph,
+                                                  size: 20,
                                                 ),
-                                                style: TextStyle(
-                                                  fontSize: 16,
-                                                  color: AppColor.secondary,
-                                                  fontWeight: FontWeight.w600,
+                                                Flexible(
+                                                  child: Text(
+                                                    deal.owner?.username ?? '',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: AppColor.paragraph,
+                                                    ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
                                                 ),
-                                                textAlign: TextAlign.end,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-
-                                      deal.statusId == 14 &&
-                                          deal.remindedTime != null &&
-                                          deal.owner?.id == user.id &&
-                                          enableReminder
-                                          ? Container(
-                                        padding: const EdgeInsets.only(top: 10),
-                                        width: MediaQuery.of(context).size.width * 0.62,
-                                        child: Text(
-                                          L10n.of(context)!.doerComplete,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: AppColor.primary,
+                                              ],
+                                            ),
                                           ),
-                                          textAlign: TextAlign.end,
-                                        ),
-                                      )
-                                          : Container(),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ],
-                            if (buttonsOnPressed != null) ...[
-                              const SizedBox(
-                                height: 15,
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  /*if () ...[
+                                        const Spacer(),
+                                        if (buttonsOnPressed != null) ...[
+                                          Row(
+                                            // mainAxisAlignment: MainAxisAlignment.end,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              /*if () ...[
                                   Text(
                                     L10n.of(context)!.waitingCandidate,
                                     style: TextStyle(
@@ -490,62 +577,74 @@ class MysteryDealRecord extends StatelessWidget {
                                     width: 10,
                                   ),
                                 ],*/
-                                  for (int i = 0;
-                                  i < buttonsOnPressed!.length;
-                                  i++) ...[
-                                    const SizedBox(
-                                      width: 2.5,
+                                              for (int i = 0;
+                                              i < buttonsOnPressed!.length;
+                                              i++) ...[
+
+                                                if(buttonsOnPressed![i] != null)...[
+                                                  const SizedBox(
+                                                    width: 5,
+                                                  ),
+                                                  OutlinedButton(
+                                                    onPressed: buttonsOnPressed![i],
+                                                    style: ButtonStyle(
+                                                      shape: WidgetStateProperty.all(
+                                                        RoundedRectangleBorder(
+                                                          borderRadius:
+                                                          BorderRadius.circular(5.0),
+                                                        ),
+                                                      ),
+                                                      side: WidgetStateProperty.all(
+                                                        BorderSide(
+                                                          color: buttonsColors![i],
+                                                        ),
+                                                      ),
+                                                      tapTargetSize:
+                                                      MaterialTapTargetSize.shrinkWrap,
+                                                      backgroundColor:
+                                                      (buttonOutlined?[i] ?? true)
+                                                          ? null
+                                                          : WidgetStateProperty.all(
+                                                        buttonsColors![i],
+                                                      ),
+                                                      padding: WidgetStateProperty.all(
+                                                        const EdgeInsets.symmetric(
+                                                            horizontal: 10),
+                                                      ),
+                                                      minimumSize: WidgetStateProperty.all(
+                                                        const Size(0, 30),
+                                                      ),
+                                                    ),
+                                                    child: Text(
+                                                      capitalize(buttonsTexts![i]),
+                                                      style: TextStyle(
+                                                        color: (buttonOutlined?[i] ?? true)
+                                                            ? buttonsColors![i]
+                                                            : Colors.white,
+                                                        fontSize: 13,
+                                                      ),
+                                                      textAlign: TextAlign.center,
+                                                    ),
+                                                  ),
+                                                ]
+
+                                                /*i == 0 && buttonsOnPressed!.length == 3
+                                                  ? Expanded(child: Container())
+                                                  : const SizedBox(
+                                                width: 2.5,
+                                              ),*/
+                                              ],
+                                              SizedBox(width: 4,)
+                                            ],
+                                          )
+                                        ],
+                                      ],
                                     ),
-                                    OutlinedButton(
-                                      onPressed: buttonsOnPressed![i],
-                                      style: ButtonStyle(
-                                        shape: WidgetStateProperty.all(
-                                          RoundedRectangleBorder(
-                                            borderRadius:
-                                            BorderRadius.circular(5.0),
-                                          ),
-                                        ),
-                                        side: WidgetStateProperty.all(
-                                          BorderSide(
-                                            color: buttonsColors![i],
-                                          ),
-                                        ),
-                                        tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                        backgroundColor:
-                                        (buttonOutlined?[i] ?? true)
-                                            ? null
-                                            : WidgetStateProperty.all(
-                                          buttonsColors![i],
-                                        ),
-                                        padding: WidgetStateProperty.all(
-                                          const EdgeInsets.symmetric(
-                                              horizontal: 10),
-                                        ),
-                                        minimumSize: WidgetStateProperty.all(
-                                          const Size(0, 30),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        capitalize(buttonsTexts![i]),
-                                        style: TextStyle(
-                                          color: (buttonOutlined?[i] ?? true)
-                                              ? buttonsColors![i]
-                                              : Colors.white,
-                                          fontSize: 13,
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                    i == 0 && buttonsOnPressed!.length == 3
-                                        ? Expanded(child: Container())
-                                        : const SizedBox(
-                                      width: 2.5,
-                                    ),
-                                  ],
+                                  )
                                 ],
-                              )
+                              ),
                             ],
+
                           ],
                         ),
                       ),

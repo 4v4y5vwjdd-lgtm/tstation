@@ -52,6 +52,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   final User user = GetIt.instance.get<User>();
   List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
   bool _isImageLoading = true;
+  bool _isSubmiting = false;
 
 
   int titleMinLen = 0;
@@ -235,7 +236,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     }
     titleMinLen = widget.isMystery ? 10 : 5;
     titleMaxLen = widget.isMystery ? 50 : 30;
-    photoNumber = widget.isMystery ? 1 : 3;
+    photoNumber = widget.isMystery ? 3 : 3;
     super.initState();
   }
 
@@ -289,6 +290,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               controller: _titleController,
                               maxLength: titleMaxLen,
                               maxLines: 3,
+                              // autovalidateMode: AutovalidateMode.onUserInteraction,
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
                                 hintText: widget.isMystery ? L10n.of(context)!.mysteryTitleTip : L10n.of(context)!.serviceTitleTip,
@@ -333,6 +335,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                         ),
                                         validator: (value) {
                                           if (value == null || value.isEmpty) return L10n.of(context)!.minPriceTip;
+                                          if((int.tryParse(value) ?? 0) <= 0) return L10n.of(context)!.minPriceTip;
                                           return null;
                                         },
                                       ),
@@ -454,8 +457,6 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               const SizedBox(height: 16),
                             TitledTextFormField(
                               title: Text(
-                                widget.isMystery ?
-                                L10n.of(context)!.photo:
                                 L10n.of(context)!.photoWithNumber(photoNumber),
                                 style: TextStyle(
                                   fontSize: 15,
@@ -508,8 +509,10 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         Expanded(
                           // 保存草稿
                           child: FloatingActionButton.extended(
-                            onPressed:(_isImageLoading) ? null :  () async {
+                            onPressed:(_isImageLoading || _isSubmiting) ? null :  () async {
                               if (!_canPost) return;
+                              if(_isSubmiting) return;
+                              _isSubmiting = true;
                               if (!await _isActive(context)) return;
                               if (!context.mounted) return;
                               context.loaderOverlay.show();
@@ -526,6 +529,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   context.loaderOverlay.hide();
                                 });
                               }finally{
+                                _isSubmiting = false;
                                 if(context.mounted) context.loaderOverlay.hide();
                               }
                             }
@@ -547,10 +551,12 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         Expanded(
                           // 确定发布
                           child: FloatingActionButton.extended(
-                            onPressed:(_isImageLoading) ? null : () async{
+                            onPressed:(_isImageLoading || _isImageLoading) ? null : () async{
+                              if (!_canPost) return;
+                              if(_isSubmiting) return;
+                              _isSubmiting = true;
                               closeKeyboard();
                               //  发布任务
-                              if (!_canPost) return;
                               if (!await _isActive(context)) return;
                               if (!context.mounted) return;
                               context.loaderOverlay.show();
@@ -571,6 +577,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                 _logger.e(e.toString());
                               }
                               finally{
+                                _isSubmiting = false;
                                 if(context.mounted) context.loaderOverlay.hide();
                               }
                             },

@@ -107,7 +107,6 @@ class User {
       id = null;
       _loggedIn = false;
       await _lstorage.delete(key: 'userToken');
-      AppToast.alert('注销成功');
       return true;
     }
     AppToast.alert(res!.message);
@@ -271,12 +270,14 @@ class User {
         String? sort,
         required int page,
         bool isPost = true,
+        required int userId
       }) async {
     try {
       Map<String, String?> queries = {
         'country_code': AppLocalization.currentCountryCode,
         'page': page.toString(),
-        'isPost': isPost ? '1' : '0'
+        'isPost': isPost ? '1' : '0',
+        'user_id':userId.toString()
       };
       if (sort != null) {
         queries['sort'] = sort;
@@ -286,7 +287,7 @@ class User {
         queries: queries,
       );
       if (res?.success ?? false) {
-        // _logger.i(res!.data!['orders']);
+        // _logger.i('user_id: $userId\n ${res!.data!['orders']}');
         return PaginatedData.fromDealResponse(
           res!.data!['orders'],
           [for (var order in res.data!['orders']['data'])
@@ -309,11 +310,13 @@ class User {
       {
         String? sort,
         required int page,
+        required int userId
       }) async {
     try {
       Map<String, String?> queries = {
         'country_code': AppLocalization.currentCountryCode,
         'page': page.toString(),
+        'user_id': userId.toString()
       };
       if (sort != null) {
         queries['sort'] = sort;
@@ -507,10 +510,10 @@ class User {
       );
       if (!(res?.success ?? false)) {
         if (!context.mounted) return;
-        _logger.i(res?.data);
+        // _logger.i(res?.data);
         AppToast.alert(res!.message);
       }else{
-        _logger.i(res?.data);
+        // _logger.i(res?.data);
       }
     } catch (e) {
       if (!context.mounted) return;

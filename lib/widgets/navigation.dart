@@ -52,8 +52,10 @@ class DealAppLayout extends StatefulWidget {
     this.radius,
     this.keyword,
     this.sortingOptions,
+    this.type = SearchType.deal
   });
   final int index;
+  final SearchType type;
   final int? lastIndex;
 
   /// Initial values of [tags] for search page when filter is clicked
@@ -85,6 +87,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       radius: widget.radius,
       keyword: widget.keyword,
       sortingOptions: widget.sortingOptions,
+      type: widget.type,
     ),
     Container(), // Order screen
     NotificationScreen(

@@ -118,10 +118,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                 filter: filter ?? 'all',
               )
             : await User.getCompletedOrders(
-                page: _page[status]!,
-                sort: 'review',
-              );
-
+                page: _page[status]!, sort: 'review', userId: widget.partnerId);
       }
       _response = response;
       if (_response != null) _records[status]!.addAll(_response!.data);

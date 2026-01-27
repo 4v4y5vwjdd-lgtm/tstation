@@ -13,6 +13,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/transaction.dart';
 import '../../../models/user.dart';
+import '../../../services/api.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -21,6 +22,7 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
+import '../../../widgets/screen/web_withdraw_screen.dart';
 import '../widgets/no_record.dart';
 import 'component/record_per_month.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
@@ -255,7 +257,16 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                               minimumSize: Size.zero,
                                             ),
-                                            onPressed: () {},
+                                            onPressed: () async{
+                                              final res = await Api().get(path: '/api/user/withdraw');
+                                              final url = res!.data!['url'];
+                                              if(!context.mounted)return;
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => WebWithdrawScreen(approvalUrl: url),
+                                                ),
+                                              );
+                                            },
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                               decoration: BoxDecoration(

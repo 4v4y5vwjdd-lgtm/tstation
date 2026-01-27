@@ -9,6 +9,7 @@ import 'package:logger/logger.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../l10n/l10n.dart';
+import '../../../../styles/color.dart';
 import '../../../../utils/fileio.dart';
 
 import '../../../../utils/misc.dart';
@@ -52,46 +53,142 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   bool isLoading = true;
 
   void _openPicker(FormFieldState<List<File>> state) async {
-    final List<XFile>? pickedFiles;
-    if(widget.capacity - _selectedImages.length == 1){
-      final XFile? file = await _picker.pickImage(
-          source: ImageSource.gallery,
-          maxWidth: 1080,    // 强制缩放，触发系统重绘图片
-          maxHeight: 1080,); // 避免超大图撑爆 GPU 内存;
-      pickedFiles = file != null ? [file] : null;
-    }else{
-      pickedFiles = await _picker.pickMultiImage(
-        limit: widget.capacity - _selectedImages.length,
-        maxWidth: 1920,
-        maxHeight: 1920,
-        imageQuality: 90,
-      );
-    }
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickFromCamera(state);
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child:  Text(
+                    L10n.of(context)!.camera,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickFromGallery(state);
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child:  Text(
+                    L10n.of(context)!.gallery,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16),
+                  ),
+                ),
+              ),
+              Container(height: 8, color: Colors.white),
 
-    if (pickedFiles == null || pickedFiles.isEmpty) {
-      // 用户取消了选择
-      return;
-    }
-    if (_selectedImages.length + pickedFiles.length > widget.capacity) {
-      // 处理超过最大容量的情况
-      // 可以选择提示用户或只添加允许数量的图片
-      int remainingCapacity = widget.capacity - _selectedImages.length;
-      final List<XFile> filesToProcess = pickedFiles.take(remainingCapacity).toList();
-      for (final pickedFile in filesToProcess) {
-        await _processAndAddImage(pickedFile);
-      }
-    } else {
-      for (final XFile pickedFile in pickedFiles) {
-        await _processAndAddImage(pickedFile);
-      }
-    }
-    setState(() {
-      widget.onChanged?.call(_selectedImages);
-      state.didChange(_selectedImages);
-    });
+              InkWell(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child:  Text(
+                    L10n.of(context)!.cancel,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16, color: AppColor.primary),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
-  Future<void> _processAndAddImage(XFile pickedFile) async {
+  Future<void> _pickFromGallery(FormFieldState<List<File>> state) async{
+    final int remaining = widget.capacity - _selectedImages.length;
+    if (remaining <= 0) return;
+    List<XFile> filesToProcess = [];
+    if (remaining == 1) {
+      // 单选模式
+      final XFile? file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 85,
+      );
+      if (file != null) filesToProcess.add(file);
+    } else {
+      // 多选模式
+      final List<XFile> pickedFiles = await _picker.pickMultiImage(
+        limit: remaining,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 85,
+      );
+      if (pickedFiles.length > remaining) {
+        filesToProcess = pickedFiles.sublist(0, remaining);
+        // 可选：提示用户
+        // AppToast.alert(/*L10n.of(context)!.photoLimitTip(widget.capacity)*/);
+      } else {
+        filesToProcess = pickedFiles;
+      }
+    }
+    for (var file in filesToProcess) {
+      await _handleImage(file, state);
+
+    }
+  }
+
+  /// 拍照选择
+  Future<void> _pickFromCamera(FormFieldState<List<File>> state) async {
+    final XFile? photo = await _picker.pickImage(
+      source: ImageSource.camera,
+      maxWidth: 1920,
+      maxHeight: 1920,
+      imageQuality: 85,
+    );
+    if (photo != null) {
+      await _handleImage(photo, state);
+    }
+  }
+  /// 统一处理图片：大小检查、保存到临时目录
+  Future<void> _handleImage(XFile pickedFile, FormFieldState<List<File>> state) async {
+    try {
+      // 1. 检查大小 (5MB)
+      final int fileSize = await pickedFile.length();
+      const int maxSizeBytes = 5 * 1024 * 1024;
+
+      if (fileSize > maxSizeBytes) {
+        if (mounted) {
+          AppToast.alert(L10n.of(context)!.fileTooLarge(5));
+        }
+        return;
+      }
+
+      Directory tempDir = await getTemporaryDirectory();
+      String filename = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(pickedFile.path)}';
+      File imageFile = File('${tempDir.path}/$filename');
+
+      final bytes = await pickedFile.readAsBytes();
+      await imageFile.writeAsBytes(bytes);
+
+      setState(() {
+        _selectedImages.add(imageFile);
+        state.didChange(_selectedImages);
+        widget.onChanged?.call(_selectedImages);
+      });
+    } catch (e) {
+      GetIt.instance.get<Logger>().e('图片处理失败: $e');
+    }
+  }
+  /*Future<void> _processAndAddImage(XFile pickedFile) async {
     try {
       // 1. 获取临时目录
       Directory tempDir = await getTemporaryDirectory();
@@ -116,7 +213,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
     } catch (e) {
       GetIt.instance.get<Logger>().d("图片处理失败: $e");
     }
-  }
+  }*/
 
   List<Uri?>? thumbnails;
 

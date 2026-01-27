@@ -256,7 +256,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
           _logger.d('mOrderCount 失败: $e');
         }
       }(),
-      User.getStatusCount(id: _user.id!).then((res){dealCount = res;})
+      User.getStatusCount(id: _user.id!).then((res){dealCount = res;}),
+      _user.fetchUserData(context)
     ]);
     // 统一更新 UI（只调用一次 setState）
     if (mounted) {

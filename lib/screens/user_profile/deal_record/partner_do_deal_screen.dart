@@ -119,9 +119,9 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
             filter: filter ?? 'all',
           );
         } else if (status == OrderStatus.doerDone) {
-          response = await User.getCompletedOrders(page: _page[status]!, isPost: false);
+          response = await User.getCompletedOrders(page: _page[status]!, isPost: false, userId: widget.partnerId);
         }else{
-          response = await User.getFailedOrders(page: _page[status]!);
+          response = await User.getFailedOrders(page: _page[status]!, userId: widget.partnerId);
         }
       }
       _response = response;

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
@@ -59,14 +60,17 @@ class SearchResultScreen extends StatefulWidget {
     this.onQueryChanged,
     this.onWillPop,
     this.onFilter,
-    this.type = SearchType.deal
+    this.type = SearchType.deal,
+    this.onTypeChanged
   });
   final SearchType type;
   final SearchQuery query;
   final void Function(SortingOption option, SortingOrder ordering)?
       onQueryChanged;
+  final void Function(SearchType type)?
+  onTypeChanged;
   final void Function()? onWillPop;
-  final void Function()? onFilter;
+  final void Function(SearchType searchType)? onFilter;
 
   @override
   State<SearchResultScreen> createState() => _SearchResultScreenState();
@@ -80,7 +84,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     final baseOptions = _query.sortingOptions!;
 
     // 只有“接任务”才显示距离排序
-    if (widget.type == SearchType.deal) {
+    if (_currentType == SearchType.deal) {
       return baseOptions;
     }
 
@@ -94,6 +98,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   PaginatedData<List<dynamic>>? _response;
   late SearchQuery _query;
   bool _isFetching = false;
+  late SearchType _currentType;
   final RefreshController _refreshController =
       RefreshController(initialRefresh: false);
   bool listView = false;
@@ -122,7 +127,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     _isFetching = true;
     PaginatedData<List<dynamic>>? response;
     try {
-      if (widget.type == SearchType.deal &&
+      if (_currentType == SearchType.deal &&
           _query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
         _query =
             _query.copyWith(position: Optional(await getCurrentPosition()));
@@ -152,7 +157,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       if (_user.isLoggedIn) {
         query['user_id'] = _user.id!.toString();
       }
-      if(widget.type == SearchType.deal){
+      if(_currentType == SearchType.deal){
         response = await Order.search(
           query: query
             ..addAll(
@@ -164,7 +169,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             ),
         );
       }else{
-        query['is_mystery'] = widget.type == SearchType.mystery ? '1' : '0';
+        query['is_mystery'] = _currentType == SearchType.mystery ? '1' : '0';
         query.addAll(
           {
             'page': _page.toString(),
@@ -216,6 +221,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
 
   @override
   void initState() {
+    _currentType = widget.type;
     _query = widget.query;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
@@ -345,6 +351,31 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
               Navigator.of(context).pop();
             },
           ),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 10.0),
+              child: TextButton(
+                onPressed: () {
+                  setState(() {
+                    listView = !listView;
+                  });
+                },
+                style: TextButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: const Size(0, 0),
+                  padding: EdgeInsets.zero,
+                  splashFactory: NoSplash.splashFactory,
+                ),
+                child: Icon(
+                  listView
+                      ? Symbols.grid_view
+                      : Symbols.format_list_bulleted,
+                  color: Colors.white,
+                  size: 25,
+                ),
+              ),
+            ),
+          ],
           title: Text(
             L10n.of(context)!.searchResult,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
@@ -357,7 +388,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
               height: 10,
             ),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 8.0),
@@ -380,9 +411,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                           EdgeInsets.zero,
                         ),
                       ),
-                      onPressed: () => widget.onFilter != null
-                          ? widget.onFilter!.call()
-                          : Navigator.of(context).pop(),
+                      onPressed:  widget.onFilter != null
+                          ? (){widget.onFilter!.call(_currentType); GetIt.instance.get<Logger>().i('onFilter $_currentType');}
+                          : (){Navigator.of(context).pop();},
                       child: Text(
                         '${L10n.of(context)!.filter} ${_filterCount()}',
                         style: const TextStyle(
@@ -392,56 +423,97 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                     ),
                   ),
                 ),
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.61,
-                  child: SortingToggleButton(
-                    values: _filteredSortingOptions,
-                    onChanged: (option, ordering) async {
-                      if (option == SortingOption.distance &&
-                          !(await Geolocator.isLocationServiceEnabled())) {
-                        if (!context.mounted) return;
-                        locationServiceDisabledDialog(context);
-                      } else {
-                        _updateSortingOption(option, ordering);
-                        widget.onQueryChanged?.call(option, ordering);
-                        for (SortingOption key in _query.sortingOptions!.keys) {
-                          _query.sortingOptions![key] =
-                              option == key ? ordering : SortingOrder.none;
-                        }
-                        setState(() {
-                          _page = 1;
-                        });
-                        if (!context.mounted) return;
-                        context.loaderOverlay.show();
-                        _orders.clear();
-                        _search();
-                      }
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 10.0),
-                  child: TextButton(
-                    onPressed: () {
-                      setState(() {
-                        listView = !listView;
-                      });
-                    },
-                    style: TextButton.styleFrom(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: const Size(0, 0),
+                SizedBox(width: 2,),
+                if(widget.query.address == null)
+                  Expanded(
+                    flex: 1,
+                    child: PopupMenuButton<SearchType>(
+                      // 1. 强制向下弹出，并向下偏移一点避免挡住文字
+                      offset: const Offset(0, 40),
+                      initialValue: _currentType,
                       padding: EdgeInsets.zero,
-                      splashFactory: NoSplash.splashFactory,
-                    ),
-                    child: Icon(
-                      listView
-                          ? Symbols.grid_view
-                          : Symbols.format_list_bulleted,
-                      color: AppColor.primary,
-                      size: 25,
+                      // 2. 这是你在页面上看到的“按钮”部分，你可以完全自定义
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              _currentType == SearchType.deal
+                                  ? L10n.of(context)!.doDeal
+                                  : (_currentType == SearchType.service
+                                  ? L10n.of(context)!.buyService
+                                  : L10n.of(context)!.playMystery),
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  color: AppColor.primary,
+                                  fontWeight: FontWeight.bold
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Icon(Icons.keyboard_arrow_down, size: 16, color: Colors.black),
+                        ],
+                      ),
+                      onSelected: (SearchType newValue) {
+                        if (newValue != _currentType) {
+                          widget.onTypeChanged?.call(_currentType);
+                          setState(() {
+                            _currentType = newValue;
+                            _orders.clear();
+                            _page = 1;
+                          });
+                          context.loaderOverlay.show();
+                          _search();
+                        }
+                      },
+                      // 3. 弹出菜单的样式
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: SearchType.deal,
+                          child: Text(L10n.of(context)!.doDeal, style: const TextStyle(fontSize: 13)),
+                        ),
+                        const PopupMenuDivider(), // 顺便帮你加上了你想要的分割线
+                        PopupMenuItem(
+                          value: SearchType.service,
+                          child: Text(L10n.of(context)!.buyService, style: const TextStyle(fontSize: 13)),
+                        ),
+                        const PopupMenuDivider(),
+                        PopupMenuItem(
+                          value: SearchType.mystery,
+                          child: Text(L10n.of(context)!.playMystery, style: const TextStyle(fontSize: 13)),
+                        ),
+                      ],
                     ),
                   ),
-                ),
+
+                Expanded(
+                  flex: 3,
+                    child: SortingToggleButton(
+                  values: _filteredSortingOptions,
+                  onChanged: (option, ordering) async {
+                    if (option == SortingOption.distance &&
+                        !(await Geolocator.isLocationServiceEnabled())) {
+                      if (!context.mounted) return;
+                      locationServiceDisabledDialog(context);
+                    } else {
+                      _updateSortingOption(option, ordering);
+                      widget.onQueryChanged?.call(option, ordering);
+                      for (SortingOption key in _query.sortingOptions!.keys) {
+                        _query.sortingOptions![key] =
+                        option == key ? ordering : SortingOrder.none;
+                      }
+                      setState(() {
+                        _page = 1;
+                      });
+                      if (!context.mounted) return;
+                      context.loaderOverlay.show();
+                      _orders.clear();
+                      _search();
+                    }
+                  },
+                ))
+
               ],
             ),
             const Divider(

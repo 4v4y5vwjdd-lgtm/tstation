@@ -4,10 +4,10 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../config/definition.dart';
-import '../../enums/page_component.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../user_profile/deal_record/legal_document_page.dart';
 
@@ -290,6 +290,7 @@ class _AccountDeletionPageState extends State<AccountDeletionPage> {
       final res = await _user.termination(password: password);
       if(res){
         if(context.mounted){
+          AppToast.alert(L10n.of(context)!.cancellationSuccess);
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (context) => DealAppLayout(index: 0)),
                 (route) => false,

@@ -556,12 +556,13 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                             MaterialPageRoute(
                                               builder: (context) => SearchResultScreen(
                                                 type: SearchType.service,
-                                                onFilter: () {
+                                                onFilter: (type) {
                                                   Navigator.of(context).pushAndRemoveUntil(
                                                     MaterialPageRoute(
                                                       builder: (context) => DealAppLayout(
                                                         index: 1,
                                                         tags: [tag],
+                                                        type: type,
                                                       ),
                                                     ),
                                                         (route) => false,
@@ -635,102 +636,102 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                           ],
                         ),
                       ),
-                      widget.deal.imageUrls.isNotEmpty
-                          ? Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-                        child: Wrap(
-                          spacing: 5.0, // 水平子组件之间的间距
-                          runSpacing: 8.0, // 换行后的行与行之间的间距
-                          alignment: WrapAlignment.start, // 子组件的对齐方式
-                          children: [
-                            for (var img in widget.deal.imageUrls.asMap().entries) ...[
-                              GestureDetector(
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    PageRouteBuilder(
-                                      opaque: false,
-                                      barrierColor: Colors.black.withOpacity(0.7),
-                                      pageBuilder: (context, animation, secondaryAnimation) => Stack(
-                                        children: [
-                                          PhotoViewGallery.builder(
-                                            pageController: PageController(initialPage: img.key),
-                                            backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-                                            itemCount: widget.deal.imageUrls.length,
-                                            scrollPhysics: const BouncingScrollPhysics(),
-                                            builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
-                                                minScale: 0.7,
-                                                maxScale: 3.5,
-                                                child: Stack(
-                                                  children: [
-                                                    GestureDetector(
-                                                      onTap: () => Navigator.of(context).pop(),
-                                                      child: Container(color: Colors.transparent),
-                                                    ),
-                                                    Center(
-                                                      child: Image.network(
-                                                        widget.deal.imageUrls[index].toString(),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                )
 
-                                            ),
-                                            loadingBuilder: (context, event) => const Center(
-                                              child: CircularProgressIndicator(),
-                                            ),
+                    ],
+                    widget.deal.imageUrls.isNotEmpty
+                        ? Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                      child: Wrap(
+                        spacing: 5.0, // 水平子组件之间的间距
+                        runSpacing: 8.0, // 换行后的行与行之间的间距
+                        alignment: WrapAlignment.start, // 子组件的对齐方式
+                        children: [
+                          for (var img in widget.deal.imageUrls.asMap().entries) ...[
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  PageRouteBuilder(
+                                    opaque: false,
+                                    barrierColor: Colors.black.withOpacity(0.7),
+                                    pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                      children: [
+                                        PhotoViewGallery.builder(
+                                          pageController: PageController(initialPage: img.key),
+                                          backgroundDecoration: const BoxDecoration(color: Colors.transparent),
+                                          itemCount: widget.deal.imageUrls.length,
+                                          scrollPhysics: const BouncingScrollPhysics(),
+                                          builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
+                                              minScale: 0.7,
+                                              maxScale: 3.5,
+                                              child: Stack(
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () => Navigator.of(context).pop(),
+                                                    child: Container(color: Colors.transparent),
+                                                  ),
+                                                  Center(
+                                                    child: Image.network(
+                                                      widget.deal.imageUrls[index].toString(),
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+
                                           ),
-                                          Positioned(
-                                              top: 20,
-                                              right: 10,
-                                              child: SafeArea(child: TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                                style: TextButton.styleFrom(
-                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                  minimumSize: const Size(0, 0),
-                                                ),
-                                                child: const Icon(
-                                                  Icons.close,
-                                                  color: Colors.white,
-                                                ),
-                                              ),)
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.only(right: 8.0),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(5),
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 100,
-                                      child: Image.network(
-                                        widget.deal.thumbUrls.isEmpty || widget.deal.thumbUrls == []
-                                            ? img.value.toString()
-                                            : widget.deal.thumbUrls[img.key].toString(),
-                                        loadingBuilder: (context, child, loadingProgress) {
-                                          if (loadingProgress == null) return child;
-                                          return const Center(
+                                          loadingBuilder: (context, event) => const Center(
                                             child: CircularProgressIndicator(),
-                                          );
-                                        },
-                                        fit: BoxFit.cover,
-                                      ),
+                                          ),
+                                        ),
+                                        Positioned(
+                                            top: 20,
+                                            right: 10,
+                                            child: SafeArea(child: TextButton(
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              style: TextButton.styleFrom(
+                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                minimumSize: const Size(0, 0),
+                                              ),
+                                              child: const Icon(
+                                                Icons.close,
+                                                color: Colors.white,
+                                              ),
+                                            ),)
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(5),
+                                  child: SizedBox(
+                                    height: 100,
+                                    width: 100,
+                                    child: Image.network(
+                                      widget.deal.thumbUrls.isEmpty || widget.deal.thumbUrls == []
+                                          ? img.value.toString()
+                                          : widget.deal.thumbUrls[img.key].toString(),
+                                      loadingBuilder: (context, child, loadingProgress) {
+                                        if (loadingProgress == null) return child;
+                                        return const Center(
+                                          child: CircularProgressIndicator(),
+                                        );
+                                      },
+                                      fit: BoxFit.cover,
                                     ),
                                   ),
                                 ),
                               ),
-                            ]
-                          ],
-                        ),
-                      )
-                          : Container(),
-                    ],
-
+                            ),
+                          ]
+                        ],
+                      ),
+                    )
+                        : Container(),
 
                     const SizedBox(height: 20),
                     // 5. 规则说明
