@@ -3,7 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 class LaunchUtils{
   static Future<void> openWhatsApp({String? text, String? phone}) async {
-    phone = phone ?? dotenv.env['whatsapp'];
+    phone = phone ?? dotenv.env['WHATSAPP'];
     String url = 'whatsapp://send?phone=$phone';
     if (text != null) url += '&text=${Uri.encodeComponent(text)}';
 
