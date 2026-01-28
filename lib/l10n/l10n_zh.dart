@@ -1672,7 +1672,7 @@ class L10nZh extends L10n {
   String get postService => '发服务/盲盒';
 
   @override
-  String get giveMystery => '给我盲盒';
+  String get giveMystery => '给我盲盒(限发一个)';
 
   @override
   String get establishService => '建立服务';
@@ -1825,7 +1825,7 @@ class L10nZh extends L10n {
   String get require => '特殊要求';
 
   @override
-  String get noLimit1 => '人数无限制';
+  String get noLimit1 => '无限人数';
 
   @override
   String peopleCap(Object count) {
@@ -2039,7 +2039,7 @@ class L10nZh extends L10n {
   String get emptyChatTip => '暂无聊天记录, 快去打个招呼吧';
 
   @override
-  String get contact => '联系对方';
+  String get contact => '联络对方';
 
   @override
   String get timeTran => '返回时间交易';
@@ -2075,6 +2075,17 @@ class L10nZh extends L10n {
 
   @override
   String get searchDealTip => '搜寻任务单适用';
+
+  @override
+  String get sureUnpublish2 => '如有申请者所有将失效';
+
+  @override
+  String fromHour(Object count) {
+    return '$count小时起';
+  }
+
+  @override
+  String get sendMessage => '发信息';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3745,7 +3756,7 @@ class L10nZhHk extends L10nZh {
   String get postService => '發服務/盲盒';
 
   @override
-  String get giveMystery => '給我盲盒';
+  String get giveMystery => '給我盲盒(限發一個)';
 
   @override
   String get establishService => '建立服務';
@@ -3898,7 +3909,7 @@ class L10nZhHk extends L10nZh {
   String get require => '特殊要求';
 
   @override
-  String get noLimit1 => '人數無限制';
+  String get noLimit1 => '無限人數';
 
   @override
   String peopleCap(Object count) {
@@ -4109,7 +4120,7 @@ class L10nZhHk extends L10nZh {
   String get emptyChatTip => '暫無聊天記錄, 快去打個招呼吧';
 
   @override
-  String get contact => '聯繫對方';
+  String get contact => '聯絡對方';
 
   @override
   String get timeTran => '返回時間交易';
@@ -4145,4 +4156,15 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get searchDealTip => '搜尋任務單適用';
+
+  @override
+  String get sureUnpublish2 => '如有申請者所有將失效';
+
+  @override
+  String fromHour(Object count) {
+    return '$count小時起';
+  }
+
+  @override
+  String get sendMessage => '發信息';
 }

@@ -933,7 +933,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                 : !_mysteryInitialized
                     ? const Center(child: CircularProgressIndicator())
                     : _mysteryOrders.isEmpty
-                        ? NoRecord(customText: '暂无收藏盲盒')
+                        ? NoRecord(customText: L10n.of(context)!.noFavorite)
                         : ListView(
                             key: const PageStorageKey('mystery_list'),
                             controller: _mysteryScrollController,

@@ -102,9 +102,12 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
               children: [
                 LayoutBox(
                   title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                    //  隐藏内容
                     child: MysteryOrderDetailCard(
                        order: widget.order,
-                        showExtraDetails: !widget.order.isMystery,)),
+                        isPublisher: false,
+                        showContent: !widget.order.isMystery,
+                       )),
                 const SizedBox(
                   height: 10,
                 ),

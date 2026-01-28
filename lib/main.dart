@@ -47,6 +47,7 @@ import 'widgets/simple_version_checker.dart';
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+StreamSubscription<Uri>? _linkSubscription;
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -66,8 +67,8 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
 );
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initDeepLinks(); // 等待初始化完成
   final startTime = DateTime.now().millisecondsSinceEpoch;
-
 
   // 2. 初始化 Flutter Local Notifications
   const AndroidInitializationSettings initializationSettingsAndroid =
@@ -171,12 +172,33 @@ Future<void> main() async {
       locale: locale,
     ),
   );
-  WidgetsBinding.instance.addPostFrameCallback((_) {
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
     final endTime = DateTime.now().millisecondsSinceEpoch;
     debugPrint('启动耗时: ${endTime - startTime}ms');
   });
+
 }
 
+Future<void> initDeepLinks() async {
+  final _appLinks = AppLinks();
+  // 冷启动
+  try {
+    final initialUri = await _appLinks.getInitialLink();
+    if (initialUri != null) {
+      // 延迟到 Widget 树挂载完成再处理
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        handleDeepLink(initialUri);
+      });
+    }
+  } catch (e) {
+    print('Failed to get initial uri: $e');
+  }
+
+  // Handle link when app is in warm state (front or background)
+    _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
+    handleDeepLink(uri);
+  });
+}
 class DealApp extends StatefulWidget {
   final Locale locale;
   const DealApp({
@@ -199,7 +221,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   bool initialized = false; // To avoid duplicate API call
   bool warmState = false; // App running in backgroud
   late AppLinks _appLinks;
-  StreamSubscription<Uri>? _linkSubscription;
+
   final NetworkStatusService _connectivity = NetworkStatusService.instance;
   TextTheme? _customTextTheme;
   void setLocale(Locale value) {
@@ -393,18 +415,33 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   /// Initialization for Deep Linking
   Future<void> initDeepLinks() async {
     _appLinks = AppLinks();
+    // 冷启动
+    try {
+      final initialUri = await _appLinks.getInitialLink();
+      if (initialUri != null) {
+        // 延迟到 Widget 树挂载完成再处理
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          handleDeepLink(initialUri);
+        });
+      }
+    } catch (e) {
+      print('Failed to get initial uri: $e');
+    }
 
     // Handle link when app is in warm state (front or background)
     _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
-      handleDeepLink(uri);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        handleDeepLink(uri);
+      });
     });
   }
 
   @override
   void initState() {
+    NotificationHandler.clearBadge();
     _connectivity.initialize();
     _connectivity.networkStream.listen(null);
-    initDeepLinks();
+     // initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
     super.initState();
   }

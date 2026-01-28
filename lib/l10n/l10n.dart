@@ -3309,7 +3309,7 @@ abstract class L10n {
   /// No description provided for @giveMystery.
   ///
   /// In en, this message translates to:
-  /// **'give me Mystery'**
+  /// **'give me Mystery(Limited to one)'**
   String get giveMystery;
 
   /// No description provided for @establishService.
@@ -4043,6 +4043,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Search for deal sheets'**
   String get searchDealTip;
+
+  /// No description provided for @sureUnpublish2.
+  ///
+  /// In en, this message translates to:
+  /// **'If there is an applicant, all will be invalid'**
+  String get sureUnpublish2;
+
+  /// No description provided for @fromHour.
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} Hour'**
+  String fromHour(Object count);
+
+  /// No description provided for @sendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'send Message'**
+  String get sendMessage;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

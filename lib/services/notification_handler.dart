@@ -270,6 +270,7 @@ class NotificationHandler{
   }
 
   static Future<void> clearBadge() async {
+    _logger.d('clearBadge');
     if (Platform.isIOS) {
       try {
         const platform = MethodChannel('badgeChannel/badge');

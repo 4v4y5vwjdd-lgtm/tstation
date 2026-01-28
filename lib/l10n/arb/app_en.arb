@@ -563,7 +563,7 @@
   "missionList": "Mission List",
   "serviceList": "Service List",
   "postService": "Post Service/Mystery",
-  "giveMystery": "give me Mystery",
+  "giveMystery": "give me Mystery(Limited to one)",
   "establishService": "Establish Service",
   "establishMystery": "Establish Mystery",
   "mystery": "Mystery",
@@ -706,5 +706,8 @@
   "camera": "Camera",
   "gallery": "Select from Album",
   "fileTooLarge": "The size of the image cannot exceed {size}MB",
-  "searchDealTip": "Search for deal sheets"
+  "searchDealTip": "Search for deal sheets",
+  "sureUnpublish2": "If there is an applicant, all will be invalid",
+  "fromHour": "From {count} Hour",
+  "sendMessage": "send Message"
 }

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_ui/flutter_chat_ui.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
 import 'package:logger/logger.dart';
 
 import '../../enums/order_type.dart';
@@ -39,7 +40,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
   StreamSubscription? _messageSubscription;
   late types.User _typeUser;
    bool _isLoading = false;
-
+  final _textController = TextEditingController();
   @override
   void initState() {
     super.initState();
@@ -75,6 +76,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
     _chatStatus.clear(); // 离开时清除状态，以便 FCM 恢复弹窗
     _fbSubscription?.cancel();
     _messageSubscription?.cancel();
+    _textController.dispose();
     super.dispose();
   }
   @override
@@ -95,10 +97,65 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
               onSendPressed: _handleSend,
               user: _typeUser,
               theme: DefaultChatTheme(
-                  primaryColor: AppColor.primary,),
+                  primaryColor: AppColor.primary,
+                inputMargin: EdgeInsets.fromLTRB(10, 0, 10, MediaQuery.of(context).padding.bottom + 20),
+                inputBorderRadius: BorderRadius.all(Radius.circular(30)),
+              ),
+              l10n:  ChatL10nZhCN(inputPlaceholder: L10n.of(context)!.sendMessage),
             ),
     );
   }
+  /*Widget _buildInputBar(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Row(
+            children: [
+              // 😀 表情
+              IconButton(
+                icon: const Icon(Icons.emoji_emotions_outlined),
+                onPressed: () {},
+              ),
+
+              // 输入框（注意：这里不再包圆角）
+              Expanded(
+                child: TextField(
+                  controller: _textController,
+                  minLines: 1,
+                  maxLines: 5,
+                  decoration: const InputDecoration(
+                    hintText: 'Message',
+                    border: InputBorder.none,
+                    isCollapsed: true,
+                  ),
+                ),
+              ),
+
+              // 📎
+              IconButton(
+                icon: const Icon(Icons.attach_file),
+                onPressed: () {},
+              ),
+
+              // 📷
+              IconButton(
+                icon: const Icon(Icons.camera_alt_outlined),
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }*/
+
+
   /*Future<void> _loadHistory() async {
     String channelId = _chatStatus.getChannelId(widget.type, widget.orderId);
     DatabaseReference ref = FirebaseDatabase.instance.ref(_chatStatus.getRef(channelId));

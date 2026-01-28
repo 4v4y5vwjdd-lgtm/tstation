@@ -5,6 +5,7 @@ import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../enums/mystery_order_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
@@ -12,6 +13,7 @@ import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/custom_deal_button.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -150,9 +152,15 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       ];
     }
 
-    // 2. 待确认 (executing and settlement) -> 结算 + 争议
+    // 2. 待确认 (executing and confirm)
     else if (widget.status == MysteryOrderStatus.executing) {
       return [
+        CustomDealButton(
+          text: L10n.of(context)!.contact,
+          onPressed: () => _handleConcat(context, item),
+          color: AppColor.primary,
+          isOutlined: false,
+        ),
         // 争议按钮
         if(item.orderStatus == MysteryOrderStatus.confirm.id)
         // 任务完成按钮
@@ -324,6 +332,19 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             });
           });
     }
+
+  }
+
+  Future<void> _handleConcat(BuildContext context, MysteryOrder order) async{
+    final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+    if(!context.mounted) return;
+    Navigator.of(context).push(
+        MaterialPageRoute(
+            builder: (_) => OrderChatScreen(
+              type: OrderType.mystery,
+              orderId: payment?.orderId ?? '',
+              partner: order.owner!,
+            )));
 
   }
 }

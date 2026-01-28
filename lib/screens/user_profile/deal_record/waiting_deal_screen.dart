@@ -279,7 +279,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               ),
             ),
           ];
-
+    buttons.add(const PopupMenuDivider(
+      height: 0,
+    ),);
     buttons.add(PopupMenuItem(
       value: 3,
       onTap: (){

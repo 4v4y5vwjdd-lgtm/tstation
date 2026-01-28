@@ -28,6 +28,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
@@ -191,17 +192,12 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         ),
       ),
     ];
+    buttons.add(const PopupMenuDivider(
+      height: 0,
+    ),);
     buttons.add(PopupMenuItem(
       value: 3,
-      onTap: (){
-        Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => OrderChatScreen(
-                    type: OrderType.mystery,
-                    orderId: widget.payment?.orderId ?? '',
-                    partner: widget.partner,
-                  )));
-      },
+      onTap: _onConcatTap,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -303,7 +299,13 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                     child: Column(
                       children: [
                         LayoutBox(
-                          title: MysteryOrderStatus.fromId(widget.order.orderStatus!).getLocalizedLabel(context)/*widget.isApplicant ? 'widget.order.statusName' : 'widget.order.acceptStatusName'*/,
+                          title: MysteryOrderStatus.fromId(widget.order.orderStatus!).getLocalizedLabel(context),
+                          subtitleWidget: CustomDealButton(
+                            text: L10n.of(context)!.contact,
+                            onPressed: _onConcatTap,
+                            color: AppColor.primary,
+                            isOutlined: false,
+                          ),
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                             child: Row(
@@ -619,8 +621,30 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                             height: 10,
                           ),
                         ],
+                        // TODO 修改版面
                         LayoutBox(
                           title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                          subtitleWidget: Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  L10n.of(context)!.price,
+                                  style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+                                ),
+                                SizedBox(width: 2,),
+                                Text(
+                                  formatPrice2(price: widget.order.price),
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      color: AppColor.secondary,
+                                      fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                           child: MysteryOrderDetailCard(
                              order: widget.order,
                           ),
@@ -1090,6 +1114,16 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
               order: widget.order,
               deal: deal,
               payment: payment,
+            )));
+  }
+
+  void _onConcatTap(){
+    Navigator.of(context).push(
+        MaterialPageRoute(
+            builder: (_) => OrderChatScreen(
+              type: OrderType.mystery,
+              orderId: widget.payment?.orderId ?? '',
+              partner: widget.partner,
             )));
   }
 }

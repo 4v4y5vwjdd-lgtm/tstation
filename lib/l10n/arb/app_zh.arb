@@ -571,7 +571,7 @@
   "missionList": "任务单",
   "serviceList": "服务单",
   "postService": "发服务/盲盒",
-  "giveMystery": "给我盲盒",
+  "giveMystery": "给我盲盒(限发一个)",
   "establishService": "建立服务",
   "establishMystery": "建立盲盒",
   "mystery": "盲盒",
@@ -639,7 +639,7 @@
   "servicePeoples": "人限",
   "noLimit2": "无限制",
   "require": "特殊要求",
-  "noLimit1": "人数无限制",
+  "noLimit1": "无限人数",
   "peopleCap": "{count}人上限",
   "itemHourlyWage": "项目时薪",
   "baseInfo": "基本信息",
@@ -696,7 +696,7 @@
   "deleteItem": "删除项目",
   "sureDeleteItem": "确定删除项目? 此操作不可被撤销。",
   "emptyChatTip": "暂无聊天记录, 快去打个招呼吧",
-  "contact": "联系对方",
+  "contact": "联络对方",
   "timeTran": "返回时间交易",
   "newMessage": "有新的信息",
   "playMystery": "玩盲盒",
@@ -707,5 +707,8 @@
   "camera": "拍照",
   "gallery": "从相册选择",
   "fileTooLarge": "图片大小不能超过{size}MB",
-  "searchDealTip": "搜寻任务单适用"
+  "searchDealTip": "搜寻任务单适用",
+  "sureUnpublish2": "如有申请者所有将失效",
+  "fromHour": "{count}小时起",
+  "sendMessage": "发信息"
 }

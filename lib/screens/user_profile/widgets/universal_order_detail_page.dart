@@ -101,13 +101,14 @@ class UniversalOrderDetailPage extends StatelessWidget {
                   // 5. 底部价格与按钮
                   Row(
                     children: [
-                      Column(
+                      Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text( L10n.of(context)!.price, style: TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text( L10n.of(context)!.price, style: TextStyle(fontSize: 12, color: AppColor.primary)),
+                          SizedBox(width: 2,),
                           Text(
                             formatPrice2(price: order.price),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
+                            style:  TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColor.secondary),
                           ),
                         ],
                       ),
@@ -152,7 +153,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${order.applicantContent}',
-                    style:  TextStyle(fontSize: 13, color: AppColor.paragraph),
+                    style:  TextStyle(fontSize: 14, color: AppColor.paragraph),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -179,7 +180,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${L10n.of(context)!.require}: ${order.applicantRequire}',
-                    style:  TextStyle(fontSize: 13, color: AppColor.secondary), // 用醒目颜色
+                    style:  TextStyle(fontSize: 14, color: AppColor.secondary), // 用醒目颜色
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -209,7 +210,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               user?.username ?? 'Unknown',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(width: 6),
             Container(
@@ -279,7 +280,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             order.mysteryTitle??'', // 盲盒标题
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style:  TextStyle(fontSize: 13, color: AppColor.title),
+            style:  TextStyle(fontSize: 14, color: AppColor.title),
           ),
         ],
       ),
@@ -290,9 +291,9 @@ class UniversalOrderDetailPage extends StatelessWidget {
   Widget _buildInfoItem(String label, String value) {
     return Row(
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
         const SizedBox(width: 2),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       ],
     );
   }

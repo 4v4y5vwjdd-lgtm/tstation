@@ -1691,7 +1691,7 @@ class L10nEn extends L10n {
   String get postService => 'Post Service/Mystery';
 
   @override
-  String get giveMystery => 'give me Mystery';
+  String get giveMystery => 'give me Mystery(Limited to one)';
 
   @override
   String get establishService => 'Establish Service';
@@ -2094,4 +2094,15 @@ class L10nEn extends L10n {
 
   @override
   String get searchDealTip => 'Search for deal sheets';
+
+  @override
+  String get sureUnpublish2 => 'If there is an applicant, all will be invalid';
+
+  @override
+  String fromHour(Object count) {
+    return 'From $count Hour';
+  }
+
+  @override
+  String get sendMessage => 'send Message';
 }

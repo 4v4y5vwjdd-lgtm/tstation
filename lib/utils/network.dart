@@ -103,6 +103,8 @@ void handleDeepLink(Uri deepLink) async {
     final User user = _getIt.get<User>();
     final path = deepLink.path;
     await waitUntil(() => Global.initialized);
+    // await waitUntil(()=>navigatorKey.currentContext != null);
+    await WidgetsBinding.instance.endOfFrame;
     if (path.startsWith('/app/deal/')) {
       final dealId = path.split('/').last;
       Order? order = await Order.getDealByDealId(context: navigatorKey.currentContext!, dealId: (dealId));
@@ -223,6 +225,9 @@ void handleDeepLink(Uri deepLink) async {
       bool favorite = false;
       if(user.isLoggedIn){
         favorite =  await MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+      }
+      if(navigatorKey.currentContext == null){
+        AppToast.success('content is NULL');
       }
       Navigator.of(navigatorKey.currentContext!).push(
         MaterialPageRoute(

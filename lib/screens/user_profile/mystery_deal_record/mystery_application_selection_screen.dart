@@ -713,7 +713,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
             ],
             child: Row(
               children: [
-                Text(L10n.of(context)!.sorting, style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
+                Text(_currentSort?.localizedName() ?? L10n.of(context)!.sorting, style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
                 Icon(Icons.swap_vert, size: 18, color: AppColor.paragraph),
               ],
             ),

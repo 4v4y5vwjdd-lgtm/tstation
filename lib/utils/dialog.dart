@@ -1599,7 +1599,7 @@ void showUnpublishDealDialog({
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
-    msg: L10n.of(context)!.sureUnpublish,
+    msg: '${L10n.of(context)!.sureUnpublish}\n${L10n.of(context)!.sureUnpublish2}',
     msgAlign: TextAlign.center,
     actions: [
       Row(

@@ -564,7 +564,7 @@
   "missionList": "任務單",
   "serviceList": "服務單",
   "postService": "發服務/盲盒",
-  "giveMystery": "給我盲盒",
+  "giveMystery": "給我盲盒(限發一個)",
   "establishService": "建立服務",
   "establishMystery": "建立盲盒",
   "mystery": "盲盒",
@@ -632,7 +632,7 @@
   "servicePeoples": "人限",
   "noLimit2": "無限制",
   "require": "特殊要求",
-  "noLimit1": "人數無限制",
+  "noLimit1": "無限人數",
   "peopleCap": "{count}人上限",
   "itemHourlyWage": "項目時薪",
   "baseInfo": "基本訊息",
@@ -695,7 +695,7 @@
   "doerAgreeNotCompleteTip2": "接受代表訂單沒有完成因此不會獲得訂單費",
   "dealerAgreeNotCompleteTip2": "接受代表您確定訂單完成",
   "emptyChatTip": "暫無聊天記錄, 快去打個招呼吧",
-  "contact": "聯繫對方",
+  "contact": "聯絡對方",
   "timeTran": "返回時間交易",
   "newMessage": "有新的信息",
   "playMystery": "玩盲盒",
@@ -706,5 +706,8 @@
   "camera": "拍照",
   "gallery": "從相簿選擇",
   "fileTooLarge": "圖片大小不能超過{size}MB",
-  "searchDealTip": "搜尋任務單適用"
+  "searchDealTip": "搜尋任務單適用",
+  "sureUnpublish2": "如有申請者所有將失效",
+  "fromHour": "{count}小時起",
+  "sendMessage": "發信息"
 }

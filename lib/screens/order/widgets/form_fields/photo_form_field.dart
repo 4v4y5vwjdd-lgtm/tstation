@@ -172,15 +172,17 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
         return;
       }
 
+      // 3. 处理旋转
+      File image = await FlutterExifRotation.rotateAndSaveImage(path: pickedFile.path);
       Directory tempDir = await getTemporaryDirectory();
       String filename = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(pickedFile.path)}';
-      File imageFile = File('${tempDir.path}/$filename');
+      final outputPath = '${tempDir.path}/$filename';
+      final finalImg = File(outputPath);
+      await finalImg.writeAsBytes(await image.readAsBytes());
 
-      final bytes = await pickedFile.readAsBytes();
-      await imageFile.writeAsBytes(bytes);
-
+      await image.delete();
       setState(() {
-        _selectedImages.add(imageFile);
+        _selectedImages.add(finalImg);
         state.didChange(_selectedImages);
         widget.onChanged?.call(_selectedImages);
       });

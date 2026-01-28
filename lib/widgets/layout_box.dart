@@ -9,6 +9,7 @@ class LayoutBox extends StatelessWidget {
   final String? subtitle;
   final Widget? subtitleWidget;
   final Widget child;
+  final Widget? titleTrailing;
 
   /// Generic layout container: rounded rect with shadow
   const LayoutBox({
@@ -18,6 +19,7 @@ class LayoutBox extends StatelessWidget {
     required this.child,
     this.subtitle,
     this.subtitleWidget,
+    this.titleTrailing
   });
 
   @override
@@ -50,7 +52,8 @@ class LayoutBox extends StatelessWidget {
                         fontSize: 12,
                       ),
                     ),
-                  if (subtitle == null && subtitleWidget != null) subtitleWidget!
+                  if (subtitle == null && subtitleWidget != null) subtitleWidget!,
+                  if(titleTrailing != null) titleTrailing!,
                 ],
               ),
             ),
