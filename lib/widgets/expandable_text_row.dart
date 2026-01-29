@@ -24,77 +24,99 @@ class ExpandableTextRow extends StatefulWidget {
 class _ExpandableTextRowState extends State<ExpandableTextRow>
     with TickerProviderStateMixin {
   bool _expanded = false;
+  bool _overflow = false;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(widget.icon, size: 14, color: widget.iconColor),
-          ),
-          const SizedBox(width: 6),
+    final textStyle = TextStyle(
+      fontSize: 16,
+      color: widget.textColor,
+    );
+    final displayText = widget.label != null
+        ? '${widget.label}: ${widget.text}'
+        : widget.text;
+    return LayoutBuilder(builder: (context, constraints){
+      final textPainter = TextPainter(
+        text: TextSpan(text: displayText, style: textStyle),
+        maxLines: 1,
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: constraints.maxWidth - 24);
+      // 24 ≈ 箭头 + 间距
 
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  _expanded = !_expanded;
-                });
-              },
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // 文本
-                      Expanded(
-                        child: Text(
-                          widget.label != null
-                              ? '${widget.label}: ${widget.text}'
-                              : widget.text,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: widget.textColor,
-                          ),
-                          maxLines: _expanded ? null : 1,
-                          overflow: _expanded
-                              ? TextOverflow.visible
-                              : TextOverflow.ellipsis,
-                        ),
-                      ),
+      _overflow = textPainter.didExceedMaxLines;
 
-                      // 展开 / 收起图标
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _expanded = !_expanded;
-                          });
-                        },
-                        child: AnimatedRotation(
-                          turns: _expanded ? 0.5 : 0,
-                          duration: const Duration(milliseconds: 200),
-                          child: Icon(
-                            Icons.keyboard_arrow_down,
-                            size: 18,
-                            color: AppColor.paragraph,
+      return AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(widget.icon, size: 14, color: widget.iconColor),
+            ),
+            const SizedBox(width: 6),
+
+            Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _expanded = !_expanded;
+                  });
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 文本
+                        Expanded(
+                          child: Text(
+                            widget.label != null
+                                ? '${widget.label}: ${widget.text}'
+                                : widget.text,
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: widget.textColor,
+                            ),
+                            maxLines: _expanded ? null : 1,
+                            overflow: _expanded
+                                ? TextOverflow.visible
+                                : TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+
+                        // 展开 / 收起图标
+                        if(_overflow)
+                          GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _expanded = !_expanded;
+                              });
+                            },
+                            child: AnimatedRotation(
+                              turns: _expanded ? 0.5 : 0,
+                              duration: const Duration(milliseconds: 200),
+                              child: Icon(
+                                Icons.keyboard_arrow_down,
+                                size: 18,
+                                color: AppColor.paragraph,
+                              ),
+                            ),
+                          ),
+
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    });
+
   }
 }
 

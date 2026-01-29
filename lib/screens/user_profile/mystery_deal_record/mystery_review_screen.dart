@@ -95,11 +95,12 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushReplacement(
+        /*Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (context) => widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3),
           ),
-        );
+        );*/
+        Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
@@ -109,11 +110,12 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushReplacement(
+              /*Navigator.of(context).pushReplacement(
                 MaterialPageRoute(builder: (context) {
                   return widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3);
                 }),
-              );
+              );*/
+              Navigator.of(context).pop();
             },
           ),
           title: Text(
@@ -554,12 +556,13 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                                 );
                               } else {
                                 AppToast.success(L10n.of(context)!.reviewSubmitted);
-                                Navigator.of(context).pushReplacement(
+                                /*Navigator.of(context).pushReplacement(
                                   MaterialPageRoute(
                                     builder: (context) =>
                                     widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3),
                                   ),
-                                );
+                                );*/
+                                Navigator.of(context).pop();
                               }
                             } else {
                               if (context.mounted) {

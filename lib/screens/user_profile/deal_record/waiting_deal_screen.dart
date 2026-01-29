@@ -336,7 +336,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushReplacement(
+        /*Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (context) {
             return widget.isOwner
                 ? const PostDealRecordsScreen(tabIndex: 2)
@@ -344,7 +344,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     ? const DoDealRecordsScreen(tabIndex: 1)
                     : const DoDealRecordsScreen(tabIndex: 2);
           }),
-        );
+        );*/
+        Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
@@ -359,7 +360,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushReplacement(
+              /*Navigator.of(context).pushReplacement(
                 MaterialPageRoute(builder: (context) {
                   return widget.isOwner
                       ? const PostDealRecordsScreen(tabIndex: 2)
@@ -367,7 +368,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                           ? const DoDealRecordsScreen(tabIndex: 1)
                           : const DoDealRecordsScreen(tabIndex: 2);
                 }),
-              );
+              );*/
+              Navigator.of(context).pop();
             },
           ),
           title: Text(

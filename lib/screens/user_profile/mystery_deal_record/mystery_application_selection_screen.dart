@@ -12,8 +12,6 @@ import '../../../../exceptions/no_internet_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/paginated_data.dart';
 import '../../../../styles/color.dart';
-import '../../../../styles/scroll_behavior.dart';
-import '../../../../utils/misc.dart';
 import '../../../../utils/network.dart';
 import '../../../../utils/package.dart';
 import '../../../../utils/toast.dart';
@@ -24,6 +22,7 @@ import '../../../models/mystery_applicant.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../widgets/custom_deal_button.dart';
+import '../../../widgets/mystery_applicant_card.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/partner_details_screen.dart';
@@ -207,232 +206,43 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                     padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                     itemCount: _applicants.length,
                     itemBuilder: (context, index) {
-                      /*return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(left: 8.0),
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              if (_applicants[index].partner.applyStatus == ApplyStatus.applying) {
-                                                // GetIt.instance.get<Logger>().d('click');
-                                                showConfirmDialog(context: context, title:  L10n.of(context)!.acceptCooperation, msg:  L10n.of(context)!.confirmCooperation, onConfirm: ()async{
-                                                  final res = await MysteryOrderApi.acceptById(_applicants[index].order.id);
-                                                  if(context.mounted){
-                                                    Navigator.of(context).push(MaterialPageRoute(builder: (_)=>PostMysteryScreen(tabIndex: 2)));
-                                                  }
-                                                });
-                                              }
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              elevation: 0,
-                                              backgroundColor: _applicants[index].partner.applyStatus == ApplyStatus.applying
-                                                  ? AppColor.secondary
-                                                  : AppColor.paragraph.withOpacity(0.3),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(5),
-                                              ),
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                              padding: EdgeInsets.zero,
-                                              minimumSize: const Size(60, 30),
-                                            ),
-                                            child: Text(
-                                              _applicants[index].partner.applyStatus == ApplyStatus.applying
-                                                  ? L10n.of(context)!.accept
-                                                  : L10n.of(context)!.cancelled,
-                                              style: TextStyle(
-                                                color:
-                                                _applicants[index].partner.applyStatus == ApplyStatus.applying ? Colors.white : AppColor.paragraph,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                              textAlign: TextAlign.center,
-                                            ),
-                                          ),
-                                        ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => PartnerDetailsScreen(partner: _applicants[index].partner),
-                                              ),
-                                            );
-                                          },
-                                          child: Container(
-                                            margin: const EdgeInsets.only(right: 8),
-                                            color: Colors.transparent,
-                                            child: Row(
-                                              children: [
-                                                Container(
-                                                  margin: EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.09),
-                                                  width: MediaQuery.of(context).size.width * 0.4,
-                                                  child: Column(
-                                                    children: [
-                                                      Row(
-                                                        children: [
-                                                          Icon(
-                                                            Icons.person,
-                                                            size: 18,
-                                                            color: AppColor.primary,
-                                                          ),
-                                                          Expanded(
-                                                            child: Text(
-                                                              _applicants[index].partner.username,
-                                                              style: TextStyle(
-                                                                color: AppColor.primary,
-                                                                fontSize: 13,
-                                                              ),
-                                                              overflow: TextOverflow.ellipsis,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      const SizedBox(
-                                                        height: 5,
-                                                      ),
-                                                      if (_applicants[index].partner.applyStatus == ApplyStatus.applying)
-                                                        Row(
-                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                          children: [
-                                                            Text.rich(
-                                                              TextSpan(
-                                                                children: [
-                                                                  TextSpan(
-                                                                    text: L10n.of(context)!.good,
-                                                                    style: TextStyle(
-                                                                      color: AppColor.paragraph,
-                                                                    ),
-                                                                  ),
-                                                                  const WidgetSpan(
-                                                                    child: SizedBox(width: 2),
-                                                                  ),
-                                                                  TextSpan(
-                                                                    text: countEstimate(_applicants[index].partner.scores?['accept']['good']),
-                                                                    style: TextStyle(
-                                                                      color: AppColor.primary,
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              style: const TextStyle(
-                                                                fontSize: 12,
-                                                              ),
-                                                            ),
-                                                            Text.rich(
-                                                              TextSpan(
-                                                                children: [
-                                                                  TextSpan(
-                                                                    text: L10n.of(context)!.mid,
-                                                                    style: TextStyle(
-                                                                      color: AppColor.paragraph,
-                                                                    ),
-                                                                  ),
-                                                                  const WidgetSpan(
-                                                                    child: SizedBox(width: 2),
-                                                                  ),
-                                                                  TextSpan(
-                                                                    text: countEstimate(_applicants[index].partner.scores?['accept']['mid']),
-                                                                    style: TextStyle(
-                                                                      color: AppColor.primary,
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              style: const TextStyle(
-                                                                fontSize: 12,
-                                                              ),
-                                                            ),
-                                                            Text.rich(
-                                                              TextSpan(
-                                                                children: [
-                                                                  TextSpan(
-                                                                    text: L10n.of(context)!.bad,
-                                                                    style: TextStyle(
-                                                                      color: AppColor.paragraph,
-                                                                    ),
-                                                                  ),
-                                                                  const WidgetSpan(
-                                                                    child: SizedBox(width: 2),
-                                                                  ),
-                                                                  TextSpan(
-                                                                    text: countEstimate(_applicants[index].partner.scores?['accept']['bad']),
-                                                                    style: TextStyle(
-                                                                      color: AppColor.primary,
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              style: const TextStyle(
-                                                                fontSize: 12,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        )
-                                                    ],
-                                                  ),
-                                                ),
-                                                Column(
-                                                  children: [
-                                                    SizedBox(
-                                                      width: MediaQuery.of(context).size.width * 0.15,
-                                                      child: Text(
-                                                        timeAgoDisplay(
-                                                          DateTime.fromMillisecondsSinceEpoch(
-                                                            _applicants[index].partner.applyTimestamp! * 1000,
-                                                          ),
-                                                        ),
-                                                        style: TextStyle(
-                                                          color: AppColor.paragraph,
-                                                          fontSize: 10,
-                                                        ),
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow.fade,
-                                                        softWrap: false,
-                                                        textAlign: TextAlign.center,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(
-                                                      height: 5,
-                                                    ),
-                                                    Icon(
-                                                      Icons.arrow_forward_ios,
-                                                      size: 15,
-                                                      color: AppColor.paragraph,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  if(!widget.deal.isMystery)...[
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                        children: [
-                                          _buildDataVerticalItem('人数', '${_applicants[index].order.applicantCount} 人'),
-                                          _buildDataVerticalItem('时长', '${_applicants[index].order.applicantTime} 小时'),
-                                          _buildDataVerticalItem('价钱', formatPrice2(price: _applicants[index].order.price)),
-                                        ],
-                                      ),
-                                    ),
-                                  ]
-                                ],
-                              );*/
                       final applicant = _applicants[index];
                       if(widget.deal.isMystery){
-                        return _buildMysteryApplicantCard(applicant);
+                        return MysteryApplicantCard(applicant:applicant, onTap:() async {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => PartnerDetailsScreen(partner: applicant.partner)),
+                          );
+                        } , isMystery: true, actions: [
+                          CustomDealButton(
+                            text: L10n.of(context)!.confirmAccept,
+                            onPressed: () => _showAssignConfirm(applicant),
+                            color: AppColor.secondary,
+                            isOutlined: false,
+                          )
+                        ],);
                       }
-                      return _buildApplicantCard(applicant);
+                      return MysteryApplicantCard(applicant: applicant, onTap: ()async{
+                        context.loaderOverlay.show();
+                        final deal = await MysteryApi.getDealById(id: applicant.order.mysteryId);
+                        if(!context.mounted)return;
+                        context.loaderOverlay.hide();
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => MysteryOrderDetailScreen(
+                              order: applicant.order,
+                              isPublisher: true,
+                              deal: deal,
+                              actions: [
+                                CustomDealButton(
+                                  text: L10n.of(context)!.confirmAccept,
+                                  onPressed: () => _showAssignConfirm(applicant),
+                                  color: AppColor.primary,
+                                  isOutlined: false,
+                                  fontSize: 15,
+                                  height: 50,
+                                )
+                              ],
+                            )));
+                      },);
                     },
                   ),
                 ),
@@ -444,250 +254,6 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
       ),
     );
   }
-  Widget _buildDataVerticalItem(String title, String value, {Color? color}) {
-    return Row(
-      children: [
-        // 上方文字描述
-        Text(
-          title,
-          style: TextStyle(
-            color: AppColor.paragraph.withOpacity(0.6),
-            fontSize: 11,
-          ),
-        ),
-        const SizedBox(height: 4),
-        // 下方具体数值
-        Text(
-          value,
-          style: TextStyle(
-            color: color ?? AppColor.primary,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 内容/要求
-  Widget _buildLongTextItem(String label, String content) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('$label: ', style: TextStyle(color: AppColor.paragraph, fontSize: 13, fontWeight: FontWeight.w500)),
-        Expanded(
-          child: Text(
-            content,
-            style: const TextStyle(color: Colors.black87, fontSize: 13),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 评分项
-  Widget _buildScoreItem(String label, String value) {
-    return Row(
-      children: [
-        Text(label, style: TextStyle(fontSize: 12, color: AppColor.paragraph)),
-        const SizedBox(width: 2),
-        Text(value, style: TextStyle(fontSize: 12, color: AppColor.primary, fontWeight: FontWeight.bold)),
-      ],
-    );
-  }
-  // 2. 申请者卡片
-  Widget _buildApplicantCard(MysteryApplicant applicant) {
-    return GestureDetector(
-      onTap: ()async{
-        context.loaderOverlay.show();
-        final deal = await MysteryApi.getDealById(id: applicant.order.mysteryId);
-        if(!mounted)return;
-        context.loaderOverlay.hide();
-        Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => MysteryOrderDetailScreen(
-                  order: applicant.order,
-                  isPublisher: true,
-                  deal: deal,
-                  actions: [
-                    CustomDealButton(
-                      text: L10n.of(context)!.confirmAccept,
-                      onPressed: () => _showAssignConfirm(applicant),
-                      color: AppColor.primary,
-                      isOutlined: false,
-                      fontSize: 15,
-                      height: 50,
-                    )
-                  ],
-                )));
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withOpacity(0.1)),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              onTap: (){
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_)=>PartnerDetailsScreen(partner: applicant.partner))
-                );
-              },
-              behavior: HitTestBehavior.opaque,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 头部：用户与时间
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.person, size: 20, color: AppColor.primary),
-                          const SizedBox(width: 8),
-                          Text(applicant.partner.username, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                        ],
-                      ),
-                      Text(
-                        timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
-                        style: TextStyle(color: AppColor.paragraph, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // 评价分
-                  Row(
-                    children: [
-                      _buildScoreItem(L10n.of(context)!.good, countEstimate(applicant.partner.scores?['accept']['good'])),
-                      const SizedBox(width: 12),
-                      _buildScoreItem(L10n.of(context)!.mid, countEstimate(applicant.partner.scores?['accept']['mid'])),
-                      const SizedBox(width: 12),
-                      _buildScoreItem(L10n.of(context)!.bad, countEstimate(applicant.partner.scores?['accept']['bad'])),
-                    ],
-                  ),
-                  const Divider(height: 30),
-                  // 核心参数
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildDataVerticalItem(L10n.of(context)!.servicePeoples, L10n.of(context)!.personUnit(applicant.order.applicantCount)),
-                      _buildDataVerticalItem(L10n.of(context)!.serviceDuration, L10n.of(context)!.hourUnit(applicant.order.applicantTime)),
-                      _buildDataVerticalItem(L10n.of(context)!.price,
-                          formatPrice2(price: applicant.order.price,),
-                      color: AppColor.secondary),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (applicant.order.applicantContent != null)
-              _buildLongTextItem(L10n.of(context)!.content, applicant.order.applicantContent!),
-            if (applicant.order.applicantRequire != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: _buildLongTextItem(L10n.of(context)!.require, applicant.order.applicantRequire!),
-              ),
-            const SizedBox(height: 16),
-            // 操作按钮
-            // _buildAcceptButton(applicant),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMysteryApplicantCard(MysteryApplicant applicant){
-    return GestureDetector(
-      onTap: () async {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => PartnerDetailsScreen(partner: applicant.partner)),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withOpacity(0.1)),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.person, size: 20, color: AppColor.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      applicant.partner.username,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                  ],
-                ),
-                Text(
-                  timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
-                  style: TextStyle(color: AppColor.paragraph, fontSize: 11),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // 左侧区域：评价 + 申请内容摘要
-                    Wrap(
-                      spacing: 12,
-                      children: [
-                        _buildScoreItem(L10n.of(context)!.good, countEstimate(applicant.partner.scores?['accept']['good'])),
-                        _buildScoreItem(L10n.of(context)!.mid, countEstimate(applicant.partner.scores?['accept']['mid'])),
-                        _buildScoreItem(L10n.of(context)!.bad, countEstimate(applicant.partner.scores?['accept']['bad'])),
-                      ],
-                    ),
-                    Text(
-                      formatPrice2(price: applicant.order.price),
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: AppColor.secondary, // 盲盒价格通常使用强调色
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10,),
-                CustomDealButton(
-                  text: L10n.of(context)!.confirmAccept,
-                  onPressed: () => _showAssignConfirm(applicant),
-                  color: AppColor.secondary,
-                  isOutlined: false,
-                )
-              ],
-            )
-          ],
-        ),
-      ),
-    );
-  }
-
   // 3. 统计汇总行
   Widget _buildSummaryBar() {
     return Padding(

@@ -4061,6 +4061,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'send Message'**
   String get sendMessage;
+
+  /// No description provided for @orderNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Notification'**
+  String get orderNotification;
+
+  /// No description provided for @chatMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Message'**
+  String get chatMessage;
+
+  /// No description provided for @mysteryPostTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple projects, etc.), please go to [Service (Sell Time)] to create an exclusive service order. '**
+  String get mysteryPostTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

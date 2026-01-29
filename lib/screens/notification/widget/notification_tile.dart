@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/verify_status.dart';
@@ -29,12 +27,9 @@ import '../../order/apis/mystery_debate_api.dart';
 import '../../user_profile/deal_record/do_mystery_screen.dart';
 import '../../user_profile/deal_record/post_mystery_screen.dart';
 import '../../user_profile/deal_record/review_screen.dart';
-import '../../user_profile/deal_record/static_records/cancelled_deal_screen.dart';
 import '../../user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../../user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
-import '../../user_profile/mystery_deal_record/mystery_not_complete_screen.dart';
 import '../../user_profile/mystery_deal_record/mystery_reply_screen.dart';
-import '../../user_profile/mystery_deal_record/mystery_review_screen.dart';
 import '../../user_profile/user_inactive_screen.dart';
 
 class NotificationTile extends StatefulWidget {

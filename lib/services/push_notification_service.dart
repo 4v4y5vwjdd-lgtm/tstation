@@ -65,6 +65,7 @@ class PushNotificationService {
             showLocalNotification(message);
           }else{
             chatStatus.notifyNewMessage(message.data);
+            NotificationHandler.readMessage(type: type.name, orderId: orderId); // 将信息标为已读
             NotificationHandler.clearBadge();
           }
         }else{

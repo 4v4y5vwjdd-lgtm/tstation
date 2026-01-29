@@ -2105,4 +2105,13 @@ class L10nEn extends L10n {
 
   @override
   String get sendMessage => 'send Message';
+
+  @override
+  String get orderNotification => 'Order Notification';
+
+  @override
+  String get chatMessage => 'Chat Message';
+
+  @override
+  String get mysteryPostTip => 'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple projects, etc.), please go to [Service (Sell Time)] to create an exclusive service order. ';
 }

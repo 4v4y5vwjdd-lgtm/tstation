@@ -18,6 +18,7 @@ import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_favorites_api.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
+import '../services/api.dart';
 import '../styles/color.dart';
 import '../widgets/screen/view_mystery_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
@@ -80,7 +81,8 @@ Uri buildAppUri({
 /// Deep Linking
 void handleDeepLink(Uri deepLink) async {
   final scheme = deepLink.scheme;
-  final share_host = AppConnectivity.shareUrl;
+  final res = await Api().get(path: 'api/settings/key', queries: {'key': 'share_url'});
+  final share_host = res?.data!['data'];
   if(scheme=='https' && deepLink.host==share_host/*scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'*/){
 
     //String aaa = "jbjalipaymini://backfromalipay?errCode=1000&errStr=%E7%94%A8%E6%88%B7%E5%8F%96%E6%B6%88%E6%94%AF%E4%BB%98";
@@ -103,7 +105,6 @@ void handleDeepLink(Uri deepLink) async {
     final User user = _getIt.get<User>();
     final path = deepLink.path;
     await waitUntil(() => Global.initialized);
-    // await waitUntil(()=>navigatorKey.currentContext != null);
     await WidgetsBinding.instance.endOfFrame;
     if (path.startsWith('/app/deal/')) {
       final dealId = path.split('/').last;
@@ -206,11 +207,6 @@ void handleDeepLink(Uri deepLink) async {
     }
 
     if (path.startsWith('/app/mystery/')){
-      /*Navigator.of(navigatorKey.currentContext!).push(
-      MaterialPageRoute(
-        builder: (context) => DebugIdScreen(rawId: deepLink.toString(),),
-      ),
-    );*/
       final mysteryId = path.split('/').last;
 
       MysteryDeal deal =  await MysteryApi.getDealByMysteryId(id:mysteryId);

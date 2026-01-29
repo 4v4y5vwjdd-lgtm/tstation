@@ -284,6 +284,33 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+
+                            if(widget.isMystery)...[
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                margin: const EdgeInsets.only(bottom: 20),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.withOpacity(0.05),
+                                  border: Border.all(
+                                    width: 4,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Icon(Icons.info_outline, size: 18, color: Colors.blue),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(L10n.of(context)!.mysteryPostTip),
+
+                                    ),
+                                  ],
+                                ),
+                              )
+                            ],
+                            SizedBox(height: 10,),
                             // 1. 标题
                             _buildLabel(L10n.of(context)!.title),
                             TextFormField(

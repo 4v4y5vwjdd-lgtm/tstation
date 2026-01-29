@@ -42,155 +42,50 @@ class MysteryOrderDetailCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: ColoredCorner(
-        // Minimize size to make it appears that it is not rendered
-        size: order.isMystery ? 45 : 0,
-        content: Text.rich(
-          TextSpan(
-            text: order.isMystery ? L10n.of(context)!.mystery : '',
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
             ),
-          ),
+          ],
         ),
-        color: AppColor.secondary,
-        child:Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 5,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. 头部用户信息
-              _buildUserInfoHeader(targetUser, userLabel),
-              const SizedBox(height: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. 头部用户信息
+            _buildUserInfoHeader(targetUser, userLabel),
+            const SizedBox(height: 12),
 
-              // 2. 盲盒关联信息
-              _buildMysteryContext(context),
-              const SizedBox(height: 12),
+            // 2. 盲盒关联信息
+            _buildMysteryContext(context),
+            const SizedBox(height: 12),
 
-              // 3. 核心参数
-              if(!order.isMystery)...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
-                    _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
-                    // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
-                    _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
-                  ],
-                ),
-                const SizedBox(height: 12),
-              ],
-
-              // 文本摘要区域
-              if(showContent)
-                OrderTextPreview(order: order),
-              const SizedBox(height: 12),
-
-              // 5. 底部价格与按钮
-              /*Row(
+            // 3. 核心参数
+            if(!order.isMystery)...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text( L10n.of(context)!.price, style: TextStyle(fontSize: 12, color: AppColor.primary)),
-                      SizedBox(width: 2,),
-                      Text(
-                        formatPrice2(price: order.price),
-                        style:  TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColor.secondary),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Wrap(spacing: 8, children: actionButtons),
+                  _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
+                  _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
+                  _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
                 ],
-              )*/
+              ),
+              const SizedBox(height: 12),
             ],
-          ),),
-      ),
-    );
-  }
 
-  // 构建文本摘要
-  Widget _buildTextPreview(BuildContext context) {
-    if ((order.applicantContent == null || order.applicantContent!.isEmpty) &&
-        (order.applicantRequire == null || order.applicantRequire!.isEmpty)) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 4.1 申请说明摘要
-          if (order.applicantContent != null && order.applicantContent!.isNotEmpty)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2.0),
-                  child: Icon(Icons.description_outlined, size: 14, color: AppColor.primary),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    '${order.applicantContent}',
-                    style:  TextStyle(fontSize: 14, color: AppColor.paragraph),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-
-          // 间距 (如果两个都有)
-          if (order.applicantContent != null &&
-              order.applicantRequire != null &&
-              order.applicantRequire!.isNotEmpty)
-            const SizedBox(height: 6),
-
-          // 4.2 特殊要求摘要
-          if (order.applicantRequire != null && order.applicantRequire!.isNotEmpty)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2.0),
-                  child: Icon(Icons.warning_amber_rounded, size: 14, color: AppColor.secondary),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    '${L10n.of(context)!.require}: ${order.applicantRequire}',
-                    style:  TextStyle(fontSize: 14, color: AppColor.secondary), // 用醒目颜色
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
+            // 文本摘要区域
+            if(showContent)
+              OrderTextPreview(order: order),
+            const SizedBox(height: 12),
+          ],
+        ),),
     );
   }
 
@@ -261,23 +156,12 @@ class MysteryOrderDetailCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F8FA), // 浅灰背景
+        color: const Color(0xFFF7F8FA),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /*Row(
-            children: [
-              Icon(Icons.inventory_2_outlined, size: 14, color: AppColor.primary),
-              const SizedBox(width: 6),
-              Text(
-                  L10n.of(context)!.title,
-                  style: TextStyle(fontSize: 11, color: AppColor.primary, fontWeight: FontWeight.bold)
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),*/
           Text(
             order.mysteryTitle??'', // 盲盒标题
             maxLines: 1,

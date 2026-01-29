@@ -1,20 +1,27 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../enums/order_type.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/deal_notification.dart';
 import '../../models/message_notification.dart';
 import '../../models/mystery_order.dart';
+import '../../models/order.dart';
 import '../../models/paginated_data.dart';
+import '../../models/user.dart';
+import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/package.dart';
 import '../../utils/toast.dart';
 
+import '../../widgets/layout_box.dart';
+import '../../widgets/screen/order_chat_screen.dart';
 import '../order/apis/mystery_order_api.dart';
 import 'widget/notification_tile.dart';
 
@@ -149,7 +156,10 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
     _tabController = TabController(length: 2, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _search();
+      await Future.wait([
+      _search(),
+      _fetchMessages()
+      ]);
     });
 
     super.initState();
@@ -177,11 +187,17 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
     return Column(
       children: [
         TabBar(
-          controller: _tabController,
-            tabs: const [
+            tabAlignment: TabAlignment.fill,
+            indicatorSize: TabBarIndicatorSize.tab,
+            labelPadding: EdgeInsets.zero,
+            controller: _tabController,
+            indicatorColor: AppColor.secondary,
+            labelColor: AppColor.secondary,
+            unselectedLabelColor: AppColor.paragraph,
+            tabs:  [
           Tab(
             child: Text(
-              '订单通知',
+              L10n.of(context)!.orderNotification,
               style: TextStyle(
                 fontSize: 14,
               ),
@@ -191,7 +207,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
           ),
           Tab(
             child: Text(
-              '信息通知',
+              L10n.of(context)!.chatMessage,
               style: TextStyle(
                 fontSize: 14,
               ),
@@ -255,9 +271,236 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                         controller: _messageScrollController,
                         itemCount: _messageNotifs.length,
                         itemBuilder: (context, index) {
-                          return Text(
-                            _messageNotifs[index].title,
-                          );
+                         bool isMystery = (_messageNotifs[index].order is MysteryOrder);
+                         if(isMystery){
+                           final order = _messageNotifs[index].order as MysteryOrder;
+                           final bool hasImage = order.imageUrls.isNotEmpty;
+                           final User user = GetIt.instance.get<User>();
+                           final read = user.id == order.owner?.id ? _messageNotifs[index].doerRead : _messageNotifs[index].userRead;
+                           return Container(
+                             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                             child: GestureDetector(
+                               onTap: () async {
+                                 final partner = (user.id == order.owner?.id) ? order.applicant : order.owner;
+                                 if(user.id == order.owner?.id){
+                                   _messageNotifs[index] = _messageNotifs[index].copyWith(doerRead: true);
+                                   setState(() {});
+                                 }
+                                 Navigator.of(context).push(MaterialPageRoute(
+                                     builder: (_) =>
+                                         OrderChatScreen(
+                                             type: OrderType.mystery,
+                                             orderId
+                                             :_messageNotifs[index].orderId,
+                                             partner: partner!)));
+                               },
+                               child: Stack(
+                                 children: [
+                                   LayoutBox(
+                                     child: Padding(
+                                       padding: const EdgeInsets.all(8.0),
+                                       child: Column(
+                                         children: [
+                                           Row(
+                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                             crossAxisAlignment: CrossAxisAlignment.start,
+                                             children: [
+                                               Expanded(
+                                                 child: Padding(
+                                                   padding: const EdgeInsets.only(right: 8.0),
+                                                   child: Text(
+                                                     (user.id == order.owner?.id ? order.applicant?.username : order.owner?.username) ?? '',
+                                                     style: const TextStyle(
+                                                       fontSize: 17,
+                                                     ),
+                                                   ),
+                                                 ),
+                                               ),
+                                               /*Text(
+                                                 timeAgoDisplay(widget.notification.createdAt),
+                                                 style: const TextStyle(
+                                                   fontSize: 10,
+                                                 ),
+                                               ),*/
+                                             ],
+                                           ),
+                                           const SizedBox(
+                                             height: 5,
+                                           ),
+                                           Row(
+                                             crossAxisAlignment: CrossAxisAlignment.start,
+                                             mainAxisSize: MainAxisSize.min,
+                                             children: [
+                                               if (hasImage)
+                                                 Container(
+                                                   height: 50,
+                                                   width: 50,
+                                                   margin: const EdgeInsets.only(right: 8),
+                                                   decoration: BoxDecoration(
+                                                     image: DecorationImage(
+                                                       image: NetworkImage(
+                                                         order!.thumbUrls.isEmpty
+                                                             ? order!.imageUrls[0].toString()
+                                                             : order!.thumbUrls[0].toString(),
+                                                       ),
+                                                       fit: BoxFit.cover,
+                                                     ),
+                                                     borderRadius: BorderRadius.circular(5),
+                                                     border: Border.all(
+                                                       color: AppColor.paragraph.withOpacity(0.2),
+                                                       width: 1,
+                                                     ),
+                                                   ),
+                                                 ),
+                                               Expanded(
+                                                 child: Text(
+                                                   order.mysteryTitle!,
+                                                   style: TextStyle(
+                                                     color: AppColor.paragraph,
+                                                     fontSize: 12,
+                                                   ),
+                                                 ),
+                                               )
+                                             ],
+                                           ),
+                                         ],
+                                       ),
+                                     ),
+                                   ),
+
+                                   /// Unread dot
+                                   if (!read)
+                                     Positioned(
+                                       left: 3,
+                                       top: 3,
+                                       child: Container(
+                                         height: 8,
+                                         width: 8,
+                                         decoration: BoxDecoration(
+                                           color: AppColor.secondary,
+                                           shape: BoxShape.circle,
+                                         ),
+                                       ),
+                                     )
+                                 ],
+                               ),
+                             ),
+                           );
+                         }else{
+                           final order = _messageNotifs[index].order as Order;
+                           final bool hasImage = order.imageUrls.isNotEmpty;
+                           final User user = GetIt.instance.get<User>();
+                           final read = user.id == order.owner?.id ? _messageNotifs[index].userRead : _messageNotifs[index].doerRead;
+                           return Container(
+                             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                             child: GestureDetector(
+                               onTap: () async{
+                                 final partner = (user.id == order.owner?.id) ? order.finalApplicant : order.owner;
+                                 if(user.id == order.owner?.id){
+                                   _messageNotifs[index] = _messageNotifs[index].copyWith(userRead: true);
+                                   setState(() {});
+                                 }
+                                 Navigator.of(context).push(MaterialPageRoute(
+                                     builder: (_) =>
+                                         OrderChatScreen(
+                                             type: OrderType.deal,
+                                             orderId
+                                                 :_messageNotifs[index].orderId,
+                                             partner: partner!)));
+                               },
+                               child: Stack(
+                                 children: [
+                                   LayoutBox(
+                                     child: Padding(
+                                       padding: const EdgeInsets.all(8.0),
+                                       child: Column(
+                                         children: [
+                                           Row(
+                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                             crossAxisAlignment: CrossAxisAlignment.start,
+                                             children: [
+                                               Expanded(
+                                                 child: Padding(
+                                                   padding: const EdgeInsets.only(right: 8.0),
+                                                   child: Text(
+                                                     (user.id == order.owner?.id ? order.finalApplicant?.username : order.owner?.username) ?? '',
+                                                     style: const TextStyle(
+                                                       fontSize: 17,
+                                                     ),
+                                                   ),
+                                                 ),
+                                               ),
+                                               /*Text(
+                                                 timeAgoDisplay(widget.notification.createdAt),
+                                                 style: const TextStyle(
+                                                   fontSize: 10,
+                                                 ),
+                                               ),*/
+                                             ],
+                                           ),
+                                           const SizedBox(
+                                             height: 5,
+                                           ),
+                                           Row(
+                                             crossAxisAlignment: CrossAxisAlignment.start,
+                                             mainAxisSize: MainAxisSize.min,
+                                             children: [
+                                               if (hasImage)
+                                                 Container(
+                                                   height: 50,
+                                                   width: 50,
+                                                   margin: const EdgeInsets.only(right: 8),
+                                                   decoration: BoxDecoration(
+                                                     image: DecorationImage(
+                                                       image: NetworkImage(
+                                                         order!.thumbUrls.isEmpty
+                                                             ? order!.imageUrls[0].toString()
+                                                             : order!.thumbUrls[0].toString(),
+                                                       ),
+                                                       fit: BoxFit.cover,
+                                                     ),
+                                                     borderRadius: BorderRadius.circular(5),
+                                                     border: Border.all(
+                                                       color: AppColor.paragraph.withOpacity(0.2),
+                                                       width: 1,
+                                                     ),
+                                                   ),
+                                                 ),
+                                               Expanded(
+                                                 child: Text(
+                                                   order.title,
+                                                   style: TextStyle(
+                                                     color: AppColor.paragraph,
+                                                     fontSize: 12,
+                                                   ),
+                                                 ),
+                                               )
+                                             ],
+                                           ),
+                                         ],
+                                       ),
+                                     ),
+                                   ),
+
+                                   /// Unread dot
+                                   if (!read)
+                                     Positioned(
+                                       left: 3,
+                                       top: 3,
+                                       child: Container(
+                                         height: 8,
+                                         width: 8,
+                                         decoration: BoxDecoration(
+                                           color: AppColor.secondary,
+                                           shape: BoxShape.circle,
+                                         ),
+                                       ),
+                                     )
+                                 ],
+                               ),
+                             ),
+                           );
+                         }
                         },
                       ),
                     ),

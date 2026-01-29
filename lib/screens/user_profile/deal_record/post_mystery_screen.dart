@@ -14,6 +14,7 @@ import '../../../config/definition.dart';
 import '../../../enums/mystery_deal_status.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
@@ -30,6 +31,7 @@ import '../../../utils/toast.dart';
 import '../../../widgets/count_down_action_button.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/network_aware.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
@@ -163,7 +165,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           _dataSources[tabIndex]!.addAll(_response!.data);
         }
       }
-
+      if(!mounted) return;
       setState(() {
         _pages.update(
           tabIndex,
@@ -721,13 +723,21 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       },
       actionButtons: [
         // 按钮1: 确认完成
-        isExecuting
-            ? CountdownActionButton(
-                endMs: endTime,
-                finishedText: L10n.of(context)!.completedOrder,
-        onPressed: () async {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_)=>MysteryFinishScreen(id: order.id)));
-        },)
+        isExecuting || isConfirm
+            ?
+        CustomDealButton(text: L10n.of(context)!.contact, onPressed: ()async{
+          context.loaderOverlay.show();
+          final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+          if(!context.mounted)return;
+          context.loaderOverlay.hide();
+            Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => OrderChatScreen(
+                      type: OrderType.mystery,
+                      orderId: payment?.orderId ?? '',
+                      partner: order.applicant!,
+                    )));
+        }, color: AppColor.primary, isOutlined: false,)
             : CustomDealButton(
                 text: isPending
                     ? L10n.of(context)!.toBePaid

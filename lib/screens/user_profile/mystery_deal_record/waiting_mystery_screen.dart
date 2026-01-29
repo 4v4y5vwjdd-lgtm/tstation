@@ -241,7 +241,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushReplacement(
+        /*Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (context) {
             return widget.isApplicant
                 ? const DoMysteryScreen(tabIndex: 2)
@@ -249,7 +249,8 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                 ? const PostMysteryScreen(tabIndex: 2)
                 : const PostMysteryScreen(tabIndex: 2);
           }),
-        );
+        );*/
+        Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
@@ -264,7 +265,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushReplacement(
+              /*Navigator.of(context).pushReplacement(
                 MaterialPageRoute(builder: (context) {
                   return widget.isApplicant
                       ? const DoMysteryScreen(tabIndex: 2)
@@ -272,7 +273,8 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                       ? const PostMysteryScreen(tabIndex: 2)
                       : const PostMysteryScreen(tabIndex: 2);
                 }),
-              );
+              );*/
+              Navigator.of(context).pop();
             },
           ),
           title: Text(
@@ -484,7 +486,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                         const SizedBox(
                           height: 10,
                         ),
-                        // TODO 完成留言
+                        //  完成留言
                         if (widget.order.evident != null || widget.order.completedRemark != null) ...[
                           LayoutBox(
                             title: L10n.of(context)!.completedOrder,
@@ -621,7 +623,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                             height: 10,
                           ),
                         ],
-                        // TODO 修改版面
+
                         LayoutBox(
                           title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
                           subtitleWidget: Padding(
@@ -652,256 +654,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                         const SizedBox(
                           height: 10,
                         ),
-                        /*LayoutBox(
-                          title: widget.isApplicant ? L10n.of(context)!.doer : L10n.of(context)!.dealer,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                            child: Row(
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.username.substring(0, 2) : L10n.of(context)!.username}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => PartnerDetailsScreen(partner: widget.partner),
-                                              ),
-                                            );
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            minimumSize: const Size(0, 0),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.person,
-                                                color: AppColor.paragraph,
-                                                size: 16,
-                                              ),
-                                              Text(
-                                                widget.partner.username,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph,
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.name.substring(0, 2) : L10n.of(context)!.name}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          '$partnerName',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${AppLocalization.currentLocale != SupportedLocale.en ? L10n.of(context)!.phoneNumber.substring(0, 2) : L10n.of(context)!.phoneNumber}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          widget.partner.phone!,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                          width: 8,
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            broswer.launchUrl(Uri.parse('tel://${widget.partner.phone}'));
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            minimumSize: const Size(0, 0),
-                                            backgroundColor: AppColor.primary,
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
-                                            child: Text(
-                                              L10n.of(context)!.callNow,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (widget.order.orderStatus != MysteryOrderStatus.confirm.id) ...[
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            L10n.of(context)!.cancelOrderTip,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: 5,
-                                          ),
-                                          OutlinedButton(
-                                            style: ButtonStyle(
-                                              padding: WidgetStateProperty.all(
-                                                EdgeInsets.zero,
-                                              ),
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                              minimumSize: WidgetStateProperty.all(Size.zero),
-                                              side: WidgetStateProperty.all(
-                                                BorderSide(
-                                                  color: AppColor.paragraph,
-                                                ),
-                                              ),
-                                              shape: WidgetStateProperty.all(
-                                                RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(5),
-                                                ),
-                                              ),
-                                            ),
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
-                                              child: Text(
-                                                L10n.of(context)!.proposeCancelDeal,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            onPressed: ()=>_onDispute(),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                    if (widget.isApplicant && widget.order.orderStatus == MysteryOrderStatus.confirm.id) ...[
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                          L10n.of(context)!.notCompleteOrderTip,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.paragraph,
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: 5,
-                                          ),
-                                          CountdownTimer(
-                                            endTime: endTime,
-                                            onEnd: () {
-                                              countdownEnded = true;
-                                            },
-                                            widgetBuilder: (context, time) => OutlinedButton(
-                                              style: ButtonStyle(
-                                                padding: WidgetStateProperty.all(
-                                                  EdgeInsets.zero,
-                                                ),
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                minimumSize: WidgetStateProperty.all(Size.zero),
-                                                side: WidgetStateProperty.all(
-                                                  BorderSide(
-                                                    color: time == null ? AppColor.paragraph : AppColor.paragraph.withOpacity(0.2),
-                                                  ),
-                                                ),
-                                                shape: WidgetStateProperty.all(
-                                                  RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(5),
-                                                  ),
-                                                ),
-                                              ),
-                                              onPressed: () async {
-                                                if (time == null) {
-                                                  // TODO 提出未完成
-                                                  *//*MysteryDeal deal = await MysteryApi.getDealById(id: widget.order.mysteryId);
-                                                  if(context.mounted ) {
-                                                    Navigator.of(context).push(
-                                                        MaterialPageRoute(
-                                                            builder: (context) =>MysteryNotCompleteScreen(order: widget.order, deal: deal,)
-                                                        )
-                                                    );
-                                                  }*//*
-                                                  _onNotComplete();
-                                                }
-                                              },
-                                              child: Padding(
-                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 8),
-                                                child: Text(
-                                                  time == null
-                                                      ? (widget.order.orderStatus == MysteryOrderStatus.debatable.id)
-                                                      ? L10n.of(context)!
-                                                      .waitForRespond(L10n.of(context)!.doer)
-                                                      .replaceAll(RegExp(r"Doer's "), '')
-                                                      : L10n.of(context)!.notComplete
-                                                      : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: time != null ? AppColor.paragraph.withOpacity(0.5) : AppColor.paragraph,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    ],
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),*/
                       ],
                     ),
                   ),

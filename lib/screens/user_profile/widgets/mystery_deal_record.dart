@@ -32,6 +32,7 @@ class MysteryDealRecord extends StatelessWidget {
   final bool inactive;
   final DateTime? customTime;
   final Function()? onLongPress;
+  final bool showCorner;
 
   const MysteryDealRecord({
     super.key,
@@ -50,6 +51,7 @@ class MysteryDealRecord extends StatelessWidget {
     this.inactive = false,
     this.onLongPress,
     this.customTime,
+    this.showCorner = true
   });
 
   @override
@@ -81,7 +83,7 @@ class MysteryDealRecord extends StatelessWidget {
           ),
           child: ColoredCorner(
             // Minimize size to make it appears that it is not rendered
-            size: deal.isMystery ? 45 : 0,
+            size: deal.isMystery && showCorner ? 45 : 0,
             content: Text.rich(
               TextSpan(
                 text: deal.isMystery ? L10n.of(context)!.mystery : '',
@@ -107,6 +109,34 @@ class MysteryDealRecord extends StatelessWidget {
                         ? MainAxisAlignment.spaceBetween
                         : MainAxisAlignment.end,
                     children: [
+                      if(!disableUsername)...[
+                        if(deal.isMystery)SizedBox(width: 20,),
+                        SizedBox(
+                          width: 100,
+                          child: Row(
+                            mainAxisAlignment:
+                            MainAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.person_sharp,
+                                color: AppColor.paragraph,
+                                size: 20,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  deal.owner?.username ?? '',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColor.paragraph,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Spacer()
+                      ],
                       if ([VerifyStatus.checking, VerifyStatus.warning]
                           .contains(deal.verify) &&
                           displayStatus == null)
@@ -191,27 +221,6 @@ class MysteryDealRecord extends StatelessWidget {
                                 height: 5,
                               ),
                             ],
-                              if (!disableUsername)
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    Icon(
-                                      Icons.person_sharp,
-                                      color: AppColor.paragraph,
-                                      size: 20,
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        deal.owner?.username ?? '',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColor.paragraph,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
                               const SizedBox(
                                 height: 5,
                               ),
@@ -240,7 +249,7 @@ class MysteryDealRecord extends StatelessWidget {
                                     )
                                         :*/
                                       if(!deal.isMystery)...[
-                                        Column(
+                                        Row(
                                           crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                           children: [
@@ -256,6 +265,7 @@ class MysteryDealRecord extends StatelessWidget {
                                               overflow: TextOverflow.ellipsis,
                                               softWrap: false,
                                             ),
+                                            SizedBox(width: 8,),
                                             Text(
                                               '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
                                               style: TextStyle(
@@ -279,94 +289,34 @@ class MysteryDealRecord extends StatelessWidget {
                                       price: deal.price * deal.minServiceDuration,
                                     ),
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 20,
                                       color: AppColor.secondary,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 15,),
-                              if (buttonsOnPressed != null) ...[
-                                const SizedBox(height: 15,),
+                              /*if (!disableUsername)
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
-                                    /*if () ...[
-                                  Text(
-                                    L10n.of(context)!.waitingCandidate,
-                                    style: TextStyle(
-                                      color: AppColor.secondary,
-                                      fontSize: 14,
+                                    Icon(
+                                      Icons.person_sharp,
+                                      color: AppColor.paragraph,
+                                      size: 20,
                                     ),
-                                  ),
-                                  const SizedBox(
-                                    width: 10,
-                                  ),
-                                ],*/
-                                    for (int i = 0;
-                                    i < buttonsOnPressed!.length;
-                                    i++) ...[
-                                      const SizedBox(
-                                        width: 2.5,
-                                      ),
-                                      OutlinedButton(
-                                        onPressed: buttonsOnPressed![i],
-                                        style: ButtonStyle(
-                                          shape: WidgetStateProperty.all(
-                                            RoundedRectangleBorder(
-                                              borderRadius:
-                                              BorderRadius.circular(5.0),
-                                            ),
-                                          ),
-                                          side: WidgetStateProperty.all(
-                                            BorderSide(
-                                              color: buttonsColors![i],
-                                            ),
-                                          ),
-                                          tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                          backgroundColor:
-                                          (buttonOutlined?[i] ?? true)
-                                              ? null
-                                              : WidgetStateProperty.all(
-                                            buttonsColors![i],
-                                          ),
-                                          padding: WidgetStateProperty.all(
-                                            const EdgeInsets.symmetric(
-                                                horizontal: 10),
-                                          ),
-                                          minimumSize: WidgetStateProperty.all(
-                                            const Size(0, 30),
-                                          ),
+                                    Flexible(
+                                      child: Text(
+                                        deal.owner?.username ?? '',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColor.paragraph,
                                         ),
-                                        child: Text(
-                                          capitalize(buttonsTexts![i]),
-                                          style: TextStyle(
-                                            color: (buttonOutlined?[i] ?? true)
-                                                ? buttonsColors![i]
-                                                : Colors.white,
-                                            fontSize: 13,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      i == 0 && buttonsOnPressed!.length == 3
-                                          ? Expanded(child: Container())
-                                          : const SizedBox(
-                                        width: 2.5,
-                                      ),
-                                    ],
+                                    ),
                                   ],
-                                )
-                              ],
-                              /*SizedBox(
-                                width: double.infinity,
-                                child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-
-                                ],),)*/
+                                ),*/
                             ] else ...[
                               /*const SizedBox(
                                 height: 5,
@@ -378,26 +328,58 @@ class MysteryDealRecord extends StatelessWidget {
                                   Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      // Image
-                                      Container(
-                                        height: 100,
-                                        width: 100,
-                                        decoration: BoxDecoration(
-                                          image: DecorationImage(
-                                            image: deal.imageUrls.isEmpty
-                                                ? const AssetImage('assets/images/default_post_icon.png')
-                                                : NetworkImage(
-                                              deal.thumbUrls.isEmpty ? deal.imageUrls[0].toString() : deal.thumbUrls[0].toString(),
-                                            ) as ImageProvider,
-                                            fit: BoxFit.cover,
+                                      // Image  // Username
+                                      Column(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            height: 100,
+                                            width: 100,
+                                            decoration: BoxDecoration(
+                                              image: DecorationImage(
+                                                image: deal.imageUrls.isEmpty
+                                                    ? const AssetImage('assets/images/default_post_icon.png')
+                                                    : NetworkImage(
+                                                  deal.thumbUrls.isEmpty ? deal.imageUrls[0].toString() : deal.thumbUrls[0].toString(),
+                                                ) as ImageProvider,
+                                                fit: BoxFit.cover,
+                                              ),
+                                              borderRadius: BorderRadius.circular(5),
+                                              border: Border.all(
+                                                color: AppColor.paragraph
+                                                    .withOpacity(0.2),
+                                                width: 1,
+                                              ),
+                                            ),
                                           ),
-                                          borderRadius: BorderRadius.circular(5),
-                                          border: Border.all(
-                                            color: AppColor.paragraph
-                                                .withOpacity(0.2),
-                                            width: 1,
-                                          ),
-                                        ),
+                                          /*SizedBox(height: 8,),
+                                          if(!disableUsername)...[
+                                            SizedBox(
+                                              width: 100,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                                children: [
+                                                  Icon(
+                                                    Icons.person_sharp,
+                                                    color: AppColor.paragraph,
+                                                    size: 20,
+                                                  ),
+                                                  Flexible(
+                                                    child: Text(
+                                                      deal.owner?.username ?? '',
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: AppColor.paragraph,
+                                                      ),
+                                                      overflow: TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],*/
+                                        ],
                                       ),
                                       const SizedBox(
                                         width: 10,
@@ -443,7 +425,7 @@ class MysteryDealRecord extends StatelessWidget {
                                             height: 5,
                                           ),
 
-                                          // 底部信息行 (左边信息，右边价格)
+                                          //  (左边信息，右边价格)
                                           SizedBox(
                                             // width: MediaQuery.of(context).size.width * 0.6,
                                             child: Row(
@@ -453,7 +435,7 @@ class MysteryDealRecord extends StatelessWidget {
                                               children: [
                                                 if(!deal.isMystery)...[
                                                   Expanded(
-                                                    child: Column(
+                                                    child: Row(
                                                       crossAxisAlignment: CrossAxisAlignment.start,
                                                       children: [
                                                         Text(
@@ -462,17 +444,18 @@ class MysteryDealRecord extends StatelessWidget {
                                                               : '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.personUnit(deal.maxParticipants!)}',
                                                           style: TextStyle(
                                                             fontSize: 12,
-                                                            color: AppColor.paragraph,
+                                                            color: AppColor.primary,
                                                           ),
                                                           maxLines: 1,
                                                           overflow: TextOverflow.ellipsis,
                                                           softWrap: false,
                                                         ),
+                                                        SizedBox(width: 10),
                                                         Text(
                                                           '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
                                                           style: TextStyle(
                                                             fontSize: 12,
-                                                            color: AppColor.paragraph,
+                                                            color: AppColor.primary,
                                                           ),
                                                           maxLines: 1,
                                                           overflow: TextOverflow.ellipsis,
@@ -493,9 +476,9 @@ class MysteryDealRecord extends StatelessWidget {
                                                       price: deal.price * deal.minServiceDuration,
                                                     ),
                                                     style: TextStyle(
-                                                      fontSize: 16,
+                                                      fontSize: 20,
                                                       color: AppColor.secondary,
-                                                      fontWeight: FontWeight.w600,
+                                                      fontWeight: FontWeight.bold,
                                                     ),
                                                     textAlign: TextAlign.end,
                                                   ),
@@ -522,129 +505,70 @@ class MysteryDealRecord extends StatelessWidget {
                                             ),
                                           )
                                               : Container(),
+
+
                                         ],
                                       ),)
                                     ],
                                   ),
-                                  const SizedBox(
-                                    height: 8,
-                                  ),
-                                  // Username
-                                  SizedBox(
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      children: [
-                                        if (!disableUsername)
-                                          SizedBox(
-                                            width: 100,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                              children: [
-                                                Icon(
-                                                  Icons.person_sharp,
-                                                  color: AppColor.paragraph,
-                                                  size: 20,
-                                                ),
-                                                Flexible(
-                                                  child: Text(
-                                                    deal.owner?.username ?? '',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: AppColor.paragraph,
-                                                    ),
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        const Spacer(),
-                                        if (buttonsOnPressed != null) ...[
-                                          Row(
-                                            // mainAxisAlignment: MainAxisAlignment.end,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              /*if () ...[
-                                  Text(
-                                    L10n.of(context)!.waitingCandidate,
-                                    style: TextStyle(
-                                      color: AppColor.secondary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    width: 10,
-                                  ),
-                                ],*/
-                                              for (int i = 0;
-                                              i < buttonsOnPressed!.length;
-                                              i++) ...[
-
-                                                if(buttonsOnPressed![i] != null)...[
-                                                  const SizedBox(
-                                                    width: 5,
-                                                  ),
-                                                  OutlinedButton(
-                                                    onPressed: buttonsOnPressed![i],
-                                                    style: ButtonStyle(
-                                                      shape: WidgetStateProperty.all(
-                                                        RoundedRectangleBorder(
-                                                          borderRadius:
-                                                          BorderRadius.circular(5.0),
-                                                        ),
-                                                      ),
-                                                      side: WidgetStateProperty.all(
-                                                        BorderSide(
-                                                          color: buttonsColors![i],
-                                                        ),
-                                                      ),
-                                                      tapTargetSize:
-                                                      MaterialTapTargetSize.shrinkWrap,
-                                                      backgroundColor:
-                                                      (buttonOutlined?[i] ?? true)
-                                                          ? null
-                                                          : WidgetStateProperty.all(
-                                                        buttonsColors![i],
-                                                      ),
-                                                      padding: WidgetStateProperty.all(
-                                                        const EdgeInsets.symmetric(
-                                                            horizontal: 10),
-                                                      ),
-                                                      minimumSize: WidgetStateProperty.all(
-                                                        const Size(0, 30),
-                                                      ),
-                                                    ),
-                                                    child: Text(
-                                                      capitalize(buttonsTexts![i]),
-                                                      style: TextStyle(
-                                                        color: (buttonOutlined?[i] ?? true)
-                                                            ? buttonsColors![i]
-                                                            : Colors.white,
-                                                        fontSize: 13,
-                                                      ),
-                                                      textAlign: TextAlign.center,
-                                                    ),
-                                                  ),
-                                                ]
-
-                                                /*i == 0 && buttonsOnPressed!.length == 3
-                                                  ? Expanded(child: Container())
-                                                  : const SizedBox(
-                                                width: 2.5,
-                                              ),*/
-                                              ],
-                                              SizedBox(width: 4,)
-                                            ],
-                                          )
-                                        ],
-                                      ],
-                                    ),
-                                  )
                                 ],
                               ),
                             ],
-
+                            if (buttonsOnPressed != null) ...[
+                              const SizedBox(
+                                height: 15,
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  for (int i = 0; i < buttonsOnPressed!.length; i++) ...[
+                                    const SizedBox(
+                                      width: 2.5,
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: buttonsOnPressed![i],
+                                      style: ButtonStyle(
+                                        shape: WidgetStateProperty.all(
+                                          RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(5.0),
+                                          ),
+                                        ),
+                                        side: WidgetStateProperty.all(
+                                          BorderSide(
+                                            color: buttonsColors![i],
+                                          ),
+                                        ),
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        backgroundColor: (buttonOutlined?[i] ?? true)
+                                            ? null
+                                            : WidgetStateProperty.all(
+                                          buttonsColors![i],
+                                        ),
+                                        padding: WidgetStateProperty.all(
+                                          const EdgeInsets.symmetric(horizontal: 10),
+                                        ),
+                                        minimumSize: WidgetStateProperty.all(
+                                          const Size(0, 30),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        capitalize(buttonsTexts![i]),
+                                        style: TextStyle(
+                                          color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
+                                          fontSize: 13,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                    i == 0 && buttonsOnPressed!.length == 3
+                                        ? Expanded(child: Container())
+                                        : const SizedBox(
+                                      width: 2.5,
+                                    ),
+                                  ],
+                                ],
+                              )
+                            ],
                           ],
                         ),
                       ),

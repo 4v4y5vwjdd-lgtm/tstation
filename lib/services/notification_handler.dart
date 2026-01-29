@@ -1,4 +1,5 @@
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
@@ -37,6 +38,7 @@ import '../utils/dialog.dart';
 import '../utils/toast.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/order_chat_screen.dart';
+import 'api.dart';
 
 
 
@@ -259,6 +261,16 @@ class NotificationHandler{
       /// To pass the updated number of notifications to bottom nav and app bar
       _markAsRead(notification);
   }
+  
+  static void readMessage({required String type, required String orderId}) {
+    final queries = {
+      'type': type,
+      'order_id': orderId
+    };
+    unawaited(Api().get(path: 'api/chat/read', queries: queries)?.catchError((error){
+      _logger.e(error.toString(), error: error, );
+    }));
+  }
 
   static Future<void> _markAsRead(DealNotification notification, {bool mystery =false}) async {
     if (notification.order != null) {
@@ -270,7 +282,6 @@ class NotificationHandler{
   }
 
   static Future<void> clearBadge() async {
-    _logger.d('clearBadge');
     if (Platform.isIOS) {
       try {
         const platform = MethodChannel('badgeChannel/badge');

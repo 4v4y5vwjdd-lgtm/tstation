@@ -16,6 +16,7 @@ import '../../models/partner.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../services/chat_status_service.dart';
+import '../../services/notification_handler.dart';
 import '../../styles/color.dart';
 
 class OrderChatScreen extends StatefulWidget{
@@ -51,6 +52,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
     _typeUser = types.User(id: _user.id!.toString());
     _chatStatus.setActiveChat(widget.type, widget.orderId);
     _loadHistory();
+    NotificationHandler.readMessage(type: widget.type.name, orderId: widget.orderId);
     // _listenRealtime();
   }
   void _handleIncomingMessage(Map<String, dynamic> data) {

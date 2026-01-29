@@ -5,9 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-
 import 'package:app_links/app_links.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -52,6 +50,7 @@ final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterL
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   final type = message.data['type'];
+  // NotificationHandler.handle(message.data);
   if (type == NotificationHandler.TYPE_CHAT_MESSAGE) {
      // PushNotificationService.showLocalNotification(message);
      print('后台信息: ${message.data}');
@@ -65,6 +64,7 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
   importance: Importance.max, // 必须是 max 才能弹横幅
   playSound: true,
 );
+Uri? _initUri;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initDeepLinks(); // 等待初始化完成
@@ -104,6 +104,10 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+  if (initialMessage != null) {
+    NotificationHandler.handle(initialMessage.data);
+  }
 
   await FirebaseAppCheck.instance.activate();
   await FirebaseAppCheck.instance.activate(
@@ -161,7 +165,6 @@ Future<void> main() async {
 
 
 
-
   /// Get app locale from local
 
   final savedLang = results[1];
@@ -181,18 +184,12 @@ Future<void> main() async {
 
 Future<void> initDeepLinks() async {
   final _appLinks = AppLinks();
-  // 冷启动
+  /*// 冷启动
   try {
-    final initialUri = await _appLinks.getInitialLink();
-    if (initialUri != null) {
-      // 延迟到 Widget 树挂载完成再处理
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        handleDeepLink(initialUri);
-      });
-    }
+     _initUri = await _appLinks.getInitialLink();
   } catch (e) {
     print('Failed to get initial uri: $e');
-  }
+  }*/
 
   // Handle link when app is in warm state (front or background)
     _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
@@ -441,8 +438,14 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     NotificationHandler.clearBadge();
     _connectivity.initialize();
     _connectivity.networkStream.listen(null);
-     // initDeepLinks();
+     initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_)async {
+      if (_initUri != null) {
+        handleDeepLink(_initUri!);
+        _initUri = null; // 避免重复处理
+      }
+    });
     super.initState();
   }
 
