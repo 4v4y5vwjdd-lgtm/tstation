@@ -713,5 +713,9 @@
   "sendMessage": "发信息",
   "orderNotification": "订单通知",
   "chatMessage": "聊天信息",
-  "mysteryPostTip": "每位用户仅可发布一个盲盒。请认真填写您的自我介绍，让对方更好地了解您！如有其他需求（如提供服务、发布多个项目等），欢迎前往【服务(卖时间)】创建专属服务订单。"
+  "mysteryPostTip": "每位用户仅可发布一个盲盒。请认真填写您的自我介绍，让对方更好地了解您！如有其他需求（如提供服务、发布多个项目等），欢迎前往【服务(卖时间)】创建专属服务订单。",
+  "favoriteSuccess": "收藏成功",
+  "favoriteFailed": "收藏失败",
+  "unFavoriteSuccess": "取消收藏成功",
+  "unFavoriteFailed": "取消收藏失败"
 }

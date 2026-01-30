@@ -825,9 +825,21 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     onTap: () async {
                       if (_user.isLoggedIn) {
                         if(_isFavorite){
-                          await MysteryFavoritesApi.removeFavorites(mysteryId: widget.deal.id);
+                          var res = await MysteryFavoritesApi.removeFavorites(mysteryId: widget.deal.id);
+                          if(!context.mounted) return;
+                          if(res){
+                            AppToast.success(L10n.of(context)!.unFavoriteSuccess);
+                          }else{
+                            AppToast.success(L10n.of(context)!.unFavoriteFailed);
+                          }
                         }else{
-                          await MysteryFavoritesApi.favorites(mysteryId: widget.deal.id);
+                          var res = await MysteryFavoritesApi.favorites(mysteryId: widget.deal.id);
+                          if(!context.mounted) return;
+                          if(res){
+                            AppToast.success(L10n.of(context)!.favoriteSuccess);
+                          }else{
+                            AppToast.success(L10n.of(context)!.favoriteFailed);
+                          }
                         }
                         setState(() {
                           _isFavorite = !_isFavorite;

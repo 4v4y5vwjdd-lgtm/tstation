@@ -21,23 +21,23 @@ class MysteryFavoritesApi{
     throw Exception('Check Favorites Error');
   }
 
-  static Future<void> favorites({required int mysteryId}) async{
+  static Future<bool> favorites({required int mysteryId}) async{
     final res = await Api().get(path: '$_favoritesPath/$mysteryId');
     if(res?.success ?? false){
-      AppToast.success('收藏成功');
+      return true;
     }else{
-      AppToast.alert('收藏失敗');
       _logger.e(res?.message);
+      return false;
     }
   }
 
-  static Future<void> removeFavorites({required int mysteryId})async{
+  static Future<bool> removeFavorites({required int mysteryId})async{
     final res = await Api().delete(path: '$_removeFavoritesPath/$mysteryId');
     if(res?.success ?? false){
-      AppToast.success('取消收藏成功');
+      return true;
     }else{
-      AppToast.success('取消收藏失敗');
       _logger.e(res?.message);
+      return false;
     }
   }
   static Future<List<Map<String, dynamic>>> fetchFavorites() async {

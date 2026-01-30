@@ -586,7 +586,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                       }
                                       else{
                                         return MysteryDealRecord(deal: item,
-                                        onTap: ()=>_mysteryOnTap(item),);
+                                            onTap: ()=>_mysteryOnTap(item), showBorder: true,);
                                       }
                                     },
                                   )

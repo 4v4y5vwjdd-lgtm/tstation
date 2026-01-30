@@ -11,10 +11,12 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/mystery_deal_status.dart';
 import '../../../enums/order_status.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/mystery_deal.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
@@ -30,9 +32,14 @@ import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/popup_menu.dart';
+import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../home/widgets/component/deal_list.dart';
+import '../../order/apis/mystery_api.dart';
+import '../../order/apis/mystery_favorites_api.dart';
+import '../mystery_deal_record/mystery_application_selection_screen.dart';
+import '../widgets/mystery_deal_record.dart';
 import '../widgets/no_record.dart';
 import 'partner_do_deal_screen.dart';
 import 'partner_post_deal_screen.dart';
@@ -72,8 +79,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   bool _isFetching = false; // to avoid duplicate attemps at fetching from api
 
   int _page = 1;
-  final List<Order> _orders = [];
-  PaginatedData<List<Order>>? _response;
+  final List<dynamic> _orders = [];
+  PaginatedData<List<dynamic>>? _response;
   final ScrollController _scrollController = ScrollController();
   bool _canScroll = true;
 
@@ -90,14 +97,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   Future<void> _fetch() async {
     if (_isFetching) return;
     _isFetching = true;
-    PaginatedData<List<Order>>? response;
+    PaginatedData<List<dynamic>>? response;
     try {
       if (context.mounted) {
-        response = await User.fetchUserDealHistory(
-          context,
+        response = await User.fetchUserOrderHistory(
           userId: widget.partner.id,
           page: _page,
-          status: OrderStatus.dealerApply,
         );
       }
       _response = response;
@@ -511,10 +516,14 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           ),
                         ),
                         child: TabBar(
-                          dividerColor: AppColor.paragraph.withOpacity(0.2),
                           tabAlignment: TabAlignment.fill,
                           indicatorSize: TabBarIndicatorSize.tab,
                           labelPadding: EdgeInsets.zero,
+                          controller: _tabController,
+                          indicatorColor: AppColor.secondary,
+                          labelColor: AppColor.secondary,
+                          unselectedLabelColor: AppColor.paragraph,
+
                           onTap: (value) async {
                             _currentPage = value;
                             setState(() {
@@ -525,15 +534,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                               );
                             });
                           },
-                          controller: _tabController,
-                          indicatorColor: AppColor.primary,
                           tabs: [
                             Tab(
                               child: Text(
                                 L10n.of(context)!.ratingsRecord,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: AppColor.paragraph,
+
                                 ),
                                 softWrap: false,
                                 overflow: TextOverflow.fade,
@@ -544,7 +551,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                 L10n.of(context)!.publishedDeal,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: AppColor.paragraph,
                                 ),
                                 softWrap: false,
                                 overflow: TextOverflow.fade,
@@ -1257,106 +1263,114 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                         controller: _scrollController,
                                         itemCount: _orders.length,
                                         itemBuilder: (context, index) {
-                                          Order order = _orders[index];
-                                          return DealList(
-                                            order: order,
-                                            search: false,
-                                            onTap: user.id == order.owner?.id
-                                                ? () async {
-                                                    await pagePresetByStatus(
-                                                      context: context,
-                                                      order: order,
-                                                      user: user,
-                                                    ).then((page) {
-                                                      Navigator.of(context).push(
-                                                        MaterialPageRoute(
-                                                          builder: (context) => page,
-                                                        ),
-                                                      );
-                                                    });
-                                                  }
-                                                : () async {
-                                                    bool apply = applied(
-                                                      order.applicantsId,
-                                                      user.id,
-                                                    );
-                                                    bool cancelledDeal = cannotApply(
-                                                      order.cancelRecord,
-                                                      order.cancelApplicantsId,
-                                                      user.id,
-                                                    );
-                                                    context.loaderOverlay.show();
-                                                    await Order.viewDeal(
-                                                      order: order,
-                                                      context: context,
-                                                    ).then((deal) {
-                                                      if (deal != null) {
-                                                        Navigator.of(context).push(
-                                                          MaterialPageRoute(
-                                                            builder: (context) => ViewOrderScreen(
-                                                              enableShare: true,
-                                                              order: deal,
-                                                              floatingButtonColor:
-                                                                  apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
-                                                              reportable: true,
-                                                              floatingButtonText: apply
-                                                                  ? Text(
-                                                                      L10n.of(context)!.applied,
-                                                                      style: TextStyle(
-                                                                        color: AppColor.paragraph.withOpacity(0.5),
-                                                                        fontSize: 14,
-                                                                      ),
-                                                                    )
-                                                                  : cancelledDeal
-                                                                      ? Text(
-                                                                          L10n.of(context)!.cannotApply,
-                                                                          style: TextStyle(
-                                                                            color: AppColor.paragraph.withOpacity(0.5),
-                                                                            fontSize: 14,
-                                                                          ),
-                                                                        )
-                                                                      : Text(
-                                                                          L10n.of(context)!.apply,
-                                                                          style: const TextStyle(
-                                                                            color: Colors.white,
-                                                                            fontSize: 14,
-                                                                          ),
-                                                                        ),
-                                                              floatingButtonAction: apply || cancelledDeal
-                                                                  ? () {}
-                                                                  : () async {
-                                                                      await user.updateUserStatus();
-                                                                      if (!context.mounted) return;
-                                                                      if (!user.active) {
-                                                                        genericDialog(
-                                                                          context: context,
-                                                                          title: L10n.of(context)!.cannotApply2,
-                                                                          msg: L10n.of(context)!.inactiveUser,
-                                                                        );
-                                                                        return;
-                                                                      }
-                                                                      if (!user.isLoggedIn) {
-                                                                        Navigator.of(context).push(
-                                                                          MaterialPageRoute(
-                                                                            builder: (context) => const AuthenticationScreen(),
-                                                                          ),
-                                                                        );
-                                                                        return;
-                                                                      }
-                                                                      applyConfirmationDialog(
-                                                                        context: context,
-                                                                        order: order,
-                                                                      );
-                                                                    },
-                                                              btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                          final item = _orders[index];
+                                          if(item is Order){
+                                            Order order = _orders[index];
+                                            return DealList(
+                                              order: order,
+                                              search: false,
+                                              onTap: user.id == order.owner?.id
+                                                  ? () async {
+                                                await pagePresetByStatus(
+                                                  context: context,
+                                                  order: order,
+                                                  user: user,
+                                                ).then((page) {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (context) => page,
+                                                    ),
+                                                  );
+                                                });
+                                              }
+                                                  : () async {
+                                                bool apply = applied(
+                                                  order.applicantsId,
+                                                  user.id,
+                                                );
+                                                bool cancelledDeal = cannotApply(
+                                                  order.cancelRecord,
+                                                  order.cancelApplicantsId,
+                                                  user.id,
+                                                );
+                                                context.loaderOverlay.show();
+                                                await Order.viewDeal(
+                                                  order: order,
+                                                  context: context,
+                                                ).then((deal) {
+                                                  if (deal != null) {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (context) => ViewOrderScreen(
+                                                          enableShare: true,
+                                                          order: deal,
+                                                          floatingButtonColor:
+                                                          apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                                                          reportable: true,
+                                                          floatingButtonText: apply
+                                                              ? Text(
+                                                            L10n.of(context)!.applied,
+                                                            style: TextStyle(
+                                                              color: AppColor.paragraph.withOpacity(0.5),
+                                                              fontSize: 14,
+                                                            ),
+                                                          )
+                                                              : cancelledDeal
+                                                              ? Text(
+                                                            L10n.of(context)!.cannotApply,
+                                                            style: TextStyle(
+                                                              color: AppColor.paragraph.withOpacity(0.5),
+                                                              fontSize: 14,
+                                                            ),
+                                                          )
+                                                              : Text(
+                                                            L10n.of(context)!.apply,
+                                                            style: const TextStyle(
+                                                              color: Colors.white,
+                                                              fontSize: 14,
                                                             ),
                                                           ),
-                                                        );
-                                                      }
-                                                      context.loaderOverlay.hide();
-                                                    });
-                                                  },
-                                          );
+                                                          floatingButtonAction: apply || cancelledDeal
+                                                              ? () {}
+                                                              : () async {
+                                                            await user.updateUserStatus();
+                                                            if (!context.mounted) return;
+                                                            if (!user.active) {
+                                                              genericDialog(
+                                                                context: context,
+                                                                title: L10n.of(context)!.cannotApply2,
+                                                                msg: L10n.of(context)!.inactiveUser,
+                                                              );
+                                                              return;
+                                                            }
+                                                            if (!user.isLoggedIn) {
+                                                              Navigator.of(context).push(
+                                                                MaterialPageRoute(
+                                                                  builder: (context) => const AuthenticationScreen(),
+                                                                ),
+                                                              );
+                                                              return;
+                                                            }
+                                                            applyConfirmationDialog(
+                                                              context: context,
+                                                              order: order,
+                                                            );
+                                                          },
+                                                          btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                  context.loaderOverlay.hide();
+                                                });
+                                              },
+                                            );
+                                          }else{
+                                            MysteryDeal deal = _orders[index];
+                                            return MysteryDealRecord(deal: deal,
+                                              showBorder: true,
+                                            onTap:()async{ _mysteryOnTap(context, deal);},);
+                                          }
                                         },
                                       ),
                           ),
@@ -1371,5 +1385,69 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         ),
       ),
     );
+  }
+
+  Future<void> _mysteryOnTap(BuildContext context, MysteryDeal deal) async{
+    final isOwner = deal.owner?.id == user.id;
+    if(isOwner){
+      final bool hasApplied = deal.applicationsCount > 0;
+      context.loaderOverlay.show();
+      /*Navigator.of(context).push(MaterialPageRoute(
+                builder: (context) => MysteryApplicantsScreen(
+                      deal: deal,
+                    )));*/
+      final newDealFuture = MysteryApi.getMysteryDetails(id: deal.id);
+      final favoriteFuture =  MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+      final favorite = await favoriteFuture;
+      final newDeal = await newDealFuture;
+      if(context.mounted && newDeal != null){
+        context.loaderOverlay.hide();
+        Navigator.of(context).push(MaterialPageRoute(
+            builder: (context) => ViewMysteryScreen(
+              deal: newDeal,
+              initFavorite: favorite,
+              customButtonText: hasApplied
+                  ? L10n.of(context)!
+                  .application(deal.applicationsCount)
+                  : L10n.of(context)!.unpublish,
+              customButtonColor: Colors.red,
+              customOnPressed: hasApplied
+                  ? () {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) =>
+                        MysteryApplicationSelectionScreen(
+                          deal: deal,
+                        )));
+              }
+                  : () {
+                showUnpublishDealDialog(
+                    deal: deal, context: context);
+              },
+            )));
+      }
+    }else{
+      try {
+        context.loaderOverlay.show();
+        final newDealFuture = MysteryApi.getMysteryDetails(id: deal.id);
+        bool favorite = false;
+        if(user.isLoggedIn){
+          final favoriteFuture = MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+          favorite = await favoriteFuture;
+        }
+        final newDeal = await newDealFuture;
+        if (newDeal != null && context.mounted ) {
+          context.loaderOverlay.hide();
+          if(newDeal.statusId == MysteryDealStatus.post.id) {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => ViewMysteryScreen(deal: newDeal, initFavorite: favorite, reportable: true,)),
+            );
+          }else{
+            genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemRemoved);
+          }
+        }
+      } finally {
+        if (context.mounted) context.loaderOverlay.hide();
+      }
+    }
   }
 }

@@ -17,6 +17,7 @@ import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../services/push_notification_service.dart';
 import '../utils/common.dart';
+import '../utils/deal_factory.dart';
 import '../utils/fileio.dart';
 
 import '../utils/misc.dart';
@@ -377,6 +378,29 @@ class User {
         return null;
       }
     } catch (e) {
+      return null;
+    }
+  }
+
+  static Future<PaginatedData<List<dynamic>>?> fetchUserOrderHistory({required int page, required int userId}) async{
+    try{
+      final queries = {
+        'page': page.toString(),
+        'user_id': userId.toString()
+      };
+      var res = await Api().get(path: 'api/user/deals', queries: queries);
+      if(res?.success ?? false){
+        final dealsData = res!.data!['deals'];
+        final List<dynamic> mixedList = [
+          for (var item in dealsData['data']) DealFactory.fromJson(item)
+        ];
+        return PaginatedData.fromDealResponse(dealsData, mixedList);
+      }else{
+        _logger.e(res?.message);
+        return null;
+      }
+    }catch(e){
+      _logger.e(e.toString(), error: e);
       return null;
     }
   }

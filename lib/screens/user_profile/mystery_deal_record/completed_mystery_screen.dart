@@ -467,7 +467,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                             ],
                           ),
                         ),
-                      MysteryOrderDetailCard(order: widget.order),
+                      MysteryOrderDetailCard(order: widget.order, isPublisher: widget.order.owner?.id == user.id),
                     ],
                   ),
                 ),

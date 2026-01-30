@@ -426,7 +426,9 @@ class CancelledMysteryScreen extends StatelessWidget {
                             ? L10n.of(context)!.mysteryDetail
                             : L10n.of(context)!.serviceDetail,
                     child: order != null
-                        ? MysteryOrderDetailCard(order: order!)
+                        ? MysteryOrderDetailCard(
+                            order: order!,
+                            isPublisher: order!.owner?.id == user.id)
                         : Container(),
                   ),
                 ],

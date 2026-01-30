@@ -4079,6 +4079,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple projects, etc.), please go to [Service (Sell Time)] to create an exclusive service order. '**
   String get mysteryPostTip;
+
+  /// No description provided for @favoriteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Success'**
+  String get favoriteSuccess;
+
+  /// No description provided for @favoriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Failed'**
+  String get favoriteFailed;
+
+  /// No description provided for @unFavoriteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'unFavorite Success'**
+  String get unFavoriteSuccess;
+
+  /// No description provided for @unFavoriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'unFavorite Failed'**
+  String get unFavoriteFailed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

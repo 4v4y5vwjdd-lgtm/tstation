@@ -649,6 +649,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           ),
                           child: MysteryOrderDetailCard(
                              order: widget.order,
+                            isPublisher: !widget.isApplicant,
                           ),
                         ),
                         const SizedBox(

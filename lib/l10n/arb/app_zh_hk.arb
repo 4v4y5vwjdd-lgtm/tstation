@@ -460,7 +460,7 @@
   "cannotPublish": "無法發佈任務",
   "all2": "全",
   "popularTags": "熱門標籤",
-  "buyTime": "任務(買时间)",
+  "buyTime": "任務(買時間)",
   "sellMystery": "服務(賣時間)",
   "sellMystery2": "發盲盒",
   "online": "綫上",
@@ -712,5 +712,9 @@
   "sendMessage": "發信息",
   "orderNotification": "訂單通知",
   "chatMessage": "聊天信息",
-  "mysteryPostTip": "每位用户僅可發佈一個盲盒。請認真填寫您的自我介紹，讓對方更好地瞭解您！ 如有其他需求（如提供服務、發佈多個項目等），歡迎前往【服務(賣時間)】創建專屬服務訂單。"
+  "mysteryPostTip": "每位用户僅可發佈一個盲盒。請認真填寫您的自我介紹，讓對方更好地瞭解您！ 如有其他需求（如提供服務、發佈多個項目等），歡迎前往【服務(賣時間)】創建專屬服務訂單。",
+  "favoriteSuccess": "收藏成功",
+  "favoriteFailed": "收藏失敗",
+  "unFavoriteSuccess": "取消收藏成功",
+  "unFavoriteFailed": "取消收藏失敗"
 }

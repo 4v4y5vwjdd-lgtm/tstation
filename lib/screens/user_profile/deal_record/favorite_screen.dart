@@ -345,7 +345,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                       child: Text(
                         L10n.of(context)!.serviceList,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
 
                         ),
                         softWrap: false,
@@ -356,7 +356,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                       child: Text(
                         L10n.of(context)!.missionList,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                         ),
                         softWrap: false,
                         overflow: TextOverflow.fade,

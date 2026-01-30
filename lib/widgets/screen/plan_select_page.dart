@@ -334,7 +334,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
   // 处理支付逻辑
   Future<void> _handlePayment(BuildContext context) async {
-    String countryCode = _phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '');
+    String countryCode = _phoneNumber.countryCode;
     String number = _phoneNumber.number;
     // 1. 获取用户选择的计划数据
     final Map<String, String> registerData = {

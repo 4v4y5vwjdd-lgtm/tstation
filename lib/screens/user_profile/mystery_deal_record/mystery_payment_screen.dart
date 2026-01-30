@@ -386,57 +386,6 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                             ),
                           ],
                         ),
-                        /*               const SizedBox(
-                          height: 10,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.serviceFee,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.title,
-                              ),
-                            ),
-                            Text(
-                              '\$${(widget.order.price * int.parse(Global.settings['commission_percentage']) / 100).toStringAsFixed(2)}',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
-                              ),
-                              strutStyle: const StrutStyle(
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.title,
-                          height: 25,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.totalAmount,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.title,
-                              ),
-                            ),
-                            Text(
-                              '\$${widget.order.price.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.title,
-                              ),
-                              strutStyle: const StrutStyle(
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),*/
                         const SizedBox(
                           height: 20,
                         ),

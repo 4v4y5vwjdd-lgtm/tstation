@@ -49,7 +49,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
       // 转换并更新 UI
       _handleIncomingMessage(data);
     });
-    _typeUser = types.User(id: _user.id!.toString());
+    _typeUser = types.User(id: _user.id!.toString(), firstName: _user.username);
     _chatStatus.setActiveChat(widget.type, widget.orderId);
     _loadHistory();
     NotificationHandler.readMessage(type: widget.type.name, orderId: widget.orderId);
@@ -98,12 +98,16 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
               messages: _messages,
               onSendPressed: _handleSend,
               user: _typeUser,
+              showUserNames: true,
               theme: DefaultChatTheme(
-                  primaryColor: AppColor.primary,
-                inputMargin: EdgeInsets.fromLTRB(10, 0, 10, MediaQuery.of(context).padding.bottom + 20),
+                primaryColor: AppColor.primary,
+                inputPadding: EdgeInsets.symmetric(vertical: 14),
+                inputMargin: EdgeInsets.fromLTRB(
+                    10, 0, 10, 20),
                 inputBorderRadius: BorderRadius.all(Radius.circular(30)),
               ),
-              l10n:  ChatL10nZhCN(inputPlaceholder: L10n.of(context)!.sendMessage),
+              l10n:
+                  ChatL10nZhCN(inputPlaceholder: L10n.of(context)!.sendMessage),
             ),
     );
   }

@@ -2095,6 +2095,18 @@ class L10nZh extends L10n {
 
   @override
   String get mysteryPostTip => '每位用户仅可发布一个盲盒。请认真填写您的自我介绍，让对方更好地了解您！如有其他需求（如提供服务、发布多个项目等），欢迎前往【服务(卖时间)】创建专属服务订单。';
+
+  @override
+  String get favoriteSuccess => '收藏成功';
+
+  @override
+  String get favoriteFailed => '收藏失败';
+
+  @override
+  String get unFavoriteSuccess => '取消收藏成功';
+
+  @override
+  String get unFavoriteFailed => '取消收藏失败';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3529,7 +3541,7 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
-  String get buyTime => '任務(買时间)';
+  String get buyTime => '任務(買時間)';
 
   @override
   String get sellMystery => '服務(賣時間)';
@@ -4185,4 +4197,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get mysteryPostTip => '每位用户僅可發佈一個盲盒。請認真填寫您的自我介紹，讓對方更好地瞭解您！ 如有其他需求（如提供服務、發佈多個項目等），歡迎前往【服務(賣時間)】創建專屬服務訂單。';
+
+  @override
+  String get favoriteSuccess => '收藏成功';
+
+  @override
+  String get favoriteFailed => '收藏失敗';
+
+  @override
+  String get unFavoriteSuccess => '取消收藏成功';
+
+  @override
+  String get unFavoriteFailed => '取消收藏失敗';
 }

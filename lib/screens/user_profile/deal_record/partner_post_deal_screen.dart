@@ -401,14 +401,15 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                                               )
                                             ],
                                           );
-                                        }else{
+                                        }else if(order is MysteryOrder){
                                           return Column(
                                             children: [
                                               InkWell(
                                                 onTap: () => _handleMysteryOrderTap(order),
                                                 // 抽取盲盒点击逻辑
                                                 child: MysteryOrderDetailCard(
-                                                    order: order),
+                                                    order: order,
+                                                  isPublisher: order.owner?.id == user.id,),
                                               )
                                             ],
                                           );

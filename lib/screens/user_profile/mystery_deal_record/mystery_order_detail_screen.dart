@@ -271,9 +271,9 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                             child: Divider(height: 1),
                           ),
                           _buildInfoRow(
-                            icon: Icons.account_circle,
-                            label: L10n.of(context)!.serviceForm,
-                            value: ServiceType.fromId( widget.order.serviceType).getLocalizedLabel(context)
+                              icon: Icons.account_circle,
+                              label: L10n.of(context)!.serviceForm,
+                              value: ServiceType.fromId( widget.order.serviceType).getLocalizedLabel(context)
                           ),
                         ],
                       ),
@@ -356,7 +356,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
           // 底部固定操作栏
           Positioned(
             bottom: 0,
-            child: Container(
+            child: SafeArea(child: Container(
               width: MediaQuery.of(context).size.width,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
@@ -468,7 +468,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                   ),
                 ],
               ),
-            ),
+            )),
           ),
         ],
       ),
