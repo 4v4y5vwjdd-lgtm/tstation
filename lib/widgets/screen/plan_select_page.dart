@@ -8,6 +8,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/definition.dart';
 import '../../enums/plan_mode.dart';
@@ -21,6 +22,7 @@ import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
 import 'otp_input_screen.dart';
+import 'pay_me_screen.dart';
 import 'paypal_payment_screen.dart';
 final _logger = GetIt.instance.get<Logger>();
 class PlanSelectionPage extends StatefulWidget {
@@ -325,6 +327,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               }
             } else if (selectedId == 0) {
               // 执行 AliPay 逻辑
+            }else if(selectedId == 6){
+              _handlePayMe(otpContext);
             }
           },
         ),
@@ -400,6 +404,95 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
           }else if(res == 'cancel'){
             if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
           }
+        }
+      } else {
+        _logger.e('后端创建订单失败: ${response?.message}');
+        if(context.mounted)_showSnackBar(L10n.of(context)!.createOrderError);
+      }
+    }catch(e){
+      _logger.e(e.toString());
+    }finally{
+      if(context.mounted)Navigator.of(context, rootNavigator: true).pop();
+    }
+
+  }
+
+  Future<void> _handlePayMe(BuildContext context) async{
+    String countryCode = _phoneNumber.countryCode;
+    String number = _phoneNumber.number;
+    final Map<String, String> registerData = {
+      'phone': widget.phone.number,
+      'countryCode': widget.phone.countryCode,
+      'type': _mode.getLocalizedLabel(context),
+      'price':  PlanMode.getPrice(_mode),
+      'referral_country': countryCode,
+      'referral_number': number
+    };
+    try{
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(color: Colors.white),
+                  const SizedBox(height: 15),
+                  Text(
+                    L10n.of(context)!.jumpPaymentPage,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final response = await Api().post(path: 'api/payme/order', queries: registerData);
+
+      if (response?.success ?? false) {
+        final data = response!.data!;
+        final String? approvalUrl = data['webLink'];
+        final String? orderId = data['order_id'];
+        _logger.d('url: $approvalUrl');
+        if (approvalUrl != null) {
+          if (!context.mounted) {
+            _logger.e('context is NULL ');
+            return;
+          }
+          Uri uri = Uri.parse(approvalUrl);
+          _logger.i(uri);
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+
+            // 5. 重要：因为跳出了 App，我们无法像 WebView 那样监听返回
+            // 所以这里直接进入轮询状态，检查后端订单是否变为“已支付”
+            _verifyPaymentStatus(orderId!);
+          } else {
+            AppToast.alert("Could not launch PayMe. Please ensure the App is installed.");
+          }
+         /* if(context.mounted)context.loaderOverlay.hide();
+          final res = await Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) => PayMeScreen(approvalUrl: approvalUrl),
+            ),
+          );
+          // 支付成功, 去后端查询是否成功,防止网络问题.
+          if(res == 'success'){
+            _verifyPaymentStatus(orderId!);
+          }else if(res == 'cancel'){
+            if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
+          }*/
         }
       } else {
         _logger.e('后端创建订单失败: ${response?.message}');

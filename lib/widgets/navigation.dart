@@ -16,6 +16,7 @@ import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
 import '../models/deal_notification.dart';
+import '../models/search_query.dart';
 import '../models/tag.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
@@ -26,6 +27,7 @@ import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/payment_method_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
+import '../screens/search/search_result_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/settings/setting_screen.dart';
 import '../screens/user_profile/deal_record/legal_document_page.dart';
@@ -499,7 +501,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   child: FloatingActionButton(
                     heroTag: null,
                     onPressed: () async {
-                      if (!_user.isLoggedIn) {
+                      /*if (!_user.isLoggedIn) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => const AuthenticationScreen(),
@@ -543,7 +545,15 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                             }
                           });
                         });
-                      }
+                      }*/
+                      final query = SearchQuery(
+                        sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
+                      );
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => SearchResultScreen(query: query),
+                        ),
+                      );
                     },
                     backgroundColor: Colors.transparent,
                     elevation: 0,
@@ -608,7 +618,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               BottomNavigationBarItem(
                 icon: Stack(
                   children: [
-                    Transform.translate(
+                    /*Transform.translate(
                       offset: const Offset(0, 18),
                       child: Text(
                         L10n.of(context)!.post,
@@ -617,7 +627,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           fontSize: 12,
                         ),
                       ),
-                    ),
+                    ),*/
                   ],
                 ),
                 label: '',
@@ -776,7 +786,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           // );
           break;
         case 2:
-          await _user.updateUserStatus();
+          /*await _user.updateUserStatus();
           if (!mounted) return;
           if (!_user.active) {
             genericDialog(
@@ -802,7 +812,15 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             } else {
               AppToast.info(res.message);
             }
-          });
+          });*/
+          final query = SearchQuery(
+            sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
+          );
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => SearchResultScreen(query: query),
+            ),
+          );
           return;
       }
 

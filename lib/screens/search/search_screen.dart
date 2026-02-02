@@ -438,33 +438,4 @@ class _SearchScreenState extends State<SearchScreen> {
 
   // 辅助样式和搜索跳转
   Widget _buildSectionTitle(String text) => Text(text, style: TextStyle(fontSize: 15, color: AppColor.title));
-  Widget _buildTitleStyle(String text) => Text(text, style: TextStyle(fontSize: 15, color: AppColor.title));
-
-  Widget _buildFloatingSearchButton() {
-    return Positioned(
-      key: floatingButtonKey,
-      bottom: 35,
-      child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.9,
-        child: FloatingActionButton.extended(
-          backgroundColor: AppColor.primary.withOpacity(0.8),
-          onPressed: () {
-            // 根据 _selectedType 传递不同的参数
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => SearchResultScreen(
-                  query: _query.copyWith(
-                    tags: Optional(_tags),
-                    keyword: Optional(_keywordContoller.text),
-                    // 这里可以根据 _selectedType 处理对应的状态过滤
-                  ),
-                ),
-              ),
-            );
-          },
-          label: Text(L10n.of(context)!.search, style: const TextStyle(color: Colors.white, fontSize: 16)),
-        ),
-      ),
-    );
-  }
 }
