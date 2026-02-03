@@ -67,23 +67,12 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
 Uri? _initUri;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  /// Singletons
-  _getIt.registerLazySingleton<Logger>(()=>Logger(
-    printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
-  ));
-  _getIt.registerSingleton<Logger>(
-    Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
-    instanceName: 'msgLogger',
-  );
-  // 初始化聊天状态
-  _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
-  _getIt.registerSingleton<LocalStorage>(LocalStorage());
 
-  // await initDeepLinks(); // 等待初始化完成
+  await initDeepLinks(); // 等待初始化完成
   final startTime = DateTime.now().millisecondsSinceEpoch;
 
   // 2. 初始化 Flutter Local Notifications
-  /*const AndroidInitializationSettings initializationSettingsAndroid =
+  const AndroidInitializationSettings initializationSettingsAndroid =
   AndroidInitializationSettings('@mipmap/ic_launcher');
 
   const InitializationSettings initializationSettings = InitializationSettings(
@@ -128,7 +117,7 @@ Future<void> main() async {
   );
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  await PushNotificationService.initialize();*/
+  await PushNotificationService.initialize();
 
   /// Init Google Map
   /*final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
@@ -137,7 +126,17 @@ Future<void> main() async {
     mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
   }*/
 
-
+  /// Singletons
+  _getIt.registerLazySingleton<Logger>(()=>Logger(
+    printer: PrettyPrinter(methodCount: 5, errorMethodCount: 5, lineLength: 100),
+  ));
+  _getIt.registerSingleton<Logger>(
+    Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
+    instanceName: 'msgLogger',
+  );
+  // 初始化聊天状态
+  _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
+  _getIt.registerSingleton<LocalStorage>(LocalStorage());
 
 
   final res = await Future.wait([
