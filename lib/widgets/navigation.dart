@@ -496,8 +496,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         floatingActionButton: keyboardIsOpened
             ? Container()
             : SizedBox(
-                height: 80,
-                width: 80,
+                height: 70,
+                width: 70,
                 child: FittedBox(
                   child: FloatingActionButton(
                     heroTag: null,
@@ -560,18 +560,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     elevation: 0,
                     child: Image.asset(
                       dotenv.env['APP_ICON']!,
-                      width: 80,
-                      height: 80,
+                      width: 70,
+                      height: 70,
                       errorBuilder: (context, error, stackTrace) => Image.asset(
                         'assets/images/icon_108x108.png',
-                        width: 80,
-                        height: 80,
+                        width: 70,
+                        height: 70,
                       ),
                     ),
                   ),
                 ),
               ),
-        floatingActionButtonLocation: const FixedCenterDocked(offset: 15),
+        floatingActionButtonLocation: const FixedCenterDocked(offset: 20),
         // body: pages[_currentIndex],
         body: IndexedStack(
           index: _currentIndex,
