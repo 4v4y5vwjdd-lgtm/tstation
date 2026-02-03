@@ -716,5 +716,6 @@
   "favoriteSuccess": "收藏成功",
   "favoriteFailed": "收藏失敗",
   "unFavoriteSuccess": "取消收藏成功",
-  "unFavoriteFailed": "取消收藏失敗"
+  "unFavoriteFailed": "取消收藏失敗",
+  "saveSuccess": "保存成功"
 }

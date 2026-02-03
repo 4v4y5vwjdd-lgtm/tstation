@@ -102,9 +102,9 @@ void handleDeepLink(Uri deepLink) async {
       AppToast.success("支付成功");
     }
     print('All Parameters: $queryParams');*/
+    await waitUntil(() => Global.initialized);
     final User user = _getIt.get<User>();
     final path = deepLink.path;
-    await waitUntil(() => Global.initialized);
     await WidgetsBinding.instance.endOfFrame;
     if (path.startsWith('/app/deal/')) {
       final dealId = path.split('/').last;

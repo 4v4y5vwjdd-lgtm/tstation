@@ -15,8 +15,8 @@ class PayMeScreen extends StatefulWidget {
   final String successUrl;
   final String cancelUrl;
   const PayMeScreen({super.key, required this.approvalUrl,
-    this.successUrl= '/payme/success-order',
-    this.cancelUrl = '/payme/cancel'});
+    this.successUrl= 'api/payme/success-order',
+    this.cancelUrl = 'api/payme/cancel'});
 
   @override
   State<PayMeScreen> createState() => _PayMeScreenState();

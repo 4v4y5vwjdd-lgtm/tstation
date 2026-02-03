@@ -4051,6 +4051,9 @@ class L10nZhHk extends L10nZh {
   String get postFailed => '發佈失敗';
 
   @override
+  String get saveSuccess => '保存成功';
+
+  @override
   String get notCompleteTip => '如接單者沒有完成任務，可申請沒有完成。';
 
   @override

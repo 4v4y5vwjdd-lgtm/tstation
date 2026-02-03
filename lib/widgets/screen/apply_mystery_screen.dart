@@ -1,13 +1,9 @@
-import 'dart:ffi';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:path/path.dart';
 
-import '../../config/definition.dart';
 import '../../enums/applicant_type.dart';
 import '../../enums/mystery_deal_status.dart';
 import '../../enums/service_type.dart';

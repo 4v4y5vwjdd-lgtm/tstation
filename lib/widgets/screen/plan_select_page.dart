@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
@@ -8,6 +9,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/definition.dart';
@@ -22,11 +24,15 @@ import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
 import 'otp_input_screen.dart';
+import 'pay_me_qr_scrreen.dart';
 import 'pay_me_screen.dart';
 import 'paypal_payment_screen.dart';
+
 final _logger = GetIt.instance.get<Logger>();
+
 class PlanSelectionPage extends StatefulWidget {
   final PhoneNumber phone;
+
   const PlanSelectionPage({super.key, required this.phone});
 
   @override
@@ -36,6 +42,7 @@ class PlanSelectionPage extends StatefulWidget {
 class _PlanSelectionPageState extends State<PlanSelectionPage> {
   // 记录选中的索引：0为普通，1为尊享
   PlanMode _mode = PlanMode.Vip;
+
 // 3 Paypal
   final TextEditingController _referrerController = TextEditingController();
   PhoneNumber _phoneNumber = PhoneNumber(
@@ -56,12 +63,14 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         leading: const BackButton(color: Colors.black),
         title: Text(dotenv.env['APP_NAME']!),
       ),
-      body: SafeArea(child: Padding(
+      body: SafeArea(
+          child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(child: SingleChildScrollView(
+            Expanded(
+                child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -90,7 +99,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         Expanded(
                           child: _buildCard(
                             title: PlanMode.Normal.getLocalizedLabel(context),
-                            price: formatPrice(int.parse(PlanMode.getPrice(PlanMode.Normal))),
+                            price: formatPrice(
+                                int.parse(PlanMode.getPrice(PlanMode.Normal))),
                             index: PlanMode.Normal.id,
                           ),
                         ),
@@ -99,7 +109,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         Expanded(
                           child: _buildCard(
                             title: PlanMode.Vip.getLocalizedLabel(context),
-                            price: formatPrice(int.parse(PlanMode.getPrice(PlanMode.Vip))),
+                            price: formatPrice(
+                                int.parse(PlanMode.getPrice(PlanMode.Vip))),
                             index: PlanMode.Vip.id,
                             isLimited: true, // 开启限时选购标签
                           ),
@@ -126,7 +137,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                           color: AppColor.primary,
                         ),
                         autofocus: false,
-                        invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
+                        invalidNumberMessage:
+                            L10n.of(context)!.invalidPhoneNumber,
                         initialCountryCode: AppLocalization.defaultCountry.code,
                         countries: AppLocalization.supportedCountries,
                         pickerDialogStyle: PickerDialogStyle(
@@ -161,7 +173,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                 ],
               ),
             )),
-            SizedBox(height: 50,),
+            SizedBox(
+              height: 50,
+            ),
             // 提交按钮
             SizedBox(
               width: double.infinity,
@@ -169,7 +183,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               child: ElevatedButton(
                 onPressed: () {
                   String selectedPlan = _mode.getLocalizedLabel(context);
-                  String price =  PlanMode.getPrice(_mode);
+                  String price = PlanMode.getPrice(_mode);
 
                   _showPaymentSelection(context, selectedPlan, price);
                 },
@@ -179,13 +193,15 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child:  Text(
+                child: Text(
                   L10n.of(context)!.tabled,
                   style: TextStyle(color: Colors.white, fontSize: 18),
                 ),
               ),
             ),
-            const SizedBox(height: 50,)
+            const SizedBox(
+              height: 50,
+            )
           ],
         ),
       )),
@@ -257,7 +273,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                     child: Stack(
                       children: [
                         Positioned(
-                          top: 10,  // 调整这个值来控制标签距离顶角的远近
+                          top: 10, // 调整这个值来控制标签距离顶角的远近
                           right: -25, // 调整这个值控制标签横跨的长度
                           child: Transform.rotate(
                             angle: 0.785, // 45度弧度 (pi/4)
@@ -265,7 +281,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                               color: primaryRed,
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               width: 100, // 足够长以覆盖角落
-                              child:  Text(
+                              child: Text(
                                 L10n.of(context)!.limitTime,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -289,17 +305,21 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   // 弹出支付选择器的方法
-  void _showPaymentSelection(BuildContext context, String planTitle, String price) {
-    PaymentSelectionSheet.show(context: context, title: planTitle, price: price, onConfirm: (selectedId)async{
-      setState(() {
-      });
-      handleRegister(selectedId);
-    });
+  void _showPaymentSelection(
+      BuildContext context, String planTitle, String price) {
+    PaymentSelectionSheet.show(
+        context: context,
+        title: planTitle,
+        price: price,
+        onConfirm: (selectedId) async {
+          setState(() {});
+          handleRegister(selectedId);
+        });
   }
+
   // 处理注册支付
-  void handleRegister(int selectedId){
-    String countryCode = widget.phone.countryCode
-        .replaceAll(RegExp(r'\D'), '');
+  void handleRegister(int selectedId) {
+    String countryCode = widget.phone.countryCode.replaceAll(RegExp(r'\D'), '');
     String number = widget.phone.number;
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -320,14 +340,14 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             );
             return res_;
           },
-          onSuccess: (completedRes) async{
+          onSuccess: (completedRes) async {
             if (selectedId == 3) {
-              if(context.mounted){
+              if (context.mounted) {
                 _handlePayment(otpContext);
               }
             } else if (selectedId == 0) {
               // 执行 AliPay 逻辑
-            }else if(selectedId == 6){
+            } else if (selectedId == 6) {
               _handlePayMe(otpContext);
             }
           },
@@ -345,12 +365,12 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       'phone': widget.phone.number,
       'countryCode': widget.phone.countryCode,
       'type': _mode.getLocalizedLabel(context),
-      'price':  PlanMode.getPrice(_mode),
+      'price': PlanMode.getPrice(_mode),
       'referral_country': countryCode,
       'referral_number': number
     };
 
-    try{
+    try {
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -380,55 +400,58 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         ),
       );
       // 请求后端 PayPalController@createPayment
-      final response = await Api().get(path: '/paypal/create', queries: registerData);
+      final response =
+          await Api().get(path: '/paypal/create', queries: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
         final String? approvalUrl = data['approval_url'];
         final String? orderId = data['order_id'];
         _logger.d('url: $approvalUrl');
+
         if (approvalUrl != null) {
           if (!context.mounted) {
             _logger.e('context is NULL ');
             return;
           }
-          if(context.mounted)context.loaderOverlay.hide();
+          if (context.mounted) context.loaderOverlay.hide();
           final res = await Navigator.of(context).pushReplacement(
             MaterialPageRoute(
-              builder: (context) => PayPalPaymentScreen(approvalUrl: approvalUrl),
+              builder: (context) =>
+                  PayPalPaymentScreen(approvalUrl: approvalUrl),
             ),
           );
           // 支付成功, 去后端查询是否成功,防止网络问题.
-          if(res == 'success'){
+          if (res == 'success') {
             _verifyPaymentStatus(orderId!);
-          }else if(res == 'cancel'){
-            if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
+          } else if (res == 'cancel') {
+            if (context.mounted)
+              AppToast.alert(L10n.of(context)!.paymentCancel);
           }
         }
       } else {
         _logger.e('后端创建订单失败: ${response?.message}');
-        if(context.mounted)_showSnackBar(L10n.of(context)!.createOrderError);
+        if (context.mounted) _showSnackBar(L10n.of(context)!.createOrderError);
       }
-    }catch(e){
+    } catch (e) {
       _logger.e(e.toString());
-    }finally{
-      if(context.mounted)Navigator.of(context, rootNavigator: true).pop();
+    } finally {
+      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
     }
-
   }
 
-  Future<void> _handlePayMe(BuildContext context) async{
+  Future<void> _handlePayMe(BuildContext context) async {
     String countryCode = _phoneNumber.countryCode;
     String number = _phoneNumber.number;
     final Map<String, String> registerData = {
       'phone': widget.phone.number,
       'countryCode': widget.phone.countryCode,
       'type': _mode.getLocalizedLabel(context),
-      'price':  PlanMode.getPrice(_mode),
+      'price': PlanMode.getPrice(_mode),
       'referral_country': countryCode,
       'referral_number': number
     };
-    try{
+    try {
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -457,8 +480,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
           ),
         ),
       );
-
-      final response = await Api().post(path: 'api/payme/order', queries: registerData);
+      // context.loaderOverlay.show();
+      final response =
+          await Api().post(path: 'api/payme/order', queries: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
@@ -470,9 +494,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             _logger.e('context is NULL ');
             return;
           }
-          Uri uri = Uri.parse(approvalUrl);
-          _logger.i(uri);
-          if (await canLaunchUrl(uri)) {
+          // Uri uri = Uri.parse(approvalUrl);
+          // _logger.i(uri);
+          /*if (await canLaunchUrl(uri)) {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
 
             // 5. 重要：因为跳出了 App，我们无法像 WebView 那样监听返回
@@ -480,41 +504,58 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             _verifyPaymentStatus(orderId!);
           } else {
             AppToast.alert("Could not launch PayMe. Please ensure the App is installed.");
-          }
-         /* if(context.mounted)context.loaderOverlay.hide();
+          }*/
+          /*if (context.mounted) context.loaderOverlay.hide();
           final res = await Navigator.of(context).pushReplacement(
             MaterialPageRoute(
               builder: (context) => PayMeScreen(approvalUrl: approvalUrl),
             ),
           );
           // 支付成功, 去后端查询是否成功,防止网络问题.
-          if(res == 'success'){
+          if (res == 'success') {
             _verifyPaymentStatus(orderId!);
-          }else if(res == 'cancel'){
-            if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
+          } else if (res == 'cancel') {
+            if (context.mounted) {
+              AppToast.alert(L10n.of(context)!.paymentCancel);
+            }
           }*/
+          // if (context.mounted) context.loaderOverlay.hide();
+          if (kIsWeb) {
+           /* if (!context.mounted) return;
+            _logger.d('后端创建订单失败: ${response?.message}');
+            final res = await Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => PayMeQrPage(approvalUrl: approvalUrl, orderId: orderId!,),
+              ),
+            );*/
+            launchUrl(
+              Uri.parse(approvalUrl),
+              webOnlyWindowName: '_self',
+            );
+          }
+
         }
       } else {
         _logger.e('后端创建订单失败: ${response?.message}');
-        if(context.mounted)_showSnackBar(L10n.of(context)!.createOrderError);
+        if (context.mounted) _showSnackBar(L10n.of(context)!.createOrderError);
       }
-    }catch(e){
+    } catch (e) {
       _logger.e(e.toString());
-    }finally{
-      if(context.mounted)Navigator.of(context, rootNavigator: true).pop();
+    } finally {
+      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
     }
-
   }
 
   void _verifyPaymentStatus(String orderId) {
     context.loaderOverlay.show(
-      widgetBuilder: (progress) =>  Center(
+      widgetBuilder: (progress) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(color: Colors.white),
             SizedBox(height: 15),
-            Text(L10n.of(context)!.syncingPayment, style: TextStyle(color: Colors.white)),
+            Text(L10n.of(context)!.syncingPayment,
+                style: TextStyle(color: Colors.white)),
           ],
         ),
       ),
@@ -527,7 +568,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       // 如果轮询超过 1 分钟 (20次)，停止
       if (timerCount > 20) {
         timer.cancel();
-        if(mounted){
+        if (mounted) {
           context.loaderOverlay.hide();
           AppToast.alert(L10n.of(context)!.paymentProcessed);
         }
@@ -544,23 +585,24 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         if (checkRes?.success ?? false) {
           timer.cancel();
 
-          if(mounted)context.loaderOverlay.hide();
+          if (mounted) context.loaderOverlay.hide();
 
           // 保存 Token 自动登录
           String token = checkRes!.data!['token'];
           //存储 token
           GetIt.instance.get<User>().login(token: token);
-          if(mounted)AppToast.success(L10n.of(context)!.paymentSuccessTip);
+          if (mounted) AppToast.success(L10n.of(context)!.paymentSuccessTip);
 
           // 跳转到设置密码
           if (mounted) {
             Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (context) => const RegisterPwdScreen()),
-                  (route) => false,
+              MaterialPageRoute(
+                  builder: (context) => const RegisterPwdScreen()),
+              (route) => false,
             );
           }
-        }else{
-          if(mounted)AppToast.alert(L10n.of(context)!.paymentFailed);
+        } else {
+          if (mounted) AppToast.alert(L10n.of(context)!.paymentFailed);
           _logger.e(checkRes?.message);
         }
       } catch (e) {
@@ -571,6 +613,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
 // 辅助方法：显示提示
   void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }

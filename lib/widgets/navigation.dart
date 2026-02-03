@@ -40,6 +40,7 @@ import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
 import 'appbar.dart';
+import 'fixed_center_docked.dart';
 import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -495,8 +496,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         floatingActionButton: keyboardIsOpened
             ? Container()
             : SizedBox(
-                height: 60,
-                width: 60,
+                height: 80,
+                width: 80,
                 child: FittedBox(
                   child: FloatingActionButton(
                     heroTag: null,
@@ -559,18 +560,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     elevation: 0,
                     child: Image.asset(
                       dotenv.env['APP_ICON']!,
-                      width: 50,
-                      height: 50,
+                      width: 80,
+                      height: 80,
                       errorBuilder: (context, error, stackTrace) => Image.asset(
                         'assets/images/icon_108x108.png',
-                        width: 50,
-                        height: 50,
+                        width: 80,
+                        height: 80,
                       ),
                     ),
                   ),
                 ),
               ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButtonLocation: const FixedCenterDocked(offset: 15),
         // body: pages[_currentIndex],
         body: IndexedStack(
           index: _currentIndex,
@@ -616,20 +617,17 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 label: L10n.of(context)!.search,
               ),
               BottomNavigationBarItem(
-                icon: Stack(
-                  children: [
-                    /*Transform.translate(
-                      offset: const Offset(0, 18),
-                      child: Text(
-                        L10n.of(context)!.post,
-                        style: TextStyle(
-                          color: AppColor.secondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),*/
-                  ],
-                ),
+                icon: SizedBox()/*Image.asset(
+                  dotenv.env['APP_ICON']!,
+                  height: 50,
+                  width: 50,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Image.asset(
+                    'assets/images/icon_108x108.png',
+                    height: 50,
+                    width: 50,
+                  ),
+                )*/,
                 label: '',
               ),
               BottomNavigationBarItem(
