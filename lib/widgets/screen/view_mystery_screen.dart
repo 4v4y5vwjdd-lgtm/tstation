@@ -88,9 +88,6 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
       setState(() {
         popupMenuButtons = [
           if(widget.customOnPressed == null)...[
-            const PopupMenuDivider(
-              height: 5,
-            ),
             PopupMenuItem(
               value: 0,
               onTap: () async {
@@ -139,9 +136,6 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
             ),
           ],
           if (widget.customOnPressed != null) ...[
-            const PopupMenuDivider(
-              height: 5,
-            ),
             PopupMenuItem(
               value: 1,
               onTap: () {

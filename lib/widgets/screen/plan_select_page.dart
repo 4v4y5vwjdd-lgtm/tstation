@@ -505,20 +505,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
           } else {
             AppToast.alert("Could not launch PayMe. Please ensure the App is installed.");
           }*/
-          /*if (context.mounted) context.loaderOverlay.hide();
-          final res = await Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => PayMeScreen(approvalUrl: approvalUrl),
-            ),
-          );
-          // 支付成功, 去后端查询是否成功,防止网络问题.
-          if (res == 'success') {
-            _verifyPaymentStatus(orderId!);
-          } else if (res == 'cancel') {
-            if (context.mounted) {
-              AppToast.alert(L10n.of(context)!.paymentCancel);
-            }
-          }*/
+
           // if (context.mounted) context.loaderOverlay.hide();
           if (kIsWeb) {
            /* if (!context.mounted) return;
@@ -532,6 +519,21 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               Uri.parse(approvalUrl),
               webOnlyWindowName: '_self',
             );
+          }else{
+            if (context.mounted) context.loaderOverlay.hide();
+            final res = await Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => PayMeScreen(approvalUrl: approvalUrl),
+              ),
+            );
+            // 支付成功, 去后端查询是否成功,防止网络问题.
+            if (res == 'success') {
+              _verifyPaymentStatus(orderId!);
+            } else if (res == 'cancel') {
+              if (context.mounted) {
+                AppToast.alert(L10n.of(context)!.paymentCancel);
+              }
+            }
           }
 
         }

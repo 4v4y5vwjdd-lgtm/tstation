@@ -61,8 +61,8 @@ class _FavoriteScreenState extends State<FavoriteScreen>
   final ScrollController _scrollController = ScrollController();
   bool canScroll = true;
 
-  bool _mysteryInitialized = false; // 盲盒是否初始化加载过
-  bool _orderInitialized = false; // 任务是否初始化加载过
+  bool _mysteryInitialized = false;
+  bool _orderInitialized = false;
   final List<MysteryDeal> _mysteryOrders = [];
   final List<MysteryDeal> _inactiveMystery = [];
   bool canScrollMystery = true;
@@ -182,11 +182,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
       }
       _response = response;
       if (_response != null) _orders.addAll(_response!.data);
-      setState(() {
-        _page++;
-        _isFetching = false;
-        _orderInitialized = true;
-      });
+      _page++;
       for (var order in _orders) {
         if (order.statusId != 12 ||
             (order.verify != VerifyStatus.pending &&
@@ -214,6 +210,14 @@ class _FavoriteScreenState extends State<FavoriteScreen>
       print(e);
       print(s);
       if (mounted) AppToast.warn(L10n.of(context)!.noResult);
+    }finally{
+      if (mounted) {
+        setState(() {
+          _isFetching = false;
+          _orderInitialized = true;
+
+        });
+      }
     }
   }
 

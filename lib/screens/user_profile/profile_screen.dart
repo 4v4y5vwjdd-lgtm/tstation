@@ -232,11 +232,11 @@ class UserProfileScreenState extends State<UserProfileScreen>
   }
 
   Future<void> updateMysteryCount() async {
+    _logger.d('updateMysteryCount');
     Map<MysteryDealStatus, int> newCount = {};
     Map<MysteryOrderStatus, int> newOrderCount = {};
     Map<MysteryOrderStatus, int> newMOrderCount = {};
     Map<String, dynamic> dealCount = {};
-    // 并行更新,同时避免一个请求失败,其他的都请求失败.
     await Future.wait([
       // 更新发布盲盒各个状态数量
       () async {
@@ -1981,805 +1981,990 @@ class UserProfileScreenState extends State<UserProfileScreen>
                         await fetchData();
                       }),
                       // 评级记录
-                      RefreshIndicator(child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child:  Column(
-                          children: [
-                            Container(
-                              decoration: roundedBoxWithShadow,
-                              margin: const EdgeInsets.all(15),
-                              child: Column(
-                                children: [
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-                                  IntrinsicHeight(
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(top: 6.0),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment
-                                            .spaceEvenly,
-                                        children: [
-                                          Text.rich(
-                                            TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: AppLocalization
-                                                      .currentLocale ==
-                                                      SupportedLocale.en
-                                                      ? '${L10n.of(context)!
-                                                      .buyTime2.split(' ')[0]}\n'
-                                                      : '${L10n.of(context)!
-                                                      .buyTime2.substring(
-                                                      0, 1)}\n',
-                                                  style: TextStyle(
-                                                    fontSize: 22,
-                                                    color: AppColor.primary,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: AppLocalization
-                                                      .currentLocale ==
-                                                      SupportedLocale.en
-                                                      ? L10n.of(context)!.buyTime2
-                                                      .split(' ')[1]
-                                                      : L10n.of(context)!.buyTime2
-                                                      .substring(1),
-                                                  style: TextStyle(
-                                                    fontSize: 15,
-                                                    color: AppColor.primary,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) =>
-                                                      RatingRecordsScreen(
-                                                        tabIndex: 0,
-                                                        userId: _user.id!,
-                                                        isPost: true,
-                                                      ),
-                                                ),
-                                              );
-                                            },
-                                            child: Column(
-                                              children: [
-                                                Text(
-                                                  '${!isFetching
-                                                      ? countEstimate(
-                                                      score['create']['good'])
-                                                      : 0}',
-                                                  style: TextStyle(
-                                                    color: AppColor.secondary,
-                                                    fontSize: 20,
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                  height: 3,
-                                                ),
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                    color: AppColor.primary,
-                                                    borderRadius: BorderRadius
-                                                        .circular(5),
-                                                  ),
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 8, vertical: 3),
-                                                  child: Text(
-                                                    L10n.of(context)!.good,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          VerticalDivider(
-                                            thickness: 0.5,
-                                            indent: 15,
-                                            endIndent: 15,
-                                            color: AppColor.paragraph.withOpacity(
-                                                0.7),
-                                            width: 0,
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) =>
-                                                      RatingRecordsScreen(
-                                                        tabIndex: 1,
-                                                        userId: _user.id!,
-                                                        isPost: true,
-                                                      ),
-                                                ),
-                                              );
-                                            },
-                                            child: Column(
-                                              children: [
-                                                Text(
-                                                  '${!isFetching
-                                                      ? countEstimate(
-                                                      score['create']['mid'])
-                                                      : 0}',
-                                                  style: TextStyle(
-                                                    color: AppColor.secondary,
-                                                    fontSize: 20,
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                  height: 3,
-                                                ),
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                    color: AppColor.primary,
-                                                    borderRadius: BorderRadius
-                                                        .circular(5),
-                                                  ),
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 8, vertical: 3),
-                                                  child: Text(
-                                                    L10n.of(context)!.mid,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          VerticalDivider(
-                                            thickness: 0.5,
-                                            indent: 15,
-                                            endIndent: 15,
-                                            color: AppColor.paragraph.withOpacity(
-                                                0.7),
-                                            width: 0,
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) =>
-                                                      RatingRecordsScreen(
-                                                        tabIndex: 2,
-                                                        userId: _user.id!,
-                                                        isPost: true,
-                                                      ),
-                                                ),
-                                              );
-                                            },
-                                            child: Column(
-                                              children: [
-                                                Text(
-                                                  '${!isFetching
-                                                      ? countEstimate(
-                                                      score['create']['bad'])
-                                                      : 0}',
-                                                  style: TextStyle(
-                                                    color: AppColor.secondary,
-                                                    fontSize: 20,
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                  height: 3,
-                                                ),
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                    color: AppColor.primary,
-                                                    borderRadius: BorderRadius
-                                                        .circular(5),
-                                                  ),
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 8, vertical: 3),
-                                                  child: Text(
-                                                    L10n.of(context)!.bad,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-                                  SizedBox(
-                                    width: MediaQuery
-                                        .of(context)
-                                        .size
-                                        .width,
-                                    child: !isFetching
-                                        ? Row(
-                                      mainAxisAlignment: MainAxisAlignment
-                                          .spaceEvenly,
-                                      children: [
-                                        for (int i = 0; i <
-                                            postCriteria.length; i++)
-                                          SizedBox(
-                                            width: MediaQuery
-                                                .of(context)
-                                                .size
-                                                .width * 0.2,
-                                            child: Text(
-                                              '${score['create']['c${i +
-                                                  1}']}\n${postCriteria[i]}',
-                                              style: TextStyle(
-                                                fontSize:
-                                                AppLocalization.currentLocale ==
-                                                    SupportedLocale.en ? 13 : 14,
-                                                color: AppColor.paragraph,
-                                              ),
-                                              textAlign: TextAlign.center,
-                                              maxLines: 3,
-                                            ),
-                                          ),
-                                      ],
-                                    )
-                                        : Container(),
-                                  ),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment
-                                        .spaceEvenly,
+                      RefreshIndicator(
+                                child: SingleChildScrollView(
+                                  physics:
+                                  const AlwaysScrollableScrollPhysics(),
+                                  child: Column(
                                     children: [
                                       Container(
-                                        margin: const EdgeInsets.only(top: 10),
-                                        width: MediaQuery
-                                            .of(context)
-                                            .size
-                                            .width * 0.4,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: AppColor.primary,
-                                          ),
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    PartnerPostDealScreen(
-                                                      tabIndex: 0,
-                                                      partnerId: _user.id!,
+                                        decoration: roundedBoxWithShadow,
+                                        margin: const EdgeInsets.all(15),
+                                        child: Column(
+                                          children: [
+                                            const SizedBox(
+                                              height: 10,
+                                            ),
+                                            IntrinsicHeight(
+                                              child: Padding(
+                                                padding:
+                                                const EdgeInsets.only(
+                                                    top: 6.0),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceEvenly,
+                                                  children: [
+                                                    Text.rich(
+                                                      TextSpan(
+                                                        children: [
+                                                          TextSpan(
+                                                            text: AppLocalization
+                                                                .currentLocale ==
+                                                                SupportedLocale
+                                                                    .en
+                                                                ? '${L10n.of(context)!.buyTime2.split(' ')[0]}\n'
+                                                                : '${L10n.of(context)!.buyTime2.substring(0, 1)}\n',
+                                                            style: TextStyle(
+                                                              fontSize: 22,
+                                                              color: AppColor
+                                                                  .primary,
+                                                            ),
+                                                          ),
+                                                          TextSpan(
+                                                            text: AppLocalization
+                                                                .currentLocale ==
+                                                                SupportedLocale
+                                                                    .en
+                                                                ? L10n.of(context)!
+                                                                .buyTime2
+                                                                .split(
+                                                                ' ')[
+                                                            1]
+                                                                : L10n.of(
+                                                                context)!
+                                                                .buyTime2
+                                                                .substring(
+                                                                1),
+                                                            style: TextStyle(
+                                                              fontSize: 15,
+                                                              color: AppColor
+                                                                  .primary,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      textAlign:
+                                                      TextAlign.center,
                                                     ),
-                                              ),
-                                            );
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                '${L10n.of(context)!
-                                                    .completedDeal2} ',
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.primary,
+                                                    TextButton(
+                                                      onPressed: () {
+                                                        Navigator.of(context)
+                                                            .push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) =>
+                                                                RatingRecordsScreen(
+                                                                  tabIndex: 0,
+                                                                  userId:
+                                                                  _user.id!,
+                                                                  isPost: true,
+                                                                ),
+                                                          ),
+                                                        );
+                                                      },
+                                                      child: Column(
+                                                        children: [
+                                                          Text(
+                                                            '${!isFetching ? countEstimate(score['create']['good']) : 0}',
+                                                            style: TextStyle(
+                                                              color: AppColor
+                                                                  .secondary,
+                                                              fontSize: 20,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(
+                                                            height: 3,
+                                                          ),
+                                                          Container(
+                                                            decoration:
+                                                            BoxDecoration(
+                                                              color: AppColor
+                                                                  .primary,
+                                                              borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                                  5),
+                                                            ),
+                                                            padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal:
+                                                                8,
+                                                                vertical:
+                                                                3),
+                                                            child: Text(
+                                                              L10n.of(context)!
+                                                                  .good,
+                                                              style:
+                                                              const TextStyle(
+                                                                color: Colors
+                                                                    .white,
+                                                                fontSize: 13,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    VerticalDivider(
+                                                      thickness: 0.5,
+                                                      indent: 15,
+                                                      endIndent: 15,
+                                                      color: AppColor
+                                                          .paragraph
+                                                          .withOpacity(0.7),
+                                                      width: 0,
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: () {
+                                                        Navigator.of(context)
+                                                            .push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) =>
+                                                                RatingRecordsScreen(
+                                                                  tabIndex: 1,
+                                                                  userId:
+                                                                  _user.id!,
+                                                                  isPost: true,
+                                                                ),
+                                                          ),
+                                                        );
+                                                      },
+                                                      child: Column(
+                                                        children: [
+                                                          Text(
+                                                            '${!isFetching ? countEstimate(score['create']['mid']) : 0}',
+                                                            style: TextStyle(
+                                                              color: AppColor
+                                                                  .secondary,
+                                                              fontSize: 20,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(
+                                                            height: 3,
+                                                          ),
+                                                          Container(
+                                                            decoration:
+                                                            BoxDecoration(
+                                                              color: AppColor
+                                                                  .primary,
+                                                              borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                                  5),
+                                                            ),
+                                                            padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal:
+                                                                8,
+                                                                vertical:
+                                                                3),
+                                                            child: Text(
+                                                              L10n.of(context)!
+                                                                  .mid,
+                                                              style:
+                                                              const TextStyle(
+                                                                color: Colors
+                                                                    .white,
+                                                                fontSize: 13,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    VerticalDivider(
+                                                      thickness: 0.5,
+                                                      indent: 15,
+                                                      endIndent: 15,
+                                                      color: AppColor
+                                                          .paragraph
+                                                          .withOpacity(0.7),
+                                                      width: 0,
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: () {
+                                                        Navigator.of(context)
+                                                            .push(
+                                                          MaterialPageRoute(
+                                                            builder: (context) =>
+                                                                RatingRecordsScreen(
+                                                                  tabIndex: 2,
+                                                                  userId:
+                                                                  _user.id!,
+                                                                  isPost: true,
+                                                                ),
+                                                          ),
+                                                        );
+                                                      },
+                                                      child: Column(
+                                                        children: [
+                                                          Text(
+                                                            '${!isFetching ? countEstimate(score['create']['bad']) : 0}',
+                                                            style: TextStyle(
+                                                              color: AppColor
+                                                                  .secondary,
+                                                              fontSize: 20,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(
+                                                            height: 3,
+                                                          ),
+                                                          Container(
+                                                            decoration:
+                                                            BoxDecoration(
+                                                              color: AppColor
+                                                                  .primary,
+                                                              borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                                  5),
+                                                            ),
+                                                            padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal:
+                                                                8,
+                                                                vertical:
+                                                                3),
+                                                            child: Text(
+                                                              L10n.of(context)!
+                                                                  .bad,
+                                                              style:
+                                                              const TextStyle(
+                                                                color: Colors
+                                                                    .white,
+                                                                fontSize: 14,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
-                                              Text(
-                                                countEstimate(
-                                                    count['dealer_done'] ?? 0),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.secondary,
-                                                  fontWeight: FontWeight.w600,
+                                            ),
+                                            const SizedBox(
+                                              height: 10,
+                                            ),
+                                            SizedBox(
+                                              width: MediaQuery.of(context)
+                                                  .size
+                                                  .width,
+                                              child: !isFetching
+                                                  ? Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment
+                                                    .spaceEvenly,
+                                                children: [
+                                                  for (int i = 0;
+                                                  i <
+                                                      postCriteria
+                                                          .length;
+                                                  i++)
+                                                    SizedBox(
+                                                      width: MediaQuery.of(
+                                                          context)
+                                                          .size
+                                                          .width *
+                                                          0.2,
+                                                      child: Text(
+                                                        '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
+                                                        style:
+                                                        TextStyle(
+                                                          fontSize: AppLocalization
+                                                              .currentLocale ==
+                                                              SupportedLocale
+                                                                  .en
+                                                              ? 13
+                                                              : 14,
+                                                          color: AppColor
+                                                              .paragraph,
+                                                        ),
+                                                        textAlign:
+                                                        TextAlign
+                                                            .center,
+                                                        maxLines: 3,
+                                                      ),
+                                                    ),
+                                                ],
+                                              )
+                                                  : Container(),
+                                            ),
+                                            Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment
+                                                  .spaceEvenly,
+                                              children: [
+                                                Container(
+                                                  margin:
+                                                  const EdgeInsets.only(
+                                                      top: 10),
+                                                  width:
+                                                  MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                      0.4,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    borderRadius:
+                                                    BorderRadius.circular(
+                                                        5),
+                                                  ),
+                                                  child: TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              PartnerPostDealScreen(
+                                                                tabIndex: 0,
+                                                                partnerId:
+                                                                _user.id!,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    style:
+                                                    TextButton.styleFrom(
+                                                      padding:
+                                                      EdgeInsets.zero,
+                                                      tapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                      MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          '${L10n.of(context)!.completedDeal2} ',
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .primary,
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          countEstimate(count[
+                                                          'dealer_done'] ??
+                                                              0),
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .secondary,
+                                                            fontWeight:
+                                                            FontWeight
+                                                                .w600,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
+                                                Container(
+                                                  margin:
+                                                  const EdgeInsets.only(
+                                                      top: 10),
+                                                  width:
+                                                  MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                      0.4,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    borderRadius:
+                                                    BorderRadius.circular(
+                                                        5),
+                                                  ),
+                                                  child: TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              PartnerPostDealScreen(
+                                                                tabIndex: 1,
+                                                                partnerId:
+                                                                _user.id!,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    style:
+                                                    TextButton.styleFrom(
+                                                      padding:
+                                                      EdgeInsets.zero,
+                                                      tapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                      MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          '${L10n.of(context)!.cancelDeal2} ',
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .primary,
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          countEstimate(count[
+                                                          'dealer_cancel_dealing'] ??
+                                                              0),
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .secondary,
+                                                            fontWeight:
+                                                            FontWeight
+                                                                .w600,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                )
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              height: 10,
+                                            ),
+                                          ],
                                         ),
                                       ),
                                       Container(
-                                        margin: const EdgeInsets.only(top: 10),
-                                        width: MediaQuery
-                                            .of(context)
-                                            .size
-                                            .width * 0.4,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: AppColor.primary,
-                                          ),
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    PartnerPostDealScreen(
-                                                      tabIndex: 1,
-                                                      partnerId: _user.id!,
+                                        margin: const EdgeInsets.fromLTRB(
+                                            15, 0, 15, 15),
+                                        decoration: roundedBoxWithShadow,
+                                        child: Column(
+                                          children: [
+                                            const SizedBox(
+                                              height: 10,
+                                            ),
+                                            IntrinsicHeight(
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment
+                                                    .spaceEvenly,
+                                                children: [
+                                                  Text.rich(
+                                                    TextSpan(
+                                                      children: [
+                                                        TextSpan(
+                                                          text: AppLocalization
+                                                              .currentLocale ==
+                                                              SupportedLocale
+                                                                  .en
+                                                              ? '${L10n.of(context)!.takeTime.split(' ')[0]}\n'
+                                                              : '${L10n.of(context)!.takeTime.substring(0, 1)}\n',
+                                                          style: TextStyle(
+                                                            fontSize: 22,
+                                                            color: AppColor
+                                                                .primary,
+                                                          ),
+                                                        ),
+                                                        TextSpan(
+                                                          text: AppLocalization
+                                                              .currentLocale ==
+                                                              SupportedLocale
+                                                                  .en
+                                                              ? L10n.of(
+                                                              context)!
+                                                              .takeTime
+                                                              .split(
+                                                              ' ')[1]
+                                                              : L10n.of(
+                                                              context)!
+                                                              .takeTime
+                                                              .substring(
+                                                              1),
+                                                          style: TextStyle(
+                                                            fontSize: 15,
+                                                            color: AppColor
+                                                                .primary,
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
+                                                    textAlign:
+                                                    TextAlign.center,
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              RatingRecordsScreen(
+                                                                tabIndex: 0,
+                                                                userId: _user.id!,
+                                                                isPost: false,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Column(
+                                                      children: [
+                                                        Text(
+                                                          '${!isFetching ? countEstimate(score['accept']['good']) : 0}',
+                                                          style: TextStyle(
+                                                            color: AppColor
+                                                                .secondary,
+                                                            fontSize: 20,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 3,
+                                                        ),
+                                                        Container(
+                                                          decoration:
+                                                          BoxDecoration(
+                                                            color: AppColor
+                                                                .primary,
+                                                            borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                                5),
+                                                          ),
+                                                          padding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              horizontal:
+                                                              8,
+                                                              vertical:
+                                                              3),
+                                                          child: Text(
+                                                            L10n.of(context)!
+                                                                .good,
+                                                            style:
+                                                            const TextStyle(
+                                                              color: Colors
+                                                                  .white,
+                                                              fontSize: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  VerticalDivider(
+                                                    thickness: 0.5,
+                                                    indent: 15,
+                                                    endIndent: 15,
+                                                    color: AppColor.paragraph
+                                                        .withOpacity(0.7),
+                                                    width: 0,
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              RatingRecordsScreen(
+                                                                tabIndex: 1,
+                                                                userId: _user.id!,
+                                                                isPost: false,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Column(
+                                                      children: [
+                                                        Text(
+                                                          '${!isFetching ? countEstimate(score['accept']['mid']) : 0}',
+                                                          style: TextStyle(
+                                                            color: AppColor
+                                                                .secondary,
+                                                            fontSize: 20,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 3,
+                                                        ),
+                                                        Container(
+                                                          decoration:
+                                                          BoxDecoration(
+                                                            color: AppColor
+                                                                .primary,
+                                                            borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                                5),
+                                                          ),
+                                                          padding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              horizontal:
+                                                              8,
+                                                              vertical:
+                                                              3),
+                                                          child: Text(
+                                                            L10n.of(context)!
+                                                                .mid,
+                                                            style:
+                                                            const TextStyle(
+                                                              color: Colors
+                                                                  .white,
+                                                              fontSize: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  VerticalDivider(
+                                                    thickness: 0.5,
+                                                    indent: 15,
+                                                    endIndent: 15,
+                                                    color: AppColor.paragraph
+                                                        .withOpacity(0.7),
+                                                    width: 0,
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              RatingRecordsScreen(
+                                                                tabIndex: 2,
+                                                                userId: _user.id!,
+                                                                isPost: false,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Column(
+                                                      children: [
+                                                        Text(
+                                                          '${!isFetching ? countEstimate(score['accept']['bad']) : 0}',
+                                                          style: TextStyle(
+                                                            color: AppColor
+                                                                .secondary,
+                                                            fontSize: 20,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 3,
+                                                        ),
+                                                        Container(
+                                                          decoration:
+                                                          BoxDecoration(
+                                                            color: AppColor
+                                                                .primary,
+                                                            borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                                5),
+                                                          ),
+                                                          padding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              horizontal:
+                                                              8,
+                                                              vertical:
+                                                              3),
+                                                          child: Text(
+                                                            L10n.of(context)!
+                                                                .bad,
+                                                            style:
+                                                            const TextStyle(
+                                                              color: Colors
+                                                                  .white,
+                                                              fontSize: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                            );
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                '${L10n.of(context)!
-                                                    .cancelDeal2} ',
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.primary,
+                                            ),
+                                            const SizedBox(
+                                              height: 10,
+                                            ),
+                                            SizedBox(
+                                              width: MediaQuery.of(context)
+                                                  .size
+                                                  .width,
+                                              child: !isFetching
+                                                  ? Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment
+                                                    .spaceEvenly,
+                                                children: [
+                                                  for (int i = 0;
+                                                  i <
+                                                      doCriteria
+                                                          .length;
+                                                  i++)
+                                                    SizedBox(
+                                                      width: MediaQuery.of(
+                                                          context)
+                                                          .size
+                                                          .width *
+                                                          0.2,
+                                                      child: Text(
+                                                        '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
+                                                        style:
+                                                        TextStyle(
+                                                          fontSize: AppLocalization
+                                                              .currentLocale ==
+                                                              SupportedLocale
+                                                                  .en
+                                                              ? 13
+                                                              : 14,
+                                                          color: AppColor
+                                                              .paragraph,
+                                                        ),
+                                                        textAlign:
+                                                        TextAlign
+                                                            .center,
+                                                        maxLines: 3,
+                                                      ),
+                                                    ),
+                                                ],
+                                              )
+                                                  : Container(),
+                                            ),
+                                            Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment
+                                                  .spaceEvenly,
+                                              children: [
+                                                Container(
+                                                  margin: const EdgeInsets
+                                                      .symmetric(
+                                                      vertical: 10),
+                                                  width:
+                                                  MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                      0.26,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    borderRadius:
+                                                    BorderRadius.circular(
+                                                        5),
+                                                  ),
+                                                  child: TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              PartnerDoDealScreen(
+                                                                tabIndex: 0,
+                                                                partnerId:
+                                                                _user.id!,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    style:
+                                                    TextButton.styleFrom(
+                                                      padding:
+                                                      EdgeInsets.zero,
+                                                      tapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                      MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          '${L10n.of(context)!.completedDeal2} ',
+                                                          textAlign: TextAlign
+                                                              .center,
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .primary,
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          countEstimate(count[
+                                                          'doer_done'] ??
+                                                              0),
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .secondary,
+                                                            fontWeight:
+                                                            FontWeight
+                                                                .w600,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
                                                 ),
-                                              ),
-                                              Text(
-                                                countEstimate(
-                                                    count['dealer_cancel_dealing'] ??
-                                                        0),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.secondary,
-                                                  fontWeight: FontWeight.w600,
+                                                Container(
+                                                  margin: const EdgeInsets
+                                                      .symmetric(
+                                                      vertical: 10),
+                                                  width:
+                                                  MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                      0.26,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    borderRadius:
+                                                    BorderRadius.circular(
+                                                        5),
+                                                  ),
+                                                  child: TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              PartnerDoDealScreen(
+                                                                tabIndex: 1,
+                                                                partnerId:
+                                                                _user.id!,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    style:
+                                                    TextButton.styleFrom(
+                                                      padding:
+                                                      EdgeInsets.zero,
+                                                      tapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                      MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          '${L10n.of(context)!.failedDeal2} ',
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .primary,
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          countEstimate(count[
+                                                          'doer_fail'] ??
+                                                              0),
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .secondary,
+                                                            fontWeight:
+                                                            FontWeight
+                                                                .w600,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
+                                                Container(
+                                                  margin: const EdgeInsets
+                                                      .symmetric(
+                                                      vertical: 10),
+                                                  width:
+                                                  MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                      0.26,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                      color: AppColor.primary,
+                                                    ),
+                                                    borderRadius:
+                                                    BorderRadius.circular(
+                                                        5),
+                                                  ),
+                                                  child: TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .push(
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              PartnerDoDealScreen(
+                                                                tabIndex: 2,
+                                                                partnerId:
+                                                                _user.id!,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    style:
+                                                    TextButton.styleFrom(
+                                                      padding:
+                                                      EdgeInsets.zero,
+                                                      tapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                      MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          '${L10n.of(context)!.cancelDeal2} ',
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .primary,
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          countEstimate(count[
+                                                          'doer_cancel_dealing'] ??
+                                                              0),
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            color: AppColor
+                                                                .secondary,
+                                                            fontWeight:
+                                                            FontWeight
+                                                                .w600,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              height: 10,
+                                            ),
+                                          ],
                                         ),
                                       )
                                     ],
                                   ),
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              margin: const EdgeInsets.fromLTRB(15, 0, 15, 15),
-                              decoration: roundedBoxWithShadow,
-                              child: Column(
-                                children: [
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-                                  IntrinsicHeight(
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment
-                                          .spaceEvenly,
-                                      children: [
-                                        Text.rich(
-                                          TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: AppLocalization
-                                                    .currentLocale ==
-                                                    SupportedLocale.en
-                                                    ? '${L10n.of(context)!.takeTime
-                                                    .split(' ')[0]}\n'
-                                                    : '${L10n.of(context)!.takeTime
-                                                    .substring(0, 1)}\n',
-                                                style: TextStyle(
-                                                  fontSize: 22,
-                                                  color: AppColor.primary,
-                                                ),
-                                              ),
-                                              TextSpan(
-                                                text: AppLocalization
-                                                    .currentLocale ==
-                                                    SupportedLocale.en
-                                                    ? L10n.of(context)!.takeTime
-                                                    .split(' ')[1]
-                                                    : L10n.of(context)!.takeTime
-                                                    .substring(1),
-                                                style: TextStyle(
-                                                  fontSize: 15,
-                                                  color: AppColor.primary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    RatingRecordsScreen(
-                                                      tabIndex: 0,
-                                                      userId: _user.id!,
-                                                      isPost: false,
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                          child: Column(
-                                            children: [
-                                              Text(
-                                                '${!isFetching
-                                                    ? countEstimate(
-                                                    score['accept']['good'])
-                                                    : 0}',
-                                                style: TextStyle(
-                                                  color: AppColor.secondary,
-                                                  fontSize: 20,
-                                                ),
-                                              ),
-                                              const SizedBox(
-                                                height: 3,
-                                              ),
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  color: AppColor.primary,
-                                                  borderRadius: BorderRadius
-                                                      .circular(5),
-                                                ),
-                                                padding: const EdgeInsets
-                                                    .symmetric(
-                                                    horizontal: 8, vertical: 3),
-                                                child: Text(
-                                                  L10n.of(context)!.good,
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        VerticalDivider(
-                                          thickness: 0.5,
-                                          indent: 15,
-                                          endIndent: 15,
-                                          color: AppColor.paragraph.withOpacity(
-                                              0.7),
-                                          width: 0,
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    RatingRecordsScreen(
-                                                      tabIndex: 1,
-                                                      userId: _user.id!,
-                                                      isPost: false,
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                          child: Column(
-                                            children: [
-                                              Text(
-                                                '${!isFetching ? countEstimate(
-                                                    score['accept']['mid']) : 0}',
-                                                style: TextStyle(
-                                                  color: AppColor.secondary,
-                                                  fontSize: 20,
-                                                ),
-                                              ),
-                                              const SizedBox(
-                                                height: 3,
-                                              ),
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  color: AppColor.primary,
-                                                  borderRadius: BorderRadius
-                                                      .circular(5),
-                                                ),
-                                                padding: const EdgeInsets
-                                                    .symmetric(
-                                                    horizontal: 8, vertical: 3),
-                                                child: Text(
-                                                  L10n.of(context)!.mid,
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        VerticalDivider(
-                                          thickness: 0.5,
-                                          indent: 15,
-                                          endIndent: 15,
-                                          color: AppColor.paragraph.withOpacity(
-                                              0.7),
-                                          width: 0,
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    RatingRecordsScreen(
-                                                      tabIndex: 2,
-                                                      userId: _user.id!,
-                                                      isPost: false,
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                          child: Column(
-                                            children: [
-                                              Text(
-                                                '${!isFetching ? countEstimate(
-                                                    score['accept']['bad']) : 0}',
-                                                style: TextStyle(
-                                                  color: AppColor.secondary,
-                                                  fontSize: 20,
-                                                ),
-                                              ),
-                                              const SizedBox(
-                                                height: 3,
-                                              ),
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  color: AppColor.primary,
-                                                  borderRadius: BorderRadius
-                                                      .circular(5),
-                                                ),
-                                                padding: const EdgeInsets
-                                                    .symmetric(
-                                                    horizontal: 8, vertical: 3),
-                                                child: Text(
-                                                  L10n.of(context)!.bad,
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-                                  SizedBox(
-                                    width: MediaQuery
-                                        .of(context)
-                                        .size
-                                        .width,
-                                    child: !isFetching
-                                        ? Row(
-                                      mainAxisAlignment: MainAxisAlignment
-                                          .spaceEvenly,
-                                      children: [
-                                        for (int i = 0; i <
-                                            doCriteria.length; i++)
-                                          SizedBox(
-                                            width: MediaQuery
-                                                .of(context)
-                                                .size
-                                                .width * 0.2,
-                                            child: Text(
-                                              '${score['accept']['c${i +
-                                                  1}']}\n${doCriteria[i]}',
-                                              style: TextStyle(
-                                                fontSize:
-                                                AppLocalization.currentLocale ==
-                                                    SupportedLocale.en ? 13 : 14,
-                                                color: AppColor.paragraph,
-                                              ),
-                                              textAlign: TextAlign.center,
-                                              maxLines: 3,
-                                            ),
-                                          ),
-                                      ],
-                                    )
-                                        : Container(),
-                                  ),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment
-                                        .spaceEvenly,
-                                    children: [
-                                      Container(
-                                        margin: const EdgeInsets.symmetric(
-                                            vertical: 10),
-                                        width: MediaQuery
-                                            .of(context)
-                                            .size
-                                            .width * 0.26,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: AppColor.primary,
-                                          ),
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    PartnerDoDealScreen(
-                                                      tabIndex: 0,
-                                                      partnerId: _user.id!,
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                '${L10n.of(context)!
-                                                    .completedDeal2} ',
-                                                textAlign: TextAlign.center,
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.primary,
-                                                ),
-                                              ),
-                                              Text(
-                                                countEstimate(
-                                                    count['doer_done'] ?? 0),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.secondary,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Container(
-                                        margin: const EdgeInsets.symmetric(
-                                            vertical: 10),
-                                        width: MediaQuery
-                                            .of(context)
-                                            .size
-                                            .width * 0.26,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: AppColor.primary,
-                                          ),
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    PartnerDoDealScreen(
-                                                      tabIndex: 1,
-                                                      partnerId: _user.id!,
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                '${L10n.of(context)!
-                                                    .failedDeal2} ',
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.primary,
-                                                ),
-                                              ),
-                                              Text(
-                                                countEstimate(
-                                                    count['doer_fail'] ?? 0),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.secondary,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Container(
-                                        margin: const EdgeInsets.symmetric(
-                                            vertical: 10),
-                                        width: MediaQuery
-                                            .of(context)
-                                            .size
-                                            .width * 0.26,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: AppColor.primary,
-                                          ),
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    PartnerDoDealScreen(
-                                                      tabIndex: 2,
-                                                      partnerId: _user.id!,
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                '${L10n.of(context)!
-                                                    .cancelDeal2} ',
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.primary,
-                                                ),
-                                              ),
-                                              Text(
-                                                countEstimate(
-                                                    count['doer_cancel_dealing'] ??
-                                                        0),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.secondary,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-                                ],
-                              ),
-                            )
+                                ),
+                                onRefresh: () async {
+                                  await fetchData();
+                                }),
                           ],
-                        ),
-                      ), onRefresh: ()async{
-                        await fetchData();
-                      }),
-
-
-                    ],
                   ),
                 ],
               ),

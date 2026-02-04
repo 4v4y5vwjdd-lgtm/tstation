@@ -382,11 +382,13 @@ class User {
     }
   }
 
-  static Future<PaginatedData<List<dynamic>>?> fetchUserOrderHistory({required int page, required int userId}) async{
+  static Future<PaginatedData<List<dynamic>>?> fetchUserOrderHistory({required int page,
+    required int userId, String type = 'deal'}) async{
     try{
       final queries = {
         'page': page.toString(),
-        'user_id': userId.toString()
+        'user_id': userId.toString(),
+        'type':type
       };
       var res = await Api().get(path: 'api/user/deals', queries: queries);
       if(res?.success ?? false){
