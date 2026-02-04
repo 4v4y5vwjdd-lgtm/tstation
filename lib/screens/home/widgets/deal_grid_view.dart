@@ -246,6 +246,14 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
                                         : () async {
                                             await _user.updateUserStatus();
                                             if (!context.mounted) return;
+                                            if (!_user.isLoggedIn) {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => const AuthenticationScreen(),
+                                                ),
+                                              );
+                                              return;
+                                            }
                                             if (!_user.active) {
                                               genericDialog(
                                                 context: context,
@@ -261,14 +269,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
                                                   msg: L10n.of(context)!.cantApplyTip);
                                               return;
                                             }
-                                            if (!_user.isLoggedIn) {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => const AuthenticationScreen(),
-                                                ),
-                                              );
-                                              return;
-                                            }
+
                                             applyConfirmationDialog(
                                               context: context,
                                               order: order,

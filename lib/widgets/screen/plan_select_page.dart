@@ -40,7 +40,6 @@ class PlanSelectionPage extends StatefulWidget {
 }
 
 class _PlanSelectionPageState extends State<PlanSelectionPage> {
-  // 记录选中的索引：0为普通，1为尊享
   PlanMode _mode = PlanMode.Vip;
 
 // 3 Paypal
@@ -215,14 +214,14 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     bool isLimited = false,
   }) {
     bool isSelected = _mode.id == index;
-    const Color primaryRed = Color(0xFFE94C6E); // 图片中的红色
+    const Color primaryRed = Color(0xFFE94C6E);
 
     return GestureDetector(
       onTap: () => setState(() => _mode = PlanMode.fromId(index)),
       child: SizedBox(
-        width: 160, // 根据你的布局调整宽度
+        width: 160,
         height: 110,
-        // 使用 ClipRRect 裁切内部溢出的旋转标签
+
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(
@@ -268,19 +267,19 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                   top: 0,
                   right: 0,
                   child: SizedBox(
-                    width: 70, // 控制标签可见部分的跨度
+                    width: 70,
                     height: 70,
                     child: Stack(
                       children: [
                         Positioned(
-                          top: 10, // 调整这个值来控制标签距离顶角的远近
-                          right: -25, // 调整这个值控制标签横跨的长度
+                          top: 10,
+                          right: -25,
                           child: Transform.rotate(
-                            angle: 0.785, // 45度弧度 (pi/4)
+                            angle: 0.785,
                             child: Container(
                               color: primaryRed,
                               padding: const EdgeInsets.symmetric(vertical: 4),
-                              width: 100, // 足够长以覆盖角落
+                              width: 100,
                               child: Text(
                                 L10n.of(context)!.limitTime,
                                 textAlign: TextAlign.center,
@@ -529,9 +528,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             // 支付成功, 去后端查询是否成功,防止网络问题.
             if (res == 'success') {
               _verifyPaymentStatus(orderId!);
-            } else if (res == 'cancel') {
+            } else if (res == 'failed') {
               if (context.mounted) {
-                AppToast.alert(L10n.of(context)!.paymentCancel);
+                AppToast.alert(L10n.of(context)!.paymentFailed);
               }
             }
           }

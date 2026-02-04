@@ -1340,14 +1340,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                         : () async {
                                                       await user.updateUserStatus();
                                                       if (!context.mounted) return;
-                                                      if (!user.active) {
-                                                        genericDialog(
-                                                          context: context,
-                                                          title: L10n.of(context)!.cannotApply2,
-                                                          msg: L10n.of(context)!.inactiveUser,
-                                                        );
-                                                        return;
-                                                      }
                                                       if (!user.isLoggedIn) {
                                                         Navigator.of(context).push(
                                                           MaterialPageRoute(
@@ -1356,6 +1348,15 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                         );
                                                         return;
                                                       }
+                                                      if (!user.active) {
+                                                        genericDialog(
+                                                          context: context,
+                                                          title: L10n.of(context)!.cannotApply2,
+                                                          msg: L10n.of(context)!.inactiveUser,
+                                                        );
+                                                        return;
+                                                      }
+
                                                       applyConfirmationDialog(
                                                         context: context,
                                                         order: order,
