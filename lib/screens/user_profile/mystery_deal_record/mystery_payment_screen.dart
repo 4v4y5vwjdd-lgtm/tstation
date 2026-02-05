@@ -675,8 +675,16 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                                       tabIndex: 2,
                                     )));
                           });
+                        }else if(_selectedPaymentMethod?.id == 6){
+                          // payme
+                          PaymentHandler.handleMysteryOrder6(context, order: widget.order,
+                              onSuccess: ()async{
+                                Navigator.of(context).pushReplacement(MaterialPageRoute(
+                                    builder: (_) => DoMysteryScreen(
+                                      tabIndex: 2,
+                                    )));
+                              });
                         }
-
                       },
                       label: Text(
                         L10n.of(context)!.confirmPayment,

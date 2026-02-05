@@ -421,6 +421,8 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                 comment: comment,
                                 reasonId: reasons,
                               );
+                              // TODO user_cancel 用户取消退款
+
                               if (context.mounted) {
                                 context.loaderOverlay.hide();
                                 Navigator.of(context).pushReplacement(
