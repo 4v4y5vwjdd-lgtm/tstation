@@ -39,6 +39,7 @@
         <package android:name="com.unionpay" />
         <package android:name="com.tencent.mm" />
         <package android:name="com.ecitic.bank.mobile" />
+        <package android:name="com.payme.hsbc"/>
     </queries>
     <!--銀聯商務支付-->
 
@@ -150,5 +151,7 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@mipmap/ic_launcher" />
+
     </application>
+
 </manifest>
