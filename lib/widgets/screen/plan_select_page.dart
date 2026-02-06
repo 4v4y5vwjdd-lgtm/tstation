@@ -498,7 +498,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       // context.loaderOverlay.show();
       final response =
           await Api().post(path: 'api/payme/order', queries: registerData);
-
+// 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
+      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       if (response?.success ?? false) {
         final data = response!.data!;
         final String? approvalUrl = data['webLink'];
@@ -531,15 +532,16 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                 builder: (context) => PayMeQrPage(approvalUrl: approvalUrl, orderId: orderId!,),
               ),
             );*/
+
             launchUrl(
               Uri.parse(approvalUrl),
               webOnlyWindowName: '_self',
             );
           }else{
             if (context.mounted) context.loaderOverlay.hide();
-            final res = await Navigator.of(context).pushReplacement(
+            final res = await Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (context) =>PaymentMeScreen (approvalUrl: appLink!, orderId: orderId!,),
+                builder: (context) =>PaymentMeScreen (approvalUrl: appLink!, orderId: orderId!, webLink: approvalUrl,),
               ),
             );
             // 支付成功, 去后端查询是否成功,防止网络问题.
@@ -558,9 +560,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         if (context.mounted) _showSnackBar(L10n.of(context)!.createOrderError);
       }
     } catch (e) {
-      _logger.e(e.toString());
-    } finally {
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+      _logger.e(e.toString());
     }
   }
 

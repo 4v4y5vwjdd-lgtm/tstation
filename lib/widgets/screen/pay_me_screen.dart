@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import '../../l10n/l10n.dart';
-import '../../screens/authentication/register_pwd_screen.dart';
-import '../../services/api.dart';
-import '../../utils/toast.dart';
-import '../navigation.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 class PayMeScreen extends StatefulWidget {
@@ -33,6 +27,10 @@ class _PayMeScreenState extends State<PayMeScreen> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (NavigationRequest request) async {
+            String url = request.url;
+            if (url.startsWith('hsbcpaymepay://')) {
+              return NavigationDecision.prevent;
+            }
             _logger.i(request.url);
             // 1. 拦截 Return URL (支付成功)
             if (request.url.contains(widget.successUrl)) {

@@ -40,6 +40,10 @@
         <package android:name="com.tencent.mm" />
         <package android:name="com.ecitic.bank.mobile" />
         <package android:name="com.payme.hsbc"/>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="hsbcpaymepay" />
+        </intent>
     </queries>
     <!--銀聯商務支付-->
 

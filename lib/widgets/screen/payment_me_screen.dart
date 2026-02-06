@@ -6,11 +6,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/api.dart';
 import '../../utils/toast.dart';
+import 'pay_me_screen.dart';
 
 class PaymentMeScreen extends StatefulWidget {
   final String approvalUrl;
+  final String webLink;
   final String orderId;
-  const PaymentMeScreen({super.key, required this.approvalUrl, required this.orderId});
+  const PaymentMeScreen({super.key, required this.approvalUrl, required this.orderId, required this.webLink});
 
   @override
   State<PaymentMeScreen> createState() => _PayMeScreenState();
@@ -45,10 +47,18 @@ class _PayMeScreenState extends State<PaymentMeScreen> with WidgetsBindingObserv
   Future<void> _launchPayMe() async {
     final uri = Uri.parse(widget.approvalUrl);
     GetIt.instance.get<Logger>().i(uri);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      AppToast.alert('无法唤起支付应用');
+    try{
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      } else {
+        if(!mounted)return;
+        Navigator.of(context).pushReplacement(MaterialPageRoute(
+            builder: (_) => PayMeScreen(approvalUrl: widget.webLink)));
+
+      }
+    }catch(e){
+      if(!mounted)return;
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+          builder: (_) => PayMeScreen(approvalUrl: widget.webLink)));
     }
   }
 
