@@ -20,6 +20,7 @@ class Payment {
   final String? paymentId;
   final String? orderId;
   final DateTime? paidAt;
+  final int? refundedId;
 
   Payment({
     required this.id,
@@ -34,6 +35,7 @@ class Payment {
     this.refundTime,
     this.refundAmount,
     this.refundTxid,
+    this.refundedId,
   });
 
   static Payment fromJson(Map<String, dynamic> json) {
@@ -51,6 +53,7 @@ class Payment {
           refundTxid: json['refund_txid'],
           paidAt: json['paid_at']!=null ? toUtc(json['paid_at']): null,
           paymentId: json['payment_id'],
+          refundedId: json['refunded_id'],
           orderId: json['order_id']
       );
     }catch(e){

@@ -15,6 +15,7 @@ import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../models/refund.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_deal_record.dart';
 
@@ -24,6 +25,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
   final MysteryPayment? payment;
   final MysteryDeal deal;
   final MysteryNotComplete notCompleted;
+  final Refund? refund;
   const MysteryFailedOrderScreen({
     super.key,
     this.order,
@@ -31,6 +33,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
     required this.payment,
     required this.notCompleted,
     required this.deal,
+    this.refund,
   });
 
   @override
@@ -354,7 +357,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              if (payment?.refundAmount != null) ...[
+                              if (payment?.refundedId != null) ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
@@ -368,7 +371,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      formatPrice2(price: payment?.refundAmount??0),
+                                      formatPrice2(price: refund?.refundAmount??0),
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -377,7 +380,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (payment?.refundTxid == null || payment?.refundTime == null) ...[
+                                if (refund == null || refund?.refundStatus != 'succeeded') ...[
                                   const SizedBox(
                                     height: 5,
                                   ),
@@ -406,7 +409,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        payment?.refundTxid ?? '',
+                                        refund?.refundNo ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -428,7 +431,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        localTimezone(payment?.refundTime) ?? '',
+                                        localTimezone(refund?.createdTime) ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,

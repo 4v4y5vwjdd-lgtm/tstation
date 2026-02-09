@@ -429,6 +429,7 @@ class User {
         Global.cancellationCount[0] = res!.data!['all_count'];
         Global.cancellationCount[1] = res.data!['cancel_count'];
         Global.cancellationCount[2] = res.data!['got_cancelled_count'];
+        _logger.d(res.data!['cancellations']);
         return PaginatedData.fromDealResponse(
           res.data!['cancellations'],
           [for (var cancellation in res.data!['cancellations']['data']) Cancellation.fromJson(cancellation)],

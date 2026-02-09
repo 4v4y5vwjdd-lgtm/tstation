@@ -22,6 +22,7 @@ import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../models/refund.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
@@ -752,6 +753,10 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     MysteryPayment? payment = await MysteryPayment.fetchPaymentDetails(
       orderId: order.id,
     );
+    Refund? refund;
+    if(payment != null && payment.refundedId != null){
+      refund = await Refund.fetchRefund(id: payment.refundedId!);
+    }
     if (!context.mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -759,7 +764,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
             order: order,
             payment: payment,
             cancellation: cancellation,
-            userId: widget.partnerId),
+            userId: widget.partnerId,
+        refund: refund,),
       ),
     );
     context.loaderOverlay.hide();

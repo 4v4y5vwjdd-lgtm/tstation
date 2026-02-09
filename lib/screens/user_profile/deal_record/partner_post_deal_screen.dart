@@ -22,6 +22,7 @@ import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
+import '../../../models/refund.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
@@ -661,7 +662,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
 
   Future<void> handleCancelDealOnTap(BuildContext context, Cancellation cancellation) async{
     context.loaderOverlay.show();
-    Order? order = await Order.getDealById(
+    /*Order? order = await Order.getDealById(
       context: context,
       ids: cancellation.dealId,
     );
@@ -670,7 +671,25 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       doerId: widget.partnerId == cancellation.cancelUser.id
           ? cancellation.partner.id
           : cancellation.cancelUser.id,
-    );
+    );*/
+    final res = await Future.wait([
+    Order.getDealById(
+    context: context,
+    ids: cancellation.dealId,
+    ),
+        Payment.fetchPaymentDetails(
+      dealId: cancellation.dealId,
+      doerId: widget.partnerId == cancellation.cancelUser.id
+          ? cancellation.partner.id
+          : cancellation.cancelUser.id,
+    )
+    ]);
+    Order? order = res[0];
+    Payment? payment = res[1];
+    Refund? refund;
+    if(payment != null && payment.refundedId !=null){
+      refund = await Refund.fetchRefund(id: payment.refundedId!);
+    }
     if (!context.mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -679,6 +698,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           payment: payment,
           cancellation: cancellation,
           userId: widget.partnerId,
+          refund: refund,
         ),
       ),
     );

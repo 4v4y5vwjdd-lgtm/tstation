@@ -13,6 +13,7 @@ import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../models/refund.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_order_detail_card.dart';
 
@@ -24,6 +25,7 @@ class CancelledMysteryScreen extends StatelessWidget {
   final MysteryPayment? payment;
   final Cancellation cancellation;
   final Function()? onWillPop;
+  final Refund? refund;
   const CancelledMysteryScreen({
     super.key,
     required this.order,
@@ -31,6 +33,7 @@ class CancelledMysteryScreen extends StatelessWidget {
     required this.cancellation,
     this.onWillPop,
     required this.userId,
+    this.refund,
   });
 
   @override
@@ -227,7 +230,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (user.id == order?.owner?.id) ...[
+                  if (user.id != order?.owner?.id) ...[
                     const SizedBox(
                       height: 10,
                     ),
@@ -324,7 +327,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (payment?.refundAmount != null) ...[
+                                if (refund != null) ...[
                                   const SizedBox(
                                     height: 5,
                                   ),
@@ -338,7 +341,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        formatPrice2(price: payment?.refundAmount??0),
+                                        formatPrice2(price: refund?.refundAmount??0),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -347,7 +350,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                  if (payment?.refundTxid == null || payment?.refundTime == null) ...[
+                                  if (refund?.refundStatus != 'succeeded') ...[
                                     const SizedBox(
                                       height: 5,
                                     ),
@@ -376,7 +379,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                           ),
                                         ),
                                         Text(
-                                          payment?.refundTxid ?? '',
+                                          refund?.refundNo ?? '',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
@@ -398,7 +401,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                                           ),
                                         ),
                                         Text(
-                                          localTimezone(payment?.refundTime) ?? '',
+                                          localTimezone(refund?.createdTime) ?? '',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,

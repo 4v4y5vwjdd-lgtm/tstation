@@ -11,6 +11,7 @@ import '../models/order.dart';
 import '../models/partner.dart';
 import '../services/api.dart';
 import '../widgets/screen/pay_me_screen.dart';
+import '../widgets/screen/payment_me_screen.dart';
 import '../widgets/screen/paypal_payment_screen.dart';
 import 'toast.dart';
 final _logger = GetIt.instance.get<Logger>();
@@ -143,6 +144,7 @@ class PaymentHandler{
         final data = response!.data!;
         final String? approvalUrl = data['webLink'];
         final String? orderId = data['order_id'];
+        final String? appLink = data['appLink'];
         _logger.d('url: $approvalUrl');
         if (approvalUrl != null) {
           if (!rootContext.mounted) {
@@ -153,8 +155,13 @@ class PaymentHandler{
           if(rootContext.mounted)rootContext.loaderOverlay.hide();
           final res = await navigator.push(
             MaterialPageRoute(
-              builder: (context) => PayMeScreen(approvalUrl: approvalUrl, successUrl: 'payme/deal-success',
-                cancelUrl: '/payme/deal-failed',),
+              builder: (context) => PaymentMeScreen(approvalUrl: appLink!, webLink: approvalUrl,orderId: orderId!,onCheckStatus: ()async{
+                var checkRes = await Api().post(
+                  path: '/api/deal_payment/check-status',
+                  payload: {'order_id': orderId},
+                );
+                return checkRes?.success ?? false;
+              },),
             ),
           );
           // 支付成功, 去后端查询是否成功,防止网络问题.
@@ -349,6 +356,7 @@ class PaymentHandler{
         final data = response!.data!;
         final String? approvalUrl = data['webLink'];
         final String? orderId = data['order_id'];
+        final String? appLink = data['appLink'];
         _logger.d('url: $approvalUrl');
         if (approvalUrl != null) {
           if (!context.mounted) {
@@ -358,8 +366,14 @@ class PaymentHandler{
           if(context.mounted)context.loaderOverlay.hide();
           final res = await Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (context) => PayMeScreen(approvalUrl: approvalUrl, successUrl: '/payme/mystery-success',
-                cancelUrl: '/payme/mystery-failed',),
+              builder: (context) =>  PaymentMeScreen(approvalUrl: appLink!, webLink: approvalUrl,orderId: orderId!,
+              onCheckStatus: ()async{
+                var checkRes = await Api().post(
+                  path: '/api/mystery_payment/check-status',
+                  payload: {'order_id': orderId},
+                );
+                return checkRes?.success ?? false;
+              },),
             ),
           );
           // 支付成功, 去后端查询是否成功,防止网络问题.

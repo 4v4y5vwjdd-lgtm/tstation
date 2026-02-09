@@ -496,8 +496,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         floatingActionButton: keyboardIsOpened
             ? Container()
             : SizedBox(
-                height: 70,
-                width: 70,
+                height: 50,
+                width: 50,
                 child: FittedBox(
                   child: FloatingActionButton(
                     heroTag: null,
@@ -560,18 +560,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                     elevation: 0,
                     child: Image.asset(
                       dotenv.env['APP_ICON']!,
-                      width: 70,
-                      height: 70,
+                      width: 18,
+                      height: 18,
                       errorBuilder: (context, error, stackTrace) => Image.asset(
                         'assets/images/icon_108x108.png',
-                        width: 70,
-                        height: 70,
+                        width: 50,
+                        height: 50,
                       ),
                     ),
                   ),
                 ),
               ),
-        floatingActionButtonLocation: const FixedCenterDocked(offset: 20),
+        floatingActionButtonLocation: const FixedCenterDocked(offset: 25),
         // body: pages[_currentIndex],
         body: IndexedStack(
           index: _currentIndex,
@@ -833,12 +833,25 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
   Future<void> _checkAppVersion() async {
     try {
-      bool needsUpdate = await SimpleVersionChecker.isUpdateAvailable();
+      final res = await Future.wait([
+          _getForceUpdate(),
+          SimpleVersionChecker.isUpdateAvailable()
+      ]);
+      bool needsUpdate = res[1] as bool;
+      bool forceUpdate = res[1] ?? true;
       if (needsUpdate && mounted) {
-        SimpleVersionChecker.showUpdateDialog(context);
+        SimpleVersionChecker.showUpdateDialog(context, forceUpdate);
       }
     } catch (e) {
       debugPrint('版本检查失败: $e');
     }
   }
+  Future<bool?> _getForceUpdate() async{
+    final res = await Api().get(path: 'api/settings/key', queries: {'key': 'app_force_update'});
+    if(res?.success ?? false){
+      return  res?.data!['data'] == '1';
+    }
+    return null;
+  }
+
 }

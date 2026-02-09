@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/l10n.dart';
 import '../../services/api.dart';
 import '../../utils/toast.dart';
 import 'pay_me_screen.dart';
@@ -12,7 +13,8 @@ class PaymentMeScreen extends StatefulWidget {
   final String approvalUrl;
   final String webLink;
   final String orderId;
-  const PaymentMeScreen({super.key, required this.approvalUrl, required this.orderId, required this.webLink});
+  final Future<bool> Function()? onCheckStatus;
+  const PaymentMeScreen({super.key, required this.approvalUrl, required this.orderId, required this.webLink, this.onCheckStatus});
 
   @override
   State<PaymentMeScreen> createState() => _PayMeScreenState();
@@ -47,6 +49,13 @@ class _PayMeScreenState extends State<PaymentMeScreen> with WidgetsBindingObserv
   Future<void> _launchPayMe() async {
     final uri = Uri.parse(widget.approvalUrl);
     GetIt.instance.get<Logger>().i(uri);
+    /*if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+    } else {
+      if(!mounted)return;
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+          builder: (_) => PayMeScreen(approvalUrl: widget.webLink)));
+
+    }*/
     try{
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       } else {
@@ -66,24 +75,29 @@ class _PayMeScreenState extends State<PaymentMeScreen> with WidgetsBindingObserv
     setState(() => _isChecking = true);
 
     // 调用你的后端 API 检查订单状态
-    var checkRes = await Api().post(
+
+    final checkFuture = widget.onCheckStatus ?? _userPaymentOnCheckStatus;
+    bool isSuccess = await checkFuture();
+    if (isSuccess ) {
+      if(!mounted) return;
+      Navigator.of(context).pop('success');
+    } else {
+      if(!mounted) return;
+      AppToast.alert(L10n.of(context)!.paymentFailed);
+      Navigator.of(context).pop('failed');
+    }
+  }
+  Future<bool> _userPaymentOnCheckStatus()async{
+    final res = await Api().post(
       path: '/api/user_payment/check-status',
       payload: {'order_id': widget.orderId},
     );
-
-    if (checkRes?.success ?? false ) {
-      Navigator.of(context).pop('success');
-    } else {
-
-      AppToast.alert('支付已取消或尚未完成');
-      Navigator.of(context).pop('failed');
-    }
+    return res?.success ?? false;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('正在支付...')),
       body: Center(child: CircularProgressIndicator()),
     );
   }

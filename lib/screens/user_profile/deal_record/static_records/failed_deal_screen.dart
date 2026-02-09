@@ -7,6 +7,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../models/not_completed.dart';
 import '../../../../models/order.dart';
 import '../../../../models/payment.dart';
+import '../../../../models/refund.dart';
 import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
@@ -20,6 +21,7 @@ class FailedDealScreen extends StatelessWidget {
   final Order? order;
   final bool isOwner;
   final Payment? payment;
+  final Refund? refund;
   final NotCompleted notCompleted;
   const FailedDealScreen({
     super.key,
@@ -27,6 +29,7 @@ class FailedDealScreen extends StatelessWidget {
     required this.isOwner,
     required this.payment,
     required this.notCompleted,
+    this.refund,
   });
 
   @override
@@ -350,7 +353,7 @@ class FailedDealScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              if (payment?.refundAmount != null) ...[
+                              if (payment?.refundedId != null) ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
@@ -364,7 +367,7 @@ class FailedDealScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      formatPrice2(price: payment?.refundAmount??0),
+                                      formatPrice2(price: refund?.refundAmount??0),
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -373,7 +376,7 @@ class FailedDealScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (payment?.refundTxid == null || payment?.refundTime == null) ...[
+                                if (refund == null || refund?.refundStatus != 'succeeded') ...[
                                   const SizedBox(
                                     height: 5,
                                   ),

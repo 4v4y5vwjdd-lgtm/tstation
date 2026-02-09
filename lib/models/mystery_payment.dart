@@ -18,6 +18,7 @@ class MysteryPayment {
   final double? refundAmount;
   final String? refundTxid;
   final String? paymentId;
+  final int? refundedId;
   final String? orderId;
   final DateTime? paidAt;
 
@@ -34,6 +35,7 @@ class MysteryPayment {
     this.refundTime,
     this.refundAmount,
     this.refundTxid,
+    this.refundedId
   });
 
   static MysteryPayment fromJson(Map<String, dynamic> json) {
@@ -50,6 +52,7 @@ class MysteryPayment {
           refundTxid: json['refund_txid'],
           paidAt: json['paid_at']!=null ? toUtc(json['paid_at']): null,
           paymentId: json['payment_id'],
+          refundedId: json['refunded_id'],
           orderId: json['order_id']
       );
     }catch(e){

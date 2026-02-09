@@ -29,6 +29,7 @@ import '../models/mystery_payment.dart';
 import '../models/not_completed.dart';
 import '../models/partner.dart';
 import '../models/payment.dart';
+import '../models/refund.dart';
 import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
@@ -3067,27 +3068,30 @@ void mysteryAcceptReplyDialog({
                       password: controller.text,
                     ).then((notCompleted) async {
                       final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
-                      await MysteryApi.getDealById(id: order.mysteryId)
-                          .then((deal) {
-                        if (context.mounted) {
-                          context.loaderOverlay.hide();
-                          Navigator.of(context)
-                              .popUntil((route) => route.isFirst);
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => isOwner
-                                  ? PostMysteryScreen(tabIndex: 3)
-                                  : MysteryFailedOrderScreen(
-                                      deal: deal,
-                                      order: order,
-                                      isOwner: isOwner,
-                                      notCompleted: notCompleted,
-                                payment: payment,
-                                    ),
+                      final deal = await MysteryApi.getDealById(id: order.mysteryId);
+                      Refund? refund;
+                      if(payment != null && payment.refundedId != null){
+                         refund = await Refund.fetchRefund(id: payment.refundedId!);
+                      }
+                      if (context.mounted) {
+                        context.loaderOverlay.hide();
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => isOwner
+                                ? PostMysteryScreen(tabIndex: 3)
+                                : MysteryFailedOrderScreen(
+                              deal: deal,
+                              order: order,
+                              isOwner: isOwner,
+                              notCompleted: notCompleted,
+                              payment: payment,
+                              refund: refund,
                             ),
-                          );
-                        }
-                      });
+                          ),
+                        );
+                      }
                     }).catchError((error) {
                       if (context.mounted) context.loaderOverlay.hide();
                       setState(() {
