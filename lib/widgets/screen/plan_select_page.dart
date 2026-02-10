@@ -15,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../config/definition.dart';
 import '../../enums/plan_mode.dart';
 import '../../l10n/l10n.dart';
+import '../../models/payment_method.dart';
 import '../../models/plan.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/register_pwd_screen.dart';
@@ -311,9 +312,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         context: context,
         title: planTitle,
         price: price,
-        onConfirm: (selectedId) async {
+        onConfirm: (payment) async {
           setState(() {});
-          handleRegister(selectedId);
+          handleRegister(payment);
         });
   }
 
@@ -333,7 +334,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   // 处理注册支付
-  void handleRegister(int selectedId) {
+  void handleRegister(PaymentMethod payment) {
     String countryCode = widget.phone.countryCode.replaceAll(RegExp(r'\D'), '');
     String number = widget.phone.number;
     Navigator.of(context).push(
@@ -356,14 +357,14 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             return res_;
           },
           onSuccess: (completedRes) async {
-            if (selectedId == 3) {
+            if (payment.id == 3) {
               if (context.mounted) {
-                _handlePayment(otpContext);
+                _handlePayment(otpContext, payment);
               }
-            } else if (selectedId == 0) {
+            } else if (payment.id == 0) {
               // 执行 AliPay 逻辑
-            } else if (selectedId == 6) {
-              _handlePayMe(otpContext);
+            } else if (payment.id == 6) {
+              _handlePayMe(otpContext, payment);
             }
           },
         ),
@@ -372,7 +373,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   // 处理支付逻辑
-  Future<void> _handlePayment(BuildContext context) async {
+  Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async {
     String countryCode = _phoneNumber.countryCode;
     String number = _phoneNumber.number;
     // 1. 获取用户选择的计划数据
@@ -416,7 +417,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // 请求后端 PayPalController@createPayment
       final response =
-          await Api().get(path: '/paypal/create', queries: registerData);
+          await Api().get(path: '${payment.path}', queries: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
@@ -455,7 +456,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     }
   }
 
-  Future<void> _handlePayMe(BuildContext context) async {
+  Future<void> _handlePayMe(BuildContext context, PaymentMethod payment) async {
     String countryCode = _phoneNumber.countryCode;
     String number = _phoneNumber.number;
     final Map<String, String> registerData = {
@@ -497,7 +498,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // context.loaderOverlay.show();
       final response =
-          await Api().post(path: 'api/payme/order', queries: registerData);
+          await Api().post(path: '/api/${payment.path}', queries: registerData);
 // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       if (response?.success ?? false) {

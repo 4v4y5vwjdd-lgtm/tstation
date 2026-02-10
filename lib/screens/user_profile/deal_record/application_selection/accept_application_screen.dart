@@ -718,7 +718,10 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
-                          PaymentHandler.handleDealOrder(context, order: widget.order, parent: widget.partner,
+                          PaymentHandler.handleDealOrder(context,
+                              order: widget.order,
+                              parent: widget.partner,
+                              payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
                             await Order.acceptDeal(
                               dealId: widget.order.id,
@@ -752,7 +755,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             });
                           });
                         }else if(_selectedPaymentMethod!.id == 6){
-                          PaymentHandler.handleDealOrder6(context, order: widget.order, parent: widget.partner,
+                          PaymentHandler.handleDealOrder6(context, order: widget.order,
+                              parent: widget.partner,
+                              payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
                                 await Order.acceptDeal(
                                   dealId: widget.order.id,
