@@ -9,6 +9,7 @@ import '../l10n/l10n.dart';
 import '../models/mystery_order.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
+import '../models/payment_method.dart';
 import '../services/api.dart';
 import '../widgets/screen/pay_me_screen.dart';
 import '../widgets/screen/payment_me_screen.dart';
@@ -16,7 +17,10 @@ import '../widgets/screen/paypal_payment_screen.dart';
 import 'toast.dart';
 final _logger = GetIt.instance.get<Logger>();
 class PaymentHandler{
-  static void handleDealOrder(BuildContext rootContext, {required Order order, required Partner parent,required Future<void> Function() onSuccess})async{
+  static void handleDealOrder(BuildContext rootContext, {required Order order,
+    required Partner parent,
+    required Future<void> Function() onSuccess,
+  required PaymentMethod payment})async{
     final Map<String, dynamic> registerData = {
       'price': order.price,
       'doer_id': parent.id,
@@ -56,7 +60,7 @@ class PaymentHandler{
       );
 
       // 请求后端 PayPalController@createPayment
-      final response = await Api().post(path: '/api/paypal/create-order', payload: registerData);
+      final response = await Api().post(path: '/api/${payment.missionPath}', payload: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
@@ -98,7 +102,10 @@ class PaymentHandler{
   }
 
 
-  static void handleDealOrder6(BuildContext rootContext, {required Order order, required Partner parent,required Future<void> Function() onSuccess})async{
+  static void handleDealOrder6(BuildContext rootContext, {required Order order,
+    required Partner parent,
+    required Future<void> Function() onSuccess,
+  required PaymentMethod payment})async{
     final Map<String, dynamic> registerData = {
       'price': order.price,
       'doer_id': parent.id,
@@ -138,7 +145,7 @@ class PaymentHandler{
       );
 
       // 请求后端 PayPalController@createPayment
-      final response = await Api().post(path: '/api/payme/deal', payload: registerData);
+      final response = await Api().post(path: '/api/${payment.missionPath}', payload: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
@@ -240,7 +247,9 @@ class PaymentHandler{
     });
   }
 
-  static void handleMysteryOrder(BuildContext context, {required MysteryOrder order, required Future<void> Function() onSuccess})async{
+  static void handleMysteryOrder(BuildContext context, {required MysteryOrder order,
+    required Future<void> Function() onSuccess,
+  required PaymentMethod payment})async{
     final Map<String, dynamic> registerData = {
       'price': order.price,
       'applicant_id': order.owner!.id, // 收钱
@@ -277,7 +286,7 @@ class PaymentHandler{
         ),
       );
       // 请求后端 PayPalController@createPayment
-      final response = await Api().post(path: '/api/paypal/create-mystery', payload: registerData);
+      final response = await Api().post(path: '/api/${payment.mysteryPath}', payload: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
@@ -313,7 +322,9 @@ class PaymentHandler{
       if(context.mounted)Navigator.of(context, rootNavigator: true).pop();
     }
   }
-  static void handleMysteryOrder6(BuildContext context, {required MysteryOrder order, required Future<void> Function() onSuccess})async{
+  static void handleMysteryOrder6(BuildContext context, {required MysteryOrder order,
+    required Future<void> Function() onSuccess,
+  required PaymentMethod payment})async{
     final Map<String, dynamic> registerData = {
       'price': order.price,
       'applicant_id': order.owner!.id, // 收钱
@@ -350,7 +361,7 @@ class PaymentHandler{
         ),
       );
       // 请求后端 PayPalController@createPayment
-      final response = await Api().post(path: '/api/payme/mystery', payload: registerData);
+      final response = await Api().post(path: '/api/${payment.mysteryPath}', payload: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;

@@ -9,7 +9,8 @@ class PaymentSelectionSheet extends StatefulWidget {
   final String title;
   final String price;
   final int? initialSelectedId;
-  final Function(int selectedMethodId) onConfirm;
+  final Function(PaymentMethod paymentMethod) onConfirm;
+
 
   // 私有构造函数，防止外部直接实例化（强制通过 .show 调用）
   const PaymentSelectionSheet._({
@@ -25,7 +26,7 @@ class PaymentSelectionSheet extends StatefulWidget {
     required String title,
     required String price,
     int? initialSelectedId,
-    required Function(int selectedMethodId) onConfirm,
+    required Function(PaymentMethod paymentMethod) onConfirm,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -47,6 +48,7 @@ class PaymentSelectionSheet extends StatefulWidget {
 class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
   late Future<List<PaymentMethod>> _methodsFuture;
   late int _selectedId;
+  PaymentMethod? _selectedMethod;
 
   @override
   void initState() {
@@ -76,6 +78,8 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
             }
 
             final methods = snapshot.data!;
+
+            _selectedMethod ??= methods.first;
 
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -123,7 +127,12 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
         title: method.name.get(AppLocalization.currentLocale!),
         iconPath: method.photoUrl ?? '',
         isSelected: _selectedId == method.id,
-        onTap: () => setState(() => _selectedId = method.id),
+        onTap: () {
+          setState(() {
+            _selectedId = method.id;
+            _selectedMethod = method;
+          });
+        },
       ),
     );
   }
@@ -198,7 +207,9 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         onPressed: (){
-          widget.onConfirm(_selectedId);
+          if(_selectedMethod != null){
+            widget.onConfirm(_selectedMethod!);
+          }
         },
         child: Text(L10n.of(context)!.goToPay, style: const TextStyle(fontSize: 18, color: Colors.white)),
       ),

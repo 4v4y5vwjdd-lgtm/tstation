@@ -669,6 +669,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
                           PaymentHandler.handleMysteryOrder(context, order: widget.order,
+                              payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
                                 Navigator.of(context).pushReplacement(MaterialPageRoute(
                                 builder: (_) => DoMysteryScreen(
@@ -678,6 +679,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                         }else if(_selectedPaymentMethod?.id == 6){
                           // payme
                           PaymentHandler.handleMysteryOrder6(context, order: widget.order,
+                              payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
                                 Navigator.of(context).pushReplacement(MaterialPageRoute(
                                     builder: (_) => DoMysteryScreen(
