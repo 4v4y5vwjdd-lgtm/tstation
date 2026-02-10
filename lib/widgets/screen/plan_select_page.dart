@@ -417,7 +417,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // 请求后端 PayPalController@createPayment
       final response =
-          await Api().get(path: '/paypal/create', queries: registerData);
+          await Api().get(path: '${payment.path}', queries: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
@@ -498,7 +498,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // context.loaderOverlay.show();
       final response =
-          await Api().post(path: 'api/${payment.path}', queries: registerData);
+          await Api().post(path: '/api/${payment.path}', queries: registerData);
 // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       if (response?.success ?? false) {
