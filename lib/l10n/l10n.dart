@@ -4103,6 +4103,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'unFavorite Failed'**
   String get unFavoriteFailed;
+
+  /// No description provided for @hadAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'You had accept'**
+  String get hadAccept;
+
+  /// No description provided for @sureCancelApply2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sure Cancel Apply?'**
+  String get sureCancelApply2;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

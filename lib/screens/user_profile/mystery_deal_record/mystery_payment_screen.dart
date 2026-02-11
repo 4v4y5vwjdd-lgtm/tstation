@@ -21,8 +21,11 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../models/mystery_order.dart';
+import '../../../utils/dialog.dart';
+import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';
 import '../widgets/mystery_deal_record.dart';
@@ -665,6 +668,18 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
+                        final newOrder = await MysteryOrderApi.getOrderById(orderId: widget.order.id);
+                        if(newOrder.orderStatus == MysteryOrderStatus.withdraw.id){
+                          if(!context.mounted)return;
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.cancelApply);
+                          return;
+                        }
+                        if(newOrder.orderStatus == MysteryOrderStatus.pending.id){
+                          if(!context.mounted)return;
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
+                          return;
+                        }
+                        if(!context.mounted)return;
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal

@@ -716,5 +716,7 @@
   "favoriteSuccess": "Favorite Success",
   "favoriteFailed": "Favorite Failed",
   "unFavoriteSuccess": "unFavorite Success",
-  "unFavoriteFailed": "unFavorite Failed"
+  "unFavoriteFailed": "unFavorite Failed",
+  "hadAccept": "You had accept",
+  "sureCancelApply2": "Sure Cancel Apply?"
 }

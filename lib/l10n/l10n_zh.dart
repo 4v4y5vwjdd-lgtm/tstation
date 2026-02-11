@@ -2107,6 +2107,12 @@ class L10nZh extends L10n {
 
   @override
   String get unFavoriteFailed => '取消收藏失败';
+
+  @override
+  String get hadAccept => '您已接受';
+
+  @override
+  String get sureCancelApply2 => '确定取消申请?';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4212,4 +4218,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get unFavoriteFailed => '取消收藏失敗';
+
+  @override
+  String get hadAccept => '您已接受';
+
+  @override
+  String get sureCancelApply2 => '確定取消申請?';
 }

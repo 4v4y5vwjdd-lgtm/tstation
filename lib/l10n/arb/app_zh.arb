@@ -717,5 +717,7 @@
   "favoriteSuccess": "收藏成功",
   "favoriteFailed": "收藏失败",
   "unFavoriteSuccess": "取消收藏成功",
-  "unFavoriteFailed": "取消收藏失败"
+  "unFavoriteFailed": "取消收藏失败",
+  "hadAccept": "您已接受",
+  "sureCancelApply2": "确定取消申请?"
 }

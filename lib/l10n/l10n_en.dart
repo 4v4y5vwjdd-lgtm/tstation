@@ -2126,4 +2126,10 @@ class L10nEn extends L10n {
 
   @override
   String get unFavoriteFailed => 'unFavorite Failed';
+
+  @override
+  String get hadAccept => 'You had accept';
+
+  @override
+  String get sureCancelApply2 => 'Sure Cancel Apply?';
 }

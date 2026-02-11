@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../l10n/l10n.dart';
+import '../../services/api.dart';
 import '../navigation.dart';
 
 final _logger = GetIt.instance.get<Logger>();
@@ -16,15 +17,12 @@ class WebWithdrawScreen extends StatefulWidget {
 }
 
 class _WebWithdrawScreenState extends State<WebWithdrawScreen> {
-  late final WebViewController _controller;
+  late final InAppWebViewController _controller;
 
   @override
   void initState() {
-    super.initState();
 
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..loadRequest(Uri.parse(widget.approvalUrl));
+    super.initState();
   }
 
   @override
@@ -98,7 +96,25 @@ class _WebWithdrawScreenState extends State<WebWithdrawScreen> {
                   ),
                 ),
               )),
-              body: WebViewWidget(controller: _controller),
+              body: SafeArea(child: InAppWebView(
+                initialUrlRequest: URLRequest(url: WebUri(widget.approvalUrl), headers: Api().defaultHeaders),
+                initialSettings:  InAppWebViewSettings(
+                  javaScriptEnabled: true,
+                  useShouldOverrideUrlLoading: false,
+                  mediaPlaybackRequiresUserGesture: false,
+                  supportMultipleWindows: true,
+                ),
+                onPermissionRequest: (controller, request) async {
+                  // 自动允许所有权限请求（如 CAMERA, MICROPHONE 等）
+                  return PermissionResponse(
+                    resources: request.resources,
+                    action: PermissionResponseAction.GRANT,
+                  );
+                },
+                onWebViewCreated: (controller){
+                  _controller = controller;
+                },
+              )),
             )));
   }
 }
