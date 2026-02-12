@@ -2,9 +2,18 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 
+import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
+import '../../../models/user_verify_data.dart';
+import '../../../models/withdraw_bank.dart';
 import '../../../styles/color.dart';
 import '../../../utils/image_picker_util.dart';
+import '../../order/widgets/form_fields/photo_form_field.dart';
+import '../../order/widgets/titled_form_field.dart';
+import 'verify_confirm_screen.dart';
+import 'withdraw_screen.dart';
 
 class UserVerifyScreen extends StatefulWidget {
   final String? initialName;
@@ -16,6 +25,7 @@ class UserVerifyScreen extends StatefulWidget {
 }
 
 class _UserVerifyScreenState extends State<UserVerifyScreen> {
+  final _keyboardController = KeyboardDetectionController();
   final _formKey = GlobalKey<FormState>();
   final _idNameCtrl = TextEditingController();
   final _idNumberCtrl = TextEditingController();
@@ -26,19 +36,29 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
   final _fpsNumberCtrl = TextEditingController();
   final _customBankCtrl = TextEditingController();
 
-  String? _selectedBank;
-  File? _idFrontImage;
+  WithdrawBank? _selectedBank;
+  List<File>? _idFrontImage;
   String _displayedAccountName = '';
-
+  bool _isImageLoading = false;
+  List<WithdrawBank> _banks = [];
+  AutovalidateMode _autoValidateMode = AutovalidateMode.disabled;
+  bool _loadingBanks = true;
   @override
   void initState() {
     super.initState();
+    _fetchBanks();
     if (widget.initialName != null) {
       _idNameCtrl.text = widget.initialName!;
       _updateAccountName(widget.initialName!);
     }
   }
 
+  void _fetchBanks() async{
+    _banks = await WithdrawBank.fetchBanks();
+    setState(() {
+      _loadingBanks = false;
+    });
+  }
   void _updateAccountName(String value) {
     final trimmed = value.trim();
     setState(() {
@@ -46,23 +66,15 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
     });
   }
 
-  Future<void> _pickImage() async {
-    final image = await ImagePickerUtil.pickImage(context);
-    if (image != null && image.isNotEmpty) {
-      setState(() {
-        _idFrontImage = File(image.first.path);
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text('身份驗證'),
+        title:  Text(L10n.of(context)!.idVerify),
         backgroundColor: AppColor.paragraph,
         foregroundColor: Colors.black,
+        centerTitle: true,
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -88,9 +100,9 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                 // 身份证姓名
                 _buildTextField(
                   controller: _idNameCtrl,
-                  label: '身份證英文全名',
-                  hint: '請輸入英文全名例: CHAN Siu Ming',
-                  validator: (v) => v!.trim().length < 2 ? '至少2個字符' : null,
+                  label:L10n.of(context)!.idFullNameTip,
+                  hint: L10n.of(context)!.idFullNameHint,
+                  validator: (v) => v!.trim().length < 2 ? L10n.of(context)!.minCharacters(2) : null,
                   onChanged: _updateAccountName,
                   maxLength: 25,
                 ),
@@ -98,28 +110,55 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                 // 身份证号码
                 _buildTextField(
                   controller: _idNumberCtrl,
-                  label: '身份證號碼',
-                  hint: '例如：A1234567',
+                  label: L10n.of(context)!.idNumberTip,
+                  hint: L10n.of(context)!.idNumberHint,
                   validator: (v) {
                     if (!RegExp(r'^[A-Z]{1,2}[0-9]{6}[0-9A]?$').hasMatch(v!)) {
-                      return '請輸入正確的香港身份證格式（如：A1234567）';
+                      return L10n.of(context)!.idNumberValid;
                     }
                     return null;
                   },
-                  onChanged: (v) => _idNumberCtrl.text = v.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), ''),
+                  onChanged: (v) => _idNumberCtrl.text =
+                      v.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), ''),
                   maxLength: 9,
                 ),
 
                 // 身份证正面
-                _buildFileUploadField(
-                  label: '身份證正面',
-                  onPick: _pickImage,
-                  hasFile: _idFrontImage != null,
+                TitledTextFormField(
+                  title: Text(
+                    L10n.of(context)!.idFrontImage,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
+                  field: PhotoFormField(
+                    keyboardController: _keyboardController,
+                    thumbnails: null,
+                    initialValues: null,
+                    boxWidth: 120,
+                    boxHeight: 120,
+                    capacity: 1,
+                    autoValidateMode: _autoValidateMode,
+                    validator: (images){
+                      if(images == null || images.isEmpty){
+                        return L10n.of(context)!.idFrontImageValid;
+                      }
+                      return null;
+                    },
+                    onChanged: (images) => _idFrontImage = images,
+                    onLoaded: (isLoading) {
+                      setState(() {
+                        _isImageLoading = isLoading;
+                      });
+                    },
+                  ),
+                  padding: EdgeInsets.zero,
                 ),
-                const Padding(
+                 Padding(
                   padding: EdgeInsets.only(left: 8, top: 4),
                   child: Text(
-                    '請上傳身份證正面照片 (支持格式: JPG, PNG, 最大: 5MB)',
+                    L10n.of(context)!.idFrontImageTip,
                     style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                 ),
@@ -127,10 +166,24 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                 // 邮箱
                 _buildTextField(
                   controller: _emailCtrl,
-                  label: '電郵地址',
-                  hint: '請輸入電子郵件地址',
+                  label: L10n.of(context)!.emailTip,
+                  hint: L10n.of(context)!.emailHint,
                   keyboardType: TextInputType.emailAddress,
-                  validator: (v) => !v!.contains('@') ? '請輸入有效電郵' : null,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) {
+                      return L10n.of(context)!.emailHint;
+                    }
+
+                    final emailRegExp = RegExp(
+                      r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$',
+                    );
+
+                    if (!emailRegExp.hasMatch(v.trim())) {
+                      return L10n.of(context)!.emailValid;
+                    }
+
+                    return null;
+                  },
                   maxLength: 100,
                 ),
 
@@ -147,77 +200,91 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                     children: [
                       Text.rich(
                         TextSpan(
-                          text: '銀行戶口名稱：',
+                          text: L10n.of(context)!.bankName,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                           children: [
                             TextSpan(
                               text: _displayedAccountName,
-                              style: const TextStyle(fontWeight: FontWeight.normal, fontSize: 16),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.normal, fontSize: 16),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 16),
 
-                      // 银行名称
-                      _buildDropdownField(
-                        label: '銀行名稱',
-                        items: const [
-                          '滙豐銀行',
-                          '恒生銀行',
-                          '中國銀行',
-                          '渣打銀行',
-                          '花旗銀行',
-                          '其他銀行',
-                        ],
+                      _loadingBanks
+                          ? const CircularProgressIndicator()
+                          : DropdownButtonFormField<WithdrawBank>(
+                        value: _selectedBank,
+                        decoration: InputDecoration(
+                          labelText: L10n.of(context)!.bankName2,
+                          border: const OutlineInputBorder(),
+                        ),
+                        items: _banks
+                            .map((bank) => DropdownMenuItem<WithdrawBank>(
+                          value: bank,
+                          child: Text(bank.name.get(AppLocalization.getCurrentLocale(context))),
+                        ))
+                            .toList(),
                         onChanged: (val) {
                           setState(() {
                             _selectedBank = val;
+                            if (val != null && !val.isOther) {
+                              _customBankCtrl.clear();
+                            }
                           });
                         },
+                        validator: (val) {
+                          if (val == null) {
+                            return L10n.of(context)!.bankSelectTip; // 可换成 L10n 提示
+                          }
+                          if (val.isOther && _customBankCtrl.text.isEmpty) {
+                            return L10n.of(context)!.otherBankNameHint; // 可换成 L10n 提示
+                          }
+                          return null;
+                        },
                       ),
-
-                      // 自定义银行（条件显示）
-                      if (_selectedBank == '其他銀行')
-                        _buildTextField(
-                          controller: _customBankCtrl,
-                          label: '自定義銀行名稱',
-                          hint: '請輸入銀行名稱',
-                          maxLength: 50,
-                        ),
 
                       // 银行代码
                       _buildTextField(
                         controller: _bankCodeCtrl,
-                        label: '銀行代碼',
-                        hint: '請輸入3位銀行代碼',
+                        label: L10n.of(context)!.bankCode,
+                        hint:L10n.of(context)!.bankCodeHint,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        validator: (v) => v!.length != 3 ? '必須為3位數字' : null,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                        validator: (v) => v!.length != 3 ?L10n.of(context)!.bankCodeValid : null,
                         maxLength: 3,
                       ),
+
 
                       // 分行代码
                       _buildTextField(
                         controller: _branchCodeCtrl,
-                        label: '分行代碼',
-                        hint: '請輸入3位分行代碼',
+                        label: L10n.of(context)!.branchCode,
+                        hint: L10n.of(context)!.branchCodeTip,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        validator: (v) => v!.length != 3 ? '必須為3位數字' : null,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                        validator: (v) => v!.length != 3 ? L10n.of(context)!.bankCodeValid : null,
                         maxLength: 3,
                       ),
 
                       // 户口号码
                       _buildTextField(
                         controller: _accountNumberCtrl,
-                        label: '銀行戶口號碼',
-                        hint: '請輸入銀行戶口號碼',
+                        label: L10n.of(context)!.bankAccount,
+                        hint: L10n.of(context)!.bankAccountTip,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
                         validator: (v) {
                           final len = v!.length;
-                          return (len < 7 || len > 12) ? '必須為7-12位數字' : null;
+                          return (len < 7 || len > 12) ? L10n.of(context)!.bankAccountValid : null;
                         },
                         maxLength: 12,
                       ),
@@ -225,8 +292,8 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                       // FPS
                       _buildTextField(
                         controller: _fpsNumberCtrl,
-                        label: '轉數快號碼 (選填)',
-                        hint: '請輸入轉數快識別碼或手機號碼',
+                        label: L10n.of(context)!.fpsAccount,
+                        hint: L10n.of(context)!.fpsAccountTip,
                         maxLength: 20,
                       ),
                     ],
@@ -237,18 +304,23 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
+                    onPressed: () async{
+                      setState(() {
+                        _autoValidateMode = AutovalidateMode.onUserInteraction;
+                      });
+                      if (_formKey.currentState!.validate() && !_isImageLoading) {
                         // TODO: 提交逻辑
+                        await _confirm();
                       }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColor.secondary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: const Text('提交資料', style: TextStyle(fontSize: 16)),
+                    child:  Text(L10n.of(context)!.submitData, style: TextStyle(fontSize: 16)),
                   ),
                 ),
               ],
@@ -275,7 +347,9 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(label,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 6),
           TextFormField(
             controller: controller,
@@ -291,13 +365,15 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(color: AppColor.secondary),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
             ),
             validator: validator,
             onTap: onTap,
             onChanged: onChanged,
             keyboardType: keyboardType,
             inputFormatters: inputFormatters,
+            autovalidateMode: _autoValidateMode,
             maxLength: maxLength,
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
           ),
@@ -316,7 +392,9 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(label,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
             decoration: InputDecoration(
@@ -330,44 +408,43 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(color: AppColor.primary),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
             ),
             items: items.map((item) {
               return DropdownMenuItem(value: item, child: Text(item));
             }).toList(),
             onChanged: onChanged,
-            validator: (v) => v == null ? '請選擇銀行' : null,
-            hint: const Text('請選擇銀行'),
+            validator: (v) => v == null ? L10n.of(context)!.bankSelectTip : null,
+            hint:  Text(L10n.of(context)!.bankSelectTip),
           ),
         ],
       ),
     );
   }
+  Future<void> _confirm()async{
 
-  Widget _buildFileUploadField({
-    required String label,
-    required VoidCallback onPick,
-    required bool hasFile,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 6),
-          OutlinedButton.icon(
-            onPressed: onPick,
-            icon: const Icon(Icons.upload, size: 18),
-            label: Text(hasFile ? '已選擇檔案' : '選擇檔案'),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.grey),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
-        ],
-      ),
-    );
+    final model = UserVerifyData(
+        bankName: _selectedBank!.isOther ? _customBankCtrl.text : _selectedBank!.name.get(AppLocalization.getCurrentLocale(context)),
+        idName: _idNameCtrl.text,
+        idNumber: _idNumberCtrl.text,
+        email: _emailCtrl.text,
+        bankCode: _bankCodeCtrl.text,
+        branchCode: _branchCodeCtrl.text,
+        accountNumber: _accountNumberCtrl.text,
+        idFrontImage: _idFrontImage!.first,
+    fpsNumber: _fpsNumberCtrl.text.isNotEmpty ? _fpsNumberCtrl.text : null,
+    customBank: _customBankCtrl.text.isNotEmpty ? _customBankCtrl.text : null);
+    final res = await Navigator.of(context).push(MaterialPageRoute(builder: (_)=> VerifyConfirmScreen(model: model)));
+    if(res == 'withdraw'){
+      if(!mounted) {
+        debugPrint('withdraw');
+        return;
+      }
+      else{
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=> WithdrawScreen()));
+      }
+
+    }
   }
 }

@@ -51,7 +51,7 @@ class TransactionRecord extends StatelessWidget {
             );
           }
           context.loaderOverlay.hide();
-        }else{
+        }else if(tran.category == 'mystery'){
           final user = GetIt.instance.get<User>();
           context.loaderOverlay.show();
           final order = await MysteryOrderApi.getOrderById(orderId: tran.dealId!);
@@ -151,6 +151,9 @@ class TransactionRecord extends StatelessWidget {
     }else if(category == 'service'){
       return L10n.of(context)!.serviceTran;
     }
+    else if(category == 'withdrawn'){
+      return L10n.of(context)!.withdraw;
+    }
     else{
       return L10n.of(context)!.membershipReg;
     }
@@ -168,6 +171,6 @@ class TransactionRecord extends StatelessWidget {
     } else {
       symbol = '+';
     }
-    return symbol + formatPrice2(price: amount);
+    return symbol + formatPrice2(price: amount.abs());
   }
 }

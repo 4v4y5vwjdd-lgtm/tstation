@@ -1,0 +1,237 @@
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
+
+import '../../../l10n/l10n.dart';
+import '../../../models/user.dart';
+import '../../../models/user_verify_data.dart';
+import '../../../utils/toast.dart';
+import 'withdraw_screen.dart';
+
+class VerifyConfirmScreen extends StatelessWidget {
+  final UserVerifyData model;
+
+  const VerifyConfirmScreen({
+    super.key,
+    required this.model,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xfff5f6fa),
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.black,
+        title:  Text(L10n.of(context)!.idVerify),
+      ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                 Text(
+                   L10n.of(context)!.reviewYourData,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                _sectionCard(
+                  title: L10n.of(context)!.idVerify,
+                  children: [
+                    _infoRow(L10n.of(context)!.idFullNameTip, model.idName),
+                    _infoRow(L10n.of(context)!.idNumberTip, model.idNumber),
+                    _infoRow(L10n.of(context)!.emailTip, model.email),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                _sectionCard(
+                  title: L10n.of(context)!.bankInfo,
+                  children: [
+                    _infoRow(L10n.of(context)!.bankName2, model.bankName),
+                    if(model.customBank != null)
+                      _infoRow(L10n.of(context)!.otherBankNameTip, model.customBank),
+                    _infoRow(L10n.of(context)!.bankCode, model.bankCode),
+                    _infoRow(L10n.of(context)!.branchCode, model.branchCode),
+                    _infoRow(
+                        L10n.of(context)!.bankAccount,
+                        (model.accountNumber)),
+                    if (model.fpsNumber != null)
+                      _infoRow(L10n.of(context)!.fpsAccount, model.fpsNumber),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                _imageCard(context),
+
+                const SizedBox(height: 40),
+              ],
+            ),
+          ),
+
+          /// 底部固定按钮
+          _bottomButton(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionCard({
+    required String title,
+    required List<Widget> children,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 16),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _infoRow(String label, String? value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 4,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.black54,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 6,
+            child: Text(
+              value ?? '-',
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _imageCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+           Text(
+            L10n.of(context)!.idFrontImage,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.file(
+              model.idFrontImage,
+              height: 180,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bottomButton(BuildContext context) {
+    return Positioned(
+      bottom: 20,
+      left: 20,
+      right: 20,
+      child: SizedBox(
+        height: 54,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.black,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+          ),
+          onPressed: () async{
+            // 提交逻辑
+            context.loaderOverlay.show();
+            try{
+              if(await User.userVerify(data: model)){
+                if(!context.mounted)return;
+                Navigator.of(context).pop('withdraw');
+              }
+            }catch(e){
+              GetIt.instance.get<Logger>().e(e.toString(), error: e);
+              if(context.mounted) {
+                AppToast.alert(L10n.of(context)!.unknownError);
+              }
+            }finally{
+              if(context.mounted) context.loaderOverlay.hide();
+            }
+          },
+          child:  Text(
+            L10n.of(context)!.submit,
+            style: TextStyle(fontSize: 16),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _maskAccount(String account) {
+    if (account.length <= 4) return account;
+    return "•••• ${account.substring(account.length - 4)}";
+  }
+}

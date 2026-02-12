@@ -396,7 +396,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                       color: AppColor.primary,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 20),
                   /*SmallIconTextButton(
                     onTap: () => ShareUtil.shareService(context, deal: widget.deal),
                     text: L10n.of(context)!.share,

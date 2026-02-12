@@ -1,16 +1,13 @@
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/transaction_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
@@ -18,7 +15,6 @@ import '../../../l10n/l10n.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/transaction.dart';
 import '../../../models/user.dart';
-import '../../../services/api.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -27,12 +23,10 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
-import '../../../widgets/screen/web_withdraw_screen.dart';
 import '../widgets/no_record.dart';
 import 'component/record_per_month.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
-
 import 'user_verify_screen.dart';
+import 'withdraw_screen.dart';
 
 class TransactionsHistoryScreen extends StatefulWidget {
   const TransactionsHistoryScreen({super.key});
@@ -155,7 +149,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   Future<void> _refresh() async {
     setState(() {
       filterDate = false;
-      selectedFilterType = null;
+      selectedFilterType = TransactionType.accept;
       _transactions.clear();
       _isFetching = false;
       _page = 1;
@@ -163,6 +157,8 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
     await _fetch(type: selectedFilterType);
     _refreshController.refreshCompleted(resetFooterState: false);
   }
+
+
 
   @override
   void initState() {
@@ -265,69 +261,25 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                               minimumSize: Size.zero,
                                             ),
                                             onPressed: () async {
-                                              /*final url =
-                                                  'https://${AppConnectivity.appHost}/user-verify/sales-verify';
-                                              GetIt.instance
-                                                  .get<Logger>()
-                                                  .d('url: $url');*/
-                                              /*Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) =>
-                                                      WebWithdrawScreen(
-                                                          approvalUrl:
-                                                          url),
-                                                ),
-                                              );*/
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => UserVerifyScreen()
-                                                ),
-                                              );
-                                              /*var heads = Api().defaultHeaders;
-                                              heads['Origin'] = 'https://${AppConnectivity.appHost}';
-                                              final res = await Api().get(
-                                                headers: heads,
-                                                  path:
-                                                      '/user-verify/web-login');
-                                              GetIt.instance
-                                                  .get<Logger>()
-                                                  .d('url: ${Api().host}');
-
-                                              if (res?.success ?? false) {
-                                                var setCookie = res!.details
-                                                    .headers?['set-cookie'];
-
-                                                GetIt.instance
-                                                    .get<Logger>()
-                                                    .d('headers: ${res.details}');
-                                                if (setCookie != null) {
-
-                                                  final match = RegExp(
-                                                          r'_session=([^;]+)')
-                                                      .firstMatch(setCookie);
-
-                                                  if (match != null) {
-                                                    var sessionValue =
-                                                        match.group(1)!;
-                                                    sessionValue = Uri.decodeComponent(sessionValue);
-                                                    final domain = AppConnectivity.appHost;
-                                                    GetIt.instance
-                                                        .get<Logger>()
-                                                        .d('domain: $domain, session: $sessionValue');
-                                                    await _setWebViewCookie(
-                                                      domain: '.$domain',
-                                                      value: sessionValue,
-                                                    );
-                                                    if (!context.mounted) return;
-
-
-                                                  }
+                                              final res = await User.checkKyc();
+                                              if(res?.success ?? false){
+                                                if(!context.mounted)return;
+                                                bool kyc = res!.data!['kyc'] == 1;
+                                                if(kyc){
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                        builder: (context) => WithdrawScreen()
+                                                    ),
+                                                  );
+                                                }else{
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                        builder: (context) => UserVerifyScreen()
+                                                    ),
+                                                  );
                                                 }
-                                              }else{
-                                                GetIt.instance
-                                                    .get<Logger>()
-                                                    .d('url: ${res?.message??''}');
-                                              }*/
+                                              }
+
                                             },
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

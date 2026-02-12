@@ -2132,4 +2132,148 @@ class L10nEn extends L10n {
 
   @override
   String get sureCancelApply2 => 'Sure Cancel Apply?';
+
+  @override
+  String get myWallet => 'My Wallet';
+
+  @override
+  String get withdrawAmountTip => 'Enter the withdrawal amount';
+
+  @override
+  String get withdrawAmountTip2 => 'Please enter the withdrawal amount';
+
+  @override
+  String get validAmountTip => 'Please enter a valid amount';
+
+  @override
+  String get minAmountTip => 'The withdrawal amount must be greater than 0';
+
+  @override
+  String minBalanceTip(Object amount) {
+    return 'Minimum successful withdrawal of $amount yuan';
+  }
+
+  @override
+  String get noBalanceTip => 'Insufficient balance';
+
+  @override
+  String get withdrawFee => 'withdrawal fee';
+
+  @override
+  String get platformFee => 'platform technology fee 6%';
+
+  @override
+  String get finalAmount => 'final payment amount';
+
+  @override
+  String bankAndAccount(Object account_num, Object bankName) {
+    return 'Beneficiary Bank: $bankName (account suffix $account_num)';
+  }
+
+  @override
+  String get withdrawSuccess => 'withdraw successful';
+
+  @override
+  String get confirmWithdraw => 'confirm withdrawal';
+
+  @override
+  String get idVerify => 'authentication';
+
+  @override
+  String get idFullNameTip => 'ID card full name in English';
+
+  @override
+  String get idFullNameHint => 'Please enter your full name in English, e.g., CHAN Siu Ming';
+
+  @override
+  String minCharacters(Object count) {
+    return 'at least $count characters';
+  }
+
+  @override
+  String get idNumberTip => 'ID number';
+
+  @override
+  String get idNumberHint => 'e.g., A1234567';
+
+  @override
+  String get idNumberValid => 'Please enter the correct Hong Kong Identity Card format (e.g. A1234567)';
+
+  @override
+  String get idFrontImage => 'ID card front';
+
+  @override
+  String get idFrontImageValid => 'Please add an image of the front of the ID card';
+
+  @override
+  String get idFrontImageTip => 'Please upload a photo of the front of your ID card (supported formats: JPG, PNG, max: 5MB)';
+
+  @override
+  String get emailTip => 'email address';
+
+  @override
+  String get emailHint => 'Please enter your email address';
+
+  @override
+  String get emailValid => 'Please enter a valid email';
+
+  @override
+  String get bankName => 'bank name';
+
+  @override
+  String get bankName2 => 'bank name';
+
+  @override
+  String get otherBankNameTip => 'Custom Bank Name';
+
+  @override
+  String get otherBankNameHint => 'Please enter the name of the bank';
+
+  @override
+  String get bankCode => 'bank code';
+
+  @override
+  String get bankCodeHint => 'Please enter the 3-digit bank code';
+
+  @override
+  String get bankCodeValid => 'must be 3 digits';
+
+  @override
+  String get branchCode => 'branch code';
+
+  @override
+  String get branchCodeTip => 'Please enter the 3-digit branch code';
+
+  @override
+  String get branchCodeValid => 'must be 3 digits';
+
+  @override
+  String get bankAccount => 'bank account number';
+
+  @override
+  String get bankAccountTip => 'Please enter your bank account number';
+
+  @override
+  String get bankAccountValid => 'must be 7-12 digits';
+
+  @override
+  String get fpsAccount => 'FPS Number (Optional)';
+
+  @override
+  String get fpsAccountTip => 'Please enter FPS Identifier or Mobile Number';
+
+  @override
+  String get submitData => 'submitData';
+
+  @override
+  String get bankSelectTip => 'Please select a bank';
+
+  @override
+  String get buildWithdraw => 'Build Withdraw';
+
+  @override
+  String get reviewYourData => 'Please review your information before submission.';
+
+  @override
+  String get bankInfo => 'Bank Information';
 }
