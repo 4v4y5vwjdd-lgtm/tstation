@@ -144,7 +144,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         CustomDealButton(
           text: L10n.of(context)!.cancelApply,
           onPressed: () {
-            _handleCancelApply(item.id, index);
+            showConfirmDialog(context: context, title: L10n.of(context)!.cancelApply, msg: L10n.of(context)!.sureCancelApply2,
+                onConfirm: ()async{_handleCancelApply(item.id, index);});
           },
           color: AppColor.primary,
           isOutlined: false,
@@ -252,8 +253,9 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
        List<Widget>? actions;
       if(widget.status == MysteryOrderStatus.applying){
         actions = [
-          CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: (){
-            _handleCancelApply(order.id, index);
+          CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: ()async{
+            showConfirmDialog(context: context, title: L10n.of(context)!.cancelApply, msg: L10n.of(context)!.sureCancelApply2,
+                onConfirm: ()async{_handleCancelApply(order.id, index);});
           }, color: AppColor.primary, isOutlined: false,
             fontSize: 15,
             height: 50,)
@@ -300,6 +302,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   //  取消申请
   Future<void> _handleCancelApply(int orderId, int index) async {
     try{
+
       context.loaderOverlay.show();
       await MysteryOrderApi.cancelApply(orderId: orderId);
     }catch(e){

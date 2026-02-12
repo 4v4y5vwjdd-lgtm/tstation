@@ -30,6 +30,7 @@ class PhotoFormField extends StatefulWidget {
     this.onLoaded,
     this.thumbnails,
     this.keyboardController,
+    this.autoValidateMode
   });
 
   final double? boxWidth;
@@ -42,6 +43,7 @@ class PhotoFormField extends StatefulWidget {
   final void Function(List<File>? images)? onSaved;
   final void Function(bool isLoading)? onLoaded;
   final KeyboardDetectionController? keyboardController;
+  final AutovalidateMode? autoValidateMode;
 
   @override
   State<PhotoFormField> createState() => _PhotoFormFieldState();
@@ -251,72 +253,99 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   @override
   Widget build(BuildContext context) {
     return FormField(
+      initialValue: _selectedImages,
+      autovalidateMode: widget.autoValidateMode,
       validator: widget.validator,
       onSaved: widget.onSaved,
       builder: (FormFieldState<List<File>> state) {
-        return SizedBox(
-          height: widget.boxHeight,
-          child: !isLoading
-              ? ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (var image in _selectedImages)
-                      Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: PhotoSelectionDisplay(
-                          width: widget.boxWidth,
-                          height: widget.boxHeight,
-                          image: image,
-                          thumbnail: _selectedImages.indexOf(image) >= thumbnails!.length
-                              ? null
-                              : thumbnails?[_selectedImages.indexOf(image)],
-                          onRemoved: (image) => setState(() {
-                            int index = _selectedImages.indexOf(image);
-                            _selectedImages.remove(image);
-                            if (thumbnails?.isNotEmpty ?? false) {
-                              thumbnails?.removeAt(index);
-                            }
+        return InputDecorator(
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Colors.transparent),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: AppColor.secondary),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Colors.red),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Colors.red),
+              ),
+              errorText: state.errorText,
+              contentPadding: const EdgeInsets.all(8),
+            ),
+          child:  SizedBox(
+            height: widget.boxHeight,
+            child: !isLoading
+                ? ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (var image in _selectedImages)
+                  Padding(
+                    padding: const EdgeInsets.all(2.0),
+                    child: PhotoSelectionDisplay(
+                      width: widget.boxWidth,
+                      height: widget.boxHeight,
+                      image: image,
+                      thumbnail: _selectedImages.indexOf(image) >= thumbnails!.length
+                          ? null
+                          : thumbnails?[_selectedImages.indexOf(image)],
+                      onRemoved: (image) => setState(() {
+                        int index = _selectedImages.indexOf(image);
+                        _selectedImages.remove(image);
+                        if (thumbnails?.isNotEmpty ?? false) {
+                          thumbnails?.removeAt(index);
+                        }
 
-                            widget.onChanged?.call(_selectedImages);
-                            state.didChange(_selectedImages);
-                          }),
+                        widget.onChanged?.call(_selectedImages);
+                        state.didChange(_selectedImages);
+                      }),
+                    ),
+                  ),
+                if (_selectedImages.length < widget.capacity)
+                  Padding(
+                    padding: const EdgeInsets.all(2.0),
+                    child: Container(
+                      width: widget.boxWidth,
+                      height: widget.boxHeight,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.rectangle,
+                        border: Border.all(
+                          color: Colors.grey,
+                          width: 1.0,
                         ),
+                        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                       ),
-                    if (_selectedImages.length < widget.capacity)
-                      Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: Container(
-                          width: widget.boxWidth,
-                          height: widget.boxHeight,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.rectangle,
-                            border: Border.all(
-                              color: Colors.grey,
-                              width: 1.0,
-                            ),
-                            borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                          ),
-                          child: IconButton(
-                            icon: const Icon(Icons.add),
-                            onPressed: () async {
-                              // Fix IOS keyboard not closed when opened picker
-                              if (widget.keyboardController?.state != KeyboardState.hidden) {
-                                closeKeyboard();
-                                await Future.delayed(const Duration(milliseconds: 200), () {
-                                  _openPicker(state);
-                                });
-                              } else {
-                                _openPicker(state);
-                              }
-                            },
-                          ),
-                        ),
-                      )
-                  ],
-                )
-              : const Center(
-                  child: CircularProgressIndicator(),
-                ),
+                      child: IconButton(
+                        icon: const Icon(Icons.add),
+                        onPressed: () async {
+                          // Fix IOS keyboard not closed when opened picker
+                          if (widget.keyboardController?.state != KeyboardState.hidden) {
+                            closeKeyboard();
+                            await Future.delayed(const Duration(milliseconds: 200), () {
+                              _openPicker(state);
+                            });
+                          } else {
+                            _openPicker(state);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            )
+                : const Center(
+              child: CircularProgressIndicator(),
+            ),
+          ),
         );
       },
     );

@@ -4103,6 +4103,294 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'unFavorite Failed'**
   String get unFavoriteFailed;
+
+  /// No description provided for @hadAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'You had accept'**
+  String get hadAccept;
+
+  /// No description provided for @sureCancelApply2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sure Cancel Apply?'**
+  String get sureCancelApply2;
+
+  /// No description provided for @myWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'My Wallet'**
+  String get myWallet;
+
+  /// No description provided for @withdrawAmountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the withdrawal amount'**
+  String get withdrawAmountTip;
+
+  /// No description provided for @withdrawAmountTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the withdrawal amount'**
+  String get withdrawAmountTip2;
+
+  /// No description provided for @validAmountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid amount'**
+  String get validAmountTip;
+
+  /// No description provided for @minAmountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The withdrawal amount must be greater than 0'**
+  String get minAmountTip;
+
+  /// No description provided for @minBalanceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum successful withdrawal of {amount} yuan'**
+  String minBalanceTip(Object amount);
+
+  /// No description provided for @noBalanceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient balance'**
+  String get noBalanceTip;
+
+  /// No description provided for @withdrawFee.
+  ///
+  /// In en, this message translates to:
+  /// **'withdrawal fee'**
+  String get withdrawFee;
+
+  /// No description provided for @platformFee.
+  ///
+  /// In en, this message translates to:
+  /// **'platform technology fee 6%'**
+  String get platformFee;
+
+  /// No description provided for @finalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'final payment amount'**
+  String get finalAmount;
+
+  /// No description provided for @bankAndAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Beneficiary Bank: {bankName} (account suffix {account_num})'**
+  String bankAndAccount(Object account_num, Object bankName);
+
+  /// No description provided for @withdrawSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'withdraw successful'**
+  String get withdrawSuccess;
+
+  /// No description provided for @confirmWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'confirm withdrawal'**
+  String get confirmWithdraw;
+
+  /// No description provided for @idVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'authentication'**
+  String get idVerify;
+
+  /// No description provided for @idFullNameTip.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card full name in English'**
+  String get idFullNameTip;
+
+  /// No description provided for @idFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your full name in English, e.g., CHAN Siu Ming'**
+  String get idFullNameHint;
+
+  /// No description provided for @minCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'at least {count} characters'**
+  String minCharacters(Object count);
+
+  /// No description provided for @idNumberTip.
+  ///
+  /// In en, this message translates to:
+  /// **'ID number'**
+  String get idNumberTip;
+
+  /// No description provided for @idNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., A1234567'**
+  String get idNumberHint;
+
+  /// No description provided for @idNumberValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the correct Hong Kong Identity Card format (e.g. A1234567)'**
+  String get idNumberValid;
+
+  /// No description provided for @idFrontImage.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card front'**
+  String get idFrontImage;
+
+  /// No description provided for @idFrontImageValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add an image of the front of the ID card'**
+  String get idFrontImageValid;
+
+  /// No description provided for @idFrontImageTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload a photo of the front of your ID card (supported formats: JPG, PNG, max: 5MB)'**
+  String get idFrontImageTip;
+
+  /// No description provided for @emailTip.
+  ///
+  /// In en, this message translates to:
+  /// **'email address'**
+  String get emailTip;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address'**
+  String get emailHint;
+
+  /// No description provided for @emailValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email'**
+  String get emailValid;
+
+  /// No description provided for @bankName.
+  ///
+  /// In en, this message translates to:
+  /// **'bank name'**
+  String get bankName;
+
+  /// No description provided for @bankName2.
+  ///
+  /// In en, this message translates to:
+  /// **'bank name'**
+  String get bankName2;
+
+  /// No description provided for @otherBankNameTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Bank Name'**
+  String get otherBankNameTip;
+
+  /// No description provided for @otherBankNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the name of the bank'**
+  String get otherBankNameHint;
+
+  /// No description provided for @bankCode.
+  ///
+  /// In en, this message translates to:
+  /// **'bank code'**
+  String get bankCode;
+
+  /// No description provided for @bankCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 3-digit bank code'**
+  String get bankCodeHint;
+
+  /// No description provided for @bankCodeValid.
+  ///
+  /// In en, this message translates to:
+  /// **'must be 3 digits'**
+  String get bankCodeValid;
+
+  /// No description provided for @branchCode.
+  ///
+  /// In en, this message translates to:
+  /// **'branch code'**
+  String get branchCode;
+
+  /// No description provided for @branchCodeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 3-digit branch code'**
+  String get branchCodeTip;
+
+  /// No description provided for @branchCodeValid.
+  ///
+  /// In en, this message translates to:
+  /// **'must be 3 digits'**
+  String get branchCodeValid;
+
+  /// No description provided for @bankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'bank account number'**
+  String get bankAccount;
+
+  /// No description provided for @bankAccountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your bank account number'**
+  String get bankAccountTip;
+
+  /// No description provided for @bankAccountValid.
+  ///
+  /// In en, this message translates to:
+  /// **'must be 7-12 digits'**
+  String get bankAccountValid;
+
+  /// No description provided for @fpsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'FPS Number (Optional)'**
+  String get fpsAccount;
+
+  /// No description provided for @fpsAccountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter FPS Identifier or Mobile Number'**
+  String get fpsAccountTip;
+
+  /// No description provided for @submitData.
+  ///
+  /// In en, this message translates to:
+  /// **'submitData'**
+  String get submitData;
+
+  /// No description provided for @bankSelectTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a bank'**
+  String get bankSelectTip;
+
+  /// No description provided for @buildWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Build Withdraw'**
+  String get buildWithdraw;
+
+  /// No description provided for @reviewYourData.
+  ///
+  /// In en, this message translates to:
+  /// **'Please review your information before submission.'**
+  String get reviewYourData;
+
+  /// No description provided for @bankInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Information'**
+  String get bankInfo;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -5,6 +5,7 @@ import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
+import '../../main.dart';
 import '../../services/api.dart';
 import '../../utils/toast.dart';
 import 'pay_me_screen.dart';
@@ -65,6 +66,7 @@ class _PayMeScreenState extends State<PaymentMeScreen> with WidgetsBindingObserv
 
       }
     }catch(e){
+      debugPrint(e.toString());
       if(!mounted)return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (_) => PayMeScreen(approvalUrl: widget.webLink)));

@@ -28,6 +28,7 @@ import 'paginated_data.dart';
 import 'payment.dart';
 import 'tag.dart';
 import 'user_title.dart';
+import 'user_verify_data.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
 
@@ -594,6 +595,18 @@ class User {
       return false;
     }
   }
+
+  static Future<DealResponse?> checkKyc() async {
+    return Api().get(path: '/api/user/kyc');
+  }
+
+  static Future<bool> userVerify({required UserVerifyData data}) async{
+    final payload = await data.toJson();
+    final res = await Api().post(path: 'api/user-verify/verify', payload: payload);
+    if(res?.success ?? false) return true;
+    return false;
+  }
+
 
   @override
   String toString() {

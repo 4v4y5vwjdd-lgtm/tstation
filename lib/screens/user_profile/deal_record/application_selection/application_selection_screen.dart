@@ -14,6 +14,7 @@ import '../../../../models/paginated_data.dart';
 import '../../../../models/partner.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/network.dart';
 import '../../../../utils/package.dart';
@@ -190,8 +191,15 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                               Padding(
                                                 padding: const EdgeInsets.only(left: 8.0),
                                                 child: ElevatedButton(
-                                                  onPressed: () {
-                                                    if (_applicants[index].applyStatus == ApplyStatus.applying) {
+                                                  onPressed: () async{
+                                                    // debugPrint(_applicants[index].applyStatus.name);
+                                                    final order = await Order.getDealById(ids: widget.order.id, context: context) as Order;
+                                                    if (order.statusId == 14 && order.acceptStatusId == 21) {
+                                                      if(!context.mounted)return;
+                                                      genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
+                                                      return;
+                                                    }else{
+                                                      if(!context.mounted)return;
                                                       Navigator.of(context).push(
                                                         MaterialPageRoute(
                                                           builder: (context) => AcceptApplicationScreen(

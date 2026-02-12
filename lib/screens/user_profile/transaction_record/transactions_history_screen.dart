@@ -5,6 +5,8 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../enums/network_status.dart';
 import '../../../enums/transaction_type.dart';
@@ -13,7 +15,6 @@ import '../../../l10n/l10n.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/transaction.dart';
 import '../../../models/user.dart';
-import '../../../services/api.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -22,10 +23,10 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
-import '../../../widgets/screen/web_withdraw_screen.dart';
 import '../widgets/no_record.dart';
 import 'component/record_per_month.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
+import 'user_verify_screen.dart';
+import 'withdraw_screen.dart';
 
 class TransactionsHistoryScreen extends StatefulWidget {
   const TransactionsHistoryScreen({super.key});
@@ -148,7 +149,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   Future<void> _refresh() async {
     setState(() {
       filterDate = false;
-      selectedFilterType = null;
+      selectedFilterType = TransactionType.accept;
       _transactions.clear();
       _isFetching = false;
       _page = 1;
@@ -156,6 +157,8 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
     await _fetch(type: selectedFilterType);
     _refreshController.refreshCompleted(resetFooterState: false);
   }
+
+
 
   @override
   void initState() {
@@ -257,15 +260,26 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                               minimumSize: Size.zero,
                                             ),
-                                            onPressed: () async{
-                                              final res = await Api().get(path: '/api/user/withdraw');
-                                              final url = res!.data!['url'];
-                                              if(!context.mounted)return;
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => WebWithdrawScreen(approvalUrl: url),
-                                                ),
-                                              );
+                                            onPressed: () async {
+                                              final res = await User.checkKyc();
+                                              if(res?.success ?? false){
+                                                if(!context.mounted)return;
+                                                bool kyc = res!.data!['kyc'] == 1;
+                                                if(kyc){
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                        builder: (context) => WithdrawScreen()
+                                                    ),
+                                                  );
+                                                }else{
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                        builder: (context) => UserVerifyScreen()
+                                                    ),
+                                                  );
+                                                }
+                                              }
+
                                             },
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -494,3 +508,13 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
     );
   }
 }
+
+  Future<void> _setWebViewCookie({
+    required String domain,
+    required String value,
+  }) async {
+    final cookieManager = WebViewCookieManager();
+    final cookie = WebViewCookie(
+        name: '_session', value: value, domain: domain);
+    await cookieManager.setCookie(cookie);
+  }

@@ -2107,6 +2107,156 @@ class L10nZh extends L10n {
 
   @override
   String get unFavoriteFailed => '取消收藏失败';
+
+  @override
+  String get hadAccept => '您已接受';
+
+  @override
+  String get sureCancelApply2 => '确定取消申请?';
+
+  @override
+  String get myWallet => '我的钱包';
+
+  @override
+  String get withdrawAmountTip => '输入提现金额';
+
+  @override
+  String get withdrawAmountTip2 => '请输入提现金额';
+
+  @override
+  String get validAmountTip => '请输入有效金额';
+
+  @override
+  String get minAmountTip => '提现金额必须大于0';
+
+  @override
+  String minBalanceTip(Object amount) {
+    return '最少成功提现$amount元';
+  }
+
+  @override
+  String get noBalanceTip => '余额不足';
+
+  @override
+  String get withdrawFee => '提现费';
+
+  @override
+  String get platformFee => '平台技术费6%';
+
+  @override
+  String get finalAmount => '最终收款金额';
+
+  @override
+  String bankAndAccount(Object account_num, Object bankName) {
+    return '收款银行: $bankName (户口尾号 $account_num)';
+  }
+
+  @override
+  String get withdrawSuccess => '提现成功';
+
+  @override
+  String get confirmWithdraw => '确认提现';
+
+  @override
+  String get idVerify => '身份验证';
+
+  @override
+  String get idFullNameTip => '身份證英文全名';
+
+  @override
+  String get idFullNameHint => '請輸入英文全名例: CHAN Siu Ming';
+
+  @override
+  String minCharacters(Object count) {
+    return '至少$count个字符';
+  }
+
+  @override
+  String get idNumberTip => '身份证号码';
+
+  @override
+  String get idNumberHint => '例如: A1234567';
+
+  @override
+  String get idNumberValid => '请输入正确的香港身份证格式（如：A1234567）';
+
+  @override
+  String get idFrontImage => '身份证正面';
+
+  @override
+  String get idFrontImageValid => '请添加身份证正面图片';
+
+  @override
+  String get idFrontImageTip => '请上传身份证正面照片(支持格式: JPG, PNG, 最大: 5MB)';
+
+  @override
+  String get emailTip => '电邮地址';
+
+  @override
+  String get emailHint => '请输入电子邮件地址';
+
+  @override
+  String get emailValid => '请输入有效电邮';
+
+  @override
+  String get bankName => '银行户口名称: ';
+
+  @override
+  String get bankName2 => '银行名称';
+
+  @override
+  String get otherBankNameTip => '自定义银行名称';
+
+  @override
+  String get otherBankNameHint => '请输入银行名称';
+
+  @override
+  String get bankCode => '银行代码';
+
+  @override
+  String get bankCodeHint => '请输入3位银行代码';
+
+  @override
+  String get bankCodeValid => '必须为3位数字';
+
+  @override
+  String get branchCode => '分行代码';
+
+  @override
+  String get branchCodeTip => '请输入3位分行代码';
+
+  @override
+  String get branchCodeValid => '必须为3位数字';
+
+  @override
+  String get bankAccount => '银行户口号码';
+
+  @override
+  String get bankAccountTip => '请输入银行户口号码';
+
+  @override
+  String get bankAccountValid => '必须为7-12位数字';
+
+  @override
+  String get fpsAccount => '转数快号码(选填)';
+
+  @override
+  String get fpsAccountTip => '请输入转数快识别码或手机号码';
+
+  @override
+  String get submitData => '提交资料';
+
+  @override
+  String get bankSelectTip => '请选择银行';
+
+  @override
+  String get buildWithdraw => '建立提现';
+
+  @override
+  String get reviewYourData => '请在提交前仔细查看您的信息。';
+
+  @override
+  String get bankInfo => '银行信息';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4212,4 +4362,154 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get unFavoriteFailed => '取消收藏失敗';
+
+  @override
+  String get hadAccept => '您已接受';
+
+  @override
+  String get sureCancelApply2 => '確定取消申請?';
+
+  @override
+  String get myWallet => '我的錢包';
+
+  @override
+  String get withdrawAmountTip => '輸入提現金額';
+
+  @override
+  String get withdrawAmountTip2 => '請輸入提現金額';
+
+  @override
+  String get validAmountTip => '請輸入有效金額';
+
+  @override
+  String get minAmountTip => '提現金額必須大於0';
+
+  @override
+  String minBalanceTip(Object amount) {
+    return '最少成功提現$amount元';
+  }
+
+  @override
+  String get noBalanceTip => '餘額不足';
+
+  @override
+  String get withdrawFee => '提現費';
+
+  @override
+  String get platformFee => '平台技術費6%';
+
+  @override
+  String get finalAmount => '最終收款金額';
+
+  @override
+  String bankAndAccount(Object account_num, Object bankName) {
+    return '收款銀行: $bankName (户口尾號 $account_num)';
+  }
+
+  @override
+  String get withdrawSuccess => '提現成功';
+
+  @override
+  String get confirmWithdraw => '確認提現';
+
+  @override
+  String get idVerify => '身份驗證';
+
+  @override
+  String get idFullNameTip => '身份證英文全名';
+
+  @override
+  String get idFullNameHint => '請輸入英文全名例: CHAN Siu Ming';
+
+  @override
+  String minCharacters(Object count) {
+    return '至少$count個字符';
+  }
+
+  @override
+  String get idNumberTip => '身份證號碼';
+
+  @override
+  String get idNumberHint => '例如: A1234567';
+
+  @override
+  String get idNumberValid => '請輸入正確的香港身份證格式（如：A1234567）';
+
+  @override
+  String get idFrontImage => '身份證正面';
+
+  @override
+  String get idFrontImageValid => '請添加身份證正面圖片';
+
+  @override
+  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG, PNG, 最大: 5MB)';
+
+  @override
+  String get emailTip => '電郵地址';
+
+  @override
+  String get emailHint => '請輸入電子郵件地址';
+
+  @override
+  String get emailValid => '請輸入有效電郵';
+
+  @override
+  String get bankName => '銀行户口名稱: ';
+
+  @override
+  String get bankName2 => '銀行名稱';
+
+  @override
+  String get otherBankNameTip => '自定義銀行名稱';
+
+  @override
+  String get otherBankNameHint => '請輸入銀行名稱';
+
+  @override
+  String get bankCode => '銀行代碼';
+
+  @override
+  String get bankCodeHint => '請輸入3位銀行代碼';
+
+  @override
+  String get bankCodeValid => '必須為3位數字';
+
+  @override
+  String get branchCode => '分行代碼';
+
+  @override
+  String get branchCodeTip => '請輸入3位分行代碼';
+
+  @override
+  String get branchCodeValid => '必須為3位數字';
+
+  @override
+  String get bankAccount => '銀行户口號碼';
+
+  @override
+  String get bankAccountTip => '請輸入銀行户口號碼';
+
+  @override
+  String get bankAccountValid => '必須為7-12位數字';
+
+  @override
+  String get fpsAccount => '轉數快號碼(選填)';
+
+  @override
+  String get fpsAccountTip => '請輸入轉數快識別碼或手機號碼';
+
+  @override
+  String get submitData => '提交資料';
+
+  @override
+  String get bankSelectTip => '請選擇銀行';
+
+  @override
+  String get buildWithdraw => '建立提現';
+
+  @override
+  String get reviewYourData => '請在提交前仔細查看您的信息。';
+
+  @override
+  String get bankInfo => '銀行信息';
 }

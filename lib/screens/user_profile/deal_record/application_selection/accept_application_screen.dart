@@ -18,6 +18,7 @@ import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
@@ -714,7 +715,12 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
-                        debugPrint('paymentMethod: ${_selectedPaymentMethod!.id}');
+                        Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                        if(newOrder?.statusId == 14 && newOrder?.acceptStatusId == 21){
+                          if(!context.mounted)return;
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
+                          return;
+                        }
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
