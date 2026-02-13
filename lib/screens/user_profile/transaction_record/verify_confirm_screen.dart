@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -6,26 +8,35 @@ import 'package:logger/logger.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../models/user_verify_data.dart';
+import '../../../styles/color.dart';
 import '../../../utils/toast.dart';
-import 'withdraw_screen.dart';
 
 class VerifyConfirmScreen extends StatelessWidget {
   final UserVerifyData model;
-
+  final bool pending;
   const VerifyConfirmScreen({
     super.key,
     required this.model,
+    this.pending = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xfff5f6fa),
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.black,
-        title:  Text(L10n.of(context)!.idVerify),
+        backgroundColor: AppColor.primary,
+        elevation: 0.0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+        title: Text(
+          L10n.of(context)!.idVerify,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
+        ),
+        centerTitle: true,
       ),
       body: Stack(
         children: [
@@ -34,13 +45,16 @@ class VerifyConfirmScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                 Text(
-                   L10n.of(context)!.reviewYourData,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black54,
-                  ),
-                ),
+                 Align(
+                   alignment: Alignment.center,
+                   child: Text(
+                     pending ? L10n.of(context)!.auditingTip : L10n.of(context)!.reviewYourData,
+                     style: TextStyle(
+                       fontSize: 14,
+                       color: AppColor.secondary,
+                     ),
+                   ),
+                 ),
                 const SizedBox(height: 24),
 
                 _sectionCard(
@@ -70,16 +84,35 @@ class VerifyConfirmScreen extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 20),
+
+
+                const SizedBox(height: 20,),
 
                 _imageCard(context),
 
+                if(!pending)...[
+                  const SizedBox(height: 20),
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        L10n.of(context)!.returnEdit,
+                        style: TextStyle(
+                          color: Colors.blue,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 40),
               ],
             ),
           ),
 
           /// 底部固定按钮
+          if(!pending)
           _bottomButton(context),
         ],
       ),
@@ -178,8 +211,8 @@ class VerifyConfirmScreen extends StatelessWidget {
           const SizedBox(height: 16),
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: Image.file(
-              model.idFrontImage,
+            child: Image.memory(
+              base64Decode(model.imageBase64),
               height: 180,
               width: double.infinity,
               fit: BoxFit.cover,

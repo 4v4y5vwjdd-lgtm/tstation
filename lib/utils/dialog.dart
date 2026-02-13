@@ -538,12 +538,12 @@ void Function()? showCloseDialog({
   String? errorMsg;
   Dialogs.materialDialog(
     context: context,
-    title: L10n.of(context)!.userCloseDeal,
+    title: L10n.of(context)!.closeItem,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,
     ),
-    msg: '*${L10n.of(context)!.closeDealTip}',
+    msg: '*${L10n.of(context)!.closeItemTip}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
     ),
@@ -1070,6 +1070,7 @@ void applyConfirmationDialog({
     );
     double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
     if (distance > 0.08) {
+
       if (context.mounted) {
         context.loaderOverlay.hide();
         genericDialog(

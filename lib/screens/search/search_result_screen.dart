@@ -687,7 +687,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           genericDialog(
               context: context,
               title: L10n.of(context)!.failedDeal2,
-              msg: L10n.of(context)!.itemRemoved);
+              msg: L10n.of(context)!.itemInactive);
         }
       }
     } finally {

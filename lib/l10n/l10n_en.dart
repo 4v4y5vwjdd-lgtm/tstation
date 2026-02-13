@@ -2276,4 +2276,22 @@ class L10nEn extends L10n {
 
   @override
   String get bankInfo => 'Bank Information';
+
+  @override
+  String get settingReceive => 'setting receive';
+
+  @override
+  String get closeItem => 'Close Item';
+
+  @override
+  String get closeItemTip => 'Once the Item is closed it can no longer be applied. \nThis action cannot be undone.';
+
+  @override
+  String get itemInactive => 'This item is inactive or has been deleted.';
+
+  @override
+  String get auditingTip => 'During the data review, please wait patiently...';
+
+  @override
+  String get returnEdit => 'return Edit';
 }

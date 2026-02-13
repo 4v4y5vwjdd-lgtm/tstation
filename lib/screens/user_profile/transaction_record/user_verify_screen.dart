@@ -9,7 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/user_verify_data.dart';
 import '../../../models/withdraw_bank.dart';
 import '../../../styles/color.dart';
-import '../../../utils/image_picker_util.dart';
+import '../../../utils/fileio.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../order/widgets/titled_form_field.dart';
 import 'verify_confirm_screen.dart';
@@ -69,13 +69,21 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+
       appBar: AppBar(
-        title:  Text(L10n.of(context)!.idVerify),
-        backgroundColor: AppColor.paragraph,
-        foregroundColor: Colors.black,
+        backgroundColor: AppColor.primary,
+        elevation: 0.0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+        title: Text(
+          L10n.of(context)!.settingReceive,
+          style: const TextStyle(fontSize: 18.0, color: Colors.white),
+        ),
         centerTitle: true,
-        elevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -125,12 +133,10 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
 
                 // 身份证正面
                 TitledTextFormField(
-                  title: Text(
-                    L10n.of(context)!.idFrontImage,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: AppColor.title,
-                    ),
+                  spacing: 0,
+                  title: Text(L10n.of(context)!.idFrontImage,
+                    style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   field: PhotoFormField(
                     keyboardController: _keyboardController,
@@ -162,6 +168,7 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                     style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                 ),
+                SizedBox(height: 16,),
 
                 // 邮箱
                 _buildTextField(
@@ -189,7 +196,6 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
 
                 // 银行信息区
                 Container(
-                  margin: const EdgeInsets.only(top: 20),
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8F9FA),
@@ -237,14 +243,24 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                         },
                         validator: (val) {
                           if (val == null) {
-                            return L10n.of(context)!.bankSelectTip; // 可换成 L10n 提示
+                            return L10n.of(context)!.bankSelectTip;
                           }
                           if (val.isOther && _customBankCtrl.text.isEmpty) {
-                            return L10n.of(context)!.otherBankNameHint; // 可换成 L10n 提示
+                            return L10n.of(context)!.otherBankNameHint;
                           }
                           return null;
                         },
                       ),
+
+                      SizedBox(height: 16,),
+                      if(_selectedBank?.isOther ?? false)
+                        _buildTextField(
+                          controller: _customBankCtrl,
+                          label: L10n.of(context)!.otherBankNameTip,
+                          hint:L10n.of(context)!.otherBankNameHint,
+                          keyboardType: TextInputType.text,
+                          validator: (v) => v == null ?L10n.of(context)!.otherBankNameHint : null,
+                        ),
 
                       // 银行代码
                       _buildTextField(
@@ -423,7 +439,7 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
     );
   }
   Future<void> _confirm()async{
-
+    final base64 = await fileToBase64(_idFrontImage!.first);
     final model = UserVerifyData(
         bankName: _selectedBank!.isOther ? _customBankCtrl.text : _selectedBank!.name.get(AppLocalization.getCurrentLocale(context)),
         idName: _idNameCtrl.text,
@@ -432,9 +448,10 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
         bankCode: _bankCodeCtrl.text,
         branchCode: _branchCodeCtrl.text,
         accountNumber: _accountNumberCtrl.text,
-        idFrontImage: _idFrontImage!.first,
+        imageBase64: base64,
     fpsNumber: _fpsNumberCtrl.text.isNotEmpty ? _fpsNumberCtrl.text : null,
     customBank: _customBankCtrl.text.isNotEmpty ? _customBankCtrl.text : null);
+    if(!mounted) return;
     final res = await Navigator.of(context).push(MaterialPageRoute(builder: (_)=> VerifyConfirmScreen(model: model)));
     if(res == 'withdraw'){
       if(!mounted) {
@@ -442,9 +459,8 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
         return;
       }
       else{
-        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=> WithdrawScreen()));
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=> VerifyConfirmScreen(model: model, pending: true,)));
       }
-
     }
   }
 }

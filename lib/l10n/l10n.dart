@@ -4391,6 +4391,42 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Bank Information'**
   String get bankInfo;
+
+  /// No description provided for @settingReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'setting receive'**
+  String get settingReceive;
+
+  /// No description provided for @closeItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Item'**
+  String get closeItem;
+
+  /// No description provided for @closeItemTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Once the Item is closed it can no longer be applied. \nThis action cannot be undone.'**
+  String get closeItemTip;
+
+  /// No description provided for @itemInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is inactive or has been deleted.'**
+  String get itemInactive;
+
+  /// No description provided for @auditingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'During the data review, please wait patiently...'**
+  String get auditingTip;
+
+  /// No description provided for @returnEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'return Edit'**
+  String get returnEdit;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

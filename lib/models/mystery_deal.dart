@@ -16,6 +16,7 @@ class MysteryDeal {
     required this.title,
     required this.priceHistory,
     required this.price,
+    this.doingCount,
     this.tags,
     this.details,
     this.statusId,
@@ -66,6 +67,7 @@ class MysteryDeal {
   final List<Tag>? tags;
   final String? details;
   final String mysteryId;
+  final int? doingCount;
 
   static MysteryDeal fromJson(Map<String, dynamic> json) {
     return MysteryDeal(
@@ -114,6 +116,7 @@ class MysteryDeal {
             : (jsonDecode(json['tags']) as List).map<Tag>((e) => Tag(text: e)).toList(),
         details: json['details'],
         mysteryId: json['mystery_id'],
+        doingCount: json['doing_count'],
         // 3. 获取图片名称列表 (PhotoFormField 回显必须)
         imageNames: json['images'] == null ? [] : (json['images'] as List).map((e) => e['name'].toString()).toList());
   }

@@ -53,18 +53,10 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
   void calculateSettlementAmount(String value) {
     if (walletInfo == null) return;
     double amount = double.tryParse(value) ?? 0;
-    double platformFee = (amount-walletInfo!.withdrawFee) * 0.06;
-    double result = amount - walletInfo!.withdrawFee - platformFee;
+    double result = amount - walletInfo!.withdrawFee;
     setState(() {
       settlementAmount = result < 0 ? 0 : result;
     });
-  }
-  double calculatePlatformFee(String value) {
-    if (walletInfo == null) return 0;
-    double amount = double.tryParse(value) ?? 0;
-    double res =  (amount-walletInfo!.withdrawFee) * 0.06;
-    return res < 0 ? 0 : res;
-
   }
 
   @override
@@ -74,16 +66,23 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
         body: Center(child: CircularProgressIndicator()),
       );
     }
-    final inputAmount = calculatePlatformFee(_amountController.text);
 
     return Scaffold(
-      appBar: AppBar(
-        title:  Text(L10n.of(context)!.buildWithdraw),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-      ),
+        appBar: AppBar(
+          backgroundColor: AppColor.primary,
+          elevation: 0.0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+          title: Text(
+            L10n.of(context)!.buildWithdraw,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
+          ),
+          centerTitle: true,
+        ),
       body: SafeArea(child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -131,8 +130,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                     if (amount > walletInfo!.balance) {
                       return L10n.of(context)!.noBalanceTip;
                     }
-                    double platformFee = (amount-walletInfo!.withdrawFee) * 0.06;
-                    double result = amount - walletInfo!.withdrawFee - platformFee;
+                    double result = amount - walletInfo!.withdrawFee;
                     if(result < 10){
                       return L10n.of(context)!.minBalanceTip(10);
                     }
@@ -155,15 +153,6 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                       children: [
                          Text(L10n.of(context)!.withdrawFee),
                         Text(formatPrice2(price: walletInfo!.withdrawFee)),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(L10n.of(context)!.platformFee),
-                        Text(
-                            formatPrice2(price: inputAmount))
                       ],
                     ),
                     const SizedBox(height: 12),

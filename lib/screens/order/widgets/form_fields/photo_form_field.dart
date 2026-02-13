@@ -192,32 +192,6 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
       GetIt.instance.get<Logger>().e('图片处理失败: $e');
     }
   }
-  /*Future<void> _processAndAddImage(XFile pickedFile) async {
-    try {
-      // 1. 获取临时目录
-      Directory tempDir = await getTemporaryDirectory();
-      String filename = '${DateTime.now().millisecondsSinceEpoch}';
-      String extension = path.extension(pickedFile.path).replaceFirst('.', '');
-      if (extension.isEmpty) extension = 'jpg'; // 兜底方案
-
-      File imageCopied = File('${tempDir.path}/$filename.$extension');
-
-      // 2. 改用异步读取 (非常重要！防止读取云端图片或大图时崩掉)
-      final bytes = await pickedFile.readAsBytes();
-      await imageCopied.writeAsBytes(bytes);
-
-      // 3. 处理旋转
-      // File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-      File finalImg = File(imageCopied.path);
-
-      // 4. 立即更新状态，让用户看到“一张张加载中”的效果
-      setState(() {
-        _selectedImages.add(finalImg);
-      });
-    } catch (e) {
-      GetIt.instance.get<Logger>().d("图片处理失败: $e");
-    }
-  }*/
 
   List<Uri?>? thumbnails;
 
@@ -280,7 +254,7 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
                 borderSide: const BorderSide(color: Colors.red),
               ),
               errorText: state.errorText,
-              contentPadding: const EdgeInsets.all(8),
+              contentPadding: const EdgeInsets.only(top: 8),
             ),
           child:  SizedBox(
             height: widget.boxHeight,

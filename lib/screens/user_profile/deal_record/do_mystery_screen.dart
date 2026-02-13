@@ -1,5 +1,4 @@
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -13,7 +12,6 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/network.dart';
-import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
 import '../widgets/mystery_list_tab.dart';
 import '../widgets/no_record.dart';

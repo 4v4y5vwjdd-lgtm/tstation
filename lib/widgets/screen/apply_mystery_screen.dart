@@ -102,7 +102,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     final newDeal = await MysteryApi.getDealById(id: widget.order.id);
     if(newDeal.statusId != MysteryDealStatus.post.id){
       if(!mounted)return;
-      genericDialog(context: this.context, title: L10n.of(this.context)!.failedDeal2, msg: L10n.of(this.context)!.itemRemoved, onDismissed: ()=>Navigator.of(this.context).pop());
+      genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemInactive, onDismissed: ()=>Navigator.of(context).pop());
     }
     final body = MysteryOrderApi.makeRequestForApply(
         widget.order.id,

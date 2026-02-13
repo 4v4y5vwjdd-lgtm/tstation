@@ -764,5 +764,11 @@
   "bankSelectTip": "Please select a bank",
   "buildWithdraw": "Build Withdraw",
   "reviewYourData": "Please review your information before submission.",
-  "bankInfo": "Bank Information"
+  "bankInfo": "Bank Information",
+  "settingReceive": "setting receive",
+  "closeItem": "Close Item",
+  "closeItemTip": "Once the Item is closed it can no longer be applied. \nThis action cannot be undone.",
+  "itemInactive": "This item is inactive or has been deleted.",
+  "auditingTip":  "During the data review, please wait patiently...",
+  "returnEdit": "return Edit"
 }

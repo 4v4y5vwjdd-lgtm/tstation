@@ -1,5 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
+
+import 'package:path_provider/path_provider.dart';
+
+import '../services/api.dart';
 
 class UserVerifyData{
   final String idName;
@@ -11,7 +16,7 @@ class UserVerifyData{
   final String accountNumber;
   final String? fpsNumber;
   final String? customBank;
-  final File idFrontImage;
+  final String imageBase64;
 
   const UserVerifyData({
     required this.idName,
@@ -23,11 +28,24 @@ class UserVerifyData{
     required this.bankName,
     this.fpsNumber,
     this.customBank,
-    required this.idFrontImage,
+    required this.imageBase64,
   });
 
-  Future<Map<String, dynamic>> toJson() async{
-    final base64 = await fileToBase64(idFrontImage);
+  static UserVerifyData fromJson({required Map<String, dynamic> json}) {
+    return UserVerifyData(
+        idName: json['id_name'],
+        idNumber: json['id_number'],
+        email: json['email'],
+        bankCode: json['bank_code'],
+        branchCode: json['branch_code'],
+        accountNumber: json['account_number'],
+        bankName: json['bank_name'],
+        imageBase64: json['id_front_image'],
+        fpsNumber: json['fps_number'],
+        customBank: json['custom_bank']);
+  }
+
+  Map<String, dynamic> toJson() {
     return {
       'id_name': idName,
       'id_number': idNumber,
@@ -36,13 +54,20 @@ class UserVerifyData{
       'branch_code': branchCode,
       'account_number': accountNumber,
       'fps_number': fpsNumber,
-      'id_front': base64,
+      'id_front': imageBase64,
       'bank_name': bankName,
     };
   }
+  
+  static Future<UserVerifyData?> fetchVerify() async{
+    final res = await Api().get(path: 'api/user-verify/verify');
+    if(res?.success ?? false){
+      return UserVerifyData.fromJson(json: res!.data!['verify']);
+    }else{
+      return null;
+    }
+  }
+
+
 }
 
-Future<String> fileToBase64(File file) async {
-  final bytes = await file.readAsBytes();
-  return base64Encode(bytes);
-}

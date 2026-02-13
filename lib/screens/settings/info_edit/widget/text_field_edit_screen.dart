@@ -42,7 +42,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
   final TextEditingController _controller = TextEditingController();
   final User _user = _getIt.get<User>();
   Map<String, dynamic>? errorMsg;
-
+  DateTime? picked = DateTime.now();
   String _selectedDate = '';
   bool showAge = false;
 
@@ -246,7 +246,6 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
   }
 
   Future<void> _selectDate(BuildContext context) async {
-    DateTime? picked;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -267,6 +266,10 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                 children: [
                   TextButton(
                     onPressed: () {
+                      if (picked != null && picked.toString() != _selectedDate) {
+                        _selectedDate = picked.toString();
+                        _controller.text = _selectedDate.substring(0, _selectedDate.indexOf(' '));
+                      }
                       Navigator.of(context).pop();
                     },
                     child: Text(L10n.of(context)!.confirm),
@@ -281,10 +284,6 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                   onDateTimeChanged: (value) {
                     setState(() {
                       picked = value;
-                      if (picked != null && picked.toString() != _selectedDate) {
-                        _selectedDate = picked.toString();
-                        _controller.text = _selectedDate.substring(0, _selectedDate.indexOf(' '));
-                      }
                     });
                   },
                 ),

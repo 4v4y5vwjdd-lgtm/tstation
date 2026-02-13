@@ -150,22 +150,21 @@ class _MysteryAllRecordState extends State<MysteryAllRecord> {
                       MysteryDealStatus status = MysteryDealStatus.fromId(deal.statusId!);
                       return Column(
                         children: [
-                          if (deal.statusId! != 3) // 下架(删除)
-                            MysteryDealRecord(
-                              deal: deal,
-                              showBorder: true,
-                              displayStatus: status.getLocalizedLabel(context),
-                              onTap: () async {
-                                final page = getWidgetByStatus(deal);
-                                if (context.mounted && page != null) {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => page,
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
+                          MysteryDealRecord(
+                            deal: deal,
+                            showBorder: true,
+                            displayStatus: status.getLocalizedLabel(context),
+                            onTap: () async {
+                              final page = getWidgetByStatus(deal);
+                              if (context.mounted && page != null) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => page,
+                                  ),
+                                );
+                              }
+                            },
+                          ),
                         ],
                       );
                     },

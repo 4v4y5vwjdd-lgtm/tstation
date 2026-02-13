@@ -15,6 +15,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/transaction.dart';
 import '../../../models/user.dart';
+import '../../../models/user_verify_data.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -26,6 +27,7 @@ import '../../../widgets/network_aware.dart';
 import '../widgets/no_record.dart';
 import 'component/record_per_month.dart';
 import 'user_verify_screen.dart';
+import 'verify_confirm_screen.dart';
 import 'withdraw_screen.dart';
 
 class TransactionsHistoryScreen extends StatefulWidget {
@@ -263,20 +265,34 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                             onPressed: () async {
                                               final res = await User.checkKyc();
                                               if(res?.success ?? false){
+                                                print(res!.data);
                                                 if(!context.mounted)return;
                                                 bool kyc = res!.data!['kyc'] == 1;
-                                                if(kyc){
+                                                bool confirmed = res.data!['status'] == 'confirmed';
+                                                bool withdraw = res.data!['withdraw_status'] == 1;
+                                                if(kyc && confirmed && withdraw){
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                         builder: (context) => WithdrawScreen()
                                                     ),
                                                   );
-                                                }else{
+                                                }else if(!kyc){
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                         builder: (context) => UserVerifyScreen()
                                                     ),
                                                   );
+                                                }else if(kyc && !confirmed){
+                                                  final model = await UserVerifyData.fetchVerify();
+                                                  if(model != null){
+                                                    if(!context.mounted)return;
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                          builder: (context) => VerifyConfirmScreen(model: model, pending: true,)
+                                                      ),
+                                                    );
+                                                  }
+
                                                 }
                                               }
 

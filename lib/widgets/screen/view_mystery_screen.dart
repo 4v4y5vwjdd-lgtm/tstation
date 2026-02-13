@@ -110,7 +110,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                         builder: (context) => ApplyMysteryScreen(order: widget.deal)));
                   }else{
                     context.loaderOverlay.hide();
-                    genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemRemoved, onDismissed: ()=>Navigator.of(context).pop());
+                    genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemInactive, onDismissed: ()=>Navigator.of(context).pop());
                   }
                 } else {
                   context.loaderOverlay.hide();
@@ -901,7 +901,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                             builder: (context) => ApplyMysteryScreen(order: widget.deal)));
                                       }else{
                                         context.loaderOverlay.hide();
-                                        genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemRemoved, onDismissed: ()=>Navigator.of(context).pop());
+                                        genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemInactive, onDismissed: ()=>Navigator.of(context).pop());
                                       }
                                     } else {
                                       context.loaderOverlay.hide();

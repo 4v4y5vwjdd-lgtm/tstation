@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -13,4 +14,9 @@ Future<File> networkImageToTempFile(String file, String fileName) async {
     return tempFile;
   }
   return File(tempPath);
+}
+
+Future<String> fileToBase64(File file) async {
+  final bytes = await file.readAsBytes();
+  return base64Encode(bytes);
 }

@@ -28,7 +28,6 @@ import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
-import '../../../widgets/count_down_action_button.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/network_aware.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
@@ -40,7 +39,6 @@ import '../../order/apis/mystery_order_api.dart';
 import '../../order/models/mystery_order_request.dart';
 import '../../order/mystery_order_screen.dart';
 import '../mystery_deal_record/mystery_application_selection_screen.dart';
-import '../mystery_deal_record/mystery_finish_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
@@ -583,6 +581,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 待接单tab
   Widget _buildApplyItem(BuildContext context, GlobalKey<FormState> formKey,
       MysteryDeal deal, num originalPrice) {
+    final bool hasDoing = (deal.doingCount ?? 0) > 0;
     final bool hasApplied = deal.applicationsCount > 0;
     return Column(
       children: [
@@ -590,7 +589,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           deal: deal,
           showBorder: true,
           buttonsTexts: [
-            L10n.of(context)!.unpublish,
+            hasDoing ? L10n.of(context)!.closeItem :L10n.of(context)!.unpublish,
             '',
 
             hasApplied ? L10n.of(context)!.application(deal.applicationsCount) : '',
@@ -609,15 +608,14 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           ],
           buttonsOnPressed: [
             // 取消刊登
-            () async {
+            !hasDoing ? () async {
               showUnpublishDealDialog(deal: deal, context: context);
+            } : ()async{
+            final controller = TextEditingController();
+            showCloseDialog(context: context, order: deal, formKey: formKey, controller: controller);
             },
             null,
             hasApplied ?(){
-              /*Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) => MysteryApplicantsScreen(
-                    deal: deal,
-                  )));*/
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => MysteryApplicationSelectionScreen(
                     deal: deal,

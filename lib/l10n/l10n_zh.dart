@@ -995,7 +995,7 @@ class L10nZh extends L10n {
   String get sureToUnfavorite => '确定取消收藏?';
 
   @override
-  String get sureUnpublish => '任务将转为草稿，状态为待发布。';
+  String get sureUnpublish => '项目将转为草稿，状态为待发布。';
 
   @override
   String get selectAll => '全选';
@@ -1493,7 +1493,7 @@ class L10nZh extends L10n {
   String get mysteryPublished => '已上线';
 
   @override
-  String get mysteryArchived => '已下架';
+  String get mysteryArchived => '已关闭';
 
   @override
   String get noLimit => '无限';
@@ -1982,7 +1982,7 @@ class L10nZh extends L10n {
   String get applyFailedTip => '申请失败! 未知错误';
 
   @override
-  String get itemRemoved => '该项目已下架';
+  String get itemRemoved => '该项目已关闭';
 
   @override
   String get loadFailed => '加载失败';
@@ -2164,7 +2164,7 @@ class L10nZh extends L10n {
   String get idFullNameTip => '身份證英文全名';
 
   @override
-  String get idFullNameHint => '請輸入英文全名例: CHAN Siu Ming';
+  String get idFullNameHint => '英文全名例: CHAN Siu Ming';
 
   @override
   String minCharacters(Object count) {
@@ -2253,10 +2253,28 @@ class L10nZh extends L10n {
   String get buildWithdraw => '建立提现';
 
   @override
-  String get reviewYourData => '请在提交前仔细查看您的信息。';
+  String get reviewYourData => '请在提交前仔细查看您的资料。';
 
   @override
   String get bankInfo => '银行信息';
+
+  @override
+  String get settingReceive => '设置收款资料';
+
+  @override
+  String get closeItem => '关闭项目';
+
+  @override
+  String get closeItemTip => '关闭后该项目将不能再被申请，此操作不能被撤销。';
+
+  @override
+  String get itemInactive => '项目已关闭或下架';
+
+  @override
+  String get auditingTip => '资料审核中,请耐心等待...';
+
+  @override
+  String get returnEdit => '返回编辑';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3250,7 +3268,7 @@ class L10nZhHk extends L10nZh {
   String get sureToUnfavorite => '確定取消收藏?';
 
   @override
-  String get sureUnpublish => '任務將轉為草稿，狀態為待發佈。';
+  String get sureUnpublish => '項目將轉為草稿，狀態為待發佈。';
 
   @override
   String get selectAll => '全選';
@@ -3748,7 +3766,7 @@ class L10nZhHk extends L10nZh {
   String get mysteryPublished => '已上綫';
 
   @override
-  String get mysteryArchived => '已下架';
+  String get mysteryArchived => '已關閉';
 
   @override
   String get noLimit => '無限';
@@ -4237,7 +4255,7 @@ class L10nZhHk extends L10nZh {
   String get applyFailedTip => '申請失敗! 未知錯誤';
 
   @override
-  String get itemRemoved => '該項目已下架';
+  String get itemRemoved => '該項目已關閉';
 
   @override
   String get loadFailed => '加載失敗';
@@ -4419,7 +4437,7 @@ class L10nZhHk extends L10nZh {
   String get idFullNameTip => '身份證英文全名';
 
   @override
-  String get idFullNameHint => '請輸入英文全名例: CHAN Siu Ming';
+  String get idFullNameHint => '英文全名例: CHAN Siu Ming';
 
   @override
   String minCharacters(Object count) {
@@ -4508,8 +4526,26 @@ class L10nZhHk extends L10nZh {
   String get buildWithdraw => '建立提現';
 
   @override
-  String get reviewYourData => '請在提交前仔細查看您的信息。';
+  String get reviewYourData => '請在提交前仔細查看您的資料。';
 
   @override
   String get bankInfo => '銀行信息';
+
+  @override
+  String get settingReceive => '設置收款資料';
+
+  @override
+  String get closeItem => '關閉項目';
+
+  @override
+  String get closeItemTip => '關閉後該項目將不能再被申請，此操作不能被撤銷。';
+
+  @override
+  String get itemInactive => '項目已關閉或下架';
+
+  @override
+  String get auditingTip => '資料審核中,請耐心等待...';
+
+  @override
+  String get returnEdit => '返回編輯';
 }

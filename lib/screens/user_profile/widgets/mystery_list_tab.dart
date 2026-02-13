@@ -12,6 +12,7 @@ import '../../../models/mystery_payment.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
 import '../../order/apis/mystery_api.dart';
@@ -302,8 +303,14 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   //  取消申请
   Future<void> _handleCancelApply(int orderId, int index) async {
     try{
-
       context.loaderOverlay.show();
+      final newOrder = await MysteryOrderApi.getOrderById(orderId: orderId);
+      final status = MysteryOrderStatus.fromId(newOrder.orderStatus!);
+      if(status == MysteryOrderStatus.pending){
+        if(!mounted) return;
+        AppToast.alert(L10n.of(context)!.cannotCancelApply);
+        return;
+      }
       await MysteryOrderApi.cancelApply(orderId: orderId);
     }catch(e){
       GetIt.instance.get<Logger>().e(e.toString(), error: e);

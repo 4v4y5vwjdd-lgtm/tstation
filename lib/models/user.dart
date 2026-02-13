@@ -601,7 +601,7 @@ class User {
   }
 
   static Future<bool> userVerify({required UserVerifyData data}) async{
-    final payload = await data.toJson();
+    final payload = data.toJson();
     final res = await Api().post(path: 'api/user-verify/verify', payload: payload);
     if(res?.success ?? false) return true;
     return false;

@@ -1450,7 +1450,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
               MaterialPageRoute(builder: (context) => ViewMysteryScreen(deal: newDeal, initFavorite: favorite, reportable: true,)),
             );
           }else{
-            genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemRemoved);
+            genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemInactive);
           }
         }
       } finally {
