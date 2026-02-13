@@ -67,43 +67,90 @@ class _SettingScreenState extends State<SettingScreen> {
                 Container(
                   margin: const EdgeInsets.all(8),
                   decoration: roundedBoxWithShadow,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: const Size(0, 0),
-                      splashFactory: NoSplash.splashFactory,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () async {
-                      final res = await Api().get(path: '/api/user/cvcenter');
-                      final url = res!.data!['url'];
-                      if(!context.mounted)return;
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => WebScreen(approvalUrl: url),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: Colors.white,
                         ),
-                      );
-                    },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          L10n.of(context)!.cvCenter,
-                          style: TextStyle(
-                            color: AppColor.title,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                          ),
+                        onPressed: () async {
+                          final res = await Api().get(path: '/api/user/cvcenter');
+                          final url = res!.data!['url'];
+                          if(!context.mounted)return;
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.cvCenter,),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(context)!.cvCenter,
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColor.paragraph,
+                              size: 16,
+                            )
+                          ],
                         ),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: AppColor.paragraph,
-                          size: 16,
-                        )
-                      ],
-                    ),
-                  ),
+                      ),
+                      // 关于接不接
+                      Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () async {
+                          final res = await Api().get(path: '/api/user/aboutJBJ');
+                          final url = res!.data!['url'];
+                          if(!context.mounted)return;
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.aboutJBJ,),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(context)!.aboutJBJ,
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColor.paragraph,
+                              size: 16,
+                            )
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
                 ),
               if (_user.isLoggedIn)
                 Container(

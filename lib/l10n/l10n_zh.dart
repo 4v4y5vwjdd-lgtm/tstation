@@ -1023,7 +1023,7 @@ class L10nZh extends L10n {
   String get skip => '略过';
 
   @override
-  String get interest => '兴趣';
+  String get interest => '兴趣类别';
 
   @override
   String get searchCategory => '搜寻类别';
@@ -1651,7 +1651,7 @@ class L10nZh extends L10n {
   String get mysteryNumber => '盲盒编号';
 
   @override
-  String get cvCenter => '贡献值/推广中心';
+  String get cvCenter => '贡献值 / 推广中心';
 
   @override
   String get buyTime2 => '买时间';
@@ -2275,6 +2275,9 @@ class L10nZh extends L10n {
 
   @override
   String get returnEdit => '返回编辑';
+
+  @override
+  String get aboutJBJ => '关于接不接';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3296,7 +3299,7 @@ class L10nZhHk extends L10nZh {
   String get skip => '略過';
 
   @override
-  String get interest => '興趣';
+  String get interest => '興趣類別';
 
   @override
   String get searchCategory => '搜尋類別';
@@ -3924,7 +3927,7 @@ class L10nZhHk extends L10nZh {
   String get mysteryNumber => '盲盒編號';
 
   @override
-  String get cvCenter => '貢獻值/推廣中心';
+  String get cvCenter => '貢獻值 / 推廣中心';
 
   @override
   String get buyTime2 => '買時間';
@@ -4548,4 +4551,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get returnEdit => '返回編輯';
+
+  @override
+  String get aboutJBJ => '關於接不接';
 }

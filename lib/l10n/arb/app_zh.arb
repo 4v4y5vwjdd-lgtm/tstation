@@ -333,7 +333,7 @@
   "chooseInterest": "选择兴趣",
   "maxInterest": "最多可选{count}项兴趣",
   "skip": "略过",
-  "interest": "兴趣",
+  "interest": "兴趣类别",
   "searchCategory": "搜寻类别",
   "keywordEmpty": "请输入关键字",
   "post": "发布",
@@ -564,7 +564,7 @@
   "mysteryDetail": "盲盒资料",
   "pendingPayment": "待支付",
   "mysteryNumber": "盲盒编号",
-  "cvCenter": "贡献值/推广中心",
+  "cvCenter": "贡献值 / 推广中心",
   "buyTime2" : "买时间",
   "takeTime": "接时间",
   "buyService": "买服务",
@@ -771,5 +771,6 @@
   "closeItemTip": "关闭后该项目将不能再被申请，此操作不能被撤销。",
   "itemInactive": "项目已关闭或下架",
   "auditingTip": "资料审核中,请耐心等待...",
-  "returnEdit": "返回编辑"
+  "returnEdit": "返回编辑",
+  "aboutJBJ": "关于接不接"
 }
