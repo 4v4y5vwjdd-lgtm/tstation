@@ -327,7 +327,7 @@
   "chooseInterest": "選擇興趣",
   "maxInterest": "最多可選{count}項興趣",
   "skip": "略過",
-  "interest": "興趣",
+  "interest": "興趣類別",
   "searchCategory": "搜尋類別",
   "keywordEmpty": "請輸入關鍵字",
   "post": "發佈",
@@ -557,7 +557,7 @@
   "mysteryDetail": "盲盒資料",
   "pendingPayment": "待支付",
   "mysteryNumber": "盲盒編號",
-  "cvCenter": "貢獻值/推廣中心",
+  "cvCenter": "貢獻值 / 推廣中心",
   "buyTime2" : "買時間",
   "takeTime": "接時間",
   "buyService": "買服務",
@@ -771,5 +771,6 @@
   "closeItemTip": "關閉後該項目將不能再被申請，此操作不能被撤銷。",
   "itemInactive": "項目已關閉或下架",
   "auditingTip": "資料審核中,請耐心等待...",
-  "returnEdit": "返回編輯"
+  "returnEdit": "返回編輯",
+  "aboutJBJ": "關於接不接"
 }

@@ -8,8 +8,9 @@ import '../navigation.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 class WebScreen extends StatefulWidget {
-  final String approvalUrl; // 后端返回的链接
-  const WebScreen({super.key, required this.approvalUrl});
+  final String approvalUrl;
+  final String title;
+  const WebScreen({super.key, required this.approvalUrl, required this.title});
 
   @override
   State<WebScreen> createState() => _PayPalPaymentScreenState();
@@ -91,7 +92,7 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
                 centerTitle: true,
 
                 title: Text(
-                  L10n.of(context)!.cvCenter,
+                  widget.title,
                   style: const TextStyle(
                     fontSize: 14.0,
                     color: Colors.white,

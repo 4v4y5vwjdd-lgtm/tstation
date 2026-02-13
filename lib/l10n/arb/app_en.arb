@@ -556,7 +556,7 @@
   "mysteryDetail": "Mystery Detail",
   "pendingPayment": "Pending Payment",
   "mysteryNumber": "Mystery Number",
-  "cvCenter": "Contribution Value/Promotion Center",
+  "cvCenter": "Contribution Value / Promotion Center",
   "buyTime2" : "Buy Time",
   "takeTime": "Take Time",
   "buyService": "Buy service",
@@ -770,5 +770,6 @@
   "closeItemTip": "Once the Item is closed it can no longer be applied. \nThis action cannot be undone.",
   "itemInactive": "This item is inactive or has been deleted.",
   "auditingTip":  "During the data review, please wait patiently...",
-  "returnEdit": "return Edit"
+  "returnEdit": "return Edit",
+  "aboutJBJ": "About JBJ"
 }

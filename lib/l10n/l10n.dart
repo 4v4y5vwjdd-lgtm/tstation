@@ -3267,7 +3267,7 @@ abstract class L10n {
   /// No description provided for @cvCenter.
   ///
   /// In en, this message translates to:
-  /// **'Contribution Value/Promotion Center'**
+  /// **'Contribution Value / Promotion Center'**
   String get cvCenter;
 
   /// No description provided for @buyTime2.
@@ -4427,6 +4427,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'return Edit'**
   String get returnEdit;
+
+  /// No description provided for @aboutJBJ.
+  ///
+  /// In en, this message translates to:
+  /// **'About JBJ'**
+  String get aboutJBJ;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
