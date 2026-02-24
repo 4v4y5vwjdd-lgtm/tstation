@@ -20,6 +20,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
+import '../../../widgets/mystery_details_box.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/partner_do_deal_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
@@ -165,13 +166,14 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                 const SizedBox(
                   height: 10,
                 ),
-                LayoutBox(
+                /*LayoutBox(
                   title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail :L10n.of(context)!.serviceDetail ,
                   child: MysteryOrderDetailCard(
                     order: widget.order,
                     isPublisher: widget.order.owner?.id == _user.id,
                   ),
-                ),
+                ),*/
+                MysteryDetailsBox(order: widget.order, isOwner: isOwner),
                 const SizedBox(
                   height: 10,
                 ),

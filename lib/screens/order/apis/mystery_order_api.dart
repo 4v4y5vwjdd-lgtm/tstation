@@ -31,8 +31,6 @@ class MysteryOrderApi{
   static const _finishedPath = '$_basePath/finished';
   static const _doExecutingPath = '$_basePath/doExecuting';
   static const _settledPath = '$_basePath/settle';
-  static const _getStatusCountPath = '$_basePath/getStatusCount';
-  static const _getReceivedOrderStatusCountPath = '$_basePath/getReceivedOrderStatusCount';
   static const _submitDisputePath = '$_basePath/submitDispute';
   static const _cancelApplyPath = '$_basePath/cancelApply';
   static const _getOrderById = '$_basePath/order';
@@ -206,37 +204,6 @@ class MysteryOrderApi{
     if(res == null || !res.success) return null;
 
     return MysteryOrder.fromJson(res.data!['order']);
-  }
-
-
-  // 获取用户申请的各个状态的盲盒数量
-  static Future<Map<MysteryOrderStatus, int>> getStatusCount()async{
-    final res = await Api().get(path: _getStatusCountPath);
-    if(res?.success ?? false){
-      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
-
-      final result = counts.map((key, value) =>
-          MapEntry(MysteryOrderStatus.fromId(int.parse(key)), value as int)
-      );
-      return result;
-    }else{
-      throw Exception(res?.message);
-    }
-  }
-
-  // 获取用户订单的各个状态的盲盒数量
-  static Future<Map<MysteryOrderStatus, int>> getReceivedOrderStatusCount()async{
-    final res = await Api().get(path: _getReceivedOrderStatusCountPath);
-    if(res?.success ?? false){
-      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
-
-      final result = counts.map((key, value) =>
-          MapEntry(MysteryOrderStatus.fromId(int.parse(key)), value as int)
-      );
-      return result;
-    }else{
-      throw Exception(res?.message);
-    }
   }
 
   // 获取所有我申请的订单

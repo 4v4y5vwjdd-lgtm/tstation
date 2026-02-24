@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -201,18 +202,20 @@ class User {
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
       fcm_token = userData['fcm_token'];
-      final currentDeviceToken = await PushNotificationService.fetchUserToken();
-      if(currentDeviceToken == null){
-        _logger.d('FCM Token 获取失败');
-      }
-      if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
-        final  res = await Api().post(
-            path: '/api/user/fcm-token',
-            payload: {'fcm_token': currentDeviceToken}
-        );
+      if(!kIsWeb){
+        final currentDeviceToken = await PushNotificationService.fetchUserToken();
+        if(currentDeviceToken == null){
+          _logger.d('FCM Token 获取失败');
+        }
+        if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
+          final  res = await Api().post(
+              path: '/api/user/fcm-token',
+              payload: {'fcm_token': currentDeviceToken}
+          );
 
-        if (res?.success ?? false) {
-          fcm_token = currentDeviceToken;
+          if (res?.success ?? false) {
+            fcm_token = currentDeviceToken;
+          }
         }
       }
       // 同步语言

@@ -1,10 +1,7 @@
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-
+import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
-import '../../../utils/toast.dart';
 import 'translation.dart';
 
 class MysteryPayment {

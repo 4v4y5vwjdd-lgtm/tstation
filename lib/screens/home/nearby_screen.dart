@@ -26,7 +26,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
           create: (context) => NetworkStatusService.instance.networkStream,
           initialData: NetworkStatus.online,
           child: NetworkAware(
-            action: () {
+            /*action: () {
               // Call initState again -> refresh the page to fetch the data again when connected
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
@@ -34,7 +34,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
                 ),
                 (route) => false,
               );
-            },
+            },*/
             onlineChild: SizedBox(
               height: MediaQuery.of(context).size.height * 0.9 - 60,
               child: const DealGridView(

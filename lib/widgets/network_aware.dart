@@ -12,12 +12,11 @@ class NetworkAware extends StatelessWidget {
     super.key,
     required this.onlineChild,
     required this.offlineChild,
-    this.action,
   });
 
   final Widget? onlineChild;
   final Widget? offlineChild;
-  final Function()? action;
+  // final Function()? action;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +26,7 @@ class NetworkAware extends StatelessWidget {
     } else {
       // For getting the BuildContext in order to show the dialog
       Timer(const Duration(milliseconds: 100), () {
-        showNoInternetDialog(context: context, action: action);
+        showNoInternetDialog(context: context);
       });
       return offlineChild!;
     }

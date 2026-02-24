@@ -21,6 +21,7 @@ import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../../widgets/layout_box.dart';
+import '../../../widgets/mystery_details_box.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
@@ -302,14 +303,15 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                   const SizedBox(
                     height: 10,
                   ),
-                  LayoutBox(
+                  /*LayoutBox(
                     title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail :
                     L10n.of(context)!.serviceDetail,
                     child: MysteryOrderDetailCard(
                       order: widget.order,
                       isPublisher: widget.order.owner?.id == _user.id,
                     ),
-                  ),
+                  ),*/
+                  MysteryDetailsBox(order: widget.order, isOwner: widget.isOwner),
                   const SizedBox(
                     height: 10,
                   ),

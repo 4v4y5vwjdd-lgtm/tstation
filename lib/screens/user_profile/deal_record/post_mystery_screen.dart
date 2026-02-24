@@ -401,14 +401,14 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               NetworkStatusService.instance.networkStream,
               initialData: NetworkStatus.online,
               child: NetworkAware(
-                action: () {
+                /*action: () {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
                       builder: (context) =>
                           PostMysteryScreen(tabIndex: _currentPage),
                     ),
                   );
-                },
+                },*/
                 onlineChild: _initLoad
                     ? Container()
                     : PageView(
@@ -441,7 +441,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     _buildDebatable(4),
                   ],
                 ),
-                offlineChild: ExpandablePageView(
+                offlineChild: Container()/*ExpandablePageView(
                   pageSnapping: true,
                   onPageChanged: (value) {
                     // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
@@ -473,7 +473,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                         child: const NoRecord(),
                       ),
                   ],
-                ),
+                )*/,
               ),
             ))),
           ],

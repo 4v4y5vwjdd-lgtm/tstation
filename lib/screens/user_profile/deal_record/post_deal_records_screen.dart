@@ -324,13 +324,13 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
              create: (context) => NetworkStatusService.instance.networkStream,
              initialData: NetworkStatus.online,
              child: NetworkAware(
-               action: () {
+               /*action: () {
                  Navigator.of(context).pushReplacement(
                    MaterialPageRoute(
                      builder: (context) => PostDealRecordsScreen(tabIndex: _currentPage),
                    ),
                  );
-               },
+               },*/
                onlineChild: _initLoad
                    ? Container()
                    : PageView(
@@ -930,7 +930,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                    ),
                  ],
                ),
-               offlineChild: ExpandablePageView(
+               offlineChild: Container()/*ExpandablePageView(
                  pageSnapping: true,
                  onPageChanged: (value) {
                    // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
@@ -962,7 +962,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                        child: const NoRecord(),
                      ),
                  ],
-               ),
+               )*/,
              ),
            ))),
           ],

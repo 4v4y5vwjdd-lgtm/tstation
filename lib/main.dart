@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'firebase_options.dart';
 import 'dart:async';
@@ -76,57 +79,75 @@ Future<void> main() async {
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
     instanceName: 'msgLogger',
   );
+// 初始化聊天状态
+  _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
+  _getIt.registerSingleton<LocalStorage>(LocalStorage());
 
+
+  final res = await Future.wait([
+    User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
+    /// Load .env
+    dotenv.load(fileName: '.env'),
+  ]);
+  _getIt.registerSingleton<User>(
+      res[0] as User
+  );
+  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   await initDeepLinks(); // 等待初始化完成
+
   final startTime = DateTime.now().millisecondsSinceEpoch;
 
   // 2. 初始化 Flutter Local Notifications
-  const AndroidInitializationSettings initializationSettingsAndroid =
-  AndroidInitializationSettings('@mipmap/ic_launcher');
+  if(!kIsWeb){
+    const AndroidInitializationSettings initializationSettingsAndroid =
+    AndroidInitializationSettings('@mipmap/ic_launcher');
 
-  const InitializationSettings initializationSettings = InitializationSettings(
-    android: initializationSettingsAndroid,
-    iOS: DarwinInitializationSettings(), // iOS 初始化
-  );
+    const InitializationSettings initializationSettings = InitializationSettings(
+      android: initializationSettingsAndroid,
+      iOS: DarwinInitializationSettings(), // iOS 初始化
+    );
 
-  await flutterLocalNotificationsPlugin.initialize(
-    initializationSettings,
-    onDidReceiveNotificationResponse: (NotificationResponse response) {
-      if(response.payload != null){
-        try{
-          final Map<String, dynamic> data = jsonDecode(response.payload!);
-          NotificationHandler.handle(data);
-        }catch(e){
-          _getIt.get<Logger>().e(e.toString());
+    await flutterLocalNotificationsPlugin.initialize(
+      initializationSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        if(response.payload != null){
+          try{
+            final Map<String, dynamic> data = jsonDecode(response.payload!);
+            NotificationHandler.handle(data);
+          }catch(e){
+            _getIt.get<Logger>().e(e.toString());
+          }
         }
-      }
-    },
-  );
+      },
+    );
 
-  // 3. 在 Android 上创建通道（高版本必须手动创建）
-  final androidImplementation = flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    // 3. 在 Android 上创建通道（高版本必须手动创建）
+    final androidImplementation = flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
-  await androidImplementation?.createNotificationChannel(channel);
+    await androidImplementation?.createNotificationChannel(channel);
 
 
-  // Initialize Firebase with auto-generated config
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-  if (initialMessage != null) {
-    NotificationHandler.handle(initialMessage.data);
+    // Initialize Firebase with auto-generated config
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      NotificationHandler.handle(initialMessage.data);
+    }
+
+    // await FirebaseAppCheck.instance.activate();
+    if(!kIsWeb){
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: AndroidProvider.playIntegrity, // Android security
+        appleProvider: AppleProvider.appAttest, // iOS security
+      );
+    }
+
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    await PushNotificationService.initialize();
   }
-
-  await FirebaseAppCheck.instance.activate();
-  await FirebaseAppCheck.instance.activate(
-    androidProvider: AndroidProvider.playIntegrity, // Android security
-    appleProvider: AppleProvider.appAttest, // iOS security
-  );
-
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  await PushNotificationService.initialize();
 
   /// Init Google Map
   /*final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
@@ -136,20 +157,7 @@ Future<void> main() async {
   }*/
 
 
-  // 初始化聊天状态
-  _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
-  _getIt.registerSingleton<LocalStorage>(LocalStorage());
 
-
-  final res = await Future.wait([
-    User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
-  /// Load .env
-   dotenv.load(fileName: '.env'),
-  ]);
-  _getIt.registerSingleton<User>(
-    res[0] as User
-  );
-  LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
 
   final results = await Future.wait([
     /// Get app main color from local
@@ -162,13 +170,7 @@ Future<void> main() async {
 
     GetIt.instance.get<LocalStorage>().read(key: 'lang'),
   ]);
-
-
-
-
-
   /// Get app locale from local
-
   final savedLang = results[1];
   Locale locale = localeFromLocal(savedLang) ??
       AppLocalization.defaultLocale.locale;
