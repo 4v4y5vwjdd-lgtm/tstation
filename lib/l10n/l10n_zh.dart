@@ -1424,7 +1424,7 @@ class L10nZh extends L10n {
   String get cannotApply2 => '无法提出申请';
 
   @override
-  String get cannotCreate => '无法创建任务';
+  String get cannotCreate => '无法创建项目';
 
   @override
   String get cannotPublish => '无法发布任务';
@@ -3700,7 +3700,7 @@ class L10nZhHk extends L10nZh {
   String get cannotApply2 => '無法提出申請';
 
   @override
-  String get cannotCreate => '無法創建任務';
+  String get cannotCreate => '無法創建項目';
 
   @override
   String get cannotPublish => '無法發佈任務';
