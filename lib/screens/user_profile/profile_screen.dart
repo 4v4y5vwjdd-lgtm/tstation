@@ -16,6 +16,7 @@ import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
 import '../../l10n/l10n.dart';
 import '../../main.dart';
+import '../../models/mystery_count_model.dart';
 import '../../models/partner.dart';
 import '../../models/review.dart';
 import '../../models/translation.dart';
@@ -72,7 +73,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
   Map<String, dynamic> score = {};
   Map<MysteryDealStatus, int> _mysteryCount = {}; // 盲盒各状态数量
   Map<MysteryOrderStatus, int> _orderCount = {};
-  Map<MysteryOrderStatus, int> _mOrderCount = {};
+  Map<MysteryOrderStatus, int> _receivedCount = {};
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
@@ -148,33 +149,25 @@ class UserProfileScreenState extends State<UserProfileScreen>
   Widget? _myOrderBadgeContent(MysteryOrderStatus status){
     int count = 0;
     if(status == MysteryOrderStatus.executing){
-      if (_mOrderCount.keys.contains(status)) {
-         count  += _mOrderCount[status]!;
+      if (_receivedCount.keys.contains(status)) {
+         count  += _receivedCount[status]!;
       }
-      if(_mOrderCount.keys.contains(MysteryOrderStatus.pending)){
-        count += _mOrderCount[MysteryOrderStatus.pending]!;
+      if(_receivedCount.keys.contains(MysteryOrderStatus.pending)){
+        count += _receivedCount[MysteryOrderStatus.pending]!;
       }
-      if(_mOrderCount.keys.contains(MysteryOrderStatus.confirm)){
-        count += _mOrderCount[MysteryOrderStatus.confirm]!;
+      if(_receivedCount.keys.contains(MysteryOrderStatus.confirm)){
+        count += _receivedCount[MysteryOrderStatus.confirm]!;
       }
       if(count == 0) return null;
       return _getBadgeContent(count);
     }else{
-      if (_mOrderCount.keys.contains(status)) {
-        int count  = _mOrderCount[status]!;
+      if (_receivedCount.keys.contains(status)) {
+        int count  = _receivedCount[status]!;
         return _getBadgeContent(count);
       }
     }
     return null;
   }
-
-  /*@override
-  void didUpdateWidget(covariant UserProfileScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!oldWidget.isActive && widget.isActive) {
-      updateMysteryCount(); // 每次进入都刷新
-    }
-  }*/
 
 
   @override
@@ -232,32 +225,14 @@ class UserProfileScreenState extends State<UserProfileScreen>
   }
 
   Future<void> updateMysteryCount() async {
-    _logger.d('updateMysteryCount');
-    Map<MysteryDealStatus, int> newCount = {};
-    Map<MysteryOrderStatus, int> newOrderCount = {};
-    Map<MysteryOrderStatus, int> newMOrderCount = {};
+
+    MysteryCountModel allCounts =
+        MysteryCountModel(dealCounts: {}, orderCounts: {}, receivedCounts: {});
     Map<String, dynamic> dealCount = {};
     await Future.wait([
-      // 更新发布盲盒各个状态数量
-      () async {
+          () async {
         try {
-          newCount = await MysteryApi.getStatusCount();
-        } catch (e) {
-          _logger.d('mysteryCount 失败: $e');
-        }
-      }(),
-      // 更新申请的订单各个状态数量
-      () async {
-        try {
-          newOrderCount = await MysteryOrderApi.getStatusCount();
-        } catch (e) {
-          _logger.d('orderCount 失败: $e');
-        }
-      }(),
-      // 更新收到的订单你各个状态数量
-      () async {
-        try {
-          newMOrderCount = await MysteryOrderApi.getReceivedOrderStatusCount();
+           allCounts = await MysteryApi.getAllStatusCount();
         } catch (e) {
           _logger.d('mOrderCount 失败: $e');
         }
@@ -269,9 +244,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
     if (mounted) {
       setState(() {
         count = dealCount;
-        _mysteryCount = newCount;
-        _orderCount = newOrderCount;
-        _mOrderCount = newMOrderCount;
+        _mysteryCount = allCounts.dealCounts;
+        _orderCount = allCounts.orderCounts;
+        _receivedCount = allCounts.receivedCounts;
       });
     }
   }
@@ -396,20 +371,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
     ComplianceDialog.show(context, onConfirm: ()async{
       //  检查任务最大数量
       await MysteryApi.hasMystery().then((deal){
-        /*if(res?.success == true && context.mounted){
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              // TODO 给我盲盒
-              builder: (context) => MysteryOrderScreen(),
-            ),
-          ).then((value){
-            _controller?.dismissInfoPopup();
-          });
-        }*/
         if(context.mounted && deal == null) {
           Navigator.of(context).push(
           MaterialPageRoute(
-            // TODO 给我盲盒
             builder: (context) => MysteryOrderScreen(deal: deal, isMystery: true,),
           ),
         ).then((value){
@@ -419,7 +383,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
           final tabIndex = deal.statusId == MysteryDealStatus.post.id ? 1 : 0;
           Navigator.of(context).push(
             MaterialPageRoute(
-              // TODO 给我盲盒
+              //  给我盲盒
               builder: (context) => PostMysteryScreen(tabIndex: tabIndex,),
             ),
           ).then((value){

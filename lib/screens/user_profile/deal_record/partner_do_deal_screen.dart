@@ -308,13 +308,13 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                 create: (context) => NetworkStatusService.instance.networkStream,
                 initialData: NetworkStatus.online,
                 child: NetworkAware(
-                  action: () {
+                 /* action: () {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
                         builder: (context) => PartnerDoDealScreen(tabIndex: _currentPage, partnerId: widget.partnerId),
                       ),
                     );
-                  },
+                  },*/
                   onlineChild: ExpandablePageView(
                     pageSnapping: true,
                     onPageChanged: (value) {
@@ -640,7 +640,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                       )
                     ],
                   ),
-                  offlineChild: ExpandablePageView(
+                  offlineChild: Container() /*ExpandablePageView(
                     pageSnapping: true,
                     onPageChanged: (value) {
                       // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
@@ -672,7 +672,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                           child: const NoRecord(),
                         ),
                     ],
-                  ),
+                  )*/,
                 ),
               ),
             ],

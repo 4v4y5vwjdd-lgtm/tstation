@@ -25,6 +25,7 @@ import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../models/mystery_order.dart';
 import '../../../utils/dialog.dart';
+import '../../../widgets/mystery_details_box.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';

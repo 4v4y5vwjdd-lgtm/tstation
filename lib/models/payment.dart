@@ -69,7 +69,6 @@ class Payment {
       path: '/api/payment/record/$dealId/$doerId',
     );
     if (res?.success ?? false) {
-      GetIt.instance.get<Logger>().d(res!.data!['payment']);
       return fromJson(res!.data!['payment']);
     } else {
       AppToast.alert(res?.message ?? '');

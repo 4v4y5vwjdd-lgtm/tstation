@@ -12,8 +12,8 @@ import '../../../../widgets/layout_box.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../widgets/mystery_details_box.dart';
 import '../deal_record/partner_details_screen.dart';
-import '../widgets/mystery_order_detail_card.dart';
 
 class FailedMysteryScreen extends StatelessWidget {
   final MysteryOrder? order;
@@ -444,12 +444,13 @@ class FailedMysteryScreen extends StatelessWidget {
                 const SizedBox(
                   height: 10,
                 ),
-                LayoutBox(
+                /*LayoutBox(
                   title: order!.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
                   child: order != null
                       ? MysteryOrderDetailCard(order: order!, isPublisher: order!.owner?.id == user.id,)
                       : Container(),
-                ),
+                ),*/
+                MysteryDetailsBox(order: order!, isOwner: isOwner),
               ],
             ),
           ),

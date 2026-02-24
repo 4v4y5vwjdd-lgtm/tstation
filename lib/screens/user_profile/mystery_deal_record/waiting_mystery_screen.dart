@@ -30,6 +30,7 @@ import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/layout_box.dart';
+import '../../../widgets/mystery_details_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
@@ -623,8 +624,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                             height: 10,
                           ),
                         ],
-
-                        LayoutBox(
+                        /*LayoutBox(
                           title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
                           subtitleWidget: Padding(
                             padding: const EdgeInsets.only(right: 4),
@@ -639,19 +639,20 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                 Text(
                                   formatPrice2(price: widget.order.price),
                                   style: TextStyle(
-                                      fontSize: 16,
-                                      color: AppColor.secondary,
-                                      fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: AppColor.secondary,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
                           ),
                           child: MysteryOrderDetailCard(
-                             order: widget.order,
+                            order: widget.order,
                             isPublisher: !widget.isApplicant,
                           ),
-                        ),
+                        ),*/
+                        MysteryDetailsBox(order: widget.order, isOwner: !widget.isApplicant),
                         const SizedBox(
                           height: 10,
                         ),

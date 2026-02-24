@@ -3,11 +3,10 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
 import '../../l10n/l10n.dart';
-import '../../screens/authentication/register_pwd_screen.dart';
 import '../../services/api.dart';
 import '../../utils/toast.dart';
-import '../navigation.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 class PayPalPaymentScreen extends StatefulWidget {

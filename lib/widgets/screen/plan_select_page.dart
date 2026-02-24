@@ -9,11 +9,9 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/definition.dart';
-import '../../enums/plan_mode.dart';
 import '../../l10n/l10n.dart';
 import '../../models/payment_method.dart';
 import '../../models/plan.dart';
@@ -26,8 +24,6 @@ import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
 import 'otp_input_screen.dart';
-import 'pay_me_qr_scrreen.dart';
-import 'pay_me_screen.dart';
 import 'payment_me_screen.dart';
 import 'paypal_payment_screen.dart';
 

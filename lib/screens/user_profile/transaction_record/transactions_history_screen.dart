@@ -201,13 +201,13 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
             create: (context) => NetworkStatusService.instance.networkStream,
             initialData: NetworkStatus.online,
             child: NetworkAware(
-              action: () {
+              /*action: () {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (context) => const TransactionsHistoryScreen(),
                   ),
                 );
-              },
+              },*/
               onlineChild: _initLoad
                   ? Container()
                   : SizedBox(
@@ -525,12 +525,3 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   }
 }
 
-  Future<void> _setWebViewCookie({
-    required String domain,
-    required String value,
-  }) async {
-    final cookieManager = WebViewCookieManager();
-    final cookie = WebViewCookie(
-        name: '_session', value: value, domain: domain);
-    await cookieManager.setCookie(cookie);
-  }

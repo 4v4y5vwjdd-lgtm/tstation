@@ -299,13 +299,13 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                 create: (context) => NetworkStatusService.instance.networkStream,
                 initialData: NetworkStatus.online,
                 child: NetworkAware(
-                  action: () {
+                  /*action: () {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
                         builder: (context) => PartnerPostDealScreen(tabIndex: _currentPage, partnerId: widget.partnerId),
                       ),
                     );
-                  },
+                  },*/
                   onlineChild: ExpandablePageView(
                     pageSnapping: true,
                     onPageChanged: (value) {
@@ -580,7 +580,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                       )
                     ],
                   ),
-                  offlineChild: ExpandablePageView(
+                  offlineChild: Container()/*ExpandablePageView(
                     pageSnapping: true,
                     onPageChanged: (value) {
                       // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
@@ -612,7 +612,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                           child: const NoRecord(),
                         ),
                     ],
-                  ),
+                  )*/,
                 ),
               ),
             ],

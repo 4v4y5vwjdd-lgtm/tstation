@@ -116,9 +116,9 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                   create: (context)=>NetworkStatusService.instance.networkStream,
                   initialData: NetworkStatus.online,
                   child: NetworkAware(
-                    action: (){
+                    /*action: (){
                       _reconnect(context);
-                    },
+                    },*/
                       onlineChild: ScrollConfiguration(
                         behavior: DisableScrollGlow(),
                         child: TabBarView(

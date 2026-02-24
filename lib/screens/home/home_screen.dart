@@ -263,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                   NetworkStatusService.instance.networkStream,
                               initialData: NetworkStatus.online,
                               child: NetworkAware(
-                                action: () {
+                                /*action: () {
                                   // Call initState again -> refresh the page to fetch the data again when connected
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
@@ -272,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     ),
                                     (route) => false,
                                   );
-                                },
+                                },*/
                                 onlineChild: TabBarView(
                                     controller: _tabController,
                                     physics: const BouncingScrollPhysics(),
