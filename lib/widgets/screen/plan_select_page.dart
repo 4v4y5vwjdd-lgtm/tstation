@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/country_picker_dialog.dart';
@@ -18,6 +20,7 @@ import '../../models/plan.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/register_pwd_screen.dart';
 import '../../services/api.dart';
+import '../../services/unipay_api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/misc.dart';
@@ -357,8 +360,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               if (context.mounted) {
                 _handlePayment(otpContext, payment);
               }
-            } else if (payment.id == 0) {
+            } else if (payment.id == 1) {
               // 执行 AliPay 逻辑
+              _handleAliPay(context, payment);
             } else if (payment.id == 6) {
               _handlePayMe(otpContext, payment);
             }
@@ -556,6 +560,75 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         _logger.e('后端创建订单失败: ${response?.message}');
         if (context.mounted) _showSnackBar(L10n.of(context)!.createOrderError);
       }
+    } catch (e) {
+      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+      _logger.e(e.toString());
+    }
+  }
+
+  Future<void> _handleAliPay(BuildContext context, PaymentMethod payment) async {
+    String countryCode = _phoneNumber.countryCode;
+    String number = _phoneNumber.number;
+    int price  = dotenv.env['ENV'] == 'development' ? 1 : _selectPlan.price;
+    final Map<String, dynamic> registerData = {
+      'phone': widget.phone.number,
+      'countryCode': widget.phone.countryCode,
+      'type': _selectPlan.type.get(AppLocalization.currentLocale!),
+      'price': price,
+      'referral_country': countryCode,
+      'referral_number': number
+    };
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(color: Colors.white),
+                  const SizedBox(height: 15),
+                  Text(
+                    L10n.of(context)!.jumpPaymentPage,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      Map<String, dynamic>? res = await UnipayApi.createPayData(
+        paymentURL: payment.path.toString(),
+        payload: registerData
+      );
+      /*String? data = '{"miniuser":"2019010762862511","msgType":"trade.appPreOrder","package":"Sign=ALI",'
+                        '"minipath":"pages\/appPay\/index\/index",'
+    '"sign":"YhlnKvfuveDwdmQfEVeCYEabZlvbTTGDINMGcfUSVdhWmggCxcNWUWPINXYpbWUS","prepayid":"ori=3BP820241126145052",'
+                            '"noncestr":"qbVMfsQylObZGbTDwjUzmxjrSEzcOSci","timestamp":"20241126145054"}';*/
+
+      String? data = res?['payData'];
+      if(data != null) {
+        // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
+        if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+        print(data);
+
+        const _channel = MethodChannel('UnipayChannel');
+        await _channel.invokeMethod("payAliPayMiniPro", {"data": data});
+        String orderId = res!['order_id'];
+        _verifyPaymentStatus(orderId);
+      }
+
     } catch (e) {
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       _logger.e(e.toString());

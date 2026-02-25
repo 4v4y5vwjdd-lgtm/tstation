@@ -9,7 +9,6 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
-import '../enums/page_component.dart';
 import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
@@ -18,14 +17,12 @@ import '../models/address.dart';
 import '../models/deal_notification.dart';
 import '../models/search_query.dart';
 import '../models/tag.dart';
-import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/notification/notification_screen.dart';
 import '../screens/order/order_screen.dart';
-import '../screens/payment_method_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/search/search_screen.dart';
@@ -100,6 +97,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       },
     ),
     UserProfileScreen(key: _profileKey,)
+    // PaymentMethodScreen()
   ];
   int _currentIndex = 0;
   int lastTime = 0;

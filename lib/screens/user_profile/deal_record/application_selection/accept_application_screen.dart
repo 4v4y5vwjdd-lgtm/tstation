@@ -796,6 +796,42 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   }
                                 });
                               });
+                        }else if(_selectedPaymentMethod!.id == 1){
+                          PaymentHandler.handleDealOrder1(context, order: widget.order,
+                              parent: widget.partner,
+                              payment: _selectedPaymentMethod!,
+                              onSuccess: ()async{
+                                await Order.acceptDeal(
+                                  dealId: widget.order.id,
+                                  applicantId: widget.partner.id,
+                                  paymentMethod: _selectedPaymentMethod!.id,
+                                ).then((success) async {
+                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                                  if (success) {
+                                    if (context.mounted) {
+                                      // Navigator.of(context).pop();
+                                      Navigator.of(context).pushReplacement(
+                                        MaterialPageRoute(
+                                          builder: (context) => WaitingDealScreen(
+                                            order: newOrder ?? widget.order,
+                                            partner: widget.partner,
+                                            isOwner: true,
+                                            payment: newOrder?.payment ?? widget.order.payment,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  } else {
+                                    if (!context.mounted) return;
+                                    Navigator.of(context).pop();
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
+                                      ),
+                                    );
+                                  }
+                                });
+                              });
                         }
 
                       },

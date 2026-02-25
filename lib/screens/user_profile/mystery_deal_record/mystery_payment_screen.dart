@@ -675,12 +675,13 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.cancelApply);
                           return;
                         }
-                        if(newOrder.orderStatus == MysteryOrderStatus.pending.id){
+                        if(newOrder.orderStatus == MysteryOrderStatus.executing.id){
                           if(!context.mounted)return;
                           genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
                           return;
                         }
                         if(!context.mounted)return;
+
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
@@ -695,6 +696,17 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                         }else if(_selectedPaymentMethod?.id == 6){
                           // payme
                           PaymentHandler.handleMysteryOrder6(context, order: widget.order,
+                              payment: _selectedPaymentMethod!,
+                              onSuccess: ()async{
+                                Navigator.of(context).pushReplacement(MaterialPageRoute(
+                                    builder: (_) => DoMysteryScreen(
+                                      tabIndex: 2,
+                                    )));
+                              });
+                        }
+                        else if(_selectedPaymentMethod?.id == 1){
+                          // payme
+                          PaymentHandler.handleMysteryOrder1(context, order: widget.order,
                               payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
                                 Navigator.of(context).pushReplacement(MaterialPageRoute(

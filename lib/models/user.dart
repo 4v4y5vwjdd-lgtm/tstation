@@ -96,6 +96,7 @@ class User {
     id = null;
     _loggedIn = false;
     _lstorage.delete(key: 'userToken');
+    await PushNotificationService.deleteToken();
     await Future.delayed(
       const Duration(milliseconds: 500),
     );
@@ -110,6 +111,7 @@ class User {
       id = null;
       _loggedIn = false;
       await _lstorage.delete(key: 'userToken');
+      await PushNotificationService.deleteToken();
       return true;
     }
     AppToast.alert(res!.message);

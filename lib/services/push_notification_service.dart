@@ -137,5 +137,10 @@ class PushNotificationService {
   }
 
 
+  static Future<void> deleteToken()async{
+   await _fcm.deleteToken();
+  }
+
+
 
 }
