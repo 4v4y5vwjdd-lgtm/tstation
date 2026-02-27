@@ -659,7 +659,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         timer.cancel();
         if (mounted) {
           context.loaderOverlay.hide();
-          AppToast.alert(L10n.of(context)!.paymentProcessed);
+          AppToast.alert(L10n.of(context)!.paymentFailed);
         }
         return;
       }
@@ -691,7 +691,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             );
           }
         } else {
-          if (mounted) AppToast.alert(L10n.of(context)!.paymentFailed);
+          // if (mounted) AppToast.alert(L10n.of(context)!.paymentFailed);
           _logger.e(checkRes?.message);
         }
       } catch (e) {

@@ -47,14 +47,13 @@ class PaymentSelectionSheet extends StatefulWidget {
 
 class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
   late Future<List<PaymentMethod>> _methodsFuture;
-  late int _selectedId;
+   int? _selectedId;
   PaymentMethod? _selectedMethod;
 
   @override
   void initState() {
     super.initState();
     _methodsFuture = PaymentMethod.fetch();
-    _selectedId = widget.initialSelectedId ?? 3;
   }
 
   @override
@@ -80,7 +79,7 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
             final methods = snapshot.data!;
 
             _selectedMethod ??= methods.first;
-
+            _selectedId = _selectedMethod?.id;
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
