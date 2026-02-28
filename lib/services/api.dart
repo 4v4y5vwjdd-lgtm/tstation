@@ -22,8 +22,16 @@ class Api {
   bool _hasShownToast = false;
   Timer? _slowTimer;
 
-  Api({String? host, this.pathPrefix = ''}) {
-    if (host != null) this.host = host;
+  static final Api _instance = Api._internal();
+  factory Api() => _instance;
+  Api._internal();
+
+  void init({
+    required String host,
+    String pathPrefix = '',
+  }) {
+    this.host = host;
+    this.pathPrefix = pathPrefix;
   }
 
   /// Default header for making requests to the backend
@@ -36,7 +44,7 @@ class Api {
         'Accept-Language': (AppLocalization.currentLocale?.locale).toString(),
       };
 
-  final String pathPrefix;
+   String pathPrefix ='';
 
   User user = GetIt.instance.get<User>();
   String host = AppConnectivity.appHost;
@@ -144,7 +152,6 @@ class Api {
     }*/
     _activeRequests++;
     _startSlowNetworkMonitor();
-
     switch (method.toLowerCase()) {
       case 'get':
         request = Requests.get(
@@ -229,7 +236,7 @@ class Api {
   }
 
   void _startSlowNetworkMonitor() {
-    if (_slowTimer != null) return;
+    if (_slowTimer != null || _hasShownToast) return;
 
     _hasShownToast = false;
 
