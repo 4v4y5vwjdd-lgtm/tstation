@@ -432,7 +432,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                ('\$${currency.format(price )}')
+                                ('${getCurrencySymbol()}${currency.format(price )}')
                                     .split('.')[0],
                                 style: TextStyle(
                                   fontSize: 20,
@@ -440,12 +440,12 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              if (('\$${currency.format(price)}')
+                              if (('${getCurrencySymbol()}${currency.format(price)}')
                                       .split('.')
                                       .length >
                                   1)
                                 Text(
-                                  '.${('\$${currency.format(price)}').split('.')[1]}',
+                                  '.${('${getCurrencySymbol()}${currency.format(price)}').split('.')[1]}',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColor.secondary,

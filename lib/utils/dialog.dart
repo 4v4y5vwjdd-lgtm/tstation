@@ -244,7 +244,7 @@ void showPriceUpdateDialog(
                   height: 10,
                 ),
                 Text(
-                  '\$${price.toStringAsFixed(2)}',
+                  '${getCurrencySymbol()}${price.toStringAsFixed(2)}',
                   style: TextStyle(
                     color: AppColor.paragraph,
                     fontSize: 16,
@@ -394,7 +394,7 @@ void showPriceUpdateModal({
                   height: 10,
                 ),
                 Text(
-                  '\$${price.toStringAsFixed(2)}',
+                  '${getCurrencySymbol()}${price.toStringAsFixed(2)}',
                   style: TextStyle(
                     color: AppColor.paragraph,
                     fontSize: 16,
