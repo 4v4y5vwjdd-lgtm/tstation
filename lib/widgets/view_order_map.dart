@@ -12,6 +12,7 @@ import '../screens/order/widgets/map/fullmap_screen.dart';
 import '../styles/color.dart';
 import '../utils/dialog.dart';
 import '../utils/location.dart';
+import '../utils/misc.dart';
 
 /// The map that's shown in ViewOrderScreen
 class ViewOrderMap extends StatefulWidget {
@@ -169,7 +170,7 @@ class ViewOrderMapState extends State<ViewOrderMap> {
       'id': '1',
       'position': LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
       'assetPath': 'assets/images/dealicon.png',
-      'infoWindow': InfoWindow(title: '\$${widget.order.price.toString()}')
+      'infoWindow': InfoWindow(title: '${getCurrencySymbol()}${widget.order.price.toString()}')
     };
 
     markers['1'] = Marker(

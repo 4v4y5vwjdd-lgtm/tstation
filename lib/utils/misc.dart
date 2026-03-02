@@ -41,9 +41,9 @@ String priceFormat({
   if (locale == SupportedLocale.en) {
     if (price >= 10000) {
       int k = price ~/ 1000;
-      return '${L10n.of(context)!.around}\$$k${L10n.of(context)!.k}';
+      return '${L10n.of(context)!.around}${getCurrencySymbol()}$k${L10n.of(context)!.k}';
     } else {
-      return '\$${currency.format(price)}';
+      return '${getCurrencySymbol()}${currency.format(price)}';
     }
   } else {
     if (price >= 10000) {

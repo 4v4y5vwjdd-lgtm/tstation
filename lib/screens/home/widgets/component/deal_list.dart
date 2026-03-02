@@ -279,16 +279,16 @@ class DealList extends StatelessWidget {
                                   ? Row(
                                       children: [
                                         Text(
-                                          ('\$${currency.format(order.price)}').split('.')[0],
+                                          ('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[0],
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,
                                             color: AppColor.secondary,
                                           ),
                                         ),
-                                        if (('\$${currency.format(order.price)}').split('.').length > 1)
+                                        if (('${getCurrencySymbol()}${currency.format(order.price)}').split('.').length > 1)
                                           Text(
-                                            '.${('\$${currency.format(order.price)}').split('.')[1]}',
+                                            '.${('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[1]}',
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
