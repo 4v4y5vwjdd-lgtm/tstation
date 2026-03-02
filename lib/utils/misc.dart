@@ -198,3 +198,6 @@ String formatPrice2({required num price}){
   final currencySymbol = dotenv.env['CURRENCY_SYMBOL'] ?? '';
   return '$currencySymbol${currency.format(price)}';
 }
+
+
+String getCurrencySymbol() => dotenv.env['CURRENCY_SYMBOL']!;
