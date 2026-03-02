@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
@@ -31,6 +33,7 @@ import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/common.dart';
 import '../../utils/dialog.dart';
+import '../../utils/location.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/share_util.dart';
@@ -89,9 +92,126 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   bool isFavorite = false;
   late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
 
+  bool _showLiveKmHint = false;
+  String _kmToEnter = '0.000';
+  Timer? _kmTimer;
+
+  bool _inRangeHintShown = false;
+
+  bool _acceptButtonDisabled = false;
+
+  static double _distanceKm(double lat1, double lon1, double lat2, double lon2) {
+    final m = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
+    return double.parse((m / 1000).toStringAsFixed(3));
+  }
+
+  Future<void> _updateKmToEnter() async {
+    if (!mounted || widget.order.address?.latitude == null || widget.order.address?.longitude == null) return;
+    try {
+      final position = await getCurrentPosition();
+      if (position == null || !mounted) return;
+      final d = _distanceKm(
+        position.latitude,
+        position.longitude,
+        widget.order.address!.latitude!,
+        widget.order.address!.longitude!,
+      );
+      if (!mounted) return;
+      if (d <= 0.08) {
+        // 已走进范围内：切换为「已进入范围」提示，停止定时器，恢复按钮可点
+        _kmTimer?.cancel();
+        setState(() {
+          _showLiveKmHint = false;
+          _inRangeHintShown = true;
+          _acceptButtonDisabled = false;
+        });
+      } else {
+        final remaining = (d - 0.8).abs().toStringAsFixed(3);
+        setState(() => _kmToEnter = remaining);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _onFloatingButtonPressed() async {
+    final order = widget.order;
+    final hasRange = order.address != null && order.address!.radius != 0;
+    final needRangeCheck = hasMainFloatingButton &&
+        hasRange &&
+        order.address!.latitude != null &&
+        order.address!.longitude != null;
+
+    if (!needRangeCheck) {
+      if (hasMainFloatingButton && mounted) setState(() => _acceptButtonDisabled = true);
+      widget.floatingButtonAction?.call();
+      return;
+    }
+
+    context.loaderOverlay.show();
+    try {
+      final position = await getCurrentPosition();
+      if (!mounted) return;
+      context.loaderOverlay.hide();
+
+      if (position == null) {
+        setState(() => _acceptButtonDisabled = true);
+        widget.floatingButtonAction?.call();
+        return;
+      }
+
+      final distance = _distanceKm(
+        position.latitude,
+        position.longitude,
+        order.address!.latitude!,
+        order.address!.longitude!,
+      );
+
+      if (distance > 0.08) {
+        // 超出范围：弹窗 + 页面提示实时公里数
+        final initialKm = (distance - 0.8).abs().toStringAsFixed(3);
+        setState(() {
+          _showLiveKmHint = true;
+          _kmToEnter = initialKm;
+          _acceptButtonDisabled = true;
+        });
+        _kmTimer?.cancel();
+        _kmTimer = Timer.periodic(const Duration(seconds: 2), (_) => _updateKmToEnter());
+        showKmToEnterRangeStaticDialog(
+          context,
+          initialKm,
+          onDismissed: () {
+            if (mounted) setState(() => _acceptButtonDisabled = false);
+          },
+        );
+      } else {
+        // 在范围内：改提示并同时发起申请
+        setState(() {
+          _inRangeHintShown = true;
+          _acceptButtonDisabled = true;
+        });
+        widget.floatingButtonAction?.call();
+      }
+    } catch (_) {
+      if (mounted) context.loaderOverlay.hide();
+      if (mounted) {
+        setState(() => _acceptButtonDisabled = true);
+        widget.floatingButtonAction?.call();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _kmTimer?.cancel();
+    registerApplyFlowDialogDismissed(null);
+    super.dispose();
+  }
 
   @override
   void initState() {
+    super.initState();
+    registerApplyFlowDialogDismissed(() {
+      if (mounted) setState(() => _acceptButtonDisabled = false);
+    });
     Global.dealUpdateTime = widget.order.updateTime;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       List<Map<String, dynamic>> favorites = (await User.fetchFavorites(context));
@@ -117,7 +237,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           PopupMenuItem(
             value: 0,
             onTap: () {
-              widget.floatingButtonAction?.call();
+              if (_acceptButtonDisabled) return;
+              if (hasMainFloatingButton) {
+                _onFloatingButtonPressed();
+              } else {
+                widget.floatingButtonAction?.call();
+              }
             },
             child: Row(
               children: [
@@ -954,7 +1079,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           children: [
                             ColorFiltered(
                               colorFilter: ColorFilter.mode(
-                                AppColor.secondary,
+                                _inRangeHintShown ? const Color(0xFFE53935) : AppColor.secondary,
                                 BlendMode.srcIn,
                               ),
                               child: Image.asset(
@@ -967,8 +1092,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ),
                             Expanded(
                               child: Text(
-                                L10n.of(context)!.withinCircle,
-                                style: TextStyle(color: AppColor.title),
+                                _inRangeHintShown
+                                    ? L10n.of(context)!.inRangeClickToApply
+                                    : _showLiveKmHint
+                                        ? L10n.of(context)!.kmToEnterRange(_kmToEnter)
+                                        : L10n.of(context)!.withinCircle,
+                                style: TextStyle(
+                                  color: _inRangeHintShown ? const Color(0xFF43A047) : AppColor.title,
+                                ),
                               ),
                             ),
                           ],
@@ -1166,10 +1297,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           heroTag: null,
                                           elevation: 0,
                                           highlightElevation: 0,
-                                          backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                                          backgroundColor: _acceptButtonDisabled
+                                              ? AppColor.paragraph.withOpacity(0.3)
+                                              : (widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7)),
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                           label: widget.floatingButtonText ?? Container(),
-                                          onPressed: widget.floatingButtonAction,
+                                          onPressed: _acceptButtonDisabled
+                                              ? null
+                                              : (hasMainFloatingButton ? _onFloatingButtonPressed : widget.floatingButtonAction),
                                         ),
                                       ),
                                     )

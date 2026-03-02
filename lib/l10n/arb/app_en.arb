@@ -68,6 +68,16 @@
   "changePw": "Change Password",
   "apply800Alert": "This task must be within the scope before you can apply",
   "enter800Area": "Enter the area",
+  "kmToEnterRange": "You have {km} Km to enter the range",
+  "@kmToEnterRange": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "kmToEnterRangeHint": "Distance is updated in real time. When you enter the range, the 'Accept Task' button will light up automatically.",
+  "inRangeClickToApply": "Already in range, please click the button below to apply",
   "close": "Close",
   "language": "Language",
   "logout": "Logout",

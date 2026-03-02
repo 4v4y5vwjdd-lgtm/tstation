@@ -504,6 +504,24 @@ abstract class L10n {
   /// **'Enter the area'**
   String get enter800Area;
 
+  /// No description provided for @kmToEnterRange.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {km} Km to enter the range'**
+  String kmToEnterRange(String km);
+
+  /// No description provided for @kmToEnterRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance is updated in real time. When you enter the range, the \'Accept Task\' button will light up automatically.'**
+  String get kmToEnterRangeHint;
+
+  /// No description provided for @inRangeClickToApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in range, please click the button below to apply'**
+  String get inRangeClickToApply;
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:

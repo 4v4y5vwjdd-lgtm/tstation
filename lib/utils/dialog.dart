@@ -68,6 +68,12 @@ import 'common.dart';
 import 'location.dart';
 import 'payment_handler.dart';
 
+/// 接任务流程中任意弹窗关闭时回调（用于订单详情页恢复接任务按钮可点）
+VoidCallback? _onApplyFlowDialogDismissed;
+void registerApplyFlowDialogDismissed(VoidCallback? cb) {
+  _onApplyFlowDialogDismissed = cb;
+}
+
 /// Dialogs / modals used in this project
 
 void genericDialog({
@@ -1002,6 +1008,65 @@ void Function()? finishDealDialog({
   return null;
 }
 
+/// 弹窗：标题「此任务要在范围内才可申请」，内容「您還有 xxx Km進入範圍」+ 提示（格式与 genericDialog 一致，按钮为「关闭」；提示句用小号字）
+/// [onDismissed] 用户点击关闭时回调（可用于恢复订单页接任务按钮等）
+/// 点击遮罩关闭时也会触发恢复按钮，通过 materialDialog 返回的 Future.then 统一处理
+void showKmToEnterRangeStaticDialog(BuildContext context, String km, {VoidCallback? onDismissed}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.apply800Alert,
+    customViewPosition: CustomViewPosition.BEFORE_ACTION,
+    customView: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            L10n.of(context)!.kmToEnterRange(km),
+            style: TextStyle(color: AppColor.paragraph),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            L10n.of(context)!.kmToEnterRangeHint,
+            style: TextStyle(color: AppColor.paragraph, fontSize: 12),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    ),
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    actions: [
+      ElevatedButton(
+        onPressed: () => Navigator.of(navigatorKey.currentContext!).pop(),
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppColor.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          padding: EdgeInsets.zero,
+          fixedSize: const Size(75, 5),
+        ),
+        child: Text(
+          L10n.of(context)!.close,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    ],
+  ).then((_) {
+    _onApplyFlowDialogDismissed?.call();
+    onDismissed?.call();
+  });
+}
+
 void applyConfirmationDialog({
   required BuildContext context,
   required Order order,
@@ -1024,7 +1089,10 @@ void applyConfirmationDialog({
       myLat = position?.latitude;
       myLng = position?.longitude;
     } on LocationServiceDisabledException {
-      if (context.mounted) locationServiceDisabledDialog(context);
+      if (context.mounted) {
+        locationServiceDisabledDialog(context, onDismissed: () => _onApplyFlowDialogDismissed?.call())
+            .then((_) => _onApplyFlowDialogDismissed?.call());
+      }
     } catch (e) {
       if (!context.mounted) return;
       context.loaderOverlay.hide();
@@ -1041,7 +1109,10 @@ void applyConfirmationDialog({
         ),
         actions: [
           ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              _onApplyFlowDialogDismissed?.call();
+              Navigator.of(context).pop();
+            },
             style: ElevatedButton.styleFrom(
               elevation: 0,
               backgroundColor: AppColor.primary,
@@ -1060,7 +1131,7 @@ void applyConfirmationDialog({
             ),
           ),
         ],
-      );
+      ).then((_) => _onApplyFlowDialogDismissed?.call());
     }
     double distance = await calculateDistance(
       myLat!,
@@ -1073,11 +1144,7 @@ void applyConfirmationDialog({
 
       if (context.mounted) {
         context.loaderOverlay.hide();
-        genericDialog(
-          context: context,
-          title: L10n.of(context)!.apply800Alert,
-          msg: '${remainingDis.abs()} Km ${L10n.of(context)!.enter800Area}',
-        );
+        showKmToEnterRangeStaticDialog(context, remainingDis.abs().toStringAsFixed(3));
       }
     } else {
       if (context.mounted) {
@@ -1107,6 +1174,7 @@ void applyConfirmationDialog({
                       foregroundColor: AppColor.paragraph,
                     ),
                     onPressed: () {
+                      _onApplyFlowDialogDismissed?.call();
                       Navigator.of(context).pop();
                     },
                     child: Text(
@@ -1259,7 +1327,7 @@ void applyConfirmationDialog({
               ],
             ),
           ],
-        );
+        ).then((_) => _onApplyFlowDialogDismissed?.call());
       }
     }
   } else {
@@ -1289,6 +1357,7 @@ void applyConfirmationDialog({
                     foregroundColor: AppColor.paragraph,
                   ),
                   onPressed: () {
+                    _onApplyFlowDialogDismissed?.call();
                     Navigator.of(context).pop();
                   },
                   child: Text(
@@ -1441,7 +1510,7 @@ void applyConfirmationDialog({
             ],
           ),
         ],
-      );
+      ).then((_) => _onApplyFlowDialogDismissed?.call());
     }
   }
 }
@@ -2581,8 +2650,8 @@ void afterCancelDialog(
   );
 }
 
-void locationServiceDisabledDialog(BuildContext context) {
-  Dialogs.materialDialog(
+Future<void> locationServiceDisabledDialog(BuildContext context, {VoidCallback? onDismissed}) {
+  return Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.locationDisabled,
     msg: L10n.of(context)!.turnOnLocation,
@@ -2606,6 +2675,7 @@ void locationServiceDisabledDialog(BuildContext context) {
                 backgroundColor: Colors.transparent,
               ),
               onPressed: () {
+                onDismissed?.call();
                 Navigator.of(context).pop();
               },
               child: Text(
@@ -2625,6 +2695,7 @@ void locationServiceDisabledDialog(BuildContext context) {
                 await AppSettings.openAppSettings(
                         type: AppSettingsType.location)
                     .then((value) {
+                  onDismissed?.call();
                   Navigator.of(context).pop();
                 });
               },

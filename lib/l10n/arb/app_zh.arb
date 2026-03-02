@@ -72,6 +72,16 @@
   "changePw": "更改密码",
   "apply800Alert": "此任务要在范围内才可申请",
   "enter800Area": "进入范围",
+  "kmToEnterRange": "您还有 {km} Km进入范围",
+  "@kmToEnterRange": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "kmToEnterRangeHint": "距离正实时更新，当进入范围内「接任务」按钮会自动亮起。",
+  "inRangeClickToApply": "已进入范围，请点击下方按钮申请",
   "close": "关闭",
   "language": "语言",
   "logout": "登出",

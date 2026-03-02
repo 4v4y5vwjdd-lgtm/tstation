@@ -213,6 +213,17 @@ class L10nEn extends L10n {
   String get enter800Area => 'Enter the area';
 
   @override
+  String kmToEnterRange(String km) {
+    return 'You have $km Km to enter the range';
+  }
+
+  @override
+  String get kmToEnterRangeHint => 'Distance is updated in real time. When you enter the range, the \'Accept Task\' button will light up automatically.';
+
+  @override
+  String get inRangeClickToApply => 'Already in range, please click the button below to apply';
+
+  @override
   String get close => 'Close';
 
   @override

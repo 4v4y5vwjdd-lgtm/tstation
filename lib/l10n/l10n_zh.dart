@@ -213,6 +213,17 @@ class L10nZh extends L10n {
   String get enter800Area => '进入范围';
 
   @override
+  String kmToEnterRange(String km) {
+    return '您还有 $km Km进入范围';
+  }
+
+  @override
+  String get kmToEnterRangeHint => '距离正实时更新，当进入范围内「接任务」按钮会自动亮起。';
+
+  @override
+  String get inRangeClickToApply => '已进入范围，请点击下方按钮申请';
+
+  @override
   String get close => '关闭';
 
   @override
@@ -2487,6 +2498,17 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get enter800Area => '進入範圍';
+
+  @override
+  String kmToEnterRange(String km) {
+    return '您還有 $km Km進入範圍';
+  }
+
+  @override
+  String get kmToEnterRangeHint => '距離正實時更新，當進入範圍內「接任務」按鈕會自動亮起。';
+
+  @override
+  String get inRangeClickToApply => '已進入範圍，請點擊下方按鈕申請';
 
   @override
   String get close => '關閉';
