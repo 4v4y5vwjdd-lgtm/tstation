@@ -6,7 +6,6 @@ import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../enums/network_status.dart';
 import '../../../enums/transaction_type.dart';

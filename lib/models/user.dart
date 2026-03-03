@@ -96,7 +96,12 @@ class User {
     id = null;
     _loggedIn = false;
     _lstorage.delete(key: 'userToken');
-    await PushNotificationService.deleteToken();
+    try {
+      await PushNotificationService.deleteToken();
+    } catch (e) {
+      debugPrint('FCM delete token failed: $e');
+
+    }
     await Future.delayed(
       const Duration(milliseconds: 500),
     );
