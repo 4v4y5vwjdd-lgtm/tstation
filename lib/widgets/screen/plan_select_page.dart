@@ -24,6 +24,7 @@ import '../../services/unipay_api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/misc.dart';
+import '../../utils/payment_manager.dart';
 import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
 import 'otp_input_screen.dart';
@@ -622,11 +623,13 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
         if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
         print(data);
-
-        const _channel = MethodChannel('UnipayChannel');
-        await _channel.invokeMethod("payAliPayMiniPro", {"data": data});
-        String orderId = res!['order_id'];
-        _verifyPaymentStatus(orderId);
+        final result = await _startAliPay(data);
+        if(result == 'success'){
+          String orderId = res!['order_id'];
+          _verifyPaymentStatus(orderId);
+        }else if(result == 'cancel'){
+          if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
+        }
       }
 
     } catch (e) {
@@ -634,7 +637,39 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       _logger.e(e.toString());
     }
   }
+  Future<String> _startAliPay(String orderString) async {
+    final completer = Completer<String>();
 
+    late StreamSubscription sub;
+    // 监听支付宝支付返回
+    sub = PaymentManager.instance.stream.listen((data) {
+      Uri deepLink = data['uri'];
+      if(deepLink.scheme == 'jbjalipaymini' && deepLink.host == 'backfromalipay'){
+        Map<String, String> queryParams = deepLink.queryParameters;
+
+        List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
+        int errCode = int.parse(queryParams['errCode']!);
+        if (codeArray.contains(errCode)) {
+          _logger.d('errCode: $errCode');
+          String? errStr = queryParams['errStr'];
+          if(errCode == 1000) {
+            completer.complete('cancel');
+          } else {
+            completer.complete('error');
+          }
+        }else{
+          completer.complete('success');
+        }
+      }
+      sub.cancel();
+    });
+
+    // 调用支付宝 SDK
+    const _channel = MethodChannel('UnipayChannel');
+    await _channel.invokeMethod("payAliPayMiniPro", {"data": orderString});
+
+    return completer.future;
+  }
   void _verifyPaymentStatus(String orderId) {
     context.loaderOverlay.show(
       widgetBuilder: (progress) => Center(
