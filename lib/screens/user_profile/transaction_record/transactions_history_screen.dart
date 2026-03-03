@@ -262,6 +262,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                               minimumSize: Size.zero,
                                             ),
                                             onPressed: () async {
+                                              context.loaderOverlay.show();
                                               final res = await User.checkKyc();
                                               if(res?.success ?? false){
                                                 print(res!.data);
@@ -294,7 +295,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
 
                                                 }
                                               }
-
+                                              if(context.mounted)context.loaderOverlay.hide();
                                             },
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
