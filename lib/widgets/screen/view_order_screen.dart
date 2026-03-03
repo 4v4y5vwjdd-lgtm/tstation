@@ -133,6 +133,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   }
 
   Future<void> _onFloatingButtonPressed() async {
+    if (hasMainFloatingButton && !_user.isLoggedIn) {
+      AppToast.warn(L10n.of(context)!.notLoggedIn);
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const AuthenticationScreen(),
+        ),
+      );
+      return;
+    }
+
     final order = widget.order;
     final hasRange = order.address != null && order.address!.radius != 0;
     final needRangeCheck = hasMainFloatingButton &&
