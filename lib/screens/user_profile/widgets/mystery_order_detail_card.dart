@@ -13,6 +13,7 @@ import '../../../main.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
+import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/colored_corner.dart';
@@ -100,7 +101,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 16,
-              backgroundImage: NetworkImage(user?.avatar ?? ''),
+              backgroundImage: appNetworkImage(user?.avatar ?? ''),
               onBackgroundImageError: (_, __) {},
               backgroundColor: Colors.grey.shade200,
             ),

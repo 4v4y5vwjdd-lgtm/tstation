@@ -524,7 +524,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                         child: Container(color: Colors.transparent),
                                                       ),
                                                       Center(
-                                                        child: Image.network(
+                                                        child: appImage(
                                                           widget.order.imageUrls[index].toString(),
                                                         ),
                                                       )
@@ -559,6 +559,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     }
                                   },
                                   child: CachedNetworkImage(
+                                    httpHeaders: getImageHeaders(),
                                     imageUrl: widget.order.imageUrls[0].toString(),
                                     fit: BoxFit.cover,
                                     placeholder: (context, url) => const Center(
@@ -979,7 +980,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                     child: Container(color: Colors.transparent),
                                                   ),
                                                   Center(
-                                                    child: Image.network(
+                                                    child: appImage(
                                                       widget.order.imageUrls[index].toString(),
                                                     ),
                                                   ),
@@ -1020,7 +1021,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     child: SizedBox(
                                       height: 100,
                                       width: 100,
-                                      child: Image.network(
+                                      child: appImage(
                                         widget.order.thumbUrls.isEmpty || widget.order.thumbUrls == []
                                             ? img.value.toString()
                                             : widget.order.thumbUrls[img.key].toString(),

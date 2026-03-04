@@ -17,6 +17,7 @@ import '../../../models/tag.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/share_util.dart';
@@ -121,7 +122,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                                               minScale: 0.7,
                                               maxScale: 3.5,
                                               child: Center(
-                                                child: Image.network(images[index]),
+                                                child: appImage(images[index]),
                                               ),
                                             ),
                                             loadingBuilder: (context, event) => const Center(
@@ -143,6 +144,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                                 },
                                 child: CachedNetworkImage(
                                   imageUrl: images[0],
+                                  httpHeaders: getImageHeaders(),
                                   fit: BoxFit.cover,
                                   placeholder: (context, url) => const Center(
                                     child: CircularProgressIndicator(),

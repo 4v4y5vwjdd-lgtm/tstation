@@ -25,6 +25,7 @@ import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
@@ -570,7 +571,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                                         child: Container(color: Colors.transparent),
                                                       ),
                                                       Center(
-                                                        child: Image.network(
+                                                        child: appImage(
                                                           widget.order.evident.toString(),
                                                         ),
                                                       )
@@ -609,7 +610,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                           ),
                                           borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                                           image: DecorationImage(
-                                            image: NetworkImage(widget.order.evident.toString()),
+                                            image: appNetworkImage(widget.order.evident.toString()),
                                             fit: BoxFit.cover,
                                           ),
                                         ),

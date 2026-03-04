@@ -9,6 +9,7 @@ import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
@@ -263,9 +264,9 @@ class DealRecord extends StatelessWidget {
                                         image: DecorationImage(
                                           image: order.imageUrls.isEmpty
                                               ? const AssetImage('assets/images/default_post_icon.png')
-                                              : NetworkImage(
+                                              : appNetworkImage(
                                                   order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
-                                                ) as ImageProvider,
+                                                ),
                                           fit: BoxFit.cover,
                                         ),
                                         borderRadius: BorderRadius.circular(5),

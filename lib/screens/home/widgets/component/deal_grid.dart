@@ -4,6 +4,7 @@ import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../styles/color.dart';
+import '../../../../utils/common.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/package.dart';
 import '../../../../widgets/colored_corner.dart';
@@ -70,7 +71,7 @@ class DealGrid extends StatelessWidget {
                               margin: const EdgeInsets.only(top: 8),
                               decoration: BoxDecoration(
                                 image: DecorationImage(
-                                  image: NetworkImage(
+                                  image: appNetworkImage(
                                     order.thumbUrls.isEmpty
                                         ? order.imageUrls[0].toString()
                                         : order.thumbUrls[0].toString(),

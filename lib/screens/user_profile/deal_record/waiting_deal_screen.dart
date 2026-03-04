@@ -18,6 +18,7 @@ import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
@@ -660,7 +661,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                                         child: Container(color: Colors.transparent),
                                                       ),
                                                       Center(
-                                                        child: Image.network(
+                                                        child: appImage(
                                                           widget.order.evident.toString(),
                                                         ),
                                                       ),
@@ -699,7 +700,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                           ),
                                           borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                                           image: DecorationImage(
-                                            image: NetworkImage(widget.order.evident.toString()),
+                                            image: appNetworkImage(widget.order.evident.toString()),
                                             fit: BoxFit.cover,
                                           ),
                                         ),

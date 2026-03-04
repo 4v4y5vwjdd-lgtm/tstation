@@ -26,6 +26,7 @@ import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
@@ -299,7 +300,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                       minScale: 0.7,
                                       maxScale: 3.5,
                                       child: Center(
-                                        child: Image.network(
+                                        child: appImage(
                                           widget.partner.avatar,
                                         ),
                                       ),
@@ -328,7 +329,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           },
                           child: CircleAvatar(
                             radius: 50.0,
-                            backgroundImage: NetworkImage(widget.partner.avatar),
+                            backgroundImage: appNetworkImage(widget.partner.avatar),
                             backgroundColor: Colors.transparent,
                           ),
                         ),

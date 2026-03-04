@@ -9,6 +9,7 @@ import '../../../models/mystery_deal.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
@@ -339,9 +340,9 @@ class MysteryDealRecord extends StatelessWidget {
                                               image: DecorationImage(
                                                 image: deal.imageUrls.isEmpty
                                                     ? const AssetImage('assets/images/default_post_icon.png')
-                                                    : NetworkImage(
+                                                    : appNetworkImage(
                                                   deal.thumbUrls.isEmpty ? deal.imageUrls[0].toString() : deal.thumbUrls[0].toString(),
-                                                ) as ImageProvider,
+                                                ),
                                                 fit: BoxFit.cover,
                                               ),
                                               borderRadius: BorderRadius.circular(5),

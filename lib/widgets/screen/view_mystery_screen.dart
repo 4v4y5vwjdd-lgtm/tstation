@@ -336,7 +336,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                                     child: Container(color: Colors.transparent),
                                                   ),
                                                   Center(
-                                                    child: Image.network(images[index]),
+                                                    child: appImage(images[index]),
                                                   ),
                                                 ],
                                               ),
@@ -361,6 +361,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   );
                                 },
                                 child: CachedNetworkImage(
+                                  httpHeaders: getImageHeaders(),
                                   imageUrl: images[0],
                                   fit: BoxFit.cover,
                                   placeholder: (context, url) => const Center(
@@ -659,7 +660,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                                     child: Container(color: Colors.transparent),
                                                   ),
                                                   Center(
-                                                    child: Image.network(
+                                                    child: appImage(
                                                       widget.deal.imageUrls[index].toString(),
                                                     ),
                                                   ),
@@ -700,7 +701,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                                   child: SizedBox(
                                     height: 100,
                                     width: 100,
-                                    child: Image.network(
+                                    child: appImage(
                                       widget.deal.thumbUrls.isEmpty || widget.deal.thumbUrls == []
                                           ? img.value.toString()
                                           : widget.deal.thumbUrls[img.key].toString(),

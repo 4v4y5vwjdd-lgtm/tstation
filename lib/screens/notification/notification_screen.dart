@@ -17,6 +17,7 @@ import '../../models/paginated_data.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/common.dart';
 import '../../utils/package.dart';
 import '../../utils/toast.dart';
 
@@ -338,7 +339,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                    margin: const EdgeInsets.only(right: 8),
                                                    decoration: BoxDecoration(
                                                      image: DecorationImage(
-                                                       image: NetworkImage(
+                                                       image: appNetworkImage(
                                                          order!.thumbUrls.isEmpty
                                                              ? order!.imageUrls[0].toString()
                                                              : order!.thumbUrls[0].toString(),
@@ -452,10 +453,10 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                    margin: const EdgeInsets.only(right: 8),
                                                    decoration: BoxDecoration(
                                                      image: DecorationImage(
-                                                       image: NetworkImage(
-                                                         order!.thumbUrls.isEmpty
-                                                             ? order!.imageUrls[0].toString()
-                                                             : order!.thumbUrls[0].toString(),
+                                                       image: appNetworkImage(
+                                                         order.thumbUrls.isEmpty
+                                                             ? order.imageUrls[0].toString()
+                                                             : order.thumbUrls[0].toString(),
                                                        ),
                                                        fit: BoxFit.cover,
                                                      ),

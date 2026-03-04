@@ -16,6 +16,7 @@ import '../../../models/partner.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
+import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
@@ -203,7 +204,7 @@ class _NotificationTileState extends State<NotificationTile> {
                               margin: const EdgeInsets.only(right: 8),
                               decoration: BoxDecoration(
                                 image: DecorationImage(
-                                  image: NetworkImage(
+                                  image: appNetworkImage(
                                     widget.notification.order!.thumbUrls.isEmpty
                                         ? widget.notification.order!.imageUrls[0].toString()
                                         : widget.notification.order!.thumbUrls[0].toString(),
@@ -387,7 +388,7 @@ class _NotificationTileState extends State<NotificationTile> {
                               margin: const EdgeInsets.only(right: 8),
                               decoration: BoxDecoration(
                                 image: DecorationImage(
-                                  image: NetworkImage(
+                                  image: appNetworkImage(
                                     widget.notification.order!.thumbUrls.isEmpty
                                         ? widget.notification.order!.imageUrls[0].toString()
                                         : widget.notification.order!.thumbUrls[0].toString(),
