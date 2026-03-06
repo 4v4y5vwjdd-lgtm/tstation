@@ -212,6 +212,8 @@
   "searchResult": "搜尋結果",
   "application": "{count, plural, =1 {1 個申請} other {{count} 個申請}}",
   "view": "查看",
+  "viewCurrentAreaOrders": "查看當前區域訂單",
+  "currentAreaOrders": "當前區域訂單",
   "total": "總共",
   "acceptApplication": "接受申請",
   "chosenDoer": "你選的接單者",

@@ -645,6 +645,12 @@ class L10nEn extends L10n {
   String get view => 'View ';
 
   @override
+  String get viewCurrentAreaOrders => 'View current area orders';
+
+  @override
+  String get currentAreaOrders => 'Current area orders';
+
+  @override
   String get total => 'Total';
 
   @override

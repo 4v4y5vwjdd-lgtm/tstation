@@ -49,6 +49,7 @@ import '../user_profile/deal_record/post_mystery_screen.dart';
 import '../user_profile/widgets/mystery_deal_record.dart';
 import '../user_profile/widgets/no_record.dart';
 import 'enums/sorting_option.dart';
+import 'search_result_map_screen.dart';
 import 'search_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
@@ -121,6 +122,72 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     if (_query.priceRange != null) count += 1;
     if (_query.tags != null && _query.tags!.isNotEmpty) count += 1;
     return count;
+  }
+
+  /// 当前结果为任务订单且至少有一个订单有地址时，才显示「用地圖顯示」按钮
+  List<Order> get _ordersWithAddress {
+    if (_currentType != SearchType.deal) return [];
+    return _orders
+        .whereType<Order>()
+        .where((o) =>
+            o.address?.latitude != null && o.address?.longitude != null)
+        .toList();
+  }
+
+  bool get _showMapButton =>
+      _currentType == SearchType.deal && _ordersWithAddress.isNotEmpty;
+
+  /// 用當前搜尋條件拉取所有分頁，篩出帶地址的任務訂單，供地圖顯示
+  Future<List<Order>> _fetchAllOrdersForMap() async {
+    if (_currentType != SearchType.deal) return [];
+    Map<String, String?> query;
+    try {
+      if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+        final pos = await getCurrentPosition();
+        if (pos == null) return _ordersWithAddress;
+        query = _query.copyWith(position: Optional(pos)).toQuery();
+      } else {
+        query = _query.toQuery();
+      }
+    } catch (_) {
+      query = _query.toQuery();
+    }
+    if (AppLocalization.locationMap != null &&
+        (query['address'] == null || query['address']!.isEmpty)) {
+      final q = <String, String>{
+        'province_code':
+            AppLocalization.locationMap!['province_code'].toString(),
+      };
+      if (AppLocalization.locationMap?['city_code'] != null) {
+        q['city_code'] = AppLocalization.locationMap!['city_code'].toString();
+      }
+      if (AppLocalization.locationMap?['area_code'] != null) {
+        q['area_code'] = AppLocalization.locationMap!['area_code'].toString();
+      }
+      if (AppLocalization.locationMap?['street_code'] != null) {
+        q['street_code'] = AppLocalization.locationMap!['street_code'].toString();
+      }
+      query['address'] = jsonEncode(q);
+    }
+    if (_user.isLoggedIn) query['user_id'] = _user.id!.toString();
+    query['filter_post'] = '0';
+    query['show_any'] = '1';
+
+    final List<Order> allWithAddress = [];
+    const int maxPages = 20;
+    for (int page = 1; page <= maxPages; page++) {
+      final res = await Order.search(
+        query: Map.from(query)..['page'] = page.toString(),
+      );
+      if (res == null || res.data.isEmpty) break;
+      for (final o in res.data) {
+        if (o.address?.latitude != null && o.address?.longitude != null) {
+          allWithAddress.add(o);
+        }
+      }
+      if (!res.hasNextPage()) break;
+    }
+    return allWithAddress;
   }
 
   Future<void> _search() async {
@@ -354,6 +421,24 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             },
           ),
           actions: [
+            if (_showMapButton)
+              IconButton(
+                icon: const Icon(Icons.map_outlined, color: Colors.white),
+                onPressed: () async {
+                  context.loaderOverlay.show();
+                  final orders = await _fetchAllOrdersForMap();
+                  if (!context.mounted) return;
+                  context.loaderOverlay.hide();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => SearchResultMapScreen(
+                        orders: orders,
+                        query: _query,
+                      ),
+                    ),
+                  );
+                },
+              ),
             Padding(
               padding: const EdgeInsets.only(right: 10.0),
               child: TextButton(
@@ -514,8 +599,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                       _search();
                     }
                   },
-                ))
-
+                )),
               ],
             ),
             const Divider(

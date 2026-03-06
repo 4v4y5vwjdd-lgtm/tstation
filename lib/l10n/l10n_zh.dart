@@ -638,6 +638,12 @@ class L10nZh extends L10n {
   String get view => '查看';
 
   @override
+  String get viewCurrentAreaOrders => '查看当前区域订单';
+
+  @override
+  String get currentAreaOrders => '当前区域订单';
+
+  @override
   String get total => '总共';
 
   @override
@@ -2923,6 +2929,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get view => '查看';
+
+  @override
+  String get viewCurrentAreaOrders => '查看當前區域訂單';
+
+  @override
+  String get currentAreaOrders => '當前區域訂單';
 
   @override
   String get total => '總共';
