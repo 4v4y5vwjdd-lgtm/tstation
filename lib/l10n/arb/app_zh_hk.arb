@@ -526,7 +526,7 @@
   "createOrderError": "創建支付訂單失敗，請稍後再試",
   "syncingPayment": "正在同步支付結果...",
   "paymentProcessed": "支付處理中，請稍後檢查賬戶狀態",
-  "cantPostTip": "現已開啓明星專屬發佈！立即去接明星訂單，平台正式上綫后將面向所有用戶開放。",
+  "cantPostTip": "現已開啓明星專屬發佈！立即去接明星訂單，平台正式上線後將面向所有用戶開放。",
   "cantApplyTip": "您賬戶申請已受限制，請聯係平台客服了解。",
   "cantPostTitle": "暫不支持發佈",
   "cantApplyTitle": "暫不支持申請",

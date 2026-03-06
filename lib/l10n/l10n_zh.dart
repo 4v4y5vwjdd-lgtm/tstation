@@ -3883,7 +3883,7 @@ class L10nZhHk extends L10nZh {
   String get paymentProcessed => '支付處理中，請稍後檢查賬戶狀態';
 
   @override
-  String get cantPostTip => '現已開啓明星專屬發佈！立即去接明星訂單，平台正式上綫后將面向所有用戶開放。';
+  String get cantPostTip => '現已開啓明星專屬發佈！立即去接明星訂單，平台正式上線後將面向所有用戶開放。';
 
   @override
   String get cantApplyTip => '您賬戶申請已受限制，請聯係平台客服了解。';
