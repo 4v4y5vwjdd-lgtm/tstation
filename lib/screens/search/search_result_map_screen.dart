@@ -32,6 +32,8 @@ class _SearchResultMapScreenState extends State<SearchResultMapScreen> {
   final Map<String, Marker> _markers = {};
   GoogleMapController? _mapController;
   BitmapDescriptor? _markerIcon;
+  /// 用于绘制「图钉+价格」的底图，与 _markerIcon 同源
+  ui.Image? _markerBaseImage;
   LatLng? _initialCenter;
   bool _loadingLocation = true;
   bool _markersBuilt = false;
@@ -141,13 +143,51 @@ class _SearchResultMapScreenState extends State<SearchResultMapScreen> {
     final Uint8List raw = data.buffer.asUint8List();
     final codec = await ui.instantiateImageCodec(raw, targetWidth: 60);
     final frame = await codec.getNextFrame();
-    final byteData = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+    final image = frame.image;
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null || !mounted) return;
     final bytes = byteData.buffer.asUint8List();
     setState(() {
       _markerIcon = BitmapDescriptor.fromBytes(bytes);
+      _markerBaseImage = image;
     });
     _tryBuildMarkers();
+  }
+
+  /// 生成「图钉 + 价格文字」的 Marker 图标，价格显示在图钉下方；长价格时画布自动加宽
+  Future<BitmapDescriptor?> _createMarkerIconWithPrice(ui.Image baseImage, String priceText) async {
+    const double iconW = 60, iconH = 60;
+    const double fontSize = 24;
+    const double minTextAreaH = 32;
+    const double horizontalPadding = 16;
+    const double maxTextWidth = 240;
+    final builder = ui.ParagraphBuilder(ui.ParagraphStyle(
+      fontSize: fontSize,
+      textAlign: ui.TextAlign.center,
+    ));
+    builder.pushStyle(ui.TextStyle(color: ui.Color(0xFF000000)));
+    builder.addText(priceText);
+    final paragraph = builder.build()
+      ..layout(ui.ParagraphConstraints(width: maxTextWidth));
+    final textW = paragraph.width;
+    final textH = paragraph.height;
+    final totalW = (textW + horizontalPadding * 2).clamp(iconW + horizontalPadding * 2, maxTextWidth + horizontalPadding * 2);
+    final totalH = iconH + (minTextAreaH > textH + 4 ? minTextAreaH : textH + 4);
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.clipRect(Rect.fromLTWH(0, 0, totalW, totalH));
+    canvas.drawImageRect(
+      baseImage,
+      Rect.fromLTWH(0, 0, baseImage.width.toDouble(), baseImage.height.toDouble()),
+      Rect.fromLTWH((totalW - iconW) / 2, 0, iconW, iconH),
+      Paint(),
+    );
+    canvas.drawParagraph(paragraph, Offset((totalW - textW) / 2, iconH));
+    final picture = recorder.endRecording();
+    final img = await picture.toImage(totalW.floor(), totalH.floor());
+    final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+    if (byteData == null) return null;
+    return BitmapDescriptor.fromBytes(byteData.buffer.asUint8List());
   }
 
   void _tryBuildMarkers() {
@@ -158,26 +198,33 @@ class _SearchResultMapScreenState extends State<SearchResultMapScreen> {
       return;
     }
     _markersBuilt = true;
-    _buildMarkers(); // 使用 _filteredOrders（首次与 widget.orders 一致）
+    _buildMarkers();
   }
 
-  void _buildMarkers() {
+  Future<void> _buildMarkers() async {
     if (_markerIcon == null) return;
     final list = _filteredOrders;
+    final baseImage = _markerBaseImage;
     final Map<String, Marker> markers = {};
     for (final order in list) {
       final lat = order.address!.latitude!;
       final lng = order.address!.longitude!;
       final priceText = formatPrice2(price: order.price);
+      BitmapDescriptor? icon = _markerIcon;
+      if (baseImage != null) {
+        final withPrice = await _createMarkerIconWithPrice(baseImage, priceText);
+        if (withPrice != null) icon = withPrice;
+      }
       markers['${order.id}'] = Marker(
         markerId: MarkerId('${order.id}'),
         position: LatLng(lat, lng),
-        icon: _markerIcon!,
+        icon: icon!,
         anchor: const Offset(0.5, 1.0),
         infoWindow: InfoWindow(title: order.title, snippet: priceText),
         onTap: () => setState(() => _selectedOrder = order),
       );
     }
+    if (!mounted) return;
     setState(() {
       _markers
         ..clear()
