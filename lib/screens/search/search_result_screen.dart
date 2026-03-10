@@ -106,6 +106,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   bool listView = false;
   final ScrollController _scrollController = ScrollController();
   bool canScroll = true;
+  bool? _hasOrdersWithAddressInFullResult;
 
   void _updateSortingOption(SortingOption option, SortingOrder ordering) {
     for (SortingOption key in _query.sortingOptions!.keys) {
@@ -135,7 +136,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   }
 
   bool get _showMapButton =>
-      _currentType == SearchType.deal && _ordersWithAddress.isNotEmpty;
+      _currentType == SearchType.deal &&
+      (_ordersWithAddress.isNotEmpty || _hasOrdersWithAddressInFullResult == true);
 
   /// 用當前搜尋條件拉取所有分頁，篩出帶地址的任務訂單，供地圖顯示
   Future<List<Order>> _fetchAllOrdersForMap() async {
@@ -173,26 +175,18 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     query['filter_post'] = '0';
     query['show_any'] = '1';
 
-    final List<Order> allWithAddress = [];
-    const int maxPages = 20;
-    for (int page = 1; page <= maxPages; page++) {
-      final res = await Order.search(
-        query: Map.from(query)..['page'] = page.toString(),
-      );
-      if (res == null || res.data.isEmpty) break;
-      for (final o in res.data) {
-        if (o.address?.latitude != null && o.address?.longitude != null) {
-          allWithAddress.add(o);
-        }
-      }
-      if (!res.hasNextPage()) break;
+    try {
+      final list = await Order.searchForMap(query: query);
+      return list.isNotEmpty ? list : _ordersWithAddress;
+    } catch (_) {
+      return _ordersWithAddress;
     }
-    return allWithAddress;
   }
 
   Future<void> _search() async {
     if (_isFetching) return;
     _isFetching = true;
+    if (_page == 1) _hasOrdersWithAddressInFullResult = null;
     PaginatedData<List<dynamic>>? response;
     try {
       if (_currentType == SearchType.deal &&
@@ -250,6 +244,11 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
       _response = response;
       if (_response != null) _orders.addAll(_response!.data);
       setState(() {
+        if (_currentType == SearchType.deal &&
+            _page == 1 &&
+            response != null) {
+          _hasOrdersWithAddressInFullResult = response.hasOrdersWithAddress;
+        }
         _page++;
         _isFetching = false;
       });

@@ -10,6 +10,9 @@ class PaginatedData<T> {
   final int currentPage;
   final int lastPage;
 
+  /// 后端返回：当前搜索条件下是否至少有一条带地址的订单（用于控制地图按钮显示）
+  final bool? hasOrdersWithAddress;
+
   /// Handle paginated data from API
   PaginatedData({
     required this.data,
@@ -22,9 +25,14 @@ class PaginatedData<T> {
     required this.total,
     required this.currentPage,
     required this.lastPage,
+    this.hasOrdersWithAddress,
   });
 
   static PaginatedData<T> fromDealResponse<T>(Map<String, dynamic> pagination, T data) {
+    final raw = pagination['has_orders_with_address'];
+    final hasOrdersWithAddress = raw is bool
+        ? raw
+        : (raw is int ? raw > 0 : null);
     return PaginatedData(
         data: data,
         firstPageUrl: Uri.parse(pagination['first_page_url']),
@@ -35,7 +43,8 @@ class PaginatedData<T> {
         to: pagination['to'],
         total: pagination['total'],
         currentPage: pagination['current_page'],
-        lastPage: pagination['last_page']);
+        lastPage: pagination['last_page'],
+        hasOrdersWithAddress: hasOrdersWithAddress);
   }
 
   bool hasNextPage() => nextPageUrl != null;
