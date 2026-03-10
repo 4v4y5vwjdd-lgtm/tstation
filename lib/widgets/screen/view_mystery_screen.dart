@@ -9,9 +9,11 @@ import 'package:photo_view/photo_view_gallery.dart';
 
 import '../../config/definition.dart';
 import '../../enums/mystery_deal_status.dart';
+import '../../enums/order_type.dart';
 import '../../enums/page_component.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
+import '../../models/chat_conversation.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/partner.dart';
 import '../../models/search_query.dart';
@@ -38,6 +40,7 @@ import '../popup_menu.dart';
 import '../rule_detail_screen.dart';
 import '../small_icon_text_button.dart';
 import 'apply_mystery_screen.dart';
+import 'order_chat_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -267,17 +270,26 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
         : widget.deal.thumbUrls.isNotEmpty
         ? widget.deal.thumbUrls.map((e) => e.toString()).toList()
         : [];
+    final isOwner = _user.id == widget.deal.owner!.id;
     final price = widget.deal.price * widget.deal.minServiceDuration;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
-        actions: popupMenuButtons.isNotEmpty
-            ? <Widget>[
-          PopupMenu(
-            items: popupMenuButtons,
-          ),
-        ]
-            : null,
+        actions:
+        <Widget>[
+          if(!isOwner)
+            IconButton(
+                onPressed: () =>
+                    ShareUtil.shareService(context, deal: widget.deal),
+                icon: Icon(
+                  Icons.share,
+                  color: Colors.white,
+                  size: 20,
+                )),          if (popupMenuButtons.isNotEmpty)
+            PopupMenu(
+              items: popupMenuButtons,
+            ),
+        ],
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
@@ -801,16 +813,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     ),
                   ),
                   const SizedBox(width: 10), // 固定间距
-                  SmallIconTextButton(
-                    onTap: ()=>ShareUtil.shareService(context, deal: widget.deal),
-                    text: L10n.of(context)!.share,
-                    child: Icon(
-                      Icons.share,
-                      color: AppColor.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 10), // 固定间距
+
                   SmallIconTextButton(
                     onTap: () async {
                       if (_user.isLoggedIn) {
@@ -843,6 +846,17 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                     text: _isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
                     child: Icon(
                       _isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
+                      color: AppColor.primary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10), // 固定间距
+                  // TODO 修改为询问
+                  SmallIconTextButton(
+                    onTap: !isOwner? ()async=>await openChatScreen(context) :()=>ShareUtil.shareService(context,deal: widget.deal),
+                    text: !isOwner ? '询问' : L10n.of(context)!.share,
+                    child: Icon(
+                      isOwner ? Icons.share : Icons.message,
                       color: AppColor.primary,
                       size: 20,
                     ),
@@ -956,6 +970,34 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
       ],
     );
   }
+  Future<void> openChatScreen(BuildContext context) async{
 
+    if(!_user.isLoggedIn){
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const AuthenticationScreen(),
+        ),
+      );
+      return;
+    }
+
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: widget.deal.owner!.id,
+        applicantId: _user.id!,
+        dealId: widget.deal.id,
+        type: OrderType.mystery.name);
+    if (context.mounted) {
+      context.loaderOverlay.hide();
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: conversation?.uuid,
+            type: OrderType.mystery,
+            dealId: widget.deal.id,
+            partner: widget.deal.owner!,
+            isOwner: _user.id == widget.deal.owner!.id,
+          )));
+    }
+  }
 
 }

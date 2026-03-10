@@ -58,14 +58,14 @@ class PushNotificationService {
           NotificationHandler.handle(message.data);
         }
         if(type == NotificationHandler.TYPE_CHAT_MESSAGE){
-          String orderId = message.data['order_id'];
+          String conversationUuid = message.data['conversation_uuid'];
           OrderType type = OrderType.fromString(message.data['order_type']);
-          String channelId = chatStatus.getChannelId(type, orderId);
+          String channelId = conversationUuid;
           if(!chatStatus.isCurrentChat(channelId)){
             showLocalNotification(message);
           }else{
             chatStatus.notifyNewMessage(message.data);
-            NotificationHandler.readMessage(type: type.name, orderId: orderId); // 将信息标为已读
+            NotificationHandler.readMessage(conversationUuid: conversationUuid); // 将信息标为已读
             NotificationHandler.clearBadge();
           }
         }else{

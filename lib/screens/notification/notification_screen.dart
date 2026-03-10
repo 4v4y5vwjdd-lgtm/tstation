@@ -9,15 +9,18 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import '../../enums/order_type.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../models/chat_conversation.dart';
 import '../../models/deal_notification.dart';
 import '../../models/message_notification.dart';
 import '../../models/mystery_order.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
+import '../../models/partner.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/common.dart';
+import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/toast.dart';
 
@@ -56,8 +59,8 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
   RefreshController(initialRefresh: false);
   bool _isFetchingMessages = false;
   int _messagePage = 1;
-  PaginatedData<List<MessageNotification>>? _messageResponse;
-  final List<MessageNotification> _messageNotifs = [];
+  PaginatedData<List<ChatConversation>>? _messageResponse;
+  final List<ChatConversation> _messageNotifs = [];
   final ScrollController _messageScrollController = ScrollController();
   bool _messageCanScroll = true;
 // -------------------------
@@ -77,7 +80,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
     _isFetchingMessages = true;
     try {
 
-      final response = await MessageNotification.fetchOrders(page: _messagePage);
+      final response = await ChatConversation.fetchChats(page: _messagePage);
       _messageResponse = response;
       if(_messageResponse != null) {
         _messageNotifs.addAll(_messageResponse!.data);
@@ -272,28 +275,49 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                         controller: _messageScrollController,
                         itemCount: _messageNotifs.length,
                         itemBuilder: (context, index) {
-                         bool isMystery = (_messageNotifs[index].order is MysteryOrder);
+                         bool isMystery = (_messageNotifs[index].type == OrderType.mystery.name);
                          if(isMystery){
-                           final order = _messageNotifs[index].order as MysteryOrder;
-                           final bool hasImage = order.imageUrls.isNotEmpty;
+                           /*final order = _messageNotifs[index].order as MysteryOrder;
+                           final bool hasImage = order.imageUrls.isNotEmpty;*/
+                           final conversation = _messageNotifs[index];
                            final User user = GetIt.instance.get<User>();
-                           final read = user.id == order.owner?.id ? _messageNotifs[index].doerRead : _messageNotifs[index].userRead;
+                           final read = user.id == conversation.ownerId ? _messageNotifs[index].owner_unread : _messageNotifs[index].applicant_unread;
                            return Container(
                              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                              child: GestureDetector(
                                onTap: () async {
-                                 final partner = (user.id == order.owner?.id) ? order.applicant : order.owner;
+                                 /*final partner = (user.id == order.owner?.id) ? order.applicant : order.owner;
                                  if(user.id == order.owner?.id){
                                    _messageNotifs[index] = _messageNotifs[index].copyWith(doerRead: true);
                                    setState(() {});
-                                 }
-                                 Navigator.of(context).push(MaterialPageRoute(
-                                     builder: (_) =>
-                                         OrderChatScreen(
+                                 }*/
+                                 // _messageNotifs[index] = _messageNotifs[index]
+                                 // TODO 聊天界面
+                                 context.loaderOverlay.show();
+                                 final conver = await ChatConversation
+                                     .getChatConversation(
+                                     ownerId: conversation.ownerId,
+                                     applicantId: conversation.applicantId,
+                                     dealId: conversation.dealId,
+                                     type: OrderType.mystery.name);
+                                 final partnerId = user.id ==
+                                     conversation.ownerId ? conversation
+                                     .applicantId : conversation.ownerId;
+                                 final partner = await Partner.fetchPartnerById(
+                                     partnerId);
+                                 if (context.mounted) {
+                                   context.loaderOverlay.hide();
+                                   Navigator.of(context).push(MaterialPageRoute(
+                                       builder: (_) =>
+                                           OrderChatScreen(
+                                             conversationUuid: conver?.uuid,
                                              type: OrderType.mystery,
-                                             orderId
-                                             :_messageNotifs[index].orderId,
-                                             partner: partner!)));
+                                             dealId: conversation.dealId,
+                                             partner: partner!,
+                                             isOwner: user.id ==
+                                                 conversation.ownerId,
+                                           )));
+                                 }
                                },
                                child: Stack(
                                  children: [
@@ -310,19 +334,19 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                  child: Padding(
                                                    padding: const EdgeInsets.only(right: 8.0),
                                                    child: Text(
-                                                     (user.id == order.owner?.id ? order.applicant?.username : order.owner?.username) ?? '',
+                                                     conversation.applicantId.toString() ?? '',
                                                      style: const TextStyle(
                                                        fontSize: 17,
                                                      ),
                                                    ),
                                                  ),
                                                ),
-                                               /*Text(
-                                                 timeAgoDisplay(widget.notification.createdAt),
+                                               Text(
+                                                 timeAgoDisplay(conversation.last_time!),
                                                  style: const TextStyle(
                                                    fontSize: 10,
                                                  ),
-                                               ),*/
+                                               ),
                                              ],
                                            ),
                                            const SizedBox(
@@ -332,7 +356,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                              crossAxisAlignment: CrossAxisAlignment.start,
                                              mainAxisSize: MainAxisSize.min,
                                              children: [
-                                               if (hasImage)
+                                               /*if (hasImage)
                                                  Container(
                                                    height: 50,
                                                    width: 50,
@@ -352,10 +376,10 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                        width: 1,
                                                      ),
                                                    ),
-                                                 ),
+                                                 ),*/
                                                Expanded(
                                                  child: Text(
-                                                   order.mysteryTitle!,
+                                                   conversation.dealId.toString(),
                                                    style: TextStyle(
                                                      color: AppColor.paragraph,
                                                      fontSize: 12,
@@ -370,7 +394,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                    ),
 
                                    /// Unread dot
-                                   if (!read)
+                                   if (read > 0)
                                      Positioned(
                                        left: 3,
                                        top: 3,
@@ -388,26 +412,46 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                              ),
                            );
                          }else{
-                           final order = _messageNotifs[index].order as Order;
-                           final bool hasImage = order.imageUrls.isNotEmpty;
+                           final conversation = _messageNotifs[index];
+                           /*final order = _messageNotifs[index].order as Order;
+                           final bool hasImage = order.imageUrls.isNotEmpty;*/
                            final User user = GetIt.instance.get<User>();
-                           final read = user.id == order.owner?.id ? _messageNotifs[index].userRead : _messageNotifs[index].doerRead;
+                           final read = user.id == conversation.ownerId ? _messageNotifs[index].owner_unread : _messageNotifs[index].applicant_unread;
                            return Container(
                              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                              child: GestureDetector(
                                onTap: () async{
-                                 final partner = (user.id == order.owner?.id) ? order.finalApplicant : order.owner;
+                                 /*final partner = (user.id == order.owner?.id) ? order.finalApplicant : order.owner;
                                  if(user.id == order.owner?.id){
                                    _messageNotifs[index] = _messageNotifs[index].copyWith(userRead: true);
                                    setState(() {});
+                                 }*/
+                                 // TODO 聊天界面
+                                 context.loaderOverlay.show();
+                                 final conver = await ChatConversation
+                                     .getChatConversation(
+                                     ownerId: conversation.ownerId,
+                                     applicantId: conversation.applicantId,
+                                     dealId: conversation.dealId,
+                                     type: OrderType.mystery.name);
+                                 final partnerId = user.id ==
+                                     conversation.ownerId ? conversation
+                                     .applicantId : conversation.ownerId;
+                                 final partner = await Partner.fetchPartnerById(
+                                     partnerId);
+                                 if (context.mounted) {
+                                   context.loaderOverlay.hide();
+                                   Navigator.of(context).push(MaterialPageRoute(
+                                       builder: (_) =>
+                                           OrderChatScreen(
+                                             conversationUuid: conver?.uuid,
+                                             type: OrderType.mystery,
+                                             dealId: conversation.dealId,
+                                             partner: partner!,
+                                             isOwner: user.id ==
+                                                 conversation.ownerId,
+                                           )));
                                  }
-                                 Navigator.of(context).push(MaterialPageRoute(
-                                     builder: (_) =>
-                                         OrderChatScreen(
-                                             type: OrderType.deal,
-                                             orderId
-                                                 :_messageNotifs[index].orderId,
-                                             partner: partner!)));
                                },
                                child: Stack(
                                  children: [
@@ -424,7 +468,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                  child: Padding(
                                                    padding: const EdgeInsets.only(right: 8.0),
                                                    child: Text(
-                                                     (user.id == order.owner?.id ? order.finalApplicant?.username : order.owner?.username) ?? '',
+                                                     conversation.uuid,
                                                      style: const TextStyle(
                                                        fontSize: 17,
                                                      ),
@@ -446,7 +490,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                              crossAxisAlignment: CrossAxisAlignment.start,
                                              mainAxisSize: MainAxisSize.min,
                                              children: [
-                                               if (hasImage)
+                                               /*if (hasImage)
                                                  Container(
                                                    height: 50,
                                                    width: 50,
@@ -466,10 +510,10 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                        width: 1,
                                                      ),
                                                    ),
-                                                 ),
+                                                 ),*/
                                                Expanded(
                                                  child: Text(
-                                                   order.title,
+                                                   conversation.dealId.toString(),
                                                    style: TextStyle(
                                                      color: AppColor.paragraph,
                                                      fontSize: 12,
@@ -484,7 +528,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                    ),
 
                                    /// Unread dot
-                                   if (!read)
+                                   if (read > 0)
                                      Positioned(
                                        left: 3,
                                        top: 3,

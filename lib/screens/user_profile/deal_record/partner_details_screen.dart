@@ -602,8 +602,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               children: [
                                                 TextSpan(
                                                   text: AppLocalization.currentLocale == SupportedLocale.en
-                                                      ? '${L10n.of(context)!.postDeal.split(' ')[0]}\n'
-                                                      : '${L10n.of(context)!.postDeal.substring(0, 1)}\n',
+                                                      ? '${L10n.of(context)!.buyTime2.split(' ')[0]}\n'
+                                                      : '${L10n.of(context)!.buyTime2.substring(0, 1)}\n',
                                                   style: TextStyle(
                                                     fontSize: 22,
                                                     color: AppColor.primary,
@@ -611,8 +611,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                 ),
                                                 TextSpan(
                                                   text: AppLocalization.currentLocale == SupportedLocale.en
-                                                      ? L10n.of(context)!.postDeal.split(' ')[1]
-                                                      : L10n.of(context)!.postDeal.substring(1),
+                                                      ? L10n.of(context)!.buyTime2.split(' ')[1]
+                                                      : L10n.of(context)!.buyTime2.substring(1),
                                                   style: TextStyle(
                                                     fontSize: 15,
                                                     color: AppColor.primary,
@@ -909,8 +909,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             children: [
                                               TextSpan(
                                                 text: AppLocalization.currentLocale == SupportedLocale.en
-                                                    ? '${L10n.of(context)!.doDeal.split(' ')[0]}\n'
-                                                    : '${L10n.of(context)!.doDeal.substring(0, 1)}\n',
+                                                    ? '${L10n.of(context)!.takeTime.split(' ')[0]}\n'
+                                                    : '${L10n.of(context)!.takeTime.substring(0, 1)}\n',
                                                 style: TextStyle(
                                                   fontSize: 22,
                                                   color: AppColor.primary,
@@ -918,8 +918,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                               ),
                                               TextSpan(
                                                 text: AppLocalization.currentLocale == SupportedLocale.en
-                                                    ? L10n.of(context)!.doDeal.split(' ')[1]
-                                                    : L10n.of(context)!.doDeal.substring(1),
+                                                    ? L10n.of(context)!.takeTime.split(' ')[1]
+                                                    : L10n.of(context)!.takeTime.substring(1),
                                                 style: TextStyle(
                                                   fontSize: 15,
                                                   color: AppColor.primary,
@@ -1465,6 +1465,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       color: Colors.white,
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _tabButton(title: L10n.of(context)!.serviceList, index: 0),
           const SizedBox(width: 12),

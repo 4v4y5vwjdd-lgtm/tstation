@@ -17,6 +17,7 @@ import '../../../enums/network_status.dart';
 import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
@@ -725,15 +726,22 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             ?
         CustomDealButton(text: L10n.of(context)!.contact, onPressed: ()async{
           context.loaderOverlay.show();
-          final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
-          if(!context.mounted)return;
+                  final conversation =
+                      await ChatConversation.getChatConversation(
+                          ownerId: order.owner!.id,
+                          applicantId: order.applicantId,
+                          dealId: order.mysteryId,
+                          type: OrderType.mystery.name);
+                  if(!context.mounted)return;
           context.loaderOverlay.hide();
             Navigator.of(context).push(
                 MaterialPageRoute(
                     builder: (_) => OrderChatScreen(
+                      conversationUuid: conversation?.uuid,
                       type: OrderType.mystery,
-                      orderId: payment?.orderId ?? '',
+                      dealId: order.mysteryId,
                       partner: order.applicant!,
+                      isOwner: user.id == order.owner!.id,
                     )));
         }, color: AppColor.primary, isOutlined: false,)
             : CustomDealButton(

@@ -13,11 +13,13 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../config/definition.dart';
+import '../../enums/order_type.dart';
 import '../../enums/page_component.dart';
 import '../../enums/sorting_order.dart';
 import '../../enums/supported_locale.dart';
 import '../../enums/verify_status.dart';
 import '../../l10n/l10n.dart';
+import '../../models/chat_conversation.dart';
 import '../../models/order.dart';
 import '../../models/partner.dart';
 import '../../models/search_query.dart';
@@ -43,6 +45,7 @@ import '../popup_menu.dart';
 import '../rule_detail_screen.dart';
 import '../small_icon_text_button.dart';
 import '../view_order_map.dart';
+import 'order_chat_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -441,6 +444,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     final details = Global.settings['deal_rules']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??'';
     final rules = jsonDecode(details);
+    final isOwner = _user.id == widget.order.owner!.id;
     return CustomWillPopScope(
       onWillPop: () async {
         setState(() {
@@ -454,11 +458,32 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           backgroundColor: AppColor.primary,
           actions: popupMenuButtons.isNotEmpty
               ? <Widget>[
+                  // 分享按钮
+            if(!isOwner)
+                  IconButton(
+                    onPressed: () =>
+                        ShareUtil.shareOrder(context, order: widget.order),
+                    icon: Icon(
+                      Icons.share,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
                   PopupMenu(
                     items: popupMenuButtons,
                   ),
                 ]
-              : null,
+              : [
+                  IconButton(
+                    onPressed: () =>
+                        ShareUtil.shareOrder(context, order: widget.order),
+                    icon: Icon(
+                      Icons.share,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ],
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
@@ -1232,18 +1257,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             const SizedBox(
                               width: 10,
                             ),
-                            SmallIconTextButton(
-                              onTap: () => ShareUtil.shareOrder(context, order: widget.order),
-                              text: L10n.of(context)!.share,
-                              child: Icon(
-                                Icons.share,
-                                color: AppColor.primary,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(
-                              width: 10,
-                            ),
+
                             SmallIconTextButton(
                               onTap: () async {
                                 if (_user.isLoggedIn) {
@@ -1267,6 +1281,19 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
                               child: Icon(
                                 isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
+                                color: AppColor.primary,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            // TODO 修改为询问
+                            SmallIconTextButton(
+                              onTap: !isOwner ? () async => await openChatScreen(context) : ()=>ShareUtil.shareOrder(context, order:widget.order),
+                              text: '询问',
+                              child: Icon(
+                                isOwner ? Icons.share : Icons.message,
                                 color: AppColor.primary,
                                 size: 20,
                               ),
@@ -1350,5 +1377,35 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         )),
       ),
     );
+  }
+
+  Future<void> openChatScreen(BuildContext context) async{
+
+    if(!_user.isLoggedIn){
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const AuthenticationScreen(),
+        ),
+      );
+      return;
+    }
+
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: widget.order.owner!.id,
+        applicantId: _user.id!,
+        dealId: widget.order.id,
+        type: OrderType.deal.name);
+    if (context.mounted) {
+      context.loaderOverlay.hide();
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: conversation?.uuid,
+            type: OrderType.mystery,
+            dealId: widget.order.id,
+            partner: widget.order.owner!,
+            isOwner: _user.id == widget.order.id,
+          )));
+    }
   }
 }

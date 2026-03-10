@@ -15,6 +15,7 @@ import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/cancellation.dart';
+import '../models/chat_conversation.dart';
 import '../models/deal_notification.dart';
 import '../models/mystery_deal.dart';
 import '../models/mystery_not_complete.dart';
@@ -148,9 +149,20 @@ class NotificationHandler{
     if(type == TYPE_CHAT_MESSAGE){
       final id = int.parse(data['sender_id']);
       final type = OrderType.fromString(data['order_type']);
-      final orderId = data['order_id'];
-      final partner = await Partner.fetchPartnerById(id);
-      _pushPage(OrderChatScreen(type: type, orderId: orderId, partner: partner!));
+      final uuid = data['conversation_uuid'];
+      final res = await Future.wait([
+        Partner.fetchPartnerById(id),
+        ChatConversation.fetchChatByUuid(uuid)
+      ]);
+      final partner = res[0] as Partner?;
+      final conversation = res[1] as ChatConversation?;
+      _pushPage(OrderChatScreen(
+        conversationUuid: conversation?.uuid,
+        type: type,
+        dealId: conversation!.dealId,
+        partner: partner!,
+        isOwner: _user.id == conversation.ownerId,
+      ));
     }
 
   }
@@ -262,10 +274,10 @@ class NotificationHandler{
       _markAsRead(notification);
   }
   
-  static void readMessage({required String type, required String orderId}) {
+  static void readMessage({required String? conversationUuid}) {
+    if(conversationUuid == null)return;
     final queries = {
-      'type': type,
-      'order_id': orderId
+      'conversation_uuid': conversationUuid
     };
     unawaited(Api().get(path: 'api/chat/read', queries: queries)?.catchError((error){
       _logger.e(error.toString(), error: error, );
