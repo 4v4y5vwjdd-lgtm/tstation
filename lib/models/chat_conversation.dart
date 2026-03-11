@@ -3,6 +3,8 @@ import 'package:logger/logger.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
+import 'mystery_deal.dart';
+import 'order.dart';
 import 'paginated_data.dart';
 final _logger = getIt.get<Logger>();
 class ChatConversation{
@@ -19,6 +21,7 @@ class ChatConversation{
   final int applicant_unread;
   final int owner_unread;
   final DateTime createdAt;
+  final dynamic deal;
 
   ChatConversation(
       this.type,
@@ -33,11 +36,17 @@ class ChatConversation{
       this.owner_unread,
       this.createdAt,
       this.id,
-      this.uuid);
+      this.uuid,
+      this.deal);
 
 
   static ChatConversation? fromJson(Map<String, dynamic>? json) {
+    _logger.d(json);
     if(json==null) return null;
+    final dealJson = json['deal'];
+    final deal = (json['type'] == 'deal')
+        ? (dealJson != null ? Order.fromJson(dealJson) : null)
+        : (dealJson != null ? MysteryDeal.fromJson(dealJson) : null);
     return ChatConversation(
         json['type'],
         json['deal_id'],
@@ -51,7 +60,9 @@ class ChatConversation{
         json['owner_unread'],
         toUtc(json['created_at']),
         json['id'],
-        json['uuid']);
+        json['uuid'],
+        deal
+    );
   }
 
   static Future<ChatConversation?> fetchChatByUuid(String conversationUuid)async{

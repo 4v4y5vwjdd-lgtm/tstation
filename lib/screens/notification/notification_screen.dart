@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import '../../models/chat_conversation.dart';
 import '../../models/deal_notification.dart';
 import '../../models/message_notification.dart';
+import '../../models/mystery_deal.dart';
 import '../../models/mystery_order.dart';
 import '../../models/order.dart';
 import '../../models/paginated_data.dart';
@@ -277,8 +278,8 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                         itemBuilder: (context, index) {
                          bool isMystery = (_messageNotifs[index].type == OrderType.mystery.name);
                          if(isMystery){
-                           /*final order = _messageNotifs[index].order as MysteryOrder;
-                           final bool hasImage = order.imageUrls.isNotEmpty;*/
+                           final deal = _messageNotifs[index].deal as MysteryDeal;
+                           final bool hasImage = deal.imageUrls.isNotEmpty;
                            final conversation = _messageNotifs[index];
                            final User user = GetIt.instance.get<User>();
                            final read = user.id == conversation.ownerId ? _messageNotifs[index].owner_unread : _messageNotifs[index].applicant_unread;
@@ -334,7 +335,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                  child: Padding(
                                                    padding: const EdgeInsets.only(right: 8.0),
                                                    child: Text(
-                                                     conversation.applicantId.toString() ?? '',
+                                                     deal.title,
                                                      style: const TextStyle(
                                                        fontSize: 17,
                                                      ),
@@ -356,7 +357,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                              crossAxisAlignment: CrossAxisAlignment.start,
                                              mainAxisSize: MainAxisSize.min,
                                              children: [
-                                               /*if (hasImage)
+                                               if (hasImage)
                                                  Container(
                                                    height: 50,
                                                    width: 50,
@@ -364,9 +365,9 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                    decoration: BoxDecoration(
                                                      image: DecorationImage(
                                                        image: appNetworkImage(
-                                                         order!.thumbUrls.isEmpty
-                                                             ? order!.imageUrls[0].toString()
-                                                             : order!.thumbUrls[0].toString(),
+                                                         deal.thumbUrls.isEmpty
+                                                             ? deal.imageUrls[0].toString()
+                                                             : deal.thumbUrls[0].toString(),
                                                        ),
                                                        fit: BoxFit.cover,
                                                      ),
@@ -376,10 +377,10 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                        width: 1,
                                                      ),
                                                    ),
-                                                 ),*/
+                                                 ),
                                                Expanded(
                                                  child: Text(
-                                                   conversation.dealId.toString(),
+                                                   conversation.last_message,
                                                    style: TextStyle(
                                                      color: AppColor.paragraph,
                                                      fontSize: 12,
@@ -413,8 +414,8 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                            );
                          }else{
                            final conversation = _messageNotifs[index];
-                           /*final order = _messageNotifs[index].order as Order;
-                           final bool hasImage = order.imageUrls.isNotEmpty;*/
+                           final deal = _messageNotifs[index].deal as Order;
+                           final bool hasImage = deal.imageUrls.isNotEmpty;
                            final User user = GetIt.instance.get<User>();
                            final read = user.id == conversation.ownerId ? _messageNotifs[index].owner_unread : _messageNotifs[index].applicant_unread;
                            return Container(
@@ -433,7 +434,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                      ownerId: conversation.ownerId,
                                      applicantId: conversation.applicantId,
                                      dealId: conversation.dealId,
-                                     type: OrderType.mystery.name);
+                                     type: OrderType.deal.name);
                                  final partnerId = user.id ==
                                      conversation.ownerId ? conversation
                                      .applicantId : conversation.ownerId;
@@ -468,19 +469,19 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                  child: Padding(
                                                    padding: const EdgeInsets.only(right: 8.0),
                                                    child: Text(
-                                                     conversation.uuid,
+                                                     deal.title,
                                                      style: const TextStyle(
                                                        fontSize: 17,
                                                      ),
                                                    ),
                                                  ),
                                                ),
-                                               /*Text(
-                                                 timeAgoDisplay(widget.notification.createdAt),
+                                               Text(
+                                                 timeAgoDisplay(conversation.last_time!),
                                                  style: const TextStyle(
                                                    fontSize: 10,
                                                  ),
-                                               ),*/
+                                               ),
                                              ],
                                            ),
                                            const SizedBox(
@@ -490,7 +491,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                              crossAxisAlignment: CrossAxisAlignment.start,
                                              mainAxisSize: MainAxisSize.min,
                                              children: [
-                                               /*if (hasImage)
+                                               if (hasImage)
                                                  Container(
                                                    height: 50,
                                                    width: 50,
@@ -498,9 +499,9 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                    decoration: BoxDecoration(
                                                      image: DecorationImage(
                                                        image: appNetworkImage(
-                                                         order.thumbUrls.isEmpty
-                                                             ? order.imageUrls[0].toString()
-                                                             : order.thumbUrls[0].toString(),
+                                                         deal.thumbUrls.isEmpty
+                                                             ? deal.imageUrls[0].toString()
+                                                             : deal.thumbUrls[0].toString(),
                                                        ),
                                                        fit: BoxFit.cover,
                                                      ),
@@ -510,10 +511,10 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                                        width: 1,
                                                      ),
                                                    ),
-                                                 ),*/
+                                                 ),
                                                Expanded(
                                                  child: Text(
-                                                   conversation.dealId.toString(),
+                                                   conversation.last_message,
                                                    style: TextStyle(
                                                      color: AppColor.paragraph,
                                                      fontSize: 12,
