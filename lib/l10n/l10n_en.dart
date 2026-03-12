@@ -2308,4 +2308,13 @@ class L10nEn extends L10n {
 
   @override
   String get aboutJBJ => 'About JBJ';
+
+  @override
+  String get asked => 'Asked';
+
+  @override
+  String get chatHistory => 'Chat history';
+
+  @override
+  String get itemFinishedChatTip => 'The item is finished and the message cannot be sent';
 }

@@ -782,5 +782,8 @@
   "itemInactive": "项目已关闭或下架",
   "auditingTip": "资料审核中,请耐心等待...",
   "returnEdit": "返回编辑",
-  "aboutJBJ": "关于接不接"
+  "aboutJBJ": "关于接不接",
+  "asked": "询问",
+  "chatHistory": "聊天记录",
+  "itemFinishedChatTip": "项目已完成,无法继续发送消息"
 }

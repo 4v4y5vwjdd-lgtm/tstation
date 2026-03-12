@@ -87,6 +87,27 @@ class ChatConversation{
       'type': type
     });
     if (res?.success ?? false) {
+
+      return ChatConversation.fromJson(res!.data!['conversation']);
+    } else {
+      _logger.e(res?.message);
+      return null;
+    }
+  }
+  static Future<ChatConversation?> getFinishedChatConversation(
+      {required int ownerId,
+        required int applicantId,
+        required int dealId,
+        required int orderId,
+        required String type}) async {
+    final res = await Api().post(path: 'api/chat/finished/conversation', payload: {
+      'owner_id': ownerId,
+      'applicant_id': applicantId,
+      'deal_id': dealId,
+      'type': type,
+      'order_id':orderId
+    });
+    if (res?.success ?? false) {
       return ChatConversation.fromJson(res!.data!['conversation']);
     } else {
       _logger.e(res?.message);

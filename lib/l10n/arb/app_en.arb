@@ -781,5 +781,8 @@
   "itemInactive": "This item is inactive or has been deleted.",
   "auditingTip":  "During the data review, please wait patiently...",
   "returnEdit": "return Edit",
-  "aboutJBJ": "About JBJ"
+  "aboutJBJ": "About JBJ",
+  "asked": "Asked",
+  "chatHistory": "Chat history",
+  "itemFinishedChatTip": "The item is finished and the message cannot be sent"
 }

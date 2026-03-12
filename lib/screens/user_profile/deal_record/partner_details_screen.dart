@@ -202,7 +202,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
             : <Widget>[
                 PopupMenu(
                   items: [
-                    PopupMenuItem(
+                    /*PopupMenuItem(
                       value: 0,
                       onTap: () async {
                         await Share.shareUri(
@@ -228,7 +228,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                     ),
                     const PopupMenuDivider(
                       height: 5,
-                    ),
+                    ),*/
                     PopupMenuItem(
                       value: 1,
                       onTap: () {

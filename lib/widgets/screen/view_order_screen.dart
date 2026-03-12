@@ -1291,7 +1291,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             // TODO 修改为询问
                             SmallIconTextButton(
                               onTap: !isOwner ? () async => await openChatScreen(context) : ()=>ShareUtil.shareOrder(context, order:widget.order),
-                              text: '询问',
+                              text: isOwner ? L10n.of(context)!.share: L10n.of(context)!.asked,
                               child: Icon(
                                 isOwner ? Icons.share : Icons.message,
                                 color: AppColor.primary,

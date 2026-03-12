@@ -854,7 +854,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen> {
                   // TODO 修改为询问
                   SmallIconTextButton(
                     onTap: !isOwner? ()async=>await openChatScreen(context) :()=>ShareUtil.shareService(context,deal: widget.deal),
-                    text: !isOwner ? '询问' : L10n.of(context)!.share,
+                    text: !isOwner ? L10n.of(context)!.asked: L10n.of(context)!.share,
                     child: Icon(
                       isOwner ? Icons.share : Icons.message,
                       color: AppColor.primary,

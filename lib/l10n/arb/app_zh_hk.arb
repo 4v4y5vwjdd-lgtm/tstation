@@ -782,5 +782,8 @@
   "itemInactive": "項目已關閉或下架",
   "auditingTip": "資料審核中,請耐心等待...",
   "returnEdit": "返回編輯",
-  "aboutJBJ": "關於接不接"
+  "aboutJBJ": "關於接不接",
+  "asked": "詢問",
+  "chatHistory": "聊天記錄",
+  "itemFinishedChatTip": "項目已完成，無法繼續發送消息"
 }

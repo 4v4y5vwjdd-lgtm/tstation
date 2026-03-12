@@ -5,15 +5,20 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../../config/definition.dart';
+import '../../../../enums/order_type.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../models/chat_conversation.dart';
 import '../../../../models/order.dart';
 import '../../../../models/review.dart';
 import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
+import '../../../../widgets/custom_deal_button.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../../widgets/screen/order_chat_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
 
@@ -37,13 +42,19 @@ class CompletedDealScreen extends StatefulWidget {
 class _CompletedDealScreenState extends State<CompletedDealScreen> {
   List<String> ratingTexts = [];
   final User user = _getIt.get<User>();
+  ChatConversation? _conversation;
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       List criteria = [];
-
+       _conversation = await ChatConversation.getFinishedChatConversation(
+          ownerId: widget.order.owner!.id,
+          applicantId: widget.order.finalApplicant!.id,
+          dealId: widget.order.id,
+          orderId: widget.order.id,
+          type: OrderType.deal.name);
       if (widget.doRecord) {
         criteria = Review.criteriaNames!['do']!;
       } else {
@@ -77,6 +88,15 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
+        actions: [
+          if(_conversation != null)
+            IconButton(
+              icon: const Icon(Icons.chat_bubble_outline),
+              onPressed: () async{
+                await openChat(context);
+              },
+            )
+        ],
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -470,11 +490,47 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                     ],
                   ),
                 ),
+                if(_conversation != null)...[
+                  const SizedBox(height: 10),
+
+                  Padding(padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: SizedBox(
+                      height: 50,
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.chat_bubble_outline),
+                        label: Text(L10n.of(context)!.chatHistory),
+                        onPressed: ()async=> await openChat(context),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColor.primary,   // 背景色
+                          foregroundColor: Colors.white,       // 文字和图标颜色
+                          side: BorderSide.none,               // 去掉边框
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ),),
+                ]
               ],
             ),
           ),
+          
         ),
       ),
     );
+  }
+  Future<void> openChat(BuildContext context)async{
+    if (context.mounted) {
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: _conversation?.uuid,
+            type: OrderType.deal,
+            dealId: widget.order.id,
+            partner: widget.order.finalApplicant!,
+            isOwner: widget.order.owner?.id == user.id,
+            canSend: false,
+          )));
+    }
   }
 }

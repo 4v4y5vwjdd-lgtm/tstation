@@ -570,9 +570,11 @@ class Order {
   static Future<Review?> getReview({
     required int recipientId,
     required int dealId,
+    String type = 'deal'
   }) async {
     var res = await Api().get(
       path: '/api/user/reviews/$recipientId/$dealId',
+      queries: {'type':type}
     );
     if (res?.success ?? false) {
       Map<String, dynamic>? review = res?.data!['review'];

@@ -4451,6 +4451,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'About JBJ'**
   String get aboutJBJ;
+
+  /// No description provided for @asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked'**
+  String get asked;
+
+  /// No description provided for @chatHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history'**
+  String get chatHistory;
+
+  /// No description provided for @itemFinishedChatTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The item is finished and the message cannot be sent'**
+  String get itemFinishedChatTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

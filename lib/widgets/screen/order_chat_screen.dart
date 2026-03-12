@@ -1,5 +1,6 @@
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import '../../enums/order_type.dart';
 import '../../l10n/l10n.dart';
 import '../../models/partner.dart';
 import '../../models/user.dart';
+import '../../screens/authentication/authentication_screen.dart';
 import '../../services/api.dart';
 import '../../services/chat_status_service.dart';
 import '../../services/notification_handler.dart';
@@ -26,6 +28,7 @@ class OrderChatScreen extends StatefulWidget{
   final int dealId;
   final Partner partner;
   final bool isOwner;
+  final bool canSend;
 
   const OrderChatScreen({
     super.key,
@@ -34,6 +37,7 @@ class OrderChatScreen extends StatefulWidget{
     required this.type,
     this.conversationUuid,
     this.isOwner = false,
+    this.canSend = true,
     });
   @override
   State<StatefulWidget> createState() => _OrderChatScreenState();
@@ -51,11 +55,13 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
   StreamSubscription? _messageSubscription;
   late types.User _typeUser;
    bool _isLoading = false;
+   bool _canSend = false;
   final _textController = TextEditingController();
   String? _conversationUuid;
   @override
   void initState() {
     super.initState();
+    _canSend = widget.canSend;
     _conversationUuid = widget.conversationUuid;
     _messageSubscription = _chatStatus.messageStream.listen((data) {
       // 转换并更新 UI
@@ -106,6 +112,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
               onSendPressed: _handleSend,
               user: _typeUser,
               showUserNames: true,
+              inputOptions: InputOptions(enabled: _canSend), // 是否允许输入,
               onEndReached: ()=>_loadHistory(loadMore: true),
               isLastPage: _hasMore,
               theme: DefaultChatTheme(
@@ -116,7 +123,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
                 inputBorderRadius: BorderRadius.all(Radius.circular(30)),
               ),
               l10n:
-                  ChatL10nZhCN(inputPlaceholder: L10n.of(context)!.sendMessage),
+                  ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
             ),
     );
   }
@@ -178,23 +185,33 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
     });
   }
   types.Message _convertToMessage(Map<String, dynamic> json) {
+    getIt.get<Logger>().d(json);
     final msgType = json['msg_type'];
+    Map<String, dynamic> data = {};
+
+    if (json['data'] != null) {
+      if (json['data'] is String) {
+        data = jsonDecode(json['data']);
+      } else if (json['data'] is Map) {
+        data = json['data'];
+      }
+    }
     switch(msgType){
       case 'text':
         return  types.TextMessage(
           author: types.User(id: json['sender_id'].toString()),
           createdAt: int.tryParse(json['timestamp'].toString()),
           id: json['msg_id'],
-          text: json['data']['text'],
+          text: data['text'],
         );
       case 'image':
         return types.ImageMessage(
           author: types.User(id: json['sender_id'].toString()),
           createdAt: int.tryParse(json['timestamp'].toString()),
           id: json['msg_id'],
-          uri: json['data']['url'],
+          uri: data['url'],
           name: 'image',
-          size: json['data']['size'] ?? 0,
+          size: data['size'] ?? 0,
         );
       default:
         return types.TextMessage(

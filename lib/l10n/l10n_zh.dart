@@ -2289,6 +2289,15 @@ class L10nZh extends L10n {
 
   @override
   String get aboutJBJ => '关于接不接';
+
+  @override
+  String get asked => '询问';
+
+  @override
+  String get chatHistory => '聊天记录';
+
+  @override
+  String get itemFinishedChatTip => '项目已完成,无法继续发送消息';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4576,4 +4585,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get aboutJBJ => '關於接不接';
+
+  @override
+  String get asked => '詢問';
+
+  @override
+  String get chatHistory => '聊天記錄';
+
+  @override
+  String get itemFinishedChatTip => '項目已完成，無法繼續發送消息';
 }
