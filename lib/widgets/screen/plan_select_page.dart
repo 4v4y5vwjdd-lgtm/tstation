@@ -373,19 +373,26 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     );
   }
 
-  // 处理支付逻辑
-  Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async {
+  Map<String, dynamic> buildRegisterData() {
     String countryCode = _phoneNumber.countryCode;
     String number = _phoneNumber.number;
-    // 1. 获取用户选择的计划数据
-    final Map<String, String> registerData = {
+    return {
       'phone': widget.phone.number,
       'countryCode': widget.phone.countryCode,
       'type': _selectPlan.type.get(AppLocalization.currentLocale!),
-      'price': _selectPlan.price.toString(),
+      'price': _selectPlan.price,
       'referral_country': countryCode,
-      'referral_number': number
+      'referral_number': number,
+      'member_type': _selectPlan.id
     };
+  }
+
+
+  // 处理支付逻辑
+  Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async {
+
+    // 1. 获取用户选择的计划数据
+    final registerData = buildRegisterData();
 
     try {
       showDialog(
@@ -418,7 +425,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // 请求后端 PayPalController@createPayment
       final response =
-          await Api().get(path: '${payment.path}', queries: registerData);
+          await Api().post(path: '${payment.path}', payload: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
@@ -458,16 +465,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   Future<void> _handlePayMe(BuildContext context, PaymentMethod payment) async {
-    String countryCode = _phoneNumber.countryCode;
-    String number = _phoneNumber.number;
-    final Map<String, String> registerData = {
-      'phone': widget.phone.number,
-      'countryCode': widget.phone.countryCode,
-      'type': _selectPlan.type.get(AppLocalization.currentLocale!),
-      'price': _selectPlan.price.toString(),
-      'referral_country': countryCode,
-      'referral_number': number
-    };
+    final  registerData = buildRegisterData();
     try {
       showDialog(
         context: context,
@@ -499,7 +497,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // context.loaderOverlay.show();
       final response =
-          await Api().post(path: '/api/${payment.path}', queries: registerData);
+          await Api().post(path: '/api/${payment.path}', payload: registerData);
 // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       if (response?.success ?? false) {
@@ -568,17 +566,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   Future<void> _handleAliPay(BuildContext context, PaymentMethod payment) async {
-    String countryCode = _phoneNumber.countryCode;
-    String number = _phoneNumber.number;
-    int price  = dotenv.env['ENV'] == 'development' ? 1 : _selectPlan.price;
-    final Map<String, dynamic> registerData = {
-      'phone': widget.phone.number,
-      'countryCode': widget.phone.countryCode,
-      'type': _selectPlan.type.get(AppLocalization.currentLocale!),
-      'price': price,
-      'referral_country': countryCode,
-      'referral_number': number
-    };
+    final Map<String, dynamic> registerData = buildRegisterData();
     try {
       showDialog(
         context: context,

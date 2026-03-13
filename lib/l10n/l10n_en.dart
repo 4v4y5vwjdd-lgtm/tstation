@@ -2317,4 +2317,10 @@ class L10nEn extends L10n {
 
   @override
   String get itemFinishedChatTip => 'The item is finished and the message cannot be sent';
+
+  @override
+  String get csProcessing2 => 'Customer service is reviewing the dispute over this project';
+
+  @override
+  String get contactCs2Tip => 'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. ';
 }

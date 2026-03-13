@@ -4469,6 +4469,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The item is finished and the message cannot be sent'**
   String get itemFinishedChatTip;
+
+  /// No description provided for @csProcessing2.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer service is reviewing the dispute over this project'**
+  String get csProcessing2;
+
+  /// No description provided for @contactCs2Tip.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. '**
+  String get contactCs2Tip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

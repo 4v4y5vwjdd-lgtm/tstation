@@ -154,6 +154,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
         final List<dynamic> data = response.data!['messages'];
         _conversationUuid = response.data!['conversation_uuid'];
         final messages = data.map((json) {
+          getIt.get<Logger>().d(json);
           return _convertToMessage(Map<String, dynamic>.from(json));
         }).toList();
 
@@ -235,6 +236,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
     setState(() => _messages.insert(0, myMsg));
 
     final logger = GetIt.I.get<Logger>();
+    logger.d(widget.type.name);
     var payload;
     if(_conversationUuid== null){
       payload = {

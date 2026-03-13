@@ -446,7 +446,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                                        builder: (_) =>
                                            OrderChatScreen(
                                              conversationUuid: conver?.uuid,
-                                             type: OrderType.mystery,
+                                             type: OrderType.deal,
                                              dealId: conversation.dealId,
                                              partner: partner!,
                                              isOwner: user.id ==

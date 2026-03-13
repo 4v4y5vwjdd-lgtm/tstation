@@ -785,5 +785,7 @@
   "aboutJBJ": "关于接不接",
   "asked": "询问",
   "chatHistory": "聊天记录",
-  "itemFinishedChatTip": "项目已完成,无法继续发送消息"
+  "itemFinishedChatTip": "项目已完成,无法继续发送消息",
+  "csProcessing2": "客服正在进行审核此项目的争议",
+  "contactCs2Tip": "申请客服重新审核此账户。请注意，在过程中客服会与您联系。"
 }

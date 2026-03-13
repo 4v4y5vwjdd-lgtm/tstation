@@ -2298,6 +2298,12 @@ class L10nZh extends L10n {
 
   @override
   String get itemFinishedChatTip => '项目已完成,无法继续发送消息';
+
+  @override
+  String get csProcessing2 => '客服正在进行审核此项目的争议';
+
+  @override
+  String get contactCs2Tip => '申请客服重新审核此账户。请注意，在过程中客服会与您联系。';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4594,4 +4600,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get itemFinishedChatTip => '項目已完成，無法繼續發送消息';
+
+  @override
+  String get csProcessing2 => '客服正在進行審核此項目的爭議';
+
+  @override
+  String get contactCs2Tip => '申請客服重新審核此賬戶。請注意，在過程中客服會與您聯繫。';
 }

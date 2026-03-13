@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../services/api.dart';
 import '../utils/misc.dart';
 
 class MysteryNotComplete {
@@ -43,5 +44,15 @@ class MysteryNotComplete {
       createTime: toUtc(json['created_at']),
       updateTime: toUtc(json['updated_at']),
     );
+  }
+
+  static Future<MysteryNotComplete?>  requestCustomerSupport({required int orderId})async{
+    var res = await Api().get(path: 'api/mystery_debate/csSupport/$orderId');
+    if (res?.success ?? false) {
+      return MysteryNotComplete.fromJson(res!.data!);
+    } else {
+      print(res?.message);
+      return null;
+    }
   }
 }

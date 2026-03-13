@@ -785,5 +785,7 @@
   "aboutJBJ": "關於接不接",
   "asked": "詢問",
   "chatHistory": "聊天記錄",
-  "itemFinishedChatTip": "項目已完成，無法繼續發送消息"
+  "itemFinishedChatTip": "項目已完成，無法繼續發送消息",
+  "csProcessing2": "客服正在進行審核此項目的爭議",
+  "contactCs2Tip": "申請客服重新審核此賬戶。請注意，在過程中客服會與您聯繫。"
 }

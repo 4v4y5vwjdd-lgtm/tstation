@@ -1401,7 +1401,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
-            type: OrderType.mystery,
+            type: OrderType.deal,
             dealId: widget.order.id,
             partner: widget.order.owner!,
             isOwner: _user.id == widget.order.id,
