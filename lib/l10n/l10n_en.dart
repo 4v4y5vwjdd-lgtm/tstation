@@ -2271,7 +2271,7 @@ class L10nEn extends L10n {
   String get bankAccountValid => 'must be 7-12 digits';
 
   @override
-  String get fpsAccount => 'FPS Number (Optional)';
+  String get fpsAccount => 'FPS Number (Phone Number)';
 
   @override
   String get fpsAccountTip => 'Please enter FPS Identifier or Mobile Number';
@@ -2326,4 +2326,7 @@ class L10nEn extends L10n {
 
   @override
   String get contactCs2Tip => 'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. ';
+
+  @override
+  String get receivingAccount => 'Receiving Account';
 }

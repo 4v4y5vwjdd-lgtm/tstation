@@ -9,12 +9,9 @@ import '../../../l10n/l10n.dart';
 import '../../../models/user_verify_data.dart';
 import '../../../models/withdraw_bank.dart';
 import '../../../styles/color.dart';
-import '../../../utils/fileio.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../order/widgets/titled_form_field.dart';
 import 'verify_confirm_screen.dart';
-import 'withdraw_screen.dart';
-
 class UserVerifyScreen extends StatefulWidget {
   final String? initialName;
 
@@ -121,7 +118,7 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                   label: L10n.of(context)!.idNumberTip,
                   hint: L10n.of(context)!.idNumberHint,
                   validator: (v) {
-                    if (!RegExp(r'^[A-Z]{1,2}[0-9]{6}[0-9A]?$').hasMatch(v!)) {
+                    if (!RegExp(r'^([A-Z]{1,2}[0-9]{6}[0-9A]|[0-9]{8})$').hasMatch(v!)) {
                       return L10n.of(context)!.idNumberValid;
                     }
                     return null;
@@ -195,125 +192,173 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
                 ),
 
                 // 银行信息区
-                Container(
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8F9FA),
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text.rich(
-                        TextSpan(
-                          text: L10n.of(context)!.bankName,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      L10n.of(context)!.receivingAccount,
+                      style: TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.bold, color: AppColor.primary),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(0),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text.rich(
                             TextSpan(
-                              text: _displayedAccountName,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.normal, fontSize: 16),
+                              text: L10n.of(context)!.bankName,
+                              style:  TextStyle(fontWeight: FontWeight.bold, color: AppColor.paragraph),
+                              children: [
+                                TextSpan(
+                                  text: _displayedAccountName,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.normal, fontSize: 16),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
+                          ),
+                          const SizedBox(height: 16),
+                          // FPS
+                          _buildTextField(
+                            controller: _fpsNumberCtrl,
+                            label: L10n.of(context)!.fpsAccount,
+                            hint: L10n.of(context)!.fpsAccountTip,
+                            maxLength: 8,
+                            validator: (v) => v == null || v.isEmpty ? L10n.of(context)!.fpsAccountTip : null,
+                          ),
 
-                      _loadingBanks
-                          ? const CircularProgressIndicator()
-                          : DropdownButtonFormField<WithdrawBank>(
-                        value: _selectedBank,
-                        decoration: InputDecoration(
-                          labelText: L10n.of(context)!.bankName2,
-                          border: const OutlineInputBorder(),
-                        ),
-                        items: _banks
-                            .map((bank) => DropdownMenuItem<WithdrawBank>(
-                          value: bank,
-                          child: Text(bank.name.get(AppLocalization.getCurrentLocale(context))),
-                        ))
-                            .toList(),
-                        onChanged: (val) {
-                          setState(() {
-                            _selectedBank = val;
-                            if (val != null && !val.isOther) {
-                              _customBankCtrl.clear();
-                            }
-                          });
-                        },
-                        validator: (val) {
-                          if (val == null) {
-                            return L10n.of(context)!.bankSelectTip;
-                          }
-                          if (val.isOther && _customBankCtrl.text.isEmpty) {
-                            return L10n.of(context)!.otherBankNameHint;
-                          }
-                          return null;
-                        },
-                      ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                L10n.of(context)!.bankName2,
+                                style:  TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColor.paragraph,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              _loadingBanks
+                                  ? const CircularProgressIndicator()
+                                  : DropdownButtonFormField<WithdrawBank?>(
+                                value: _selectedBank,
+                                decoration: const InputDecoration(
+                                  border: OutlineInputBorder(),
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                                ),
+                                items: [
+                                  // 空选项
+                                  DropdownMenuItem<WithdrawBank?>(
+                                    value: null,
+                                    child: Text(L10n.of(context)!.bankSelectTip),
+                                  ),
+                                  ..._banks
+                                      .map((bank) => DropdownMenuItem<WithdrawBank>(
+                                    value: bank,
+                                    child: Text(bank.name.get(AppLocalization.getCurrentLocale(context))),
+                                  ))
+                                ],
+                                onChanged: (val) {
+                                  setState(() {
+                                    _selectedBank = val;
+                                    if (val != null && !val.isOther) {
+                                      _customBankCtrl.clear();
+                                    }
+                                  });
+                                },
+                                validator: (val) {
+                                  if (val != null && val.isOther && _customBankCtrl.text.isEmpty) {
+                                    return L10n.of(context)!.otherBankNameHint;
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ],
+                          ),
 
-                      SizedBox(height: 16,),
-                      if(_selectedBank?.isOther ?? false)
-                        _buildTextField(
-                          controller: _customBankCtrl,
-                          label: L10n.of(context)!.otherBankNameTip,
-                          hint:L10n.of(context)!.otherBankNameHint,
-                          keyboardType: TextInputType.text,
-                          validator: (v) => v == null ?L10n.of(context)!.otherBankNameHint : null,
-                        ),
+                          if(_selectedBank != null)...[
+                            SizedBox(height: 20,),
+                            if(_selectedBank?.isOther ?? false)
+                              _buildTextField(
+                                controller: _customBankCtrl,
+                                label: L10n.of(context)!.otherBankNameTip,
+                                hint:L10n.of(context)!.otherBankNameHint,
+                                keyboardType: TextInputType.text,
+                                maxLength: 50,
+                                validator: (v) {
+                                  if (_selectedBank?.isOther ?? false) {
+                                    return (v == null || v.isEmpty) ? L10n.of(context)!.otherBankNameHint : null;
+                                  }
+                                  return null;
+                                },
+                              ),
 
-                      // 银行代码
-                      _buildTextField(
-                        controller: _bankCodeCtrl,
-                        label: L10n.of(context)!.bankCode,
-                        hint:L10n.of(context)!.bankCodeHint,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
+                            // 银行代码
+                            _buildTextField(
+                              controller: _bankCodeCtrl,
+                              label: L10n.of(context)!.bankCode,
+                              hint:L10n.of(context)!.bankCodeHint,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly
+                              ],
+                              validator: (v){
+                                if(_selectedBank != null){
+                                  return v!.length != 3 ?L10n.of(context)!.bankCodeValid : null;
+                                }
+                                return null;
+                              },
+                              maxLength: 3,
+                            ),
+
+
+                            // 分行代码
+                            _buildTextField(
+                              controller: _branchCodeCtrl,
+                              label: L10n.of(context)!.branchCode,
+                              hint: L10n.of(context)!.branchCodeTip,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly
+                              ],
+                              validator: (v) {
+                                if(_selectedBank != null){
+                                  return  v!.length != 3 ? L10n.of(context)!.bankCodeValid : null;
+                                }
+                                return null;
+                              },
+                              maxLength: 3,
+                            ),
+
+                            // 户口号码
+                            _buildTextField(
+                              controller: _accountNumberCtrl,
+                              label: L10n.of(context)!.bankAccount,
+                              hint: L10n.of(context)!.bankAccountTip,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly
+                              ],
+                              validator: (v) {
+                                final len = v!.length;
+                                return (len < 7 || len > 24) ? L10n.of(context)!.bankAccountValid : null;
+                              },
+                              maxLength: 24,
+                            ),
+                          ]else...[
+                            const SizedBox(height: 10)
+                          ]
                         ],
-                        validator: (v) => v!.length != 3 ?L10n.of(context)!.bankCodeValid : null,
-                        maxLength: 3,
                       ),
-
-
-                      // 分行代码
-                      _buildTextField(
-                        controller: _branchCodeCtrl,
-                        label: L10n.of(context)!.branchCode,
-                        hint: L10n.of(context)!.branchCodeTip,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
-                        ],
-                        validator: (v) => v!.length != 3 ? L10n.of(context)!.bankCodeValid : null,
-                        maxLength: 3,
-                      ),
-
-                      // 户口号码
-                      _buildTextField(
-                        controller: _accountNumberCtrl,
-                        label: L10n.of(context)!.bankAccount,
-                        hint: L10n.of(context)!.bankAccountTip,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
-                        ],
-                        validator: (v) {
-                          final len = v!.length;
-                          return (len < 7 || len > 12) ? L10n.of(context)!.bankAccountValid : null;
-                        },
-                        maxLength: 12,
-                      ),
-
-                      // FPS
-                      _buildTextField(
-                        controller: _fpsNumberCtrl,
-                        label: L10n.of(context)!.fpsAccount,
-                        hint: L10n.of(context)!.fpsAccountTip,
-                        maxLength: 20,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
 
                 // 提交按钮
@@ -359,13 +404,13 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
     int? maxLength,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label,
               style:
-                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                   TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColor.paragraph,)),
           const SizedBox(height: 6),
           TextFormField(
             controller: controller,
@@ -439,18 +484,18 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
     );
   }
   Future<void> _confirm()async{
-    final base64 = await fileToBase64(_idFrontImage!.first);
     final model = UserVerifyData(
-        bankName: _selectedBank!.isOther ? _customBankCtrl.text : _selectedBank!.name.get(AppLocalization.getCurrentLocale(context)),
+        bankName: _selectedBank?.id,
         idName: _idNameCtrl.text,
         idNumber: _idNumberCtrl.text,
         email: _emailCtrl.text,
         bankCode: _bankCodeCtrl.text,
         branchCode: _branchCodeCtrl.text,
         accountNumber: _accountNumberCtrl.text,
-        imageBase64: base64,
-    fpsNumber: _fpsNumberCtrl.text.isNotEmpty ? _fpsNumberCtrl.text : null,
-    customBank: _customBankCtrl.text.isNotEmpty ? _customBankCtrl.text : null);
+        fpsNumber: _fpsNumberCtrl.text,
+        idFrontFile: _idFrontImage!.first,
+        bankInfo: _selectedBank,
+        customBank: _customBankCtrl.text.isNotEmpty ? _customBankCtrl.text : null);
     if(!mounted) return;
     final res = await Navigator.of(context).push(MaterialPageRoute(builder: (_)=> VerifyConfirmScreen(model: model)));
     if(res == 'withdraw'){
@@ -459,7 +504,7 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
         return;
       }
       else{
-        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=> VerifyConfirmScreen(model: model, posted: true,)));
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=> VerifyConfirmScreen(model: model)));
       }
     }
   }

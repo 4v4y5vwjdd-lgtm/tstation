@@ -769,7 +769,7 @@
   "bankAccount": "bank account number",
   "bankAccountTip": "Please enter your bank account number",
   "bankAccountValid": "must be 7-12 digits",
-  "fpsAccount": "FPS Number (Optional)",
+  "fpsAccount": "FPS Number (Phone Number)",
   "fpsAccountTip": "Please enter FPS Identifier or Mobile Number",
   "submitData": "submitData",
   "bankSelectTip": "Please select a bank",
@@ -787,5 +787,6 @@
   "chatHistory": "Chat history",
   "itemFinishedChatTip": "The item is finished and the message cannot be sent",
   "csProcessing2": "Customer service is reviewing the dispute over this project",
-  "contactCs2Tip": "Apply to customer service to re-review this account. Please note that customer service will contact you during the process. "
+  "contactCs2Tip": "Apply to customer service to re-review this account. Please note that customer service will contact you during the process. ",
+  "receivingAccount": "Receiving Account"
 }

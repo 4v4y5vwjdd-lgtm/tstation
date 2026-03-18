@@ -5,12 +5,14 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../exceptions/no_internet_exception.dart';
+import '../../../models/refund_detail.dart';
 import '../../../models/system_notification.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../models/user_verify_data.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/package.dart';
+import '../../../widgets/screen/refund_failed_screen.dart';
 import '../../user_profile/transaction_record/user_verify_screen.dart';
 import '../../user_profile/transaction_record/verify_confirm_screen.dart';
 import 'notification_layout.dart';
@@ -146,16 +148,29 @@ class SystemNotificationTabState extends State<SystemNotificationTab> with Autom
     );
   }
   Future<void> _handleSystemNotification(BuildContext context, SystemNotification notification)async{
-    if(notification.notifiableType == NOTIFIABLE_TYPE_USER_VERIFY){
+    final type = notification.notifiableType;
+    if( type== NOTIFIABLE_TYPE_USER_VERIFY){
       context.loaderOverlay.show();
-      final model = await  UserVerifyData.fetchVerify();
-      if(model == null || !context.mounted)return;
+      final model = await  UserVerifyData.fetchVerifyById(id: notification.notifiableId!);
+      if(model == null || !context.mounted){
+        if(context.mounted)context.loaderOverlay.hide();
+        return;
+      }
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(builder: (_)=>VerifyConfirmScreen(model: model, posted: true, errorMessage: notification.notice,
+      Navigator.of(context).push(MaterialPageRoute(builder: (_)=>VerifyConfirmScreen(model: model, errorMessage: notification.notice,
       returnEdit: (){
         pushPage(UserVerifyScreen());
       },
       )));
+    }else if(type == NOTIFIABLE_TYPE_REFUND){
+      context.loaderOverlay.show();
+      final refundDetail = await RefundDetail.getDetail(refundId: notification.notifiableId!);
+      if(refundDetail == null || !context.mounted){
+        if(context.mounted)context.loaderOverlay.hide();
+        return;
+      }
+      context.loaderOverlay.hide();
+      Navigator.of(context).push(MaterialPageRoute(builder: (_)=>RefundFailedScreen(refundDetail: refundDetail,notification: notification ,userId: user.id!)));
     }
 
     /// To pass the updated number of notifications to bottom nav and app bar

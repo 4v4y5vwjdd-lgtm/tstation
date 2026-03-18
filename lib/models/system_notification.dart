@@ -1,4 +1,7 @@
 
+import 'package:logger/logger.dart';
+
+import '../screens/authentication/authentication_screen.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../utils/toast.dart';
@@ -31,6 +34,7 @@ class SystemNotification {
   });
 
   factory SystemNotification.fromJson(Map<String, dynamic> json) {
+    getIt.get<Logger>().i(json);
     return SystemNotification(
       id: json['id'],
       title: json['title'],

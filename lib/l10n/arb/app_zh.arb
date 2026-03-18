@@ -770,8 +770,8 @@
   "bankAccount": "银行户口号码",
   "bankAccountTip": "请输入银行户口号码",
   "bankAccountValid": "必须为7-12位数字",
-  "fpsAccount": "转数快号码(选填)",
-  "fpsAccountTip": "请输入转数快识别码或手机号码",
+  "fpsAccount": "转数快(手机号码)",
+  "fpsAccountTip": "请输入FPS手机号码",
   "submitData": "提交资料",
   "bankSelectTip": "请选择银行",
   "buildWithdraw": "建立提现",
@@ -788,5 +788,6 @@
   "chatHistory": "聊天记录",
   "itemFinishedChatTip": "项目已完成,无法继续发送消息",
   "csProcessing2": "客服正在进行审核此项目的争议",
-  "contactCs2Tip": "申请客服重新审核此账户。请注意，在过程中客服会与您联系。"
+  "contactCs2Tip": "申请客服重新审核此账户。请注意，在过程中客服会与您联系。",
+  "receivingAccount": "收款户口"
 }

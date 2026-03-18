@@ -2252,10 +2252,10 @@ class L10nZh extends L10n {
   String get bankAccountValid => '必须为7-12位数字';
 
   @override
-  String get fpsAccount => '转数快号码(选填)';
+  String get fpsAccount => '转数快(手机号码)';
 
   @override
-  String get fpsAccountTip => '请输入转数快识别码或手机号码';
+  String get fpsAccountTip => '请输入FPS手机号码';
 
   @override
   String get submitData => '提交资料';
@@ -2307,6 +2307,9 @@ class L10nZh extends L10n {
 
   @override
   String get contactCs2Tip => '申请客服重新审核此账户。请注意，在过程中客服会与您联系。';
+
+  @override
+  String get receivingAccount => '收款户口';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4467,7 +4470,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String bankAndAccount(Object account_num, Object bankName) {
-    return '收款銀行: $bankName (户口尾號 $account_num)';
+    return '收款銀行: $bankName (戶口尾號 $account_num)';
   }
 
   @override
@@ -4518,7 +4521,7 @@ class L10nZhHk extends L10nZh {
   String get emailValid => '請輸入有效電郵';
 
   @override
-  String get bankName => '銀行户口名稱: ';
+  String get bankName => '銀行戶口名稱: ';
 
   @override
   String get bankName2 => '銀行名稱';
@@ -4548,19 +4551,19 @@ class L10nZhHk extends L10nZh {
   String get branchCodeValid => '必須為3位數字';
 
   @override
-  String get bankAccount => '銀行户口號碼';
+  String get bankAccount => '銀行戶口號碼';
 
   @override
-  String get bankAccountTip => '請輸入銀行户口號碼';
+  String get bankAccountTip => '請輸入銀行戶口號碼';
 
   @override
   String get bankAccountValid => '必須為7-12位數字';
 
   @override
-  String get fpsAccount => '轉數快號碼(選填)';
+  String get fpsAccount => '轉數快(手機號碼)';
 
   @override
-  String get fpsAccountTip => '請輸入轉數快識別碼或手機號碼';
+  String get fpsAccountTip => '請輸入FPS手機號碼';
 
   @override
   String get submitData => '提交資料';
@@ -4612,4 +4615,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get contactCs2Tip => '申請客服重新審核此賬戶。請注意，在過程中客服會與您聯繫。';
+
+  @override
+  String get receivingAccount => '收款戶口';
 }

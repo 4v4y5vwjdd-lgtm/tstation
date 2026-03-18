@@ -66,6 +66,8 @@ Widget appImage(
   Image? errorImage,
   Widget Function(BuildContext, Widget, ImageChunkEvent?)? loadingBuilder,
   BoxFit? fit,
+  double? height,
+  double? width,
 }) {
   return Image.network(
     url,
@@ -74,6 +76,8 @@ Widget appImage(
         errorImage ?? Icon(Icons.broken_image),
     loadingBuilder: loadingBuilder,
     fit: fit,
+    height: height,
+    width: width,
   );
 }
 

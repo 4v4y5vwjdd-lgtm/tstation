@@ -4377,7 +4377,7 @@ abstract class L10n {
   /// No description provided for @fpsAccount.
   ///
   /// In en, this message translates to:
-  /// **'FPS Number (Optional)'**
+  /// **'FPS Number (Phone Number)'**
   String get fpsAccount;
 
   /// No description provided for @fpsAccountTip.
@@ -4487,6 +4487,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. '**
   String get contactCs2Tip;
+
+  /// No description provided for @receivingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving Account'**
+  String get receivingAccount;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

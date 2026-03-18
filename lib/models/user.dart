@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+import 'package:requests/requests.dart';
 import 'package:timezone/timezone.dart';
 
 import '../../../utils/toast.dart';
@@ -70,6 +71,8 @@ class User {
   bool active = true;
   bool canPost = false;
   bool canApply= false;
+  bool kyc = false;
+  bool withdraw_status = false;
 
   String? _token;
   String? fcm_token;
@@ -187,8 +190,8 @@ class User {
       }
 
       Map<String, dynamic> userData = res.data!['user'];
-      /*_logger.d(toLocale(userData['created_at']).toString());
-      _logger.i(userData);*/
+      // _logger.d(toLocale(userData['created_at']).toString());
+      // _logger.i(userData);
       id = userData['id'];
       username = userData['username'];
       lastname = userData['lastname'];
@@ -209,6 +212,8 @@ class User {
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
       fcm_token = userData['fcm_token'];
+      kyc = userData['kyc'] == 1;
+      withdraw_status = userData['withdraw_status'] == 1;
       if(!kIsWeb){
         final currentDeviceToken = await PushNotificationService.fetchUserToken();
         if(currentDeviceToken == null){
@@ -608,13 +613,6 @@ class User {
 
   static Future<DealResponse?> checkKyc() async {
     return Api().get(path: '/api/user/kyc');
-  }
-
-  static Future<bool> userVerify({required UserVerifyData data}) async{
-    final payload = data.toJson();
-    final res = await Api().post(path: 'api/user-verify/verify', payload: payload);
-    if(res?.success ?? false) return true;
-    return false;
   }
 
 
