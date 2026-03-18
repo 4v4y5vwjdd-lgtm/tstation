@@ -9,6 +9,7 @@ import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
+import '../models/app_notification.dart';
 import '../models/deal_notification.dart';
 import '../models/optional.dart';
 import '../models/search_query.dart';
@@ -198,7 +199,7 @@ AppBar buildAppBar(
       actions: [
         TextButton(
           onPressed: () async {
-            await DealNotification.read().then((value) {
+            await AppNotification.readAll().then((value) {
               Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
                 PageRouteBuilder(
                   pageBuilder: (context, animation, secondaryAnimation) => const DealAppLayout(index: 3),

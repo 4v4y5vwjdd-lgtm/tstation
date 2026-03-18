@@ -4083,14 +4083,20 @@ abstract class L10n {
   /// No description provided for @orderNotification.
   ///
   /// In en, this message translates to:
-  /// **'Order Notification'**
+  /// **'Order'**
   String get orderNotification;
 
   /// No description provided for @chatMessage.
   ///
   /// In en, this message translates to:
-  /// **'Chat Message'**
+  /// **'Message'**
   String get chatMessage;
+
+  /// No description provided for @systemNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get systemNotification;
 
   /// No description provided for @mysteryPostTip.
   ///

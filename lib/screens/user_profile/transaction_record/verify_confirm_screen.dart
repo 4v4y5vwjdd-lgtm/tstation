@@ -13,11 +13,15 @@ import '../../../utils/toast.dart';
 
 class VerifyConfirmScreen extends StatelessWidget {
   final UserVerifyData model;
-  final bool pending;
+  final String? errorMessage;
+  final bool posted;
+  final Function()? returnEdit;
   const VerifyConfirmScreen({
     super.key,
     required this.model,
-    this.pending = false,
+    this.posted = false,
+    this.errorMessage,
+    this.returnEdit
   });
 
   @override
@@ -48,8 +52,12 @@ class VerifyConfirmScreen extends StatelessWidget {
                  Align(
                    alignment: Alignment.center,
                    child: Text(
-                     pending ? L10n.of(context)!.auditingTip : L10n.of(context)!.reviewYourData,
-                     style: TextStyle(
+                     errorMessage == null
+                        ? posted
+                            ? L10n.of(context)!.auditingTip
+                            : L10n.of(context)!.reviewYourData
+                        : errorMessage!,
+                    style: TextStyle(
                        fontSize: 14,
                        color: AppColor.secondary,
                      ),
@@ -90,10 +98,10 @@ class VerifyConfirmScreen extends StatelessWidget {
 
                 _imageCard(context),
 
-                if(!pending)...[
+                if(model.status != 'confirmed' || !posted)...[
                   const SizedBox(height: 20),
                   InkWell(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () => returnEdit != null ? returnEdit!() : Navigator.pop(context),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
@@ -112,7 +120,7 @@ class VerifyConfirmScreen extends StatelessWidget {
           ),
 
           /// 底部固定按钮
-          if(!pending)
+          if(!posted)
           _bottomButton(context),
         ],
       ),

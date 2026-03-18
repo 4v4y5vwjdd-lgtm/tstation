@@ -288,7 +288,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                                     if(!context.mounted)return;
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
-                                                          builder: (context) => VerifyConfirmScreen(model: model, pending: true,)
+                                                          builder: (context) => VerifyConfirmScreen(model: model, posted: true,)
                                                       ),
                                                     );
                                                   }

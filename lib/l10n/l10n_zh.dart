@@ -2099,10 +2099,13 @@ class L10nZh extends L10n {
   String get sendMessage => '发信息';
 
   @override
-  String get orderNotification => '订单通知';
+  String get orderNotification => '订单';
 
   @override
-  String get chatMessage => '聊天信息';
+  String get chatMessage => '聊天';
+
+  @override
+  String get systemNotification => '通知';
 
   @override
   String get mysteryPostTip => '每位用户仅可发布一个盲盒。请认真填写您的自我介绍，让对方更好地了解您！如有其他需求（如提供服务、发布多个项目等），欢迎前往【服务(卖时间)】创建专属服务订单。';
@@ -4401,10 +4404,13 @@ class L10nZhHk extends L10nZh {
   String get sendMessage => '發信息';
 
   @override
-  String get orderNotification => '訂單通知';
+  String get orderNotification => '訂單';
 
   @override
-  String get chatMessage => '聊天信息';
+  String get chatMessage => '聊天';
+
+  @override
+  String get systemNotification => '通知';
 
   @override
   String get mysteryPostTip => '每位用户僅可發佈一個盲盒。請認真填寫您的自我介紹，讓對方更好地瞭解您！ 如有其他需求（如提供服務、發佈多個項目等），歡迎前往【服務(賣時間)】創建專屬服務訂單。';

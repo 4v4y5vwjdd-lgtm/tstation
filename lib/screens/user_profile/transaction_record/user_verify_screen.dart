@@ -459,7 +459,7 @@ class _UserVerifyScreenState extends State<UserVerifyScreen> {
         return;
       }
       else{
-        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=> VerifyConfirmScreen(model: model, pending: true,)));
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=> VerifyConfirmScreen(model: model, posted: true,)));
       }
     }
   }

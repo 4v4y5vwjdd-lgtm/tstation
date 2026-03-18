@@ -15,6 +15,7 @@ class UserVerifyData{
   final String bankName;
   final String accountNumber;
   final String? fpsNumber;
+  final String status;
   final String? customBank;
   final String imageBase64;
 
@@ -26,6 +27,7 @@ class UserVerifyData{
     required this.branchCode,
     required this.accountNumber,
     required this.bankName,
+    this.status = 'pending',
     this.fpsNumber,
     this.customBank,
     required this.imageBase64,
@@ -42,6 +44,7 @@ class UserVerifyData{
         bankName: json['bank_name'],
         imageBase64: json['id_front_image'],
         fpsNumber: json['fps_number'],
+        status: json['status'],
         customBank: json['custom_bank']);
   }
 
@@ -56,6 +59,7 @@ class UserVerifyData{
       'fps_number': fpsNumber,
       'id_front': imageBase64,
       'bank_name': bankName,
+      'status': status
     };
   }
   
