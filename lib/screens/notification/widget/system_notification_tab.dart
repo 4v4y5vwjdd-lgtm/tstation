@@ -11,6 +11,7 @@ import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../models/user_verify_data.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/notification_click_handler.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/screen/refund_failed_screen.dart';
 import '../../user_profile/transaction_record/user_verify_screen.dart';
@@ -148,7 +149,7 @@ class SystemNotificationTabState extends State<SystemNotificationTab> with Autom
     );
   }
   Future<void> _handleSystemNotification(BuildContext context, SystemNotification notification)async{
-    final type = notification.notifiableType;
+    /*final type = notification.notifiableType;
     if( type== NOTIFIABLE_TYPE_USER_VERIFY){
       context.loaderOverlay.show();
       final model = await  UserVerifyData.fetchVerifyById(id: notification.notifiableId!);
@@ -171,8 +172,10 @@ class SystemNotificationTabState extends State<SystemNotificationTab> with Autom
       }
       context.loaderOverlay.hide();
       Navigator.of(context).push(MaterialPageRoute(builder: (_)=>RefundFailedScreen(refundDetail: refundDetail,notification: notification ,userId: user.id!)));
-    }
-
+    }else if(type == NOTIFIABLE_TYPE_DEAL_REPORT){
+      NotificationClickHandler().handleSystemClick(systemNotification: notification);
+    }*/
+    NotificationClickHandler().handleSystemClick(systemNotification: notification);
     /// To pass the updated number of notifications to bottom nav and app bar
     widget.onRead?.call(
       await SystemNotification.read(id: notification.id)

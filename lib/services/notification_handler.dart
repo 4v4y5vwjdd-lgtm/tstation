@@ -24,6 +24,7 @@ import '../models/mystery_payment.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/review.dart';
+import '../models/system_notification.dart';
 import '../models/user.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_debate_api.dart';
@@ -36,6 +37,7 @@ import '../screens/user_profile/mystery_deal_record/mystery_reply_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../utils/deal.dart';
 import '../utils/dialog.dart';
+import '../utils/notification_click_handler.dart';
 import '../utils/toast.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/order_chat_screen.dart';
@@ -49,6 +51,7 @@ class NotificationHandler{
   static const TYPE_DEAL = 'deal';
   static const TYPE_MYSTERY = 'mystery';
   static const TYPE_CHAT_MESSAGE = 'chatMessage';
+  static const TYPE_SYSTEM = 'system';
   static User get _user => GetIt.instance.get<User>();
   static Logger get _logger => GetIt.instance.get<Logger>();
   static BuildContext? get _context => navigatorKey.currentContext;
@@ -163,6 +166,13 @@ class NotificationHandler{
         partner: partner!,
         isOwner: _user.id == conversation.ownerId,
       ));
+    }
+
+    if(type == TYPE_SYSTEM){
+      final int notificationId = int.parse(data['notice_id']);
+      NotificationClickHandler().handleSystemClick(notificationId: notificationId, onRead: (notification){
+        _markSystemAsRead(notification);
+      });
     }
 
   }
@@ -292,6 +302,11 @@ class NotificationHandler{
     }
     notification.readAt = DateTime.now();
   }
+  static Future<void> _markSystemAsRead(SystemNotification notification) async {
+    SystemNotification.read(id: notification.id);
+    notification.readAt = DateTime.now();
+  }
+
 
   static Future<void> clearBadge() async {
     if (Platform.isIOS) {

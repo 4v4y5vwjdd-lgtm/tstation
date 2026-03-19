@@ -75,7 +75,7 @@ class MysteryApi {
       queries: queries,
     );
     if(res?.success ?? false){
-      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
+      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
       return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
       [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );

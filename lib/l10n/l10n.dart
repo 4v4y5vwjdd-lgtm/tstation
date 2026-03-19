@@ -4493,6 +4493,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Receiving Account'**
   String get receivingAccount;
+
+  /// No description provided for @reportResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Result'**
+  String get reportResult;
+
+  /// No description provided for @reportInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting Information'**
+  String get reportInfo;
+
+  /// No description provided for @verificationResult.
+  ///
+  /// In en, this message translates to:
+  /// **'audit result'**
+  String get verificationResult;
+
+  /// No description provided for @pendingVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Audit'**
+  String get pendingVerification;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -2329,4 +2329,16 @@ class L10nEn extends L10n {
 
   @override
   String get receivingAccount => 'Receiving Account';
+
+  @override
+  String get reportResult => 'Report Result';
+
+  @override
+  String get reportInfo => 'Reporting Information';
+
+  @override
+  String get verificationResult => 'audit result';
+
+  @override
+  String get pendingVerification => 'Pending Audit';
 }

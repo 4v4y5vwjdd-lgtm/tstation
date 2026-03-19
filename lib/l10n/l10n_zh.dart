@@ -2310,6 +2310,18 @@ class L10nZh extends L10n {
 
   @override
   String get receivingAccount => '收款户口';
+
+  @override
+  String get reportResult => '举报结果';
+
+  @override
+  String get reportInfo => '举报资料';
+
+  @override
+  String get verificationResult => '审核结果';
+
+  @override
+  String get pendingVerification => '等待审核';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4618,4 +4630,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get receivingAccount => '收款戶口';
+
+  @override
+  String get reportResult => '舉報結果';
+
+  @override
+  String get reportInfo => '舉報資料';
+
+  @override
+  String get verificationResult => '審核結果';
+
+  @override
+  String get pendingVerification => '等待審核';
 }

@@ -78,5 +78,14 @@ class SystemNotification {
     return null;
   }
 
-
+  static Future<SystemNotification?> getNotification(int? notificationId)async{
+    if(notificationId == null)return null;
+    var res = await Api().get(
+      path: '/api/notification/system/$notificationId',
+    );
+    if (res?.success ?? false) {
+      return SystemNotification.fromJson(res!.data!['notification']);
+    }
+    return null;
+  }
 }
