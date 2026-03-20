@@ -24,9 +24,13 @@ import '../../services/unipay_api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/misc.dart';
+import '../../utils/payment/alipay_hk_strategy.dart';
+import '../../utils/payment/payment_context.dart';
+import '../../utils/payment/user_register_handler.dart';
 import '../../utils/payment_manager.dart';
 import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
+import 'FPayOfficialWebView.dart';
 import 'otp_input_screen.dart';
 import 'payment_me_screen.dart';
 import 'paypal_payment_screen.dart';
@@ -366,6 +370,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               _handleAliPay(context, payment);
             } else if (payment.id == 6) {
               _handlePayMe(otpContext, payment);
+            }else if(payment.id == 7){
+              _handleFPayAlipay(otpContext, payment);
             }
           },
         ),
@@ -386,8 +392,92 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       'member_type': _selectPlan.id
     };
   }
+  /*Future<void> _handleFPayAlipay(BuildContext context, PaymentMethod payment) async {
 
+    // 1. 获取用户选择的计划数据
+    final registerData = buildRegisterData();
 
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(color: Colors.white),
+                  const SizedBox(height: 15),
+                  Text(
+                    L10n.of(context)!.jumpPaymentPage,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      // 请求后端 PayPalController@createPayment
+      final response =
+      await Api().post(path: '${payment.path}', payload: registerData);
+
+      if (response?.success ?? false) {
+        final data = response!.data!;
+        final String? html = data['html'];
+        _logger.d(html);
+
+        if (html != null) {
+          if (!context.mounted) {
+            _logger.e('context is NULL ');
+            return;
+
+          }
+          if (context.mounted) context.loaderOverlay.hide();
+          final res = await Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) =>
+                  FPayOfficialWebView(htmlContent: html,),
+            ),
+          );
+          // 支付成功, 去后端查询是否成功,防止网络问题.
+          if (res == 'success') {
+            // _verifyPaymentStatus("orderId!");
+            _logger.i('success');
+          } else if (res == 'cancel') {
+            if (context.mounted)
+              AppToast.alert(L10n.of(context)!.paymentCancel);
+          }
+        }
+      } else {
+        _logger.e('后端创建订单失败: ${response?.message}');
+        if (context.mounted) _showSnackBar(L10n.of(context)!.createOrderError);
+      }
+    } catch (e) {
+      _logger.e(e.toString());
+    } finally {
+      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+    }
+  }*/
+  Future<void> _handleFPayAlipay(BuildContext context, PaymentMethod payment) async {
+    final registerData = buildRegisterData();
+
+    // 灵活组合：支付宝支付 + 注册业务流程
+    final payCtx = PaymentContext(
+      strategy: AliPayHKStrategy(),
+      handler: UserRegisterHandler(),
+    );
+
+    await payCtx.pay(context, payment, registerData);
+  }
   // 处理支付逻辑
   Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async {
 
