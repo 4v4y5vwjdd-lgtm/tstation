@@ -27,7 +27,7 @@ class AliPayHKStrategy implements PaymentStrategy {
       Map<String, dynamic> payData) async {
     final html = payData['html'];
     if (html == null) return null;
-    final res = await Navigator.of(context).pushReplacement(
+    final res = await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) =>
             FPayOfficialWebView(htmlContent: html,),
