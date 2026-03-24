@@ -179,7 +179,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
                                           payload: {
                                             'phone': {
                                               'country': countryCode,
-                                              'number': _phoneNumberController.text,
+                                              'number': _phoneNumber!.number,
                                             },
                                             'otp': pin,
                                           },

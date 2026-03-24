@@ -48,6 +48,8 @@ class Partner {
 
   static Partner fromJson(Map<String, dynamic> json) {
     Map<String, dynamic> userData = json['user'] ?? json;
+    final local = userData['phone']?.toString().trim() ?? '';
+    final String? phoneLocal = local.isEmpty ? null : local;
     return Partner(
       id: userData['id'],
       username: userData['username'],
@@ -56,7 +58,7 @@ class Partner {
       dob: userData['dob'],
       registerDate: userData['created_at'],
       email: userData['email'],
-      phone: userData['phone']['number'],
+      phone: phoneLocal,
       description: userData['des'],
       avatar: userData['photo_url'],
       applyTimestamp: json['timestamp'],
@@ -68,9 +70,9 @@ class Partner {
   }
 
   static Future<Map<String, dynamic>> fetchPartnerScores(
-    BuildContext context, {
-    required int id,
-  }) async {
+      BuildContext context, {
+        required int id,
+      }) async {
     var res = await Api().get(
       path: '/api/review/score/$id',
       queries: {
@@ -101,8 +103,8 @@ class Partner {
   }
 
   static Future<List<dynamic>> getReportReason(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     var res = await Api().get(
       path: '/api/report/reason/user',
     );
@@ -115,12 +117,12 @@ class Partner {
   }
 
   static Future<bool> reportUser(
-    BuildContext context, {
-    required int id,
-    String? comment,
-    required String reasonId,
-    List<String>? images,
-  }) async {
+      BuildContext context, {
+        required int id,
+        String? comment,
+        required String reasonId,
+        List<String>? images,
+      }) async {
     try {
       var res = await Api().post(path: '/api/report/user', payload: {
         'id': id,
