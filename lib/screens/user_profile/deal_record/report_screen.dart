@@ -18,6 +18,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
@@ -143,7 +144,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                 child: CircleAvatar(
                                   radius: 42.0,
                                   backgroundImage:
-                                      NetworkImage(widget.partner!.avatar),
+                                      appNetworkImage(widget.partner!.avatar),
                                   backgroundColor: Colors.transparent,
                                 ),
                               ),

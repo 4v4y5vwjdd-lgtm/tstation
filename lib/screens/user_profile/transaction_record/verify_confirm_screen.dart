@@ -4,24 +4,31 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:path/path.dart';
 
+import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../models/user_verify_data.dart';
 import '../../../styles/color.dart';
+import '../../../utils/common.dart';
 import '../../../utils/toast.dart';
+import '../../authentication/authentication_screen.dart';
 
 class VerifyConfirmScreen extends StatelessWidget {
   final UserVerifyData model;
-  final bool pending;
+  final String? errorMessage;
+  final Function()? returnEdit;
   const VerifyConfirmScreen({
     super.key,
     required this.model,
-    this.pending = false,
+    this.errorMessage,
+    this.returnEdit
   });
 
   @override
   Widget build(BuildContext context) {
+    final user = getIt.get<User>();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -48,8 +55,12 @@ class VerifyConfirmScreen extends StatelessWidget {
                  Align(
                    alignment: Alignment.center,
                    child: Text(
-                     pending ? L10n.of(context)!.auditingTip : L10n.of(context)!.reviewYourData,
-                     style: TextStyle(
+                     errorMessage == null
+                        ? user.kyc
+                            ? L10n.of(context)!.auditingTip
+                            : L10n.of(context)!.reviewYourData
+                        : errorMessage!,
+                    style: TextStyle(
                        fontSize: 14,
                        color: AppColor.secondary,
                      ),
@@ -71,16 +82,17 @@ class VerifyConfirmScreen extends StatelessWidget {
                 _sectionCard(
                   title: L10n.of(context)!.bankInfo,
                   children: [
-                    _infoRow(L10n.of(context)!.bankName2, model.bankName),
-                    if(model.customBank != null)
-                      _infoRow(L10n.of(context)!.otherBankNameTip, model.customBank),
-                    _infoRow(L10n.of(context)!.bankCode, model.bankCode),
-                    _infoRow(L10n.of(context)!.branchCode, model.branchCode),
-                    _infoRow(
-                        L10n.of(context)!.bankAccount,
-                        (model.accountNumber)),
-                    if (model.fpsNumber != null)
-                      _infoRow(L10n.of(context)!.fpsAccount, model.fpsNumber),
+                    _infoRow(L10n.of(context)!.fpsAccount, model.fpsNumber),
+                    if(model.bankName != null)...[
+                      _infoRow(L10n.of(context)!.bankName2, model.bankInfo?.name.get(AppLocalization.currentLocale!)),
+                      if(model.customBank != null)
+                        _infoRow(L10n.of(context)!.otherBankNameTip, model.customBank),
+                      _infoRow(L10n.of(context)!.bankCode, model.bankCode),
+                      _infoRow(L10n.of(context)!.branchCode, model.branchCode),
+                      _infoRow(
+                          L10n.of(context)!.bankAccount,
+                          (model.accountNumber)),
+                    ],
                   ],
                 ),
 
@@ -90,10 +102,10 @@ class VerifyConfirmScreen extends StatelessWidget {
 
                 _imageCard(context),
 
-                if(!pending)...[
+                if(model.status != 'confirmed' && !user.kyc)...[
                   const SizedBox(height: 20),
                   InkWell(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () => returnEdit != null ? returnEdit!() : Navigator.pop(context),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
@@ -112,8 +124,8 @@ class VerifyConfirmScreen extends StatelessWidget {
           ),
 
           /// 底部固定按钮
-          if(!pending)
-          _bottomButton(context),
+          if(!user.kyc && errorMessage == null)
+              _bottomButton(context),
         ],
       ),
     );
@@ -211,13 +223,10 @@ class VerifyConfirmScreen extends StatelessWidget {
           const SizedBox(height: 16),
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: Image.memory(
-              base64Decode(model.imageBase64),
-              height: 180,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
-          ),
+            child: model.idFrontFile != null
+                  ? Image.file(model.idFrontFile!)
+                  : model.idFrontUrl != null ?appImage(model.idFrontUrl!,
+                      height: 180, width: double.infinity, fit: BoxFit.cover) : null),
         ],
       ),
     );
@@ -241,7 +250,7 @@ class VerifyConfirmScreen extends StatelessWidget {
             // 提交逻辑
             context.loaderOverlay.show();
             try{
-              if(await User.userVerify(data: model)){
+              if(await UserVerifyData.userVerify(data: model)){
                 if(!context.mounted)return;
                 Navigator.of(context).pop('withdraw');
               }

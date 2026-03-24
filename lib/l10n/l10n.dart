@@ -4095,14 +4095,20 @@ abstract class L10n {
   /// No description provided for @orderNotification.
   ///
   /// In en, this message translates to:
-  /// **'Order Notification'**
+  /// **'Order'**
   String get orderNotification;
 
   /// No description provided for @chatMessage.
   ///
   /// In en, this message translates to:
-  /// **'Chat Message'**
+  /// **'Message'**
   String get chatMessage;
+
+  /// No description provided for @systemNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get systemNotification;
 
   /// No description provided for @mysteryPostTip.
   ///
@@ -4383,7 +4389,7 @@ abstract class L10n {
   /// No description provided for @fpsAccount.
   ///
   /// In en, this message translates to:
-  /// **'FPS Number (Optional)'**
+  /// **'FPS Number (Phone Number)'**
   String get fpsAccount;
 
   /// No description provided for @fpsAccountTip.
@@ -4463,6 +4469,66 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'About JBJ'**
   String get aboutJBJ;
+
+  /// No description provided for @asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked'**
+  String get asked;
+
+  /// No description provided for @chatHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history'**
+  String get chatHistory;
+
+  /// No description provided for @itemFinishedChatTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The item is finished and the message cannot be sent'**
+  String get itemFinishedChatTip;
+
+  /// No description provided for @csProcessing2.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer service is reviewing the dispute over this project'**
+  String get csProcessing2;
+
+  /// No description provided for @contactCs2Tip.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. '**
+  String get contactCs2Tip;
+
+  /// No description provided for @receivingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving Account'**
+  String get receivingAccount;
+
+  /// No description provided for @reportResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Result'**
+  String get reportResult;
+
+  /// No description provided for @reportInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting Information'**
+  String get reportInfo;
+
+  /// No description provided for @verificationResult.
+  ///
+  /// In en, this message translates to:
+  /// **'audit result'**
+  String get verificationResult;
+
+  /// No description provided for @pendingVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Audit'**
+  String get pendingVerification;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

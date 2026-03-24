@@ -18,6 +18,7 @@ import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
+import '../../../../utils/common.dart';
 import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/payment_handler.dart';
@@ -132,7 +133,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                         minScale: 0.7,
                                         maxScale: 3.5,
                                         child: Center(
-                                          child: Image.network(
+                                          child: appImage(
                                             widget.partner.avatar,
                                           ),
                                         ),
@@ -161,7 +162,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             },
                             child: CircleAvatar(
                               radius: 42.0,
-                              backgroundImage: NetworkImage(widget.partner.avatar),
+                              backgroundImage: appNetworkImage(widget.partner.avatar),
                               backgroundColor: Colors.transparent,
                             ),
                           ),
@@ -670,7 +671,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         //         prefixIcon: _selectedPaymentMethod != null
                         //             ? Padding(
                         //                 padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                        //                 child: Image.network(
+                        //                 child: appImage(
                         //                   _selectedPaymentMethod!.photoUrl ?? 'invalid url',
                         //                   width: 45,
                         //                   fit: BoxFit.contain,

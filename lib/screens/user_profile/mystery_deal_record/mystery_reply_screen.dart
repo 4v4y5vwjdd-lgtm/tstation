@@ -238,13 +238,14 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                       ? TextButton(
                     onPressed: () {
                       // TODO 客服按钮
-                      /*replyCsDialog(
-                        context: context,
-                        order: widget.order,
-                        partner: widget.partner,
-                        isOwner: widget.isOwner,
-                      );*/
-                    },
+
+                            replyMysteryCsDialog(
+                                context: context,
+                                order: widget.order,
+                                partner: widget.partner,
+                                isOwner: widget.isOwner,
+                                deal: widget.deal);
+                          },
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -280,7 +281,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                       children: [
                         if (widget.notCompleted.csSupport) ...[
                           Text(
-                            L10n.of(context)!.csProcessing,
+                            L10n.of(context)!.csProcessing2,
                             style: TextStyle(
                               color: AppColor.secondary,
                               fontSize: 14,

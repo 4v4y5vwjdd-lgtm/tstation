@@ -12,6 +12,7 @@ import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_favorites_api.dart';
 import '../screens/user_profile/deal_record/post_mystery_screen.dart';
 import '../styles/color.dart';
+import '../utils/common.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import '../utils/package.dart';
@@ -124,7 +125,7 @@ class MysteryGridCard extends StatelessWidget{
                               margin: const EdgeInsets.only(top: 8),
                               decoration: BoxDecoration(
                                 image: DecorationImage(
-                                  image: NetworkImage(
+                                  image: appNetworkImage(
                                     deal.thumbUrls.isEmpty
                                         ? deal.imageUrls[0].toString()
                                         : deal.thumbUrls[0].toString(),

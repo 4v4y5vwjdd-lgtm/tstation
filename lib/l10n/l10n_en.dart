@@ -2124,10 +2124,13 @@ class L10nEn extends L10n {
   String get sendMessage => 'send Message';
 
   @override
-  String get orderNotification => 'Order Notification';
+  String get orderNotification => 'Order';
 
   @override
-  String get chatMessage => 'Chat Message';
+  String get chatMessage => 'Message';
+
+  @override
+  String get systemNotification => 'Notification';
 
   @override
   String get mysteryPostTip => 'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple projects, etc.), please go to [Service (Sell Time)] to create an exclusive service order. ';
@@ -2274,7 +2277,7 @@ class L10nEn extends L10n {
   String get bankAccountValid => 'must be 7-12 digits';
 
   @override
-  String get fpsAccount => 'FPS Number (Optional)';
+  String get fpsAccount => 'FPS Number (Phone Number)';
 
   @override
   String get fpsAccountTip => 'Please enter FPS Identifier or Mobile Number';
@@ -2314,4 +2317,34 @@ class L10nEn extends L10n {
 
   @override
   String get aboutJBJ => 'About JBJ';
+
+  @override
+  String get asked => 'Asked';
+
+  @override
+  String get chatHistory => 'Chat history';
+
+  @override
+  String get itemFinishedChatTip => 'The item is finished and the message cannot be sent';
+
+  @override
+  String get csProcessing2 => 'Customer service is reviewing the dispute over this project';
+
+  @override
+  String get contactCs2Tip => 'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. ';
+
+  @override
+  String get receivingAccount => 'Receiving Account';
+
+  @override
+  String get reportResult => 'Report Result';
+
+  @override
+  String get reportInfo => 'Reporting Information';
+
+  @override
+  String get verificationResult => 'audit result';
+
+  @override
+  String get pendingVerification => 'Pending Audit';
 }

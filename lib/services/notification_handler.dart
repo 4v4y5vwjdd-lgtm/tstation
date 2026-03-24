@@ -15,6 +15,7 @@ import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/cancellation.dart';
+import '../models/chat_conversation.dart';
 import '../models/deal_notification.dart';
 import '../models/mystery_deal.dart';
 import '../models/mystery_not_complete.dart';
@@ -23,6 +24,7 @@ import '../models/mystery_payment.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/review.dart';
+import '../models/system_notification.dart';
 import '../models/user.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_debate_api.dart';
@@ -35,6 +37,7 @@ import '../screens/user_profile/mystery_deal_record/mystery_reply_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../utils/deal.dart';
 import '../utils/dialog.dart';
+import '../utils/notification_click_handler.dart';
 import '../utils/toast.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/order_chat_screen.dart';
@@ -48,6 +51,7 @@ class NotificationHandler{
   static const TYPE_DEAL = 'deal';
   static const TYPE_MYSTERY = 'mystery';
   static const TYPE_CHAT_MESSAGE = 'chatMessage';
+  static const TYPE_SYSTEM = 'system';
   static User get _user => GetIt.instance.get<User>();
   static Logger get _logger => GetIt.instance.get<Logger>();
   static BuildContext? get _context => navigatorKey.currentContext;
@@ -148,9 +152,27 @@ class NotificationHandler{
     if(type == TYPE_CHAT_MESSAGE){
       final id = int.parse(data['sender_id']);
       final type = OrderType.fromString(data['order_type']);
-      final orderId = data['order_id'];
-      final partner = await Partner.fetchPartnerById(id);
-      _pushPage(OrderChatScreen(type: type, orderId: orderId, partner: partner!));
+      final uuid = data['conversation_uuid'];
+      final res = await Future.wait([
+        Partner.fetchPartnerById(id),
+        ChatConversation.fetchChatByUuid(uuid)
+      ]);
+      final partner = res[0] as Partner?;
+      final conversation = res[1] as ChatConversation?;
+      _pushPage(OrderChatScreen(
+        conversationUuid: conversation?.uuid,
+        type: type,
+        dealId: conversation!.dealId,
+        partner: partner!,
+        isOwner: _user.id == conversation.ownerId,
+      ));
+    }
+
+    if(type == TYPE_SYSTEM){
+      final int notificationId = int.parse(data['notice_id']);
+      NotificationClickHandler().handleSystemClick(notificationId: notificationId, onRead: (notification){
+        _markSystemAsRead(notification);
+      });
     }
 
   }
@@ -262,10 +284,10 @@ class NotificationHandler{
       _markAsRead(notification);
   }
   
-  static void readMessage({required String type, required String orderId}) {
+  static void readMessage({required String? conversationUuid}) {
+    if(conversationUuid == null)return;
     final queries = {
-      'type': type,
-      'order_id': orderId
+      'conversation_uuid': conversationUuid
     };
     unawaited(Api().get(path: 'api/chat/read', queries: queries)?.catchError((error){
       _logger.e(error.toString(), error: error, );
@@ -280,6 +302,11 @@ class NotificationHandler{
     }
     notification.readAt = DateTime.now();
   }
+  static Future<void> _markSystemAsRead(SystemNotification notification) async {
+    SystemNotification.read(id: notification.id);
+    notification.readAt = DateTime.now();
+  }
+
 
   static Future<void> clearBadge() async {
     if (Platform.isIOS) {

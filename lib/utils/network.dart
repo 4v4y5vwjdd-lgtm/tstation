@@ -26,6 +26,7 @@ import '../widgets/screen/view_order_screen.dart';
 import 'deal.dart';
 import 'dialog.dart';
 import 'misc.dart';
+import 'payment_manager.dart';
 import 'toast.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -83,7 +84,7 @@ void handleDeepLink(Uri deepLink) async {
   final scheme = deepLink.scheme;
   final res = await Api().get(path: 'api/settings/key', queries: {'key': 'share_url'});
   final share_host = res?.data!['data'];
-  if(scheme=='https' && deepLink.host==share_host/*scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'*/){
+  if(scheme=='https' && deepLink.host==share_host){
 
     //String aaa = "jbjalipaymini://backfromalipay?errCode=1000&errStr=%E7%94%A8%E6%88%B7%E5%8F%96%E6%B6%88%E6%94%AF%E4%BB%98";
     //Uri deepLinksss = Uri.parse(aaa);
@@ -246,6 +247,12 @@ void handleDeepLink(Uri deepLink) async {
         ),
       );
     }
+  }
+  if(scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'){
+    final data = {
+      'uri': deepLink
+    };
+    PaymentManager.instance.notify(data);
   }
 
 

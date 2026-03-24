@@ -1,5 +1,6 @@
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import '../../enums/order_type.dart';
 import '../../l10n/l10n.dart';
 import '../../models/partner.dart';
 import '../../models/user.dart';
+import '../../screens/authentication/authentication_screen.dart';
 import '../../services/api.dart';
 import '../../services/chat_status_service.dart';
 import '../../services/notification_handler.dart';
@@ -22,18 +24,30 @@ import '../../styles/color.dart';
 class OrderChatScreen extends StatefulWidget{
 
   final OrderType type;
-  final String orderId; // payment 中的orderId
+  final String? conversationUuid;
+  final int dealId;
   final Partner partner;
+  final bool isOwner;
+  final bool canSend;
 
-  const OrderChatScreen({super.key, required this.type,
-    required this.orderId,
-    required this.partner});
+  const OrderChatScreen({
+    super.key,
+    required this.dealId,
+    required this.partner,
+    required this.type,
+    this.conversationUuid,
+    this.isOwner = false,
+    this.canSend = true,
+    });
   @override
   State<StatefulWidget> createState() => _OrderChatScreenState();
 
 }
 
 class _OrderChatScreenState extends State<OrderChatScreen>{
+  int _page = 1;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
   List<types.Message> _messages = [];
   final User _user = GetIt.instance.get<User>();
   StreamSubscription? _fbSubscription;
@@ -41,28 +55,27 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
   StreamSubscription? _messageSubscription;
   late types.User _typeUser;
    bool _isLoading = false;
+   bool _canSend = false;
   final _textController = TextEditingController();
+  String? _conversationUuid;
   @override
   void initState() {
     super.initState();
+    _canSend = widget.canSend;
+    _conversationUuid = widget.conversationUuid;
     _messageSubscription = _chatStatus.messageStream.listen((data) {
       // 转换并更新 UI
       _handleIncomingMessage(data);
     });
     _typeUser = types.User(id: _user.id!.toString(), firstName: _user.username);
-    _chatStatus.setActiveChat(widget.type, widget.orderId);
+    _chatStatus.setActiveChat(_conversationUuid);
     _loadHistory();
-    NotificationHandler.readMessage(type: widget.type.name, orderId: widget.orderId);
+    NotificationHandler.readMessage(conversationUuid: _conversationUuid);
     // _listenRealtime();
   }
   void _handleIncomingMessage(Map<String, dynamic> data) {
-    // 将 data 转为 flutter_chat_ui 的 types.Message
-    final newMessage = types.TextMessage(
-      author: types.User(id: data['sender_id']),
-      createdAt: int.parse(data['timestamp']),
-      id: data['msg_id'],
-      text: data['content'],
-    );
+
+    final newMessage = _convertToMessage(data);
 
     setState(() {
       // 1. 插入消息
@@ -75,7 +88,7 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
   }
   @override
   void dispose() {
-    _chatStatus.clear(); // 离开时清除状态，以便 FCM 恢复弹窗
+    _chatStatus.clear();
     _fbSubscription?.cancel();
     _messageSubscription?.cancel();
     _textController.dispose();
@@ -99,6 +112,9 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
               onSendPressed: _handleSend,
               user: _typeUser,
               showUserNames: true,
+              inputOptions: InputOptions(enabled: _canSend), // 是否允许输入,
+              onEndReached: ()=>_loadHistory(loadMore: true),
+              isLastPage: _hasMore,
               theme: DefaultChatTheme(
                 primaryColor: AppColor.primary,
                 inputPadding: EdgeInsets.symmetric(vertical: 14),
@@ -107,161 +123,105 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
                 inputBorderRadius: BorderRadius.all(Radius.circular(30)),
               ),
               l10n:
-                  ChatL10nZhCN(inputPlaceholder: L10n.of(context)!.sendMessage),
+                  ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
             ),
     );
   }
-  /*Widget _buildInputBar(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: Colors.grey.shade200,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
-            children: [
-              // 😀 表情
-              IconButton(
-                icon: const Icon(Icons.emoji_emotions_outlined),
-                onPressed: () {},
-              ),
-
-              // 输入框（注意：这里不再包圆角）
-              Expanded(
-                child: TextField(
-                  controller: _textController,
-                  minLines: 1,
-                  maxLines: 5,
-                  decoration: const InputDecoration(
-                    hintText: 'Message',
-                    border: InputBorder.none,
-                    isCollapsed: true,
-                  ),
-                ),
-              ),
-
-              // 📎
-              IconButton(
-                icon: const Icon(Icons.attach_file),
-                onPressed: () {},
-              ),
-
-              // 📷
-              IconButton(
-                icon: const Icon(Icons.camera_alt_outlined),
-                onPressed: () {},
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }*/
-
-
-  /*Future<void> _loadHistory() async {
-    String channelId = _chatStatus.getChannelId(widget.type, widget.orderId);
-    DatabaseReference ref = FirebaseDatabase.instance.ref(_chatStatus.getRef(channelId));
-
-    DataSnapshot snapshot = await ref.get();
-
-    if (snapshot.exists) {
-      // Firebase 返回的是一个 Map 或 List
-      final rawData = snapshot.value as Map<dynamic, dynamic>;
-
-      List<types.Message> history = [];
-
-      rawData.forEach((key, value) {
-        final m = Map<String, dynamic>.from(value);
-        history.add(types.TextMessage(
-          author: types.User(id: m['sender_id'].toString()),
-          createdAt: m['timestamp'],
-          id: key,
-          text: m['content'],
-        ));
-      });
-
-      // 按照时间排序
-      history.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
-
+  Future<void> _loadHistory({bool loadMore = false}) async {
+    if(_isLoadingMore)return;
+    if(loadMore){
+      if(!_hasMore) return;
+      _isLoadingMore = true;
+    }else{
       setState(() {
-        _messages = history;
+        _isLoading = true;
       });
     }
-  }*/
-  Future<void> _loadHistory() async {
-    setState(() {
-      _isLoading = true;
-    });
     try {
-      final queries = {
-        'type': widget.type.name,
-        'order_id': widget.orderId.toString()
-      };
+      Map<String, String>? queries;
+      if(_conversationUuid != null){
+        queries =  {
+          'conversation_uuid': _conversationUuid!,
+          'page': _page.toString()
+        };
+      }
       final response = await Api().get(
         path: '/api/chat/message',
         queries: queries
       );
 
       if (response != null && response.success) {
-        // 1. 获取为原始的 dynamic 列表
         final List<dynamic> data = response.data!['messages'];
-
-        // 2. 转换时，通过 map 内部的显式转型处理
+        _conversationUuid = response.data!['conversation_uuid'];
         final messages = data.map((json) {
-          // 显式转为 Map，防止 _convertToTextMessage 报错
-          return _convertToTextMessage(Map<String, dynamic>.from(json));
+          getIt.get<Logger>().d(json);
+          return _convertToMessage(Map<String, dynamic>.from(json));
         }).toList();
 
-        setState(() {
-          _messages = messages;
-          _messages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
-          _isLoading = false;
-        });
+        if(loadMore){
+          setState(() {
+            _messages.addAll(messages);
+            _messages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+          });
+        }else{
+          setState(() {
+            _messages = messages;
+            _messages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+          });
+        }
+
+        if(data.isEmpty){
+          _hasMore = false;
+        }else{
+          _page++;
+        }
+
       }
     } catch (e) {
-      setState(() {
-        _isLoading =false;
-      });
       print(e);
     }
-  }
-  types.TextMessage _convertToTextMessage(Map<String, dynamic> json) {
-    return types.TextMessage(
-      author: types.User(id: json['sender_id'].toString()),
-      // 注意：后端存的是毫秒字符串，这里转为 int
-      createdAt: int.tryParse(json['timestamp'].toString()),
-      id: json['msg_id'] ?? json['id'].toString(),
-      text: json['content'],
-    );
-  }
-  void _listenRealtime() {
-    String channelId = _chatStatus.getChannelId(widget.type, widget.orderId);
-    // 监听 messages 节点的子元素添加事件
-    Query query = FirebaseDatabase.instance
-        .ref(_chatStatus.getRef(channelId))
-        .limitToLast(1); // 只关注最新的一条
-
-    _fbSubscription = query.onChildAdded.listen((DatabaseEvent event) {
-      final data = Map<String, dynamic>.from(event.snapshot.value as Map);
-
-      // 过滤掉自己发的消息（因为发送时 UI 已经手动添加过了）
-      if (data['sender_id'].toString() != _user.id.toString()) {
-        final msg = types.TextMessage(
-          author: types.User(id: data['sender_id'].toString()),
-          createdAt: data['timestamp'],
-          id: event.snapshot.key!,
-          text: data['content'],
-        );
-
-        setState(() {
-          _messages.insert(0, msg);
-        });
-      }
+    setState(() {
+      _isLoading =false;
+      _isLoadingMore = false;
     });
+  }
+  types.Message _convertToMessage(Map<String, dynamic> json) {
+    getIt.get<Logger>().d(json);
+    final msgType = json['msg_type'];
+    Map<String, dynamic> data = {};
+
+    if (json['data'] != null) {
+      if (json['data'] is String) {
+        data = jsonDecode(json['data']);
+      } else if (json['data'] is Map) {
+        data = json['data'];
+      }
+    }
+    switch(msgType){
+      case 'text':
+        return  types.TextMessage(
+          author: types.User(id: json['sender_id'].toString()),
+          createdAt: int.tryParse(json['timestamp'].toString()),
+          id: json['msg_id'],
+          text: data['text'],
+        );
+      case 'image':
+        return types.ImageMessage(
+          author: types.User(id: json['sender_id'].toString()),
+          createdAt: int.tryParse(json['timestamp'].toString()),
+          id: json['msg_id'],
+          uri: data['url'],
+          name: 'image',
+          size: data['size'] ?? 0,
+        );
+      default:
+        return types.TextMessage(
+          author: types.User(id: json['sender_id'].toString()),
+          createdAt: int.tryParse(json['timestamp'].toString()),
+          id: json['msg_id'],
+          text: '[unsupported message]',
+        );
+    }
   }
 
   void _handleSend(types.PartialText message) async {
@@ -276,13 +236,36 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
     setState(() => _messages.insert(0, myMsg));
 
     final logger = GetIt.I.get<Logger>();
-
+    logger.d(widget.type.name);
+    var payload;
+    if(_conversationUuid== null){
+      payload = {
+        'type': widget.type.name,
+        'deal_id': widget.dealId,
+        'owner_id': widget.isOwner ? _user.id : widget.partner.id,
+        'applicant_id': !widget.isOwner ? _user.id : widget.partner.id,
+        'msg_type': 'text',
+        'data':{
+          'text':message.text
+        }
+      };
+    }else{
+      payload = {
+        'conversation_uuid': _conversationUuid,
+        'type': widget.type.name,
+        'msg_type': 'text',
+        'data': {
+          'text': message.text
+        }
+      };
+    }
     // 2. 调用 PHP 接口
-    final res = await Api().post(path: 'api/chat/message', payload: {
-      'type': widget.type.name,
-      'order_id': widget.orderId,
-      'content': message.text,
-    });
+    final res = await Api().post(path: 'api/chat/message', payload: payload);
+    if(res?.success ?? false){
+      _conversationUuid = res!.data!['conversation_uuid'];
+      _chatStatus.setActiveChat(_conversationUuid);
+
+    }
     logger.d(res?.data);
   }
 }

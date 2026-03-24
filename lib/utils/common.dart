@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -56,6 +58,39 @@ String parseLocale(String? locale){
   }else{
     return locale;
   }
+}
+
+
+Widget appImage(
+  String url, {
+  Image? errorImage,
+  Widget Function(BuildContext, Widget, ImageChunkEvent?)? loadingBuilder,
+  BoxFit? fit,
+  double? height,
+  double? width,
+}) {
+  return Image.network(
+    url,
+    headers: getImageHeaders(),
+    errorBuilder: (context, error, stackTrace) =>
+        errorImage ?? Icon(Icons.broken_image),
+    loadingBuilder: loadingBuilder,
+    fit: fit,
+    height: height,
+    width: width,
+  );
+}
+
+ImageProvider appNetworkImage(String url){
+  return NetworkImage(url, headers: getImageHeaders());
+}
+Map<String, String> getImageHeaders() {
+  final timestamp = (DateTime.now().millisecondsSinceEpoch / 1000).round();
+
+  return {
+    'X-App-Name': dotenv.env['APP_ID'] ?? '',
+    'X-Timestamp': timestamp.toString(),
+  };
 }
 
 

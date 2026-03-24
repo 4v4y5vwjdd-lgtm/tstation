@@ -13,8 +13,11 @@ import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../enums/order_type.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_order_detail_card.dart';
 
@@ -41,13 +44,18 @@ class CompletedMysteryScreen extends StatefulWidget {
 class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
   List<String> ratingTexts = [];
   final User user = _getIt.get<User>();
-
+  ChatConversation? _conversation;
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       List criteria = [];
-
+      _conversation = await ChatConversation.getFinishedChatConversation(
+          ownerId: widget.order.owner!.id,
+          applicantId: widget.order.applicantId,
+          dealId: widget.order.mysteryId,
+          orderId: widget.order.id,
+          type: OrderType.mystery.name);
       if (widget.doRecord) {
         criteria = Review.criteriaNames!['do']!;
       } else {
@@ -81,6 +89,15 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
+        actions: [
+          if(_conversation != null)
+            IconButton(
+              icon: const Icon(Icons.chat_bubble_outline),
+              onPressed: () async{
+                await openChat(context);
+              },
+            )
+        ],
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -468,6 +485,28 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                           ),
                         ),
                       MysteryOrderDetailCard(order: widget.order, isPublisher: widget.order.owner?.id == user.id),
+                      if(_conversation != null)...[
+                        const SizedBox(height: 10),
+
+                        Padding(padding: EdgeInsets.symmetric(horizontal: 20),
+                          child: SizedBox(
+                            height: 50,
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              icon: const Icon(Icons.chat_bubble_outline),
+                              label: Text(L10n.of(context)!.chatHistory),
+                              onPressed: ()async=> await openChat(context),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppColor.primary,   // 背景色
+                                foregroundColor: Colors.white,       // 文字和图标颜色
+                                side: BorderSide.none,               // 去掉边框
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ),),
+                      ]
                     ],
                   ),
                 ),
@@ -477,5 +516,18 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
         ),
       ),
     );
+  }
+  Future<void> openChat(BuildContext context)async{
+    if (context.mounted) {
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: _conversation?.uuid,
+            type: OrderType.mystery,
+            dealId: widget.order.id,
+            partner: widget.order.applicant!,
+            isOwner: widget.order.owner?.id == user.id,
+            canSend: false,
+          )));
+    }
   }
 }

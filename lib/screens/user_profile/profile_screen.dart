@@ -24,6 +24,7 @@ import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/common.dart';
 import '../../utils/compliance_dialog.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
@@ -436,7 +437,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                         },
                         child: CircleAvatar(
                           radius: 50.0,
-                          backgroundImage: NetworkImage(_user.avatar),
+                          backgroundImage: appNetworkImage(_user.avatar),
                           backgroundColor: Colors.transparent,
                         ),
                       ),

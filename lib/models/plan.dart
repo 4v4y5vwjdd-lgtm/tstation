@@ -10,7 +10,6 @@ class Plan{
   final Translation type;
   final bool isLimit;
   final bool isDefault;
-
   Plan({required this.id, required this.type, required this.price, required this.isLimit, required this.isDefault});
 
   static Future<List<Plan>> fetchActivePlan()async{

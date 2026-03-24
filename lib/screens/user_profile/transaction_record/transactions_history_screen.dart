@@ -6,7 +6,6 @@ import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../enums/network_status.dart';
 import '../../../enums/transaction_type.dart';
@@ -263,6 +262,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                               minimumSize: Size.zero,
                                             ),
                                             onPressed: () async {
+                                              context.loaderOverlay.show();
                                               final res = await User.checkKyc();
                                               if(res?.success ?? false){
                                                 print(res!.data);
@@ -288,14 +288,14 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                                     if(!context.mounted)return;
                                                     Navigator.of(context).push(
                                                       MaterialPageRoute(
-                                                          builder: (context) => VerifyConfirmScreen(model: model, pending: true,)
+                                                          builder: (context) => VerifyConfirmScreen(model: model)
                                                       ),
                                                     );
                                                   }
 
                                                 }
                                               }
-
+                                              if(context.mounted)context.loaderOverlay.hide();
                                             },
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

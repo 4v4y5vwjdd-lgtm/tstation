@@ -13,6 +13,7 @@ import '../../models/user.dart';
 import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_order_api.dart';
 import '../../screens/user_profile/deal_record/do_mystery_screen.dart';
+import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -401,6 +402,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
               borderRadius: BorderRadius.circular(8),
               child: CachedNetworkImage(
                 imageUrl: imageUrl,
+                httpHeaders: getImageHeaders(),
                 width: 60,
                 height: 60,
                 fit: BoxFit.cover,

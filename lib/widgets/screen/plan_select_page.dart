@@ -24,8 +24,13 @@ import '../../services/unipay_api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/misc.dart';
+import '../../utils/payment/alipay_hk_strategy.dart';
+import '../../utils/payment/payment_context.dart';
+import '../../utils/payment/user_register_handler.dart';
+import '../../utils/payment_manager.dart';
 import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
+import 'FPayOfficialWebView.dart';
 import 'otp_input_screen.dart';
 import 'payment_me_screen.dart';
 import 'paypal_payment_screen.dart';
@@ -365,6 +370,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               _handleAliPay(context, payment);
             } else if (payment.id == 6) {
               _handlePayMe(otpContext, payment);
+            }else if(payment.id == 7){
+              _handleFPayAlipay(otpContext, payment);
             }
           },
         ),
@@ -372,19 +379,23 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     );
   }
 
-  // 处理支付逻辑
-  Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async {
+  Map<String, dynamic> buildRegisterData() {
     String countryCode = _phoneNumber.countryCode;
     String number = _phoneNumber.number;
-    // 1. 获取用户选择的计划数据
-    final Map<String, String> registerData = {
+    return {
       'phone': widget.phone.number,
       'countryCode': widget.phone.countryCode,
       'type': _selectPlan.type.get(AppLocalization.currentLocale!),
-      'price': _selectPlan.price.toString(),
+      'price': _selectPlan.price,
       'referral_country': countryCode,
-      'referral_number': number
+      'referral_number': number,
+      'member_type': _selectPlan.id
     };
+  }
+  /*Future<void> _handleFPayAlipay(BuildContext context, PaymentMethod payment) async {
+
+    // 1. 获取用户选择的计划数据
+    final registerData = buildRegisterData();
 
     try {
       showDialog(
@@ -417,7 +428,94 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // 请求后端 PayPalController@createPayment
       final response =
-          await Api().get(path: '${payment.path}', queries: registerData);
+      await Api().post(path: '${payment.path}', payload: registerData);
+
+      if (response?.success ?? false) {
+        final data = response!.data!;
+        final String? html = data['html'];
+        _logger.d(html);
+
+        if (html != null) {
+          if (!context.mounted) {
+            _logger.e('context is NULL ');
+            return;
+
+          }
+          if (context.mounted) context.loaderOverlay.hide();
+          final res = await Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) =>
+                  FPayOfficialWebView(htmlContent: html,),
+            ),
+          );
+          // 支付成功, 去后端查询是否成功,防止网络问题.
+          if (res == 'success') {
+            // _verifyPaymentStatus("orderId!");
+            _logger.i('success');
+          } else if (res == 'cancel') {
+            if (context.mounted)
+              AppToast.alert(L10n.of(context)!.paymentCancel);
+          }
+        }
+      } else {
+        _logger.e('后端创建订单失败: ${response?.message}');
+        if (context.mounted) _showSnackBar(L10n.of(context)!.createOrderError);
+      }
+    } catch (e) {
+      _logger.e(e.toString());
+    } finally {
+      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+    }
+  }*/
+  Future<void> _handleFPayAlipay(BuildContext context, PaymentMethod payment) async {
+    final registerData = buildRegisterData();
+
+    // 灵活组合：支付宝支付 + 注册业务流程
+    final payCtx = PaymentContext(
+      strategy: AliPayHKStrategy(),
+      handler: UserRegisterHandler(),
+    );
+
+    await payCtx.pay(context, payment, registerData);
+  }
+  // 处理支付逻辑
+  Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async {
+
+    // 1. 获取用户选择的计划数据
+    final registerData = buildRegisterData();
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(color: Colors.white),
+                  const SizedBox(height: 15),
+                  Text(
+                    L10n.of(context)!.jumpPaymentPage,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      // 请求后端 PayPalController@createPayment
+      final response =
+          await Api().post(path: '${payment.path}', payload: registerData);
 
       if (response?.success ?? false) {
         final data = response!.data!;
@@ -457,16 +555,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   Future<void> _handlePayMe(BuildContext context, PaymentMethod payment) async {
-    String countryCode = _phoneNumber.countryCode;
-    String number = _phoneNumber.number;
-    final Map<String, String> registerData = {
-      'phone': widget.phone.number,
-      'countryCode': widget.phone.countryCode,
-      'type': _selectPlan.type.get(AppLocalization.currentLocale!),
-      'price': _selectPlan.price.toString(),
-      'referral_country': countryCode,
-      'referral_number': number
-    };
+    final  registerData = buildRegisterData();
     try {
       showDialog(
         context: context,
@@ -498,7 +587,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // context.loaderOverlay.show();
       final response =
-          await Api().post(path: '/api/${payment.path}', queries: registerData);
+          await Api().post(path: '/api/${payment.path}', payload: registerData);
 // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       if (response?.success ?? false) {
@@ -567,17 +656,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   Future<void> _handleAliPay(BuildContext context, PaymentMethod payment) async {
-    String countryCode = _phoneNumber.countryCode;
-    String number = _phoneNumber.number;
-    int price  = dotenv.env['ENV'] == 'development' ? 1 : _selectPlan.price;
-    final Map<String, dynamic> registerData = {
-      'phone': widget.phone.number,
-      'countryCode': widget.phone.countryCode,
-      'type': _selectPlan.type.get(AppLocalization.currentLocale!),
-      'price': price,
-      'referral_country': countryCode,
-      'referral_number': number
-    };
+    final Map<String, dynamic> registerData = buildRegisterData();
     try {
       showDialog(
         context: context,
@@ -622,11 +701,13 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
         if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
         print(data);
-
-        const _channel = MethodChannel('UnipayChannel');
-        await _channel.invokeMethod("payAliPayMiniPro", {"data": data});
-        String orderId = res!['order_id'];
-        _verifyPaymentStatus(orderId);
+        final result = await _startAliPay(data);
+        if(result == 'success'){
+          String orderId = res!['order_id'];
+          _verifyPaymentStatus(orderId);
+        }else if(result == 'cancel'){
+          if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
+        }
       }
 
     } catch (e) {
@@ -634,7 +715,39 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       _logger.e(e.toString());
     }
   }
+  Future<String> _startAliPay(String orderString) async {
+    final completer = Completer<String>();
 
+    late StreamSubscription sub;
+    // 监听支付宝支付返回
+    sub = PaymentManager.instance.stream.listen((data) {
+      Uri deepLink = data['uri'];
+      if(deepLink.scheme == 'jbjalipaymini' && deepLink.host == 'backfromalipay'){
+        Map<String, String> queryParams = deepLink.queryParameters;
+
+        List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
+        int errCode = int.parse(queryParams['errCode']!);
+        if (codeArray.contains(errCode)) {
+          _logger.d('errCode: $errCode');
+          String? errStr = queryParams['errStr'];
+          if(errCode == 1000) {
+            completer.complete('cancel');
+          } else {
+            completer.complete('error');
+          }
+        }else{
+          completer.complete('success');
+        }
+      }
+      sub.cancel();
+    });
+
+    // 调用支付宝 SDK
+    const _channel = MethodChannel('UnipayChannel');
+    await _channel.invokeMethod("payAliPayMiniPro", {"data": orderString});
+
+    return completer.future;
+  }
   void _verifyPaymentStatus(String orderId) {
     context.loaderOverlay.show(
       widgetBuilder: (progress) => Center(

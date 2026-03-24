@@ -7,14 +7,17 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/order_type.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -346,15 +349,24 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   }
 
   Future<void> _handleConcat(BuildContext context, MysteryOrder order) async{
-    final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
-    if(!context.mounted) return;
-    Navigator.of(context).push(
-        MaterialPageRoute(
-            builder: (_) => OrderChatScreen(
-              type: OrderType.mystery,
-              orderId: payment?.orderId ?? '',
-              partner: order.owner!,
-            )));
+    final user =getIt.get<User>();
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: order.owner!.id,
+        applicantId: order.applicantId,
+        dealId: order.mysteryId,
+        type: OrderType.mystery.name);
+    if (context.mounted) {
+      context.loaderOverlay.hide();
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: conversation?.uuid,
+            type: OrderType.mystery,
+            dealId: order.mysteryId,
+            partner: order.applicant!,
+            isOwner: user.id == order.owner!.id,
+          )));
+    }
 
   }
 }

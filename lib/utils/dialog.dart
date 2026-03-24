@@ -24,6 +24,7 @@ import '../main.dart';
 import '../models/app_language.dart';
 import '../models/cancellation.dart';
 import '../models/mystery_deal.dart';
+import '../models/mystery_not_complete.dart';
 import '../models/mystery_order.dart';
 import '../models/mystery_payment.dart';
 import '../models/not_completed.dart';
@@ -56,6 +57,7 @@ import '../screens/user_profile/mystery_deal_record/cancel_mystery_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_all_record.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_not_complete_screen.dart';
+import '../screens/user_profile/mystery_deal_record/mystery_reply_screen.dart';
 import '../screens/user_profile/mystery_deal_record/waiting_mystery_screen.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
@@ -2801,6 +2803,89 @@ void replyCsDialog({
     ],
   );
 }
+void replyMysteryCsDialog({
+  required BuildContext context,
+  required MysteryOrder order,
+  required Partner partner,
+  required bool isOwner,
+  required MysteryDeal deal
+}) {
+  Dialogs.materialDialog(
+    context: context,
+    title: L10n.of(context)!.customerService,
+    msg: L10n.of(context)!.requestCsTip,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                L10n.of(context)!.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              onPressed: () async {
+                final res = await MysteryNotComplete.requestCustomerSupport(
+                  orderId:order.id,
+                );
+                if(context.mounted && res != null ){
+                  Navigator.of(context).pop();
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => MysteryReplyScreen(
+                        order: order,
+                        partner: partner,
+                        deal: deal,
+                        notCompleted: res,
+                        isOwner: isOwner,
+                      ),
+                    ),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.primary,
+              ),
+              child: Text(
+                L10n.of(context)!.confirmSubmit,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+        ],
+      )
+    ],
+  );
+}
 
 void userDeclinedCsDialog({
   required BuildContext context,
@@ -2808,7 +2893,7 @@ void userDeclinedCsDialog({
   Dialogs.materialDialog(
     context: context,
     title: L10n.of(context)!.contactCs2,
-    msg: '申請客服重新審核此賬戶。請注意，在過程中客服會與您聯繫。',
+    msg: L10n.of(context)!.contactCs2Tip,
     titleStyle: const TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w600,

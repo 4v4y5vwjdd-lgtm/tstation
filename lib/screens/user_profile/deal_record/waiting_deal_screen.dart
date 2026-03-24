@@ -4,6 +4,7 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:flutter_countdown_timer/index.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:url_launcher/url_launcher.dart' as broswer;
 
@@ -11,6 +12,7 @@ import '../../../config/definition.dart';
 import '../../../enums/order_type.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
@@ -18,6 +20,7 @@ import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
@@ -42,6 +45,7 @@ class WaitingDealScreen extends StatefulWidget {
   final bool isOwner;
   final bool enableReminder;
   final Payment? payment;
+
   const WaitingDealScreen({
     super.key,
     required this.order,
@@ -73,13 +77,15 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
   final User user = GetIt.instance.get<User>();
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
-    List<PopupMenuEntry<dynamic>> buttons =  widget.enableReminder
+    List<PopupMenuEntry<dynamic>> buttons = widget.enableReminder
         ? [
             PopupMenuItem(
               value: 0,
               onTap: () async {
-                await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
-                  if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
+                await Order.getDealById(context: context, ids: widget.order.id)
+                    .then((deal) async {
+                  if ((deal as Order).statusId == 14 &&
+                      deal.acceptStatusId == 22) {
                     await Order.finishDealreminder(id: deal.id).then(
                       (res) => genericDialog(
                         context: context,
@@ -88,7 +94,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       ),
                     );
                   } else if (deal.acceptStatusId == 32) {
-                    NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
+                    NotCompleted? notCompleted =
+                        await Order.fetchNotCompleted(id: deal.id);
                     if (!mounted) return;
                     genericDialog(
                       context: context,
@@ -211,7 +218,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               onTap: widget.isOwner
                   ? () async {
                       final GlobalKey formKey = GlobalKey<FormState>();
-                      await Order.getDealById(context: context, ids: widget.order.id).then((deal) {
+                      await Order.getDealById(
+                              context: context, ids: widget.order.id)
+                          .then((deal) {
                         if ((deal as Order).acceptStatusId == null) {
                           genericDialog(
                             context: context,
@@ -230,7 +239,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                   .then((value) {
                                 Navigator.of(context).pushAndRemoveUntil(
                                   MaterialPageRoute(
-                                    builder: (context) => const DealAppLayout(index: 4),
+                                    builder: (context) =>
+                                        const DealAppLayout(index: 4),
                                   ),
                                   (route) => false,
                                 );
@@ -252,7 +262,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                       ? () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => DoerFinishScreen(id: widget.order.id),
+                              builder: (context) =>
+                                  DoerFinishScreen(id: widget.order.id),
                             ),
                           );
                         }
@@ -279,19 +290,31 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
               ),
             ),
           ];
-    buttons.add(const PopupMenuDivider(
-      height: 0,
-    ),);
+    buttons.add(
+      const PopupMenuDivider(
+        height: 0,
+      ),
+    );
     buttons.add(PopupMenuItem(
       value: 3,
-      onTap: (){
-        Navigator.of(context).push(
-            MaterialPageRoute(
-                builder: (_) => OrderChatScreen(
-                  type: OrderType.deal,
-                  orderId: widget.payment?.orderId ?? '',
-                  partner: widget.partner,
-                )));
+      onTap: () async {
+        context.loaderOverlay.show();
+        final conversation = await ChatConversation.getChatConversation(
+            ownerId: widget.order.owner!.id,
+            applicantId: widget.partner.id,
+            dealId: widget.order.id,
+            type: OrderType.deal.name);
+        if (mounted) {
+          context.loaderOverlay.hide();
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => OrderChatScreen(
+                    conversationUuid: conversation?.uuid,
+                    type: OrderType.deal,
+                    dealId: widget.order.id,
+                    partner: widget.partner,
+                    isOwner: widget.isOwner,
+                  )));
+        }
       },
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
@@ -311,7 +334,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
 
   @override
   void initState() {
-    endTime = (widget.order.startTime!.millisecondsSinceEpoch + (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
+    endTime = (widget.order.startTime!.millisecondsSinceEpoch +
+        (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.paymentId;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
@@ -373,7 +397,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
             },
           ),
           title: Text(
-            widget.isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+            widget.isOwner
+                ? L10n.of(context)!.postDeal
+                : L10n.of(context)!.doDeal,
             style: const TextStyle(
               fontSize: 18.0,
               color: Colors.white,
@@ -396,179 +422,207 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                     child: Column(
                       children: [
                         LayoutBox(
-                          title: widget.isOwner ? widget.order.statusName : widget.order.acceptStatusName,
+                          title: widget.isOwner
+                              ? widget.order.statusName
+                              : widget.order.acceptStatusName,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                             child: Row(
                               children: [
-                                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Row(
+                                Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        '${L10n.of(context)!.transactionNumber}: ',
-                                        style: TextStyle(
-                                          color: AppColor.title,
-                                          fontSize: 14,
-                                        ),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            '${L10n.of(context)!.transactionNumber}: ',
+                                            style: TextStyle(
+                                              color: AppColor.title,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          Text(
+                                            //  改为order_id
+                                            '${widget.payment?.orderId}',
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 14,
+                                              height: 1.4,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      Text(
-                                        //  改为order_id
-                                        '${widget.payment?.orderId}',
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 14,
-                                          height: 1.4,
+                                      if (widget.isOwner) ...[
+                                        const SizedBox(
+                                          height: 5,
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  if (widget.isOwner) ...[
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.paymentNumber}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          paymentId ?? '',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.paymentMethod}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          paymentMethod ?? '',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.paymentTime}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          localTimezone(widget.payment?.paidAt) ?? paymentTime ?? '',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  ],
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '${L10n.of(context)!.startTime}: ',
-                                        style: TextStyle(
-                                          color: AppColor.title,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        localTimezone(widget.order.startTime) ?? '',
-                                        style: TextStyle(
-                                          color: AppColor.paragraph,
-                                          fontSize: 14,
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  if (widget.isOwner &&
-                                      widget.order.evident == null &&
-                                      widget.order.completedRemarks == null &&
-                                      widget.order.completeTime != null) ...[
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.finishTime}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          localTimezone(widget.order.completeTime)!,
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  ],
-                                  if (widget.order.acceptStatusId == 21) ...[
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Text(
-                                      widget.isOwner ? L10n.of(context)!.doerFinishTip : L10n.of(context)!.doerFinishTip2,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: AppColor.secondary,
-                                      ),
-                                    )
-                                  ],
-                                  if (!widget.isOwner && widget.order.acceptStatusId == 21) ...[
-                                    DateTime.now().isBefore(DateTime.fromMillisecondsSinceEpoch(endTime!))
-                                        ? Padding(
-                                            padding: const EdgeInsets.only(top: 5.0),
-                                            child: SizedBox(
-                                              width: MediaQuery.of(context).size.width * 0.9,
-                                              child: Text(
-                                                L10n.of(context)!.finishTimeLimit(Global.settings['finish_time']),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor.secondary,
-                                                ),
-                                                maxLines: 2,
+                                        Row(
+                                          children: [
+                                            Text(
+                                              '${L10n.of(context)!.paymentNumber}: ',
+                                              style: TextStyle(
+                                                color: AppColor.title,
+                                                fontSize: 14,
                                               ),
                                             ),
-                                          )
-                                        : Container()
-                                  ],
-                                ])
+                                            Text(
+                                              paymentId ?? '',
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 14,
+                                                height: 1.4,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(
+                                          height: 5,
+                                        ),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              '${L10n.of(context)!.paymentMethod}: ',
+                                              style: TextStyle(
+                                                color: AppColor.title,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            Text(
+                                              paymentMethod ?? '',
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(
+                                          height: 5,
+                                        ),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              '${L10n.of(context)!.paymentTime}: ',
+                                              style: TextStyle(
+                                                color: AppColor.title,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            Text(
+                                              localTimezone(
+                                                      widget.payment?.paidAt) ??
+                                                  paymentTime ??
+                                                  '',
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 14,
+                                                height: 1.4,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      ],
+                                      const SizedBox(
+                                        height: 5,
+                                      ),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            '${L10n.of(context)!.startTime}: ',
+                                            style: TextStyle(
+                                              color: AppColor.title,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          Text(
+                                            localTimezone(
+                                                    widget.order.startTime) ??
+                                                '',
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 14,
+                                              height: 1.4,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (widget.isOwner &&
+                                          widget.order.evident == null &&
+                                          widget.order.completedRemarks ==
+                                              null &&
+                                          widget.order.completeTime !=
+                                              null) ...[
+                                        const SizedBox(
+                                          height: 5,
+                                        ),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              '${L10n.of(context)!.finishTime}: ',
+                                              style: TextStyle(
+                                                color: AppColor.title,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            Text(
+                                              localTimezone(
+                                                  widget.order.completeTime)!,
+                                              style: TextStyle(
+                                                color: AppColor.paragraph,
+                                                fontSize: 14,
+                                                height: 1.4,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      ],
+                                      if (widget.order.acceptStatusId ==
+                                          21) ...[
+                                        const SizedBox(
+                                          height: 5,
+                                        ),
+                                        Text(
+                                          widget.isOwner
+                                              ? L10n.of(context)!.doerFinishTip
+                                              : L10n.of(context)!
+                                                  .doerFinishTip2,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: AppColor.secondary,
+                                          ),
+                                        )
+                                      ],
+                                      if (!widget.isOwner &&
+                                          widget.order.acceptStatusId ==
+                                              21) ...[
+                                        DateTime.now().isBefore(DateTime
+                                                .fromMillisecondsSinceEpoch(
+                                                    endTime!))
+                                            ? Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5.0),
+                                                child: SizedBox(
+                                                  width: MediaQuery.of(context)
+                                                          .size
+                                                          .width *
+                                                      0.9,
+                                                  child: Text(
+                                                    L10n.of(context)!
+                                                        .finishTimeLimit(
+                                                            Global.settings[
+                                                                'finish_time']),
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      color: AppColor.secondary,
+                                                    ),
+                                                    maxLines: 2,
+                                                  ),
+                                                ),
+                                              )
+                                            : Container()
+                                      ],
+                                    ])
                               ],
                             ),
                           ),
@@ -576,7 +630,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                         const SizedBox(
                           height: 10,
                         ),
-                        if (widget.order.evident != null || widget.order.completedRemarks != null) ...[
+                        if (widget.order.evident != null ||
+                            widget.order.completedRemarks != null) ...[
                           LayoutBox(
                             title: L10n.of(context)!.completeDeal,
                             child: Padding(
@@ -594,7 +649,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         ),
                                       ),
                                       Text(
-                                        localTimezone(widget.order.completeTime) ?? '',
+                                        localTimezone(
+                                                widget.order.completeTime) ??
+                                            '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -609,7 +666,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     TextSpan(
                                       children: [
                                         TextSpan(
-                                          text: '${L10n.of(context)!.detailComment}: ',
+                                          text:
+                                              '${L10n.of(context)!.detailComment}: ',
                                           style: TextStyle(
                                             color: AppColor.title,
                                             fontSize: 14,
@@ -645,44 +703,60 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                         Navigator.of(context).push(
                                           PageRouteBuilder(
                                             opaque: false,
-                                            barrierColor: Colors.black.withOpacity(0.7),
-                                            pageBuilder: (context, animation, secondaryAnimation) => Stack(
+                                            barrierColor:
+                                                Colors.black.withOpacity(0.7),
+                                            pageBuilder: (context, animation,
+                                                    secondaryAnimation) =>
+                                                Stack(
                                               children: [
-
                                                 PhotoView.customChild(
-                                                  backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-                                                  minScale: 0.7,
-                                                  maxScale: 3.5,
-                                                  child: Stack(
-                                                    children: [
-                                                      GestureDetector(
-                                                        onTap: () => Navigator.of(context).pop(),
-                                                        child: Container(color: Colors.transparent),
-                                                      ),
-                                                      Center(
-                                                        child: Image.network(
-                                                          widget.order.evident.toString(),
+                                                    backgroundDecoration:
+                                                        const BoxDecoration(
+                                                            color: Colors
+                                                                .transparent),
+                                                    minScale: 0.7,
+                                                    maxScale: 3.5,
+                                                    child: Stack(
+                                                      children: [
+                                                        GestureDetector(
+                                                          onTap: () =>
+                                                              Navigator.of(
+                                                                      context)
+                                                                  .pop(),
+                                                          child: Container(
+                                                              color: Colors
+                                                                  .transparent),
                                                         ),
-                                                      ),
-                                                    ],
-                                                  )
-                                                ),
+                                                        Center(
+                                                          child: appImage(
+                                                            widget.order.evident
+                                                                .toString(),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    )),
                                                 Positioned(
                                                   top: 20,
                                                   right: 10,
                                                   child: TextButton(
-                                                    onPressed: () {
-                                                      Navigator.of(context).pop();
-                                                    },
-                                                    style: TextButton.styleFrom(
-                                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                      minimumSize: const Size(0, 0),
-                                                    ),
-                                                    child: SafeArea(child: const Icon(
-                                                      Icons.close,
-                                                      color: Colors.white,
-                                                    ),)
-                                                  ),
+                                                      onPressed: () {
+                                                        Navigator.of(context)
+                                                            .pop();
+                                                      },
+                                                      style:
+                                                          TextButton.styleFrom(
+                                                        tapTargetSize:
+                                                            MaterialTapTargetSize
+                                                                .shrinkWrap,
+                                                        minimumSize:
+                                                            const Size(0, 0),
+                                                      ),
+                                                      child: SafeArea(
+                                                        child: const Icon(
+                                                          Icons.close,
+                                                          color: Colors.white,
+                                                        ),
+                                                      )),
                                                 )
                                               ],
                                             ),
@@ -697,9 +771,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                             color: Colors.grey,
                                             width: 1.0,
                                           ),
-                                          borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                                          borderRadius: const BorderRadius.all(
+                                              Radius.circular(8.0)),
                                           image: DecorationImage(
-                                            image: NetworkImage(widget.order.evident.toString()),
+                                            image: appNetworkImage(widget
+                                                .order.evident
+                                                .toString()),
                                             fit: BoxFit.cover,
                                           ),
                                         ),
@@ -722,7 +799,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(order: widget.order),
+                                  builder: (context) =>
+                                      ViewOrderScreen(order: widget.order),
                                 ),
                               );
                             },
@@ -1006,15 +1084,20 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             elevation: 0,
                             highlightElevation: 0,
                             backgroundColor: AppColor.primary.withOpacity(0.7),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(5)),
                             label: Text(
                               L10n.of(context)!.remindConfirm,
                               style: const TextStyle(color: Colors.white),
                             ),
                             onPressed: () async {
-                              await Order.getDealById(context: context, ids: widget.order.id).then((deal) async {
-                                if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
-                                  await Order.finishDealreminder(id: deal.id).then(
+                              await Order.getDealById(
+                                      context: context, ids: widget.order.id)
+                                  .then((deal) async {
+                                if ((deal as Order).statusId == 14 &&
+                                    deal.acceptStatusId == 22) {
+                                  await Order.finishDealreminder(id: deal.id)
+                                      .then(
                                     (res) => genericDialog(
                                       context: context,
                                       title: L10n.of(context)!.reminded,
@@ -1022,7 +1105,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                                     ),
                                   );
                                 } else if (deal.acceptStatusId == 32) {
-                                  NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
+                                  NotCompleted? notCompleted =
+                                      await Order.fetchNotCompleted(
+                                          id: deal.id);
                                   if (!context.mounted) return;
                                   genericDialog(
                                     context: context,
@@ -1074,7 +1159,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             elevation: 0,
                             highlightElevation: 0,
                             backgroundColor: AppColor.primary.withOpacity(0.7),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(5)),
                             label: Text(
                               L10n.of(context)!.done,
                               style: const TextStyle(
@@ -1097,26 +1183,33 @@ class _WaitingDealScreenState extends State<WaitingDealScreen> {
                             onEnd: () {
                               countdownEnded = true;
                             },
-                            widgetBuilder: (context, time) => FloatingActionButton.extended(
+                            widgetBuilder: (context, time) =>
+                                FloatingActionButton.extended(
                               // Disable scaling animation
                               heroTag: null,
                               elevation: 0,
                               highlightElevation: 0,
-                              backgroundColor: time == null ? AppColor.primary : AppColor.paragraph.withOpacity(0.2),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                              backgroundColor: time == null
+                                  ? AppColor.primary
+                                  : AppColor.paragraph.withOpacity(0.2),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(5)),
                               label: Text(
                                 time == null
                                     ? L10n.of(context)!.completeDeal
                                     : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
                                 style: TextStyle(
-                                  color: time == null ? Colors.white : AppColor.paragraph.withOpacity(0.5),
+                                  color: time == null
+                                      ? Colors.white
+                                      : AppColor.paragraph.withOpacity(0.5),
                                 ),
                               ),
                               onPressed: () async {
                                 if (time == null) {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => DoerFinishScreen(id: widget.order.id),
+                                      builder: (context) =>
+                                          DoerFinishScreen(id: widget.order.id),
                                     ),
                                   );
                                 }
