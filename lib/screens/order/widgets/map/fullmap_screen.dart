@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -172,8 +169,8 @@ class FullMapScreenState extends State<FullMapScreen> {
                   target: LatLng(widget.order.address!.latitude!, widget.order.address!.longitude!),
                   zoom: 15.0,
                 ),
-                myLocationEnabled: false,
-                myLocationButtonEnabled: false,
+                myLocationEnabled: true,
+                myLocationButtonEnabled: true,
                 zoomControlsEnabled: true,
                 scrollGesturesEnabled: true,
                 markers: _markers.values.toSet(),
@@ -293,37 +290,5 @@ class FullMapScreenState extends State<FullMapScreen> {
   Future<void> _generateMarkers() async {
     _markers['1'] = widget.orderMarker;
     setState(() {});
-    try {
-      final currentposition = await getCurrentPosition();
-
-      if (!mounted) return;
-      Map<String, dynamic> data = {
-        'id': '2',
-        'position': LatLng(currentposition!.latitude, currentposition.longitude),
-        'assetPath': 'assets/images/myicon.png',
-        'infoWindow': InfoWindow(title: L10n.of(context)!.yourLocation)
-      };
-
-      Uint8List markerIconBytes = await getBytesFromAsset(data['assetPath'], 80);
-      BitmapDescriptor markerIcon = BitmapDescriptor.fromBytes(markerIconBytes);
-
-      _markers['2'] = Marker(
-        markerId: const MarkerId('2'),
-        position: data['position'],
-        infoWindow: data['infoWindow'],
-        icon: markerIcon,
-        zIndex: 1,
-      );
-      setState(() {});
-    } on LocationServiceDisabledException {
-      if (mounted) locationServiceDisabledDialog(context);
-    }
-  }
-
-  Future<Uint8List> getBytesFromAsset(String path, int width) async {
-    ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: width);
-    ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
   }
 }

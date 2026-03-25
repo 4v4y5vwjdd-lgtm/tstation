@@ -212,6 +212,8 @@
   "searchResult": "搜寻结果",
   "application": "{count, plural, =1 {1 个申请} other {{count} 个申请}}",
   "view": "查看",
+  "viewCurrentAreaOrders": "查看当前区域订单",
+  "currentAreaOrders": "当前区域订单",
   "total": "总共",
   "acceptApplication": "接受申请",
   "chosenDoer": "你选的接单者",

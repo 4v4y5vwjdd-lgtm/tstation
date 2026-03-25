@@ -201,8 +201,8 @@ class User {
       dob = userData['dob'];
       showAge = userData['show_age'] == 1;
       email = userData['email'];
-      phoneCountryCode = userData['phone']['country'];
-      phoneNumber = userData['phone']['number'];
+      phoneCountryCode = userData['isd_code']?.toString().trim() ?? '';
+      phoneNumber = userData['phone']?.toString().trim() ?? '';
       description = userData['des'];
       avatar = userData['photo_url'];
       hasPassword = userData['has_password'];

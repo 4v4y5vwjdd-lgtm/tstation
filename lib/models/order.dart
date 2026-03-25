@@ -273,6 +273,23 @@ class Order {
     );
   }
 
+  /// 为地图一次拉取当前筛选下所有带地址的订单（后端 for_map=1，单次最多 500 条）
+  static Future<List<Order>> searchForMap({Map<String, String?>? query}) async {
+    final q = Map<String, String?>.from(query ?? {});
+    q['for_map'] = '1';
+    q['page_size'] = '500';
+    q.remove('page');
+    var res = await Api().get(path: '/api/order', queries: q);
+    if (res == null) return [];
+    final list = res.data!['deals']?['data'] as List<dynamic>?;
+    if (list == null) return [];
+    final orders = [for (var o in list) Order.fromJson(o as Map<String, dynamic>)];
+    return orders
+        .where((o) =>
+            o.address?.latitude != null && o.address?.longitude != null)
+        .toList();
+  }
+
   static Future<Order?> viewDeal({
     required BuildContext context,
     required Order order,

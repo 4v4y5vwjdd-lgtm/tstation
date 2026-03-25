@@ -212,6 +212,8 @@
   "filter": "Filter",
   "application": "{count, plural, =1 {1 application} other {{count} applications}}",
   "view": "View ",
+  "viewCurrentAreaOrders": "View current area orders",
+  "currentAreaOrders": "Current area orders",
   "total": "Total",
   "acceptApplication": "Accept Application",
   "chosenDoer": "Chosen doer",

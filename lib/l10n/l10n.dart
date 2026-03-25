@@ -1326,6 +1326,18 @@ abstract class L10n {
   /// **'View '**
   String get view;
 
+  /// No description provided for @viewCurrentAreaOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'View current area orders'**
+  String get viewCurrentAreaOrders;
+
+  /// No description provided for @currentAreaOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Current area orders'**
+  String get currentAreaOrders;
+
   /// No description provided for @total.
   ///
   /// In en, this message translates to:
