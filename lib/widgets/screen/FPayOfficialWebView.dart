@@ -39,7 +39,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                     url.replaceFirst('intent://', 'alipays://')
                         .split('#Intent')[0]
                 );
-                final alipaysUri = Uri.parse('alipays://platformapi/startApp?' + uri.query);
+                final alipaysUri = Uri.parse('alipays://platformapi/startApp?${uri.query}');
 
                 if (await canLaunchUrl(alipaysUri)) {
                   await launchUrl(alipaysUri, mode: LaunchMode.externalApplication);
@@ -53,7 +53,8 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
               }
               return NavigationDecision.prevent;
             }
-            if (url.startsWith('alipayhk') || url.startsWith('alipays://')) {
+            // AliPay HK
+            if (url.startsWith('alipayhk')) {
               try {
                 final Uri uri = Uri.parse(url);
                 

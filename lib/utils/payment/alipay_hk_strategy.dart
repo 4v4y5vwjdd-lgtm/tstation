@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../main.dart';
 import '../../models/payment_method.dart';
 import '../../services/api.dart';
 import '../../widgets/screen/FPayOfficialWebView.dart';
@@ -23,11 +23,13 @@ class AliPayHKStrategy implements PaymentStrategy {
   }
 
   @override
-  Future<String?> jumpToPay(BuildContext context,
+  Future<String?> jumpToPay(
       Map<String, dynamic> payData) async {
+    final context = navigatorKey.currentContext;
+    if(context == null) return null;
     final html = payData['html'];
     if (html == null) return null;
-    final res = await Navigator.of(context).push(
+    final res = await Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (context) =>
             FPayOfficialWebView(htmlContent: html,),
@@ -37,7 +39,7 @@ class AliPayHKStrategy implements PaymentStrategy {
   }
 
   @override
-  Future<bool> verifyPayment(BuildContext context,
+  Future<bool> verifyPayment(
       Map<String, dynamic> payData) async {
     final String orderId = payData['order_id']?.toString() ?? '';
     if (orderId.isEmpty) return false;

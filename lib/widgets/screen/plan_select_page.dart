@@ -25,15 +25,15 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/misc.dart';
 import '../../utils/payment/alipay_hk_strategy.dart';
+import '../../utils/payment/credit_card_strategy.dart';
 import '../../utils/payment/payment_context.dart';
+import '../../utils/payment/paypal_strategy.dart';
 import '../../utils/payment/user_register_handler.dart';
 import '../../utils/payment_manager.dart';
 import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
-import 'FPayOfficialWebView.dart';
 import 'otp_input_screen.dart';
 import 'payment_me_screen.dart';
-import 'paypal_payment_screen.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 
@@ -372,6 +372,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               _handlePayMe(otpContext, payment);
             }else if(payment.id == 7){
               _handleFPayAlipay(otpContext, payment);
+            }else if(payment.id == 8){
+              _handleFPayCNP(otpContext, payment);
             }
           },
         ),
@@ -392,81 +394,17 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       'member_type': _selectPlan.id
     };
   }
-  /*Future<void> _handleFPayAlipay(BuildContext context, PaymentMethod payment) async {
-
-    // 1. 获取用户选择的计划数据
+  Future<void> _handleFPayCNP(BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
 
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => PopScope(
-          canPop: false,
-          child: Center(
-            child: Material(
-              color: Colors.transparent,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircularProgressIndicator(color: Colors.white),
-                  const SizedBox(height: 15),
-                  Text(
-                    L10n.of(context)!.jumpPaymentPage,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      // 请求后端 PayPalController@createPayment
-      final response =
-      await Api().post(path: '${payment.path}', payload: registerData);
+    // 灵活组合：支付宝支付 + 注册业务流程
+    final payCtx = PaymentContext(
+      strategy: CreditCardStrategy(),
+      handler: UserRegisterHandler(),
+    );
 
-      if (response?.success ?? false) {
-        final data = response!.data!;
-        final String? html = data['html'];
-        _logger.d(html);
-
-        if (html != null) {
-          if (!context.mounted) {
-            _logger.e('context is NULL ');
-            return;
-
-          }
-          if (context.mounted) context.loaderOverlay.hide();
-          final res = await Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) =>
-                  FPayOfficialWebView(htmlContent: html,),
-            ),
-          );
-          // 支付成功, 去后端查询是否成功,防止网络问题.
-          if (res == 'success') {
-            // _verifyPaymentStatus("orderId!");
-            _logger.i('success');
-          } else if (res == 'cancel') {
-            if (context.mounted)
-              AppToast.alert(L10n.of(context)!.paymentCancel);
-          }
-        }
-      } else {
-        _logger.e('后端创建订单失败: ${response?.message}');
-        if (context.mounted) _showSnackBar(L10n.of(context)!.createOrderError);
-      }
-    } catch (e) {
-      _logger.e(e.toString());
-    } finally {
-      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-    }
-  }*/
+    await payCtx.pay(context, payment, registerData);
+  }
   Future<void> _handleFPayAlipay(BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
 
@@ -478,80 +416,16 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     await payCtx.pay(context, payment, registerData);
   }
-  // 处理支付逻辑
-  Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async {
 
-    // 1. 获取用户选择的计划数据
+  Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async{
     final registerData = buildRegisterData();
 
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => PopScope(
-          canPop: false,
-          child: Center(
-            child: Material(
-              color: Colors.transparent,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircularProgressIndicator(color: Colors.white),
-                  const SizedBox(height: 15),
-                  Text(
-                    L10n.of(context)!.jumpPaymentPage,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      // 请求后端 PayPalController@createPayment
-      final response =
-          await Api().post(path: '${payment.path}', payload: registerData);
+    final payCtx = PaymentContext(
+      strategy: PayPalStrategy(),
+      handler: UserRegisterHandler(),
+    );
 
-      if (response?.success ?? false) {
-        final data = response!.data!;
-        final String? approvalUrl = data['approval_url'];
-        final String? orderId = data['order_id'];
-        _logger.d('url: $approvalUrl');
-
-        if (approvalUrl != null) {
-          if (!context.mounted) {
-            _logger.e('context is NULL ');
-            return;
-          }
-          if (context.mounted) context.loaderOverlay.hide();
-          final res = await Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) =>
-                  PayPalPaymentScreen(approvalUrl: approvalUrl),
-            ),
-          );
-          // 支付成功, 去后端查询是否成功,防止网络问题.
-          if (res == 'success') {
-            _verifyPaymentStatus(orderId!);
-          } else if (res == 'cancel') {
-            if (context.mounted)
-              AppToast.alert(L10n.of(context)!.paymentCancel);
-          }
-        }
-      } else {
-        _logger.e('后端创建订单失败: ${response?.message}');
-        if (context.mounted) _showSnackBar(L10n.of(context)!.createOrderError);
-      }
-    } catch (e) {
-      _logger.e(e.toString());
-    } finally {
-      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-    }
+    await payCtx.pay(context, payment, registerData);
   }
 
   Future<void> _handlePayMe(BuildContext context, PaymentMethod payment) async {
@@ -601,28 +475,10 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             _logger.e('context is NULL ');
             return;
           }
-          // Uri uri = Uri.parse(approvalUrl);
-          // _logger.i(uri);
-          /*if (await canLaunchUrl(uri)) {
-            await launchUrl(uri, mode: LaunchMode.externalApplication);
 
-            // 5. 重要：因为跳出了 App，我们无法像 WebView 那样监听返回
-            // 所以这里直接进入轮询状态，检查后端订单是否变为“已支付”
-            _verifyPaymentStatus(orderId!);
-          } else {
-            AppToast.alert("Could not launch PayMe. Please ensure the App is installed.");
-          }*/
 
-          // if (context.mounted) context.loaderOverlay.hide();
+
           if (kIsWeb) {
-           /* if (!context.mounted) return;
-            _logger.d('后端创建订单失败: ${response?.message}');
-            final res = await Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => PayMeQrPage(approvalUrl: approvalUrl, orderId: orderId!,),
-              ),
-            );*/
-
             launchUrl(
               Uri.parse(approvalUrl),
               webOnlyWindowName: '_self',
