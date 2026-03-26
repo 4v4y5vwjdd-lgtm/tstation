@@ -177,7 +177,9 @@ void twoBtnDialog({
         height: 35,
         child: ElevatedButton(
           onPressed: () async {
+            Navigator.of(context).pop();
             onSubmit?.call();
+
           },
           style: ElevatedButton.styleFrom(
             elevation: 0,
