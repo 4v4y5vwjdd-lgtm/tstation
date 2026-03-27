@@ -32,7 +32,6 @@ Future<File> networkImageToTempFile(
       url,
       headers: getImageHeaders(),
     );
-
     if (response.statusCode != 200) {
       throw Exception(
           'Image download failed: ${response.statusCode}');

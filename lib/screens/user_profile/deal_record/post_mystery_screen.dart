@@ -728,7 +728,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           context.loaderOverlay.show();
                   final conversation =
                       await ChatConversation.getChatConversation(
-                          ownerId: order.owner!.id,
+                          ownerId: user.id!,
                           applicantId: order.applicantId,
                           dealId: order.mysteryId,
                           type: OrderType.mystery.name);
@@ -741,7 +741,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       type: OrderType.mystery,
                       dealId: order.mysteryId,
                       partner: order.applicant!,
-                      isOwner: user.id == order.owner!.id,
+                      isOwner: true,
                     )));
         }, color: AppColor.primary, isOutlined: false,)
             : CustomDealButton(

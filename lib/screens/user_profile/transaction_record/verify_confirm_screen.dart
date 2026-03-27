@@ -7,6 +7,7 @@ import 'package:logger/logger.dart';
 import 'package:path/path.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/user_verify_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../models/user_verify_data.dart';
@@ -56,7 +57,7 @@ class VerifyConfirmScreen extends StatelessWidget {
                    alignment: Alignment.center,
                    child: Text(
                      errorMessage == null
-                        ? user.kyc
+                        ? user.kyc == UserVerifyStatus.pending
                             ? L10n.of(context)!.auditingTip
                             : L10n.of(context)!.reviewYourData
                         : errorMessage!,
@@ -102,7 +103,7 @@ class VerifyConfirmScreen extends StatelessWidget {
 
                 _imageCard(context),
 
-                if(model.status != 'confirmed' && !user.kyc)...[
+                if(model.status != 'confirmed' && !(user.kyc == UserVerifyStatus.pending))...[
                   const SizedBox(height: 20),
                   InkWell(
                     onTap: () => returnEdit != null ? returnEdit!() : Navigator.pop(context),
@@ -124,7 +125,7 @@ class VerifyConfirmScreen extends StatelessWidget {
           ),
 
           /// 底部固定按钮
-          if(!user.kyc && errorMessage == null)
+          if(!(user.kyc == UserVerifyStatus.pending) && errorMessage == null)
               _bottomButton(context),
         ],
       ),

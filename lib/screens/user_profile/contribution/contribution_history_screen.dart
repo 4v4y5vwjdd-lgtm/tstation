@@ -304,7 +304,7 @@ class _ContributionHistoryScreenState
               ),
               const SizedBox(width: 10),
               Text(
-                '10000',
+                 currency.format(_user.cvBalance),
                 style: const TextStyle(
                     fontWeight: FontWeight.w600, fontSize: 18),
               ),

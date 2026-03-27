@@ -25,6 +25,12 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
 
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: (request) {
+          _logger.d(request.url);
+          return NavigationDecision.navigate;
+        },
+      ))
       ..loadRequest(Uri.parse(widget.approvalUrl));
   }
 

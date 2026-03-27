@@ -13,6 +13,7 @@ import '../../../../styles/color.dart';
 import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
 import '../../../models/cv_model.dart';
+import '../../../models/review.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../mystery_deal_record/cancelled_mystery_screen.dart';
 import 'contribution_history_screen.dart';
@@ -53,33 +54,39 @@ class CvRecord extends StatelessWidget {
         }else if(cv.bizType == bizTypeMystery){
           final user = GetIt.instance.get<User>();
           context.loaderOverlay.show();
-          final order = await MysteryOrderApi.getOrderById(orderId: cv.orderId!);
-          final status = MysteryOrderStatus.fromId(order.orderStatus!);
-          if(status == MysteryOrderStatus.cancel){
-            final res = await Future.wait([
-              MysteryPayment.fetchPaymentDetails(
-                orderId: order.id,
-              ),
-              Cancellation.fetchByOrderId(orderId: order.id)
-            ]);
-            MysteryPayment? payment =  res[0] as MysteryPayment?;
-            Cancellation? cancellation = res[1] as Cancellation?;
-            Refund? refund;
-            if(payment != null && payment.refundedId != null){
-              refund = await Refund.fetchRefund(id: payment.refundedId!);
+          try{
+            final order = await MysteryOrderApi.getOrderById(orderId: cv.orderId!);
+            final status = MysteryOrderStatus.fromId(order.orderStatus!);
+            if(status == MysteryOrderStatus.rate){
+              final res = await Future.wait([
+                MysteryPayment.fetchPaymentDetails(
+                  orderId: order.id,
+                ),
+                Cancellation.fetchByOrderId(orderId: order.id)
+              ]);
+              MysteryPayment? payment =  res[0] as MysteryPayment?;
+              Cancellation? cancellation = res[1] as Cancellation?;
+              Refund? refund;
+              if(payment != null && payment.refundedId != null){
+                refund = await Refund.fetchRefund(id: payment.refundedId!);
+              }
+              if (!context.mounted) return;
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => CancelledMysteryScreen(
+                    order: order,
+                    payment: payment,
+                    cancellation: cancellation!,
+                    userId: user.id!,
+                    refund: refund,),
+                ),
+              );
+              context.loaderOverlay.hide();
             }
-            if (!context.mounted) return;
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => CancelledMysteryScreen(
-                  order: order,
-                  payment: payment,
-                  cancellation: cancellation!,
-                  userId: user.id!,
-                  refund: refund,),
-              ),
-            );
-            context.loaderOverlay.hide();
+          }catch(e){
+
+          }finally{
+            if(context.mounted)context.loaderOverlay.hide();
           }
         }
       },

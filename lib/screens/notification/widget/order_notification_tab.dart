@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
@@ -25,6 +26,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../user_profile/deal_record/do_mystery_screen.dart';
@@ -154,16 +156,23 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
               itemBuilder: (context, index) {
                 final notification = _notifs[index];
                 if(!notification.mystery){
-                  final order = notification.order as Order;
-                  final bool hasImage = order.imageUrls.isNotEmpty;
-                  return NotificationLayout(
+                  if(notification.order == null) {
+                    return NotificationLayout(
                       title:  notification.text.get(AppLocalization.currentLocale!),
-                      subtitle: order.title,
-                      time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:  hasImage
-                      ? (order.thumbUrls.isEmpty
-                      ? order.imageUrls[0].toString()
-                      : order.thumbUrls[0].toString())
-                      : null, onTap: ()async{await handleDeal(context, notification, user);});
+                      subtitle: null,
+                      time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:null, onTap: ()async{await handleDeal(context, notification, user);});
+                  }else{
+                    final order = notification.order as Order;
+                    final bool hasImage = order.imageUrls.isNotEmpty;
+                    return NotificationLayout(
+                        title:  notification.text.get(AppLocalization.currentLocale!),
+                        subtitle: order.title,
+                        time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:  hasImage
+                        ? (order.thumbUrls.isEmpty
+                        ? order.imageUrls[0].toString()
+                        : order.thumbUrls[0].toString())
+                        : null, onTap: ()async{await handleDeal(context, notification, user);});
+                  }
                 }else{
                   final order = notification.order as MysteryOrder;
                   final bool hasImage = order.imageUrls.isNotEmpty;
@@ -174,7 +183,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
                       ? (order.thumbUrls.isEmpty
                       ? order.imageUrls[0].toString()
                       : order.thumbUrls[0].toString())
-                      : null, onTap: ()async{await (context, notification, user);});
+                      : null, onTap: ()async{await handleMystery(context, notification);});
                 }
               },
             ),

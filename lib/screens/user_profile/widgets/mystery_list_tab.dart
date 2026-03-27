@@ -363,8 +363,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             conversationUuid: conversation?.uuid,
             type: OrderType.mystery,
             dealId: order.mysteryId,
-            partner: order.applicant!,
-            isOwner: user.id == order.owner!.id,
+            partner: order.owner!,
+            isOwner: false,
           )));
     }
 

@@ -640,7 +640,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                         ],
                       ),
                     ),),
-                    CustomDealButton(text: '贡献值: ${currency.format(1000000)}', onPressed: (){
+                    CustomDealButton(text: '贡献值: ${currency.format(_user.cvBalance)}', onPressed: (){
                       pushScreen(context, ContributionHistoryScreen());
                     }, color: AppColor.secondary, isOutlined: false,)
                   ],

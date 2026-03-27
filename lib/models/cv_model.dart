@@ -64,7 +64,7 @@ class CVModel{
     final res = await Api().get(path: 'api/cv', queries: queries);
 
     if(res?.success ?? false){
-      getIt.get<Logger>().d(res!.data!['cvs']);
+      // getIt.get<Logger>().d(res!.data!['cvs']);
       return PaginatedData.fromDealResponse(
         res!.data!['cvs'],
         [

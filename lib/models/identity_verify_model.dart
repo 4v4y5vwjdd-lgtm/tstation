@@ -7,6 +7,7 @@ import '../config/definition.dart';
 import '../enums/user_verify_status.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../services/api.dart';
+import '../utils/misc.dart';
 
 class IdentityVerifyModel {
   // ── 表单字段 ──────────────────────────────────────────────────
@@ -39,7 +40,7 @@ class IdentityVerifyModel {
     this.selfieFile,
     this.idFrontFileName,
     this.selfieFileName,
-    this.status = UserVerifyStatus.draft,
+    this.status = UserVerifyStatus.pending,
     this.rejectedReason,
     this.reviewedAt,
     this.idFrontUrl,
@@ -53,18 +54,18 @@ class IdentityVerifyModel {
     return IdentityVerifyModel(
       idName: json['id_name'] as String,
       idNumber: json['id_number'] as String,
-      dateOfBirth: DateTime.parse(json['date_of_birth'] as String),
+      dateOfBirth:toUtc(json['date_of_birth'] as String),
       isMale: (json['gender'] as String) == 'M',
       email: json['email'] as String,
       idFrontFileName: json['id_front_file'] as String?,
       selfieFileName: json['selfie_file'] as String?,
       status: UserVerifyStatus.values.firstWhere(
             (e) => e.name == (json['status'] as String),
-        orElse: () => UserVerifyStatus.draft,
+        orElse: () => UserVerifyStatus.pending,
       ),
       rejectedReason: json['rejected_reason'] as String?,
       reviewedAt: json['reviewed_at'] != null
-          ? DateTime.parse(json['reviewed_at'] as String)
+          ? toUtc(json['reviewed_at'] as String)
           : null,
       idFrontUrl: json['id_front_url'],
       selfieUrl: json['selfie_url']
@@ -142,7 +143,6 @@ class IdentityVerifyModel {
   static Future<IdentityVerifyModel?> getLasterModel()async{
     final res = await Api().get(path: 'api/verify/identity');
     if(res?.success ?? false){
-      getIt.get<Logger>().d(res!.data!['identity']);
       return IdentityVerifyModel.fromJson(res!.data!['identity']);
     }
     getIt.get<Logger>().d(res?.message);

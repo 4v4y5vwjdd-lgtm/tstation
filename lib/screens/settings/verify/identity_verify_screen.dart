@@ -8,8 +8,10 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../enums/user_verify_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/identity_verify_model.dart';
+import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../order/widgets/titled_form_field.dart';
 
@@ -24,7 +26,7 @@ class IdentityVerifyScreen extends StatefulWidget {
 
   const IdentityVerifyScreen({
     super.key,
-    this.initialStatus = UserVerifyStatus.draft,
+    this.initialStatus = UserVerifyStatus.pending,
     this.model
   });
 
@@ -59,6 +61,28 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   File? _confirmedSelfie;
   List<File>? _confirmedImages;
 
+  // 在 _IdentityVerifyScreenState 类中添加以下逻辑
+
+// 统一获取当前显示的姓名
+  String get _currentName => _status == UserVerifyStatus.pendingConfirm
+      ? (_confirmedName ?? '')
+      : (_idNameCtrl.text.isNotEmpty ? _idNameCtrl.text : (widget.model?.idName ?? ''));
+
+// 统一获取出生日期 (解决 Null Check 报错的关键)
+  DateTime? get _currentDob => _status == UserVerifyStatus.pendingConfirm
+      ? _confirmedDob
+      : (_dateOfBirth ?? widget.model?.dateOfBirth);
+
+// 统一获取性别
+  bool get _currentIsMale => _status == UserVerifyStatus.pendingConfirm
+      ? (_confirmedIsMale ?? true)
+      : (_isMale);
+
+// 统一获取邮箱
+  String get _currentEmail => _status == UserVerifyStatus.pendingConfirm
+      ? (_confirmedEmail ?? '')
+      : (_emailCtrl.text.isNotEmpty ? _emailCtrl.text : (widget.model?.email ?? ''));
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +90,10 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     _idNameCtrl.text = widget.model?.idName ?? '';
     _idNumberCtrl.text = widget.model?.idNumber ?? '';
     _emailCtrl.text = widget.model?.email ?? '';
+
+    if (widget.model?.dateOfBirth != null) {
+      _dateOfBirth = widget.model!.dateOfBirth;
+    }
   }
 
   @override
@@ -126,7 +154,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     });
   }
 
-  void _onBackToEdit() => setState(() => _status = UserVerifyStatus.draft);
+  void _onBackToEdit() => setState(() => _status = UserVerifyStatus.pending);
 
   Future<void> _onConfirmSubmit() async {
     // TODO: 调用 API 提交
@@ -140,15 +168,22 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
         selfieFile: _selfieImage!.first
     );
     context.loaderOverlay.show();
-    final res = await model.identityVerify();
-    if(context.mounted)context.loaderOverlay.hide();
-    if(res){
-      setState(() => _status = UserVerifyStatus.pending);
+    try{
+      final res = await model.identityVerify();
+      if(res){
+        var user = getIt.get<User>();
+        user.kyc = UserVerifyStatus.verify;
+        setState(() => _status = UserVerifyStatus.verify);
+      }
+    }finally{
+      if(mounted)context.loaderOverlay.hide();
     }
+
+
   }
 
   void _onResubmit() => setState(() {
-    _status = UserVerifyStatus.draft;
+    _status = UserVerifyStatus.pending;
     _autoValidateMode = AutovalidateMode.disabled;
   });
 
@@ -190,7 +225,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     IconData icon;
     String text;
     switch (_status) {
-      case UserVerifyStatus.draft:
+      case UserVerifyStatus.pending:
         bg = Colors.blue.shade50;
         icon = Icons.edit_outlined;
         text = '请填写您的身份信息';
@@ -200,7 +235,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
         icon = Icons.preview_outlined;
         text = '请核对以下信息，确认无误后提交';
         break;
-      case UserVerifyStatus.pending:
+      case UserVerifyStatus.verify:
         bg = Colors.blue.shade50;
         icon = Icons.hourglass_empty_rounded;
         text = '身份信息已提交，等待管理员审核';
@@ -217,6 +252,12 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
             ? '审核未通过：${widget.model?.rejectedReason}'
             : '审核未通过，请重新填写';
         break;
+        default:
+          bg = Colors.red.shade50;
+          icon = Icons.cancel_outlined;
+          text = widget.model?.rejectedReason != null
+              ? '审核未通过：${widget.model?.rejectedReason}'
+              : '审核未通过，请重新填写';
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -250,12 +291,13 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
       ),
       padding: const EdgeInsets.all(20),
       child: switch (_status) {
-        UserVerifyStatus.draft ||
+        UserVerifyStatus.pending ||
         UserVerifyStatus.rejected ||
         UserVerifyStatus.confirmed =>
             _buildEditableForm(),
         UserVerifyStatus.pendingConfirm => _buildConfirmView(),
-        UserVerifyStatus.pending => _buildReadOnlyView(),
+        UserVerifyStatus.verify => _buildReadOnlyView(),
+      UserVerifyStatus.unknown => Container(),
       },
     );
   }
@@ -350,7 +392,10 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
             field: PhotoFormField(
               keyboardController: _keyboardController,
               thumbnails: null,
-              initialValues: null,
+              initialValues: widget.model != null ?{
+                'imageUrls': [widget.model?.idFrontUrl],
+                'imageNames': [widget.model?.idFrontFileName],
+              } : null,
               boxWidth: 120,
               boxHeight: 120,
               capacity: 1,
@@ -386,7 +431,10 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
             field: PhotoFormField(
               keyboardController: _keyboardController,
               thumbnails: null,
-              initialValues: null,
+              initialValues: widget.model != null ?{
+                'imageUrls':[ widget.model?.selfieUrl],
+                'imageNames':[ widget.model?.selfieFileName],
+              } : null,
               boxWidth: 120,
               boxHeight: 120,
               capacity: 1,
@@ -640,48 +688,35 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   // ─── 只读视图（pendingReview）──────────────────────────────
 
   Widget _buildReadOnlyView() {
-    final dobText =
-        '${widget.model!.dateOfBirth.year}年${widget.model!.dateOfBirth.month.toString().padLeft(2, '0')}月${widget.model!.dateOfBirth.day.toString().padLeft(2, '0')}日';
-
+    // 使用安全获取的日期
+    final dob = _currentDob;
+    final dobText = dob != null
+        ? '${dob.year}年${dob.month.toString().padLeft(2, '0')}月${dob.day.toString().padLeft(2, '0')}日'
+        : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildReadOnlyRow('姓名', widget.model!.idName),
-        _buildReadOnlyRow('证件号码', widget.model!.idNumber),
+        _buildReadOnlyRow('姓名', _currentName),
+        _buildReadOnlyRow('证件号码', _idNumberCtrl.text.isNotEmpty ? _idNumberCtrl.text : (widget.model?.idNumber ?? '')),
         _buildReadOnlyRow('出生日期', dobText),
-        _buildReadOnlyRow('性别', (widget.model!.isMale) ? '男' : '女'),
-        _buildReadOnlyRow('电子邮件', widget.model!.email),
+        _buildReadOnlyRow('性别', _currentIsMale ? '男' : '女'),
+        _buildReadOnlyRow('电子邮件', _currentEmail),
 
-        if (widget.model!.idFrontUrl != null) ...[
-          const Text('身份证正面',
-              style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w500)),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: appImage(widget.model!.idFrontUrl!,
-                width: 140, height: 100, fit: BoxFit.cover),
-          ),
-          const Divider(height: 24),
-        ],
+        // 身份证正面：区分本地文件和网络URL
+        _buildPhotoPreview(
+          label: '身份证正面',
+          localFile: _idFrontImage?.firstOrNull ?? _confirmedImages?.firstOrNull,
+          remoteUrl: widget.model?.idFrontUrl,
+        ),
 
-        if (widget.model!.selfieUrl != null) ...[
-          const Text('个人近照',
-              style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w500)),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child:  appImage(widget.model!.selfieUrl!,
-                width: 140, height: 100, fit: BoxFit.cover),
-          ),
-          const Divider(height: 24),
-        ],
+        // 个人近照：区分本地文件和网络URL
+        _buildPhotoPreview(
+          label: '个人近照',
+          localFile: _selfieImage?.firstOrNull ?? _confirmedSelfie,
+          remoteUrl: widget.model?.selfieUrl,
+          isSelfie: true,
+        ),
 
         Container(
           padding: const EdgeInsets.all(12),
@@ -782,6 +817,37 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
           ),
         ],
       ),
+    );
+  }
+  Widget _buildPhotoPreview({
+    required String label,
+    File? localFile,
+    String? remoteUrl,
+    bool isSelfie = false,
+  }) {
+    if (localFile == null && remoteUrl == null) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: const TextStyle(
+                fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500)),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: localFile != null
+              ? Image.file(localFile,
+              width: isSelfie ? 100 : 140,
+              height: isSelfie ? 120 : 100,
+              fit: BoxFit.cover)
+              : appImage(remoteUrl!,
+              width: isSelfie ? 100 : 140,
+              height: isSelfie ? 120 : 100,
+              fit: BoxFit.cover),
+        ),
+        const Divider(height: 24),
+      ],
     );
   }
 }
