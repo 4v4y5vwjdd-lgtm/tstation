@@ -21,8 +21,13 @@ import 'widget/common_setting_tile.dart';
 
 GetIt _getIt = GetIt.instance;
 
-class VerifyScreen extends StatelessWidget {
+class VerifyScreen extends StatefulWidget {
   const VerifyScreen({super.key});
+  @override
+  State<StatefulWidget> createState() => _VerifyScreenState();
+}
+
+class _VerifyScreenState extends State<VerifyScreen>{
   @override
   Widget build(BuildContext context) {
     final User user = _getIt.get<User>();
@@ -60,36 +65,22 @@ class VerifyScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CommonSettingTile(title: '认证身份', onTap: ()async{
-
-                      if(isPending){
-                        pushScreen(context, IdentityVerifyScreen());
-                      }else{
-                        // 审核中 或 已认证
-                        context.loaderOverlay.show();
-                        try{
-                          final model  = await IdentityVerifyModel.getLasterModel();
-                          if(!context.mounted)return;
-                          context.loaderOverlay.hide();
-                          if(model == null)return;
-                          pushScreen(context, IdentityVerifyScreen(initialStatus: user.kyc, model: model,));
-                        }catch (e){
-                          if(!context.mounted)return;
-                          context.loaderOverlay.hide();
-                        }
-
-                      }
+                    CommonSettingTile(title: L10n.of(context)!.idVerify, onTap: ()async{
+                      await _navigateToIdentity(context);
                       // TODO 认证身份页面
-                    },trailingText:  isConfirmed ? '已认证' : isPending ? null : '审核中',),
+                    },trailingText:  isPending ? null : user.kyc.label(context),),
                     Divider(
                       height: 0,
                       color: AppColor.paragraph,
                     ),
-                    CommonSettingTile(title: '设置收款银行户口', onTap: ()async{
+                    CommonSettingTile(title:L10n.of(context)!.settingBank, onTap: ()async{
                       // TODO 银行信息界面
-                      if(isPending){
-                        twoBtnDialog(context: context, title: '无法认证银行信息', msg: '未通过身份验证无法通过', submitText: '去认证', onSubmit: (){
-                          pushScreen(context, IdentityVerifyScreen());
+                      if(!isConfirmed){
+                        twoBtnDialog(context: context, title:L10n.of(context)!.cannotVerifyBank, msg: L10n.of(context)!.cannotVerifyBankTip, submitText: L10n.of(context)!.gotoVerify, onSubmit: ()async{
+                          await _navigateToIdentity(context);
+                          setState(() {
+
+                          });
                         });
                         return;
                       }
@@ -119,13 +110,15 @@ class VerifyScreen extends StatelessWidget {
                           if(bank != null){
                             pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
                           }
-                        }catch(e){
+                        }catch(e,s){
                           _getIt.get<Logger>().d(e);
+                          _getIt.get<Logger>().d(s);
                         }finally{
                           context.loaderOverlay.hide();
                         }
                       }
-                    }, trailingText: withdrawConfirmed ? '已认证' : withdrawPending ? null : '审核中'),
+                      setState(() {});
+                    }, trailingText:  withdrawPending ? null : user.withdrawStatus.label(context)),
                   ],
                 ),
               ),
@@ -134,5 +127,27 @@ class VerifyScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+  Future<void> _navigateToIdentity(BuildContext context)async{
+    final User user = _getIt.get<User>();
+    bool isPending  = user.kyc == UserVerifyStatus.pending;
+    bool isConfirmed = user.kyc == UserVerifyStatus.confirmed;
+    if(isPending){
+      await pushScreen(context, IdentityVerifyScreen());
+    }else{
+      // 审核中 或 已认证
+      context.loaderOverlay.show();
+      try{
+        final model  = await IdentityVerifyModel.getLasterModel();
+        if(!context.mounted)return;
+        context.loaderOverlay.hide();
+        if(model == null)return;
+        await pushScreen(context, IdentityVerifyScreen(initialStatus: user.kyc, model: model,));
+      }catch (e){
+        if(!context.mounted)return;
+        context.loaderOverlay.hide();
+      }
+    }
+    setState(() {});
   }
 }

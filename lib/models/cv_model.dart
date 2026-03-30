@@ -51,15 +51,21 @@ class CVModel{
   }
 
 
-  static  Future<PaginatedData<List<List<CVModel>>>?> fetchList({int page=1, DateTime? dateFilter, int? bizType}) async{
+  static  Future<PaginatedData<List<List<CVModel>>>?> fetchList({int page=1, DateTime? dateFilter, dynamic bizType}) async{
     var queries =  {
       'page': page.toString(),
     };
     if(dateFilter != null){
       queries['date_filter']=dateFilter.toString();
     }
-    if(bizType != null){
-      queries['biz_type'] = bizType.toString();
+    if (bizType != null) {
+      if (bizType is List) {
+        for (var id in bizType) {
+          queries['biz_type[${bizType.indexOf(id)}]'] = id.toString();
+        }
+      } else {
+        queries['biz_type'] = bizType.toString();
+      }
     }
     final res = await Api().get(path: 'api/cv', queries: queries);
 

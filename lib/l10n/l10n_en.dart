@@ -2347,4 +2347,120 @@ class L10nEn extends L10n {
 
   @override
   String get pendingVerification => 'Pending Audit';
+
+  @override
+  String get showActualAge => 'show actual age';
+
+  @override
+  String get showRangeAge => 'Show age range';
+
+  @override
+  String get cannotModifyTip => 'You have passed real-name authentication and cannot modify this information.';
+
+  @override
+  String get settingBank => 'Set up a beneficiary bank account';
+
+  @override
+  String get verifyUser => 'authenticate identity';
+
+  @override
+  String get cannotVerifyBank => 'Unable to verify bank information';
+
+  @override
+  String get cannotVerifyBankTip => 'Banking information cannot be done without authentication';
+
+  @override
+  String get gotoVerify => 'go to verify';
+
+  @override
+  String get ageShowModel => 'Age display method';
+
+  @override
+  String get verify => 'under review';
+
+  @override
+  String get confirmed => 'certified';
+
+  @override
+  String get rejected => 'rejected';
+
+  @override
+  String get selfie => 'personal recent photo';
+
+  @override
+  String get rejectedTip => 'The review failed, please fill it in';
+
+  @override
+  String rejectedTip2(Object rejectReason) {
+    return 'Failed: $rejectReason';
+  }
+
+  @override
+  String get selfieTip => 'Personal Recent Photos Usage Description';
+
+  @override
+  String get selfieTip2 => 'The photo is only used for transactions that require offline meetings, and will not be made public for both parties to verify their identities when meeting.';
+
+  @override
+  String get selfieTip3 => 'Ensure the safety of both parties: such as face-to-face transactions, door-to-door service, etc., if the appearance does not match, please be vigilant or terminate the transaction.';
+
+  @override
+  String get selectDob => 'select date of birth';
+
+  @override
+  String get dateOfBirth => 'date of birth';
+
+  @override
+  String get selectDobTip => 'Please select date of birth';
+
+  @override
+  String get male => 'male';
+
+  @override
+  String get female => 'female';
+
+  @override
+  String get gender => 'gender';
+
+  @override
+  String get userVerifyConfirmed => 'Authentication passed';
+
+  @override
+  String get writeYourID => 'Please fill in your identity information';
+
+  @override
+  String get selfiePostTip => 'Please upload a recent personal photo';
+
+  @override
+  String get confirmedSubmit => 'confirm submission';
+
+  @override
+  String get returnSubmit => 'Resubmit';
+
+  @override
+  String get bankVerifyConfirmedTip => 'You have been verified, please resubmit if you need to make changes';
+
+  @override
+  String get bankVerifyConfirmed => 'Bank account verified';
+
+  @override
+  String get bankInfoTip => 'Please fill in your bank account information';
+
+  @override
+  String get verifyNCollection => 'Authentication & Collection';
+
+  @override
+  String get cvCenter2 => 'contribution value center';
+
+  @override
+  String get cv => 'contribution value';
+
+  @override
+  String get totalCv => 'Look at total contributions';
+
+  @override
+  String get reviewBound => 'evaluation reward';
+
+  @override
+  String get goodReviewBound => 'Praise Reward';
 }

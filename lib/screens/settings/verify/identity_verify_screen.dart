@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
@@ -11,15 +10,11 @@ import '../../../models/identity_verify_model.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
+import '../../../utils/toast.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../order/widgets/titled_form_field.dart';
 
-/// 身份验证页面
-/// 状态流程：
-///   draft / rejected / approved  → 可编辑表单
-///   pendingConfirm               → 只读预览 + 确认/返回修改 按钮
-///   pendingReview                → 只读预览（管理员审核中，无法修改）
 class IdentityVerifyScreen extends StatefulWidget {
   final UserVerifyStatus initialStatus;
   final IdentityVerifyModel? model;
@@ -27,7 +22,7 @@ class IdentityVerifyScreen extends StatefulWidget {
   const IdentityVerifyScreen({
     super.key,
     this.initialStatus = UserVerifyStatus.pending,
-    this.model
+    this.model,
   });
 
   @override
@@ -41,18 +36,16 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   final _idNumberCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
 
-  // 新增字段
   DateTime? _dateOfBirth;
-  bool _isMale = true; // 默认男
-  List<File>?  _selfieImage; // 个人近照
-
+  bool _isMale = true;
+  List<File>? _selfieImage;
   List<File>? _idFrontImage;
   bool _isImageLoading = false;
   AutovalidateMode _autoValidateMode = AutovalidateMode.disabled;
 
   late UserVerifyStatus _status;
 
-  // pendingConfirm 快照
+  // pendingConfirm 快照数据 (用于在预览页锁定显示的数据)
   String? _confirmedName;
   String? _confirmedIdNumber;
   String? _confirmedEmail;
@@ -61,24 +54,20 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   File? _confirmedSelfie;
   List<File>? _confirmedImages;
 
-  // 在 _IdentityVerifyScreenState 类中添加以下逻辑
+  // ─── 计算属性 (Getters) ──────────────────────────────────────────
 
-// 统一获取当前显示的姓名
   String get _currentName => _status == UserVerifyStatus.pendingConfirm
       ? (_confirmedName ?? '')
       : (_idNameCtrl.text.isNotEmpty ? _idNameCtrl.text : (widget.model?.idName ?? ''));
 
-// 统一获取出生日期 (解决 Null Check 报错的关键)
   DateTime? get _currentDob => _status == UserVerifyStatus.pendingConfirm
       ? _confirmedDob
       : (_dateOfBirth ?? widget.model?.dateOfBirth);
 
-// 统一获取性别
   bool get _currentIsMale => _status == UserVerifyStatus.pendingConfirm
       ? (_confirmedIsMale ?? true)
       : (_isMale);
 
-// 统一获取邮箱
   String get _currentEmail => _status == UserVerifyStatus.pendingConfirm
       ? (_confirmedEmail ?? '')
       : (_emailCtrl.text.isNotEmpty ? _emailCtrl.text : (widget.model?.email ?? ''));
@@ -90,7 +79,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     _idNameCtrl.text = widget.model?.idName ?? '';
     _idNumberCtrl.text = widget.model?.idNumber ?? '';
     _emailCtrl.text = widget.model?.email ?? '';
-
+    _isMale = widget.model?.isMale ?? true;
     if (widget.model?.dateOfBirth != null) {
       _dateOfBirth = widget.model!.dateOfBirth;
     }
@@ -104,88 +93,97 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     super.dispose();
   }
 
-  // ─── 日期选择 ────────────────────────────────────────────────
+  // ─── 逻辑分流 (不昏庸的核心) ──────────────────────────────────────
 
-  Future<void> _pickDateOfBirth() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: widget.model?.dateOfBirth ?? DateTime(now.year - 18),
-      firstDate: DateTime(1900),
-      lastDate: DateTime(now.year - 10, now.month, now.day),
-      helpText: '选择出生日期',
-      builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.light(primary: AppColor.primary),
-        ),
-        child: child!,
-      ),
-    );
-    if (picked != null) setState(() => _dateOfBirth = picked);
-  }
-
-
-  // ─── 状态流转 ────────────────────────────────────────────────
-
+  /// 情况 A：初次提交（或驳回后）—— 图片必须新上传
   void _onSubmitDraft() {
     setState(() => _autoValidateMode = AutovalidateMode.onUserInteraction);
+
+    // 1. 基础字段校验 (姓名、身份证号、邮箱等)
     if (!_formKey.currentState!.validate() || _isImageLoading) return;
-    if (_idFrontImage == null || _idFrontImage!.isEmpty) return;
-    if (_dateOfBirth == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('请选择出生日期')));
-      return;
-    }
-    if (_selfieImage == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('请上传个人近照')));
+
+    // 2. 核心修正：图片存在性校验
+    // 满足以下任一条件即视为“有图”：
+    //   - _idFrontImage 有值 (用户新选了图)
+    //   - widget.model?.idFrontUrl 不为空 (进入页面时带入的旧图)
+    final hasFront = (_idFrontImage?.isNotEmpty ?? false) || (widget.model?.idFrontUrl != null);
+    final hasSelfie = (_selfieImage?.isNotEmpty ?? false) || (widget.model?.selfieUrl != null);
+
+    if (!hasFront) {
+      AppToast.alert(L10n.of(context)!.idFrontImageValid);
       return;
     }
 
+    if (_dateOfBirth == null) {
+      AppToast.alert(L10n.of(context)!.selectDobTip);
+      return;
+    }
+
+    if (!hasSelfie) {
+      AppToast.alert(L10n.of(context)!.selfiePostTip);
+      return;
+    }
+
+    // 校验通过，进入预览快照状态
+    _enterConfirmStatus();
+  }
+
+  /// 情况 B：验证通过后的“重新提交” —— 允许不改图（即使用旧 URL）
+  void _onReSubmitDraft() {
+    setState(() => _autoValidateMode = AutovalidateMode.onUserInteraction);
+    if (!_formKey.currentState!.validate() || _isImageLoading) return;
+
+    // 只要（新选的文件）或（原本的 URL）有一个存在即为有效
+    final hasFront = (_idFrontImage?.isNotEmpty ?? false) || (widget.model?.idFrontUrl != null);
+    final hasSelfie = (_selfieImage?.isNotEmpty ?? false) || (widget.model?.selfieUrl != null);
+
+    if (!hasFront || !hasSelfie) {
+      AppToast.alert(L10n.of(context)!.idFrontImageValid);
+      return;
+    }
+
+    _enterConfirmStatus();
+  }
+
+  /// 统一快照逻辑：点击提交按钮后，将当前状态“锁定”到预览变量中
+  void _enterConfirmStatus() {
     setState(() {
       _confirmedName = _idNameCtrl.text.trim();
       _confirmedIdNumber = _idNumberCtrl.text.trim();
       _confirmedEmail = _emailCtrl.text.trim();
-      _confirmedDob = _dateOfBirth;
+      _confirmedDob = _currentDob;
       _confirmedIsMale = _isMale;
-      _confirmedSelfie = _selfieImage?.first;
-      _confirmedImages = List.from(_idFrontImage!);
+      _confirmedSelfie = _selfieImage?.firstOrNull;
+      _confirmedImages = _idFrontImage;
       _status = UserVerifyStatus.pendingConfirm;
     });
   }
 
-  void _onBackToEdit() => setState(() => _status = UserVerifyStatus.pending);
-
+  /// 最终调用 API 提交数据 (这里 File? 为空后端就不会更新图片)
   Future<void> _onConfirmSubmit() async {
-    // TODO: 调用 API 提交
     final model = IdentityVerifyModel(
-        idName: _idNameCtrl.text,
-        idNumber: _idNumberCtrl.text,
-        dateOfBirth: _dateOfBirth!,
-        isMale: _isMale,
-        email: _emailCtrl.text,
-        idFrontFile: _idFrontImage!.first,
-        selfieFile: _selfieImage!.first
+      idName: _confirmedName ?? '',
+      idNumber: _confirmedIdNumber ?? '',
+      dateOfBirth: _confirmedDob!,
+      isMale: _confirmedIsMale ?? true,
+      email: _confirmedEmail ?? '',
+      idFrontFile: _confirmedImages?.firstOrNull,
+      selfieFile: _confirmedSelfie,
     );
+
     context.loaderOverlay.show();
-    try{
+    try {
       final res = await model.identityVerify();
-      if(res){
-        var user = getIt.get<User>();
-        user.kyc = UserVerifyStatus.verify;
-        setState(() => _status = UserVerifyStatus.verify);
+      if (res) {
+        getIt.get<User>().kyc = UserVerifyStatus.verify;
+        if (mounted) setState(() => _status = UserVerifyStatus.verify);
       }
-    }finally{
-      if(mounted)context.loaderOverlay.hide();
+    } finally {
+      if (mounted) context.loaderOverlay.hide();
     }
-
-
   }
 
-  void _onResubmit() => setState(() {
-    _status = UserVerifyStatus.pending;
-    _autoValidateMode = AutovalidateMode.disabled;
-  });
+  void _onBackToEdit() => setState(() => _status = UserVerifyStatus.pending);
 
   // ─── Build ────────────────────────────────────────────────────
 
@@ -199,10 +197,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          L10n.of(context)!.settingReceive,
-          style: const TextStyle(fontSize: 18, color: Colors.white),
-        ),
+        title: Text(L10n.of(context)!.settingReceive, style: const TextStyle(fontSize: 18, color: Colors.white)),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -218,636 +213,239 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     );
   }
 
-  // ─── 状态横幅 ─────────────────────────────────────────────────
-
-  Widget _buildStatusBanner() {
-    Color bg;
-    IconData icon;
-    String text;
-    switch (_status) {
-      case UserVerifyStatus.pending:
-        bg = Colors.blue.shade50;
-        icon = Icons.edit_outlined;
-        text = '请填写您的身份信息';
-        break;
-      case UserVerifyStatus.pendingConfirm:
-        bg = Colors.orange.shade50;
-        icon = Icons.preview_outlined;
-        text = '请核对以下信息，确认无误后提交';
-        break;
-      case UserVerifyStatus.verify:
-        bg = Colors.blue.shade50;
-        icon = Icons.hourglass_empty_rounded;
-        text = '身份信息已提交，等待管理员审核';
-        break;
-      case UserVerifyStatus.confirmed:
-        bg = Colors.green.shade50;
-        icon = Icons.check_circle_outline;
-        text = '身份验证已通过';
-        break;
-      case UserVerifyStatus.rejected:
-        bg = Colors.red.shade50;
-        icon = Icons.cancel_outlined;
-        text = widget.model?.rejectedReason != null
-            ? '审核未通过：${widget.model?.rejectedReason}'
-            : '审核未通过，请重新填写';
-        break;
-        default:
-          bg = Colors.red.shade50;
-          icon = Icons.cancel_outlined;
-          text = widget.model?.rejectedReason != null
-              ? '审核未通过：${widget.model?.rejectedReason}'
-              : '审核未通过，请重新填写';
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration:
-      BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: Colors.black54),
-          const SizedBox(width: 8),
-          Expanded(
-              child: Text(text,
-                  style: const TextStyle(fontSize: 13, color: Colors.black87))),
-        ],
-      ),
-    );
-  }
-
-  // ─── 主卡片 ───────────────────────────────────────────────────
-
   Widget _buildCard() {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 2))
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, 2))],
       ),
       padding: const EdgeInsets.all(20),
       child: switch (_status) {
-        UserVerifyStatus.pending ||
-        UserVerifyStatus.rejected ||
-        UserVerifyStatus.confirmed =>
-            _buildEditableForm(),
+        UserVerifyStatus.pending || UserVerifyStatus.rejected || UserVerifyStatus.confirmed => _buildEditableForm(),
         UserVerifyStatus.pendingConfirm => _buildConfirmView(),
         UserVerifyStatus.verify => _buildReadOnlyView(),
-      UserVerifyStatus.unknown => Container(),
+        _ => const SizedBox.shrink(),
       },
     );
   }
 
-  // ─── 可编辑表单 ──────────────────────────────────────────────
+  // ─── 各状态视图构建 ───────────────────────────────────────────
 
+  /// 状态横幅
+  Widget _buildStatusBanner() {
+    Color bg; IconData icon; String text;
+    switch (_status) {
+      case UserVerifyStatus.pendingConfirm:
+        bg = Colors.orange.shade50; icon = Icons.preview_outlined; text = L10n.of(context)!.reviewYourData;
+        break;
+      case UserVerifyStatus.verify:
+        bg = Colors.blue.shade50; icon = Icons.hourglass_empty_rounded; text = L10n.of(context)!.auditingTip;
+        break;
+      case UserVerifyStatus.confirmed:
+        bg = Colors.green.shade50; icon = Icons.check_circle_outline; text = L10n.of(context)!.userVerifyConfirmed;
+        break;
+      case UserVerifyStatus.rejected:
+        bg = Colors.red.shade50; icon = Icons.cancel_outlined;
+        text = widget.model?.rejectedReason != null ? L10n.of(context)!.rejectedTip2(widget.model!.rejectedReason!) : L10n.of(context)!.rejectedTip;
+        break;
+      default:
+        bg = Colors.blue.shade50; icon = Icons.edit_outlined; text = L10n.of(context)!.writeYourID;
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+      child: Row(children: [
+        Icon(icon, size: 18, color: Colors.black54),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 13, color: Colors.black87))),
+      ]),
+    );
+  }
+
+  /// 表单页 (编辑模式)
   Widget _buildEditableForm() {
     return Form(
       key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 姓名
-          _buildTextField(
-            controller: _idNameCtrl,
-            label: L10n.of(context)!.idFullNameTip,
-            hint: L10n.of(context)!.idFullNameHint,
-            validator: (v) =>
-            v!.trim().length < 2 ? L10n.of(context)!.minCharacters(2) : null,
-            maxLength: 25,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _buildTextField(
+          controller: _idNameCtrl,
+          label: L10n.of(context)!.idFullNameTip,
+          hint: L10n.of(context)!.idFullNameHint,
+          validator: (v) => v!.trim().length < 2 ? L10n.of(context)!.minCharacters(2) : null,
+          maxLength: 25,
+        ),
+        _buildTextField(
+          controller: _idNumberCtrl,
+          label: L10n.of(context)!.idNumberTip,
+          hint: L10n.of(context)!.idNumberHint,
+          validator: (v) => RegExp(r'^([A-Z]{1,2}[0-9]{6}[0-9A]|[0-9]{8})$').hasMatch(v!) ? null : L10n.of(context)!.idNumberValid,
+          onChanged: (v) {
+            final val = v.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+            _idNumberCtrl.value = _idNumberCtrl.value.copyWith(text: val, selection: TextSelection.collapsed(offset: val.length));
+          },
+          maxLength: 9,
+        ),
+        _buildFieldLabel(L10n.of(context)!.dateOfBirth),
+        const SizedBox(height: 6),
+        _buildDatePickerTrigger(),
+        const SizedBox(height: 16),
+        _buildFieldLabel(L10n.of(context)!.gender),
+        const SizedBox(height: 8),
+        _buildGenderToggle(),
+        const SizedBox(height: 16),
+        TitledTextFormField(
+          spacing: 0,
+          title: Text(L10n.of(context)!.idFrontImage, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          field: PhotoFormField(
+            keyboardController: _keyboardController,
+            initialValues: widget.model != null ? {'imageUrls': [widget.model?.idFrontUrl], 'imageNames': [widget.model?.idFrontFileName]} : null,
+            boxWidth: 120, boxHeight: 120, capacity: 1, autoValidateMode: _autoValidateMode,
+            onChanged: (images) => _idFrontImage = images,
+            onLoaded: (loading) => setState(() => _isImageLoading = loading),
+          ), padding: EdgeInsets.zero,
+        ),
+        const SizedBox(height: 20),
+        TitledTextFormField(
+          spacing: 0,
+          title: Text(L10n.of(context)!.selfie, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          field: PhotoFormField(
+            keyboardController: _keyboardController,
+            initialValues: widget.model != null ? {'imageUrls': [widget.model?.selfieUrl], 'imageNames': [widget.model?.selfieFileName]} : null,
+            boxWidth: 120, boxHeight: 120, capacity: 1, autoValidateMode: _autoValidateMode,
+            onChanged: (images) => _selfieImage = images,
+            onLoaded: (loading) => setState(() => _isImageLoading = loading),
+          ), padding: EdgeInsets.zero,
+        ),
+        const SizedBox(height: 8),
+        _buildSelfieNotice(),
+        const SizedBox(height: 16),
+        _buildTextField(
+          controller: _emailCtrl,
+          label: L10n.of(context)!.emailTip,
+          hint: L10n.of(context)!.emailHint,
+          keyboardType: TextInputType.emailAddress,
+          validator: (v) => RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$').hasMatch(v?.trim() ?? '') ? null : L10n.of(context)!.emailValid,
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _status == UserVerifyStatus.confirmed ? _onReSubmitDraft : _onSubmitDraft,
+            style: ElevatedButton.styleFrom(backgroundColor: AppColor.secondary, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+            child: Text(_status == UserVerifyStatus.confirmed ? L10n.of(context)!.returnSubmit : L10n.of(context)!.submitData),
           ),
-
-          // 证件号
-          _buildTextField(
-            controller: _idNumberCtrl,
-            label: L10n.of(context)!.idNumberTip,
-            hint: L10n.of(context)!.idNumberHint,
-            validator: (v) {
-              if (!RegExp(r'^([A-Z]{1,2}[0-9]{6}[0-9A]|[0-9]{8})$')
-                  .hasMatch(v!)) {
-                return L10n.of(context)!.idNumberValid;
-              }
-              return null;
-            },
-            onChanged: (v) => _idNumberCtrl.value = _idNumberCtrl.value.copyWith(
-              text: v.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), ''),
-              selection: TextSelection.collapsed(
-                  offset:
-                  v.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '').length),
-            ),
-            maxLength: 9,
-          ),
-
-          // 出生日期
-          _buildFieldLabel('出生日期'),
-          const SizedBox(height: 6),
-          GestureDetector(
-            onTap: _pickDateOfBirth,
-            child: Container(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade300),
-                borderRadius: BorderRadius.circular(10),
-                color: Colors.white,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _dateOfBirth != null
-                          ? '${_dateOfBirth!.year}年${_dateOfBirth!.month.toString().padLeft(2, '0')}月${_dateOfBirth!.day.toString().padLeft(2, '0')}日'
-                          : '请选择出生日期',
-                      style: TextStyle(
-                          fontSize: 15,
-                          color: _dateOfBirth != null
-                              ? Colors.black87
-                              : Colors.grey),
-                    ),
-                  ),
-                  Icon(Icons.calendar_today_outlined,
-                      size: 18, color: Colors.grey.shade500),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // 性别
-          _buildFieldLabel('性别'),
-          const SizedBox(height: 8),
-          _buildGenderToggle(),
-          const SizedBox(height: 16),
-
-          // 身份证正面照
-          TitledTextFormField(
-            spacing: 0,
-            title: Text(
-              L10n.of(context)!.idFrontImage,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            field: PhotoFormField(
-              keyboardController: _keyboardController,
-              thumbnails: null,
-              initialValues: widget.model != null ?{
-                'imageUrls': [widget.model?.idFrontUrl],
-                'imageNames': [widget.model?.idFrontFileName],
-              } : null,
-              boxWidth: 120,
-              boxHeight: 120,
-              capacity: 1,
-              autoValidateMode: _autoValidateMode,
-              validator: (images) {
-                if (images == null || images.isEmpty) {
-                  return L10n.of(context)!.idFrontImageValid;
-                }
-                return null;
-              },
-              onChanged: (images) => _idFrontImage = images,
-              onLoaded: (isLoading) =>
-                  setState(() => _isImageLoading = isLoading),
-            ),
-            padding: EdgeInsets.zero,
-          ),
-          const Padding(
-            padding: EdgeInsets.only(left: 8, top: 4),
-            child: Text(
-              '请上传清晰的身份证正面照片',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // 个人近照
-          TitledTextFormField(
-            spacing: 0,
-            title: Text(
-              L10n.of(context)!.idFrontImage,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            field: PhotoFormField(
-              keyboardController: _keyboardController,
-              thumbnails: null,
-              initialValues: widget.model != null ?{
-                'imageUrls':[ widget.model?.selfieUrl],
-                'imageNames':[ widget.model?.selfieFileName],
-              } : null,
-              boxWidth: 120,
-              boxHeight: 120,
-              capacity: 1,
-              autoValidateMode: _autoValidateMode,
-              validator: (images) {
-                if (images == null || images.isEmpty) {
-                  return L10n.of(context)!.idFrontImageValid;
-                }
-                return null;
-              },
-              onChanged: (images) => _selfieImage = images,
-              onLoaded: (isLoading) =>
-                  setState(() => _isImageLoading = isLoading),
-            ),
-            padding: EdgeInsets.zero,
-          ),
-          const SizedBox(height: 8),
-          // 近照说明提示
-          _buildSelfieNotice(),
-          const SizedBox(height: 16),
-
-          // 邮箱
-          _buildTextField(
-            controller: _emailCtrl,
-            label: L10n.of(context)!.emailTip,
-            hint: L10n.of(context)!.emailHint,
-            keyboardType: TextInputType.emailAddress,
-            validator: (v) {
-              if (v == null || v.trim().isEmpty) {
-                return L10n.of(context)!.emailHint;
-              }
-              if (!RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
-                  .hasMatch(v.trim())) {
-                return L10n.of(context)!.emailValid;
-              }
-              return null;
-            },
-            maxLength: 100,
-          ),
-
-          const SizedBox(height: 8),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _onSubmitDraft,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColor.secondary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
-              child: Text(
-                _status == UserVerifyStatus.confirmed
-                    ? '重新提交'
-                    : L10n.of(context)!.submitData,
-                style: const TextStyle(fontSize: 16),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 
-  // ─── 性别 On/Off 切换 ────────────────────────────────────────
+  /// 预览确认页 (用户点击提交后的快照预览)
+  Widget _buildConfirmView() {
+    final dob = _confirmedDob;
+    final dobText = dob != null ? '${dob.year}年${dob.month.toString().padLeft(2, '0')}月${dob.day.toString().padLeft(2, '0')}日' : '';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildReadOnlyRow(L10n.of(context)!.idFullNameTip, _confirmedName ?? ''),
+      _buildReadOnlyRow(L10n.of(context)!.idNumberTip, _confirmedIdNumber ?? ''),
+      _buildReadOnlyRow(L10n.of(context)!.dateOfBirth, dobText),
+      _buildReadOnlyRow(L10n.of(context)!.gender, (_confirmedIsMale ?? true) ? L10n.of(context)!.male : L10n.of(context)!.female),
+      _buildReadOnlyRow(L10n.of(context)!.emailTip, _confirmedEmail ?? ''),
+      _buildSmartPhotoPreview(label: L10n.of(context)!.idFrontImage, localFile: _confirmedImages?.firstOrNull, remoteUrl: widget.model?.idFrontUrl),
+      _buildSmartPhotoPreview(label: L10n.of(context)!.selfie, localFile: _confirmedSelfie, remoteUrl: widget.model?.selfieUrl, isSelfie: true),
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(child: OutlinedButton(onPressed: _onBackToEdit, style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), side: BorderSide(color: AppColor.primary)), child: Text(L10n.of(context)!.returnEdit))),
+        const SizedBox(width: 12),
+        Expanded(child: ElevatedButton(onPressed: _onConfirmSubmit, style: ElevatedButton.styleFrom(backgroundColor: AppColor.secondary, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(L10n.of(context)!.confirmedSubmit))),
+      ]),
+    ]);
+  }
+
+  /// 只读视图 (管理员审核中)
+  Widget _buildReadOnlyView() {
+    final dob = _currentDob;
+    final dobText = dob != null ? '${dob.year}年${dob.month.toString().padLeft(2, '0')}月${dob.day.toString().padLeft(2, '0')}日' : '-';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildReadOnlyRow(L10n.of(context)!.idFullNameTip, _currentName),
+      _buildReadOnlyRow(L10n.of(context)!.idNumberTip, _idNumberCtrl.text.isNotEmpty ? _idNumberCtrl.text : (widget.model?.idNumber ?? '')),
+      _buildReadOnlyRow(L10n.of(context)!.dateOfBirth, dobText),
+      _buildReadOnlyRow(L10n.of(context)!.gender, _currentIsMale ? L10n.of(context)!.male : L10n.of(context)!.female),
+      _buildReadOnlyRow(L10n.of(context)!.emailTip, _currentEmail),
+      _buildSmartPhotoPreview(label: L10n.of(context)!.idFrontImage, localFile: _idFrontImage?.firstOrNull ?? _confirmedImages?.firstOrNull, remoteUrl: widget.model?.idFrontUrl),
+      _buildSmartPhotoPreview(label: L10n.of(context)!.selfie, localFile: _selfieImage?.firstOrNull ?? _confirmedSelfie, remoteUrl: widget.model?.selfieUrl, isSelfie: true),
+      Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)), child: Row(children: [
+        const Icon(Icons.info_outline, size: 16, color: Colors.blueGrey), const SizedBox(width: 8),
+        Text(L10n.of(context)!.auditingTip, style: const TextStyle(fontSize: 13, color: Colors.blueGrey)),
+      ])),
+    ]);
+  }
+
+  // ─── 核心工具方法 ───────────────────────────────────────────────
+
+  /// 智能图片预览：优先显示本地新选的文件，无文件则尝试显示远程 URL
+  Widget _buildSmartPhotoPreview({required String label, File? localFile, String? remoteUrl, bool isSelfie = false}) {
+    if (localFile == null && (remoteUrl == null || remoteUrl.isEmpty)) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500)),
+      const SizedBox(height: 6),
+      ClipRRect(borderRadius: BorderRadius.circular(8), child: localFile != null
+          ? Image.file(localFile, width: isSelfie ? 100 : 140, height: isSelfie ? 120 : 100, fit: BoxFit.cover)
+          : appImage(remoteUrl!, width: isSelfie ? 100 : 140, height: isSelfie ? 120 : 100, fit: BoxFit.cover)),
+      const Divider(height: 24),
+    ]);
+  }
+
+  Widget _buildDatePickerTrigger() {
+    return GestureDetector(
+      onTap: () async {
+        final now = DateTime.now();
+        final picked = await showDatePicker(context: context, initialDate: _dateOfBirth ?? DateTime(now.year - 18), firstDate: DateTime(1900), lastDate: DateTime(now.year - 10));
+        if (picked != null) setState(() => _dateOfBirth = picked);
+      },
+      child: Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14), decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(10)), child: Row(children: [
+        Expanded(child: Text(_dateOfBirth != null ? '${_dateOfBirth!.year}-${_dateOfBirth!.month.toString().padLeft(2, '0')}-${_dateOfBirth!.day.toString().padLeft(2, '0')}' : L10n.of(context)!.selectDobTip, style: TextStyle(color: _dateOfBirth != null ? Colors.black87 : Colors.grey))),
+        const Icon(Icons.calendar_today_outlined, size: 18, color: Colors.grey),
+      ])),
+    );
+  }
 
   Widget _buildGenderToggle() {
-    return Row(
-      children: [
-        _buildGenderButton(label: '男', selected: _isMale, onTap: () => setState(() => _isMale = true)),
-        const SizedBox(width: 12),
-        _buildGenderButton(label: '女', selected: !_isMale, onTap: () => setState(() => _isMale = false)),
-      ],
-    );
+    return Row(children: [
+      _buildGenderBtn(label: L10n.of(context)!.male, selected: _isMale, onTap: () => setState(() => _isMale = true)),
+      const SizedBox(width: 12),
+      _buildGenderBtn(label: L10n.of(context)!.female, selected: !_isMale, onTap: () => setState(() => _isMale = false)),
+    ]);
   }
 
-  Widget _buildGenderButton({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? AppColor.primary : Colors.white,
-          border: Border.all(
-            color: selected ? AppColor.primary : Colors.grey.shade300,
-          ),
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            color: selected ? Colors.white : Colors.grey.shade600,
-          ),
-        ),
-      ),
-    );
+  Widget _buildGenderBtn({required String label, required bool selected, required VoidCallback onTap}) {
+    return GestureDetector(onTap: onTap, child: AnimatedContainer(duration: const Duration(milliseconds: 180), padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10), decoration: BoxDecoration(color: selected ? AppColor.primary : Colors.white, border: Border.all(color: selected ? AppColor.primary : Colors.grey.shade300), borderRadius: BorderRadius.circular(24)), child: Text(label, style: TextStyle(color: selected ? Colors.white : Colors.grey.shade600))));
   }
-  // ─── 近照说明提示 ────────────────────────────────────────────
 
   Widget _buildSelfieNotice() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.amber.shade50,
-        border: Border.all(color: Colors.amber.shade200),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.info_outline, size: 16, color: Colors.amber.shade800),
-              const SizedBox(width: 6),
-              Text(
-                '个人近照用途说明',
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.amber.shade900),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          _buildNoticeItem(
-            icon: Icons.visibility_off_outlined,
-            text: '照片仅用于需线下见面的交易，约见面时供双方核对身份，不会公开。',
-          ),
-          const SizedBox(height: 6),
-          _buildNoticeItem(
-            icon: Icons.shield_outlined,
-            text: '保障双方安全：如见面交易、上门服务等，若容貌不符请提高警觉或终止交易。',
-          ),
-        ],
-      ),
-    );
+    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.amber.shade50, border: Border.all(color: Colors.amber.shade200), borderRadius: BorderRadius.circular(10)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Icon(Icons.info_outline, size: 16, color: Colors.amber.shade800), const SizedBox(width: 6), Text(L10n.of(context)!.selfieTip, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amber.shade900))]),
+      const SizedBox(height: 8),
+      Text("• ${L10n.of(context)!.selfieTip2}", style: TextStyle(fontSize: 12, color: Colors.amber.shade900)),
+      Text("• ${L10n.of(context)!.selfieTip3}", style: TextStyle(fontSize: 12, color: Colors.amber.shade900)),
+    ]));
   }
 
-  Widget _buildNoticeItem({required IconData icon, required String text}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(icon, size: 14, color: Colors.amber.shade700),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(fontSize: 12, color: Colors.amber.shade900, height: 1.5),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ─── 确认预览（pendingConfirm）──────────────────────────────
-
-  Widget _buildConfirmView() {
-    final dobText = _confirmedDob != null
-        ? '${_confirmedDob!.year}年${_confirmedDob!.month.toString().padLeft(2, '0')}月${_confirmedDob!.day.toString().padLeft(2, '0')}日'
-        : '';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildReadOnlyRow('姓名', _confirmedName ?? ''),
-        _buildReadOnlyRow('证件号码', _confirmedIdNumber ?? ''),
-        _buildReadOnlyRow('出生日期', dobText),
-        _buildReadOnlyRow('性别', (_confirmedIsMale ?? true) ? '男' : '女'),
-        _buildReadOnlyRow('电子邮件', _confirmedEmail ?? ''),
-
-        // 身份证正面
-        if (_confirmedImages != null && _confirmedImages!.isNotEmpty) ...[
-          const Text('身份证正面',
-              style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w500)),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.file(_confirmedImages!.first,
-                width: 140, height: 100, fit: BoxFit.cover),
-          ),
-          const Divider(height: 24),
-        ],
-
-        // 个人近照
-        if (_confirmedSelfie != null) ...[
-          const Text('个人近照',
-              style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w500)),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.file(_confirmedSelfie!,
-                width: 100, height: 120, fit: BoxFit.cover),
-          ),
-          const Divider(height: 24),
-        ],
-
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _onBackToEdit,
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  side: BorderSide(color: AppColor.primary),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child: Text('返回修改',
-                    style: TextStyle(fontSize: 15, color: AppColor.primary)),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: _onConfirmSubmit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.secondary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                child: const Text('确认提交', style: TextStyle(fontSize: 15)),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // ─── 只读视图（pendingReview）──────────────────────────────
-
-  Widget _buildReadOnlyView() {
-    // 使用安全获取的日期
-    final dob = _currentDob;
-    final dobText = dob != null
-        ? '${dob.year}年${dob.month.toString().padLeft(2, '0')}月${dob.day.toString().padLeft(2, '0')}日'
-        : '-';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildReadOnlyRow('姓名', _currentName),
-        _buildReadOnlyRow('证件号码', _idNumberCtrl.text.isNotEmpty ? _idNumberCtrl.text : (widget.model?.idNumber ?? '')),
-        _buildReadOnlyRow('出生日期', dobText),
-        _buildReadOnlyRow('性别', _currentIsMale ? '男' : '女'),
-        _buildReadOnlyRow('电子邮件', _currentEmail),
-
-        // 身份证正面：区分本地文件和网络URL
-        _buildPhotoPreview(
-          label: '身份证正面',
-          localFile: _idFrontImage?.firstOrNull ?? _confirmedImages?.firstOrNull,
-          remoteUrl: widget.model?.idFrontUrl,
-        ),
-
-        // 个人近照：区分本地文件和网络URL
-        _buildPhotoPreview(
-          label: '个人近照',
-          localFile: _selfieImage?.firstOrNull ?? _confirmedSelfie,
-          remoteUrl: widget.model?.selfieUrl,
-          isSelfie: true,
-        ),
-
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-              color: Colors.blue.shade50,
-              borderRadius: BorderRadius.circular(8)),
-          child: const Row(
-            children: [
-              Icon(Icons.info_outline, size: 16, color: Colors.blueGrey),
-              SizedBox(width: 8),
-              Text('审核期间无法修改，请耐心等待',
-                  style: TextStyle(fontSize: 13, color: Colors.blueGrey)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ─── 工具方法 ─────────────────────────────────────────────────
-
-  Widget _buildFieldLabel(String label) {
-    return Text(
-      label,
-      style: TextStyle(
-          fontWeight: FontWeight.bold, fontSize: 16, color: AppColor.paragraph),
-    );
+  Widget _buildTextField({required TextEditingController controller, required String label, required String hint, String? Function(String?)? validator, ValueChanged<String>? onChanged, TextInputType? keyboardType, int? maxLength}) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildFieldLabel(label), const SizedBox(height: 6),
+      TextFormField(controller: controller, decoration: InputDecoration(hintText: hint, filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))), validator: validator, onChanged: onChanged, keyboardType: keyboardType, autovalidateMode: _autoValidateMode, maxLength: maxLength),
+      const SizedBox(height: 10),
+    ]);
   }
 
   Widget _buildReadOnlyRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w500)),
-          const SizedBox(height: 4),
-          Text(value,
-              style:
-              const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-          const Divider(height: 20),
-        ],
-      ),
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+      const SizedBox(height: 4),
+      Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      const Divider(height: 20),
+    ]);
   }
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required String hint,
-    String? Function(String?)? validator,
-    ValueChanged<String>? onChanged,
-    TextInputType? keyboardType,
-    List<TextInputFormatter>? inputFormatters,
-    int? maxLength,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: AppColor.paragraph)),
-          const SizedBox(height: 6),
-          TextFormField(
-            controller: controller,
-            decoration: InputDecoration(
-              hintText: hint,
-              filled: true,
-              fillColor: Colors.white,
-              errorMaxLines: 2,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Colors.transparent),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: AppColor.secondary),
-              ),
-              contentPadding:
-              const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-            ),
-            validator: validator,
-            onChanged: onChanged,
-            keyboardType: keyboardType,
-            inputFormatters: inputFormatters,
-            autovalidateMode: _autoValidateMode,
-            maxLength: maxLength,
-
-            maxLengthEnforcement: MaxLengthEnforcement.enforced,
-          ),
-        ],
-      ),
-    );
-  }
-  Widget _buildPhotoPreview({
-    required String label,
-    File? localFile,
-    String? remoteUrl,
-    bool isSelfie = false,
-  }) {
-    if (localFile == null && remoteUrl == null) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500)),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: localFile != null
-              ? Image.file(localFile,
-              width: isSelfie ? 100 : 140,
-              height: isSelfie ? 120 : 100,
-              fit: BoxFit.cover)
-              : appImage(remoteUrl!,
-              width: isSelfie ? 100 : 140,
-              height: isSelfie ? 120 : 100,
-              fit: BoxFit.cover),
-        ),
-        const Divider(height: 24),
-      ],
-    );
-  }
+  Widget _buildFieldLabel(String label) => Text(label, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColor.paragraph));
 }

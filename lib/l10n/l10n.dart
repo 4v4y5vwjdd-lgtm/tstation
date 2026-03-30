@@ -4529,6 +4529,234 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Pending Audit'**
   String get pendingVerification;
+
+  /// No description provided for @showActualAge.
+  ///
+  /// In en, this message translates to:
+  /// **'show actual age'**
+  String get showActualAge;
+
+  /// No description provided for @showRangeAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Show age range'**
+  String get showRangeAge;
+
+  /// No description provided for @cannotModifyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have passed real-name authentication and cannot modify this information.'**
+  String get cannotModifyTip;
+
+  /// No description provided for @settingBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a beneficiary bank account'**
+  String get settingBank;
+
+  /// No description provided for @verifyUser.
+  ///
+  /// In en, this message translates to:
+  /// **'authenticate identity'**
+  String get verifyUser;
+
+  /// No description provided for @cannotVerifyBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to verify bank information'**
+  String get cannotVerifyBank;
+
+  /// No description provided for @cannotVerifyBankTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Banking information cannot be done without authentication'**
+  String get cannotVerifyBankTip;
+
+  /// No description provided for @gotoVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'go to verify'**
+  String get gotoVerify;
+
+  /// No description provided for @ageShowModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age display method'**
+  String get ageShowModel;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'under review'**
+  String get verify;
+
+  /// No description provided for @confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'certified'**
+  String get confirmed;
+
+  /// No description provided for @rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'rejected'**
+  String get rejected;
+
+  /// No description provided for @selfie.
+  ///
+  /// In en, this message translates to:
+  /// **'personal recent photo'**
+  String get selfie;
+
+  /// No description provided for @rejectedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The review failed, please fill it in'**
+  String get rejectedTip;
+
+  /// No description provided for @rejectedTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {rejectReason}'**
+  String rejectedTip2(Object rejectReason);
+
+  /// No description provided for @selfieTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Recent Photos Usage Description'**
+  String get selfieTip;
+
+  /// No description provided for @selfieTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is only used for transactions that require offline meetings, and will not be made public for both parties to verify their identities when meeting.'**
+  String get selfieTip2;
+
+  /// No description provided for @selfieTip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Ensure the safety of both parties: such as face-to-face transactions, door-to-door service, etc., if the appearance does not match, please be vigilant or terminate the transaction.'**
+  String get selfieTip3;
+
+  /// No description provided for @selectDob.
+  ///
+  /// In en, this message translates to:
+  /// **'select date of birth'**
+  String get selectDob;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'date of birth'**
+  String get dateOfBirth;
+
+  /// No description provided for @selectDobTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select date of birth'**
+  String get selectDobTip;
+
+  /// No description provided for @male.
+  ///
+  /// In en, this message translates to:
+  /// **'male'**
+  String get male;
+
+  /// No description provided for @female.
+  ///
+  /// In en, this message translates to:
+  /// **'female'**
+  String get female;
+
+  /// No description provided for @gender.
+  ///
+  /// In en, this message translates to:
+  /// **'gender'**
+  String get gender;
+
+  /// No description provided for @userVerifyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication passed'**
+  String get userVerifyConfirmed;
+
+  /// No description provided for @writeYourID.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in your identity information'**
+  String get writeYourID;
+
+  /// No description provided for @selfiePostTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload a recent personal photo'**
+  String get selfiePostTip;
+
+  /// No description provided for @confirmedSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'confirm submission'**
+  String get confirmedSubmit;
+
+  /// No description provided for @returnSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit'**
+  String get returnSubmit;
+
+  /// No description provided for @bankVerifyConfirmedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been verified, please resubmit if you need to make changes'**
+  String get bankVerifyConfirmedTip;
+
+  /// No description provided for @bankVerifyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account verified'**
+  String get bankVerifyConfirmed;
+
+  /// No description provided for @bankInfoTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in your bank account information'**
+  String get bankInfoTip;
+
+  /// No description provided for @verifyNCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication & Collection'**
+  String get verifyNCollection;
+
+  /// No description provided for @cvCenter2.
+  ///
+  /// In en, this message translates to:
+  /// **'contribution value center'**
+  String get cvCenter2;
+
+  /// No description provided for @cv.
+  ///
+  /// In en, this message translates to:
+  /// **'contribution value'**
+  String get cv;
+
+  /// No description provided for @totalCv.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at total contributions'**
+  String get totalCv;
+
+  /// No description provided for @reviewBound.
+  ///
+  /// In en, this message translates to:
+  /// **'evaluation reward'**
+  String get reviewBound;
+
+  /// No description provided for @goodReviewBound.
+  ///
+  /// In en, this message translates to:
+  /// **'Praise Reward'**
+  String get goodReviewBound;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

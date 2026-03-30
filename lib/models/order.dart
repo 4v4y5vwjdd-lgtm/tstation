@@ -854,6 +854,15 @@ class Order {
     return res?.message ?? '';
   }
 
+  static Future<bool> reviewed(int dealId, String type) async{
+    final res = await  Api().get(path: 'api/review/reviewed/$dealId', queries: {'type': type});
+    // getIt.get<Logger>().d(res);
+    if(res?.success ?? false){
+      return res!.data!['review'];
+    }
+    return false;
+  }
+
   @override
   String toString() {
     return '$runtimeType (id: $id, title: $title, price: $priceHistory, '

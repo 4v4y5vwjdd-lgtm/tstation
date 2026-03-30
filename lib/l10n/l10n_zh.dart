@@ -2181,7 +2181,7 @@ class L10nZh extends L10n {
   String get idVerify => '身份验证';
 
   @override
-  String get idFullNameTip => '身份證英文全名';
+  String get idFullNameTip => '身份证英文全名';
 
   @override
   String get idFullNameHint => '英文全名例: CHAN Siu Ming';
@@ -2328,6 +2328,122 @@ class L10nZh extends L10n {
 
   @override
   String get pendingVerification => '等待审核';
+
+  @override
+  String get showActualAge => '显示实际年龄';
+
+  @override
+  String get showRangeAge => '显示年龄范围';
+
+  @override
+  String get cannotModifyTip => '您已通过实名认证，无法修改该资料。';
+
+  @override
+  String get settingBank => '设置收款银行户口';
+
+  @override
+  String get verifyUser => '认证身份';
+
+  @override
+  String get cannotVerifyBank => '无法认证银行信息';
+
+  @override
+  String get cannotVerifyBankTip => '未通过身份验证无法银行信息';
+
+  @override
+  String get gotoVerify => '去认证';
+
+  @override
+  String get ageShowModel => '年龄显示方式';
+
+  @override
+  String get verify => '审核中';
+
+  @override
+  String get confirmed => '已认证';
+
+  @override
+  String get rejected => '已驳回';
+
+  @override
+  String get selfie => '个人近照';
+
+  @override
+  String get rejectedTip => '审核未通过，请重新填写';
+
+  @override
+  String rejectedTip2(Object rejectReason) {
+    return '审核未通过: $rejectReason';
+  }
+
+  @override
+  String get selfieTip => '个人近照用途说明';
+
+  @override
+  String get selfieTip2 => '照片仅用于需线下见面的交易，约见面时供双方核对身份，不会公开。';
+
+  @override
+  String get selfieTip3 => '保障双方安全：如见面交易、上门服务等，若容貌不符请提高警觉或终止交易。';
+
+  @override
+  String get selectDob => '选择出生日期';
+
+  @override
+  String get dateOfBirth => '出生日期';
+
+  @override
+  String get selectDobTip => '请选择出生日期';
+
+  @override
+  String get male => '男';
+
+  @override
+  String get female => '女';
+
+  @override
+  String get gender => '性别';
+
+  @override
+  String get userVerifyConfirmed => '身份验证已通过';
+
+  @override
+  String get writeYourID => '请填写您的身份信息';
+
+  @override
+  String get selfiePostTip => '请上传个人近照';
+
+  @override
+  String get confirmedSubmit => '确认提交';
+
+  @override
+  String get returnSubmit => '重新提交';
+
+  @override
+  String get bankVerifyConfirmedTip => '您已通过验证，如需修改请重新提交';
+
+  @override
+  String get bankVerifyConfirmed => '银行账户已通过验证';
+
+  @override
+  String get bankInfoTip => '请填写您的银行账户信息';
+
+  @override
+  String get verifyNCollection => '认证与收款';
+
+  @override
+  String get cvCenter2 => '贡献值中心';
+
+  @override
+  String get cv => '贡献值';
+
+  @override
+  String get totalCv => '看总贡献值';
+
+  @override
+  String get reviewBound => '评价奖励';
+
+  @override
+  String get goodReviewBound => '好评奖励';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4654,4 +4770,120 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get pendingVerification => '等待審核';
+
+  @override
+  String get showActualAge => '顯示實際年齡';
+
+  @override
+  String get showRangeAge => '顯示年齡範圍';
+
+  @override
+  String get cannotModifyTip => '您已通過實名認證，無法修改該資料。';
+
+  @override
+  String get settingBank => '設置收款銀行户口';
+
+  @override
+  String get verifyUser => '認證身份';
+
+  @override
+  String get cannotVerifyBank => '無法認證銀行信息';
+
+  @override
+  String get cannotVerifyBankTip => '未通過身份驗證無法銀行信息';
+
+  @override
+  String get gotoVerify => '去認證';
+
+  @override
+  String get ageShowModel => '年齡顯示方式';
+
+  @override
+  String get verify => '審核中';
+
+  @override
+  String get confirmed => '已認證';
+
+  @override
+  String get rejected => '已駁回';
+
+  @override
+  String get selfie => '個人近照';
+
+  @override
+  String get rejectedTip => '審核未通過，請重新填寫';
+
+  @override
+  String rejectedTip2(Object rejectReason) {
+    return '審核未通過: $rejectReason';
+  }
+
+  @override
+  String get selfieTip => '個人近照用途說明';
+
+  @override
+  String get selfieTip2 => '照片只用於需線下見面的交易，約見面時供雙方核對身份，不會公開。';
+
+  @override
+  String get selfieTip3 => '保障雙方安全：如見面交易、上門服務等，若容貌不符請提高警覺或終極交易。';
+
+  @override
+  String get selectDob => '選擇出生日期';
+
+  @override
+  String get dateOfBirth => '出生日期';
+
+  @override
+  String get selectDobTip => '請選擇出生日期';
+
+  @override
+  String get male => '男';
+
+  @override
+  String get female => '女';
+
+  @override
+  String get gender => '性別';
+
+  @override
+  String get userVerifyConfirmed => '身份驗證已通過';
+
+  @override
+  String get writeYourID => '請填寫您的身份信息';
+
+  @override
+  String get selfiePostTip => '請上傳個人近照';
+
+  @override
+  String get confirmedSubmit => '確認提交';
+
+  @override
+  String get returnSubmit => '重新提交';
+
+  @override
+  String get bankVerifyConfirmedTip => '您已通過驗證，如需修改請重新提交';
+
+  @override
+  String get bankVerifyConfirmed => '銀行賬户已通過驗證';
+
+  @override
+  String get bankInfoTip => '請填寫您的銀行賬户信息';
+
+  @override
+  String get verifyNCollection => '認證與收款';
+
+  @override
+  String get cvCenter2 => '貢獻值中心';
+
+  @override
+  String get cv => '貢獻值';
+
+  @override
+  String get totalCv => '看總貢獻值';
+
+  @override
+  String get reviewBound => '評價獎勵';
+
+  @override
+  String get goodReviewBound => '好評獎勵';
 }

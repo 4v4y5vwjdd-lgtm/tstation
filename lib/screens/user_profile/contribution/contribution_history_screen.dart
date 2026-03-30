@@ -25,6 +25,10 @@ import 'cv_record_per_month.dart';
 const int bizTypeDeal    = 1;
 const int bizTypeMystery = 2;
 const int bizTypeSystem  = 3;
+const int bizTypeDealReview      = 11; // 提交任务评价
+const int bizTypeDealGoodReview  = 12; // 获得任务好评
+const int bizTypeMysteryReview   = 21; // 提交服务评价
+const int bizTypeMysteryGoodReview = 22; // 获得服务好评
 
 const int actionTypeIncome   = 1;
 const int actionTypeDebiting = 2;
@@ -33,7 +37,7 @@ const int statusPending   = 0;
 const int statusCompleted = 1;
 
 // ── Tab 枚举 ───────────────────────────────────────────────────
-enum _Tab { all, mystery, deal }
+enum _Tab { all, mystery, deal, reviews }
 
 extension _TabX on _Tab {
   String label(BuildContext context) {
@@ -41,14 +45,18 @@ extension _TabX on _Tab {
       case _Tab.all:     return L10n.of(context)!.all;
       case _Tab.mystery: return L10n.of(context)!.mystery;
       case _Tab.deal:    return L10n.of(context)!.deal;
+      case _Tab.reviews:  return L10n.of(context)!.reviewBound;
+
     }
   }
 
-  int? get bizType {
+  dynamic get bizType {
     switch (this) {
       case _Tab.all:     return null;
       case _Tab.mystery: return bizTypeMystery;
       case _Tab.deal:    return bizTypeDeal;
+      case _Tab.reviews:  return [bizTypeDealReview, bizTypeDealGoodReview, bizTypeMysteryReview, bizTypeMysteryGoodReview];
+
     }
   }
 }
@@ -250,7 +258,7 @@ class _ContributionHistoryScreenState
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          '贡献值中心',
+          L10n.of(context)!.cvCenter2,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
@@ -299,7 +307,7 @@ class _ContributionHistoryScreenState
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                '贡献值',
+                L10n.of(context)!.cv,
                 style: TextStyle(color: AppColor.paragraph, fontSize: 14),
               ),
               const SizedBox(width: 10),
@@ -311,7 +319,7 @@ class _ContributionHistoryScreenState
               const SizedBox(width: 4),
             ],
           ),
-          CustomDealButton(text: '看总贡献值', onPressed: ()async{
+          CustomDealButton(text: L10n.of(context)!.totalCv, onPressed: ()async{
             context.loaderOverlay.show();
             try{
               final res = await Api().get(path: '/api/user/cv');
