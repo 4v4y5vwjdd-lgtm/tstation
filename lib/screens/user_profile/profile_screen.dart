@@ -532,7 +532,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                               Text(
                                                 _user.showAge
                                                     ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                                    : '${getAgeRangeString(calculateAge(DateTime.parse(_user.dob!)), context)}${L10n.of(context)!.age}',
+                                                    : getAgeRangeString(calculateAge(DateTime.parse(_user.dob!)), context),
                                                 style: TextStyle(
                                                   fontSize: 14,
                                                   color: AppColor.title,

@@ -280,7 +280,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                       // 动态显示当前对应的范围作为辅助参考
                       subtitle: _user.dob != null
 
-                          ? Text('${_getAgeRangeString(_getActualAge(_user.dob), context)}${L10n.of(context)!.age}')
+                          ? Text(_getAgeRangeString(_getActualAge(_user.dob), context))
                           : null,
                       value: false,
                       groupValue: showAge,
@@ -364,6 +364,6 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
     if (age >= 65) return '65${L10n.of(context)!.age}+';
     int start = (age ~/ 5) * 5;
     int end = start + 4;
-    return '$start-$end';
+    return '$start-$end${L10n.of(context)!.age}';
   }
 }
