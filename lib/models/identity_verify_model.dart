@@ -113,19 +113,35 @@ class IdentityVerifyModel {
     final url = Uri.https(AppConnectivity.appHost, '/api/verify/identity');
     var request = http.MultipartRequest('POST', url);
     request.headers.addAll(Api().defaultHeaders);
-    final multipartFiles = await Future.wait([
-      http.MultipartFile.fromPath(
-        'id_front',
-        idFrontFile!.path,
-        filename: idFrontFile!.path.split('/').last,
-      ),
-      http.MultipartFile.fromPath(
-        'selfie',
-       selfieFile!.path,
-        filename: selfieFile!.path.split('/').last,
-      ),
-    ]);
-    request.files.addAll(multipartFiles);
+
+    List<Future<http.MultipartFile>> futures = [];
+
+
+    if (idFrontFile != null) {
+      futures.add(
+          http.MultipartFile.fromPath(
+            'id_front',
+            idFrontFile!.path,
+            filename: idFrontFile!.path.split('/').last,
+          )
+      );
+    }
+
+    if (selfieFile != null) {
+      futures.add(
+          http.MultipartFile.fromPath(
+            'selfie',
+            selfieFile!.path,
+            filename: selfieFile!.path.split('/').last,
+          )
+      );
+    }
+
+
+    if (futures.isNotEmpty) {
+      final List<http.MultipartFile> multipartFiles = await Future.wait(futures);
+      request.files.addAll(multipartFiles);
+    }
     request.fields.addAll({
       'id_name': idName,
       'id_number': idNumber,

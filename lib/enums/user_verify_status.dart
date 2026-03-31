@@ -1,3 +1,7 @@
+import 'package:flutter/cupertino.dart';
+
+import '../l10n/l10n.dart';
+
 enum UserVerifyStatus {
   pending,           // 草稿填写中（初始 / 重新填写）
   pendingConfirm,   // 用户已填完，等待确认
@@ -31,20 +35,20 @@ extension VerifyStatusX on UserVerifyStatus {
         return UserVerifyStatus.unknown;
     }
   }
-  String label(dynamic l10n) {
+  String label(BuildContext context) {
     switch (this) {
       case UserVerifyStatus.pending:
         return '填写中';
       case UserVerifyStatus.pendingConfirm:
         return '等待确认';
       case UserVerifyStatus.verify:
-        return '审核中';
+        return L10n.of(context)!.verify;
       case UserVerifyStatus.confirmed:
-        return '已通过';
+        return  L10n.of(context)!.confirmed;
       case UserVerifyStatus.rejected:
-        return '已拒绝';
+        return  L10n.of(context)!.rejected;
       case UserVerifyStatus.unknown:
-        return '未知';
+        return 'Unknow';
     }
   }
 }

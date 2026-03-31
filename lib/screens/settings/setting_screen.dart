@@ -223,7 +223,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         height: 0,
                         color: AppColor.paragraph,
                       ),
-                      CommonSettingTile(title: '认证与收款', onTap: (){
+                      CommonSettingTile(title: L10n.of(context)!.verifyNCollection, onTap: (){
                         pushScreen(context, VerifyScreen());
                       },),
                       Divider(

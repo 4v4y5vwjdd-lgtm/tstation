@@ -116,7 +116,7 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('提交成功，等待审核')));
+              .showSnackBar( SnackBar(content: Text(L10n.of(context)!.applySuccessTip)));
         }
       } else {
         if (mounted) {
@@ -168,7 +168,7 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
-        title: const Text('银行账户验证', style: TextStyle(color: Colors.white)),
+        title:  Text(L10n.of(context)!.settingBank, style: TextStyle(color: Colors.white)),
         centerTitle: true,
         leading: BackButton(color: Colors.white),
       ),
@@ -192,34 +192,34 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
 
     switch (_status) {
       case UserVerifyStatus.pending:
-        text = '请填写您的银行账户信息';
+        text = L10n.of(context)!.bankInfoTip;
         bg = Colors.blue.shade50;
         icon = Icons.edit_outlined;
         break;
       case UserVerifyStatus.pendingConfirm:
-        text = '请核对信息并提交';
+        text = L10n.of(context)!.reviewYourData;
         bg = Colors.orange.shade50;
         icon = Icons.preview_outlined;
         break;
       case UserVerifyStatus.verify:
-        text = '已提交，等待审核';
+        text = L10n.of(context)!.auditingTip;
         bg = Colors.blue.shade50;
         icon = Icons.hourglass_empty_rounded;
         break;
       case UserVerifyStatus.confirmed:
-        text = '银行账户已通过验证';
+        text = L10n.of(context)!.bankVerifyConfirmed;
         bg = Colors.green.shade50;
         icon = Icons.check_circle_outline;
         break;
       case UserVerifyStatus.rejected:
         text = _confirmedModel?.rejectedReason != null
-            ? '审核未通过：${_confirmedModel!.rejectedReason}'
-            : '审核未通过，请重新填写';
+            ? L10n.of(context)!.rejectedTip2(_confirmedModel!.rejectedReason!)
+            : L10n.of(context)!.rejectedTip;
         bg = Colors.red.shade50;
         icon = Icons.cancel_outlined;
         break;
       default:
-        text = '状态未知';
+        text = L10n.of(context)!.unknownError;
         bg = Colors.grey.shade50;
         icon = Icons.help_outline;
     }
@@ -257,24 +257,24 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.accountHolderName != null)
-            Text('收款人: ${widget.accountHolderName!}', style: const TextStyle(fontSize: 16)),
+            Text('${L10n.of(context)!.receivingAccount}: ${widget.accountHolderName!}', style: const TextStyle(fontSize: 16)),
           const SizedBox(height: 16),
           _buildTextField(
             controller: _fpsCtrl,
-            label: 'FPS 号码',
-            hint: '请输入FPS号码',
+            label: L10n.of(context)!.fpsAccount,
+            hint: L10n.of(context)!.fpsAccountTip,
             maxLength: 8,
-            validator: (v) => v == null || v.isEmpty ? '请输入FPS号码' : null,
+            validator: (v) => v == null || v.isEmpty ? L10n.of(context)!.fpsAccountTip : null,
           ),
           const SizedBox(height: 16),
-          Text('选择银行', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(L10n.of(context)!.bankSelectTip, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           _loadingBanks
               ? const CircularProgressIndicator()
               : DropdownButtonFormField<WithdrawBank?>(
             value: _selectedBank,
             decoration: const InputDecoration(border: OutlineInputBorder()),
-            items: [DropdownMenuItem<WithdrawBank?>(value: null, child: Text('请选择银行'))] +
+            items: [DropdownMenuItem<WithdrawBank?>(value: null, child: Text(L10n.of(context)!.bankSelectTip))] +
                 _banks
                     .map((b) => DropdownMenuItem(
                   value: b,
@@ -287,7 +287,7 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
             }),
             validator: (val) {
               if (val != null && val.isOther && _customBankCtrl.text.isEmpty) {
-                return '请输入自定义银行名称';
+                return L10n.of(context)!.otherBankNameHint;
               }
               return null;
             },
@@ -295,47 +295,47 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
           if (_selectedBank?.isOther ?? false)...[
             _buildTextField(
               controller: _customBankCtrl,
-              label: '其他银行名称',
-              hint: '请输入银行名称',
+              label: L10n.of(context)!.otherBankNameTip,
+              hint: L10n.of(context)!.otherBankNameHint,
               maxLength: 50,
-              validator: (v) => (v == null || v.isEmpty) ? '请输入银行名称' : null,
+              validator: (v) => (v == null || v.isEmpty) ? L10n.of(context)!.otherBankNameHint : null,
             ),
           ],
           if(_selectedBank != null)...[
             _buildTextField(
               controller: _bankCodeCtrl,
-              label: '银行代码',
-              hint: '3位数字',
+              label: L10n.of(context)!.bankCode,
+              hint: L10n.of(context)!.bankCodeHint,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               maxLength: 3,
               validator: (v) {
-                if (v != null && v.isNotEmpty && v.length != 3) return '请输入3位银行代码';
+                if (v != null && v.isNotEmpty && v.length != 3) return L10n.of(context)!.bankCodeHint;
                 return null;
               },
             ),
             _buildTextField(
               controller: _branchCodeCtrl,
-              label: '分行代码',
-              hint: '3位数字',
+              label: L10n.of(context)!.branchCode,
+              hint: L10n.of(context)!.branchCodeTip,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               maxLength: 3,
               validator: (v) {
-                if (v != null && v.isNotEmpty && v.length != 3) return '请输入3位分行代码';
+                if (v != null && v.isNotEmpty && v.length != 3) return L10n.of(context)!.branchCodeTip;
                 return null;
               },
             ),
             _buildTextField(
               controller: _accountNumberCtrl,
-              label: '账户号码',
-              hint: '7-24位数字',
+              label: L10n.of(context)!.bankAccount,
+              hint: L10n.of(context)!.bankAccountTip,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               maxLength: 24,
               validator: (v) {
                 if (v != null && v.isNotEmpty && (v.length < 7 || v.length > 24)) {
-                  return '账户号码长度应在7-24位';
+                  return L10n.of(context)!.bankAccountValid;
                 }
                 return null;
               },
@@ -347,7 +347,7 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _onSubmitDraft,
-              child: Text(_status == UserVerifyStatus.rejected ? '重新提交' : '提交'),
+              child: Text(_status == UserVerifyStatus.rejected ? L10n.of(context)!.returnSubmit : L10n.of(context)!.submitData),
             ),
           ),
         ],
@@ -365,12 +365,12 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildReadOnlyRow('收款人', widget.accountHolderName ?? ''),
-        _buildReadOnlyRow('FPS号码', model.fpsNumber),
-        if (bankDisplay.isNotEmpty) _buildReadOnlyRow('银行', bankDisplay),
-        if (model.bankCode?.isNotEmpty ?? false) _buildReadOnlyRow('银行代码', model.bankCode!),
-        if (model.branchCode?.isNotEmpty ?? false) _buildReadOnlyRow('分行代码', model.branchCode!),
-        if (model.accountNumber?.isNotEmpty ?? false) _buildReadOnlyRow('账户号码', model.accountNumber!),
+        _buildReadOnlyRow(L10n.of(context)!.receivingAccount, widget.accountHolderName ?? ''),
+        _buildReadOnlyRow(L10n.of(context)!.fpsAccount, model.fpsNumber),
+        if (bankDisplay.isNotEmpty) _buildReadOnlyRow(L10n.of(context)!.bankName, bankDisplay),
+        if (model.bankCode?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.bankCode, model.bankCode!),
+        if (model.branchCode?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.branchCode, model.branchCode!),
+        if (model.accountNumber?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.bankAccount, model.accountNumber!),
         const SizedBox(height: 24),
         Row(
           children: [
@@ -395,21 +395,21 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildReadOnlyRow('收款人', widget.accountHolderName ?? ''),
-        _buildReadOnlyRow('FPS号码', model.fpsNumber),
-        if (bankDisplay.isNotEmpty) _buildReadOnlyRow('银行', bankDisplay),
-        if (model.bankCode?.isNotEmpty ?? false) _buildReadOnlyRow('银行代码', model.bankCode!),
-        if (model.branchCode?.isNotEmpty ?? false) _buildReadOnlyRow('分行代码', model.branchCode!),
-        if (model.accountNumber?.isNotEmpty ?? false) _buildReadOnlyRow('账户号码', model.accountNumber!),
+        _buildReadOnlyRow(L10n.of(context)!.receivingAccount, widget.accountHolderName ?? ''),
+        _buildReadOnlyRow(L10n.of(context)!.fpsAccount, model.fpsNumber),
+        if (bankDisplay.isNotEmpty) _buildReadOnlyRow(L10n.of(context)!.bankName2, bankDisplay),
+        if (model.bankCode?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.bankCode, model.bankCode!),
+        if (model.branchCode?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.branchCode, model.branchCode!),
+        if (model.accountNumber?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.bankAccount, model.accountNumber!),
         const SizedBox(height: 20),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)),
-          child: const Row(
+          child:  Row(
             children: [
               Icon(Icons.info_outline, size: 16, color: Colors.blueGrey),
               SizedBox(width: 8),
-              Expanded(child: Text('审核期间无法修改，请耐心等待', style: TextStyle(fontSize: 13, color: Colors.blueGrey))),
+              Expanded(child: Text(L10n.of(context)!.auditingTip, style: TextStyle(fontSize: 13, color: Colors.blueGrey))),
             ],
           ),
         ),
@@ -466,12 +466,12 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 原来只读内容
-        _buildReadOnlyRow('收款人', widget.accountHolderName ?? ''),
-        _buildReadOnlyRow('FPS号码', model.fpsNumber),
-        if (bankDisplay.isNotEmpty) _buildReadOnlyRow('银行', bankDisplay),
-        if (model.bankCode?.isNotEmpty ?? false) _buildReadOnlyRow('银行代码', model.bankCode!),
-        if (model.branchCode?.isNotEmpty ?? false) _buildReadOnlyRow('分行代码', model.branchCode!),
-        if (model.accountNumber?.isNotEmpty ?? false) _buildReadOnlyRow('账户号码', model.accountNumber!),
+        _buildReadOnlyRow(L10n.of(context)!.receivingAccount, widget.accountHolderName ?? ''),
+        _buildReadOnlyRow(L10n.of(context)!.fpsAccount, model.fpsNumber),
+        if (bankDisplay.isNotEmpty) _buildReadOnlyRow(L10n.of(context)!.bankName2, bankDisplay),
+        if (model.bankCode?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.bankCode, model.bankCode!),
+        if (model.branchCode?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.branchCode, model.branchCode!),
+        if (model.accountNumber?.isNotEmpty ?? false) _buildReadOnlyRow(L10n.of(context)!.bankAccount, model.accountNumber!),
         const SizedBox(height: 20),
         // 提示
         Container(
@@ -484,7 +484,7 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
               Expanded(
                 child: Text(
                   _status == UserVerifyStatus.confirmed
-                      ? '已通过验证，如需修改请重新提交'
+                      ? L10n.of(context)!.bankVerifyConfirmedTip
                       : model.rejectedReason ?? '',
                   style: const TextStyle(fontSize: 13, color: Colors.blueGrey),
                 ),
@@ -497,7 +497,7 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
           width: double.infinity,
           child: ElevatedButton(
             onPressed: _onResubmit,
-            child: const Text('重新提交'),
+            child:  Text(L10n.of(context)!.returnSubmit),
           ),
         ),
       ],

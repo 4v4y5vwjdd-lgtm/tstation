@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../../enums/account_settings.dart';
+import '../../../../enums/user_verify_status.dart';
 import '../../../../exceptions/no_internet_exception.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/user.dart';
@@ -45,6 +46,23 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
   DateTime? picked = DateTime.now();
   String _selectedDate = '';
   bool showAge = false;
+
+
+  bool get _isFieldRestricted {
+    // 如果用户未认证，则不受限
+    if (_user.kyc != UserVerifyStatus.confirmed) return false;
+
+    // 定义认证后禁止修改的字段枚举
+    const restrictedFields = [
+      AccountSettings.dob,
+      AccountSettings.firstname,
+      AccountSettings.lastname,
+      AccountSettings.email,
+      AccountSettings.title,
+    ];
+
+    return restrictedFields.contains(widget.fieldType);
+  }
 
   TextInputType _keyboardType() {
     Map<AccountSettings, TextInputType> type = {
@@ -87,7 +105,7 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
           SizedBox(
             width: 70,
             child: TextButton(
-              onPressed: () async {
+              onPressed: _isFieldRestricted ? null : () async {
                 closeKeyboard();
                 if (!(_formKey.currentState as FormState).validate()) {
                   return;
@@ -138,8 +156,8 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
               },
               child: Text(
                 L10n.of(context)!.save,
-                style: const TextStyle(
-                  color: Colors.white,
+                style:  TextStyle(
+                  color: _isFieldRestricted ? Colors.white54 : Colors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                 ),
@@ -160,11 +178,11 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                 key: _formKey,
                 child: TextFormField(
                   autofocus: true,
-                  onTap: widget.fieldType == AccountSettings.dob
-                      ? () async {
-                          _selectDate(context);
-                        }
-                      : null,
+                  onTap:(_isFieldRestricted || widget.fieldType != AccountSettings.dob)
+                      ? null // 如果受限，点击不弹出任何日期选择器或键盘
+                      : () async {
+                    _selectDate(context);
+                  },
                   validator: widget.validator ??
                       (value) {
                         if (value == null || value.isEmpty) {
@@ -182,11 +200,14 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
                   minLines: widget.fieldType == AccountSettings.description ? 5 : null,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   keyboardType: _keyboardType(),
-                  readOnly: widget.fieldType == AccountSettings.dob ? true : false,
+                  readOnly: _isFieldRestricted || widget.fieldType == AccountSettings.dob,
                   maxLength: widget.fieldType == AccountSettings.description ? 500 : null,
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: Colors.white,
+                    helperText: _isFieldRestricted
+                        ? L10n.of(context)!.cannotModifyTip
+                        : null,
                     enabledBorder: OutlineInputBorder(
                       borderSide: BorderSide(
                         color: AppColor.paragraph.withOpacity(0.7),
@@ -225,18 +246,50 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
             if (widget.fieldType == AccountSettings.dob)
               Container(
                 decoration: roundedBoxWithShadow,
-                child: SwitchListTile(
-                  activeColor: AppColor.primary,
-                  value: showAge,
-                  title: Text(
-                    L10n.of(context)!.showAge,
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                  onChanged: (value) {
-                    setState(() {
-                      showAge = value;
-                    });
-                  },
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Text(
+                        L10n.of(context)!.ageShowModel,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    // 选项一：实际年龄 (对应 true)
+                    RadioListTile<bool>(
+                      activeColor: AppColor.primary,
+                      title: Text(L10n.of(context)!.showActualAge),
+                      // 动态显示当前真实的岁数作为辅助参考
+                      subtitle: _user.dob != null
+                          ? Text("${_getActualAge(_user.dob)}${L10n.of(context)!.age}")
+                          : null,
+                      value: true,
+                      groupValue: showAge,
+                      onChanged: (value) {
+
+                        setState(() => showAge = value!);
+                        // _updateUserAgeMode(true); // 同步后端
+                      },
+                    ),
+                    // 选项二：年龄范围 (对应 false)
+                    RadioListTile<bool>(
+                      activeColor: AppColor.primary,
+                      title: Text(L10n.of(context)!.showRangeAge),
+                      // 动态显示当前对应的范围作为辅助参考
+                      subtitle: _user.dob != null
+
+                          ? Text(_getAgeRangeString(_getActualAge(_user.dob), context))
+                          : null,
+                      value: false,
+                      groupValue: showAge,
+                      onChanged: (value) {
+                        setState(() => showAge = value!);
+                        // _updateUserAgeMode(false); // 同步后端
+                      },
+                    ),
+                  ],
                 ),
               )
           ],
@@ -293,5 +346,24 @@ class _TextFieldEditScreenState extends State<TextFieldEditScreen> {
         );
       },
     );
+  }
+  // 获取纯数字的实际年龄
+  int _getActualAge(String? dob) {
+    if (dob == null) return 0;
+    DateTime birthDate = DateTime.parse(dob);
+    DateTime today = DateTime.now();
+    int age = today.year - birthDate.year;
+    if (today.month < birthDate.month || (today.month == birthDate.month && today.day < birthDate.day)) {
+      age--;
+    }
+    return age;
+  }
+
+// 获取范围描述字符串 (例如: "20-24")
+  String _getAgeRangeString(int age, BuildContext context) {
+    if (age >= 65) return '65${L10n.of(context)!.age}+';
+    int start = (age ~/ 5) * 5;
+    int end = start + 4;
+    return '$start-$end${L10n.of(context)!.age}';
   }
 }
