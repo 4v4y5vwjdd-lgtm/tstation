@@ -94,3 +94,8 @@ Map<String, String> getImageHeaders() {
 }
 
 
+Future<String?> pushScreen(BuildContext context, Widget screen)async{
+  return await Navigator.of(context).push(MaterialPageRoute(builder: (_)=>screen));
+}
+
+

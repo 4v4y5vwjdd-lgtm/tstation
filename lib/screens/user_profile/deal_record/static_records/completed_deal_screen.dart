@@ -521,14 +521,15 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
     );
   }
   Future<void> openChat(BuildContext context)async{
+    bool isOwner = widget.order.owner?.id == user.id;
     if (context.mounted) {
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: _conversation?.uuid,
             type: OrderType.deal,
             dealId: widget.order.id,
-            partner: widget.order.finalApplicant!,
-            isOwner: widget.order.owner?.id == user.id,
+            partner: isOwner ? widget.order.finalApplicant! : widget.order.owner!,
+            isOwner: isOwner,
             canSend: false,
           )));
     }

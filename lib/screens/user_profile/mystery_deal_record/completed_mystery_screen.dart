@@ -518,13 +518,14 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
     );
   }
   Future<void> openChat(BuildContext context)async{
+    bool  isOwner = widget.order.owner?.id == user.id;
     if (context.mounted) {
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: _conversation?.uuid,
             type: OrderType.mystery,
             dealId: widget.order.id,
-            partner: widget.order.applicant!,
+            partner: isOwner ? widget.order.owner! : widget.order.applicant!,
             isOwner: widget.order.owner?.id == user.id,
             canSend: false,
           )));

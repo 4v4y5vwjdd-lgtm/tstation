@@ -14,6 +14,7 @@ import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
@@ -25,6 +26,8 @@ import 'info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';
 import 'termination_setting_screen.dart';
+import 'verify_screen.dart';
+import 'widget/common_setting_tile.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -216,6 +219,13 @@ class _SettingScreenState extends State<SettingScreen> {
                           ],
                         ),
                       ),
+                      Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
+                      ),
+                      CommonSettingTile(title: '认证与收款', onTap: (){
+                        pushScreen(context, VerifyScreen());
+                      },),
                       Divider(
                         height: 0,
                         color: AppColor.paragraph,

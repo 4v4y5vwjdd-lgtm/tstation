@@ -41,7 +41,6 @@ class ChatConversation{
 
 
   static ChatConversation? fromJson(Map<String, dynamic>? json) {
-    _logger.d(json);
     if(json==null) return null;
     final dealJson = json['deal'];
     final deal = (json['type'] == 'deal')

@@ -42,7 +42,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
   }
 
   void fetchWalletInfo() async {
-    final res = await Api().get(path: 'api/user-verify/wallet');
+    final res = await Api().get(path: 'api/verify/wallet');
     if(res?.success ?? false){
       setState(() {
         walletInfo = WalletInfo.formJson(res!.data!['wallet']);
@@ -169,10 +169,10 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              Text(
+              /*Text(
                 L10n.of(context)!.bankAndAccount(walletInfo!.bankTail, walletInfo!.bankName),
                 style: const TextStyle(fontSize: 16),
-              ),
+              ),*/
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -191,7 +191,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                     });
                     context.loaderOverlay.show();
                     try{
-                      final res = await Api().post(path: '/api/user-verify/withdraw', payload: {
+                      final res = await Api().post(path: '/api/verify/withdraw', payload: {
                         'amount': double.parse(_amountController.text)
                       });
                       if(res?.success ?? false){

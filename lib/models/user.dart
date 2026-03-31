@@ -3,17 +3,14 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-import 'package:requests/requests.dart';
-import 'package:timezone/timezone.dart';
 
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/payment_type.dart';
-import '../enums/supported_locale.dart';
+import '../enums/user_verify_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
@@ -21,7 +18,6 @@ import '../services/push_notification_service.dart';
 import '../utils/common.dart';
 import '../utils/deal_factory.dart';
 import '../utils/fileio.dart';
-
 import '../utils/misc.dart';
 import 'cancellation.dart';
 import 'mystery_order.dart';
@@ -30,7 +26,6 @@ import 'paginated_data.dart';
 import 'payment.dart';
 import 'tag.dart';
 import 'user_title.dart';
-import 'user_verify_data.dart';
 
 final Logger _logger = GetIt.instance.get<Logger>();
 
@@ -71,8 +66,9 @@ class User {
   bool active = true;
   bool canPost = false;
   bool canApply= false;
-  bool kyc = false;
-  bool withdraw_status = false;
+  UserVerifyStatus kyc = UserVerifyStatus.pending;
+  UserVerifyStatus withdrawStatus = UserVerifyStatus.pending;
+  int cvBalance = 0;
 
   String? _token;
   String? fcm_token;
@@ -212,8 +208,9 @@ class User {
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
       fcm_token = userData['fcm_token'];
-      kyc = userData['kyc'] == 1;
-      withdraw_status = userData['withdraw_status'] == 1;
+      kyc = VerifyStatusX.fromString(userData['kyc']);
+      withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
+      cvBalance = userData['cv_balance'];
       if(!kIsWeb){
         final currentDeviceToken = await PushNotificationService.fetchUserToken();
         if(currentDeviceToken == null){

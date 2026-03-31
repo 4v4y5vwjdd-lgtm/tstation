@@ -243,7 +243,8 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
         'type': widget.type.name,
         'deal_id': widget.dealId,
         'owner_id': widget.isOwner ? _user.id : widget.partner.id,
-        'applicant_id': !widget.isOwner ? _user.id : widget.partner.id,
+        'applicant_id': (!widget.isOwner) ? _user.id : widget.partner.id,
+
         'msg_type': 'text',
         'data':{
           'text':message.text
@@ -259,6 +260,10 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
         }
       };
     }
+    getIt.get<Logger>().d(payload);
+    final applicantId = (!widget.isOwner) ? _user.id : widget.partner.id;
+    final ownerId = widget.isOwner ? _user.id : widget.partner.id;
+    getIt.get<Logger>().d('appliantId: $applicantId, ownerId: $ownerId');
     // 2. 调用 PHP 接口
     final res = await Api().post(path: 'api/chat/message', payload: payload);
     if(res?.success ?? false){

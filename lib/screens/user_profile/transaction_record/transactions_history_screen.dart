@@ -9,8 +9,11 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
 import '../../../enums/network_status.dart';
 import '../../../enums/transaction_type.dart';
+import '../../../enums/user_verify_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/bank_verify_model.dart';
+import '../../../models/identity_verify_model.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/transaction.dart';
 import '../../../models/user.dart';
@@ -18,11 +21,15 @@ import '../../../models/user_verify_data.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
+import '../../authentication/authentication_screen.dart';
+import '../../settings/verify/bank_verify_screen.dart';
+import '../../settings/verify/identity_verify_screen.dart';
 import '../widgets/no_record.dart';
 import 'component/record_per_month.dart';
 import 'user_verify_screen.dart';
@@ -262,40 +269,53 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                               minimumSize: Size.zero,
                                             ),
                                             onPressed: () async {
-                                              context.loaderOverlay.show();
-                                              final res = await User.checkKyc();
-                                              if(res?.success ?? false){
-                                                print(res!.data);
-                                                if(!context.mounted)return;
-                                                bool kyc = res!.data!['kyc'] == 1;
-                                                bool confirmed = res.data!['status'] == 'confirmed';
-                                                bool withdraw = res.data!['withdraw_status'] == 1;
-                                                if(kyc && confirmed && withdraw){
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                        builder: (context) => WithdrawScreen()
-                                                    ),
-                                                  );
-                                                }else if(!kyc){
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                        builder: (context) => UserVerifyScreen()
-                                                    ),
-                                                  );
-                                                }else if(kyc && !confirmed){
-                                                  final model = await UserVerifyData.fetchVerify();
-                                                  if(model != null){
+                                              if(_user.kyc == UserVerifyStatus.confirmed &&
+                                                _user.withdrawStatus == UserVerifyStatus.confirmed){
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                      builder: (context) => WithdrawScreen()
+                                                  ),
+                                                );
+                                                return;
+                                              }else if(_user.kyc != UserVerifyStatus.confirmed){
+                                                if(_user.kyc == UserVerifyStatus.pending){
+                                                  pushScreen(context, IdentityVerifyScreen());
+                                                  return;
+                                                }else{
+                                                  context.loaderOverlay.show();
+                                                  try{
+                                                    final model = await IdentityVerifyModel.getLasterModel();
                                                     if(!context.mounted)return;
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                          builder: (context) => VerifyConfirmScreen(model: model)
-                                                      ),
-                                                    );
+                                                    if(model != null){
+                                                      pushScreen(context, IdentityVerifyScreen(initialStatus: _user.kyc,model: model,));
+                                                    }
+                                                  }finally{
+                                                    context.loaderOverlay.hide();
                                                   }
-
+                                                  return;
+                                                }
+                                              }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
+                                                if(_user.withdrawStatus == UserVerifyStatus.pending){
+                                                  pushScreen(context, BankVerifyScreen());
+                                                }else{
+                                                  context.loaderOverlay.show();
+                                                  try{
+                                                    final res = await Future.wait([
+                                                      BankVerifyModel.getModel(),
+                                                      IdentityVerifyModel.getLasterModel()
+                                                    ]);
+                                                    final bank = res[0] as BankVerifyModel?;
+                                                    final identity = res[1] as IdentityVerifyModel;
+                                                    if(!context.mounted)return;
+                                                    if(bank != null){
+                                                      pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
+                                                    }
+                                                  }finally{
+                                                    context.loaderOverlay.hide();
+                                                  }
                                                 }
                                               }
-                                              if(context.mounted)context.loaderOverlay.hide();
+
                                             },
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

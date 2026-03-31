@@ -1,0 +1,80 @@
+import 'package:logger/logger.dart';
+
+import '../screens/authentication/authentication_screen.dart';
+import '../services/api.dart';
+import 'paginated_data.dart';
+
+class CVModel{
+  int id;
+  String transactionNo;
+  int userId;
+  int points;
+  int? orderId;
+  int finalPoints;
+  int bizType;
+  int actionType;
+  String? title; // bizType为 1 或 2 时为订单的title。
+  String? remark;
+  DateTime createdAt;
+  int status;
+
+  CVModel({
+    required this.id,
+    required this.transactionNo,
+    required this.userId,
+    required this.points,
+    required this.finalPoints,
+    required this.bizType,
+    required this.actionType,
+    this.title,
+    this.remark,
+    required this.createdAt,
+    required this.status,
+    this.orderId
+  });
+
+  factory CVModel.fromJson(Map<String, dynamic> json) {
+    return CVModel(
+      id: json['id'],
+      transactionNo: json['transaction_no'],
+      userId: json['user_id'] ,
+      points: json['points'] ,
+      finalPoints: json['final_points'],
+      bizType: json['biz_type'],
+      actionType: json['action_type'],
+      title: json['title'],
+      remark: json['remark'],
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
+      status: json['status'],
+      orderId: json['order_id']
+    );
+  }
+
+
+  static  Future<PaginatedData<List<List<CVModel>>>?> fetchList({int page=1, DateTime? dateFilter, int? bizType}) async{
+    var queries =  {
+      'page': page.toString(),
+    };
+    if(dateFilter != null){
+      queries['date_filter']=dateFilter.toString();
+    }
+    if(bizType != null){
+      queries['biz_type'] = bizType.toString();
+    }
+    final res = await Api().get(path: 'api/cv', queries: queries);
+
+    if(res?.success ?? false){
+      // getIt.get<Logger>().d(res!.data!['cvs']);
+      return PaginatedData.fromDealResponse(
+        res!.data!['cvs'],
+        [
+          for (var cvs in res.data!['cvs']['data']) [for (var cv in cvs) CVModel.fromJson(cv)]
+        ],
+      );
+    }
+    getIt.get<Logger>().e(res?.message);
+    return null;
+  }
+
+
+}

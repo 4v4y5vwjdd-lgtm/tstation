@@ -29,12 +29,14 @@ import '../../utils/compliance_dialog.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
+import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
 import '../order/apis/mystery_api.dart';
 import '../order/apis/mystery_order_api.dart';
 import '../order/mystery_order_screen.dart';
 import '../order/order_screen.dart';
 import '../settings/info_edit/user_info_screen.dart';
+import 'contribution/contribution_history_screen.dart';
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
 import 'deal_record/do_mystery_screen.dart';
@@ -443,7 +445,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                       ),
                     ),
                     Expanded(child:  Container(
-                      padding: const EdgeInsets.only(left: 20),
+                      padding: const EdgeInsets.only(left: 10),
                       /*width: MediaQuery
                          .of(context)
                          .size
@@ -638,6 +640,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
                         ],
                       ),
                     ),),
+                    CustomDealButton(text: '贡献值: ${currency.format(_user.cvBalance)}', onPressed: (){
+                      pushScreen(context, ContributionHistoryScreen());
+                    }, color: AppColor.secondary, isOutlined: false,)
                   ],
                 ),
               ),
