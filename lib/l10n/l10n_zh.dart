@@ -736,6 +736,11 @@ class L10nZh extends L10n {
   String get priceLimit => '任务金额不得少于1元';
 
   @override
+  String dealPriceTooHigh(String max) {
+    return '任务金额不得超过 $max 元';
+  }
+
+  @override
   String get timeout => '操作逾时';
 
   @override
@@ -3060,6 +3065,11 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get priceLimit => '任務金額不得少於1元';
+
+  @override
+  String dealPriceTooHigh(String max) {
+    return '任務金額不得超過 $max 元';
+  }
 
   @override
   String get timeout => '操作逾時';

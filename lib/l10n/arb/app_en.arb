@@ -242,6 +242,14 @@
   "cannotApply": "Cannot Apply",
   "cannotApplyTip": "You have already applied for this deal twice or cancelled this deal before",
   "priceLimit": "Price must be at least $1",
+  "dealPriceTooHigh": "Amount must not exceed {max}",
+  "@dealPriceTooHigh": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "timeout": "Timeout",
   "failedToSearch": "Failed To Search",
   "noResult": "No Matching Result",

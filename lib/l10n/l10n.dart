@@ -1506,6 +1506,12 @@ abstract class L10n {
   /// **'Price must be at least \$1'**
   String get priceLimit;
 
+  /// No description provided for @dealPriceTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount must not exceed {max}'**
+  String dealPriceTooHigh(String max);
+
   /// No description provided for @timeout.
   ///
   /// In en, this message translates to:

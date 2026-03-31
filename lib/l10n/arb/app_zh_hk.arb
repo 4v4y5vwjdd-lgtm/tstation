@@ -244,6 +244,14 @@
   "cannotApply": "未能申請",
   "cannotApplyTip": "您已兩次取消申請或取消合作此任務",
   "priceLimit": "任務金額不得少於1元",
+  "dealPriceTooHigh": "任務金額不得超過 {max} 元",
+  "@dealPriceTooHigh": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "timeout": "操作逾時",
   "failedToSearch": "無法搜尋",
   "pressAgainToQuit": "再按一次退出",

@@ -743,6 +743,11 @@ class L10nEn extends L10n {
   String get priceLimit => 'Price must be at least \$1';
 
   @override
+  String dealPriceTooHigh(String max) {
+    return 'Amount must not exceed $max';
+  }
+
+  @override
   String get timeout => 'Timeout';
 
   @override

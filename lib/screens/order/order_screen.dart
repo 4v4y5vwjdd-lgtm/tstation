@@ -189,8 +189,12 @@ class _OrderScreenState extends State<OrderScreen> {
                           if (!isNumeric(value)) {
                             return L10n.of(context)!.inputNumber;
                           }
-                          if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
+                          final parsed = double.tryParse(value);
+                          if (parsed == null || parsed < 1) {
                             return L10n.of(context)!.priceLimit;
+                          }
+                          if (parsed > DealPriceLimits.maxHkd) {
+                            return L10n.of(context)!.dealPriceTooHigh(DealPriceLimits.maxHkdDisplay);
                           }
                           return null;
                         },
@@ -345,13 +349,18 @@ class _OrderScreenState extends State<OrderScreen> {
                                   context.loaderOverlay.show();
                                   await updateDeal(context).then((dealId) async {
                                     if (!context.mounted) return;
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                      ),
-                                    );
-                                    if (!context.mounted) return;
                                     context.loaderOverlay.hide();
+                                    if (dealId != null) {
+                                      if (widget.order != null) {
+                                        Navigator.of(context).pop<int>(0);
+                                      } else {
+                                        Navigator.of(context).pushReplacement(
+                                          MaterialPageRoute(
+                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                          ),
+                                        );
+                                      }
+                                    }
                                   });
                                   _isSubmiting =false;
                                 },
@@ -400,13 +409,19 @@ class _OrderScreenState extends State<OrderScreen> {
                                   );
 
                                   if (!context.mounted) return;
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                                    ),
-                                  );
+                                  if (widget.order != null) {
+                                    Navigator.of(context).pop<int>(1);
+                                  } else {
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                      ),
+                                    );
+                                  }
                                 }
-                                context.loaderOverlay.hide();
+                                if (context.mounted) {
+                                  context.loaderOverlay.hide();
+                                }
                               });
                               _isSubmiting = false;
                             },
@@ -439,8 +454,8 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   Future<int?> updateDeal(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     setState(() {
       _isLoading = true;
     });

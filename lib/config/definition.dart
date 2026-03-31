@@ -52,6 +52,16 @@ class AppConnectivity {
   static String? shareUrl;
 }
 
+/// Ordinary deal (task) price ceiling in HKD (client-side validation only).
+class DealPriceLimits {
+  DealPriceLimits._();
+
+  static const double maxHkd = 1000000;
+
+  /// Human-readable; update if `maxHkd` changes.
+  static const String maxHkdDisplay = '1,000,000';
+}
+
 class Global {
   /// Static variables
   static Map<dynamic, dynamic> settings = {};

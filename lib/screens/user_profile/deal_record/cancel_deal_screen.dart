@@ -244,12 +244,12 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                         validateReason
                             ? Container()
                             : Text(
-                                L10n.of(context)!.selectReasonException,
-                                style: const TextStyle(
-                                  color: Color.fromARGB(255, 212, 58, 47),
-                                  fontSize: 13,
-                                ),
-                              ),
+                          L10n.of(context)!.selectReasonException,
+                          style: const TextStyle(
+                            color: Color.fromARGB(255, 212, 58, 47),
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(
                           height: 10,
                         ),
@@ -354,17 +354,17 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                   MaterialPageRoute(
                                     builder: (context) => isOwner
                                         ? WaitingDealScreen(
-                                            order: deal,
-                                            partner: widget.partner,
-                                            isOwner: isOwner,
-                                            payment: deal.payment,
-                                          )
+                                      order: deal,
+                                      partner: widget.partner,
+                                      isOwner: isOwner,
+                                      payment: deal.payment,
+                                    )
                                         : ReviewScreen(
-                                            order: deal,
-                                            partner: widget.partner,
-                                            payment: deal.payment,
-                                            isOwner: isOwner,
-                                          ),
+                                      order: deal,
+                                      partner: widget.partner,
+                                      payment: deal.payment,
+                                      isOwner: isOwner,
+                                    ),
                                   ),
                                 );
                               },
@@ -395,7 +395,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                                             MaterialPageRoute(
                                               builder: (context) => const DealAppLayout(index: 4),
                                             ),
-                                            (route) => false,
+                                                (route) => false,
                                           );
                                         },
                                       ),
@@ -425,13 +425,14 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
 
                               if (context.mounted) {
                                 context.loaderOverlay.hide();
-                                Navigator.of(context).pushReplacement(
+                                Navigator.of(context).pushAndRemoveUntil(
                                   MaterialPageRoute(
                                     builder: (context) => PartnerDoDealScreen(
                                       tabIndex: 2,
                                       partnerId: _user.id!,
                                     ),
                                   ),
+                                      (route) => route.isFirst,
                                 );
                               }
                             }

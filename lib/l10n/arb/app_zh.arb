@@ -243,6 +243,14 @@
   "cannotApply": "无法申请",
   "cannotApplyTip": "您已两次取消申请或取消合作此任务",
   "priceLimit": "任务金额不得少于1元",
+  "dealPriceTooHigh": "任务金额不得超过 {max} 元",
+  "@dealPriceTooHigh": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "timeout": "操作逾时",
   "failedToSearch": "无法搜寻",
   "noResult": "没有结果",
