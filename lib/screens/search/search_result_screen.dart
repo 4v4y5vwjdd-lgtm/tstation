@@ -27,6 +27,7 @@ import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/action_guard_mixin.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
@@ -78,7 +79,7 @@ class SearchResultScreen extends StatefulWidget {
   State<SearchResultScreen> createState() => _SearchResultScreenState();
 }
 
-class _SearchResultScreenState extends State<SearchResultScreen> {
+class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuardMixin {
   double? myLat;
   double? myLng;
   final User _user = _getIt.get<User>();
@@ -360,7 +361,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
             floatingButtonAction: apply || cancelledDeal
                 ? () {}
                 : () async {
-                    await _user.updateUserStatus();
+                    /*await _user.updateUserStatus();
                     if (!context.mounted) return;
                     if (!_user.isLoggedIn) {
                       Navigator.of(context).push(
@@ -384,13 +385,15 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                           title: L10n.of(context)!.cantApplyTitle,
                           msg: L10n.of(context)!.cantApplyTip);
                       return;
-                    }
+                    }*/
+              guardApply(context, ()async{
+                applyConfirmationDialog(
+                  context: context,
+                  order: order,
+                  query: _query,
+                );
+              });
 
-                    applyConfirmationDialog(
-                      context: context,
-                      order: order,
-                      query: _query,
-                    );
                   },
             btnDescription:
                 cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
@@ -700,22 +703,27 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
                                         return DealGrid(
                                           order: order,
                                           onTap: () async {
-                                            context.loaderOverlay.show();
-                                            await Order.viewDeal(
-                                              context: context,
-                                              order: order,
-                                              query: _query,
-                                            ).then((deal) {
-                                              if (deal != null) {
-                                                _itemAction(
-                                                  isOwner: isOwner,
-                                                  order: deal,
-                                                  apply: apply,
-                                                  cancelledDeal: cancelledDeal,
-                                                );
+                                            try{
+                                              context.loaderOverlay.show();
+                                              await Order.viewDeal(
+                                                context: context,
+                                                order: order,
+                                                query: _query,
+                                              ).then((deal) {
+                                                if (deal != null) {
+                                                  _itemAction(
+                                                    isOwner: isOwner,
+                                                    order: deal,
+                                                    apply: apply,
+                                                    cancelledDeal: cancelledDeal,
+                                                  );
+                                                }
+                                              });
+                                            }finally{
+                                              if(context.mounted) {
+                                                context.loaderOverlay.hide();
                                               }
-                                              context.loaderOverlay.hide();
-                                            });
+                                            }
                                           },
                                         );
                                       }

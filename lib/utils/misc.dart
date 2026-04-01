@@ -24,7 +24,7 @@ String getAgeRangeString(int age, BuildContext context) {
   if (age >= 65) return '65${L10n.of(context)!.age}+';
   int start = (age ~/ 5) * 5;
   int end = start + 4;
-  return '$start-$end';
+  return '$start-$end${L10n.of(context)!.age}';
 }
 
 String capitalize(String input) {

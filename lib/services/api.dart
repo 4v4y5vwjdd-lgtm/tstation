@@ -198,7 +198,7 @@ class Api {
           // timer?.cancel();
           _endRequest();
           isTiming = false;
-          //_logger.d('Response JSON:  ${response.json()}, ${uri.toString()}');
+          // _logger.d('Response JSON:  ${response.json()}, ${uri.toString()}');
           var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
             ResponseInfo.fromResponse(response),

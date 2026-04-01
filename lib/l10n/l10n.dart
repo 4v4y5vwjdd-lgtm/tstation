@@ -4757,6 +4757,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Praise Reward'**
   String get goodReviewBound;
+
+  /// No description provided for @verifyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'To ensure the security of the transaction, please complete identity verification first.'**
+  String get verifyTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

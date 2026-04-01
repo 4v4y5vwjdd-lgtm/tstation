@@ -364,7 +364,8 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                         ),
                               ],
                             ),
-                            if (widget.partner.showAge && widget.partner.dob != null)
+                            // 更改年龄显示
+                            if (widget.partner.dob != null)
                               Row(
                                 children: [
                                   Text(
@@ -383,7 +384,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                     width: 3,
                                   ),
                                   Text(
-                                    '${calculateAge(DateTime.parse(widget.partner.dob!))}${L10n.of(context)!.age}',
+                                    widget.partner.showAge
+                                        ? '${calculateAge(DateTime.parse(widget.partner.dob!))}${L10n.of(context)!.age}'
+                                    : getAgeRangeString(calculateAge(DateTime.parse(widget.partner.dob!)), context),
                                     style: const TextStyle(
                                       fontSize: 14,
                                     ),

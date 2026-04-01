@@ -28,6 +28,7 @@ import '../../utils/common.dart';
 import '../../utils/compliance_dialog.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
+import '../../utils/action_guard_mixin.dart';
 import '../../utils/toast.dart';
 import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
@@ -63,6 +64,7 @@ class UserProfileScreen extends StatefulWidget {
 class UserProfileScreenState extends State<UserProfileScreen>
     with
         SingleTickerProviderStateMixin,
+        ActionGuardMixin,
         AutomaticKeepAliveClientMixin,
         RouteAware {
   @override
@@ -275,24 +277,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
   /// buy Time Post
   ///
   void buyTimePost(BuildContext context) async {
-    await _user.updateUserStatus();
-    if (!context.mounted) return;
-    if (!_user.active) {
-      genericDialog(
-        context: context,
-        title: L10n.of(context)!.cannotCreate,
-        msg: L10n.of(context)!.inactiveUser,
-      );
-      return;
-    }
-    if (!_user.canPost) {
-      genericDialog(
-          context: context,
-          title: L10n.of(context)!.cantPostTitle,
-          msg: L10n.of(context)!.cantPostTip);
-      return;
-    }
-    ComplianceDialog.show(context, onConfirm: () async {
+    guardPost(context, ()async{
       await Api().get(
         path: '/api/order/check-limit',
         queries: {
@@ -322,24 +307,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
   /// sell Mystery Boxes
   ///  卖盲盒界面
   void sellMystery(BuildContext context) async {
-    await _user.updateUserStatus();
-    if (!context.mounted) return;
-    if (!_user.active) {
-      genericDialog(
-        context: context,
-        title: L10n.of(context)!.cannotCreate,
-        msg: L10n.of(context)!.inactiveUser,
-      );
-      return;
-    }
-    if (!_user.canPost) {
-      genericDialog(
-          context: context,
-          title: L10n.of(context)!.cantPostTitle,
-          msg: L10n.of(context)!.cantPostTip);
-      return;
-    }
-    ComplianceDialog.show(context, onConfirm: () async {
+    guardPost(context, ()async{
       //  检查任务最大数量
       await MysteryApi.checkLimit().then((res) {
         if (res?.success == true && context.mounted) {
@@ -358,24 +326,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
   }
 
   void giveMystery(BuildContext context) async {
-    await _user.updateUserStatus();
-    if (!context.mounted) return;
-    if (!_user.active) {
-      genericDialog(
-        context: context,
-        title: L10n.of(context)!.cannotCreate,
-        msg: L10n.of(context)!.inactiveUser,
-      );
-      return;
-    }
-    if (!_user.canPost) {
-      genericDialog(
-          context: context,
-          title: L10n.of(context)!.cantPostTitle,
-          msg: L10n.of(context)!.cantPostTip);
-      return;
-    }
-    ComplianceDialog.show(context, onConfirm: () async {
+    guardPost(context, ()async{
       //  检查任务最大数量
       await MysteryApi.hasMystery().then((deal) {
         if (context.mounted && deal == null) {
@@ -508,7 +459,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                     ),
                                           ],
                                         ),
-                                        // TODO 更改年龄显示
+                                        //  更改年龄显示
                                         if (_user.dob != null)
                                           Row(
                                             children: [
@@ -532,7 +483,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                               Text(
                                                 _user.showAge
                                                     ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                                    : '${getAgeRangeString(calculateAge(DateTime.parse(_user.dob!)), context)}${L10n.of(context)!.age}',
+                                                    : getAgeRangeString(calculateAge(DateTime.parse(_user.dob!)), context),
                                                 style: TextStyle(
                                                   fontSize: 14,
                                                   color: AppColor.title,

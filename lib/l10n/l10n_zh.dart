@@ -2444,6 +2444,9 @@ class L10nZh extends L10n {
 
   @override
   String get goodReviewBound => '好评奖励';
+
+  @override
+  String get verifyTip => '为了保障交易安全，请先完成身份认证。';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4886,4 +4889,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get goodReviewBound => '好評獎勵';
+
+  @override
+  String get verifyTip => '為了保障交易安全，請先完成身份認證。';
 }

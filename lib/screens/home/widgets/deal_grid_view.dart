@@ -15,6 +15,7 @@ import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
+import '../../../utils/action_guard_mixin.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/location.dart';
@@ -36,7 +37,7 @@ class DealGridView extends StatefulWidget {
   State<DealGridView> createState() => _DealGridViewState();
 }
 
-class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClientMixin {
+class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClientMixin, ActionGuardMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -244,36 +245,12 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
                                     floatingButtonAction: apply || cancelledDeal
                                         ? () {}
                                         : () async {
-                                            await _user.updateUserStatus();
-                                            if (!context.mounted) return;
-                                            if (!_user.isLoggedIn) {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => const AuthenticationScreen(),
-                                                ),
-                                              );
-                                              return;
-                                            }
-                                            if (!_user.active) {
-                                              genericDialog(
+                                            guardApply(context, () async {
+                                              applyConfirmationDialog(
                                                 context: context,
-                                                title: L10n.of(context)!.cannotApply2,
-                                                msg: L10n.of(context)!.inactiveUser,
+                                                order: order,
                                               );
-                                              return;
-                                            }
-                                            if (!_user.canApply) {
-                                              genericDialog(
-                                                  context: context,
-                                                  title: L10n.of(context)!.cantApplyTitle,
-                                                  msg: L10n.of(context)!.cantApplyTip);
-                                              return;
-                                            }
-
-                                            applyConfirmationDialog(
-                                              context: context,
-                                              order: order,
-                                            );
+                                            });
                                           },
                                     btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
                                   ),
