@@ -22,8 +22,11 @@ import '../../../../utils/common.dart';
 import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/payment/PaymentStrategy.dart';
+import '../../../../utils/payment/alipay_hk_strategy.dart';
+import '../../../../utils/payment/credit_card_strategy.dart';
 import '../../../../utils/payment/deal_handler.dart';
 import '../../../../utils/payment/payment_context.dart';
+import '../../../../utils/payment/paypal_strategy.dart';
 import '../../../../utils/payment/union_strategy.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
@@ -747,7 +750,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
-                          final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          final payCxt = PaymentContext(strategy: PayPalStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
                         }else if(_selectedPaymentMethod!.id == 6){
                           PaymentHandler.handleDealOrder6(context, order: widget.order,
@@ -804,6 +807,13 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         }else if(_selectedPaymentMethod!.id == 9 || _selectedPaymentMethod!.id == 10){
                           // union
                           final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod!.id == 7){
+                          // hk ALIPAY
+                          final payCxt = PaymentContext(strategy: AliPayHKStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod!.id == 8){
+                          final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
                         }
 
