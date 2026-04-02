@@ -77,7 +77,7 @@ class MysteryApi {
     if(res?.success ?? false){
       GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
       return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
-      [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
+          [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );
     }else{
       AppToast.alert(res?.message ?? '');
@@ -137,7 +137,10 @@ class MysteryApi {
   Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
     var res = await Api().get(path: _unpublishPath + id.toString());
     if(!(res?.success ?? false)){
-      AppToast.alert(L10n.of(context)!.unknownError);
+      final msg = (res != null && res.message.trim().isNotEmpty)
+          ? res.message
+          : L10n.of(context)!.unknownError;
+      AppToast.alert(msg);
       return false;
     }else{
       if(context.mounted) {

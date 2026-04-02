@@ -121,13 +121,17 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
       if(res){
         if (mounted) {
           ScaffoldMessenger.of(this.context).showSnackBar(
-             SnackBar(content: Text(L10n.of(this.context)!.applySuccessTip)),
+            SnackBar(content: Text(L10n.of(this.context)!.applySuccessTip)),
           );
-          Navigator.of(this.context).pushReplacement(
+          // 仅 pushReplacement 会留下底下的 ViewMysteryScreen（服务详情），返回会回到详情。
+          // 先 pop 掉申请页，再 replace 详情页为「买服务」申请列表，返回不再回到详情。
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.pushReplacement(
             MaterialPageRoute(
-                builder: (context) => const DoMysteryScreen(tabIndex: 0,)
-            )
-          ); // 返回上一页
+              builder: (context) => const DoMysteryScreen(tabIndex: 0),
+            ),
+          );
         }
       }else{
         if(mounted) {
@@ -239,16 +243,16 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         if (value == null || value.isEmpty) return L10n.of(context)!.amountTip;
                         final double? val = double.tryParse(value);
                         if (val == null) return L10n.of(context)!.formatError;
-                        
+
                         if (val < amount && !widget.order.isMystery) {
                           return L10n.of(context)!.amountCantLess(formatPrice2(
-                              price: amount,
-                             ));
+                            price: amount,
+                          ));
                         }
                         if(widget.order.isMystery && val < widget.order.price){
                           return L10n.of(context)!.amountCantLess(formatPrice2(
-                              price: widget.order.price,
-                              ));
+                            price: widget.order.price,
+                          ));
                         }
                         return null;
                       },

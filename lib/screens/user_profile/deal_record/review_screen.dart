@@ -71,6 +71,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
     });
   }
 
+  /// 清到根栈再打开待评价 Tab，避免底下仍压着待完成详情/旧列表，连续返回穿过多层过期页。
+  void _goToDealRecordsRateTab() {
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => widget.isOwner
+            ? const PostDealRecordsScreen(tabIndex: 3)
+            : const DoDealRecordsScreen(tabIndex: 3),
+      ),
+          (route) => route.isFirst,
+    );
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -97,12 +110,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
-          ),
-        );
-        return true;
+        _goToDealRecordsRateTab();
+        return false;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -111,11 +120,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context) {
-                  return widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3);
-                }),
-              );
+              _goToDealRecordsRateTab();
             },
           ),
           title: Text(
@@ -136,48 +141,136 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.transactionNumber}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.transactionNumber}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
                                     ),
+                                    Expanded(
+                                      child: Text(
+                                        widget.payment?.orderId ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                        softWrap: true,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                if (widget.isOwner) ...[
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.paymentNumber}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          widget.payment?.paymentId ?? '',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    widget.payment?.orderId ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  )
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.paymentMethod}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          widget.payment?.paymentMethod ?? '',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.paymentTime}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          localTimezone(widget.payment?.paidAt) ?? widget.payment?.paymentTime ?? '',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
                                 ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              if (widget.isOwner) ...[
                                 Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${L10n.of(context)!.paymentNumber}: ',
+                                      '${L10n.of(context)!.startTime}: ',
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 14,
                                       ),
                                     ),
-                                    Text(
-                                      widget.payment?.paymentId ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
+                                    Expanded(
+                                      child: Text(
+                                        localTimezone(widget.order.startTime) ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                        softWrap: true,
                                       ),
                                     ),
                                   ],
@@ -186,19 +279,24 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   height: 5,
                                 ),
                                 Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${L10n.of(context)!.paymentMethod}: ',
+                                      '${L10n.of(context)!.finishTime}: ',
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 14,
                                       ),
                                     ),
-                                    Text(
-                                      widget.payment?.paymentMethod ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
+                                    Expanded(
+                                      child: Text(
+                                        localTimezone(widget.order.completeTime) ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                        softWrap: true,
                                       ),
                                     ),
                                   ],
@@ -207,92 +305,30 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   height: 5,
                                 ),
                                 Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${L10n.of(context)!.paymentTime}: ',
+                                      '${L10n.of(context)!.confirmTime}: ',
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 14,
                                       ),
                                     ),
-                                    Text(
-                                      localTimezone(widget.payment?.paidAt) ?? widget.payment?.paymentTime ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
+                                    Expanded(
+                                      child: Text(
+                                        localTimezone(widget.order.confirmedTime) ?? '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                        softWrap: true,
                                       ),
                                     ),
                                   ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
                                 ),
                               ],
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.startTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.startTime) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.completeTime) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.confirmTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.confirmedTime) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
@@ -449,16 +485,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           ),
                           !validate
                               ? Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  child: Text(
-                                    L10n.of(context)!.selectRatingException,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      color: Color.fromARGB(255, 212, 58, 47),
-                                    ),
-                                  ),
-                                )
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Text(
+                              L10n.of(context)!.selectRatingException,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Color.fromARGB(255, 212, 58, 47),
+                              ),
+                            ),
+                          )
                               : Container(),
                           Padding(
                             padding: const EdgeInsets.all(8),
@@ -547,22 +583,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   msg: L10n.of(context)!.reviewPublish,
                                   buttonText: L10n.of(context)!.back,
                                   onDismissed: () {
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
-                                      ),
-                                    );
+                                    _goToDealRecordsRateTab();
                                   },
                                 );
                               } else {
                                 AppToast.success(L10n.of(context)!.reviewSubmitted);
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        widget.isOwner ? const PostDealRecordsScreen(tabIndex: 3) : const DoDealRecordsScreen(tabIndex: 3),
-                                  ),
-                                );
+                                _goToDealRecordsRateTab();
                               }
                             } else {
                               if (context.mounted) {

@@ -117,20 +117,20 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       if (context.mounted) {
         response = status == OrderStatus.dealerCancelDealing
             ? await User.fetchCancellationHistory(
-                context,
-                userId: widget.partnerId,
-                page: _page[status]!,
-                filter: filter ?? 'all',
-              )
+          context,
+          userId: widget.partnerId,
+          page: _page[status]!,
+          filter: filter ?? 'all',
+        )
             : await User.getCompletedOrders(
-                page: _page[status]!, sort: 'review', userId: widget.partnerId);
+            page: _page[status]!, sort: 'review', userId: widget.partnerId);
       }
       _response = response;
       if (_response != null) _records[status]!.addAll(_response!.data);
       setState(() {
         _page.update(
           status,
-          (value) => ++value,
+              (value) => ++value,
           ifAbsent: () => 1,
         );
         _isFetching[status] = false;
@@ -160,7 +160,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
       _isFetching[_currentPageStatus] = false;
       _page.update(
         _currentPageStatus,
-        (value) => 1,
+            (value) => 1,
         ifAbsent: () => 1,
       );
     });
@@ -346,81 +346,81 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                           child: _isFetching[OrderStatus.dealerDone]!
                               ? Container()
                               : _records[OrderStatus.dealerDone]!.isEmpty
-                                  ? const NoRecord()
-                                  : ListView.builder(
-                                      controller: _scrollController[0],
-                                      physics: const AlwaysScrollableScrollPhysics(),
-                                      itemCount: _records[OrderStatus.dealerDone]!.length,
-                                      itemBuilder: (context, index) {
-                                        dynamic order = _records[OrderStatus.dealerDone]![index];
-                                        if(order is Order){
-                                          return Column(
-                                            children: [
-                                              DealRecord(
+                              ? const NoRecord()
+                              : ListView.builder(
+                            controller: _scrollController[0],
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            itemCount: _records[OrderStatus.dealerDone]!.length,
+                            itemBuilder: (context, index) {
+                              dynamic order = _records[OrderStatus.dealerDone]![index];
+                              if(order is Order){
+                                return Column(
+                                  children: [
+                                    DealRecord(
+                                      order: order,
+                                      showBorder: true,
+                                      disableUsername: true,
+                                      customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
+                                          DateTime(1980, 1, 1, 0, 0),
+                                      onTap: () async {
+                                        context.loaderOverlay.show();
+                                        Partner doer = order.finalApplicant!;
+                                        Review? review = await Order.getReview(recipientId: order.owner!.id, dealId: order.id);
+                                        // No review will be displayed in completed deal page
+                                        if ((review?.published ?? true) ||
+                                            user.id == review?.reviewerId ||
+                                            (user.id != review?.reviewerId && user.id != review?.recipientId)) {
+                                          if (!context.mounted) return;
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (context) => CompletedDealScreen(
                                                 order: order,
-                                                showBorder: true,
-                                                disableUsername: true,
-                                                customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
-                                                    DateTime(1980, 1, 1, 0, 0),
-                                                onTap: () async {
-                                                  context.loaderOverlay.show();
-                                                  Partner doer = order.finalApplicant!;
-                                                  Review? review = await Order.getReview(recipientId: order.owner!.id, dealId: order.id);
-                                                  // No review will be displayed in completed deal page
-                                                  if ((review?.published ?? true) ||
-                                                      user.id == review?.reviewerId ||
-                                                      (user.id != review?.reviewerId && user.id != review?.recipientId)) {
-                                                    if (!context.mounted) return;
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) => CompletedDealScreen(
-                                                          order: order,
-                                                          review: review,
-                                                          doRecord: false,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  } else {
-                                                    if (!context.mounted) return;
-                                                    genericDialog(
-                                                      context: context,
-                                                      title: L10n.of(context)!.reviewFirst,
-                                                      msg: L10n.of(context)!.checkAfterReview,
-                                                      buttonText: L10n.of(context)!.goToReview,
-                                                      onDismissed: () {
-                                                        Navigator.of(context).push(
-                                                          MaterialPageRoute(
-                                                            builder: (context) => ReviewScreen(
-                                                              order: order,
-                                                              partner: doer,
-                                                              payment: order.payment,
-                                                              isOwner: user.id == order.owner!.id,
-                                                            ),
-                                                          ),
-                                                        );
-                                                      },
-                                                    );
-                                                  }
-                                                  context.loaderOverlay.hide();
-                                                },
-                                              )
-                                            ],
+                                                review: review,
+                                                doRecord: false,
+                                              ),
+                                            ),
                                           );
-                                        }else if(order is MysteryOrder){
-                                          return Column(
-                                            children: [
-                                              InkWell(
-                                                onTap: () => _handleMysteryOrderTap(order),
-                                                // 抽取盲盒点击逻辑
-                                                child: MysteryOrderDetailCard(
+                                        } else {
+                                          if (!context.mounted) return;
+                                          genericDialog(
+                                            context: context,
+                                            title: L10n.of(context)!.reviewFirst,
+                                            msg: L10n.of(context)!.checkAfterReview,
+                                            buttonText: L10n.of(context)!.goToReview,
+                                            onDismissed: () {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) => ReviewScreen(
                                                     order: order,
-                                                  isPublisher: order.owner?.id == user.id,),
-                                              )
-                                            ],
+                                                    partner: doer,
+                                                    payment: order.payment,
+                                                    isOwner: user.id == order.owner!.id,
+                                                  ),
+                                                ),
+                                              );
+                                            },
                                           );
                                         }
+                                        context.loaderOverlay.hide();
                                       },
-                                    ),
+                                    )
+                                  ],
+                                );
+                              }else if(order is MysteryOrder){
+                                return Column(
+                                  children: [
+                                    InkWell(
+                                      onTap: () => _handleMysteryOrderTap(order),
+                                      // 抽取盲盒点击逻辑
+                                      child: MysteryOrderDetailCard(
+                                        order: order,
+                                        isPublisher: order.owner?.id == user.id,),
+                                    )
+                                  ],
+                                );
+                              }
+                            },
+                          ),
                         ),
                       ),
                       SizedBox(
@@ -434,7 +434,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                             String filter = 'all';
                             if (_selected[1]) {
                               filter = 'cancel';
-                            } else if (_selected[1]) {
+                            } else if (_selected[2]) {
                               filter = 'gotCancelled';
                             }
                             _fetch(
@@ -449,137 +449,137 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
                           child: _isFetching[OrderStatus.dealerCancelDealing]!
                               ? Container()
                               : ListView(
-                                  controller: _scrollController[1],
-                                  physics: const AlwaysScrollableScrollPhysics(),
+                            controller: _scrollController[1],
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              Container(
+                                margin: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+                                child: Row(
                                   children: [
-                                    Container(
-                                      margin: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-                                      child: Row(
-                                        children: [
-                                          TextButton(
-                                            onPressed: () {
-                                              if (!_selected[0]) {
-                                                _selected[0] = true;
-                                                _selected[1] = false;
-                                                _selected[2] = false;
-                                                _page[OrderStatus.dealerCancelDealing] = 1;
-                                                _records[OrderStatus.dealerCancelDealing]!.clear();
-                                                _fetch(OrderStatus.dealerCancelDealing, filter: 'all');
-                                              }
-                                            },
-                                            style: TextButton.styleFrom(
-                                              padding: EdgeInsets.zero,
-                                              minimumSize: Size.zero,
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            ),
-                                            child: Text(
-                                              L10n.of(context)!.all,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: _selected[0] ? AppColor.secondary : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: 15,
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              if (!_selected[1]) {
-                                                _selected[0] = false;
-                                                _selected[1] = true;
-                                                _selected[2] = false;
-                                                _page[OrderStatus.dealerCancelDealing] = 1;
-                                                _records[OrderStatus.dealerCancelDealing]!.clear();
-                                                _fetch(OrderStatus.dealerCancelDealing, filter: 'cancel');
-                                              }
-                                            },
-                                            style: TextButton.styleFrom(
-                                              padding: EdgeInsets.zero,
-                                              minimumSize: Size.zero,
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            ),
-                                            child: Text.rich(
-                                              TextSpan(
-                                                children: [
-                                                  TextSpan(
-                                                    text: '${L10n.of(context)!.proposeCancelDeal} ',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: _selected[1] ? AppColor.secondary : Colors.black,
-                                                    ),
-                                                  ),
-                                                  TextSpan(
-                                                    text: '(${Global.cancellationCount[1].toString()})',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: _selected[1] ? AppColor.secondary : AppColor.paragraph,
-                                                    ),
-                                                  )
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: 15,
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              if (!_selected[2]) {
-                                                _selected[0] = false;
-                                                _selected[1] = false;
-                                                _selected[2] = true;
-                                                _page[OrderStatus.dealerCancelDealing] = 1;
-                                                _records[OrderStatus.dealerCancelDealing]!.clear();
-                                                _fetch(OrderStatus.dealerCancelDealing, filter: 'gotCancelled');
-                                              }
-                                            },
-                                            style: TextButton.styleFrom(
-                                              padding: EdgeInsets.zero,
-                                              minimumSize: Size.zero,
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            ),
-                                            child: Text.rich(
-                                              TextSpan(
-                                                children: [
-                                                  TextSpan(
-                                                    text: '${L10n.of(context)!.gotCancelled} ',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: _selected[2] ? AppColor.secondary : Colors.black,
-                                                    ),
-                                                  ),
-                                                  TextSpan(
-                                                    text: '(${Global.cancellationCount[2].toString()})',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: _selected[2] ? AppColor.secondary : AppColor.paragraph,
-                                                    ),
-                                                  )
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                    TextButton(
+                                      onPressed: () {
+                                        if (!_selected[0]) {
+                                          _selected[0] = true;
+                                          _selected[1] = false;
+                                          _selected[2] = false;
+                                          _page[OrderStatus.dealerCancelDealing] = 1;
+                                          _records[OrderStatus.dealerCancelDealing]!.clear();
+                                          _fetch(OrderStatus.dealerCancelDealing, filter: 'all');
+                                        }
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        minimumSize: Size.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        L10n.of(context)!.all,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: _selected[0] ? AppColor.secondary : Colors.black,
+                                        ),
                                       ),
                                     ),
-                                    for (Cancellation cancellation in _records[OrderStatus.dealerCancelDealing]!) ...[
-                                      partner != null
-                                          ? CancelRecord(
-                                              cancellation: cancellation,
-                                              user: partner!,
-                                              onTap: () async {
-                                                if(cancellation.type == 'deal'){
-                                                  handleCancelDealOnTap(context, cancellation);
-                                                }else{
-                                                  handleCancelMysteryOnTap(context, cancellation);
-                                                }
-                                              },
+                                    const SizedBox(
+                                      width: 15,
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        if (!_selected[1]) {
+                                          _selected[0] = false;
+                                          _selected[1] = true;
+                                          _selected[2] = false;
+                                          _page[OrderStatus.dealerCancelDealing] = 1;
+                                          _records[OrderStatus.dealerCancelDealing]!.clear();
+                                          _fetch(OrderStatus.dealerCancelDealing, filter: 'cancel');
+                                        }
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        minimumSize: Size.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text.rich(
+                                        TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: '${L10n.of(context)!.proposeCancelDeal} ',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: _selected[1] ? AppColor.secondary : Colors.black,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: '(${Global.cancellationCount[1].toString()})',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: _selected[1] ? AppColor.secondary : AppColor.paragraph,
+                                              ),
                                             )
-                                          : Container()
-                                    ]
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 15,
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        if (!_selected[2]) {
+                                          _selected[0] = false;
+                                          _selected[1] = false;
+                                          _selected[2] = true;
+                                          _page[OrderStatus.dealerCancelDealing] = 1;
+                                          _records[OrderStatus.dealerCancelDealing]!.clear();
+                                          _fetch(OrderStatus.dealerCancelDealing, filter: 'gotCancelled');
+                                        }
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        minimumSize: Size.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text.rich(
+                                        TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: '${L10n.of(context)!.gotCancelled} ',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: _selected[2] ? AppColor.secondary : Colors.black,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: '(${Global.cancellationCount[2].toString()})',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: _selected[2] ? AppColor.secondary : AppColor.paragraph,
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
+                              ),
+                              for (Cancellation cancellation in _records[OrderStatus.dealerCancelDealing]!) ...[
+                                partner != null
+                                    ? CancelRecord(
+                                  cancellation: cancellation,
+                                  user: partner!,
+                                  onTap: () async {
+                                    if(cancellation.type == 'deal'){
+                                      handleCancelDealOnTap(context, cancellation);
+                                    }else{
+                                      handleCancelMysteryOnTap(context, cancellation);
+                                    }
+                                  },
+                                )
+                                    : Container()
+                              ]
+                            ],
+                          ),
                         ),
                       )
                     ],
@@ -650,7 +650,8 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
         );
       } else {
         // 如果未评价，跳转评价页面
-        Navigator.of(context).push(
+        Navigator.of(context)
+            .push<bool>(
           MaterialPageRoute(
             builder: (context) => MysteryReviewScreen(
               order: order,
@@ -659,7 +660,17 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
               isOwner: false,
             ),
           ),
-        );
+        )
+            .then((reviewed) async {
+          if (reviewed == true && mounted) {
+            setState(() {
+              _records[OrderStatus.dealerDone]!.clear();
+              _page.update(OrderStatus.dealerDone, (_) => 1, ifAbsent: () => 1);
+            });
+            _refreshController[OrderStatus.dealerDone]!.resetNoData();
+            await _fetch(OrderStatus.dealerDone);
+          }
+        });
       }
     } finally {
       context.loaderOverlay.hide();
@@ -679,16 +690,16 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           : cancellation.cancelUser.id,
     );*/
     final res = await Future.wait([
-    Order.getDealById(
-    context: context,
-    ids: cancellation.dealId,
-    ),
-        Payment.fetchPaymentDetails(
-      dealId: cancellation.dealId,
-      doerId: widget.partnerId == cancellation.cancelUser.id
-          ? cancellation.partner.id
-          : cancellation.cancelUser.id,
-    )
+      Order.getDealById(
+        context: context,
+        ids: cancellation.dealId,
+      ),
+      Payment.fetchPaymentDetails(
+        dealId: cancellation.dealId,
+        doerId: widget.partnerId == cancellation.cancelUser.id
+            ? cancellation.partner.id
+            : cancellation.cancelUser.id,
+      )
     ]);
     Order? order = res[0];
     Payment? payment = res[1];
@@ -717,7 +728,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
         orderId: cancellation.dealId
     );
     MysteryPayment? payment = await MysteryPayment.fetchPaymentDetails(
-       orderId: order.id,
+      orderId: order.id,
     );
     if (!context.mounted) return;
     Navigator.of(context).push(

@@ -95,107 +95,107 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     final status = MysteryOrderStatus.fromId(widget.order.orderStatus!);
     List<PopupMenuEntry<dynamic>> buttons = widget.enableReminder
         ? [
-            PopupMenuItem(
-              value: 0,
-              onTap: () => _onReminder(),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    L10n.of(context)!.remindConfirm,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
+      PopupMenuItem(
+        value: 0,
+        onTap: () => _onReminder(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Text(
+              L10n.of(context)!.remindConfirm,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 13,
               ),
             ),
-          ]
+          ],
+        ),
+      ),
+    ]
         : [
-            if (widget.isApplicant) ...[
-              if (status == MysteryOrderStatus.confirm) ...[
-                PopupMenuItem(
-                  value: 0,
-                  onTap: () {
-                    _onNotComplete();
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        L10n.of(context)!.notComplete,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
+      if (widget.isApplicant) ...[
+        if (status == MysteryOrderStatus.confirm) ...[
+          PopupMenuItem(
+            value: 0,
+            onTap: () {
+              _onNotComplete();
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  L10n.of(context)!.notComplete,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
                   ),
-                ),
-                const PopupMenuDivider(
-                  height: 0,
-                ),
-              ] else ...[
-                PopupMenuItem(
-                  value: 1,
-                  onTap: () {
-                    _onDispute();
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        L10n.of(context)!.proposeCancelDeal,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const PopupMenuDivider(
-                  height: 0,
                 ),
               ],
-            ],
-            PopupMenuItem(
-              value: 2,
-              onTap: widget.isApplicant
-                  ? _onFinish
-                  : countdownEnded
-                      ? () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  MysteryFinishScreen(id: widget.order.id),
-                            ),
-                          );
-                        }
-                      : null,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.isApplicant
-                        ? L10n.of(context)!.done
-                        : countdownEnded
-                            ? L10n.of(context)!.completedOrder
-                            : L10n.of(context)!.cantComplete,
-                    style: TextStyle(
-                      color: widget.isApplicant
-                          ? Colors.black
-                          : countdownEnded
-                              ? Colors.black
-                              : AppColor.paragraph.withOpacity(0.3),
-                      fontSize: 13,
-                    ),
+            ),
+          ),
+          const PopupMenuDivider(
+            height: 0,
+          ),
+        ] else ...[
+          PopupMenuItem(
+            value: 1,
+            onTap: () {
+              _onDispute();
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  L10n.of(context)!.proposeCancelDeal,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(
+            height: 0,
+          ),
+        ],
+      ],
+      PopupMenuItem(
+        value: 2,
+        onTap: widget.isApplicant
+            ? _onFinish
+            : countdownEnded
+            ? () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) =>
+                  MysteryFinishScreen(id: widget.order.id),
+            ),
+          );
+        }
+            : null,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Text(
+              widget.isApplicant
+                  ? L10n.of(context)!.done
+                  : countdownEnded
+                  ? L10n.of(context)!.completedOrder
+                  : L10n.of(context)!.cantComplete,
+              style: TextStyle(
+                color: widget.isApplicant
+                    ? Colors.black
+                    : countdownEnded
+                    ? Colors.black
+                    : AppColor.paragraph.withOpacity(0.3),
+                fontSize: 13,
               ),
             ),
-          ];
+          ],
+        ),
+      ),
+    ];
     buttons.add(
       const PopupMenuDivider(
         height: 0,
@@ -311,7 +311,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                       children: [
                         LayoutBox(
                           title: MysteryOrderStatus.fromId(
-                                  widget.order.orderStatus!)
+                              widget.order.orderStatus!)
                               .getLocalizedLabel(context),
                           subtitleWidget: CustomDealButton(
                             text: L10n.of(context)!.contact,
@@ -321,203 +321,226 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           ),
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                            child: Row(
-                              children: [
-                                Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                            child: SizedBox(
+                              width: MediaQuery.of(context).size.width - 16,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            '${L10n.of(context)!.orderNumber}: ',
-                                            style: TextStyle(
-                                              color: AppColor.title,
-                                              fontSize: 14,
-                                            ),
+                                      Text(
+                                        '${L10n.of(context)!.orderNumber}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          '${widget.payment?.orderId}',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
                                           ),
-                                          Text(
-                                            '${widget.payment?.orderId}',
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if (widget.isApplicant) ...[
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.paymentNumber}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            paymentId ?? '',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 14,
                                               height: 1.4,
                                             ),
+                                            softWrap: true,
                                           ),
-                                        ],
-                                      ),
-                                      if (widget.isApplicant) ...[
-                                        const SizedBox(
-                                          height: 5,
                                         ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.paymentNumber}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              paymentId ?? '',
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                                height: 1.4,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(
-                                          height: 5,
-                                        ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.paymentMethod}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              paymentMethod ?? '',
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(
-                                          height: 5,
-                                        ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.paymentTime}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              localTimezone(
-                                                      widget.payment?.paidAt) ??
-                                                  paymentTime ??
-                                                  '',
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                                height: 1.4,
-                                              ),
-                                            ),
-                                          ],
-                                        )
                                       ],
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            '${L10n.of(context)!.startTime}: ',
+                                    ),
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.paymentMethod}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            paymentMethod ?? '',
                                             style: TextStyle(
-                                              color: AppColor.title,
+                                              color: AppColor.paragraph,
                                               fontSize: 14,
                                             ),
+                                            softWrap: true,
                                           ),
-                                          Text(
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.paymentTime}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
                                             localTimezone(
-                                                    widget.order.createdAt) ??
+                                                widget.payment?.paidAt) ??
+                                                paymentTime ??
                                                 '',
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 14,
                                               height: 1.4,
                                             ),
+                                            softWrap: true,
                                           ),
-                                        ],
-                                      ),
-                                      if (widget.isApplicant &&
-                                          widget.order.evident == null &&
-                                          widget.order.completedRemark ==
-                                              null &&
-                                          widget.order.completedAt != null) ...[
-                                        const SizedBox(
-                                          height: 5,
                                         ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.finishTime}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              localTimezone(
-                                                  widget.order.completedAt)!,
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                                height: 1.4,
-                                              ),
-                                            ),
-                                          ],
-                                        )
                                       ],
-                                      if (widget.order.orderStatus ==
-                                          MysteryOrderStatus.executing.id) ...[
-                                        const SizedBox(
-                                          height: 5,
+                                    )
+                                  ],
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.startTime}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
                                         ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          localTimezone(
+                                              widget.order.createdAt) ??
+                                              '',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if (widget.isApplicant &&
+                                      widget.order.evident == null &&
+                                      widget.order.completedRemark ==
+                                          null &&
+                                      widget.order.completedAt != null) ...[
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
                                         Text(
-                                          widget.isApplicant
-                                              ? L10n.of(context)!
-                                                  .doerFinishOrderTip
-                                              : L10n.of(context)!
-                                                  .doerFinishOrderTip2,
+                                          '${L10n.of(context)!.finishTime}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            localTimezone(
+                                                widget.order.completedAt)!,
+                                            style: TextStyle(
+                                              color: AppColor.paragraph,
+                                              fontSize: 14,
+                                              height: 1.4,
+                                            ),
+                                            softWrap: true,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                  if (widget.order.orderStatus ==
+                                      MysteryOrderStatus.executing.id) ...[
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Text(
+                                      widget.isApplicant
+                                          ? L10n.of(context)!
+                                          .doerFinishOrderTip
+                                          : L10n.of(context)!
+                                          .doerFinishOrderTip2,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.secondary,
+                                      ),
+                                    )
+                                  ],
+                                  if (!widget.isApplicant &&
+                                      widget.order.orderStatus ==
+                                          MysteryOrderStatus
+                                              .executing.id) ...[
+                                    DateTime.now().isBefore(DateTime
+                                        .fromMillisecondsSinceEpoch(
+                                        endTime!))
+                                        ? Padding(
+                                      padding: const EdgeInsets.only(
+                                          top: 5.0),
+                                      child: SizedBox(
+                                        width: MediaQuery.of(context)
+                                            .size
+                                            .width *
+                                            0.9,
+                                        child: Text(
+                                          L10n.of(context)!
+                                              .finishTimeLimit(
+                                              Global.settings[
+                                              'finish_time']),
                                           style: TextStyle(
                                             fontSize: 14,
                                             color: AppColor.secondary,
                                           ),
-                                        )
-                                      ],
-                                      if (!widget.isApplicant &&
-                                          widget.order.orderStatus ==
-                                              MysteryOrderStatus
-                                                  .executing.id) ...[
-                                        DateTime.now().isBefore(DateTime
-                                                .fromMillisecondsSinceEpoch(
-                                                    endTime!))
-                                            ? Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 5.0),
-                                                child: SizedBox(
-                                                  width: MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.9,
-                                                  child: Text(
-                                                    L10n.of(context)!
-                                                        .finishTimeLimit(
-                                                            Global.settings[
-                                                                'finish_time']),
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: AppColor.secondary,
-                                                    ),
-                                                    maxLines: 2,
-                                                  ),
-                                                ),
-                                              )
-                                            : Container()
-                                      ],
-                                    ])
-                              ],
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                    )
+                                        : Container()
+                                  ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -545,7 +568,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                       ),
                                       Text(
                                         localTimezone(
-                                                widget.order.completedAt) ??
+                                            widget.order.completedAt) ??
                                             '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
@@ -562,7 +585,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                       children: [
                                         TextSpan(
                                           text:
-                                              '${L10n.of(context)!.detailComment}: ',
+                                          '${L10n.of(context)!.detailComment}: ',
                                           style: TextStyle(
                                             color: AppColor.title,
                                             fontSize: 14,
@@ -598,61 +621,61 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                                           PageRouteBuilder(
                                             opaque: false,
                                             barrierColor:
-                                                Colors.black.withOpacity(0.7),
+                                            Colors.black.withOpacity(0.7),
                                             pageBuilder: (context, animation,
-                                                    secondaryAnimation) =>
+                                                secondaryAnimation) =>
                                                 Stack(
-                                              children: [
-                                                PhotoView.customChild(
-                                                  backgroundDecoration:
+                                                  children: [
+                                                    PhotoView.customChild(
+                                                      backgroundDecoration:
                                                       const BoxDecoration(
                                                           color: Colors
                                                               .transparent),
-                                                  minScale: 0.7,
-                                                  maxScale: 3.5,
-                                                  child: Stack(
-                                                    children: [
-                                                      GestureDetector(
-                                                        onTap: () =>
-                                                            Navigator.of(
+                                                      minScale: 0.7,
+                                                      maxScale: 3.5,
+                                                      child: Stack(
+                                                        children: [
+                                                          GestureDetector(
+                                                            onTap: () =>
+                                                                Navigator.of(
                                                                     context)
-                                                                .pop(),
-                                                        child: Container(
-                                                            color: Colors
-                                                                .transparent),
+                                                                    .pop(),
+                                                            child: Container(
+                                                                color: Colors
+                                                                    .transparent),
+                                                          ),
+                                                          Center(
+                                                            child: appImage(
+                                                              widget.order.evident
+                                                                  .toString(),
+                                                            ),
+                                                          )
+                                                        ],
                                                       ),
-                                                      Center(
-                                                        child: appImage(
-                                                          widget.order.evident
-                                                              .toString(),
-                                                        ),
-                                                      )
-                                                    ],
-                                                  ),
-                                                ),
-                                                Positioned(
-                                                  top: 20,
-                                                  right: 10,
-                                                  child: TextButton(
-                                                    onPressed: () {
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                    },
-                                                    style: TextButton.styleFrom(
-                                                      tapTargetSize:
+                                                    ),
+                                                    Positioned(
+                                                      top: 20,
+                                                      right: 10,
+                                                      child: TextButton(
+                                                        onPressed: () {
+                                                          Navigator.of(context)
+                                                              .pop();
+                                                        },
+                                                        style: TextButton.styleFrom(
+                                                          tapTargetSize:
                                                           MaterialTapTargetSize
                                                               .shrinkWrap,
-                                                      minimumSize:
+                                                          minimumSize:
                                                           const Size(0, 0),
-                                                    ),
-                                                    child: const Icon(
-                                                      Icons.close,
-                                                      color: Colors.white,
-                                                    ),
-                                                  ),
-                                                )
-                                              ],
-                                            ),
+                                                        ),
+                                                        child: const Icon(
+                                                          Icons.close,
+                                                          color: Colors.white,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  ],
+                                                ),
                                           ),
                                         );
                                       },
@@ -702,77 +725,77 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                 width: MediaQuery.of(context).size.width * 0.8,
                 child: widget.enableReminder
                     ? widget.isApplicant
-                        ? null
-                        : FloatingActionButton.extended(
-                            // Disable scaling animation
-                            heroTag: null,
-                            elevation: 0,
-                            highlightElevation: 0,
-                            backgroundColor: AppColor.primary.withOpacity(0.7),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5)),
-                            label: Text(
-                              L10n.of(context)!.remindConfirm,
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                            onPressed: () => _onReminder(),
-                          )
+                    ? null
+                    : FloatingActionButton.extended(
+                  // Disable scaling animation
+                  heroTag: null,
+                  elevation: 0,
+                  highlightElevation: 0,
+                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
+                  label: Text(
+                    L10n.of(context)!.remindConfirm,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  onPressed: () => _onReminder(),
+                )
                     : widget.isApplicant
-                        ? FloatingActionButton.extended(
-                            // Disable scaling animation
-                            heroTag: null,
-                            elevation: 0,
-                            highlightElevation: 0,
-                            backgroundColor: AppColor.primary.withOpacity(0.7),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5)),
-                            label: Text(
-                              L10n.of(context)!.done,
-                              style: const TextStyle(
-                                color: Colors.white,
-                              ),
-                            ),
-                            onPressed: _onFinish,
-                          )
-                        : CountdownTimer(
-                            endTime: endTime,
-                            onEnd: () {
-                              countdownEnded = true;
-                            },
-                            widgetBuilder: (context, time) =>
-                                FloatingActionButton.extended(
-                              // Disable scaling animation
-                              heroTag: null,
-                              elevation: 0,
-                              highlightElevation: 0,
-                              backgroundColor: time == null
-                                  ? AppColor.primary
-                                  : AppColor.paragraph.withOpacity(0.2),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5)),
-                              label: Text(
-                                time == null
-                                    ? L10n.of(context)!.completedOrder
-                                    : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
-                                style: TextStyle(
-                                  color: time == null
-                                      ? Colors.white
-                                      : AppColor.paragraph.withOpacity(0.5),
-                                ),
-                              ),
-                              onPressed: () async {
-                                if (time == null) {
-                                  //  盲盒发布者完成页面
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => MysteryFinishScreen(
-                                          id: widget.order.id),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
+                    ? FloatingActionButton.extended(
+                  // Disable scaling animation
+                  heroTag: null,
+                  elevation: 0,
+                  highlightElevation: 0,
+                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
+                  label: Text(
+                    L10n.of(context)!.done,
+                    style: const TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
+                  onPressed: _onFinish,
+                )
+                    : CountdownTimer(
+                  endTime: endTime,
+                  onEnd: () {
+                    countdownEnded = true;
+                  },
+                  widgetBuilder: (context, time) =>
+                      FloatingActionButton.extended(
+                        // Disable scaling animation
+                        heroTag: null,
+                        elevation: 0,
+                        highlightElevation: 0,
+                        backgroundColor: time == null
+                            ? AppColor.primary
+                            : AppColor.paragraph.withOpacity(0.2),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5)),
+                        label: Text(
+                          time == null
+                              ? L10n.of(context)!.completedOrder
+                              : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
+                          style: TextStyle(
+                            color: time == null
+                                ? Colors.white
+                                : AppColor.paragraph.withOpacity(0.5),
                           ),
+                        ),
+                        onPressed: () async {
+                          if (time == null) {
+                            //  盲盒发布者完成页面
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => MysteryFinishScreen(
+                                    id: widget.order.id),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                ),
               ),
             ),
           ],
@@ -783,7 +806,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   Future<void> _onReminder() async {
     final newOrder =
-        await MysteryOrderApi.getOrderById(orderId: widget.order.id);
+    await MysteryOrderApi.getOrderById(orderId: widget.order.id);
     final orderStatus = newOrder.orderStatus != null
         ? MysteryOrderStatus.fromId(newOrder.orderStatus!)
         : null;
@@ -805,7 +828,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         buttonText: L10n.of(context)!.goToReview,
         onDismissed: () async {
           final payment =
-              await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
+          await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
           if (!mounted) return;
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
@@ -821,7 +844,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
       );
     } else if (orderStatus == MysteryOrderStatus.debatable) {
       final notCompleteFuture =
-          MysteryDebateApi.getDebate(orderId: newOrder.id);
+      MysteryDebateApi.getDebate(orderId: newOrder.id);
       final dealFuture = MysteryApi.getDealById(id: newOrder.mysteryId);
       final notComplete = await notCompleteFuture;
       final deal = await dealFuture;
@@ -861,7 +884,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   Future<void> _onFinish() async {
     final newOrder =
-        await MysteryOrderApi.getOrderById(orderId: widget.order.id);
+    await MysteryOrderApi.getOrderById(orderId: widget.order.id);
     final status = MysteryOrderStatus.fromId(newOrder.orderStatus!);
     if (!mounted) return;
     if (status == MysteryOrderStatus.confirm ||
@@ -873,10 +896,15 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             await MysteryOrderApi.settled(orderId: widget.order.id)
                 .then((order) {
               if (mounted) {
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => DoMysteryScreen(
-                          tabIndex: 3,
-                        )));
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => const DoMysteryScreen(
+                      tabIndex: 3,
+                    ),
+                  ),
+                );
               }
             });
           });
@@ -900,7 +928,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
               MaterialPageRoute(
                 builder: (context) => const DealAppLayout(index: 4),
               ),
-              (route) => false,
+                  (route) => false,
             );
           });
         },
@@ -920,10 +948,10 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     final payment = res[1] as MysteryPayment;
     Navigator.of(context).push(MaterialPageRoute(
         builder: (context) => MysteryNotCompleteScreen(
-              order: widget.order,
-              deal: deal,
-              payment: payment,
-            )));
+          order: widget.order,
+          deal: deal,
+          payment: payment,
+        )));
   }
 
   void _onConcatTap() async {
@@ -937,12 +965,12 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
       context.loaderOverlay.hide();
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => OrderChatScreen(
-                conversationUuid: conversation?.uuid,
-                type: OrderType.mystery,
-                dealId: widget.order.mysteryId,
-                partner: widget.partner,
-                isOwner: !widget.isApplicant,
-              )));
+            conversationUuid: conversation?.uuid,
+            type: OrderType.mystery,
+            dealId: widget.order.mysteryId,
+            partner: widget.partner,
+            isOwner: !widget.isApplicant,
+          )));
     }
   }
 }

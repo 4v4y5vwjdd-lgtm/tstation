@@ -177,9 +177,7 @@ void twoBtnDialog({
         height: 35,
         child: ElevatedButton(
           onPressed: () async {
-            Navigator.of(context).pop();
             onSubmit?.call();
-
           },
           style: ElevatedButton.styleFrom(
             elevation: 0,
@@ -991,7 +989,8 @@ void Function()? finishDealDialog({
                       ).then((newDeal) {
                         if (!context.mounted) return;
                         Navigator.of(context).pop();
-                        Navigator.of(context).push(
+                        // 用 replace 当前页
+                        Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
                             builder: (context) => ReviewScreen(
                               order: newDeal ?? deal,
@@ -2624,11 +2623,13 @@ void afterCancelDialog(
                 backgroundColor: AppColor.secondary,
               ),
               onPressed: () async {
-                Navigator.of(context).pushReplacement(
+                // 与 cancel_deal_screen 接单方同理：勿只 replace 弹窗/顶层，否则返回仍回到已过期的进行中页
+                Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
                   MaterialPageRoute(
                     builder: (context) =>
                     const PostDealRecordsScreen(tabIndex: 2),
                   ),
+                      (route) => route.isFirst,
                 );
               },
               child: Text(

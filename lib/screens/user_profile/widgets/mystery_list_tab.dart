@@ -133,7 +133,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             order: _dataList[index],
             isPublisher: false,
             actionButtons:
-                _buildActionButtons(context, _dataList[index], index),
+            _buildActionButtons(context, _dataList[index], index),
             onTap: _buildOnTap(context, _dataList[index], index),
           );
         },
@@ -169,26 +169,26 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         // 争议按钮
         if(item.orderStatus == MysteryOrderStatus.confirm.id)
         // 任务完成按钮
-        CustomDealButton(
-          text: L10n.of(context)!.done,
-          onPressed: () => _handleSettleOrder(item, index),
-          color: AppColor.primary,
-          isOutlined: false,
-        )
+          CustomDealButton(
+            text: L10n.of(context)!.done,
+            onPressed: () => _handleSettleOrder(item, index),
+            color: AppColor.primary,
+            isOutlined: false,
+          )
       ];
     }
     // 待支付
     else if(widget.status == MysteryOrderStatus.pending){
       return [
         CustomDealButton(
-            text: L10n.of(context)!.confirmPayment,
-            onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) =>
-                      MysteryPaymentScreen(order: item, partner: item.owner!)));
-            },
-            color: AppColor.primary,
-        isOutlined: false,)
+          text: L10n.of(context)!.confirmPayment,
+          onPressed: () {
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) =>
+                    MysteryPaymentScreen(order: item, partner: item.owner!)));
+          },
+          color: AppColor.primary,
+          isOutlined: false,)
       ];
     }
     return [];
@@ -238,7 +238,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           context.loaderOverlay.show();
           final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
           if (context.mounted) {
-            Navigator.push(
+            final reviewed = await Navigator.push<bool>(
                 context,
                 MaterialPageRoute(
                     builder: (_) =>
@@ -247,6 +247,9 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                             partner: order.owner!,
                             payment: payment,
                             isOwner: false)));
+            if (reviewed == true && mounted) {
+              _onRefresh();
+            }
           }
         }finally{
           if(context.mounted)context.loaderOverlay.hide();
@@ -254,7 +257,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       };
     }
     else{
-       List<Widget>? actions;
+      List<Widget>? actions;
       if(widget.status == MysteryOrderStatus.applying){
         actions = [
           CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: ()async{
@@ -275,8 +278,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             },
             color: AppColor.primary,
             isOutlined: false,
-          fontSize: 15,
-          height: 50,)
+            fontSize: 15,
+            height: 50,)
         ];
       }
       return () async {
@@ -293,7 +296,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                       isPublisher: false,
                       isFavorite: favorite,
                       deal: deal,
-                    actions: actions,))
+                      actions: actions,))
             );
           }
         }finally{
@@ -339,8 +342,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
               if (mounted) {
                 Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) => DoMysteryScreen(
-                          tabIndex: 3,
-                        )));
+                      tabIndex: 3,
+                    )));
               }
             });
           });
@@ -363,8 +366,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             conversationUuid: conversation?.uuid,
             type: OrderType.mystery,
             dealId: order.mysteryId,
-            partner: order.owner!,
-            isOwner: false,
+            partner: order.applicant!,
+            isOwner: user.id == order.owner!.id,
           )));
     }
 

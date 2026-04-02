@@ -68,7 +68,7 @@ class User {
   bool canApply= false;
   UserVerifyStatus kyc = UserVerifyStatus.pending;
   UserVerifyStatus withdrawStatus = UserVerifyStatus.pending;
-  int cvBalance = 0;
+  num cvBalance = 0;
 
   String? _token;
   String? fcm_token;

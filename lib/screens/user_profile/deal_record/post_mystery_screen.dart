@@ -101,7 +101,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   final List<bool> _canScroll = List.filled(5, false);
 
   final List<ScrollController> _scrollControllers =
-      List.generate(5, (_) => ScrollController());
+  List.generate(5, (_) => ScrollController());
 
   bool _initLoad = true;
 
@@ -112,7 +112,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         return MysteryDealStatus.pending; // 待发布
       case 1:
         return MysteryDealStatus.post; //   待接单
-      // case 2: return MysteryDealStatus.closed; //  已下架
+    // case 2: return MysteryDealStatus.closed; //  已下架
       default:
         return MysteryDealStatus.pending;
     }
@@ -168,7 +168,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       setState(() {
         _pages.update(
           tabIndex,
-          (value) => ++value,
+              (value) => ++value,
           ifAbsent: () => 1,
         );
         _isFetching[tabIndex] = false;
@@ -197,7 +197,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       // _isFetching[_currentPage] = false;
       _pages.update(
         _currentPage,
-        (value) => 1,
+            (value) => 1,
         ifAbsent: () => 1,
       );
     });
@@ -280,129 +280,129 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     return CustomWillPopScope(
       onWillPop: () async {
         // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
-        Navigator.of(context).pop();
+        // Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: AppColor.primary,
-          elevation: 0.0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-            onPressed: () {
-              Navigator.of(context).pop();
-              // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
-            },
+          appBar: AppBar(
+            backgroundColor: AppColor.primary,
+            elevation: 0.0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+              onPressed: () {
+                Navigator.of(context).pop();
+                // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
+              },
+            ),
+            title: Text(
+              L10n.of(context)!.postService,
+              style: const TextStyle(fontSize: 18.0, color: Colors.white),
+            ),
+            centerTitle: true,
           ),
-          title: Text(
-            L10n.of(context)!.postService,
-            style: const TextStyle(fontSize: 18.0, color: Colors.white),
-          ),
-          centerTitle: true,
-        ),
-        body: Column(
-          children: [
-            Container(
-              width: MediaQuery.of(context).size.width,
-              height: 40,
-              alignment: Alignment.center,
-              color: Colors.grey.shade100,
-              child: Theme(
-                data: ThemeData(
-                  textTheme: GoogleFonts.getTextTheme(
-                      Global.settings['google_font_family'])
-                      .merge(
-                    const TextTheme(
-                      bodySmall: TextStyle(letterSpacing: -0.3),
-                      bodyMedium: TextStyle(letterSpacing: -0.3),
-                      bodyLarge: TextStyle(letterSpacing: -0.3),
+          body: Column(
+            children: [
+              Container(
+                width: MediaQuery.of(context).size.width,
+                height: 40,
+                alignment: Alignment.center,
+                color: Colors.grey.shade100,
+                child: Theme(
+                  data: ThemeData(
+                    textTheme: GoogleFonts.getTextTheme(
+                        Global.settings['google_font_family'])
+                        .merge(
+                      const TextTheme(
+                        bodySmall: TextStyle(letterSpacing: -0.3),
+                        bodyMedium: TextStyle(letterSpacing: -0.3),
+                        bodyLarge: TextStyle(letterSpacing: -0.3),
+                      ),
                     ),
                   ),
-                ),
-                child: TabBar(
-                  tabAlignment: TabAlignment.fill,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelPadding: EdgeInsets.zero,
-                  onTap: (value) async {
-                    setState(() {
-                      _currentPage = value;
-                      _scrollListener();
+                  child: TabBar(
+                    tabAlignment: TabAlignment.fill,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelPadding: EdgeInsets.zero,
+                    onTap: (value) async {
+                      setState(() {
+                        _currentPage = value;
+                        _scrollListener();
 
-                      _pageController.animateToPage(
-                        _currentPage,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.ease,
-                      );
-                    });
-                  },
-                  controller: _tabController,
-                  indicatorColor: AppColor.secondary,
-                  tabs: [
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pPost,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                        _pageController.animateToPage(
+                          _currentPage,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      });
+                    },
+                    controller: _tabController,
+                    indicatorColor: AppColor.secondary,
+                    tabs: [
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pPost,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pApply,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pApply,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pComplete,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pComplete,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pRate,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pRate,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pReply,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pReply,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Expanded(child: SafeArea(child: StreamProvider<NetworkStatus>(
-              create: (context) =>
-              NetworkStatusService.instance.networkStream,
-              initialData: NetworkStatus.online,
-              child: NetworkAware(
-                /*action: () {
+              Expanded(child: SafeArea(child: StreamProvider<NetworkStatus>(
+                create: (context) =>
+                NetworkStatusService.instance.networkStream,
+                initialData: NetworkStatus.online,
+                child: NetworkAware(
+                  /*action: () {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
                       builder: (context) =>
@@ -410,39 +410,39 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     ),
                   );
                 },*/
-                onlineChild: _initLoad
-                    ? Container()
-                    : PageView(
-                  pageSnapping: true,
-                  onPageChanged: (value) {
-                    // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
-                    setState(() {
-                      _currentPage = value;
-                      _scrollListener();
-                      _tabController.animateTo(
-                        _currentPage,
-                        duration: const Duration(
-                          milliseconds: 300,
-                        ),
-                      );
-                    });
-                  },
-                  scrollBehavior: DisableScrollGlow(),
-                  controller: _pageController,
-                  children: [
-                    // 待发布
-                    _buildDraft(0),
-                    // 待接单
-                    _buildApplying(1),
-                    // 待完成/待支付/待确认
-                    _buildPending(2),
-                    // 已完成
-                    _buildCompleted(3),
-                    // 回应失败
-                    _buildDebatable(4),
-                  ],
-                ),
-                offlineChild: Container()/*ExpandablePageView(
+                  onlineChild: _initLoad
+                      ? Container()
+                      : PageView(
+                    pageSnapping: true,
+                    onPageChanged: (value) {
+                      // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                      setState(() {
+                        _currentPage = value;
+                        _scrollListener();
+                        _tabController.animateTo(
+                          _currentPage,
+                          duration: const Duration(
+                            milliseconds: 300,
+                          ),
+                        );
+                      });
+                    },
+                    scrollBehavior: DisableScrollGlow(),
+                    controller: _pageController,
+                    children: [
+                      // 待发布
+                      _buildDraft(0),
+                      // 待接单
+                      _buildApplying(1),
+                      // 待完成/待支付/待确认
+                      _buildPending(2),
+                      // 已完成
+                      _buildCompleted(3),
+                      // 回应失败
+                      _buildDebatable(4),
+                    ],
+                  ),
+                  offlineChild: Container()/*ExpandablePageView(
                   pageSnapping: true,
                   onPageChanged: (value) {
                     // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
@@ -475,10 +475,10 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       ),
                   ],
                 )*/,
-              ),
-            ))),
-          ],
-        )
+                ),
+              ))),
+            ],
+          )
       ),
     );
   }
@@ -493,9 +493,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           showBorder: true,
           buttonsOnPressed: [
             //  删除按钮
-            () {
+                () {
               deleteDealsDialog(
-                title: L10n.of(context)!.deleteItem,
+                  title: L10n.of(context)!.deleteItem,
                   msg: L10n.of(context)!.sureDeleteItem,
                   context: context,
                   cannelPressed: () {
@@ -506,18 +506,18 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       Navigator.of(context).pop();
                       Navigator.of(context).pushReplacement(MaterialPageRoute(
                           builder: (context) =>
-                              const PostMysteryScreen(tabIndex: 0)));
+                          const PostMysteryScreen(tabIndex: 0)));
                     });
                   });
             },
             //  编辑按钮
-            () {
+                () {
               Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => MysteryOrderScreen(deal: deal, isMystery: deal.isMystery,),
               ));
             },
             // 发布按钮
-            () async {
+                () async {
               await user.updateUserStatus();
               if (!context.mounted) return;
               if (!user.active) {
@@ -529,12 +529,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               // 将order改为发布状态
               try {
                 final body = MysteryOrderRequest(
-                        title: deal.title,
-                        price: deal.price.toDouble(),
-                        maxParticipants: deal.maxParticipants,
-                        // 改为无限制,可空
-                        minServiceDuration: deal.minServiceDuration,
-                        images: null) // 不更新图片
+                    title: deal.title,
+                    price: deal.price.toDouble(),
+                    maxParticipants: deal.maxParticipants,
+                    // 改为无限制,可空
+                    minServiceDuration: deal.minServiceDuration,
+                    images: null) // 不更新图片
                     .toJson()
                   ..removeWhere((k, v) => v == null);
                 body['id'] = deal.id;
@@ -547,7 +547,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   if (context.mounted) {
                     Navigator.of(context).pushReplacement(MaterialPageRoute(
                         builder: (context) =>
-                            const PostMysteryScreen(tabIndex: 1)));
+                        const PostMysteryScreen(tabIndex: 1)));
                   }
                 });
               } on Exception catch (e) {
@@ -612,8 +612,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             !hasDoing ? () async {
               showUnpublishDealDialog(deal: deal, context: context);
             } : ()async{
-            final controller = TextEditingController();
-            showCloseDialog(context: context, order: deal, formKey: formKey, controller: controller);
+              final controller = TextEditingController();
+              showCloseDialog(context: context, order: deal, formKey: formKey, controller: controller);
             },
             null,
             hasApplied ?(){
@@ -638,26 +638,26 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               context.loaderOverlay.hide();
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => ViewMysteryScreen(
-                        deal: newDeal,
-                        initFavorite: favorite,
-                        customButtonText: hasApplied
-                            ? L10n.of(context)!
-                                .application(deal.applicationsCount)
-                            : L10n.of(context)!.unpublish,
-                        customButtonColor: Colors.red,
-                        customOnPressed: hasApplied
-                            ? () {
-                                Navigator.of(context).push(MaterialPageRoute(
-                                    builder: (context) =>
-                                        MysteryApplicationSelectionScreen(
-                                          deal: deal,
-                                        )));
-                              }
-                            : () {
-                                showUnpublishDealDialog(
-                                    deal: deal, context: context);
-                              },
-                      )));
+                    deal: newDeal,
+                    initFavorite: favorite,
+                    customButtonText: hasApplied
+                        ? L10n.of(context)!
+                        .application(deal.applicationsCount)
+                        : L10n.of(context)!.unpublish,
+                    customButtonColor: Colors.red,
+                    customOnPressed: hasApplied
+                        ? () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) =>
+                              MysteryApplicationSelectionScreen(
+                                deal: deal,
+                              )));
+                    }
+                        : () {
+                      showUnpublishDealDialog(
+                          deal: deal, context: context);
+                    },
+                  )));
             }
           },
           enableApplicantCount: false,
@@ -709,11 +709,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   MaterialPageRoute(
                       builder: (_) =>
                           WaitingMysteryScreen(
-                          order: order,
-                          partner: order.applicant!,
-                          isApplicant: false,
-                          payment: payment,
-                          enableReminder: isConfirm,)));
+                            order: order,
+                            partner: order.applicant!,
+                            isApplicant: false,
+                            payment: payment,
+                            enableReminder: isConfirm,)));
             }
           }finally{
             if(context.mounted)context.loaderOverlay.hide();
@@ -726,109 +726,109 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             ?
         CustomDealButton(text: L10n.of(context)!.contact, onPressed: ()async{
           context.loaderOverlay.show();
-                  final conversation =
-                      await ChatConversation.getChatConversation(
-                          ownerId: user.id!,
-                          applicantId: order.applicantId,
-                          dealId: order.mysteryId,
-                          type: OrderType.mystery.name);
-                  if(!context.mounted)return;
+          final conversation =
+          await ChatConversation.getChatConversation(
+              ownerId: order.owner!.id,
+              applicantId: order.applicantId,
+              dealId: order.mysteryId,
+              type: OrderType.mystery.name);
+          if(!context.mounted)return;
           context.loaderOverlay.hide();
-            Navigator.of(context).push(
-                MaterialPageRoute(
-                    builder: (_) => OrderChatScreen(
-                      conversationUuid: conversation?.uuid,
-                      type: OrderType.mystery,
-                      dealId: order.mysteryId,
-                      partner: order.applicant!,
-                      isOwner: true,
-                    )));
+          Navigator.of(context).push(
+              MaterialPageRoute(
+                  builder: (_) => OrderChatScreen(
+                    conversationUuid: conversation?.uuid,
+                    type: OrderType.mystery,
+                    dealId: order.mysteryId,
+                    partner: order.applicant!,
+                    isOwner: user.id == order.owner!.id,
+                  )));
         }, color: AppColor.primary, isOutlined: false,)
             : CustomDealButton(
-                text: isPending
-                    ? L10n.of(context)!.toBePaid
-                    : L10n.of(context)!.remindConfirm,
-                onPressed: isPending
-                    ? null
-                    :
-                    () async {
-                            //  提醒确认
-                            final newOrder = await MysteryOrderApi.getOrderById(
-                                orderId: order.id);
-                            final orderStatus = newOrder.orderStatus != null
-                                ? MysteryOrderStatus.fromId(
-                                    newOrder.orderStatus!)
-                                : null;
-                            if (orderStatus == MysteryOrderStatus.confirm) {
-                              final res = await MysteryOrderApi.doReminder(
-                                  orderId: newOrder.id);
-                              if (!context.mounted) return;
-                              genericDialog(
-                                context: context,
-                                title: L10n.of(context)!.reminded,
-                                msg: res,
-                              );
-                            } else if (orderStatus ==
-                                MysteryOrderStatus.complete) {
-                              if (!context.mounted) return;
-                              genericDialog(
-                                context: context,
-                                title: L10n.of(context)!.cannotRemind,
-                                msg: L10n.of(context)!.dealerConfirmed,
-                                buttonText: L10n.of(context)!.goToReview,
-                                onDismissed: () async {
-                                  final payment =
-                                      await MysteryPayment.fetchPaymentDetails(
-                                          orderId: newOrder.id);
-                                  if (!context.mounted) return;
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => MysteryReviewScreen(
-                                        order: newOrder,
-                                        partner: newOrder.applicant!,
-                                        payment: payment,
-                                        isOwner: true,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
-                            } else if (orderStatus ==
-                                MysteryOrderStatus.debatable) {
-                              final notCompleteFuture =
-                                  MysteryDebateApi.getDebate(
-                                      orderId: newOrder.id);
-                              final dealFuture = MysteryApi.getDealById(
-                                  id: newOrder.mysteryId);
-                              final notComplete = await notCompleteFuture;
-                              final deal = await dealFuture;
-                              if (!context.mounted) return;
-                              genericDialog(
-                                context: context,
-                                title: L10n.of(context)!.cannotRemind,
-                                msg: L10n.of(context)!.dealerNotComplete,
-                                buttonText: L10n.of(context)!.goToReply,
-                                onDismissed: () async {
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => MysteryReplyScreen(
-                                        order: newOrder,
-                                        partner: newOrder.applicant!,
-                                        notCompleted: notComplete,
-                                        isOwner: true,
-                                        deal: deal,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
-                            }
-                          },
-                color: (isPending || isConfirm)
-                    ? AppColor.paragraph
-                    : AppColor.primary,
-                isOutlined: false,
-              ),
+          text: isPending
+              ? L10n.of(context)!.toBePaid
+              : L10n.of(context)!.remindConfirm,
+          onPressed: isPending
+              ? null
+              :
+              () async {
+            //  提醒确认
+            final newOrder = await MysteryOrderApi.getOrderById(
+                orderId: order.id);
+            final orderStatus = newOrder.orderStatus != null
+                ? MysteryOrderStatus.fromId(
+                newOrder.orderStatus!)
+                : null;
+            if (orderStatus == MysteryOrderStatus.confirm) {
+              final res = await MysteryOrderApi.doReminder(
+                  orderId: newOrder.id);
+              if (!context.mounted) return;
+              genericDialog(
+                context: context,
+                title: L10n.of(context)!.reminded,
+                msg: res,
+              );
+            } else if (orderStatus ==
+                MysteryOrderStatus.complete) {
+              if (!context.mounted) return;
+              genericDialog(
+                context: context,
+                title: L10n.of(context)!.cannotRemind,
+                msg: L10n.of(context)!.dealerConfirmed,
+                buttonText: L10n.of(context)!.goToReview,
+                onDismissed: () async {
+                  final payment =
+                  await MysteryPayment.fetchPaymentDetails(
+                      orderId: newOrder.id);
+                  if (!context.mounted) return;
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => MysteryReviewScreen(
+                        order: newOrder,
+                        partner: newOrder.applicant!,
+                        payment: payment,
+                        isOwner: true,
+                      ),
+                    ),
+                  );
+                },
+              );
+            } else if (orderStatus ==
+                MysteryOrderStatus.debatable) {
+              final notCompleteFuture =
+              MysteryDebateApi.getDebate(
+                  orderId: newOrder.id);
+              final dealFuture = MysteryApi.getDealById(
+                  id: newOrder.mysteryId);
+              final notComplete = await notCompleteFuture;
+              final deal = await dealFuture;
+              if (!context.mounted) return;
+              genericDialog(
+                context: context,
+                title: L10n.of(context)!.cannotRemind,
+                msg: L10n.of(context)!.dealerNotComplete,
+                buttonText: L10n.of(context)!.goToReply,
+                onDismissed: () async {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => MysteryReplyScreen(
+                        order: newOrder,
+                        partner: newOrder.applicant!,
+                        notCompleted: notComplete,
+                        isOwner: true,
+                        deal: deal,
+                      ),
+                    ),
+                  );
+                },
+              );
+            }
+          },
+          color: (isPending || isConfirm)
+              ? AppColor.paragraph
+              : AppColor.primary,
+          isOutlined: false,
+        ),
       ],
       isPublisher: true,
     );
@@ -845,15 +845,21 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               context.loaderOverlay.show();
               final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
               if (context.mounted) {
-                Navigator.push(
+                final reviewed = await Navigator.push<bool>(
                     context,
                     MaterialPageRoute(
                         builder: (_) =>
                             MysteryReviewScreen(
-                            order: order,
-                            partner: order.applicant!,
-                            payment: payment,
-                            isOwner: true)));
+                                order: order,
+                                partner: order.applicant!,
+                                payment: payment,
+                                isOwner: true)));
+                if (reviewed == true && mounted) {
+                  setState(() {
+                    _pages.update(3, (_) => 1, ifAbsent: () => 1);
+                  });
+                  await _fetch(3, isRefresh: true);
+                }
               }
             }finally{
               if(context.mounted)context.loaderOverlay.hide();

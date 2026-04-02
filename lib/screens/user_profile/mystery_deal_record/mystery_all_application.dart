@@ -115,258 +115,261 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.primary,
-        elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          },
-        ),
-        title: Text(
-          L10n.of(context)!.buyService2,
-          style: const TextStyle(fontSize: 18.0, color: Colors.white),
-        ),
-        centerTitle: true,
-      ),
-      body: StreamProvider<NetworkStatus>(
-        create: (context) => NetworkStatusService.instance.networkStream,
-        initialData: NetworkStatus.online,
-        child: NetworkAware(
-          onlineChild: ScrollConfiguration(behavior: DisableScrollGlow(), child: SizedBox.expand(
-            child: ptr.SmartRefresher(
-              enablePullDown: true,
-              enablePullUp: true,
-              onRefresh: _refresh,
-              onLoading: _fetch,
-              controller: _refreshController,
-              footer: customFooter(
-                hide: !canScroll,
-              ),
-              child: _isFetching
-                  ? Container()
-                  : _orders.isEmpty
-                  ? const NoRecord()
-                  : ListView.builder(
-                controller: _scrollController,
-                itemCount: _orders.length,
-                itemBuilder: (context, index) {
-                  MysteryOrder order = _orders[index];
-                  return Column(
-                    children: [
-                      UniversalOrderDetailPage(
-                                        order: order,
-                                        isPublisher: false,
-                                        actionButtons: const [],
-                                        statusName: MysteryOrderStatus.fromId(
-                                                order.orderStatus!)
-                                            .getLocalizedLabel(context),
-                                        onTap: () async {
-                                          final newOrder = await MysteryOrderApi
-                                              .getOrderById(orderId: order.id);
-                                          final status =
-                                              MysteryOrderStatus.fromId(
-                                                  newOrder.orderStatus!);
-                                          if (!context.mounted) return;
-                                          if (status ==
-                                              MysteryOrderStatus.debatable) {
-                                            context.loaderOverlay.show();
-                                            try {
-                                              final notCompleteFuture =
-                                                  MysteryDebateApi.getDebate(
-                                                      orderId: newOrder.id);
-                                              final dealFuture =
-                                                  MysteryApi.getDealById(
-                                                      id: order.mysteryId);
-                                              final notComplete =
-                                                  await notCompleteFuture;
-                                              final deal = await dealFuture;
-                                              if (context.mounted) {
-                                                context.loaderOverlay.hide();
-                                                Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                        builder: (context) =>
-                                                            MysteryReplyScreen(
-                                                              order: newOrder,
-                                                              partner:
-                                                                  deal.owner!,
-                                                              notCompleted:
-                                                                  notComplete,
-                                                              isOwner: false,
-                                                              deal: deal,
-                                                            )));
-                                              }
-                                            } finally {
-                                              if (context.mounted) {
-                                                context.loaderOverlay.hide();
-                                              }
-                                            }
-                                          } else if (status ==
-                                              MysteryOrderStatus.executing || status == MysteryOrderStatus.confirm) {
-                                            final payment = await MysteryPayment
-                                                .fetchPaymentDetails(
-                                                    orderId: order.id);
-                                            if (context.mounted) {
-                                              Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                      builder: (_) =>
-                                                          WaitingMysteryScreen(
-                                                              order: order,
-                                                              partner:
-                                                                  order.owner!,
-                                                              isApplicant: true,
-                                                              payment:
-                                                                  payment)));
-                                            }
-                                          } else if (status ==
-                                              MysteryOrderStatus.rate) {
-                                            try {
-                                              context.loaderOverlay.show();
-                                              final payment =
-                                                  await MysteryPayment
-                                                      .fetchPaymentDetails(
-                                                          orderId: order.id);
-                                              if (context.mounted) {
-                                                Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                        builder: (_) =>
-                                                            MysteryReviewScreen(
-                                                                order: order,
-                                                                partner: order
-                                                                    .owner!,
-                                                                payment:
-                                                                    payment,
-                                                                isOwner:
-                                                                    false)));
-                                              }
-                                            } finally {
-                                              if (context.mounted) {
-                                                context.loaderOverlay.hide();
-                                              }
-                                            }
-                                          } else {
-                                            List<Widget>? actions;
-                                            if (status ==
-                                                MysteryOrderStatus.applying) {
-                                              actions = [
-                                                CustomDealButton(
-                                                  text: L10n.of(context)!
-                                                      .cancelApply,
-                                                  onPressed: () async {
-                                                    try {
-                                                      context.loaderOverlay
-                                                          .show();
-                                                      await MysteryOrderApi
-                                                          .cancelApply(
-                                                              orderId:
-                                                                  newOrder.id);
-                                                      if (context.mounted) {
-                                                        Navigator.of(context).pushReplacement(
-                                                            MaterialPageRoute(
-                                                                builder: (_) =>
-                                                                    DoMysteryScreen(
-                                                                        tabIndex:
-                                                                            0)));
-                                                      }
-                                                    } catch (e) {
-                                                      GetIt.instance
-                                                          .get<Logger>()
-                                                          .e(e.toString(),
-                                                              error: e);
-                                                    } finally {
-                                                      if (context.mounted) {
-                                                        context.loaderOverlay
-                                                            .hide();
-                                                      }
-                                                    }
-                                                    if (context.mounted) {
-                                                      ScaffoldMessenger.of(
-                                                              context)
-                                                          .showSnackBar(SnackBar(
-                                                              content: Text(L10n
-                                                                      .of(context)!
-                                                                  .cancelApply)));
-                                                    }
-                                                  },
-                                                  color: AppColor.primary,
-                                                  isOutlined: false,
-                                                  fontSize: 15,
-                                                  height: 50,
-                                                )
-                                              ];
-                                            } else if (status ==
-                                                MysteryOrderStatus.pending) {
-                                              actions = [
-                                                CustomDealButton(
-                                                  text: L10n.of(context)!
-                                                      .confirmPayment,
-                                                  onPressed: () {
-                                                    Navigator.of(context).push(
-                                                        MaterialPageRoute(
-                                                            builder: (_) =>
-                                                                MysteryPaymentScreen(
-                                                                    order:
-                                                                        order,
-                                                                    partner: order
-                                                                        .owner!)));
-                                                  },
-                                                  color: AppColor.primary,
-                                                  isOutlined: false,
-                                                  fontSize: 15,
-                                                  height: 50,
-                                                )
-                                              ];
-                                            }
-
-                                            try {
-                                              context.loaderOverlay.show();
-                                              final dealFuture =
-                                                  MysteryApi.getDealById(
-                                                      id: order.mysteryId);
-                                              final favoriteFuture =
-                                                  MysteryFavoritesApi
-                                                      .checkFavorites(
-                                                          mysteryId:
-                                                              order.mysteryId);
-                                              final favorite =
-                                                  await favoriteFuture;
-                                              final deal = await dealFuture;
-                                              if (context.mounted) {
-                                                Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                        builder: (context) =>
-                                                            MysteryOrderDetailScreen(
-                                                              order: order,
-                                                              isPublisher:
-                                                                  false,
-                                                              isFavorite:
-                                                                  favorite,
-                                                              deal: deal,
-                                                              actions: actions,
-                                                            )));
-                                              }
-                                            } finally {
-                                              if (context.mounted) {
-                                                context.loaderOverlay.hide();
-                                              }
-                                            }
-                                          }
-                                        },
-                                      )
-                                    ],
-                  );
-                },
-              ),
-            ),
-          )),
-          offlineChild: RefreshIndicator(
-            onRefresh: _refresh,
-            child: const NoRecord(),
+        appBar: AppBar(
+          backgroundColor: AppColor.primary,
+          elevation: 0.0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+            onPressed: () {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
           ),
+          title: Text(
+            L10n.of(context)!.buyService2,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
+          ),
+          centerTitle: true,
         ),
-      )
+        body: StreamProvider<NetworkStatus>(
+          create: (context) => NetworkStatusService.instance.networkStream,
+          initialData: NetworkStatus.online,
+          child: NetworkAware(
+            onlineChild: ScrollConfiguration(behavior: DisableScrollGlow(), child: SizedBox.expand(
+              child: ptr.SmartRefresher(
+                enablePullDown: true,
+                enablePullUp: true,
+                onRefresh: _refresh,
+                onLoading: _fetch,
+                controller: _refreshController,
+                footer: customFooter(
+                  hide: !canScroll,
+                ),
+                child: _isFetching
+                    ? Container()
+                    : _orders.isEmpty
+                    ? const NoRecord()
+                    : ListView.builder(
+                  controller: _scrollController,
+                  itemCount: _orders.length,
+                  itemBuilder: (context, index) {
+                    MysteryOrder order = _orders[index];
+                    return Column(
+                      children: [
+                        UniversalOrderDetailPage(
+                          order: order,
+                          isPublisher: false,
+                          actionButtons: const [],
+                          statusName: MysteryOrderStatus.fromId(
+                              order.orderStatus!)
+                              .getLocalizedLabel(context),
+                          onTap: () async {
+                            final newOrder = await MysteryOrderApi
+                                .getOrderById(orderId: order.id);
+                            final status =
+                            MysteryOrderStatus.fromId(
+                                newOrder.orderStatus!);
+                            if (!context.mounted) return;
+                            if (status ==
+                                MysteryOrderStatus.debatable) {
+                              context.loaderOverlay.show();
+                              try {
+                                final notCompleteFuture =
+                                MysteryDebateApi.getDebate(
+                                    orderId: newOrder.id);
+                                final dealFuture =
+                                MysteryApi.getDealById(
+                                    id: order.mysteryId);
+                                final notComplete =
+                                await notCompleteFuture;
+                                final deal = await dealFuture;
+                                if (context.mounted) {
+                                  context.loaderOverlay.hide();
+                                  Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              MysteryReplyScreen(
+                                                order: newOrder,
+                                                partner:
+                                                deal.owner!,
+                                                notCompleted:
+                                                notComplete,
+                                                isOwner: false,
+                                                deal: deal,
+                                              )));
+                                }
+                              } finally {
+                                if (context.mounted) {
+                                  context.loaderOverlay.hide();
+                                }
+                              }
+                            } else if (status ==
+                                MysteryOrderStatus.executing || status == MysteryOrderStatus.confirm) {
+                              final payment = await MysteryPayment
+                                  .fetchPaymentDetails(
+                                  orderId: order.id);
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                        builder: (_) =>
+                                            WaitingMysteryScreen(
+                                                order: order,
+                                                partner:
+                                                order.owner!,
+                                                isApplicant: true,
+                                                payment:
+                                                payment)));
+                              }
+                            } else if (status ==
+                                MysteryOrderStatus.rate) {
+                              try {
+                                context.loaderOverlay.show();
+                                final payment =
+                                await MysteryPayment
+                                    .fetchPaymentDetails(
+                                    orderId: order.id);
+                                if (context.mounted) {
+                                  final reviewed = await Navigator.push<bool>(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (_) =>
+                                              MysteryReviewScreen(
+                                                  order: order,
+                                                  partner: order
+                                                      .owner!,
+                                                  payment:
+                                                  payment,
+                                                  isOwner:
+                                                  false)));
+                                  if (reviewed == true && mounted) {
+                                    await _refresh();
+                                  }
+                                }
+                              } finally {
+                                if (context.mounted) {
+                                  context.loaderOverlay.hide();
+                                }
+                              }
+                            } else {
+                              List<Widget>? actions;
+                              if (status ==
+                                  MysteryOrderStatus.applying) {
+                                actions = [
+                                  CustomDealButton(
+                                    text: L10n.of(context)!
+                                        .cancelApply,
+                                    onPressed: () async {
+                                      try {
+                                        context.loaderOverlay
+                                            .show();
+                                        await MysteryOrderApi
+                                            .cancelApply(
+                                            orderId:
+                                            newOrder.id);
+                                        if (context.mounted) {
+                                          Navigator.of(context).pushReplacement(
+                                              MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      DoMysteryScreen(
+                                                          tabIndex:
+                                                          0)));
+                                        }
+                                      } catch (e) {
+                                        GetIt.instance
+                                            .get<Logger>()
+                                            .e(e.toString(),
+                                            error: e);
+                                      } finally {
+                                        if (context.mounted) {
+                                          context.loaderOverlay
+                                              .hide();
+                                        }
+                                      }
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(
+                                            context)
+                                            .showSnackBar(SnackBar(
+                                            content: Text(L10n
+                                                .of(context)!
+                                                .cancelApply)));
+                                      }
+                                    },
+                                    color: AppColor.primary,
+                                    isOutlined: false,
+                                    fontSize: 15,
+                                    height: 50,
+                                  )
+                                ];
+                              } else if (status ==
+                                  MysteryOrderStatus.pending) {
+                                actions = [
+                                  CustomDealButton(
+                                    text: L10n.of(context)!
+                                        .confirmPayment,
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                              builder: (_) =>
+                                                  MysteryPaymentScreen(
+                                                      order:
+                                                      order,
+                                                      partner: order
+                                                          .owner!)));
+                                    },
+                                    color: AppColor.primary,
+                                    isOutlined: false,
+                                    fontSize: 15,
+                                    height: 50,
+                                  )
+                                ];
+                              }
+
+                              try {
+                                context.loaderOverlay.show();
+                                final dealFuture =
+                                MysteryApi.getDealById(
+                                    id: order.mysteryId);
+                                final favoriteFuture =
+                                MysteryFavoritesApi
+                                    .checkFavorites(
+                                    mysteryId:
+                                    order.mysteryId);
+                                final favorite =
+                                await favoriteFuture;
+                                final deal = await dealFuture;
+                                if (context.mounted) {
+                                  Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              MysteryOrderDetailScreen(
+                                                order: order,
+                                                isPublisher:
+                                                false,
+                                                isFavorite:
+                                                favorite,
+                                                deal: deal,
+                                                actions: actions,
+                                              )));
+                                }
+                              } finally {
+                                if (context.mounted) {
+                                  context.loaderOverlay.hide();
+                                }
+                              }
+                            }
+                          },
+                        )
+                      ],
+                    );
+                  },
+                ),
+              ),
+            )),
+            offlineChild: RefreshIndicator(
+              onRefresh: _refresh,
+              child: const NoRecord(),
+            ),
+          ),
+        )
     );
   }
 }

@@ -54,7 +54,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
     return CustomWillPopScope(
       onWillPop: () async {
         // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
-        Navigator.of(context).pop();
+        // Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
@@ -84,7 +84,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
               child: Theme(
                 data: ThemeData(
                   textTheme: GoogleFonts.getTextTheme(
-                          Global.settings['google_font_family'])
+                      Global.settings['google_font_family'])
                       .merge(const TextTheme(
                     bodySmall: TextStyle(letterSpacing: -0.3),
                     bodyMedium: TextStyle(letterSpacing: -0.3),
@@ -92,21 +92,21 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                   )),
                 ),
                 child: TabBar(
-                  controller: _tabController,
-                  indicatorColor: AppColor.secondary,
-                  tabAlignment: TabAlignment.fill,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelPadding: EdgeInsets.zero,
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    color: AppColor.paragraph,
-                  ),
-                  tabs: _buildTab([
-                  MysteryOrderStatus.applying.getLocalizedLabel(context),
-                    MysteryOrderStatus.pending.getLocalizedLabel(context),
-                    MysteryOrderStatus.confirm.getLocalizedLabel(context),
-                    MysteryOrderStatus.rate.getLocalizedLabel(context),
-                    MysteryOrderStatus.debatable.getLocalizedLabel(context)
+                    controller: _tabController,
+                    indicatorColor: AppColor.secondary,
+                    tabAlignment: TabAlignment.fill,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelPadding: EdgeInsets.zero,
+                    labelStyle: TextStyle(
+                      fontSize: 12,
+                      color: AppColor.paragraph,
+                    ),
+                    tabs: _buildTab([
+                      MysteryOrderStatus.applying.getLocalizedLabel(context),
+                      MysteryOrderStatus.pending.getLocalizedLabel(context),
+                      MysteryOrderStatus.confirm.getLocalizedLabel(context),
+                      MysteryOrderStatus.rate.getLocalizedLabel(context),
+                      MysteryOrderStatus.debatable.getLocalizedLabel(context)
                     ])
                 ),
               ),
@@ -134,7 +134,7 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                       ),
                       offlineChild:
                       //  离线页面
-                    const NoRecord()
+                      const NoRecord()
                   ),
                 )
             )

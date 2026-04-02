@@ -103,9 +103,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
     try {
       if (context.mounted) {
         response = await User.fetchUserOrderHistory(
-          userId: widget.partner.id,
-          page: _page,
-          type: _activeTab == 0 ? 'mystery' : 'deal'
+            userId: widget.partner.id,
+            page: _page,
+            type: _activeTab == 0 ? 'mystery' : 'deal'
         );
       }
       _response = response;
@@ -200,9 +200,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         actions: widget.isUser
             ? null
             : <Widget>[
-                PopupMenu(
-                  items: [
-                    /*PopupMenuItem(
+          PopupMenu(
+            items: [
+              /*PopupMenuItem(
                       value: 0,
                       onTap: () async {
                         await Share.shareUri(
@@ -229,34 +229,34 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                     const PopupMenuDivider(
                       height: 5,
                     ),*/
-                    PopupMenuItem(
-                      value: 1,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => ReportScreen(
-                              partner: widget.partner,
-                              type: ReportType.user,
-                            ),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          Text(
-                            L10n.of(context)!.report,
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
+              PopupMenuItem(
+                value: 1,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => ReportScreen(
+                        partner: widget.partner,
+                        type: ReportType.user,
+                      ),
+                    ),
+                  );
+                },
+                child: Row(
+                  children: [
+                    Text(
+                      L10n.of(context)!.report,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
+            ],
+          ),
+        ],
         title: Image.asset(
           'assets/images/icon_108x108.png',
           width: 35,
@@ -334,56 +334,88 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.only(left: 20),
-                        width: MediaQuery.of(context).size.width * 0.64,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  widget.partner.username,
-                                  style: TextStyle(
-                                    height: 1.3,
-                                    fontSize: 18,
-                                    color: AppColor.primary,
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      widget.partner.username,
+                                      style: TextStyle(
+                                        height: 1.3,
+                                        fontSize: 18,
+                                        color: AppColor.primary,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
+                                  if (widget.partner.showTitle)
+                                    widget.partner.title.id == 1
+                                        ? const Icon(
+                                      Icons.male,
+                                      color: Color(0xff00affa),
+                                      size: 20,
+                                    )
+                                        : Icon(
+                                      Icons.female,
+                                      color: Colors.pinkAccent.shade400,
+                                      size: 20,
+                                    ),
+                                ],
+                              ),
+                              if (widget.partner.showAge && widget.partner.dob != null)
+                                Row(
+                                  children: [
+                                    Text(
+                                      L10n.of(context)!.ageTitle,
+                                      style: TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 11,
+                                      ),
+                                      strutStyle: AppLocalization.currentLocale == SupportedLocale.en
+                                          ? const StrutStyle(
+                                        height: 1.4,
+                                      )
+                                          : null,
+                                    ),
+                                    const SizedBox(
+                                      width: 3,
+                                    ),
+                                    Text(
+                                      '${calculateAge(DateTime.parse(widget.partner.dob!))}${L10n.of(context)!.age}',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                      ),
+                                      strutStyle: const StrutStyle(
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                if (widget.partner.showTitle)
-                                  widget.partner.title.id == 1
-                                      ? const Icon(
-                                          Icons.male,
-                                          color: Color(0xff00affa),
-                                          size: 20,
-                                        )
-                                      : Icon(
-                                          Icons.female,
-                                          color: Colors.pinkAccent.shade400,
-                                          size: 20,
-                                        ),
-                              ],
-                            ),
-                            if (widget.partner.showAge && widget.partner.dob != null)
                               Row(
                                 children: [
                                   Text(
-                                    L10n.of(context)!.ageTitle,
+                                    L10n.of(context)!.register,
                                     style: TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 11,
                                     ),
                                     strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                         ? const StrutStyle(
-                                            height: 1.4,
-                                          )
+                                      height: 1.4,
+                                    )
                                         : null,
                                   ),
                                   const SizedBox(
                                     width: 3,
                                   ),
                                   Text(
-                                    '${calculateAge(DateTime.parse(widget.partner.dob!))}${L10n.of(context)!.age}',
+                                    DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.registerDate)).toString(),
                                     style: const TextStyle(
                                       fontSize: 14,
                                     ),
@@ -393,95 +425,68 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                   ),
                                 ],
                               ),
-                            Row(
-                              children: [
-                                Text(
-                                  L10n.of(context)!.register,
-                                  style: TextStyle(
-                                    color: AppColor.primary,
-                                    fontSize: 11,
-                                  ),
-                                  strutStyle: AppLocalization.currentLocale == SupportedLocale.en
-                                      ? const StrutStyle(
-                                          height: 1.4,
-                                        )
-                                      : null,
+                              widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
+                                  ? Container()
+                                  : InfoPopupWidget(
+                                onControllerCreated: (controller) {
+                                  setState(() {
+                                    _controller = controller;
+                                  });
+                                },
+                                contentOffset: Offset(
+                                  -MediaQuery.of(context).size.width * 0.1,
+                                  3,
                                 ),
-                                const SizedBox(
-                                  width: 3,
+                                indicatorOffset: Offset(
+                                  -MediaQuery.of(context).size.width * 0.165,
+                                  3,
                                 ),
-                                Text(
-                                  DateFormat('yyyy-MM-dd').format(DateTime.parse(widget.partner.registerDate)).toString(),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                  strutStyle: const StrutStyle(
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
-                                ? Container()
-                                : InfoPopupWidget(
-                                    onControllerCreated: (controller) {
-                                      setState(() {
-                                        _controller = controller;
-                                      });
-                                    },
-                                    contentOffset: Offset(
-                                      -MediaQuery.of(context).size.width * 0.1,
-                                      3,
+                                dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                customContent: () => Container(
+                                  width: MediaQuery.of(context).size.width * 0.9,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: Colors.grey,
                                     ),
-                                    indicatorOffset: Offset(
-                                      -MediaQuery.of(context).size.width * 0.165,
-                                      3,
-                                    ),
-                                    dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                    customContent: () => Container(
-                                      width: MediaQuery.of(context).size.width * 0.9,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: Colors.grey,
-                                        ),
-                                      ),
-                                      padding: const EdgeInsets.all(8),
-                                      child: Text(widget.partner.description!,
+                                  ),
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(widget.partner.description!,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                      )),
+                                ),
+                                arrowTheme: InfoPopupArrowTheme(
+                                  color: AppColor.primary,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          widget.partner.description!,
                                           style: const TextStyle(
                                             fontSize: 14,
-                                          )),
-                                    ),
-                                    arrowTheme: InfoPopupArrowTheme(
-                                      color: AppColor.primary,
-                                    ),
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
-                                      },
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              widget.partner.description!,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.fade,
-                                              softWrap: false,
-                                            ),
                                           ),
-                                          Icon(
-                                            Icons.arrow_drop_down,
-                                            color: AppColor.primary,
-                                          ),
-                                        ],
+                                          maxLines: 1,
+                                          overflow: TextOverflow.fade,
+                                          softWrap: false,
+                                        ),
                                       ),
-                                    ),
+                                      Icon(
+                                        Icons.arrow_drop_down,
+                                        color: AppColor.primary,
+                                      ),
+                                    ],
                                   ),
-                          ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -770,23 +775,23 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                     width: MediaQuery.of(context).size.width,
                                     child: !isFetching
                                         ? Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                            children: [
-                                              for (int i = 0; i < postCriteria.length; i++)
-                                                SizedBox(
-                                                  width: MediaQuery.of(context).size.width * 0.2,
-                                                  child: Text(
-                                                    '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
-                                                    style: TextStyle(
-                                                      fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
-                                                      color: AppColor.paragraph,
-                                                    ),
-                                                    textAlign: TextAlign.center,
-                                                    maxLines: 3,
-                                                  ),
-                                                ),
-                                            ],
-                                          )
+                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        for (int i = 0; i < postCriteria.length; i++)
+                                          SizedBox(
+                                            width: MediaQuery.of(context).size.width * 0.2,
+                                            child: Text(
+                                              '${score['create']['c${i + 1}']}\n${postCriteria[i]}',
+                                              style: TextStyle(
+                                                fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
+                                                color: AppColor.paragraph,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                              maxLines: 3,
+                                            ),
+                                          ),
+                                      ],
+                                    )
                                         : Container(),
                                   ),
                                   Row(
@@ -1076,23 +1081,23 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                     width: MediaQuery.of(context).size.width,
                                     child: !isFetching
                                         ? Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                            children: [
-                                              for (int i = 0; i < doCriteria.length; i++)
-                                                SizedBox(
-                                                  width: MediaQuery.of(context).size.width * 0.2,
-                                                  child: Text(
-                                                    '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
-                                                    style: TextStyle(
-                                                      fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
-                                                      color: AppColor.paragraph,
-                                                    ),
-                                                    textAlign: TextAlign.center,
-                                                    maxLines: 3,
-                                                  ),
-                                                ),
-                                            ],
-                                          )
+                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        for (int i = 0; i < doCriteria.length; i++)
+                                          SizedBox(
+                                            width: MediaQuery.of(context).size.width * 0.2,
+                                            child: Text(
+                                              '${score['accept']['c${i + 1}']}\n${doCriteria[i]}',
+                                              style: TextStyle(
+                                                fontSize: AppLocalization.currentLocale == SupportedLocale.en ? 13 : 14,
+                                                color: AppColor.paragraph,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                              maxLines: 3,
+                                            ),
+                                          ),
+                                      ],
+                                    )
                                         : Container(),
                                   ),
                                   Row(

@@ -23,8 +23,8 @@ import '../../../widgets/layout_box.dart';
 import '../../../widgets/mystery_details_box.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/partner_do_deal_screen.dart';
+import '../deal_record/partner_post_deal_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
-import '../widgets/mystery_order_detail_card.dart';
 import 'waiting_mystery_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -347,29 +347,29 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                         final order = await MysteryOrderApi.getOrderById(orderId: widget.order.id);
                         if(!context.mounted) return;
                         // 待确认或已完成 无法取消
-                        if(order.orderStatus == MysteryOrderStatus.confirm.id || 
-                        order.orderStatus == MysteryOrderStatus.rate.id){
+                        if(order.orderStatus == MysteryOrderStatus.confirm.id ||
+                            order.orderStatus == MysteryOrderStatus.rate.id){
 
-                            genericDialog(
-                              context: context,
-                              title: L10n.of(context)!.cannotCancel,
-                              msg: isOwner ? L10n.of(context)!.doerFinished : L10n.of(context)!.dealerConfirmed,
-                              buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
-                              onDismissed: () {
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => !isOwner
-                                        ? WaitingMysteryScreen(
-                                      order: order,
-                                      partner: widget.partner,
-                                      isApplicant: !isOwner,
-                                      payment: widget.payment,
-                                    )
-                                        : PostMysteryScreen(tabIndex: 3),
-                                  ),
-                                );
-                              },
-                            );
+                          genericDialog(
+                            context: context,
+                            title: L10n.of(context)!.cannotCancel,
+                            msg: isOwner ? L10n.of(context)!.doerFinished : L10n.of(context)!.dealerConfirmed,
+                            buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+                            onDismissed: () {
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder: (context) => !isOwner
+                                      ? WaitingMysteryScreen(
+                                    order: order,
+                                    partner: widget.partner,
+                                    isApplicant: !isOwner,
+                                    payment: widget.payment,
+                                  )
+                                      : PostMysteryScreen(tabIndex: 3),
+                                ),
+                              );
+                            },
+                          );
 
                         }else if(order.orderStatus == MysteryOrderStatus.cancel.id){
                           // 对方已取消
@@ -415,14 +415,20 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                           await MysteryOrderApi.cancelOrder(orderId: widget.order.id,
                               comment: comment,
                               reasonId: reasons);
-                          if(context.mounted){
-                            Navigator.of(context).pushReplacement(
+                          if (context.mounted) {
+                            Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
                               MaterialPageRoute(
-                                builder: (context) => PartnerDoDealScreen(
+                                builder: (context) => isOwner
+                                    ? PartnerDoDealScreen(
                                   tabIndex: 2,
+                                  partnerId: _user.id!,
+                                )
+                                    : PartnerPostDealScreen(
+                                  tabIndex: 1,
                                   partnerId: _user.id!,
                                 ),
                               ),
+                                  (route) => route.isFirst,
                             );
                           }
                         }

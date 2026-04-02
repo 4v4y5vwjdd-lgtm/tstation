@@ -25,7 +25,7 @@ import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
 import '../payment_process_detail_screen.dart';
-import '../waiting_deal_screen.dart';
+import '../post_deal_records_screen.dart';
 
 import 'application_selection_screen.dart';
 
@@ -66,6 +66,17 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  /// 支付成功：清栈到根后再打开「发任务」待完成 Tab。
+  void _goToPostDealRecordsAfterPaymentSuccess() {
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const PostDealRecordsScreen(tabIndex: 2),
+      ),
+          (route) => route.isFirst,
+    );
   }
 
   @override
@@ -186,15 +197,15 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   if (widget.partner.showTitle)
                                     widget.partner.title.id == 1
                                         ? const Icon(
-                                            Icons.male,
-                                            color: Color(0xff00affa),
-                                            size: 20,
-                                          )
+                                      Icons.male,
+                                      color: Color(0xff00affa),
+                                      size: 20,
+                                    )
                                         : Icon(
-                                            Icons.female,
-                                            color: Colors.pinkAccent.shade400,
-                                            size: 20,
-                                          ),
+                                      Icons.female,
+                                      color: Colors.pinkAccent.shade400,
+                                      size: 20,
+                                    ),
                                 ],
                               ),
                               if (widget.partner.showAge && widget.partner.dob != null)
@@ -208,8 +219,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       ),
                                       strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                           ? const StrutStyle(
-                                              height: 1.4,
-                                            )
+                                        height: 1.4,
+                                      )
                                           : null,
                                     ),
                                     const SizedBox(
@@ -236,8 +247,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     ),
                                     strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                         ? const StrutStyle(
-                                            height: 1.4,
-                                          )
+                                      height: 1.4,
+                                    )
                                         : null,
                                   ),
                                   const SizedBox(
@@ -257,65 +268,65 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
                                   ? Container()
                                   : InfoPopupWidget(
-                                      onControllerCreated: (controller) {
-                                        setState(() {
-                                          _controller = controller;
-                                        });
-                                      },
-                                      contentOffset: Offset(
-                                        -MediaQuery.of(context).size.width * 0.1,
-                                        3,
-                                      ),
-                                      indicatorOffset: Offset(
-                                        -MediaQuery.of(context).size.width * 0.165,
-                                        3,
-                                      ),
-                                      dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                      customContent: () => Container(
-                                        width: MediaQuery.of(context).size.width * 0.9,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                        padding: const EdgeInsets.all(8),
+                                onControllerCreated: (controller) {
+                                  setState(() {
+                                    _controller = controller;
+                                  });
+                                },
+                                contentOffset: Offset(
+                                  -MediaQuery.of(context).size.width * 0.1,
+                                  3,
+                                ),
+                                indicatorOffset: Offset(
+                                  -MediaQuery.of(context).size.width * 0.165,
+                                  3,
+                                ),
+                                dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                customContent: () => Container(
+                                  width: MediaQuery.of(context).size.width * 0.9,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(
+                                    widget.partner.description!,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                arrowTheme: InfoPopupArrowTheme(
+                                  color: AppColor.primary,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Expanded(
                                         child: Text(
                                           widget.partner.description!,
                                           style: const TextStyle(
                                             fontSize: 14,
                                           ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.fade,
+                                          softWrap: false,
                                         ),
                                       ),
-                                      arrowTheme: InfoPopupArrowTheme(
+                                      Icon(
+                                        Icons.arrow_drop_down,
                                         color: AppColor.primary,
                                       ),
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
-                                        },
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                widget.partner.description!,
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.fade,
-                                                softWrap: false,
-                                              ),
-                                            ),
-                                            Icon(
-                                              Icons.arrow_drop_down,
-                                              color: AppColor.primary,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -374,7 +385,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               ),
                             ),
                             Text(
-                             formatPrice(widget.order.price),
+                              formatPrice(widget.order.price),
                               style: TextStyle(
                                 fontSize: 16,
                                 color: AppColor.paragraph,
@@ -386,7 +397,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             ),
                           ],
                         ),
-         /*               const SizedBox(
+                        /*               const SizedBox(
                           height: 10,
                         ),
                         Row(
@@ -471,18 +482,18 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 errorBorder: InputBorder.none,
                                 error: field.hasError
                                     ? Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            field.errorText ?? '',
-                                            style: const TextStyle(
-                                              color: Colors.red,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ],
-                                      )
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      field.errorText ?? '',
+                                      style: const TextStyle(
+                                        color: Colors.red,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                )
                                     : null,
                               ),
                               child: Column(
@@ -730,37 +741,27 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               parent: widget.partner,
                               payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
-                            await Order.acceptDeal(
-                              dealId: widget.order.id,
-                              applicantId: widget.partner.id,
-                              paymentMethod: _selectedPaymentMethod!.id,
-                            ).then((success) async {
-                              Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                              if (success) {
-                                if (context.mounted) {
-                                  // Navigator.of(context).pop();
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => WaitingDealScreen(
-                                        order: newOrder ?? widget.order,
-                                        partner: widget.partner,
-                                        isOwner: true,
-                                        payment: newOrder?.payment ?? widget.order.payment,
+                                await Order.acceptDeal(
+                                  dealId: widget.order.id,
+                                  applicantId: widget.partner.id,
+                                  paymentMethod: _selectedPaymentMethod!.id,
+                                ).then((success) async {
+                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                                  if (success) {
+                                    if (context.mounted) {
+                                      _goToPostDealRecordsAfterPaymentSuccess();
+                                    }
+                                  } else {
+                                    if (!context.mounted) return;
+                                    Navigator.of(context).pop();
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
                                       ),
-                                    ),
-                                  );
-                                }
-                              } else {
-                                if (!context.mounted) return;
-                                Navigator.of(context).pop();
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                                  ),
-                                );
-                              }
-                            });
-                          });
+                                    );
+                                  }
+                                });
+                              });
                         }else if(_selectedPaymentMethod!.id == 6){
                           PaymentHandler.handleDealOrder6(context, order: widget.order,
                               parent: widget.partner,
@@ -774,17 +775,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
                                   if (success) {
                                     if (context.mounted) {
-                                      // Navigator.of(context).pop();
-                                      Navigator.of(context).pushReplacement(
-                                        MaterialPageRoute(
-                                          builder: (context) => WaitingDealScreen(
-                                            order: newOrder ?? widget.order,
-                                            partner: widget.partner,
-                                            isOwner: true,
-                                            payment: newOrder?.payment ?? widget.order.payment,
-                                          ),
-                                        ),
-                                      );
+                                      _goToPostDealRecordsAfterPaymentSuccess();
                                     }
                                   } else {
                                     if (!context.mounted) return;
@@ -810,17 +801,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
                                   if (success) {
                                     if (context.mounted) {
-                                      // Navigator.of(context).pop();
-                                      Navigator.of(context).pushReplacement(
-                                        MaterialPageRoute(
-                                          builder: (context) => WaitingDealScreen(
-                                            order: newOrder ?? widget.order,
-                                            partner: widget.partner,
-                                            isOwner: true,
-                                            payment: newOrder?.payment ?? widget.order.payment,
-                                          ),
-                                        ),
-                                      );
+                                      _goToPostDealRecordsAfterPaymentSuccess();
                                     }
                                   } else {
                                     if (!context.mounted) return;

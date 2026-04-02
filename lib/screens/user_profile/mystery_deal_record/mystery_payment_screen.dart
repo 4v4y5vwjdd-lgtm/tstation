@@ -72,6 +72,18 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
     super.dispose();
   }
 
+  /// 支付成功去「待确认」Tab：仅 pushReplacement 会留下底下的 DoMysteryScreen（仍为待支付 Tab），返回会回到待支付。
+  Future<void> _goToDoMysteryPendingAfterPayment() async {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => const DoMysteryScreen(tabIndex: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -105,17 +117,17 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
             child: Column(
               children: [
                 LayoutBox(
-                  title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                    title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
                     //  隐藏内容
                     child: MysteryOrderDetailCard(
-                       order: widget.order,
-                        isPublisher: false,
-                        showContent: !widget.order.isMystery,
-                       )),
+                      order: widget.order,
+                      isPublisher: false,
+                      showContent: !widget.order.isMystery,
+                    )),
                 const SizedBox(
                   height: 10,
                 ),
-               /* LayoutBox(
+                /* LayoutBox(
                   title: '你选的发布者',
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12.0),
@@ -687,33 +699,18 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           // paypal
                           PaymentHandler.handleMysteryOrder(context, order: widget.order,
                               payment: _selectedPaymentMethod!,
-                              onSuccess: ()async{
-                                Navigator.of(context).pushReplacement(MaterialPageRoute(
-                                builder: (_) => DoMysteryScreen(
-                                      tabIndex: 2,
-                                    )));
-                          });
+                              onSuccess: _goToDoMysteryPendingAfterPayment);
                         }else if(_selectedPaymentMethod?.id == 6){
                           // payme
                           PaymentHandler.handleMysteryOrder6(context, order: widget.order,
                               payment: _selectedPaymentMethod!,
-                              onSuccess: ()async{
-                                Navigator.of(context).pushReplacement(MaterialPageRoute(
-                                    builder: (_) => DoMysteryScreen(
-                                      tabIndex: 2,
-                                    )));
-                              });
+                              onSuccess: _goToDoMysteryPendingAfterPayment);
                         }
                         else if(_selectedPaymentMethod?.id == 1){
                           // payme
                           PaymentHandler.handleMysteryOrder1(context, order: widget.order,
                               payment: _selectedPaymentMethod!,
-                              onSuccess: ()async{
-                                Navigator.of(context).pushReplacement(MaterialPageRoute(
-                                    builder: (_) => DoMysteryScreen(
-                                      tabIndex: 2,
-                                    )));
-                              });
+                              onSuccess: _goToDoMysteryPendingAfterPayment);
                         }
                       },
                       label: Text(
@@ -740,56 +737,56 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
     VoidCallback? onTap,
   }) {
     return Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-        decoration: BoxDecoration(
-          color: isAvailable ? const Color(0xFFF0F7FF) : const Color(0xFFF8F8F8),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF0070BA) : Colors.transparent,
-            width: 1.5,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          decoration: BoxDecoration(
+            color: isAvailable ? const Color(0xFFF0F7FF) : const Color(0xFFF8F8F8),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? const Color(0xFF0070BA) : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
+                ),
+                child: Image.asset(
+                  'assets/$iconPath',
+                  width: 20,
+                  height: 20,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: isAvailable ? Colors.black87 : Colors.black26,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
-              ),
-              child: Image.asset(
-                'assets/$iconPath',
-                width: 20,
-                height: 20,
-                fit: BoxFit.contain,
-              ),
-            ),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: isAvailable ? Colors.black87 : Colors.black26,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),);
+      ),);
   }
 }
