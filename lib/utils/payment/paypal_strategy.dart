@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
+import 'package:path/path.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../main.dart';
 import '../../models/payment_method.dart';
 import '../../screens/authentication/authentication_screen.dart';
@@ -48,12 +51,16 @@ class PayPalStrategy implements PaymentStrategy{
       if (!context.mounted) {
         return null;
       }
-      return await Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) =>
-              PayPalPaymentScreen(approvalUrl: approvalUrl),
-        ),
-      );
+      if(kIsWeb) {
+        await launchUrl(toUri(approvalUrl));
+      } else{
+        return await Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) =>
+                PayPalPaymentScreen(approvalUrl: approvalUrl),
+          ),
+        );
+      }
     }
     return null;
   }
