@@ -39,11 +39,6 @@
         <package android:name="com.unionpay" />
         <package android:name="com.tencent.mm" />
         <package android:name="com.ecitic.bank.mobile" />
-<!--        <package android:name="com.payme.hsbc"/>-->
-        <!--<intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="hsbcpaymepay" />
-        </intent>-->
     </queries>
     <!--銀聯商務支付-->
 
@@ -106,19 +101,6 @@
             </intent-filter>
         </activity>
 
-        <!--銀聯商務支付 Alipay
-        <activity
-            android:name=".AlipayMiniProgramCallbackActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.jiebujie.app">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="qmfpppay" />
-            </intent-filter>
-        </activity>-->
        <!--銀聯商務支付AAR形式集成全民付移动支付-->
        <meta-data
            android:name="PPPaySDK"

@@ -2468,4 +2468,7 @@ class L10nEn extends L10n {
 
   @override
   String get goodReviewBound => 'Praise Reward';
+
+  @override
+  String get verifyTip => 'To ensure the security of the transaction, please complete identity verification first.';
 }

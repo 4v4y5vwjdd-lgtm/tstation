@@ -148,12 +148,12 @@ Future<void> main() async {
     await PushNotificationService.initialize();
   }
 
-  /// Init Google Map
-  final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
-  if (mapsImplementation is GoogleMapsFlutterAndroid) {
-    mapsImplementation.useAndroidViewSurface = true;
-    mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
-  }
+  // /// Init Google Map
+  // final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
+  // if (mapsImplementation is GoogleMapsFlutterAndroid) {
+  //   mapsImplementation.useAndroidViewSurface = true;
+  //   mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
+  // }
 
 
 

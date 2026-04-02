@@ -36,10 +36,10 @@ class PaymentContext {
       final result = await strategy.jumpToPay(payData);
       if (result == STATUS_SUSCCESS) {
         _showLoading(message:message);
-        final success = await strategy.verifyPayment(payData);
+        final resultData = await strategy.verifyPayment(payData);
         _hideLoading();
-        if (success) {
-          handler.onPaymentSuccess( payData);
+        if (resultData != null) {
+          handler.onPaymentSuccess( resultData);
           _logger.i('支付最终成功');
         } else {
           handler.onPaymentError('状态未同步');
@@ -49,10 +49,10 @@ class PaymentContext {
         handler.onPaymentCancel();
       }
 
-    } catch (e) {
+    } catch (e, s) {
       _hideLoading();
       handler.onPaymentError(e.toString());
-      _logger.e(e.toString());
+      _logger.e(e.toString(), stackTrace: s);
     }
   }
 

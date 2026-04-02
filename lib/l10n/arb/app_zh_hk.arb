@@ -841,5 +841,6 @@
   "cv": "貢獻值",
   "totalCv": "看總貢獻值",
   "reviewBound": "評價獎勵",
-  "goodReviewBound": "好評獎勵"
+  "goodReviewBound": "好評獎勵",
+  "verifyTip": "為了保障交易安全，請先完成身份認證。"
 }

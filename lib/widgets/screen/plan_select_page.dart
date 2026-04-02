@@ -24,10 +24,12 @@ import '../../services/unipay_api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../utils/misc.dart';
+import '../../utils/payment/PaymentStrategy.dart';
 import '../../utils/payment/alipay_hk_strategy.dart';
 import '../../utils/payment/credit_card_strategy.dart';
 import '../../utils/payment/payment_context.dart';
 import '../../utils/payment/paypal_strategy.dart';
+import '../../utils/payment/union_strategy.dart';
 import '../../utils/payment/user_register_handler.dart';
 import '../../utils/payment_manager.dart';
 import '../../utils/toast.dart';
@@ -374,6 +376,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               _handleFPayAlipay(otpContext, payment);
             }else if(payment.id == 8){
               _handleFPayCNP(otpContext, payment);
+            }else if(payment.id == 9){
+              _handleUnionPay(context, payment);
             }
           },
         ),
@@ -394,12 +398,23 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       'member_type': _selectPlan.id
     };
   }
+  Future<void> _handleUnionPay(BuildContext context, PaymentMethod payment) async {
+    final registerData = buildRegisterData();
+
+
+    final payCtx = PaymentContext(
+      strategy: UnionStrategy(PaymentBusinessType.register),
+      handler: UserRegisterHandler(),
+    );
+    await payCtx.pay(context, payment, registerData);
+  }
+
   Future<void> _handleFPayCNP(BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
 
-    // 灵活组合：支付宝支付 + 注册业务流程
+
     final payCtx = PaymentContext(
-      strategy: CreditCardStrategy(),
+      strategy: CreditCardStrategy(PaymentBusinessType.register),
       handler: UserRegisterHandler(),
     );
 
@@ -408,9 +423,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   Future<void> _handleFPayAlipay(BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
 
-    // 灵活组合：支付宝支付 + 注册业务流程
+
     final payCtx = PaymentContext(
-      strategy: AliPayHKStrategy(),
+      strategy: AliPayHKStrategy(PaymentBusinessType.register),
       handler: UserRegisterHandler(),
     );
 
@@ -421,7 +436,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     final registerData = buildRegisterData();
 
     final payCtx = PaymentContext(
-      strategy: PayPalStrategy(),
+      strategy: PayPalStrategy(PaymentBusinessType.register),
       handler: UserRegisterHandler(),
     );
 

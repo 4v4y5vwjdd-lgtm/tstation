@@ -157,6 +157,8 @@ class User {
       active = res.data!['status'] == 1;
       canPost = res.data!['can_post'] == 1;
       canApply = res.data!['can_apply'] == 1;
+      kyc = VerifyStatusX.fromString(res.data!['kyc']);
+      withdrawStatus = VerifyStatusX.fromString(res.data!['withdraw_status']);
     }
   }
 
@@ -211,21 +213,25 @@ class User {
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
       cvBalance = userData['cv_balance'];
-      if(!kIsWeb){
-        final currentDeviceToken = await PushNotificationService.fetchUserToken();
-        if(currentDeviceToken == null){
-          _logger.d('FCM Token 获取失败');
-        }
-        if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
-          final  res = await Api().post(
-              path: '/api/user/fcm-token',
-              payload: {'fcm_token': currentDeviceToken}
-          );
+      try{
+        if(!kIsWeb){
+          final currentDeviceToken = await PushNotificationService.fetchUserToken();
+          if(currentDeviceToken == null){
+            _logger.d('FCM Token 获取失败');
+          }
+          if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
+            final  res = await Api().post(
+                path: '/api/user/fcm-token',
+                payload: {'fcm_token': currentDeviceToken}
+            );
 
-          if (res?.success ?? false) {
-            fcm_token = currentDeviceToken;
+            if (res?.success ?? false) {
+              fcm_token = currentDeviceToken;
+            }
           }
         }
+      }catch(e, s){
+        _logger.e(e, stackTrace: s);
       }
       // 同步语言
       var lang = results[2] as String?;

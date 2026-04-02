@@ -841,5 +841,6 @@
   "cv": "贡献值",
   "totalCv": "看总贡献值",
   "reviewBound": "评价奖励",
-  "goodReviewBound": "好评奖励"
+  "goodReviewBound": "好评奖励",
+  "verifyTip": "为了保障交易安全，请先完成身份认证。"
 }

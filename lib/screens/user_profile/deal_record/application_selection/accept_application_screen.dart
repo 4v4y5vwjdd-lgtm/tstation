@@ -814,6 +814,10 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   }
                                 });
                               });
+                        }else if(_selectedPaymentMethod!.id == 9 || _selectedPaymentMethod!.id == 10){
+                          // union
+                          final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
                         }
 
                       },

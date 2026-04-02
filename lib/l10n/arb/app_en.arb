@@ -840,5 +840,6 @@
   "cv": "contribution value",
   "totalCv": "Look at total contributions",
   "reviewBound": "evaluation reward",
-  "goodReviewBound": "Praise Reward"
+  "goodReviewBound": "Praise Reward",
+  "verifyTip": "To ensure the security of the transaction, please complete identity verification first."
 }
