@@ -9,6 +9,7 @@ import '../../models/partner.dart';
 import '../../models/payment_method.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
+import '../../screens/user_profile/deal_record/post_deal_records_screen.dart';
 import '../../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../toast.dart';
 import 'payment_handler.dart';
@@ -50,16 +51,18 @@ class DealHandler implements PaymentHandler{
       if (success) {
         if (context.mounted) {
           // Navigator.of(context).pop();
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => WaitingDealScreen(
-                order: newOrder ?? order,
-                partner: partner,
-                isOwner: true,
-                payment: newOrder?.payment ?? order.payment,
-              ),
-            ),
-          );
+          // Navigator.of(context).pushReplacement(
+          //   MaterialPageRoute(
+          //     builder: (context) => WaitingDealScreen(
+          //       order: newOrder ?? order,
+          //       partner: partner,
+          //       isOwner: true,
+          //       payment: newOrder?.payment ?? order.payment,
+          //     ),
+          //   ),
+          // );
+          _goToPostDealRecordsAfterPaymentSuccess();
+
         }
       } else {
         if (!context.mounted) return;
@@ -79,5 +82,15 @@ class DealHandler implements PaymentHandler{
       }
     }
   }
-
+  /// 支付成功：清栈到根后再打开「发任务」待完成 Tab。
+  void _goToPostDealRecordsAfterPaymentSuccess() {
+    final context = navigatorKey.currentContext;
+    if ( context == null || !context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const PostDealRecordsScreen(tabIndex: 2),
+      ),
+          (route) => route.isFirst,
+    );
+  }
 }

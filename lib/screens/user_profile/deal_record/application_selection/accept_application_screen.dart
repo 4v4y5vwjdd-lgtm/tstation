@@ -21,6 +21,10 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/common.dart';
 import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/payment/PaymentStrategy.dart';
+import '../../../../utils/payment/deal_handler.dart';
+import '../../../../utils/payment/payment_context.dart';
+import '../../../../utils/payment/union_strategy.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
@@ -733,35 +737,18 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
                           return;
                         }
+                        final Map<String, dynamic> registerData = {
+                          'price': widget.order.price,
+                          'doer_id': widget.partner.id,
+                          'deal_id': widget.order.id,
+                          'user_id': widget.order.owner!.id
+                        };
+                        if(!context.mounted)return;
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
-                          PaymentHandler.handleDealOrder(context,
-                              order: widget.order,
-                              parent: widget.partner,
-                              payment: _selectedPaymentMethod!,
-                              onSuccess: ()async{
-                                await Order.acceptDeal(
-                                  dealId: widget.order.id,
-                                  applicantId: widget.partner.id,
-                                  paymentMethod: _selectedPaymentMethod!.id,
-                                ).then((success) async {
-                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                                  if (success) {
-                                    if (context.mounted) {
-                                      _goToPostDealRecordsAfterPaymentSuccess();
-                                    }
-                                  } else {
-                                    if (!context.mounted) return;
-                                    Navigator.of(context).pop();
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                                      ),
-                                    );
-                                  }
-                                });
-                              });
+                          final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
                         }else if(_selectedPaymentMethod!.id == 6){
                           PaymentHandler.handleDealOrder6(context, order: widget.order,
                               parent: widget.partner,
