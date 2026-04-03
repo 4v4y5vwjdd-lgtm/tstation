@@ -4769,6 +4769,162 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'To ensure the security of the transaction, please complete identity verification first.'**
   String get verifyTip;
+
+  /// No description provided for @disputeThisOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute this order (jury)'**
+  String get disputeThisOrder;
+
+  /// No description provided for @juryDisputeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start jury dispute?'**
+  String get juryDisputeConfirmTitle;
+
+  /// No description provided for @juryDisputeConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Random users will be invited as jurors to review and vote. '**
+  String get juryDisputeConfirmMsg;
+
+  /// No description provided for @juryStatusRecruiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Recruiting jurors'**
+  String get juryStatusRecruiting;
+
+  /// No description provided for @juryStatusVoting.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting in progress'**
+  String get juryStatusVoting;
+
+  /// No description provided for @juryStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get juryStatusClosed;
+
+  /// No description provided for @juryResultDealerWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Majority: publisher wins'**
+  String get juryResultDealerWins;
+
+  /// No description provided for @juryResultApplicantWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Majority: doer wins'**
+  String get juryResultApplicantWins;
+
+  /// No description provided for @juryVoteDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Publisher should win'**
+  String get juryVoteDealer;
+
+  /// No description provided for @juryVoteApplicant.
+  ///
+  /// In en, this message translates to:
+  /// **'Doer should win'**
+  String get juryVoteApplicant;
+
+  /// No description provided for @juryVoteSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit vote'**
+  String get juryVoteSubmit;
+
+  /// No description provided for @juryDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline: {time}'**
+  String juryDeadline(String time);
+
+  /// No description provided for @juryOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open jury dispute'**
+  String get juryOpenFailed;
+
+  /// No description provided for @juryCaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jury dispute'**
+  String get juryCaseTitle;
+
+  /// No description provided for @juryCaseCompletedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Case completed: {time}'**
+  String juryCaseCompletedAt(String time);
+
+  /// No description provided for @juryInviteActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Juror invitation'**
+  String get juryInviteActionTitle;
+
+  /// No description provided for @juryInviteRewardLine.
+  ///
+  /// In en, this message translates to:
+  /// **'You can earn 100 contribution points after a valid vote.'**
+  String get juryInviteRewardLine;
+
+  /// No description provided for @juryInviteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to serve as a juror for this case?'**
+  String get juryInviteQuestion;
+
+  /// No description provided for @juryInviteRespondBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose Accept or Decline before: {time}'**
+  String juryInviteRespondBy(String time);
+
+  /// No description provided for @juryInviteAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get juryInviteAccept;
+
+  /// No description provided for @juryInviteDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get juryInviteDecline;
+
+  /// No description provided for @juryInviteBadNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid invitation data'**
+  String get juryInviteBadNotice;
+
+  /// No description provided for @juryCaseAlreadyOpenNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'A jury case is already in progress. Opening it for you.'**
+  String get juryCaseAlreadyOpenNavigate;
+
+  /// No description provided for @juryPartyCaseIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Jurors are invited at random. As a party you do not vote; results appear here when the case closes.'**
+  String get juryPartyCaseIntro;
+
+  /// No description provided for @juryPartyProgressRecruiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Jurors on board: {accepted} / {target} · Pending invitations: {pending}'**
+  String juryPartyProgressRecruiting(int accepted, int target, int pending);
+
+  /// No description provided for @juryPartyProgressVoting.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes received: {votes} / {target}'**
+  String juryPartyProgressVoting(int votes, int target);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

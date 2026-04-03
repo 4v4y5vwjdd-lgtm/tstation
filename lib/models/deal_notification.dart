@@ -39,10 +39,10 @@ class DealNotification {
       text: Translation.fromFieldName('name', json['notice']),
       noticeId: json['notice']['id'],
       readAt: json['read'] == null ? null : toUtc(json['read']),
-      order: json['deal'] == null ? null : 
+      order: json['deal'] == null ? null :
       json['mystery'] == 0? Order.fromJson(json['deal']) : MysteryOrder.fromJson(json['deal']),
       createdAt: toUtc(json['created_at']),
-      mystery: json['mystery'] == 1
+      mystery: json['mystery'] == 1,
     );
   }
 
@@ -84,14 +84,15 @@ class DealNotification {
     int? id,
     int? dealId,
     int? noticeId,
-    bool mystery = false
+    bool mystery = false,
   }) async {
-    Map<String, String>? query = {
-      'mystery': mystery ? '1' : '0'
+    Map<String, String> query = {
+      'mystery': mystery ? '1' : '0',
     };
     if (id != null) {
       query = {
         'id': id.toString(),
+        'mystery': mystery ? '1' : '0',
       };
     }
     var res = await Api().get(

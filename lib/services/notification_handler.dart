@@ -79,6 +79,9 @@ class NotificationHandler{
       final int noticeId = int.parse(data['notice_id']);
       final notice = await DealNotification.getNotification(noticeId: noticeId);
       _logger.i(notice);
+      if (notice == null) {
+        return;
+      }
       MysteryOrder order = notice!.order as MysteryOrder;
       final noticeId2 = notice.noticeId;
 

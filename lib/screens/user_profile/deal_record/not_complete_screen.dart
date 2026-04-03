@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../jury/jury_dispute_api.dart';
+import '../../jury/jury_party_case_screen.dart';
+
 import '../../../config/definition.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
@@ -269,15 +272,15 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         validateReason
                             ? Container()
                             : Padding(
-                                padding: const EdgeInsets.only(bottom: 8.0),
-                                child: Text(
-                                  L10n.of(context)!.selectReasonException,
-                                  style: const TextStyle(
-                                    color: Color.fromARGB(255, 212, 58, 47),
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: Text(
+                            L10n.of(context)!.selectReasonException,
+                            style: const TextStyle(
+                              color: Color.fromARGB(255, 212, 58, 47),
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
                         Form(
                           key: _formKey,
                           child: TextFormField(
@@ -383,7 +386,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             );
                           } else if (deal.statusId == 12) {
                             Cancellation? cancellation =
-                                await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
+                            await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
                             if (!context.mounted) return;
                             context.loaderOverlay.hide();
                             genericDialog(
@@ -434,6 +437,58 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         });
                       },
                     ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: 300,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColor.primary,
+                      side: BorderSide(color: AppColor.primary),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: () async {
+                      final go = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: Text(L10n.of(ctx)!.juryDisputeConfirmTitle),
+                          content: Text(L10n.of(ctx)!.juryDisputeConfirmMsg),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: Text(L10n.of(ctx)!.cancel),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: Text(L10n.of(ctx)!.confirm),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (go != true || !context.mounted) {
+                        return;
+                      }
+                      context.loaderOverlay.show();
+                      final opened = await JuryDisputeApi.openDealCase(widget.order.id);
+                      if (context.mounted) {
+                        context.loaderOverlay.hide();
+                      }
+                      if (!context.mounted) {
+                        return;
+                      }
+                      if (opened == null) {
+                        return;
+                      }
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => JuryPartyCaseScreen.deal(
+                            dealId: widget.order.id,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text(L10n.of(context)!.disputeThisOrder),
                   ),
                 ),
               ],

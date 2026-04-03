@@ -483,13 +483,13 @@
   "sellMystery": "Publish Mystery Boxes",
   "sellMystery2": "Publish Mystery Boxes",
   "online": "Online",
-   "offline": "Offline",
-   "person": "Person",
-   "enterPrise": "EnterPrise",
-   "welfare": "Public Welfare",
-   "mysteryList": "Mystery List",
-   "dealList": "Deal List",
-   "takeMystery": "Take Mystery",
+  "offline": "Offline",
+  "person": "Person",
+  "enterPrise": "EnterPrise",
+  "welfare": "Public Welfare",
+  "mysteryList": "Mystery List",
+  "dealList": "Deal List",
+  "takeMystery": "Take Mystery",
   "hourlyWage": "Hourly Wage",
   "miniDuration": "Minimum Duration",
   "maxPeople": "Number of participants",
@@ -841,5 +841,65 @@
   "totalCv": "Look at total contributions",
   "reviewBound": "evaluation reward",
   "goodReviewBound": "Praise Reward",
-  "verifyTip": "To ensure the security of the transaction, please complete identity verification first."
+  "verifyTip": "To ensure the security of the transaction, please complete identity verification first.",
+  "disputeThisOrder": "Dispute this order (jury)",
+  "juryDisputeConfirmTitle": "Start jury dispute?",
+  "juryDisputeConfirmMsg": "Random users will be invited as jurors to review and vote. ",
+  "juryStatusRecruiting": "Recruiting jurors",
+  "juryStatusVoting": "Voting in progress",
+  "juryStatusClosed": "Closed",
+  "juryResultDealerWins": "Majority: publisher wins",
+  "juryResultApplicantWins": "Majority: doer wins",
+  "juryVoteDealer": "Publisher should win",
+  "juryVoteApplicant": "Doer should win",
+  "juryVoteSubmit": "Submit vote",
+  "juryDeadline": "Deadline: {time}",
+  "@juryDeadline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryOpenFailed": "Could not open jury dispute",
+  "juryCaseTitle": "Jury dispute",
+  "juryCaseCompletedAt": "Case completed: {time}",
+  "@juryCaseCompletedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryInviteActionTitle": "Juror invitation",
+  "juryInviteRewardLine": "You can earn 100 contribution points after a valid vote.",
+  "juryInviteQuestion": "Would you like to serve as a juror for this case?",
+  "juryInviteRespondBy": "Please choose Accept or Decline before: {time}",
+  "@juryInviteRespondBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryInviteAccept": "Accept",
+  "juryInviteDecline": "Decline",
+  "juryInviteBadNotice": "Invalid invitation data",
+  "juryCaseAlreadyOpenNavigate": "A jury case is already in progress. Opening it for you.",
+  "juryPartyCaseIntro": "Jurors are invited at random. As a party you do not vote; results appear here when the case closes.",
+  "juryPartyProgressRecruiting": "Jurors on board: {accepted} / {target} · Pending invitations: {pending}",
+  "@juryPartyProgressRecruiting": {
+    "placeholders": {
+      "accepted": {"type": "int"},
+      "target": {"type": "int"},
+      "pending": {"type": "int"}
+    }
+  },
+  "juryPartyProgressVoting": "Votes received: {votes} / {target}",
+  "@juryPartyProgressVoting": {
+    "placeholders": {
+      "votes": {"type": "int"},
+      "target": {"type": "int"}
+    }
+  }
 }
