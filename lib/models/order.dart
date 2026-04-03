@@ -662,7 +662,7 @@ class Order {
     required int id,
     int? userId,
     String? comment,
-    required String reasonId,
+    required List<int> reasons,
     List<String>? images,
   }) async {
     try {
@@ -670,7 +670,7 @@ class Order {
         'id': id,
         'reporter_id': userId,
         'comment': comment,
-        'reasons': reasonId,
+        'reasons': reasons,
         'images': images,
       });
       if (res?.success ?? false) {

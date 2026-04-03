@@ -499,7 +499,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                 id: widget.order!.id,
                                 userId: user.isLoggedIn ? user.id : null,
                                 comment: _controller.text,
-                                reasonId: json.encode(selectedReasonIds),
+                                reasons: selectedReasonIds,
                                 images: _selectedImages
                                     ?.map((e) =>
                                         base64Encode((e.readAsBytesSync())))
@@ -526,7 +526,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                 id: widget.mystery!.id,
                                 userId: user.isLoggedIn ? user.id : null,
                                 comment: _controller.text,
-                                reasonId: json.encode(selectedReasonIds),
+                                reasons: selectedReasonIds,
                                 images: _selectedImages
                                     ?.map((e) =>
                                     base64Encode((e.readAsBytesSync())))
@@ -555,7 +555,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                 context,
                                 id: widget.partner!.id,
                                 comment: _controller.text,
-                                reasonId: json.encode(selectedReasonIds),
+                                reasons: selectedReasonIds,
                                 images: _selectedImages
                                     ?.map((e) =>
                                         base64Encode((e.readAsBytesSync())))

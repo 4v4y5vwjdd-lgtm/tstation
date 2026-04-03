@@ -120,14 +120,14 @@ class Partner {
       BuildContext context, {
         required int id,
         String? comment,
-        required String reasonId,
+        required List<int> reasons,
         List<String>? images,
       }) async {
     try {
       var res = await Api().post(path: '/api/report/user', payload: {
         'id': id,
         'comment': comment,
-        'reasons': reasonId,
+        'reasons': reasons,
         'images': images,
       });
       if (res?.success ?? false) {
