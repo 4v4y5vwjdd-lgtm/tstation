@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
@@ -21,6 +22,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/mystery_details_box.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/partner_do_deal_screen.dart';
 import '../deal_record/partner_post_deal_screen.dart';
@@ -411,26 +413,32 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                           //  取消订单
                           String? comment = _controller.text == '' ? null : _controller.text;
                           String reasons = json.encode(selectedReasonIds);
-                          context.loaderOverlay.show();
-                          await MysteryOrderApi.cancelOrder(orderId: widget.order.id,
-                              comment: comment,
-                              reasonId: reasons);
-                          if (context.mounted) {
-                            Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-                              MaterialPageRoute(
-                                builder: (context) => isOwner
-                                    ? PartnerDoDealScreen(
-                                  tabIndex: 2,
-                                  partnerId: _user.id!,
-                                )
-                                    : PartnerPostDealScreen(
-                                  tabIndex: 1,
-                                  partnerId: _user.id!,
-                                ),
-                              ),
-                                  (route) => route.isFirst,
-                            );
-                          }
+                         try{
+                           context.loaderOverlay.show();
+                           await MysteryOrderApi.cancelOrder(orderId: widget.order.id,
+                               comment: comment,
+                               reasonId: reasons);
+                           if (context.mounted) {
+                             Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                               MaterialPageRoute(
+                                 builder: (context) => isOwner
+                                     ? PartnerDoDealScreen(
+                                   tabIndex: 2,
+                                   partnerId: _user.id!,
+                                 )
+                                     : PartnerPostDealScreen(
+                                   tabIndex: 1,
+                                   partnerId: _user.id!,
+                                 ),
+                               ),
+                                   (route) => route.isFirst,
+                             );
+                           }
+                         }catch(e, s){
+                           getIt.get<Logger>().e(e, stackTrace: s);
+                         }finally{
+                           if(context.mounted)context.loaderOverlay.hide();
+                         }
                         }
                       },
                     ),

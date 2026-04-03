@@ -25,6 +25,10 @@ import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../models/mystery_order.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/payment/PaymentStrategy.dart';
+import '../../../utils/payment/alipay_hk_strategy.dart';
+import '../../../utils/payment/mystery_handler.dart';
+import '../../../utils/payment/payment_context.dart';
 import '../../../widgets/mystery_details_box.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
@@ -693,7 +697,12 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           return;
                         }
                         if(!context.mounted)return;
-
+                        final Map<String, dynamic> registerData = {
+                          'price': widget.order.price,
+                          'applicant_id': widget.order.owner!.id, // 收钱
+                          'mystery_id': widget.order.id,
+                          'user_id': widget.order.applicantId, // 付钱
+                        };
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
@@ -711,6 +720,14 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           PaymentHandler.handleMysteryOrder1(context, order: widget.order,
                               payment: _selectedPaymentMethod!,
                               onSuccess: _goToDoMysteryPendingAfterPayment);
+                        }else if(_selectedPaymentMethod?.id == 7) {
+                          final payCxt = PaymentContext(
+                              strategy: AliPayHKStrategy(
+                                  PaymentBusinessType.mystery),
+                              handler: MysteryHandler());
+
+                          payCxt.pay(
+                              context, _selectedPaymentMethod!, registerData);
                         }
                       },
                       label: Text(
