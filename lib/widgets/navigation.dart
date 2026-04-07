@@ -32,7 +32,7 @@ import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
-import '../utils/compliance_dialog.dart';
+import '../utils/action_guard_mixin.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
@@ -77,7 +77,7 @@ class DealAppLayout extends StatefulWidget {
   State<DealAppLayout> createState() => _DealAppLayoutState();
 }
 
-class _DealAppLayoutState extends State<DealAppLayout> {
+class _DealAppLayoutState extends State<DealAppLayout> with ActionGuardMixin{
   final GlobalKey<UserProfileScreenState> _profileKey = GlobalKey<UserProfileScreenState>();
   late final List<Widget> pages = [
     const HomeScreen(),
@@ -166,24 +166,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         PopupMenuItem(
           value: 0,
           onTap: () async {
-            await _user.updateUserStatus();
-            if (!mounted) return;
-            if (!_user.active) {
-              genericDialog(
-                context: context,
-                title: L10n.of(context)!.cannotCreate,
-                msg: L10n.of(context)!.inactiveUser,
-              );
-              return;
-            }
-            if (!_user.canPost) {
-              genericDialog(
-                  context: context,
-                  title: L10n.of(context)!.cantPostTitle,
-                  msg: L10n.of(context)!.cantPostTip);
-              return;
-            }
-            ComplianceDialog.show(context, onConfirm: ()async{
+            guardPost(context, ()async{
               await Api().get(
                 path: '/api/order/check-limit',
                 queries: {
@@ -191,11 +174,14 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 },
               )?.then((res) {
                 if (res.success) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const OrderScreen(),
-                    ),
-                  );
+                  if (mounted) {
+                    Navigator.of(context)
+                        .push(
+                      MaterialPageRoute(
+                        builder: (context) => const OrderScreen(),
+                      ),
+                    );
+                  }
                 } else {
                   AppToast.info(res.message);
                 }

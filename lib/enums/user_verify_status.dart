@@ -35,12 +35,12 @@ extension VerifyStatusX on UserVerifyStatus {
         return UserVerifyStatus.unknown;
     }
   }
-  String label(BuildContext context) {
+  String? label(BuildContext context) {
     switch (this) {
       case UserVerifyStatus.pending:
-        return '填写中';
+        return null;
       case UserVerifyStatus.pendingConfirm:
-        return '等待确认';
+        return  null;
       case UserVerifyStatus.verify:
         return L10n.of(context)!.verify;
       case UserVerifyStatus.confirmed:

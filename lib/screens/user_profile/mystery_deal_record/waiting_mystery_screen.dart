@@ -1,54 +1,38 @@
-import 'package:flutter/material.dart';
-
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
-import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
-import 'package:flutter_countdown_timer/index.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:url_launcher/url_launcher.dart' as broswer;
 
 import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/order_type.dart';
-import '../../../enums/service_type.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/chat_conversation.dart';
+import '../../../models/meeting_schedule_data.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
-import '../../../models/not_completed.dart';
-import '../../../models/order.dart';
 import '../../../models/partner.dart';
-import '../../../models/payment.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
-import '../../../utils/toast.dart';
+import '../../../widgets/composes/order_meetup_section.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/mystery_details_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
-import '../../../widgets/screen/view_mystery_screen.dart';
-import '../../../widgets/screen/view_order_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
-import '../deal_record/doer_finish_screen.dart';
-import '../deal_record/partner_details_screen.dart';
 import '../deal_record/partner_post_deal_screen.dart';
-import '../deal_record/post_mystery_screen.dart';
-import '../widgets/deal_record.dart';
-import '../widgets/mystery_deal_record.dart';
-import '../widgets/mystery_order_detail_card.dart';
 import 'mystery_finish_screen.dart';
 import 'mystery_not_complete_screen.dart';
 import 'mystery_reply_screen.dart';
@@ -90,6 +74,9 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   final bodyKey = GlobalKey();
   final floatingButtonKey = GlobalKey();
   final User user = GetIt.instance.get<User>();
+
+  MeetingScheduleData? _meetingSchedule;
+  bool _isLocked = false;
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
     final status = MysteryOrderStatus.fromId(widget.order.orderStatus!);
@@ -137,27 +124,30 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             height: 0,
           ),
         ] else ...[
-          PopupMenuItem(
-            value: 1,
-            onTap: () {
-              _onDispute();
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(
-                  L10n.of(context)!.proposeCancelDeal,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 13,
+          if(!_isLocked)...[
+
+            PopupMenuItem(
+              value: 1,
+              onTap: () {
+                _onDispute();
+              },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    L10n.of(context)!.proposeCancelDeal,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 13,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const PopupMenuDivider(
-            height: 0,
-          ),
+            const PopupMenuDivider(
+              height: 0,
+            ),
+          ]
         ],
       ],
       PopupMenuItem(
@@ -231,6 +221,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     paymentTime = widget.payment?.paymentTime;
     doerFinish = widget.order.completedAt != null;
     Future.delayed(Duration.zero, () {
+      _checkCountdown();
       covered = checkWidgetOverlap(bodyKey, floatingButtonKey);
       partnerName = AppLocalization.currentLocale == SupportedLocale.en
           ? '${widget.partner.title.name.en} ${widget.partner.lastname}'
@@ -250,15 +241,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        /*Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) {
-            return widget.isApplicant
-                ? const DoMysteryScreen(tabIndex: 2)
-                : widget.order.orderStatus == MysteryOrderStatus.executing.id
-                ? const PostMysteryScreen(tabIndex: 2)
-                : const PostMysteryScreen(tabIndex: 2);
-          }),
-        );*/
         Navigator.of(context).pop();
         return true;
       },
@@ -712,89 +694,32 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                         const SizedBox(
                           height: 10,
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              key: floatingButtonKey,
-              bottom: 20,
-              child: SizedBox(
-                width: MediaQuery.of(context).size.width * 0.8,
-                child: widget.enableReminder
-                    ? widget.isApplicant
-                    ? null
-                    : FloatingActionButton.extended(
-                  // Disable scaling animation
-                  heroTag: null,
-                  elevation: 0,
-                  highlightElevation: 0,
-                  backgroundColor: AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5)),
-                  label: Text(
-                    L10n.of(context)!.remindConfirm,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  onPressed: () => _onReminder(),
-                )
-                    : widget.isApplicant
-                    ? FloatingActionButton.extended(
-                  // Disable scaling animation
-                  heroTag: null,
-                  elevation: 0,
-                  highlightElevation: 0,
-                  backgroundColor: AppColor.primary.withOpacity(0.7),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5)),
-                  label: Text(
-                    L10n.of(context)!.done,
-                    style: const TextStyle(
-                      color: Colors.white,
-                    ),
-                  ),
-                  onPressed: _onFinish,
-                )
-                    : CountdownTimer(
-                  endTime: endTime,
-                  onEnd: () {
-                    countdownEnded = true;
-                  },
-                  widgetBuilder: (context, time) =>
-                      FloatingActionButton.extended(
-                        // Disable scaling animation
-                        heroTag: null,
-                        elevation: 0,
-                        highlightElevation: 0,
-                        backgroundColor: time == null
-                            ? AppColor.primary
-                            : AppColor.paragraph.withOpacity(0.2),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5)),
-                        label: Text(
-                          time == null
-                              ? L10n.of(context)!.completedOrder
-                              : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
-                          style: TextStyle(
-                            color: time == null
-                                ? Colors.white
-                                : AppColor.paragraph.withOpacity(0.5),
+                        if(!doerFinish)
+                          OrderMeetupSection(
+                            orderId: widget.order.id,
+                            isOwner: widget.isApplicant,
+                            scheduleType: SCHEDULE_TYPE_MYSTERY,
+                            onStatusChanged: (isLocked, schedule){
+                              setState(() {
+                                _isLocked = isLocked;
+                                _meetingSchedule = schedule;
+                              });
+                            },
+                            onOrderCompleted: countdownEnded
+                                ? ()async {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      MysteryFinishScreen(id: widget.order.id),
+                                ),
+                              );
+                            }
+                                : null,
                           ),
-                        ),
-                        onPressed: () async {
-                          if (time == null) {
-                            //  盲盒发布者完成页面
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (context) => MysteryFinishScreen(
-                                    id: widget.order.id),
-                              ),
-                            );
-                          }
-                        },
-                      ),
+                      ],
+
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -971,6 +896,22 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             partner: widget.partner,
             isOwner: !widget.isApplicant,
           )));
+    }
+  }
+  void _checkCountdown() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now >= endTime!) {
+      countdownEnded = true;
+    } else {
+
+      countdownEnded = false;
+      Future.delayed(Duration(milliseconds: endTime! - now), () {
+        if (mounted) {
+          setState(() {
+            countdownEnded = true;
+          });
+        }
+      });
     }
   }
 }

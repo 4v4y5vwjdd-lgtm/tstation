@@ -617,13 +617,17 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                     ),
                             ),
                           ),
-                          CustomDealButton(
-                            text: '${L10n.of(context)!.cv}: ${currency.format(_user.cvBalance)}',
-                            onPressed: () {
-                              pushScreen(context, ContributionHistoryScreen());
-                            },
-                            color: AppColor.secondary,
-                            isOutlined: false,
+                          Container(
+                            height: 100,
+                            alignment: Alignment.topRight,
+                            child: CustomDealButton(
+                              text: 'CV ${currency.format(_user.cvBalance)}',
+                              onPressed: () {
+                                pushScreen(context, ContributionHistoryScreen());
+                              },
+                              color: AppColor.secondary,
+                              isOutlined: false,
+                            ),
                           )
                         ],
                       ),

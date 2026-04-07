@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -49,7 +50,7 @@ class PopupMenu extends StatelessWidget {
         },
         onSelected: (value) {
           final selectedItem = items
-              .firstWhere((item) => item.runtimeType == PopupMenuItem ? (item as PopupMenuItem).value == value : false);
+              .firstWhereOrNull((item) => item.runtimeType == PopupMenuItem ? (item as PopupMenuItem).value == value : false);
           if (selectedItem.runtimeType == PopupMenuItem) {
             (selectedItem as PopupMenuItem).onTap?.call(); // Call the corresponding action for the selected item
           }
