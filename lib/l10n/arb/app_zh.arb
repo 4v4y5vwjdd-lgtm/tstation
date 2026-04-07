@@ -842,5 +842,65 @@
   "totalCv": "看总贡献值",
   "reviewBound": "评价奖励",
   "goodReviewBound": "好评奖励",
-  "verifyTip": "为了保障交易安全，请先完成身份认证。"
+  "verifyTip": "为了保障交易安全，请先完成身份认证。",
+  "disputeThisOrder": "对此订单有争议",
+  "juryDisputeConfirmTitle": "启动陪审员争议？",
+  "juryDisputeConfirmMsg": "系统将随机邀请用户担任陪审员审议及投票。",
+  "juryStatusRecruiting": "招募陪审员中",
+  "juryStatusVoting": "投票进行中",
+  "juryStatusClosed": "已结案",
+  "juryResultDealerWins": "多数裁定：发布方胜",
+  "juryResultApplicantWins": "多数裁定：接单方胜",
+  "juryVoteDealer": "裁定发布方胜",
+  "juryVoteApplicant": "裁定接单方胜",
+  "juryVoteSubmit": "提交投票",
+  "juryDeadline": "截止：{time}",
+  "@juryDeadline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryOpenFailed": "无法启动陪审争议",
+  "juryCaseTitle": "陪审员争议",
+  "juryCaseCompletedAt": "案件完成时间：{time}",
+  "@juryCaseCompletedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryInviteActionTitle": "陪审员邀请",
+  "juryInviteRewardLine": "完成有效投票后可获得 100 贡献值奖励。",
+  "juryInviteQuestion": "您是否愿意担任本次陪审员？",
+  "juryInviteRespondBy": "请于以下时限内选择「接受」或「不接受」：{time}",
+  "@juryInviteRespondBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryInviteAccept": "接受",
+  "juryInviteDecline": "不接受",
+  "juryInviteBadNotice": "无法解析邀请信息",
+  "juryCaseAlreadyOpenNavigate": "已有进行中的陪审案件，已为您打开",
+  "juryPartyCaseIntro": "陪审员由系统随机邀请。当事人不参与投票，结案后在此查看结果。",
+  "juryPartyProgressRecruiting": "已接受陪审员：{accepted} / {target} · 待回复邀请：{pending}",
+  "@juryPartyProgressRecruiting": {
+    "placeholders": {
+      "accepted": {"type": "int"},
+      "target": {"type": "int"},
+      "pending": {"type": "int"}
+    }
+  },
+  "juryPartyProgressVoting": "已收投票：{votes} / {target}",
+  "@juryPartyProgressVoting": {
+    "placeholders": {
+      "votes": {"type": "int"},
+      "target": {"type": "int"}
+    }
+  }
 }

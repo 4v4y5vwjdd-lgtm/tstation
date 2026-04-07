@@ -2452,6 +2452,94 @@ class L10nZh extends L10n {
 
   @override
   String get verifyTip => '为了保障交易安全，请先完成身份认证。';
+
+  @override
+  String get disputeThisOrder => '对此订单有争议';
+
+  @override
+  String get juryDisputeConfirmTitle => '启动陪审员争议？';
+
+  @override
+  String get juryDisputeConfirmMsg => '系统将随机邀请用户担任陪审员审议及投票。';
+
+  @override
+  String get juryStatusRecruiting => '招募陪审员中';
+
+  @override
+  String get juryStatusVoting => '投票进行中';
+
+  @override
+  String get juryStatusClosed => '已结案';
+
+  @override
+  String get juryResultDealerWins => '多数裁定：发布方胜';
+
+  @override
+  String get juryResultApplicantWins => '多数裁定：接单方胜';
+
+  @override
+  String get juryVoteDealer => '裁定发布方胜';
+
+  @override
+  String get juryVoteApplicant => '裁定接单方胜';
+
+  @override
+  String get juryVoteSubmit => '提交投票';
+
+  @override
+  String juryDeadline(String time) {
+    return '截止：$time';
+  }
+
+  @override
+  String get juryOpenFailed => '无法启动陪审争议';
+
+  @override
+  String get juryCaseTitle => '陪审员争议';
+
+  @override
+  String juryCaseCompletedAt(String time) {
+    return '案件完成时间：$time';
+  }
+
+  @override
+  String get juryInviteActionTitle => '陪审员邀请';
+
+  @override
+  String get juryInviteRewardLine => '完成有效投票后可获得 100 贡献值奖励。';
+
+  @override
+  String get juryInviteQuestion => '您是否愿意担任本次陪审员？';
+
+  @override
+  String juryInviteRespondBy(String time) {
+    return '请于以下时限内选择「接受」或「不接受」：$time';
+  }
+
+  @override
+  String get juryInviteAccept => '接受';
+
+  @override
+  String get juryInviteDecline => '不接受';
+
+  @override
+  String get juryInviteBadNotice => '无法解析邀请信息';
+
+  @override
+  String get juryCaseAlreadyOpenNavigate => '已有进行中的陪审案件，已为您打开';
+
+  @override
+  String get juryPartyCaseIntro => '陪审员由系统随机邀请。当事人不参与投票，结案后在此查看结果。';
+
+  @override
+  String juryPartyProgressRecruiting(int accepted, int target, int pending) {
+    return '已接受陪审员：$accepted / $target · 待回复邀请：$pending';
+  }
+
+  @override
+  String juryPartyProgressVoting(int votes, int target) {
+    return '已收投票：$votes / $target';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4902,4 +4990,92 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get verifyTip => '為了保障交易安全，請先完成身份認證。';
+
+  @override
+  String get disputeThisOrder => '對此訂單有爭議';
+
+  @override
+  String get juryDisputeConfirmTitle => '啟動陪審員爭議？';
+
+  @override
+  String get juryDisputeConfirmMsg => '系統將隨機邀請用戶擔任陪審員審議及投票。';
+
+  @override
+  String get juryStatusRecruiting => '招募陪審員中';
+
+  @override
+  String get juryStatusVoting => '投票進行中';
+
+  @override
+  String get juryStatusClosed => '已結案';
+
+  @override
+  String get juryResultDealerWins => '多數裁定：發布方勝';
+
+  @override
+  String get juryResultApplicantWins => '多數裁定：接單方勝';
+
+  @override
+  String get juryVoteDealer => '裁定發布方勝';
+
+  @override
+  String get juryVoteApplicant => '裁定接單方勝';
+
+  @override
+  String get juryVoteSubmit => '提交投票';
+
+  @override
+  String juryDeadline(String time) {
+    return '截止：$time';
+  }
+
+  @override
+  String get juryOpenFailed => '無法啟動陪審爭議';
+
+  @override
+  String get juryCaseTitle => '陪審員爭議';
+
+  @override
+  String juryCaseCompletedAt(String time) {
+    return '案件完成時間：$time';
+  }
+
+  @override
+  String get juryInviteActionTitle => '陪審員邀請';
+
+  @override
+  String get juryInviteRewardLine => '完成有效投票後可獲得 100 貢獻值獎勵。';
+
+  @override
+  String get juryInviteQuestion => '您是否願意擔任本次陪審員？';
+
+  @override
+  String juryInviteRespondBy(String time) {
+    return '請於以下時限內選擇「接受」或「不接受」：$time';
+  }
+
+  @override
+  String get juryInviteAccept => '接受';
+
+  @override
+  String get juryInviteDecline => '不接受';
+
+  @override
+  String get juryInviteBadNotice => '無法解析邀請資訊';
+
+  @override
+  String get juryCaseAlreadyOpenNavigate => '已有進行中的陪審案件，已為您打開';
+
+  @override
+  String get juryPartyCaseIntro => '陪審員由系統隨機邀請。當事人不參與投票，結案後在此查看結果。';
+
+  @override
+  String juryPartyProgressRecruiting(int accepted, int target, int pending) {
+    return '已接受陪審員：$accepted / $target · 待回覆邀請：$pending';
+  }
+
+  @override
+  String juryPartyProgressVoting(int votes, int target) {
+    return '已收投票：$votes / $target';
+  }
 }

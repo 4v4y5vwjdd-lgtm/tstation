@@ -2471,4 +2471,92 @@ class L10nEn extends L10n {
 
   @override
   String get verifyTip => 'To ensure the security of the transaction, please complete identity verification first.';
+
+  @override
+  String get disputeThisOrder => 'Dispute this order (jury)';
+
+  @override
+  String get juryDisputeConfirmTitle => 'Start jury dispute?';
+
+  @override
+  String get juryDisputeConfirmMsg => 'Random users will be invited as jurors to review and vote. ';
+
+  @override
+  String get juryStatusRecruiting => 'Recruiting jurors';
+
+  @override
+  String get juryStatusVoting => 'Voting in progress';
+
+  @override
+  String get juryStatusClosed => 'Closed';
+
+  @override
+  String get juryResultDealerWins => 'Majority: publisher wins';
+
+  @override
+  String get juryResultApplicantWins => 'Majority: doer wins';
+
+  @override
+  String get juryVoteDealer => 'Publisher should win';
+
+  @override
+  String get juryVoteApplicant => 'Doer should win';
+
+  @override
+  String get juryVoteSubmit => 'Submit vote';
+
+  @override
+  String juryDeadline(String time) {
+    return 'Deadline: $time';
+  }
+
+  @override
+  String get juryOpenFailed => 'Could not open jury dispute';
+
+  @override
+  String get juryCaseTitle => 'Jury dispute';
+
+  @override
+  String juryCaseCompletedAt(String time) {
+    return 'Case completed: $time';
+  }
+
+  @override
+  String get juryInviteActionTitle => 'Juror invitation';
+
+  @override
+  String get juryInviteRewardLine => 'You can earn 100 contribution points after a valid vote.';
+
+  @override
+  String get juryInviteQuestion => 'Would you like to serve as a juror for this case?';
+
+  @override
+  String juryInviteRespondBy(String time) {
+    return 'Please choose Accept or Decline before: $time';
+  }
+
+  @override
+  String get juryInviteAccept => 'Accept';
+
+  @override
+  String get juryInviteDecline => 'Decline';
+
+  @override
+  String get juryInviteBadNotice => 'Invalid invitation data';
+
+  @override
+  String get juryCaseAlreadyOpenNavigate => 'A jury case is already in progress. Opening it for you.';
+
+  @override
+  String get juryPartyCaseIntro => 'Jurors are invited at random. As a party you do not vote; results appear here when the case closes.';
+
+  @override
+  String juryPartyProgressRecruiting(int accepted, int target, int pending) {
+    return 'Jurors on board: $accepted / $target · Pending invitations: $pending';
+  }
+
+  @override
+  String juryPartyProgressVoting(int votes, int target) {
+    return 'Votes received: $votes / $target';
+  }
 }

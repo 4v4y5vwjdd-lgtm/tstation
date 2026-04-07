@@ -4,7 +4,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'firebase_options.dart';
+// import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -128,24 +128,24 @@ Future<void> main() async {
 
 
     // Initialize Firebase with auto-generated config
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-    if (initialMessage != null) {
-      NotificationHandler.handle(initialMessage.data);
-    }
+    // await Firebase.initializeApp(
+    //   options: DefaultFirebaseOptions.currentPlatform,
+    // );
+    // RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    // if (initialMessage != null) {
+    //   NotificationHandler.handle(initialMessage.data);
+    // }
+    //
+    // // await FirebaseAppCheck.instance.activate();
+    // if(!kIsWeb){
+    //   await FirebaseAppCheck.instance.activate(
+    //     androidProvider: AndroidProvider.playIntegrity, // Android security
+    //     appleProvider: AppleProvider.appAttest, // iOS security
+    //   );
+    // }
 
-    // await FirebaseAppCheck.instance.activate();
-    if(!kIsWeb){
-      await FirebaseAppCheck.instance.activate(
-        androidProvider: AndroidProvider.playIntegrity, // Android security
-        appleProvider: AppleProvider.appAttest, // iOS security
-      );
-    }
-
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-    await PushNotificationService.initialize();
+    // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    // await PushNotificationService.initialize();
   }
 
   // /// Init Google Map

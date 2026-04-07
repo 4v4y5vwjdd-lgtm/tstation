@@ -484,13 +484,13 @@
   "sellMystery": "服務(賣時間)",
   "sellMystery2": "發盲盒",
   "online": "綫上",
-    "offline": "綫下",
-    "person": "人",
-    "enterPrise": "企業",
-    "welfare": "公益",
-    "mysteryList": "盲盒單",
-    "dealList": "任務單",
-    "takeMystery": "接盲盒",
+  "offline": "綫下",
+  "person": "人",
+  "enterPrise": "企業",
+  "welfare": "公益",
+  "mysteryList": "盲盒單",
+  "dealList": "任務單",
+  "takeMystery": "接盲盒",
   "hourlyWage": "時薪",
   "miniDuration": "最低時長",
   "maxPeople": "最多人數",
@@ -842,5 +842,65 @@
   "totalCv": "看總貢獻值",
   "reviewBound": "評價獎勵",
   "goodReviewBound": "好評獎勵",
-  "verifyTip": "為了保障交易安全，請先完成身份認證。"
+  "verifyTip": "為了保障交易安全，請先完成身份認證。",
+  "disputeThisOrder": "對此訂單有爭議",
+  "juryDisputeConfirmTitle": "啟動陪審員爭議？",
+  "juryDisputeConfirmMsg": "系統將隨機邀請用戶擔任陪審員審議及投票。",
+  "juryStatusRecruiting": "招募陪審員中",
+  "juryStatusVoting": "投票進行中",
+  "juryStatusClosed": "已結案",
+  "juryResultDealerWins": "多數裁定：發布方勝",
+  "juryResultApplicantWins": "多數裁定：接單方勝",
+  "juryVoteDealer": "裁定發布方勝",
+  "juryVoteApplicant": "裁定接單方勝",
+  "juryVoteSubmit": "提交投票",
+  "juryDeadline": "截止：{time}",
+  "@juryDeadline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryOpenFailed": "無法啟動陪審爭議",
+  "juryCaseTitle": "陪審員爭議",
+  "juryCaseCompletedAt": "案件完成時間：{time}",
+  "@juryCaseCompletedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryInviteActionTitle": "陪審員邀請",
+  "juryInviteRewardLine": "完成有效投票後可獲得 100 貢獻值獎勵。",
+  "juryInviteQuestion": "您是否願意擔任本次陪審員？",
+  "juryInviteRespondBy": "請於以下時限內選擇「接受」或「不接受」：{time}",
+  "@juryInviteRespondBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "juryInviteAccept": "接受",
+  "juryInviteDecline": "不接受",
+  "juryInviteBadNotice": "無法解析邀請資訊",
+  "juryCaseAlreadyOpenNavigate": "已有進行中的陪審案件，已為您打開",
+  "juryPartyCaseIntro": "陪審員由系統隨機邀請。當事人不參與投票，結案後在此查看結果。",
+  "juryPartyProgressRecruiting": "已接受陪審員：{accepted} / {target} · 待回覆邀請：{pending}",
+  "@juryPartyProgressRecruiting": {
+    "placeholders": {
+      "accepted": {"type": "int"},
+      "target": {"type": "int"},
+      "pending": {"type": "int"}
+    }
+  },
+  "juryPartyProgressVoting": "已收投票：{votes} / {target}",
+  "@juryPartyProgressVoting": {
+    "placeholders": {
+      "votes": {"type": "int"},
+      "target": {"type": "int"}
+    }
+  }
 }
