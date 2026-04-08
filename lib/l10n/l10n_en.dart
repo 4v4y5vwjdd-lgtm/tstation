@@ -2559,4 +2559,10 @@ class L10nEn extends L10n {
   String juryPartyProgressVoting(int votes, int target) {
     return 'Votes received: $votes / $target';
   }
+
+  @override
+  String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
+
+  @override
+  String get meetingCancelTip => 'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.';
 }

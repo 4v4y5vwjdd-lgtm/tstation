@@ -17,6 +17,9 @@ class MeetingScheduleData {
   final DateTime? confirmAt;
   final MeetingStatus status;
   final bool isLocked;
+  final int doerCancelRemaining;
+  final int doerCancelCount;
+  final int doerCancelMax;
 
   MeetingScheduleData({
     required this.id,
@@ -26,6 +29,9 @@ class MeetingScheduleData {
     required this.verifyCode,
     required this.status,
     required this.isLocked,
+    required this.doerCancelRemaining,
+    required this.doerCancelCount,
+    required this.doerCancelMax,
     this.partnerSelfie,
     this.confirmAt,
   });
@@ -40,7 +46,10 @@ class MeetingScheduleData {
       partnerSelfie: json['partner_selfie'],
       confirmAt: json['confirmed_at'] != null ? toUtc(json['confirmed_at']) : null,
       status: MeetingStatusX.fromString(json['status']),
-      isLocked: json['is_locked'] ?? false
+      isLocked: json['is_locked'] ?? false,
+      doerCancelRemaining: json['doer_cancel_remaining'],
+      doerCancelCount: json['doer_cancel_count'],
+      doerCancelMax: json['doer_cancel_max'],
     );
   }
 
@@ -92,5 +101,14 @@ class MeetingScheduleData {
       return MeetingScheduleData.fromJson(res!.data!);
     }
     return null;
+  }
+
+  static Future<bool> markSelfieViewed({required String scheduleType, required int scheduleId})async{
+    final payload = {
+      'schedule_type': scheduleType,
+      'schedule_id': scheduleId,
+    };
+    final res = await Api().post(path: 'api/meeting/mark', payload: payload);
+    return res?.success ?? false;
   }
 }

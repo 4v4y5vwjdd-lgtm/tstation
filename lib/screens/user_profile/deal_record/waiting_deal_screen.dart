@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/meeting_status.dart';
 import '../../../enums/order_type.dart';
 import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
@@ -22,12 +25,14 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/composes/order_meetup_section.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import '../widgets/deal_record.dart';
 import 'doer_finish_screen.dart';
 import 'partner_post_deal_screen.dart';
@@ -73,10 +78,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
   final floatingButtonKey = GlobalKey();
   final User user = GetIt.instance.get<User>();
 
+  final _lockHours = 3;
   MeetingScheduleData? _meetingSchedule;
   bool _isLocked = false;
 
-
+  final GlobalKey<OrderMeetupSectionState> _meetupKey =
+      GlobalKey<OrderMeetupSectionState>();
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
     List<PopupMenuEntry<dynamic>> buttons = widget.enableReminder
@@ -186,10 +193,13 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                   height: 0,
                 ),
               ] else ...[
-                if(!_isLocked)...[
+                if (!_isLocked) ...[
                   PopupMenuItem(
                     value: 1,
-                    onTap: () {
+                    onTap: () async {
+                      final canCancel = await _cancelAction();
+                      if (!canCancel) return;
+                      if (!mounted) return;
                       dealDisputeDialog(
                         context: context,
                         order: widget.order,
@@ -217,108 +227,100 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                 ]
               ],
             ],
-            PopupMenuItem(
-              value: 2,
-              onTap: widget.isOwner
-                  ? () async {
-                      final GlobalKey formKey = GlobalKey<FormState>();
-                      await Order.getDealById(
-                              context: context, ids: widget.order.id)
-                          .then((deal) {
-                        if ((deal as Order).acceptStatusId == null) {
-                          genericDialog(
-                            context: context,
-                            title: L10n.of(context)!.cannotFinishDeal,
-                            msg: L10n.of(context)!.doerCancelled,
-                            onDismissed: () {
-                              Navigator.of(context)
-                                  .push(
-                                MaterialPageRoute(
-                                  builder: (context) => PartnerPostDealScreen(
-                                    tabIndex: 1,
-                                    partnerId: user.id!,
-                                  ),
-                                ),
-                              )
-                                  .then((value) {
-                                Navigator.of(context).pushAndRemoveUntil(
+            if (_isVerify) ...[
+              PopupMenuItem(
+                value: 2,
+                onTap: widget.isOwner
+                    ? () async {
+                        final completed = await _completedAction();
+                        if (!completed) return;
+                        if (!mounted) return;
+                        final GlobalKey formKey = GlobalKey<FormState>();
+                        await Order.getDealById(
+                                context: context, ids: widget.order.id)
+                            .then((deal) {
+                          if ((deal as Order).acceptStatusId == null) {
+                            if (!mounted) return;
+                            genericDialog(
+                              context: context,
+                              title: L10n.of(context)!.cannotFinishDeal,
+                              msg: L10n.of(context)!.doerCancelled,
+                              onDismissed: () {
+                                Navigator.of(context)
+                                    .push(
                                   MaterialPageRoute(
-                                    builder: (context) =>
-                                        const DealAppLayout(index: 4),
+                                    builder: (context) => PartnerPostDealScreen(
+                                      tabIndex: 1,
+                                      partnerId: user.id!,
+                                    ),
                                   ),
-                                  (route) => false,
-                                );
-                              });
-                            },
-                          );
-                        } else {
-                          finishDealDialog(
-                            context: context,
-                            order: deal,
-                            partner: deal.finalApplicant!,
-                            formKey: formKey as GlobalKey<FormState>,
-                            controller: controller,
-                          );
-                        }
-                      });
-                    }
-                  : countdownEnded
-                      ? () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  DoerFinishScreen(id: widget.order.id),
-                            ),
-                          );
-                        }
-                      : null,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.isOwner
-                        ? L10n.of(context)!.done
-                        : countdownEnded
-                            ? L10n.of(context)!.completeDeal
-                            : L10n.of(context)!.cantComplete,
-                    style: TextStyle(
-                      color: widget.isOwner
-                          ? Colors.black
+                                )
+                                    .then((value) {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const DealAppLayout(index: 4),
+                                    ),
+                                    (route) => false,
+                                  );
+                                });
+                              },
+                            );
+                          } else {
+                            if (!mounted) return;
+                            finishDealDialog(
+                              context: context,
+                              order: deal,
+                              partner: deal.finalApplicant!,
+                              formKey: formKey as GlobalKey<FormState>,
+                              controller: controller,
+                            );
+                          }
+                        });
+                      }
+                    : countdownEnded
+                        ? () async {
+                            final canCompleted = await _completedAction();
+                            if (!canCompleted) return;
+                            if (!context.mounted) return;
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    DoerFinishScreen(id: widget.order.id),
+                              ),
+                            );
+                          }
+                        : null,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.isOwner
+                          ? L10n.of(context)!.done
                           : countdownEnded
-                              ? Colors.black
-                              : AppColor.paragraph.withOpacity(0.3),
-                      fontSize: 13,
+                              ? L10n.of(context)!.completeDeal
+                              : L10n.of(context)!.cantComplete,
+                      style: TextStyle(
+                        color: widget.isOwner
+                            ? Colors.black
+                            : countdownEnded
+                                ? Colors.black
+                                : AppColor.paragraph.withOpacity(0.3),
+                        fontSize: 13,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              const PopupMenuDivider(
+                height: 0,
+              ),
+            ]
           ];
-    buttons.add(
-      const PopupMenuDivider(
-        height: 0,
-      ),
-    );
     buttons.add(PopupMenuItem(
       value: 3,
       onTap: () async {
-        context.loaderOverlay.show();
-        final conversation = await ChatConversation.getChatConversation(
-            ownerId: widget.order.owner!.id,
-            applicantId: widget.partner.id,
-            dealId: widget.order.id,
-            type: OrderType.deal.name);
-        if (mounted) {
-          context.loaderOverlay.hide();
-          Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => OrderChatScreen(
-                    conversationUuid: conversation?.uuid,
-                    type: OrderType.deal,
-                    dealId: widget.order.id,
-                    partner: widget.partner,
-                    isOwner: widget.isOwner,
-                  )));
-        }
+        await _toChat();
       },
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
@@ -338,7 +340,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
   @override
   void initState() {
-
     endTime = (widget.order.startTime!.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.paymentId;
@@ -359,13 +360,32 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     WidgetsBinding.instance.addObserver(this);
   }
 
+  Future<void> _toChat() async {
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: widget.order.owner!.id,
+        applicantId: widget.partner.id,
+        dealId: widget.order.id,
+        type: OrderType.deal.name);
+    if (mounted) {
+      context.loaderOverlay.hide();
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+                conversationUuid: conversation?.uuid,
+                type: OrderType.deal,
+                dealId: widget.order.id,
+                partner: widget.partner,
+                isOwner: widget.isOwner,
+              )));
+    }
+  }
+
   @override
   void dispose() {
     controller.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -429,204 +449,196 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                               : widget.order.acceptStatusName,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                            child: Row(
-                              children: [
-                                Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
                                     children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            '${L10n.of(context)!.transactionNumber}: ',
-                                            style: TextStyle(
-                                              color: AppColor.title,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                          Text(
-                                            //  改为order_id
-                                            '${widget.payment?.orderId}',
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 14,
-                                              height: 1.4,
-                                            ),
-                                          ),
-                                        ],
+                                      Text(
+                                        '${L10n.of(context)!.transactionNumber}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
                                       ),
-                                      if (widget.isOwner) ...[
-                                        const SizedBox(
-                                          height: 5,
+                                      Text(
+                                        //  改为order_id
+                                        '${widget.payment?.orderId}',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
                                         ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.paymentNumber}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              paymentId ?? '',
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                                height: 1.4,
-                                              ),
-                                            ),
-                                          ],
+                                      ),
+                                    ],
+                                  ),
+                                  if (widget.isOwner) ...[
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.paymentNumber}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
                                         ),
-                                        const SizedBox(
-                                          height: 5,
-                                        ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.paymentMethod}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              paymentMethod ?? '',
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(
-                                          height: 5,
-                                        ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.paymentTime}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              localTimezone(
-                                                      widget.payment?.paidAt) ??
-                                                  paymentTime ??
-                                                  '',
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                                height: 1.4,
-                                              ),
-                                            ),
-                                          ],
-                                        )
+                                        Expanded(
+                                            child: Text(
+                                          paymentId ?? '',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                          ),
+                                        )),
                                       ],
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            '${L10n.of(context)!.startTime}: ',
-                                            style: TextStyle(
-                                              color: AppColor.title,
-                                              fontSize: 14,
-                                            ),
+                                    ),
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.paymentMethod}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
                                           ),
-                                          Text(
-                                            localTimezone(
-                                                    widget.order.startTime) ??
-                                                '',
-                                            style: TextStyle(
-                                              color: AppColor.paragraph,
-                                              fontSize: 14,
-                                              height: 1.4,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      if (widget.isOwner &&
-                                          widget.order.evident == null &&
-                                          widget.order.completedRemarks ==
-                                              null &&
-                                          widget.order.completeTime !=
-                                              null) ...[
-                                        const SizedBox(
-                                          height: 5,
-                                        ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '${L10n.of(context)!.finishTime}: ',
-                                              style: TextStyle(
-                                                color: AppColor.title,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            Text(
-                                              localTimezone(
-                                                  widget.order.completeTime)!,
-                                              style: TextStyle(
-                                                color: AppColor.paragraph,
-                                                fontSize: 14,
-                                                height: 1.4,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      ],
-                                      if (widget.order.acceptStatusId ==
-                                          21) ...[
-                                        const SizedBox(
-                                          height: 5,
                                         ),
                                         Text(
-                                          widget.isOwner
-                                              ? L10n.of(context)!.doerFinishTip
-                                              : L10n.of(context)!
-                                                  .doerFinishTip2,
+                                          paymentMethod ?? '',
                                           style: TextStyle(
+                                            color: AppColor.paragraph,
                                             fontSize: 14,
-                                            color: AppColor.secondary,
                                           ),
-                                        )
+                                        ),
                                       ],
-                                      if (!widget.isOwner &&
-                                          widget.order.acceptStatusId ==
-                                              21) ...[
-                                        DateTime.now().isBefore(DateTime
-                                                .fromMillisecondsSinceEpoch(
-                                                    endTime!))
-                                            ? Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 5.0),
-                                                child: SizedBox(
-                                                  width: MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.9,
-                                                  child: Text(
-                                                    L10n.of(context)!
-                                                        .finishTimeLimit(
-                                                            Global.settings[
-                                                                'finish_time']),
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: AppColor.secondary,
-                                                    ),
-                                                    maxLines: 2,
-                                                  ),
+                                    ),
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.paymentTime}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Text(
+                                          localTimezone(
+                                                  widget.payment?.paidAt) ??
+                                              paymentTime ??
+                                              '',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.startTime}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Text(
+                                        localTimezone(widget.order.startTime) ??
+                                            '',
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if (widget.isOwner &&
+                                      widget.order.evident == null &&
+                                      widget.order.completedRemarks == null &&
+                                      widget.order.completeTime != null) ...[
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          '${L10n.of(context)!.finishTime}: ',
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Text(
+                                          localTimezone(
+                                              widget.order.completeTime)!,
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                  if (widget.order.acceptStatusId == 21) ...[
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Text(
+                                      widget.isOwner
+                                          ? L10n.of(context)!.doerFinishTip
+                                          : L10n.of(context)!.doerFinishTip2,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.secondary,
+                                      ),
+                                    )
+                                  ],
+                                  if (!widget.isOwner &&
+                                      widget.order.acceptStatusId == 21) ...[
+                                    DateTime.now().isBefore(
+                                            DateTime.fromMillisecondsSinceEpoch(
+                                                endTime!))
+                                        ? Padding(
+                                            padding:
+                                                const EdgeInsets.only(top: 5.0),
+                                            child: SizedBox(
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.9,
+                                              child: Text(
+                                                L10n.of(context)!
+                                                    .finishTimeLimit(
+                                                        Global.settings[
+                                                            'finish_time']),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor.secondary,
                                                 ),
-                                              )
-                                            : Container()
-                                      ],
-                                    ])
-                              ],
-                            ),
+                                                maxLines: 2,
+                                              ),
+                                            ),
+                                          )
+                                        : Container()
+                                  ],
+                                ]),
                           ),
                         ),
                         const SizedBox(
@@ -812,7 +824,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                           height: 10,
                         ),
                         if (!widget.isOwner &&
-                            widget.order.acceptStatusId != 22 && !_isLocked) ...[
+                            widget.order.acceptStatusId != 22 &&
+                            !_isLocked) ...[
                           Padding(
                             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                             child: Row(
@@ -848,7 +861,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                                       ),
                                     ),
                                   ),
-                                  onPressed: () {
+                                  onPressed: () async {
+                                    final canCancel = await _cancelAction();
+                                    if (!canCancel) return;
+                                    if (!context.mounted) return;
                                     dealDisputeDialog(
                                       context: context,
                                       order: widget.order,
@@ -875,29 +891,32 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                             ),
                           ),
                         ],
-                        if(!doerFinish)
+                        if (!doerFinish)
                           OrderMeetupSection(
                             orderId: widget.order.id,
                             isOwner: widget.isOwner,
                             scheduleType: SCHEDULE_TYPE_DEAL,
-                            onStatusChanged: (isLocked, schedule){
+                            onStatusChanged: (schedule) {
                               setState(() {
-                                _isLocked = isLocked;
                                 _meetingSchedule = schedule;
+                                _isLocked = _currentIsLocked;
                               });
                             },
                             onOrderCompleted: countdownEnded
-                                ? () async{
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      DoerFinishScreen(id: widget.order.id),
-                                ),
-                              );
-                            }
+                                ? () async {
+                                    final canCompleted =
+                                        await _completedAction();
+                                    if (!canCompleted) return;
+                                    if (!context.mounted) return;
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => DoerFinishScreen(
+                                            id: widget.order.id),
+                                      ),
+                                    );
+                                  }
                                 : null,
                           ),
-
                       ],
                     ),
                   ),
@@ -1054,15 +1073,287 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
             // ),
           ],
         ),
+        bottomNavigationBar: _buildBottomStickyBar(),
       ),
     );
   }
+
+  Widget _buildBottomStickyBar() {
+    bool needsSchedule = _meetingSchedule == null ||
+        _meetingSchedule!.status == MeetingStatus.cancelled;
+
+    String leftBtnText = '取消';
+    VoidCallback? leftBtnAction = _isLocked ? null : _handleCancelOrder;
+    ;
+
+    String rightBtnText;
+    VoidCallback? rightBtnAction;
+
+    if (!needsSchedule) {
+      if (widget.isOwner) {
+        rightBtnText = '預約時間';
+        rightBtnAction =
+            () => _meetupKey.currentState?.showDateTimePicker(context);
+      } else {
+        rightBtnText = '取消預約';
+        rightBtnAction = _isLocked
+            ? null
+            : () => _meetupKey.currentState?.handleDoerCancel();
+      }
+    } else {
+      rightBtnText = '確認完成';
+
+      if (widget.isOwner) {
+        rightBtnAction = () => _handleConfirmTask();
+      } else {
+        if (countdownEnded) {
+          rightBtnAction = () => _handleConfirmTask();
+        } else {
+          rightBtnText = L10n.of(context)!.cantComplete;
+          rightBtnAction = null;
+        }
+      }
+    }
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+          16, 10, 16, MediaQuery.of(context).padding.bottom + 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, -2))
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: OutlinedButton(
+              onPressed: leftBtnAction,
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(
+                    color: leftBtnAction == null
+                        ? Colors.grey.shade300
+                        : AppColor.paragraph),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(leftBtnText,
+                  style: TextStyle(
+                      color: leftBtnAction == null
+                          ? Colors.grey
+                          : AppColor.paragraph)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: ElevatedButton.icon(
+              onPressed: () => _toChat(),
+              icon: const Icon(Icons.chat_bubble_outline, size: 18),
+              label: Text(L10n.of(context)!.contact),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColor.url,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: ElevatedButton(
+              onPressed: rightBtnAction,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: rightBtnAction == null
+                    ? Colors.grey.shade400
+                    : AppColor.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(rightBtnText),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleCancelOrder() async {
+    final canCancel = await _cancelAction();
+    if (!canCancel) return;
+    if (!mounted) return;
+    dealDisputeDialog(
+      context: context,
+      order: widget.order,
+      partner: widget.partner,
+      isOwner: widget.isOwner,
+      notComplete: false,
+    );
+  }
+
+// 處理右下角按鈕點擊
+  void _handleBottomRightAction(bool needsSchedule) {
+    if (needsSchedule) {
+      _meetupKey.currentState?.showDateTimePicker(context);
+    } else {
+      // 否則跳轉至完成頁面
+      _handleConfirmTask();
+    }
+  }
+
+// 確認完成的跳轉邏輯
+  void _handleConfirmTask() async {
+    if (widget.isOwner) {
+      final completed = await _completedAction();
+      if (!completed) return;
+      if (!mounted) return;
+      final GlobalKey formKey = GlobalKey<FormState>();
+      await Order.getDealById(context: context, ids: widget.order.id)
+          .then((deal) {
+        if ((deal as Order).acceptStatusId == null) {
+          if (!mounted) return;
+          genericDialog(
+            context: context,
+            title: L10n.of(context)!.cannotFinishDeal,
+            msg: L10n.of(context)!.doerCancelled,
+            onDismissed: () {
+              Navigator.of(context)
+                  .push(
+                MaterialPageRoute(
+                  builder: (context) => PartnerPostDealScreen(
+                    tabIndex: 1,
+                    partnerId: user.id!,
+                  ),
+                ),
+              )
+                  .then((value) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const DealAppLayout(index: 4),
+                  ),
+                  (route) => false,
+                );
+              });
+            },
+          );
+        } else {
+          if (!mounted) return;
+          finishDealDialog(
+            context: context,
+            order: deal,
+            partner: deal.finalApplicant!,
+            formKey: formKey as GlobalKey<FormState>,
+            controller: controller,
+          );
+        }
+      });
+    } else {
+      final canCompleted = await _completedAction();
+      if (!canCompleted) return;
+      if (!context.mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => DoerFinishScreen(id: widget.order.id),
+        ),
+      );
+    }
+  }
+
+  bool get _currentIsLocked {
+    if (_meetingSchedule == null) return false;
+    if (_meetingSchedule!.isLocked) return true;
+    if (_meetingSchedule!.status == MeetingStatus.confirmed) return true;
+    if (_meetingSchedule!.status == MeetingStatus.pending) {
+      final lockStart =
+          _meetingSchedule!.meetingTime.subtract(Duration(hours: _lockHours));
+      return DateTime.now().isAfter(lockStart);
+    }
+    return false;
+  }
+
+  bool _canCancel(MeetingScheduleData? schedule) {
+    if (schedule == null) return true;
+    if (schedule.isLocked) return false;
+    if (schedule.status == MeetingStatus.confirmed) return false;
+    if (schedule.status == MeetingStatus.cancelled) return true;
+    if (schedule.status == MeetingStatus.pending) {
+      final lockStart =
+          schedule.meetingTime.subtract(Duration(hours: _lockHours));
+      return !DateTime.now().isAfter(lockStart);
+    }
+    return false;
+  }
+
+  Future<bool> _cancelAction() async {
+    context.loaderOverlay.show();
+    try {
+      final schedule = await MeetingScheduleData.getMeetingSchedule(
+          scheduleType: SCHEDULE_TYPE_DEAL, scheduleId: widget.order.id);
+      if (!_canCancel(schedule)) {
+        AppToast.alert('无法取消');
+        setState(() {
+          _meetingSchedule = schedule;
+          _isLocked = _currentIsLocked;
+        });
+        return false;
+      }
+      return true;
+    } catch (e, s) {
+      getIt.get<Logger>().e(e, stackTrace: s);
+      return false;
+    } finally {
+      if (mounted) context.loaderOverlay.hide();
+    }
+  }
+
+  Future<bool> _completedAction() async {
+    context.loaderOverlay.show();
+    try {
+      final schedule = await MeetingScheduleData.getMeetingSchedule(
+          scheduleType: SCHEDULE_TYPE_DEAL, scheduleId: widget.order.id);
+      if (!_canCompleted(schedule)) {
+        AppToast.alert('无法完成订单, 请先完成面交验证');
+        setState(() {
+          _meetingSchedule = schedule;
+          _isLocked = _currentIsLocked;
+        });
+        return false;
+      }
+      return true;
+    } catch (e, s) {
+      getIt.get<Logger>().e(e, stackTrace: s);
+      AppToast.alert('错误, 请重试');
+      return false;
+    } finally {
+      if (mounted) context.loaderOverlay.hide();
+    }
+  }
+
+  bool _canCompleted(MeetingScheduleData? schedule) {
+    if (schedule == null) return true;
+    if (schedule.status == MeetingStatus.cancelled) return true;
+    if (schedule.status == MeetingStatus.pending) return false;
+    if (schedule.confirmAt != null) return true;
+    return false;
+  }
+
+  bool get _isVerify {
+    if (_meetingSchedule == null) return true;
+    if (_meetingSchedule!.status == MeetingStatus.cancelled) return true;
+    return _meetingSchedule!.confirmAt != null;
+  }
+
   void _checkCountdown() {
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now >= endTime!) {
       countdownEnded = true;
     } else {
-
       countdownEnded = false;
       Future.delayed(Duration(milliseconds: endTime! - now), () {
         if (mounted) {

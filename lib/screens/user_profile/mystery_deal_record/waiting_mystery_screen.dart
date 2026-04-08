@@ -2,9 +2,11 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../../../config/definition.dart';
+import '../../../enums/meeting_status.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/order_type.dart';
 import '../../../enums/supported_locale.dart';
@@ -21,6 +23,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/composes/order_meetup_section.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/layout_box.dart';
@@ -28,6 +31,7 @@ import '../../../widgets/mystery_details_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_order_api.dart';
@@ -77,6 +81,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   MeetingScheduleData? _meetingSchedule;
   bool _isLocked = false;
+  final _lockHours = 3;
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
     final status = MysteryOrderStatus.fromId(widget.order.orderStatus!);
@@ -128,7 +133,9 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
             PopupMenuItem(
               value: 1,
-              onTap: () {
+              onTap: () async{
+                final cancel  = await _cancelAction();
+                if(!cancel) return;
                 _onDispute();
               },
               child: Row(
@@ -150,47 +157,51 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           ]
         ],
       ],
-      PopupMenuItem(
-        value: 2,
-        onTap: widget.isApplicant
-            ? _onFinish
-            : countdownEnded
-            ? () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) =>
-                  MysteryFinishScreen(id: widget.order.id),
-            ),
-          );
-        }
-            : null,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Text(
-              widget.isApplicant
-                  ? L10n.of(context)!.done
-                  : countdownEnded
-                  ? L10n.of(context)!.completedOrder
-                  : L10n.of(context)!.cantComplete,
-              style: TextStyle(
-                color: widget.isApplicant
-                    ? Colors.black
-                    : countdownEnded
-                    ? Colors.black
-                    : AppColor.paragraph.withOpacity(0.3),
-                fontSize: 13,
+      if(_isVerify)...[
+        PopupMenuItem(
+          value: 2,
+          onTap: widget.isApplicant
+              ? _onFinish
+              : countdownEnded
+              ? () async{
+            final canCompleted = await _completedAction();
+            if(!canCompleted) return;
+            if(!mounted)return;
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) =>
+                    MysteryFinishScreen(id: widget.order.id),
               ),
-            ),
-          ],
+            );
+          }
+              : null,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                widget.isApplicant
+                    ? L10n.of(context)!.done
+                    : countdownEnded
+                    ? L10n.of(context)!.completedOrder
+                    : L10n.of(context)!.cantComplete,
+                style: TextStyle(
+                  color: widget.isApplicant
+                      ? Colors.black
+                      : countdownEnded
+                      ? Colors.black
+                      : AppColor.paragraph.withOpacity(0.3),
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+        const PopupMenuDivider(
+          height: 0,
+        ),
+      ]
     ];
-    buttons.add(
-      const PopupMenuDivider(
-        height: 0,
-      ),
-    );
+
     buttons.add(
       PopupMenuItem(
         value: 3,
@@ -237,6 +248,8 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     super.dispose();
   }
 
+
+
   @override
   Widget build(BuildContext context) {
     return CustomWillPopScope(
@@ -277,7 +290,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           ),
           centerTitle: true,
         ),
-        resizeToAvoidBottomInset: false,
+        resizeToAvoidBottomInset: true,
         body: Stack(
           alignment: Alignment.center,
           children: [
@@ -699,10 +712,10 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                             orderId: widget.order.id,
                             isOwner: widget.isApplicant,
                             scheduleType: SCHEDULE_TYPE_MYSTERY,
-                            onStatusChanged: (isLocked, schedule){
+                            onStatusChanged: ( schedule){
                               setState(() {
-                                _isLocked = isLocked;
                                 _meetingSchedule = schedule;
+                                _isLocked = _currentIsLocked;
                               });
                             },
                             onOrderCompleted: countdownEnded
@@ -727,6 +740,87 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         ),
       ),
     );
+  }
+
+
+  bool _canCancel(MeetingScheduleData? schedule){
+
+    if (schedule == null) return true;
+    if (schedule.isLocked) return false;
+    if (schedule.status == MeetingStatus.confirmed) return false;
+    if(schedule.status == MeetingStatus.cancelled) return true;
+    if (schedule.status == MeetingStatus.pending) {
+      final lockStart = schedule.meetingTime.subtract(Duration(hours: _lockHours));
+      return !DateTime.now().isAfter(lockStart);
+    }
+    return false;
+  }
+
+  Future<bool> _cancelAction()async{
+    context.loaderOverlay.show();
+    try{
+      final schedule = await MeetingScheduleData.getMeetingSchedule(scheduleType: SCHEDULE_TYPE_MYSTERY, scheduleId: widget.order.id);
+      if(!_canCancel(schedule)){
+        AppToast.alert('无法取消');
+        setState(() {
+          _meetingSchedule =schedule;
+          _isLocked = _currentIsLocked;
+        });
+        return false;
+      }
+      return true;
+    }catch(e, s){
+      getIt.get<Logger>().e(e, stackTrace: s);
+      return false;
+    }finally{
+      if(mounted)context.loaderOverlay.hide();
+    }
+  }
+
+  Future<bool> _completedAction()async{
+    context.loaderOverlay.show();
+    try{
+      final schedule = await MeetingScheduleData.getMeetingSchedule(scheduleType: SCHEDULE_TYPE_MYSTERY, scheduleId: widget.order.id);
+      if(!_canCompleted(schedule)){
+        AppToast.alert('无法完成订单, 请先完成面交验证');
+        setState(() {
+          _meetingSchedule =schedule;
+          _isLocked = _currentIsLocked;
+        });
+        return false;
+      }
+      return true;
+    }catch(e, s){
+      getIt.get<Logger>().e(e, stackTrace: s);
+      AppToast.alert('错误, 请重试');
+      return false;
+    }finally{
+      if(mounted)context.loaderOverlay.hide();
+    }
+  }
+
+  bool _canCompleted(MeetingScheduleData? schedule){
+    if(schedule == null) return true;
+    if(schedule.status == MeetingStatus.cancelled) return true;
+    if(schedule.status == MeetingStatus.pending) return false;
+    if(schedule.confirmAt != null) return true;
+    return false;
+  }
+
+  bool get _currentIsLocked {
+    if (_meetingSchedule == null) return false;
+    if (_meetingSchedule!.isLocked) return true;
+    if (_meetingSchedule!.status == MeetingStatus.confirmed) return true;
+    if (_meetingSchedule!.status == MeetingStatus.pending) {
+      final lockStart = _meetingSchedule!.meetingTime.subtract(Duration(hours: _lockHours));
+      return DateTime.now().isAfter(lockStart);
+    }
+    return false;
+  }
+
+  bool get _isVerify {
+    if(_meetingSchedule == null) return true;
+    return _meetingSchedule!.confirmAt != null;
   }
 
   Future<void> _onReminder() async {
@@ -808,6 +902,8 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   }
 
   Future<void> _onFinish() async {
+    final canCompleted = await _completedAction();
+    if(!canCompleted) return;
     final newOrder =
     await MysteryOrderApi.getOrderById(orderId: widget.order.id);
     final status = MysteryOrderStatus.fromId(newOrder.orderStatus!);

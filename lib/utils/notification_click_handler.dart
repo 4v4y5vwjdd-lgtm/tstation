@@ -35,6 +35,7 @@ class NotificationClickHandler{
     NOTIFIABLE_TYPE_REFUND: _handleRefund,
     NOTIFIABLE_TYPE_MYSTERY_REPORT: _handleMysteryReport,
     NOTIFIABLE_TYPE_JURY_INVITE: _handleJuryInvite,
+    NOTIFIABLE_TYPE_MEETING_SCHEDULE: _handleMeeting,
     // 以后新增直接加这里
   };
 
@@ -135,6 +136,11 @@ class NotificationClickHandler{
     final order = await MysteryApi.getDealById(id: dealReport.mysteryId);
     navigatorKey.currentContext?.loaderOverlay.hide();
     _pushPage(ReportResultScreen(order: order, mysteryReport: dealReport,));
+  }
+
+  /// 面交通知点击事件
+  Future<void> _handleMeeting(SystemNotification notification) async{
+
   }
   void _pushPage(Widget page){
     if(navigatorKey.currentContext == null)return;

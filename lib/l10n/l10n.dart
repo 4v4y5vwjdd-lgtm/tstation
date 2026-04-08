@@ -4925,6 +4925,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Votes received: {votes} / {target}'**
   String juryPartyProgressVoting(int votes, int target);
+
+  /// No description provided for @meetingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. '**
+  String get meetingTip;
+
+  /// No description provided for @meetingCancelTip.
+  ///
+  /// In en, this message translates to:
+  /// **'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.'**
+  String get meetingCancelTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

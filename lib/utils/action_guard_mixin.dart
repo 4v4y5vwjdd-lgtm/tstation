@@ -92,10 +92,21 @@ mixin ActionGuardMixin {
       if (showCompliance) {
         // 如果需要合规确认
         ComplianceDialog.show(context, onConfirm: () async {
-          await onPassed();
+          context.loaderOverlay.show();
+          try{
+            await onPassed();
+          }finally{
+            if(context.mounted) context.loaderOverlay.hide();
+          }
+
         });
       } else {
-        await onPassed();
+        context.loaderOverlay.show();
+        try{
+          await onPassed();
+        }finally{
+          if(context.mounted) context.loaderOverlay.hide();
+        }
       }
     } catch (e, s) {
       if(context.mounted) context.loaderOverlay.hide();

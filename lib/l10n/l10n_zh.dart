@@ -2540,6 +2540,12 @@ class L10nZh extends L10n {
   String juryPartyProgressVoting(int votes, int target) {
     return '已收投票：$votes / $target';
   }
+
+  @override
+  String get meetingTip => '若为面交请买家设定见面时间，平台保障双方安全。到约定见面时间，系统会自动显示对方近照及验证码，供双方核对身份。';
+
+  @override
+  String get meetingCancelTip => '仅有两次取消预约机会，与可更改预约时间的次数一致。';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5078,4 +5084,10 @@ class L10nZhHk extends L10nZh {
   String juryPartyProgressVoting(int votes, int target) {
     return '已收投票：$votes / $target';
   }
+
+  @override
+  String get meetingTip => '若為面交請買家設定見面時間，平台保障雙方安全。到約定見面時間，系統會自動顯示對方近照及驗證碼，供雙方核對身份。';
+
+  @override
+  String get meetingCancelTip => '僅有兩次取消預約機會，與可更改預約時間的次數一致。';
 }

@@ -7,6 +7,7 @@ import 'package:logger/logger.dart';
 
 import '../../enums/meeting_status.dart';
 import '../../enums/mystery_order_status.dart';
+import '../../l10n/l10n.dart';
 import '../../models/meeting_schedule_data.dart';
 import '../../models/order.dart';
 import '../../screens/authentication/authentication_screen.dart';
@@ -21,7 +22,7 @@ class OrderMeetupSection extends StatefulWidget {
   final bool isOwner;
   final String scheduleType;
 
-  final Function(bool isLocked, MeetingScheduleData? schedule)? onStatusChanged;
+  final Function(MeetingScheduleData? schedule)? onStatusChanged;
   final Future<void> Function()? onOrderCompleted;
 
   const OrderMeetupSection(
@@ -33,10 +34,10 @@ class OrderMeetupSection extends StatefulWidget {
       this.onOrderCompleted});
 
   @override
-  State<OrderMeetupSection> createState() => _OrderMeetupSectionState();
+  State<OrderMeetupSection> createState() => OrderMeetupSectionState();
 }
 
-class _OrderMeetupSectionState extends State<OrderMeetupSection>
+class OrderMeetupSectionState extends State<OrderMeetupSection>
     with WidgetsBindingObserver {
   static const int _maxModifyCount = 3;
   static const int _lockHours = 3;
@@ -94,7 +95,7 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
         }
       });
       _initMeetingTimer();
-      widget.onStatusChanged?.call(_currentIsLocked, _meetingSchedule);
+      widget.onStatusChanged?.call(_meetingSchedule);
     }
   }
 
@@ -103,7 +104,8 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
     if (_meetingSchedule!.isLocked) return true;
     if (_meetingSchedule!.status == MeetingStatus.confirmed) return true;
     if (_meetingSchedule!.status == MeetingStatus.pending) {
-      final lockStart = _meetingSchedule!.meetingTime.subtract(const Duration(hours: _lockHours));
+      final lockStart = _meetingSchedule!.meetingTime
+          .subtract(const Duration(hours: _lockHours));
       return DateTime.now().isAfter(lockStart);
     }
     return false;
@@ -137,40 +139,80 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
     if (now.isBefore(lockTime)) {
       _lockCheckTimer = Timer(lockTime.difference(now), () {
         if (mounted) {
-          setState(() {}); // 触发重绘，锁定 UI
-          widget.onStatusChanged?.call(true, _meetingSchedule);
+          setState(() {});
+          widget.onStatusChanged?.call(_meetingSchedule);
         }
       });
     }
   }
 
   // Doer 发起取消
-  Future<void> _handleDoerCancel() async {
-    final action = await canAction();
-    if(!action){
-      AppToast.alert('訂單狀態已更新，操作已取消');
-      return ;
+  Future<void> handleDoerCancel() async {
+    if (_meetingSchedule!.doerCancelRemaining <= 0) {
+      AppToast.alert('您的取消次數已用完');
+      return;
     }
 
+    final action = await canAction();
+    if (!action) {
+      AppToast.alert('訂單狀態已更新，操作已取消');
+      return;
+    }
 
     final confirmCancel = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('取消見面預約'),
-        content: const Text('取消後買家需要重新設定見面時間，確定要取消本次見面嗎？'),
+        title: Text('取消見面預約',
+            style: TextStyle(
+                color: AppColor.primary, fontWeight: FontWeight.bold)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('確定要取消本次見面嗎？'),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColor.secondary.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '• ${L10n.of(context)!.meetingCancelTip}',
+                    style: TextStyle(
+                        color: AppColor.secondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '• 您目前還剩：${_meetingSchedule!.doerCancelRemaining} 次',
+                    style: TextStyle(color: AppColor.paragraph, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('返回')),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('返回', style: TextStyle(color: AppColor.paragraph)),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('確定取消', style: TextStyle(color: Colors.red))),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('確定取消',
+                style: TextStyle(
+                    color: AppColor.secondary, fontWeight: FontWeight.bold)),
+          ),
         ],
       ),
     );
 
     if (confirmCancel != true) return;
-
 
     context.loaderOverlay.show();
     final res = await MeetingScheduleData.cancel(
@@ -180,7 +222,6 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
     if (res) {
       AppToast.success('已取消本次預約');
       await _loadMeetingSchedule();
-
 
       if (mounted) {
         showDialog(
@@ -198,15 +239,15 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
               ElevatedButton(
                 style:
                     ElevatedButton.styleFrom(backgroundColor: AppColor.primary),
-                onPressed: () async{
+                onPressed: () async {
                   Navigator.pop(context);
-                  if(widget.onOrderCompleted != null){
+                  if (widget.onOrderCompleted != null) {
                     context.loaderOverlay.show();
-                    try{
+                    try {
                       await widget.onOrderCompleted!.call();
-                    }catch(e, s){
+                    } catch (e, s) {
                       getIt.get<Logger>().e(e, stackTrace: s);
-                    }finally{
+                    } finally {
                       if (context.mounted) context.loaderOverlay.hide();
                     }
                   }
@@ -225,9 +266,9 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
 
     try {
       final action = await canAction();
-      if(!action){
+      if (!action) {
         AppToast.alert('訂單狀態已更新，操作已取消');
-        return ;
+        return;
       }
 
       final response = await MeetingScheduleData.confirmed(
@@ -256,8 +297,9 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
             _meetingSchedule!.verifyCode = '$input $myPart';
           }
         });
-
-        widget.onStatusChanged?.call(_currentIsLocked, _meetingSchedule);
+        await MeetingScheduleData.markSelfieViewed(
+            scheduleType: widget.scheduleType, scheduleId: widget.orderId);
+        widget.onStatusChanged?.call(_meetingSchedule);
       } else {
         AppToast.alert('验证码不匹配，请重新核对');
       }
@@ -266,6 +308,25 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
         context.loaderOverlay.hide();
       }
     }
+  }
+
+  Future<void> _handleCompleteAuth() async {
+    try {
+      context.loaderOverlay.show();
+      await MeetingScheduleData.markSelfieViewed(
+          scheduleType: widget.scheduleType, scheduleId: widget.orderId);
+      _loadMeetingSchedule();
+    } finally {
+      if (mounted) context.loaderOverlay.hide();
+    }
+
+    AppToast.success('認證已完成');
+  }
+
+  bool get isShowConfirmed {
+    if (_meetingSchedule == null) return false;
+    return (_meetingSchedule!.confirmAt != null &&
+        _meetingSchedule!.partnerSelfie != null);
   }
 
   // --- UI 构建 ---
@@ -307,10 +368,11 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
       children: [
         Icon(Icons.gpp_good, size: 20, color: AppColor.secondary),
         const SizedBox(width: 8),
-        const Expanded(
+        Expanded(
           child: Text(
-            '若為面交請買家設定見面時間，平台保障雙方安全。到約定見面時間，系統會自動顯示對方近照及驗證碼，供雙方核對身份。',
-            style: TextStyle(fontSize: 13, color: Colors.grey, height: 1.4),
+            L10n.of(context)!.meetingTip,
+            style:
+                TextStyle(fontSize: 13, color: AppColor.paragraph, height: 1.4),
           ),
         ),
       ],
@@ -324,18 +386,18 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
       return Column(
         children: [
           if (isCancelledByDoer)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: Text('對方已取消之前的預約，請重新商議時間',
                   style: TextStyle(
-                      color: Colors.red,
+                      color: AppColor.secondary,
                       fontSize: 12,
                       fontWeight: FontWeight.bold)),
             ),
           Center(
             child: CustomDealButton(
               text: isCancelledByDoer ? '重新發起面交' : '設定見面時間',
-              onPressed: () => _showDateTimePicker(context),
+              onPressed: () => showDateTimePicker(context),
               color: AppColor.primary,
               height: 40,
             ),
@@ -343,9 +405,9 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
         ],
       );
     }
-    return const Center(
+    return Center(
       child: Text('等待買家設定見面時間...',
-          style: TextStyle(color: Colors.grey, fontSize: 13)),
+          style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
     );
   }
 
@@ -358,7 +420,7 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
-            color: Colors.grey.withOpacity(0.05),
+            color: AppColor.paragraph.withOpacity(0.05),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
@@ -376,36 +438,37 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
             ],
           ),
         ),
-
         if (_isTimeArrived) ...[
           const SizedBox(height: 16),
           _buildVerifyCodeArea(),
         ],
-
         if (!isLocked && !_isVerified)
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-
                 if (widget.isOwner &&
                     _meetingSchedule!.modificationRemaining > 0)
                   TextButton.icon(
-                    onPressed: () => _showDateTimePicker(context),
+                    onPressed: () => showDateTimePicker(context),
                     icon: const Icon(Icons.edit, size: 16),
                     label: Text(
                         '修改時間 (剩 ${_meetingSchedule!.modificationRemaining} 次)'),
                   ),
-
                 if (!widget.isOwner)
-                  TextButton.icon(
-                    onPressed: _handleDoerCancel,
-                    icon: const Icon(Icons.cancel_outlined,
-                        size: 16, color: Colors.red),
-                    label:
-                        const Text('取消見面', style: TextStyle(color: Colors.red)),
-                  ),
+                  _meetingSchedule!.doerCancelRemaining > 0
+                      ? TextButton.icon(
+                          onPressed: handleDoerCancel,
+                          icon: Icon(Icons.cancel_outlined,
+                              size: 16, color: AppColor.secondary),
+                          label: Text(
+                              '取消見面 (剩 ${_meetingSchedule!.doerCancelRemaining} 次)',
+                              style: TextStyle(color: AppColor.secondary)),
+                        )
+                      : Text('取消次數已用完',
+                          style:
+                              TextStyle(color: AppColor.title, fontSize: 12)),
               ],
             ),
           ),
@@ -420,28 +483,44 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: _isVerified
-                ? Colors.green.withOpacity(0.05)
-                : Colors.blue.withOpacity(0.05),
+                ? AppColor.success.withOpacity(0.05)
+                : AppColor.url.withOpacity(0.05),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-                color:
-                    _isVerified ? Colors.green : Colors.blue.withOpacity(0.2)),
+                color: _isVerified
+                    ? AppColor.success
+                    : AppColor.url.withOpacity(0.2)),
           ),
           child: Column(
             children: [
               Text(_isVerified ? '身份核對成功' : '雙方身份核對',
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: _isVerified ? Colors.green : Colors.blue)),
+                      color: _isVerified ? AppColor.success : AppColor.url)),
               const SizedBox(height: 12),
-              const Text('您的验证码 (提供給對方)',
-                  style: TextStyle(fontSize: 11, color: Colors.grey)),
+              Text('您的验证码 (提供給對方)',
+                  style: TextStyle(fontSize: 11, color: AppColor.paragraph)),
               Text(_meetingSchedule!.verifyCode,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
-                      letterSpacing: 4)),
-              if (!_isVerified) ...[
+                      letterSpacing: 4,
+                      color: AppColor.primary)),
+              if (_isVerified) ...[
+                const Divider(height: 32),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.check_circle, color: AppColor.success, size: 20),
+                    const SizedBox(width: 8),
+                    Text('已完成認證',
+                        style: TextStyle(
+                            color: AppColor.success,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16)),
+                  ],
+                ),
+              ] else ...[
                 const Divider(height: 24),
                 const Text('請輸入對方手機顯示的 4 位驗證碼', style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
@@ -462,6 +541,22 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
                   ),
                 ),
               ],
+              if (isShowConfirmed) ...[
+                const Divider(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColor.primary,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: _handleCompleteAuth,
+                    child: const Text('完成認證',
+                        style: TextStyle(color: Colors.white)),
+                  ),
+                ),
+              ]
             ],
           ),
         ),
@@ -489,7 +584,7 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
     );
   }
 
-  Future<void> _showDateTimePicker(BuildContext context) async {
+  Future<void> showDateTimePicker(BuildContext context) async {
     final int remaining =
         _meetingSchedule?.modificationRemaining ?? _maxModifyCount;
 
@@ -522,13 +617,10 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
 
   void _showConfirmDialog(DateTime selectedTime) {
     final timeStr = DateFormat('yyyy-MM-dd HH:mm').format(selectedTime);
-
     final bool isFirstTime = _meetingSchedule == null;
-
-    final bool isRecreating = _meetingSchedule?.status == MeetingStatus.cancelled;
-
+    final bool isRecreating =
+        _meetingSchedule?.status == MeetingStatus.cancelled;
     final int usedCount = _meetingSchedule?.modificationCount ?? 0;
-
 
     int remainingAfter;
     if (isFirstTime || isRecreating) {
@@ -536,47 +628,96 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
     } else {
       remainingAfter = _maxModifyCount - usedCount - 1;
     }
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('確認提交時間'),
+        title: Text(
+          '確認提交時間',
+          style: TextStyle(
+            color: AppColor.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('約定時間：'),
-            Text(timeStr,
+            Text(
+              '約定時間：',
+              style: TextStyle(color: AppColor.paragraph, fontSize: 14),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              timeStr,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColor.secondary,
+                fontSize: 18,
+              ),
+            ),
+            Divider(height: 30, color: AppColor.paragraph.withOpacity(0.2)),
+            if (isFirstTime || isRecreating) ...[
+              Text(
+                '• 這是您的首次預約設定',
                 style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.secondary,
-                    fontSize: 18)),
-            const Divider(height: 30),
-            if (isFirstTime) ...[
-              Text('• 首次設定不計入修改次數',
-                  style: TextStyle(fontSize: 13, color: AppColor.primary)),
-              Text('• 設定後您還有 $_maxModifyCount 次修改機會',
-                  style: const TextStyle(fontSize: 13)),
+                  fontSize: 13,
+                  color: AppColor.url,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '• 提交後您還有 2 次修改機會',
+                style: TextStyle(fontSize: 13, color: AppColor.paragraph),
+              ),
             ] else ...[
-              Text('• 累計已修改：$usedCount 次',
-                  style: const TextStyle(fontSize: 13)),
+              Text(
+                '• 累計已修改：$usedCount 次',
+                style: TextStyle(fontSize: 13, color: AppColor.paragraph),
+              ),
+              const SizedBox(height: 4),
               Text(
                 remainingAfter > 0
-                    ? '• 提交後剩餘：$remainingAfter 次機會'
+                    ? '• 提交後剩餘：$remainingAfter 次修改機會'
                     : '• 注意：這是最後一次修改機會！',
                 style: TextStyle(
-                    fontSize: 13,
-                    color: remainingAfter > 0 ? Colors.black : Colors.red,
-                    fontWeight: remainingAfter > 0
-                        ? FontWeight.normal
-                        : FontWeight.bold),
+                  fontSize: 13,
+                  color: remainingAfter > 0
+                      ? AppColor.primary
+                      : AppColor.secondary,
+                  fontWeight:
+                      remainingAfter > 0 ? FontWeight.normal : FontWeight.bold,
+                ),
               ),
-            ]
+            ],
+            const SizedBox(height: 16),
+            Text(
+              '※ 雙方各有 2 次變更/取消預約的權利',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColor.paragraph,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
           ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context), child: const Text('返回')),
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              '返回',
+              style: TextStyle(color: AppColor.paragraph),
+            ),
+          ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColor.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
             onPressed: () {
               Navigator.pop(context);
               _submitMeetingTime(selectedTime);
@@ -591,11 +732,10 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
   Future<void> _submitMeetingTime(DateTime selectedTime) async {
     context.loaderOverlay.show();
     try {
-
       final action = await canAction();
-      if(!action){
+      if (!action) {
         AppToast.alert('訂單狀態已更新，操作已取消');
-        return ;
+        return;
       }
 
       final res = await MeetingScheduleData.setMeetingSchedule(
@@ -609,6 +749,8 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
           _meetingSchedule = res;
           _isMeetingLoading = false;
         });
+        _initMeetingTimer();
+        widget.onStatusChanged?.call(_meetingSchedule);
       }
     } finally {
       if (mounted) {
@@ -616,15 +758,17 @@ class _OrderMeetupSectionState extends State<OrderMeetupSection>
       }
     }
   }
-  Future<bool> canAction()async{
-    if(widget.scheduleType == SCHEDULE_TYPE_DEAL){
-      final order = await Order.getDealById(context: context, ids: widget.orderId) as Order;
+
+  Future<bool> canAction() async {
+    if (widget.scheduleType == SCHEDULE_TYPE_DEAL) {
+      final order =
+          await Order.getDealById(context: context, ids: widget.orderId)
+              as Order;
       return order.statusId == 14 && order.acceptStatusId == 21;
-    }else{
+    } else {
       final order = await MysteryOrderApi.getOrderById(orderId: widget.orderId);
-      final status  = MysteryOrderStatus.fromId(order.orderStatus!);
+      final status = MysteryOrderStatus.fromId(order.orderStatus!);
       return status == MysteryOrderStatus.executing;
     }
   }
-
 }
