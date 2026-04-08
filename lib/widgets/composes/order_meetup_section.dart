@@ -585,6 +585,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   }
 
   Future<void> showDateTimePicker(BuildContext context) async {
+    print('showDateTimePicker');
     final int remaining =
         _meetingSchedule?.modificationRemaining ?? _maxModifyCount;
 
@@ -598,7 +599,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
       confirmText: '下一步',
     );
 
-    if (pickedDate == null || !mounted) return;
+    if (pickedDate == null || !context.mounted) return;
     final now = DateTime.now().add(Duration(minutes: 1));
     final TimeOfDay? pickedTime = await showTimePicker(
       context: context,

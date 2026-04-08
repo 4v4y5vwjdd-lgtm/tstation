@@ -893,6 +893,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                         ],
                         if (!doerFinish)
                           OrderMeetupSection(
+                            key: _meetupKey,
                             orderId: widget.order.id,
                             isOwner: widget.isOwner,
                             scheduleType: SCHEDULE_TYPE_DEAL,
@@ -1084,30 +1085,32 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
     String leftBtnText = '取消';
     VoidCallback? leftBtnAction = _isLocked ? null : _handleCancelOrder;
-    ;
+
 
     String rightBtnText;
-    VoidCallback? rightBtnAction;
+    final Future<void> Function()? rightBtnAction;
 
     if (!needsSchedule) {
       if (widget.isOwner) {
         rightBtnText = '預約時間';
         rightBtnAction =
-            () => _meetupKey.currentState?.showDateTimePicker(context);
+            () async
+            {
+              await _meetupKey.currentState?.showDateTimePicker(context);};
       } else {
         rightBtnText = '取消預約';
         rightBtnAction = _isLocked
             ? null
-            : () => _meetupKey.currentState?.handleDoerCancel();
+            : () async=> await _meetupKey.currentState?.handleDoerCancel();
       }
     } else {
       rightBtnText = '確認完成';
 
       if (widget.isOwner) {
-        rightBtnAction = () => _handleConfirmTask();
+        rightBtnAction = ()async => _handleConfirmTask();
       } else {
         if (countdownEnded) {
-          rightBtnAction = () => _handleConfirmTask();
+          rightBtnAction = () async=> _handleConfirmTask();
         } else {
           rightBtnText = L10n.of(context)!.cantComplete;
           rightBtnAction = null;
