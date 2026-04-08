@@ -213,26 +213,26 @@ class User {
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
       cvBalance = userData['cv_balance'];
-      // try{
-      //   if(!kIsWeb){
-      //     final currentDeviceToken = await PushNotificationService.fetchUserToken();
-      //     if(currentDeviceToken == null){
-      //       _logger.d('FCM Token 获取失败');
-      //     }
-      //     if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
-      //       final  res = await Api().post(
-      //           path: '/api/user/fcm-token',
-      //           payload: {'fcm_token': currentDeviceToken}
-      //       );
-      //
-      //       if (res?.success ?? false) {
-      //         fcm_token = currentDeviceToken;
-      //       }
-      //     }
-      //   }
-      // }catch(e, s){
-      //   _logger.e(e, stackTrace: s);
-      // }
+      try{
+        if(!kIsWeb){
+          final currentDeviceToken = await PushNotificationService.fetchUserToken();
+          if(currentDeviceToken == null){
+            _logger.d('FCM Token 获取失败');
+          }
+          if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
+            final  res = await Api().post(
+                path: '/api/user/fcm-token',
+                payload: {'fcm_token': currentDeviceToken}
+            );
+
+            if (res?.success ?? false) {
+              fcm_token = currentDeviceToken;
+            }
+          }
+        }
+      }catch(e, s){
+        _logger.e(e, stackTrace: s);
+      }
       // 同步语言
       var lang = results[2] as String?;
       var locale = parseLocale(lang);
