@@ -10,6 +10,8 @@ class JuryDisputeApi {
 
   /// 與後端 `DealJuryService` / `MysteryJuryService` 拋出訊息一致
   static const juryCaseAlreadyOpen = 'jury_case_already_open';
+  static const invitationNotPending = 'invitation_not_pending';
+  static const invitationExpired = 'invitation_expired';
 
   static String _baseForKind(String kind) =>
       kind == 'deal' ? _dealBase : _mysteryBase;
@@ -140,19 +142,11 @@ class JuryDisputeApi {
     return res.data!['role'] as String?;
   }
 
-  /// 答覆陪審邀請（接受／不接受），成功返回後端 `invitation` 物件（含 `case_id`）。
-  static Future<Map<String, dynamic>?> respondInvitation(
-      int invitationId,
-      bool accept, {
-        String kind = 'mystery',
-      }) async {
+  /// 當前用戶單條邀請詳情（含 [status]），用於通知再次進入時刷新；失敗不彈 Toast。
+  static Future<Map<String, dynamic>?> getInvitation(int invitationId, {String kind = 'mystery'}) async {
     final base = _baseForKind(kind);
-    final res = await Api().post(
-      path: '$base/invitations/$invitationId/respond',
-      payload: {'accept': accept},
-    );
+    final res = await Api().get(path: '$base/invitations/$invitationId');
     if (res == null || !res.success) {
-      AppToast.alert(res?.message ?? '');
       return null;
     }
     final raw = res.data!['invitation'];
@@ -165,11 +159,43 @@ class JuryDisputeApi {
     return null;
   }
 
-  static Future<Map<String, dynamic>?> submitVote(int caseId, String voteFor, {String kind = 'mystery'}) async {
+  /// 答覆陪審邀請（接受／不接受）。成功時 [invitation] 非空；失敗時不彈 Toast，由調用方處理（例如已接受後再進頁需改跳案件）。
+  static Future<({Map<String, dynamic>? invitation, String? failMessage})> respondInvitation(
+      int invitationId,
+      bool accept, {
+        String kind = 'mystery',
+      }) async {
+    final base = _baseForKind(kind);
+    final res = await Api().post(
+      path: '$base/invitations/$invitationId/respond',
+      payload: {'accept': accept},
+    );
+    if (res == null || !res.success) {
+      return (invitation: null, failMessage: res?.message);
+    }
+    final raw = res.data!['invitation'];
+    Map<String, dynamic>? map;
+    if (raw is Map<String, dynamic>) {
+      map = raw;
+    } else if (raw is Map) {
+      map = Map<String, dynamic>.from(raw);
+    }
+    return (invitation: map, failMessage: null);
+  }
+
+  static Future<Map<String, dynamic>?> submitVote(
+      int caseId,
+      String voteFor, {
+        String kind = 'mystery',
+        required String voteReason,
+      }) async {
     final base = _baseForKind(kind);
     final res = await Api().post(
       path: '$base/cases/$caseId/vote',
-      payload: {'vote_for': voteFor},
+      payload: {
+        'vote_for': voteFor,
+        'vote_reason': voteReason,
+      },
     );
     if (res == null || !res.success) {
       AppToast.alert(res?.message ?? '');

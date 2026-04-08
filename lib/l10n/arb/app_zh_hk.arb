@@ -844,8 +844,11 @@
   "goodReviewBound": "好評獎勵",
   "verifyTip": "為了保障交易安全，請先完成身份認證。",
   "disputeThisOrder": "對此訂單有爭議",
-  "juryDisputeConfirmTitle": "啟動陪審員爭議？",
-  "juryDisputeConfirmMsg": "系統將隨機邀請用戶擔任陪審員審議及投票。",
+  "juryDisputeConfirmTitle": "啟動陪審團裁決",
+  "juryDisputeConfirmMsg": "即將進入陪審裁決程序，本爭議將交由陪審員投票判定，結果一經產生即為最終裁定，不得異議或撤銷。",
+  "juryEscalationSectionTitle": "仍無法協商一致？",
+  "juryEscalationSectionHint": "若雙方爭議未能自行解決，可申請陪審團裁決。平台將隨機抽取五位陪審員審理案件並作出判決，全程公平公正。雙方身份不會披露予陪審員，相關資料亦嚴格保密。",
+  "juryEscalationActionLabel": "申請陪審裁決",
   "juryStatusRecruiting": "招募陪審員中",
   "juryStatusVoting": "投票進行中",
   "juryStatusClosed": "已結案",
@@ -854,16 +857,44 @@
   "juryVoteDealer": "裁定發布方勝",
   "juryVoteApplicant": "裁定接單方勝",
   "juryVoteSubmit": "提交投票",
-  "juryDeadline": "截止：{time}",
-  "@juryDeadline": {
+  "juryVoted": "已投票",
+  "jurySectionTaskData": "任務資料",
+  "juryTaskTitleLabel": "任務標題：",
+  "juryTaskDescLabel": "任務描述：",
+  "jurySectionCompletionHeading": "完成憑證",
+  "juryCompletionPhotosLabel": "相片",
+  "juryCompletionDescLabel": "完成描述",
+  "jurySectionTimelineHeading": "爭議協商時間線",
+  "juryVoteCountdownIntro": "請於限時內投票，逾期視為自動放棄本次陪審。",
+  "juryVoteCountdownLine": "倒數：{time}",
+  "@juryVoteCountdownLine": {
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
-  "juryOpenFailed": "無法啟動陪審爭議",
-  "juryCaseTitle": "陪審員爭議",
+  "juryVoteDeadlinePassed": "投票時限已過，無法再提交投票。",
+  "juryExpand": "展開",
+  "juryCollapse": "收起",
+  "juryVoteConfirmTitle": "確認投票",
+  "juryVoteConfirmBody": "您已選擇【{party}】方勝訴，提交後無法修改，是否確認？",
+  "@juryVoteConfirmBody": {
+    "placeholders": {
+      "party": {
+        "type": "String"
+      }
+    }
+  },
+  "juryVoteConfirmButton": "確認",
+  "juryVoteReasonLabel": "投票理由",
+  "juryVoteReasonHint": "請填寫 20–100 字（必填）",
+  "juryVoteReasonTooShort": "投票理由須至少 20 字",
+  "juryVoteReasonTooLong": "投票理由不可超過 100 字",
+  "juryCaseTitle": "陪審案件",
+  "juryPartyCaseAppBarTitle": "陪審進度",
+  "juryPartyCaseMetricJurorsCaption": "陪審員招募",
+  "juryPartyCaseMetricVotesCaption": "投票進度",
   "juryCaseCompletedAt": "案件完成時間：{time}",
   "@juryCaseCompletedAt": {
     "placeholders": {
@@ -873,10 +904,18 @@
     }
   },
   "juryInviteActionTitle": "陪審員邀請",
-  "juryInviteRewardLine": "完成有效投票後可獲得 100 貢獻值獎勵。",
-  "juryInviteQuestion": "您是否願意擔任本次陪審員？",
-  "juryInviteRespondBy": "請於以下時限內選擇「接受」或「不接受」：{time}",
-  "@juryInviteRespondBy": {
+  "juryInviteCaseNo": "案件編號：{caseNo}",
+  "@juryInviteCaseNo": {
+    "placeholders": {
+      "caseNo": {
+        "type": "String"
+      }
+    }
+  },
+  "juryInviteBodyLine1": "必須要公正客觀態度審閱案件，投票與最終勝訴方一致即可獲得100貢獻值。",
+  "juryInviteBodyLine2": "請於倒數時限內確認是否參與本次陪審。",
+  "juryInviteCountdown": "倒數計時：{time}",
+  "@juryInviteCountdown": {
     "placeholders": {
       "time": {
         "type": "String"
@@ -884,10 +923,17 @@
     }
   },
   "juryInviteAccept": "接受",
-  "juryInviteDecline": "不接受",
+  "juryInviteDecline": "拒絕",
   "juryInviteBadNotice": "無法解析邀請資訊",
+  "juryInviteAlreadyResponded": "您已回覆過此陪審邀請，無需再次操作。",
+  "juryInviteExpired": "該陪審邀請已過期。",
+  "juryInviteDeclined": "已拒絕",
   "juryCaseAlreadyOpenNavigate": "已有進行中的陪審案件，已為您打開",
-  "juryPartyCaseIntro": "陪審員由系統隨機邀請。當事人不參與投票，結案後在此查看結果。",
+  "juryPartyCaseIntro": "陪審員將秉持公平公正原則進行投票，雙方身份均會隱藏，所有資料嚴格保密。",
+  "juryPartyCaseDisputedItemsCaption": "爭議項目：",
+  "juryPartyCaseTaskTitleCaption": "任務標題：",
+  "juryPartyCaseApplicationContentCaption": "申請說明（接單時填寫）",
+  "juryPartyCaseApplicationRequireCaption": "附加要求（接單時填寫）",
   "juryPartyProgressRecruiting": "已接受陪審員：{accepted} / {target} · 待回覆邀請：{pending}",
   "@juryPartyProgressRecruiting": {
     "placeholders": {
@@ -902,5 +948,17 @@
       "votes": {"type": "int"},
       "target": {"type": "int"}
     }
-  }
+  },
+  "juryRoleDealerShort": "發單方",
+  "juryRoleApplicantShort": "接單方",
+  "juryRolePartyShort": "一方",
+  "juryEvidenceTimelineLine": "{role} · {time}",
+  "@juryEvidenceTimelineLine": {
+    "placeholders": {
+      "role": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "juryEvidenceNoTimeline": "暫無協商記錄。",
+  "juryEvidenceNoCompletionExtras": "暫無完成圖片或說明。"
 }

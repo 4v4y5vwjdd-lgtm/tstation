@@ -35,6 +35,7 @@ class MysteryNotComplete {
             (e) => {
           'id': e['id'],
           'text': e['text'],
+          if (e['images'] != null) 'images': e['images'],
         },
       )
           .toList(),

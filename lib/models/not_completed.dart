@@ -38,13 +38,14 @@ class NotCompleted {
       responses: json['response'] == null
           ? null
           : (json['response'] is String ? jsonDecode(json['response']) : json['response'] as List)
-              .map(
-                (e) => {
-                  'id': e['id'],
-                  'text': e['text'],
-                },
-              )
-              .toList(),
+          .map(
+            (e) => {
+          'id': e['id'],
+          'text': e['text'],
+          if (e['images'] != null) 'images': e['images'],
+        },
+      )
+          .toList(),
       agree: json['agree'] == 1,
       csSupport: json['cs_support'] == 1,
       lastResponseId: json['last_response_id'],

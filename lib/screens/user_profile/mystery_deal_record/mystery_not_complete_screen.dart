@@ -16,8 +16,6 @@ import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
-import '../../jury/jury_dispute_api.dart';
-import '../../jury/jury_party_case_screen.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../widgets/mystery_deal_record.dart';
 import 'mystery_reply_screen.dart';
@@ -389,58 +387,6 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                         });
                       },
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: 300,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColor.primary,
-                      side: BorderSide(color: AppColor.primary),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () async {
-                      final go = await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                          title: Text(L10n.of(ctx)!.juryDisputeConfirmTitle),
-                          content: Text(L10n.of(ctx)!.juryDisputeConfirmMsg),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: Text(L10n.of(ctx)!.cancel),
-                            ),
-                            TextButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: Text(L10n.of(ctx)!.confirm),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (go != true || !context.mounted) {
-                        return;
-                      }
-                      context.loaderOverlay.show();
-                      final opened = await JuryDisputeApi.openCase(widget.order.id);
-                      if (context.mounted) {
-                        context.loaderOverlay.hide();
-                      }
-                      if (!context.mounted) {
-                        return;
-                      }
-                      if (opened == null) {
-                        return;
-                      }
-                      await Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => JuryPartyCaseScreen.mystery(
-                            mysteryOrderId: widget.order.id,
-                          ),
-                        ),
-                      );
-                    },
-                    child: Text(L10n.of(context)!.disputeThisOrder),
                   ),
                 ),
               ],
