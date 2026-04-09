@@ -1,9 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
-
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
@@ -15,10 +18,16 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/expandable_label_body_text.dart';
 import '../../../widgets/layout_box.dart';
+import '../../order/widgets/form_fields/photo_form_field.dart';
+import '../../jury/jury_dispute_api.dart';
+import '../../jury/jury_escalation_section.dart';
+import '../../jury/jury_party_case_screen.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
@@ -60,8 +69,8 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
   int? autoNotCompleteTime;
   int? autoCompleteTime;
   bool notAccept = false;
-
-
+  final KeyboardDetectionController _debatePhotoKeyboard = KeyboardDetectionController();
+  List<File> _debateReplyPhotos = [];
 
   @override
   void initState() {
@@ -78,6 +87,83 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
     autoCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['complete_time']) ?? 0) * 86400000);
     super.initState();
+  }
+
+  Future<void> _onRequestJuryMystery() async {
+    final go = await showJuryDisputeConfirmDialog(context);
+    if (go != true || !mounted) {
+      return;
+    }
+    context.loaderOverlay.show();
+    final opened = await JuryDisputeApi.openCase(widget.order.id);
+    if (mounted) {
+      context.loaderOverlay.hide();
+    }
+    if (!mounted || opened == null) {
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => JuryPartyCaseScreen.mystery(mysteryOrderId: widget.order.id),
+      ),
+    );
+  }
+
+  Widget _responseEntryImagesRow(dynamic entry) {
+    if (entry is! Map) {
+      return const SizedBox.shrink();
+    }
+    final raw = entry['images'];
+    if (raw is! List || raw.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final urls = <String>[];
+    for (final e in raw) {
+      if (e is Map && e['url'] != null) {
+        final u = e['url'].toString();
+        if (u.isNotEmpty) {
+          urls.add(u);
+        }
+      }
+    }
+    if (urls.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: urls
+            .map(
+              (url) => ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              width: 72,
+              height: 72,
+              child: CachedNetworkImage(
+                httpHeaders: getImageHeaders(),
+                imageUrl: url,
+                fit: BoxFit.cover,
+                placeholder: (_, __) => const ColoredBox(
+                  color: Color(0xFFEEEEEE),
+                  child: Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                ),
+                fadeInDuration: Duration.zero,
+                fadeOutDuration: Duration.zero,
+              ),
+            ),
+          ),
+        )
+            .toList(),
+      ),
+    );
   }
 
   @override
@@ -99,7 +185,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
           },
         ),
         title: Text(
-         /* widget.isOwner ? L10n.of(context)!.postService : L10n.of(context)!.buyService2,*/
+          /* widget.isOwner ? L10n.of(context)!.postService : L10n.of(context)!.buyService2,*/
           L10n.of(context)!.notComplete,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
@@ -232,48 +318,6 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                 ),
                 LayoutBox(
                   title: L10n.of(context)!.proposedReasons2,
-                  subtitleWidget: widget.notCompleted.responses != null &&
-                      widget.notCompleted.responses!.isNotEmpty &&
-                      !widget.notCompleted.csSupport
-                      ? TextButton(
-                    onPressed: () {
-                      // TODO 客服按钮
-
-                            replyMysteryCsDialog(
-                                context: context,
-                                order: widget.order,
-                                partner: widget.partner,
-                                isOwner: widget.isOwner,
-                                deal: widget.deal);
-                          },
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: const Size(0, 0),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Symbols.support_agent,
-                          color: AppColor.primary,
-                          size: 20,
-                        ),
-                        const SizedBox(
-                          width: 3,
-                        ),
-                        Text(
-                          L10n.of(context)!.customerService,
-                          style: TextStyle(
-                            color: AppColor.primary,
-                            fontSize: 13,
-                          ),
-                        )
-                      ],
-                    ),
-                  )
-                      : null,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
                     child: Column(
@@ -332,25 +376,17 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                         const SizedBox(
                           height: 5,
                         ),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${L10n.of(context)!.detailComment}: ',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                              TextSpan(
-                                text: widget.notCompleted.comment ??
-                                    L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
-                              ),
-                            ],
+                        ExpandableLabelBodyText(
+                          label: '${L10n.of(context)!.detailComment}: ',
+                          body: widget.notCompleted.comment ??
+                              L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
+                          labelStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.primary,
+                          ),
+                          bodyStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
                           ),
                         ),
                         if (widget.notCompleted.responses != null) ...[
@@ -363,28 +399,21 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                                 height: 5,
                               ),
                             ],
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: widget.notCompleted.responses?[i]['id'] != user.id
-                                        ? '${L10n.of(context)!.partner}: '
-                                        : '${L10n.of(context)!.you}: ',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.primary,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: widget.notCompleted.responses?[i]['text'].toString(),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.paragraph,
-                                    ),
-                                  ),
-                                ],
+                            ExpandableLabelBodyText(
+                              label: widget.notCompleted.responses?[i]['id'] != user.id
+                                  ? '${L10n.of(context)!.partner}: '
+                                  : '${L10n.of(context)!.you}: ',
+                              body: widget.notCompleted.responses![i]['text']?.toString() ?? '',
+                              labelStyle: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
+                              bodyStyle: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
                               ),
                             ),
+                            _responseEntryImagesRow(widget.notCompleted.responses![i]),
                             const SizedBox(
                               height: 8,
                             )
@@ -502,38 +531,59 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                           if (notAccept)
                             Form(
                               key: _formKey,
-                              child: TextFormField(
-                                maxLength: 100,
-                                controller: _controller,
-                                onChanged: (_) => setState(() {
-                                  // to update the counterText
-                                }),
-                                maxLines: 5,
-                                keyboardType: TextInputType.multiline,
-                                decoration: OlDealInputDecoration(
-                                  counterText: '${_controller.text.length} / 100',
-                                  counterStyle: TextStyle(
-                                    color: AppColor.paragraph,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  PhotoFormField(
+                                    keyboardController: _debatePhotoKeyboard,
+                                    boxWidth: 120,
+                                    boxHeight: 120,
+                                    capacity: 2,
+                                    thumbnails: null,
+                                    initialValues: null,
+                                    onChanged: (images) => setState(() {
+                                      _debateReplyPhotos = images ?? [];
+                                    }),
+                                    onLoaded: (_) {},
                                   ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 10.0,
-                                    horizontal: 10.0,
+                                  const SizedBox(height: 12),
+                                  TextFormField(
+                                    maxLength: 500,
+                                    controller: _controller,
+                                    onChanged: (_) => setState(() {
+                                      // to update the counterText
+                                    }),
+                                    maxLines: 5,
+                                    keyboardType: TextInputType.multiline,
+                                    decoration: OlDealInputDecoration(
+                                      counterText: '${_controller.text.length} / 500',
+                                      counterStyle: TextStyle(
+                                        color: AppColor.paragraph,
+                                      ),
+                                      contentPadding: const EdgeInsets.symmetric(
+                                        vertical: 10.0,
+                                        horizontal: 10.0,
+                                      ),
+                                      hintText: '${L10n.of(context)!.respond}...',
+                                      hintStyle: const TextStyle(
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                    ),
+                                    minLines: 5,
+                                    validator: (value) {
+                                      if (_debateReplyPhotos.isNotEmpty) {
+                                        return null;
+                                      }
+                                      if (value == null || value.isEmpty || value.length < 10) {
+                                        return L10n.of(context)!.responseLimit;
+                                      }
+                                      return null;
+                                    },
                                   ),
-                                  hintText: '${L10n.of(context)!.respond}...',
-                                  hintStyle: const TextStyle(
-                                    fontSize: 15,
-                                  ),
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                ),
-                                minLines: 5,
-                                validator: (value) {
-                                  if (value == null || value.isEmpty || value.length < 10) {
-                                    return L10n.of(context)!.responseLimit;
-                                  }
-                                  return null;
-                                },
+                                ],
                               ),
                             ),
                         ],
@@ -575,6 +625,9 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                                   orderId: widget.order.id,
                                   agree: 0,
                                   response: _controller.text,
+                                  responseImagesBase64: _debateReplyPhotos.isEmpty
+                                      ? null
+                                      : _debateReplyPhotos.map((f) => base64Encode(f.readAsBytesSync())).toList(),
                                 ).then((value) {
                                   context.loaderOverlay.hide();
                                   Navigator.of(context).pushReplacement(
@@ -632,6 +685,12 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                     ],
                   ),
                 ],
+                if (juryEscalationEligible(
+                  agree: widget.notCompleted.agree,
+                  csSupport: widget.notCompleted.csSupport,
+                  responses: widget.notCompleted.responses,
+                ))
+                  JuryEscalationSection(onRequestJury: _onRequestJuryMystery),
               ],
             ),
           ),

@@ -18,6 +18,7 @@ import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
+import '../../jury/jury_party_progress_entry.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_order_detail_card.dart';
 
@@ -28,12 +29,12 @@ class CompletedMysteryScreen extends StatefulWidget {
   final Review? review;
   final bool doRecord;
   final MysteryPayment? payment;
-  
+
   const CompletedMysteryScreen({
     super.key,
     required this.order,
     required this.review,
-    required this.doRecord, 
+    required this.doRecord,
     required this.payment,
   });
 
@@ -106,6 +107,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
+                JuryPartyProgressEntry.mystery(mysteryOrderId: widget.order.id),
                 LayoutBox(
                   title: L10n.of(context)!.itemFinished,
                   subtitle: localTimezone(widget.review?.createTime) ?? '',

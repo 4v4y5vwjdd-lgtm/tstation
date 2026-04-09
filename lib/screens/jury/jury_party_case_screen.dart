@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/jury_date_format.dart';
+import '../../widgets/expandable_plain_text.dart';
 import 'jury_dispute_api.dart';
 
 /// 當事人查看陪審進度：謎團訂單或開團訂單。
@@ -64,6 +66,19 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     }
   }
 
+  Color _statusAccent(String? s) {
+    switch (s) {
+      case 'recruiting':
+        return const Color(0xFF1565C0);
+      case 'voting':
+        return AppColor.primary;
+      case 'closed':
+        return const Color(0xFF2E7D32);
+      default:
+        return AppColor.paragraph;
+    }
+  }
+
   String? _resultLabel(BuildContext context, String? r) {
     final l = L10n.of(context)!;
     switch (r) {
@@ -86,13 +101,91 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     return int.tryParse('$v') ?? 0;
   }
 
+  Widget _metricCard({
+    required IconData icon,
+    required String caption,
+    required int current,
+    required int target,
+    required String detailLine,
+  }) {
+    final t = target <= 0 ? 1 : target;
+    final p = (current / t).clamp(0.0, 1.0);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 22, color: AppColor.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  caption,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: AppColor.title,
+                  ),
+                ),
+              ),
+              Text(
+                '$current / $target',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.paragraph,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: LinearProgressIndicator(
+              value: p,
+              minHeight: 8,
+              backgroundColor: AppColor.paragraph.withOpacity(0.1),
+              valueColor: AlwaysStoppedAnimation<Color>(AppColor.primary.withOpacity(0.85)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            detailLine,
+            style: TextStyle(
+              color: AppColor.paragraph,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context)!;
     final partyTitle =
-    _case == null ? '' : (_case!['deal_title']?.toString().trim() ?? '');
+        _case == null ? '' : (_case!['deal_title']?.toString().trim() ?? '');
+    final caseNoRaw = _case == null ? null : _case!['case_no']?.toString().trim();
+    final status = _case?['status'] as String?;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF0F2F5),
       appBar: AppBar(
         backgroundColor: AppColor.primary,
         elevation: 0,
@@ -101,7 +194,7 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          l.juryCaseTitle,
+          l.juryPartyCaseAppBarTitle,
           style: const TextStyle(fontSize: 18, color: Colors.white),
         ),
         centerTitle: true,
@@ -112,125 +205,305 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
           onRefresh: _load,
           child: _loading
               ? ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: const [
-              SizedBox(height: 120),
-              Center(child: CircularProgressIndicator()),
-            ],
-          )
-              : ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (_case == null)
-                Text(
-                  L10n.of(context)!.noResult,
-                  style: TextStyle(color: AppColor.paragraph),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: const [
+                    SizedBox(height: 120),
+                    Center(child: CircularProgressIndicator()),
+                  ],
                 )
-              else ...[
-                if (partyTitle.isNotEmpty) ...[
-                  Text(
-                    partyTitle,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: AppColor.title,
-                      height: 1.35,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                Text(
-                  _statusLabel(context, _case!['status'] as String?),
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.title,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  l.juryPartyCaseIntro,
-                  style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
-                ),
-                Builder(
-                  builder: (context) {
-                    final ctxMap = _case!['context'];
-                    if (ctxMap is! Map) {
-                      return const SizedBox.shrink();
-                    }
-                    final ac = ctxMap['application_content']?.toString().trim() ?? '';
-                    final ar = ctxMap['application_require']?.toString().trim() ?? '';
-                    if (ac.isEmpty && ar.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 16),
-                        if (ac.isNotEmpty)
-                          Text(
-                            ac,
-                            style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.45),
-                          ),
-                        if (ar.isNotEmpty) ...[
-                          if (ac.isNotEmpty) const SizedBox(height: 12),
-                          Text(
-                            ar,
-                            style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.45),
-                          ),
-                        ],
-                      ],
-                    );
-                  },
-                ),
-                if (_case!['status'] == 'recruiting') ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    l.juryPartyProgressRecruiting(
-                      _asInt(_case!['accepted_jurors']),
-                      _asInt(_case!['target_jurors']),
-                      _asInt(_case!['pending_invites']),
-                    ),
-                    style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
-                  ),
-                ],
-                if (_case!['status'] == 'voting') ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    l.juryPartyProgressVoting(
-                      _asInt(_case!['votes_cast']),
-                      _asInt(_case!['target_votes']),
-                    ),
-                    style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
-                  ),
-                ],
-                if (_case!['status'] == 'closed') ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _resultLabel(context, _case!['result'] as String?) ?? '',
-                    style: TextStyle(color: AppColor.primary, fontSize: 15),
-                  ),
-                  if (_case!['votes_dealer'] != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      '${_case!['votes_dealer']} / ${_case!['votes_applicant']}',
-                      style: TextStyle(color: AppColor.paragraph, fontSize: 13),
-                    ),
-                  ],
-                  if (_case!['completed_at'] != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      l.juryCaseCompletedAt(
-                        _case!['completed_at'].toString(),
+              : ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                  children: [
+                    if (_case == null)
+                      Text(
+                        l.noResult,
+                        style: TextStyle(color: AppColor.paragraph),
+                      )
+                    else ...[
+                      Text(
+                        l.juryInviteCaseNo(
+                          (caseNoRaw != null && caseNoRaw.isNotEmpty) ? caseNoRaw : '—',
+                        ),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColor.title,
+                          height: 1.35,
+                        ),
                       ),
-                      style: TextStyle(color: AppColor.paragraph, fontSize: 13),
-                    ),
+                      const SizedBox(height: 14),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: _statusAccent(status).withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: _statusAccent(status).withOpacity(0.25),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.flag_outlined,
+                              size: 20,
+                              color: _statusAccent(status),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _statusLabel(context, status),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: _statusAccent(status),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Icon(
+                                Icons.info_outline,
+                                size: 20,
+                                color: AppColor.primary.withOpacity(0.9),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                l.juryPartyCaseIntro,
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Builder(
+                        builder: (context) {
+                          final ctxMap = _case!['context'];
+                          if (ctxMap is! Map) {
+                            return const SizedBox.shrink();
+                          }
+                          final ac = ctxMap['application_content']?.toString().trim() ?? '';
+                          final ar = ctxMap['application_require']?.toString().trim() ?? '';
+                          final titleForCard = partyTitle;
+                          final reasonRaw = ctxMap['not_complete_reason_labels'];
+                          final reasonLabels = <String>[];
+                          if (reasonRaw is List) {
+                            for (final e in reasonRaw) {
+                              if (e == null) {
+                                continue;
+                              }
+                              final s = e.toString().trim();
+                              if (s.isNotEmpty) {
+                                reasonLabels.add(s);
+                              }
+                            }
+                          }
+                          final commentRaw = ctxMap['not_complete_comment']?.toString().trim() ?? '';
+                          if (titleForCard.isEmpty &&
+                              reasonLabels.isEmpty &&
+                              commentRaw.isEmpty &&
+                              ac.isEmpty &&
+                              ar.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          final bodyStyle = TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                            height: 1.45,
+                          );
+                          final captionStyle = TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColor.title,
+                          );
+                          final sectionTitleStyle = TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.title,
+                            height: 1.3,
+                          );
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.balance_outlined,
+                                        size: 22,
+                                        color: AppColor.primary.withOpacity(0.95),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          l.juryPartyCaseDisputedItemsCaption,
+                                          style: sectionTitleStyle,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    titleForCard.isEmpty ? '—' : titleForCard,
+                                    style: bodyStyle,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text('${l.proposedReasons}: ', style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  if (reasonLabels.isEmpty)
+                                    Text('—', style: bodyStyle)
+                                  else
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: reasonLabels
+                                          .map(
+                                            (t) => Text(
+                                              '#$t',
+                                              style: bodyStyle,
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
+                                  const SizedBox(height: 14),
+                                  Text('${l.detailComment}: ', style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  if (commentRaw.isEmpty)
+                                    Text('—', style: bodyStyle)
+                                  else
+                                    ExpandablePlainText(
+                                      text: commentRaw,
+                                      style: bodyStyle,
+                                      l: l,
+                                      collapsedMaxLines: 2,
+                                    ),
+                                  if (ac.isNotEmpty || ar.isNotEmpty) ...[
+                                    const SizedBox(height: 16),
+                                    Divider(height: 1, color: AppColor.paragraph.withOpacity(0.12)),
+                                    if (ac.isNotEmpty) ...[
+                                      const SizedBox(height: 14),
+                                      Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
+                                      const SizedBox(height: 6),
+                                      Text(ac, style: bodyStyle),
+                                    ],
+                                    if (ar.isNotEmpty) ...[
+                                      const SizedBox(height: 14),
+                                      Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
+                                      const SizedBox(height: 6),
+                                      Text(ar, style: bodyStyle),
+                                    ],
+                                  ],
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (_case!['status'] == 'recruiting' || _case!['status'] == 'voting') ...[
+                        const SizedBox(height: 14),
+                        _metricCard(
+                          icon: Icons.group_outlined,
+                          caption: l.juryPartyCaseMetricJurorsCaption,
+                          current: _asInt(_case!['accepted_jurors']),
+                          target: _asInt(_case!['target_jurors']),
+                          detailLine: l.juryPartyProgressRecruiting(
+                            _asInt(_case!['accepted_jurors']),
+                            _asInt(_case!['target_jurors']),
+                            _asInt(_case!['pending_invites']),
+                          ),
+                        ),
+                      ],
+                      if (_case!['status'] == 'voting') ...[
+                        const SizedBox(height: 12),
+                        _metricCard(
+                          icon: Icons.how_to_vote_outlined,
+                          caption: l.juryPartyCaseMetricVotesCaption,
+                          current: _asInt(_case!['votes_cast']),
+                          target: _asInt(_case!['target_votes']),
+                          detailLine: l.juryPartyProgressVoting(
+                            _asInt(_case!['votes_cast']),
+                            _asInt(_case!['target_votes']),
+                          ),
+                        ),
+                      ],
+                      if (_case!['status'] == 'closed') ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColor.paragraph.withOpacity(0.1)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _resultLabel(context, _case!['result'] as String?) ?? '',
+                                style: TextStyle(
+                                  color: AppColor.primary,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (_case!['votes_dealer'] != null) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  '${_case!['votes_dealer']} / ${_case!['votes_applicant']}',
+                                  style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+                                ),
+                              ],
+                              if (_case!['completed_at'] != null) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  l.juryCaseCompletedAt(
+                                    formatJuryDateTimeForDisplay(_case!['completed_at'].toString()),
+                                  ),
+                                  style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
                   ],
-                ],
-              ],
-            ],
-          ),
+                ),
         ),
       ),
     );

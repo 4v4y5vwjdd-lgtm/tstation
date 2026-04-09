@@ -1962,6 +1962,9 @@ class L10nZh extends L10n {
   String get membershipReg => '会员注册';
 
   @override
+  String get cvBizJuryReward => '陪审奖励';
+
+  @override
   String get postSuccess => '发布成功';
 
   @override
@@ -2457,10 +2460,19 @@ class L10nZh extends L10n {
   String get disputeThisOrder => '对此订单有争议';
 
   @override
-  String get juryDisputeConfirmTitle => '启动陪审员争议？';
+  String get juryDisputeConfirmTitle => '启动陪审团裁决';
 
   @override
-  String get juryDisputeConfirmMsg => '系统将随机邀请用户担任陪审员审议及投票。';
+  String get juryDisputeConfirmMsg => '即将进入陪审裁决程序，本争议将交由陪审员投票判定，结果一经产生即为最终裁定，不得异议或撤销。';
+
+  @override
+  String get juryEscalationSectionTitle => '仍无法协商一致？';
+
+  @override
+  String get juryEscalationSectionHint => '若双方争议未能自行解决，可申请陪审团裁决。平台将随机抽取五位陪审员审理案件并作出判决，全程公平公正。双方身份不会披露予陪审员，相关资料亦严格保密。';
+
+  @override
+  String get juryEscalationActionLabel => '申请陪审裁决';
 
   @override
   String get juryStatusRecruiting => '招募陪审员中';
@@ -2478,6 +2490,14 @@ class L10nZh extends L10n {
   String get juryResultApplicantWins => '多数裁定：接单方胜';
 
   @override
+  String juryCvRewardCongrats(int points) {
+    return '恭喜您！您的投票与裁定一致，获得 $points 贡献值。';
+  }
+
+  @override
+  String get juryCvRewardVoteMismatch => '投票结果与胜诉方未能一致，此次无法获得贡献值。';
+
+  @override
   String get juryVoteDealer => '裁定发布方胜';
 
   @override
@@ -2487,15 +2507,86 @@ class L10nZh extends L10n {
   String get juryVoteSubmit => '提交投票';
 
   @override
-  String juryDeadline(String time) {
-    return '截止：$time';
+  String get juryVoted => '您已投票';
+
+  @override
+  String get juryWaitingVoteResult => '等待投票结果中';
+
+  @override
+  String get jurySectionTaskData => '任务资料';
+
+  @override
+  String get juryTaskTitleLabel => '任务标题：';
+
+  @override
+  String get juryTaskDescLabel => '任务描述：';
+
+  @override
+  String get jurySectionCompletionHeading => '完成凭证';
+
+  @override
+  String get juryCompletionPhotosLabel => '相片';
+
+  @override
+  String get juryCompletionDescLabel => '完成描述';
+
+  @override
+  String get jurySectionTimelineHeading => '争议协商时间线';
+
+  @override
+  String get juryVoteCountdownIntro => '请于限时内投票，逾期视为自动放弃本次陪审。';
+
+  @override
+  String juryVoteCountdownLine(String time) {
+    return '倒数：$time';
   }
 
   @override
-  String get juryOpenFailed => '无法启动陪审争议';
+  String get juryVoteDeadlinePassed => '投票时限已过，无法再提交投票。';
 
   @override
-  String get juryCaseTitle => '陪审员争议';
+  String get juryExpand => '展开';
+
+  @override
+  String get juryCollapse => '收起';
+
+  @override
+  String get juryVoteConfirmTitle => '确认投票';
+
+  @override
+  String juryVoteConfirmBody(String party) {
+    return '您已选择【$party】方胜诉，提交后无法修改，是否确认？';
+  }
+
+  @override
+  String get juryVoteConfirmButton => '确认';
+
+  @override
+  String get juryVoteReasonLabel => '投票理由';
+
+  @override
+  String get juryVoteReasonHint => '请填写 20–100 字（必填）';
+
+  @override
+  String get juryVoteReasonTooShort => '投票理由须至少 20 字';
+
+  @override
+  String get juryVoteReasonTooLong => '投票理由不可超过 100 字';
+
+  @override
+  String get juryCaseTitle => '陪审案件';
+
+  @override
+  String get juryPartyCaseAppBarTitle => '陪审进度';
+
+  @override
+  String get juryPartyOpenProgressButton => '查看陪审进度与裁定';
+
+  @override
+  String get juryPartyCaseMetricJurorsCaption => '陪审员招募';
+
+  @override
+  String get juryPartyCaseMetricVotesCaption => '投票进度';
 
   @override
   String juryCaseCompletedAt(String time) {
@@ -2506,30 +2597,70 @@ class L10nZh extends L10n {
   String get juryInviteActionTitle => '陪审员邀请';
 
   @override
-  String get juryInviteRewardLine => '完成有效投票后可获得 100 贡献值奖励。';
+  String juryInviteCaseNo(String caseNo) {
+    return '案件编号：$caseNo';
+  }
 
   @override
-  String get juryInviteQuestion => '您是否愿意担任本次陪审员？';
+  String juryInviteBodyLine1(int points) {
+    return '必须要公正客观态度审阅案件，投票与最终胜诉方一致即可获得$points贡献值。';
+  }
 
   @override
-  String juryInviteRespondBy(String time) {
-    return '请于以下时限内选择「接受」或「不接受」：$time';
+  String get juryInviteRewardRulesTitle => '贡献值发放规则：';
+
+  @override
+  String get juryInviteRewardRulesBody => '为杜绝随意投票，仅投票结果与最终胜诉方一致的陪审员，方可获得贡献值奖励。';
+
+  @override
+  String get juryInviteBodyLine2 => '请于倒数时限内确认是否参与本次陪审。';
+
+  @override
+  String get juryInviteExampleCaption => '举例说明：';
+
+  @override
+  String get juryInviteExampleBody => '5位陪审员投票，3票投甲方、2票投乙方，由甲方胜诉。只有投甲方的3位陪审员可获得贡献值。';
+
+  @override
+  String juryInviteCountdown(String time) {
+    return '倒数计时：$time';
   }
 
   @override
   String get juryInviteAccept => '接受';
 
   @override
-  String get juryInviteDecline => '不接受';
+  String get juryInviteDecline => '拒绝';
 
   @override
   String get juryInviteBadNotice => '无法解析邀请信息';
 
   @override
+  String get juryInviteAlreadyResponded => '您已回复过此陪审邀请，无需再次操作。';
+
+  @override
+  String get juryInviteExpired => '该陪审邀请已过期。';
+
+  @override
+  String get juryInviteDeclined => '已拒绝';
+
+  @override
   String get juryCaseAlreadyOpenNavigate => '已有进行中的陪审案件，已为您打开';
 
   @override
-  String get juryPartyCaseIntro => '陪审员由系统随机邀请。当事人不参与投票，结案后在此查看结果。';
+  String get juryPartyCaseIntro => '陪审员将秉持公平公正原则进行投票，双方身份均会隐藏，所有资料严格保密。';
+
+  @override
+  String get juryPartyCaseDisputedItemsCaption => '争议项目';
+
+  @override
+  String get juryPartyCaseTaskTitleCaption => '任务标题：';
+
+  @override
+  String get juryPartyCaseApplicationContentCaption => '申请说明（接单时填写）';
+
+  @override
+  String get juryPartyCaseApplicationRequireCaption => '附加要求（接单时填写）';
 
   @override
   String juryPartyProgressRecruiting(int accepted, int target, int pending) {
@@ -2540,6 +2671,26 @@ class L10nZh extends L10n {
   String juryPartyProgressVoting(int votes, int target) {
     return '已收投票：$votes / $target';
   }
+
+  @override
+  String get juryRoleDealerShort => '发单方';
+
+  @override
+  String get juryRoleApplicantShort => '接单方';
+
+  @override
+  String get juryRolePartyShort => '一方';
+
+  @override
+  String juryEvidenceTimelineLine(String role, String time) {
+    return '$role · $time';
+  }
+
+  @override
+  String get juryEvidenceNoTimeline => '暂无协商记录。';
+
+  @override
+  String get juryEvidenceNoCompletionExtras => '暂无完成图片或说明。';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4500,6 +4651,9 @@ class L10nZhHk extends L10nZh {
   String get membershipReg => '會員註冊';
 
   @override
+  String get cvBizJuryReward => '陪審獎勵';
+
+  @override
   String get postSuccess => '發佈成功';
 
   @override
@@ -4995,10 +5149,19 @@ class L10nZhHk extends L10nZh {
   String get disputeThisOrder => '對此訂單有爭議';
 
   @override
-  String get juryDisputeConfirmTitle => '啟動陪審員爭議？';
+  String get juryDisputeConfirmTitle => '啟動陪審團裁決';
 
   @override
-  String get juryDisputeConfirmMsg => '系統將隨機邀請用戶擔任陪審員審議及投票。';
+  String get juryDisputeConfirmMsg => '即將進入陪審裁決程序，本爭議將交由陪審員投票判定，結果一經產生即為最終裁定，不得異議或撤銷。';
+
+  @override
+  String get juryEscalationSectionTitle => '仍無法協商一致？';
+
+  @override
+  String get juryEscalationSectionHint => '若雙方爭議未能自行解決，可申請陪審團裁決。平台將隨機抽取五位陪審員審理案件並作出判決，全程公平公正。雙方身份不會披露予陪審員，相關資料亦嚴格保密。';
+
+  @override
+  String get juryEscalationActionLabel => '申請陪審裁決';
 
   @override
   String get juryStatusRecruiting => '招募陪審員中';
@@ -5016,6 +5179,14 @@ class L10nZhHk extends L10nZh {
   String get juryResultApplicantWins => '多數裁定：接單方勝';
 
   @override
+  String juryCvRewardCongrats(int points) {
+    return '恭喜您！您的投票與裁定一致，已獲得 $points 貢獻值。';
+  }
+
+  @override
+  String get juryCvRewardVoteMismatch => '投票結果與勝訴方未能一致，此次無法獲得貢獻值。';
+
+  @override
   String get juryVoteDealer => '裁定發布方勝';
 
   @override
@@ -5025,15 +5196,86 @@ class L10nZhHk extends L10nZh {
   String get juryVoteSubmit => '提交投票';
 
   @override
-  String juryDeadline(String time) {
-    return '截止：$time';
+  String get juryVoted => '您已投票';
+
+  @override
+  String get juryWaitingVoteResult => '等待投票結果中';
+
+  @override
+  String get jurySectionTaskData => '任務資料';
+
+  @override
+  String get juryTaskTitleLabel => '任務標題：';
+
+  @override
+  String get juryTaskDescLabel => '任務描述：';
+
+  @override
+  String get jurySectionCompletionHeading => '完成憑證';
+
+  @override
+  String get juryCompletionPhotosLabel => '相片';
+
+  @override
+  String get juryCompletionDescLabel => '完成描述';
+
+  @override
+  String get jurySectionTimelineHeading => '爭議協商時間線';
+
+  @override
+  String get juryVoteCountdownIntro => '請於限時內投票，逾期視為自動放棄本次陪審。';
+
+  @override
+  String juryVoteCountdownLine(String time) {
+    return '倒數：$time';
   }
 
   @override
-  String get juryOpenFailed => '無法啟動陪審爭議';
+  String get juryVoteDeadlinePassed => '投票時限已過，無法再提交投票。';
 
   @override
-  String get juryCaseTitle => '陪審員爭議';
+  String get juryExpand => '展開';
+
+  @override
+  String get juryCollapse => '收起';
+
+  @override
+  String get juryVoteConfirmTitle => '確認投票';
+
+  @override
+  String juryVoteConfirmBody(String party) {
+    return '您已選擇【$party】方勝訴，提交後無法修改，是否確認？';
+  }
+
+  @override
+  String get juryVoteConfirmButton => '確認';
+
+  @override
+  String get juryVoteReasonLabel => '投票理由';
+
+  @override
+  String get juryVoteReasonHint => '請填寫 20–100 字（必填）';
+
+  @override
+  String get juryVoteReasonTooShort => '投票理由須至少 20 字';
+
+  @override
+  String get juryVoteReasonTooLong => '投票理由不可超過 100 字';
+
+  @override
+  String get juryCaseTitle => '陪審案件';
+
+  @override
+  String get juryPartyCaseAppBarTitle => '陪審進度';
+
+  @override
+  String get juryPartyOpenProgressButton => '查看陪審進度與裁定';
+
+  @override
+  String get juryPartyCaseMetricJurorsCaption => '陪審員招募';
+
+  @override
+  String get juryPartyCaseMetricVotesCaption => '投票進度';
 
   @override
   String juryCaseCompletedAt(String time) {
@@ -5044,30 +5286,70 @@ class L10nZhHk extends L10nZh {
   String get juryInviteActionTitle => '陪審員邀請';
 
   @override
-  String get juryInviteRewardLine => '完成有效投票後可獲得 100 貢獻值獎勵。';
+  String juryInviteCaseNo(String caseNo) {
+    return '案件編號：$caseNo';
+  }
 
   @override
-  String get juryInviteQuestion => '您是否願意擔任本次陪審員？';
+  String juryInviteBodyLine1(int points) {
+    return '必須要公正客觀態度審閱案件，投票與最終勝訴方一致即可獲得$points貢獻值。';
+  }
 
   @override
-  String juryInviteRespondBy(String time) {
-    return '請於以下時限內選擇「接受」或「不接受」：$time';
+  String get juryInviteRewardRulesTitle => '貢獻值發放規則：';
+
+  @override
+  String get juryInviteRewardRulesBody => '為杜絕隨意投票，僅投票結果與最終勝訴方一致的陪審員，方可獲得貢獻值獎勵。';
+
+  @override
+  String get juryInviteBodyLine2 => '請於倒數時限內確認是否參與本次陪審。';
+
+  @override
+  String get juryInviteExampleCaption => '舉例說明：';
+
+  @override
+  String get juryInviteExampleBody => '5位陪審員投票，3票投甲方、2票投乙方，由甲方勝訴。只有投甲方的3位陪審員可獲得貢獻值。';
+
+  @override
+  String juryInviteCountdown(String time) {
+    return '倒數計時：$time';
   }
 
   @override
   String get juryInviteAccept => '接受';
 
   @override
-  String get juryInviteDecline => '不接受';
+  String get juryInviteDecline => '拒絕';
 
   @override
   String get juryInviteBadNotice => '無法解析邀請資訊';
 
   @override
+  String get juryInviteAlreadyResponded => '您已回覆過此陪審邀請，無需再次操作。';
+
+  @override
+  String get juryInviteExpired => '該陪審邀請已過期。';
+
+  @override
+  String get juryInviteDeclined => '已拒絕';
+
+  @override
   String get juryCaseAlreadyOpenNavigate => '已有進行中的陪審案件，已為您打開';
 
   @override
-  String get juryPartyCaseIntro => '陪審員由系統隨機邀請。當事人不參與投票，結案後在此查看結果。';
+  String get juryPartyCaseIntro => '陪審員將秉持公平公正原則進行投票，雙方身份均會隱藏，所有資料嚴格保密。';
+
+  @override
+  String get juryPartyCaseDisputedItemsCaption => '爭議項目';
+
+  @override
+  String get juryPartyCaseTaskTitleCaption => '任務標題：';
+
+  @override
+  String get juryPartyCaseApplicationContentCaption => '申請說明（接單時填寫）';
+
+  @override
+  String get juryPartyCaseApplicationRequireCaption => '附加要求（接單時填寫）';
 
   @override
   String juryPartyProgressRecruiting(int accepted, int target, int pending) {
@@ -5078,4 +5360,24 @@ class L10nZhHk extends L10nZh {
   String juryPartyProgressVoting(int votes, int target) {
     return '已收投票：$votes / $target';
   }
+
+  @override
+  String get juryRoleDealerShort => '發單方';
+
+  @override
+  String get juryRoleApplicantShort => '接單方';
+
+  @override
+  String get juryRolePartyShort => '一方';
+
+  @override
+  String juryEvidenceTimelineLine(String role, String time) {
+    return '$role · $time';
+  }
+
+  @override
+  String get juryEvidenceNoTimeline => '暫無協商記錄。';
+
+  @override
+  String get juryEvidenceNoCompletionExtras => '暫無完成圖片或說明。';
 }

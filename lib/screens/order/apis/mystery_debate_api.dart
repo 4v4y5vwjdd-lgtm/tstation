@@ -18,10 +18,11 @@ class MysteryDebateApi{
 
   static Future<MysteryNotComplete> reply(
       {required int orderId,
-      required int agree,
-      String? response,
-      String? password}) async {
-    Map<String, String> payload = {
+        required int agree,
+        String? response,
+        String? password,
+        List<String>? responseImagesBase64}) async {
+    final payload = <String, dynamic>{
       'id': orderId.toString(),
       'agree': agree.toString(),
     };
@@ -30,6 +31,9 @@ class MysteryDebateApi{
     }
     if (password != null) {
       payload['password'] = password;
+    }
+    if (responseImagesBase64 != null && responseImagesBase64.isNotEmpty) {
+      payload['response_images'] = responseImagesBase64;
     }
     final res = await Api().post(path: _replyPath, payload: payload);
     if (res?.success ?? false) {

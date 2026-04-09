@@ -2043,6 +2043,98 @@ void dealDisputeDialog({
   );
 }
 
+/// 陪審相關確認彈窗。
+Future<bool> _showJuryMaterialConfirmDialog(
+    BuildContext context, {
+      required String title,
+      required String msg,
+      required String confirmLabel,
+    }) async {
+  final l = L10n.of(context)!;
+  var confirmed = false;
+  await Dialogs.materialDialog(
+    context: context,
+    onClose: (dynamic value) {
+      confirmed = value == true;
+    },
+    title: title,
+    titleStyle: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    ),
+    msg: msg,
+    msgStyle: TextStyle(
+      color: AppColor.paragraph,
+    ),
+    msgAlign: TextAlign.center,
+    actions: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: AppColor.paragraph,
+              ),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(
+                l.cancel,
+                style: TextStyle(
+                  color: AppColor.paragraph,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: MediaQuery.of(context).size.width * 0.32,
+            height: 35,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.primary,
+              ),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(
+                confirmLabel,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+  return confirmed;
+}
+
+Future<bool> showJuryDisputeConfirmDialog(BuildContext context) {
+  final l = L10n.of(context)!;
+  return _showJuryMaterialConfirmDialog(
+    context,
+    title: l.juryDisputeConfirmTitle,
+    msg: l.juryDisputeConfirmMsg,
+    confirmLabel: l.confirm,
+  );
+}
+
+/// 陪審員提交投票前確認。
+Future<bool> showJuryVoteConfirmDialog(BuildContext context, String partyLabel) {
+  final l = L10n.of(context)!;
+  return _showJuryMaterialConfirmDialog(
+    context,
+    title: l.juryVoteConfirmTitle,
+    msg: l.juryVoteConfirmBody(partyLabel),
+    confirmLabel: l.juryVoteConfirmButton,
+  );
+}
+
 // 处理盲盒提出取消
 void mysteryDisputeDialog({
   required MysteryOrder order,
