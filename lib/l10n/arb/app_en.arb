@@ -682,6 +682,7 @@
   "mysteryTran": "Mystery transactions",
   "dealTran": "Deal transactions",
   "membershipReg": "Membership registration",
+  "cvBizJuryReward": "Jury reward",
   "postSuccess": "Post Success",
   "postFailed": "Post Failed",
   "saveSuccess": "save Success",
@@ -853,10 +854,20 @@
   "juryStatusClosed": "Closed",
   "juryResultDealerWins": "Majority: publisher wins",
   "juryResultApplicantWins": "Majority: doer wins",
+  "juryCvRewardCongrats": "Congratulations! Your vote matched the ruling. You earned {points} contribution points.",
+  "@juryCvRewardCongrats": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "juryCvRewardVoteMismatch": "Your vote did not match the winning side. You will not receive contribution points for this case.",
   "juryVoteDealer": "Publisher should win",
   "juryVoteApplicant": "Doer should win",
   "juryVoteSubmit": "Submit vote",
-  "juryVoted": "Voted",
+  "juryVoted": "You have voted",
+  "juryWaitingVoteResult": "Waiting for voting results",
   "jurySectionTaskData": "Task details",
   "juryTaskTitleLabel": "Title:",
   "juryTaskDescLabel": "Description:",
@@ -892,6 +903,7 @@
   "juryVoteReasonTooLong": "Reason must be at most 100 characters",
   "juryCaseTitle": "Jury case",
   "juryPartyCaseAppBarTitle": "Jury progress",
+  "juryPartyOpenProgressButton": "View jury progress & verdict",
   "juryPartyCaseMetricJurorsCaption": "Juror recruitment",
   "juryPartyCaseMetricVotesCaption": "Voting progress",
   "juryCaseCompletedAt": "Case completed: {time}",
@@ -911,8 +923,19 @@
       }
     }
   },
-  "juryInviteBodyLine1": "You must review the case fairly and objectively. You earn 100 contribution points if your vote matches the winning side.",
-  "juryInviteBodyLine2": "Please confirm whether you will take part in this jury within the countdown.",
+  "juryInviteBodyLine1": "You must review the case fairly and objectively. If your vote matches the winning side, you will earn {points} contribution points.",
+  "@juryInviteBodyLine1": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "juryInviteRewardRulesTitle": "Contribution point rules:",
+  "juryInviteRewardRulesBody": "To discourage random voting, only jurors whose vote matches the final winning side receive contribution points.",
+  "juryInviteBodyLine2": "Please confirm whether you will take part in this jury before the countdown ends.",
+  "juryInviteExampleCaption": "Example:",
+  "juryInviteExampleBody": "Five jurors vote: 3 for Party A and 2 for Party B; Party A wins. Only the three jurors who voted for Party A receive contribution points.",
   "juryInviteCountdown": "Countdown: {time}",
   "@juryInviteCountdown": {
     "placeholders": {
@@ -929,7 +952,7 @@
   "juryInviteDeclined": "Declined",
   "juryCaseAlreadyOpenNavigate": "A jury case is already in progress. Opening it for you.",
   "juryPartyCaseIntro": "Jurors vote fairly and impartially. Both parties' identities are hidden and all information is kept strictly confidential.",
-  "juryPartyCaseDisputedItemsCaption": "Disputed items:",
+  "juryPartyCaseDisputedItemsCaption": "Disputed items",
   "juryPartyCaseTaskTitleCaption": "Task title:",
   "juryPartyCaseApplicationContentCaption": "Application note (filled when accepting)",
   "juryPartyCaseApplicationRequireCaption": "Extra requirements (when accepting)",

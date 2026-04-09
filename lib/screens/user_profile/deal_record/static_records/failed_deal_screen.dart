@@ -14,6 +14,7 @@ import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../jury/jury_party_progress_entry.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
 
@@ -58,6 +59,8 @@ class FailedDealScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
+                if (order != null)
+                  JuryPartyProgressEntry.deal(dealId: order!.id),
                 LayoutBox(
                   title: L10n.of(context)!.failedDeal,
                   child: Padding(
@@ -231,7 +234,7 @@ class FailedDealScreen extends StatelessWidget {
                                 children: [
                                   TextSpan(
                                     text:
-                                        notCompleted.responses?[i]['id'] != user.id ? '${L10n.of(context)!.partner}: ' : '${L10n.of(context)!.you}: ',
+                                    notCompleted.responses?[i]['id'] != user.id ? '${L10n.of(context)!.partner}: ' : '${L10n.of(context)!.you}: ',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: AppColor.primary,
@@ -279,7 +282,7 @@ class FailedDealScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                   payment?.orderId ?? '${order?.id ?? ''}',
+                                    payment?.orderId ?? '${order?.id ?? ''}',
                                     style: TextStyle(
                                       color: AppColor.paragraph,
                                       fontSize: 14,
@@ -452,9 +455,9 @@ class FailedDealScreen extends StatelessWidget {
                   title: L10n.of(context)!.dealDetail,
                   child: order != null
                       ? DealRecord(
-                          order: order!,
-                          disableDate: true,
-                        )
+                    order: order!,
+                    disableDate: true,
+                  )
                       : Container(),
                 ),
               ],

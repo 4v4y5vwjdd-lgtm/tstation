@@ -1981,6 +1981,9 @@ class L10nEn extends L10n {
   String get membershipReg => 'Membership registration';
 
   @override
+  String get cvBizJuryReward => 'Jury reward';
+
+  @override
   String get postSuccess => 'Post Success';
 
   @override
@@ -2506,6 +2509,14 @@ class L10nEn extends L10n {
   String get juryResultApplicantWins => 'Majority: doer wins';
 
   @override
+  String juryCvRewardCongrats(int points) {
+    return 'Congratulations! Your vote matched the ruling. You earned $points contribution points.';
+  }
+
+  @override
+  String get juryCvRewardVoteMismatch => 'Your vote did not match the winning side. You will not receive contribution points for this case.';
+
+  @override
   String get juryVoteDealer => 'Publisher should win';
 
   @override
@@ -2515,7 +2526,10 @@ class L10nEn extends L10n {
   String get juryVoteSubmit => 'Submit vote';
 
   @override
-  String get juryVoted => 'Voted';
+  String get juryVoted => 'You have voted';
+
+  @override
+  String get juryWaitingVoteResult => 'Waiting for voting results';
 
   @override
   String get jurySectionTaskData => 'Task details';
@@ -2585,6 +2599,9 @@ class L10nEn extends L10n {
   String get juryPartyCaseAppBarTitle => 'Jury progress';
 
   @override
+  String get juryPartyOpenProgressButton => 'View jury progress & verdict';
+
+  @override
   String get juryPartyCaseMetricJurorsCaption => 'Juror recruitment';
 
   @override
@@ -2604,10 +2621,24 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get juryInviteBodyLine1 => 'You must review the case fairly and objectively. You earn 100 contribution points if your vote matches the winning side.';
+  String juryInviteBodyLine1(int points) {
+    return 'You must review the case fairly and objectively. If your vote matches the winning side, you will earn $points contribution points.';
+  }
 
   @override
-  String get juryInviteBodyLine2 => 'Please confirm whether you will take part in this jury within the countdown.';
+  String get juryInviteRewardRulesTitle => 'Contribution point rules:';
+
+  @override
+  String get juryInviteRewardRulesBody => 'To discourage random voting, only jurors whose vote matches the final winning side receive contribution points.';
+
+  @override
+  String get juryInviteBodyLine2 => 'Please confirm whether you will take part in this jury before the countdown ends.';
+
+  @override
+  String get juryInviteExampleCaption => 'Example:';
+
+  @override
+  String get juryInviteExampleBody => 'Five jurors vote: 3 for Party A and 2 for Party B; Party A wins. Only the three jurors who voted for Party A receive contribution points.';
 
   @override
   String juryInviteCountdown(String time) {
@@ -2639,7 +2670,7 @@ class L10nEn extends L10n {
   String get juryPartyCaseIntro => 'Jurors vote fairly and impartially. Both parties\' identities are hidden and all information is kept strictly confidential.';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => 'Disputed items:';
+  String get juryPartyCaseDisputedItemsCaption => 'Disputed items';
 
   @override
   String get juryPartyCaseTaskTitleCaption => 'Task title:';

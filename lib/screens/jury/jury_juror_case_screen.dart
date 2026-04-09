@@ -1,8 +1,9 @@
 import 'dart:async';
-import 'dart:math' show min;
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:screen_protector/screen_protector.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
@@ -12,6 +13,7 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/jury_date_format.dart';
 import '../../utils/toast.dart';
+import '../../widgets/expandable_plain_text.dart';
 import 'jury_dispute_api.dart';
 
 class JuryJurorCaseScreen extends StatefulWidget {
@@ -37,6 +39,17 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
   static const int _reasonMin = 20;
   static const int _reasonMax = 100;
 
+  static bool _jsonTruthy(dynamic v) {
+    if (v == true || v == 1) {
+      return true;
+    }
+    if (v is String) {
+      final s = v.trim().toLowerCase();
+      return s == '1' || s == 'true' || s == 'yes';
+    }
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -46,6 +59,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
         setState(() {});
       }
     });
+    _setJuryScreenshotProtection(true);
     _load();
   }
 
@@ -63,11 +77,45 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     return raw != null && raw.toString().isNotEmpty;
   }
 
+  int? _jurorCvRewardAmount() {
+    final c = _case;
+    if (c == null) {
+      return null;
+    }
+    final v = c['juror_cv_reward_amount'];
+    if (v == null) {
+      return null;
+    }
+    if (v is int) {
+      return v;
+    }
+    if (v is num) {
+      return v.toInt();
+    }
+    return int.tryParse(v.toString());
+  }
+
+  Future<void> _setJuryScreenshotProtection(bool on) async {
+    if (kIsWeb) {
+      return;
+    }
+    try {
+      if (on) {
+        await ScreenProtector.preventScreenshotOn();
+      } else {
+        await ScreenProtector.preventScreenshotOff();
+      }
+    } catch (_) {
+      // 插件或模擬器不支援時略過
+    }
+  }
+
   @override
   void dispose() {
     _deadlineTicker?.cancel();
     _voteReasonController.removeListener(_onReasonChanged);
     _voteReasonController.dispose();
+    unawaited(_setJuryScreenshotProtection(false));
     super.dispose();
   }
 
@@ -111,7 +159,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     if (_case == null || _case!['status'] != 'voting') {
       return false;
     }
-    if (_case!['has_voted'] == true) {
+    if (_jurorHasVoted) {
       return false;
     }
     final raw = _case!['my_vote_deadline_at'] ?? _case!['vote_deadline_at'];
@@ -129,6 +177,16 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
     final r = _voteReasonController.text.trim();
     return _voteChoice != null && r.length >= _reasonMin && r.length <= _reasonMax;
   }
+
+  bool get _jurorHasVoted => _jsonTruthy(_case?['has_voted']);
+
+  /// 已提交投票、案件尚未結案：不展示任務／憑證／時間軸等材料。
+  bool get _awaitingResultsAfterVote =>
+      _case != null && _case!['status'] == 'voting' && _jurorHasVoted;
+
+  /// 招募中、待投票（含逾時未投）仍可看卷宗；已投票等待裁決或已結案僅保留案件編號與後續裁定／等待卡。
+  bool get _shouldShowCaseEvidenceBundles =>
+      _case != null && !_awaitingResultsAfterVote && _case!['status'] != 'closed';
 
   Future<void> _onSubmitVotePressed(L10n l) async {
     if (_isPastVoteDeadline) {
@@ -162,7 +220,9 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       return;
     }
     if (updated != null) {
-      setState(() => _case = updated);
+      final m = Map<String, dynamic>.from(updated);
+      m['has_voted'] = true;
+      setState(() => _case = m);
     } else {
       await _load();
     }
@@ -233,101 +293,80 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
-        child: RefreshIndicator(
-          onRefresh: _load,
-          child: _loading
-              ? ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: const [
-              SizedBox(height: 120),
-              Center(child: CircularProgressIndicator()),
-            ],
-          )
-              : ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            children: [
-              if (_case == null)
-                Text(l.noResult, style: TextStyle(color: AppColor.paragraph))
-              else ...[
-                _buildCaseNoCard(l),
-                const SizedBox(height: 12),
-                _buildTaskSection(context, l),
-                const SizedBox(height: 12),
-                _buildCompletionCard(context, l),
-                const SizedBox(height: 12),
-                _buildTimelineCard(context, l),
-                if (_shouldShowVoteCountdown) ...[
-                  const SizedBox(height: 12),
-                  _buildVoteCountdownBanner(l),
-                ],
-                if (_case!['status'] == 'closed' && _case!['result'] != null) ...[
-                  const SizedBox(height: 12),
-                  _buildVerdictCard(l),
-                ],
-                if (_case!['status'] == 'voting' && _case!['has_voted'] != true && !_isPastVoteDeadline) ...[
-                  const SizedBox(height: 16),
-                  _buildVoteCard(l),
-                ],
-                if (_case!['has_voted'] == true && _case!['status'] == 'voting')
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: AppColor.primary.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.check_circle_outline, color: AppColor.primary, size: 20),
-                            const SizedBox(width: 8),
-                            Text(
-                              l.juryVoted,
-                              style: TextStyle(
-                                color: AppColor.primary,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15,
-                              ),
+        child: SelectionContainer.disabled(
+          child: RefreshIndicator(
+            onRefresh: _load,
+            child: _loading
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: const [
+                      SizedBox(height: 120),
+                      Center(child: CircularProgressIndicator()),
+                    ],
+                  )
+                : ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                    children: [
+                    if (_case == null)
+                      Text(l.noResult, style: TextStyle(color: AppColor.paragraph))
+                    else ...[
+                      _buildCaseNoCard(l),
+                      const SizedBox(height: 12),
+                      if (_awaitingResultsAfterVote) ...[
+                        _buildWaitingVoteResultCard(l),
+                      ],
+                      if (_shouldShowCaseEvidenceBundles) ...[
+                        _buildTaskSection(context, l),
+                        const SizedBox(height: 12),
+                        _buildCompletionCard(context, l),
+                        const SizedBox(height: 12),
+                        _buildTimelineCard(context, l),
+                        if (_shouldShowVoteCountdown) ...[
+                          const SizedBox(height: 12),
+                          _buildVoteCountdownBanner(l),
+                        ],
+                      ],
+                      if (_case!['status'] == 'closed' && _case!['result'] != null) ...[
+                        const SizedBox(height: 12),
+                        _buildVerdictCard(l),
+                      ],
+                      if (_case!['status'] == 'voting' && !_jurorHasVoted && !_isPastVoteDeadline) ...[
+                        const SizedBox(height: 16),
+                        _buildVoteCard(l),
+                      ],
+                      if (_case!['status'] == 'recruiting')
+                        Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE3F2FD),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: const Color(0xFF1565C0).withOpacity(0.2)),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                if (_case!['status'] == 'recruiting')
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE3F2FD),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF1565C0).withOpacity(0.2)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.hourglass_empty, size: 22, color: Color(0xFF1565C0)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              l.juryStatusRecruiting,
-                              style: TextStyle(
-                                color: AppColor.paragraph,
-                                fontSize: 14,
-                                height: 1.4,
-                              ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.hourglass_empty, size: 22, color: Color(0xFF1565C0)),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    l.juryStatusRecruiting,
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ],
+                        ),
+                    ],
+                  ],
+                ),
           ),
         ),
       ),
@@ -351,6 +390,45 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
           color: AppColor.title,
           height: 1.35,
         ),
+      ),
+    );
+  }
+
+  Widget _buildWaitingVoteResultCard(L10n l) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      decoration: _cardDecoration(),
+      child: Column(
+        children: [
+          Icon(
+            Icons.hourglass_empty_rounded,
+            size: 44,
+            color: AppColor.primary.withOpacity(0.9),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l.juryVoted,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColor.primary,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l.juryWaitingVoteResult,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppColor.title,
+              height: 1.4,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -394,19 +472,19 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
             const SizedBox(height: 14),
             Text(l.juryTaskDescLabel, style: captionStyle),
             const SizedBox(height: 6),
-            _ExpandablePlainText(text: listing, style: style, l: l),
+            ExpandablePlainText(text: listing, style: style, l: l),
           ],
           if (ac.isNotEmpty) ...[
             const SizedBox(height: 14),
             Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
             const SizedBox(height: 6),
-            _ExpandablePlainText(text: ac, style: style, l: l),
+            ExpandablePlainText(text: ac, style: style, l: l),
           ],
           if (ar.isNotEmpty) ...[
             const SizedBox(height: 14),
             Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
             const SizedBox(height: 6),
-            _ExpandablePlainText(text: ar, style: style, l: l),
+            ExpandablePlainText(text: ar, style: style, l: l),
           ],
         ],
       ),
@@ -434,7 +512,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
           if (ce is! Map)
             Text(l.juryEvidenceNoCompletionExtras, style: style)
           else ...[
-                () {
+            () {
               final remarks = ce['remarks']?.toString().trim() ?? '';
               final imgsRaw = ce['images'];
               final urls = <String>[];
@@ -469,16 +547,16 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  if (urls.isNotEmpty) ...[
-                    Text(l.juryCompletionPhotosLabel, style: captionStyle),
-                    const SizedBox(height: 8),
-                    _ExpandableImageGrid(urls: urls, l: l),
-                    const SizedBox(height: 12),
-                  ],
                   if (remarks.isNotEmpty) ...[
                     Text(l.juryCompletionDescLabel, style: captionStyle),
                     const SizedBox(height: 6),
-                    _ExpandablePlainText(text: remarks, style: style, l: l),
+                    ExpandablePlainText(text: remarks, style: style, l: l),
+                  ],
+                  if (urls.isNotEmpty) ...[
+                    if (remarks.isNotEmpty) const SizedBox(height: 12),
+                    Text(l.juryCompletionPhotosLabel, style: captionStyle),
+                    const SizedBox(height: 8),
+                    _ExpandableImageGrid(urls: urls, l: l, compact: true),
                   ],
                 ],
               );
@@ -579,6 +657,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
   }
 
   Widget _buildVerdictCard(L10n l) {
+    final cvReward = _jurorCvRewardAmount();
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -613,6 +692,30 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
                 formatJuryDateTimeForDisplay(_case!['completed_at'].toString()),
               ),
               style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+            ),
+          ],
+          if (cvReward != null && cvReward > 0) ...[
+            const SizedBox(height: 12),
+            Text(
+              l.juryCvRewardCongrats(cvReward),
+              style: const TextStyle(
+                color: Color(0xFF2E7D32),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+              ),
+            ),
+          ],
+          if (_jurorHasVoted && (cvReward == null || cvReward <= 0)) ...[
+            const SizedBox(height: 12),
+            Text(
+              l.juryCvRewardVoteMismatch,
+              style: TextStyle(
+                color: AppColor.paragraph,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+              ),
             ),
           ],
         ],
@@ -653,6 +756,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
             controller: _voteReasonController,
             maxLines: 4,
             maxLength: _reasonMax,
+            enableInteractiveSelection: false,
             decoration: InputDecoration(
               hintText: l.juryVoteReasonHint,
               filled: true,
@@ -791,7 +895,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
               ),
               const SizedBox(height: 6),
               if (text.isNotEmpty)
-                _ExpandablePlainText(
+                ExpandablePlainText(
                   key: ValueKey('tl_${role}_${at}_${text.hashCode}'),
                   text: text,
                   style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.4),
@@ -806,108 +910,6 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
         ),
       );
     }).toList();
-  }
-}
-
-class _ExpandablePlainText extends StatefulWidget {
-  const _ExpandablePlainText({
-    super.key,
-    required this.text,
-    required this.style,
-    required this.l,
-    this.collapsedMaxLines = 2,
-  });
-
-  final String text;
-  final TextStyle style;
-  final L10n l;
-  /// 摺疊時最多顯示行數；超出則顯示「展開」。
-  final int collapsedMaxLines;
-
-  @override
-  State<_ExpandablePlainText> createState() => _ExpandablePlainTextState();
-}
-
-class _ExpandablePlainTextState extends State<_ExpandablePlainText> {
-  bool _expanded = false;
-
-  TextStyle _effectiveStyle(BuildContext context) {
-    return DefaultTextStyle.of(context).style.merge(widget.style);
-  }
-
-  bool _needsExpandToggle(
-      BuildContext context,
-      TextStyle effectiveStyle,
-      double maxWidth,
-      TextDirection direction,
-      ) {
-    final t = widget.text.trim();
-    if (t.isEmpty) {
-      return false;
-    }
-    if (!maxWidth.isFinite || maxWidth <= 0) {
-      return false;
-    }
-    final tp = TextPainter(
-      text: TextSpan(text: t, style: effectiveStyle),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-      textDirection: direction,
-    )..layout(maxWidth: maxWidth);
-    return tp.computeLineMetrics().length > widget.collapsedMaxLines;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.text.trim();
-    if (t.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final direction = Directionality.of(context);
-    final effectiveStyle = _effectiveStyle(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final screenW = MediaQuery.sizeOf(context).width;
-        var maxW = constraints.maxWidth;
-        if (!maxW.isFinite || maxW <= 0) {
-          maxW = screenW - 86;
-        } else if (maxW > screenW - 48) {
-          // 正文區寬度應明顯小於屏寬；若拿到近整屏寬，多為約束未正確縮窄，用列表+卡片+氣泡近似寬度測量，否則會少算行數、漏掉「展開」。
-          maxW = screenW - 86;
-        } else {
-          maxW = min(maxW, screenW);
-        }
-        final needsToggle = _needsExpandToggle(context, effectiveStyle, maxW, direction);
-        if (!needsToggle) {
-          return Text(t, style: widget.style);
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              t,
-              style: widget.style,
-              maxLines: _expanded ? null : widget.collapsedMaxLines,
-              overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => setState(() => _expanded = !_expanded),
-                icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more, size: 20),
-                label: Text(_expanded ? widget.l.juryCollapse : widget.l.juryExpand),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColor.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
   }
 }
 
@@ -942,44 +944,52 @@ class _ExpandableImageGridState extends State<_ExpandableImageGrid> {
 
     final imageWidgets = visible.map<Widget>((url) {
       if (widget.compact) {
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: SizedBox(
-            width: 88,
-            height: 88,
-            child: CachedNetworkImage(
-              httpHeaders: getImageHeaders(),
-              imageUrl: url,
-              fit: BoxFit.cover,
-              placeholder: (c, u) => const ColoredBox(
-                color: Color(0xFFEEEEEE),
-                child: Center(
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+        return GestureDetector(
+          onLongPress: () {},
+          behavior: HitTestBehavior.opaque,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              width: 88,
+              height: 88,
+              child: CachedNetworkImage(
+                httpHeaders: getImageHeaders(),
+                imageUrl: url,
+                fit: BoxFit.cover,
+                placeholder: (c, u) => const ColoredBox(
+                  color: Color(0xFFEEEEEE),
+                  child: Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   ),
                 ),
+                fadeOutDuration: Duration.zero,
+                fadeInDuration: Duration.zero,
               ),
-              fadeOutDuration: Duration.zero,
-              fadeInDuration: Duration.zero,
             ),
           ),
         );
       }
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: CachedNetworkImage(
-              httpHeaders: getImageHeaders(),
-              imageUrl: url,
-              fit: BoxFit.cover,
-              placeholder: (c, u) => const Center(child: CircularProgressIndicator()),
-              fadeOutDuration: Duration.zero,
-              fadeInDuration: Duration.zero,
+      return GestureDetector(
+        onLongPress: () {},
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: CachedNetworkImage(
+                httpHeaders: getImageHeaders(),
+                imageUrl: url,
+                fit: BoxFit.cover,
+                placeholder: (c, u) => const Center(child: CircularProgressIndicator()),
+                fadeOutDuration: Duration.zero,
+                fadeInDuration: Duration.zero,
+              ),
             ),
           ),
         ),

@@ -30,9 +30,6 @@ const int bizTypeDealGoodReview  = 12; // 获得任务好评
 const int bizTypeMysteryReview   = 21; // 提交服务评价
 const int bizTypeMysteryGoodReview = 22; // 获得服务好评
 
-const int actionTypeIncome   = 1;
-const int actionTypeDebiting = 2;
-
 const int statusPending   = 0;
 const int statusCompleted = 1;
 
@@ -312,7 +309,7 @@ class _ContributionHistoryScreenState
               ),
               const SizedBox(width: 10),
               Text(
-                 currency.format(_user.cvBalance),
+                currency.format(_user.cvBalance),
                 style: const TextStyle(
                     fontWeight: FontWeight.w600, fontSize: 18),
               ),

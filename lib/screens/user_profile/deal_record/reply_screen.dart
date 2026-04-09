@@ -21,6 +21,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../widgets/expandable_label_body_text.dart';
 import '../../../widgets/layout_box.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
@@ -367,25 +368,17 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         const SizedBox(
                           height: 5,
                         ),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${L10n.of(context)!.detailComment}: ',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                              TextSpan(
-                                text: widget.notCompleted.comment ??
-                                    L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
-                              ),
-                            ],
+                        ExpandableLabelBodyText(
+                          label: '${L10n.of(context)!.detailComment}: ',
+                          body: widget.notCompleted.comment ??
+                              L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
+                          labelStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.primary,
+                          ),
+                          bodyStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
                           ),
                         ),
                         if (widget.notCompleted.responses != null) ...[
@@ -398,26 +391,18 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                 height: 5,
                               ),
                             ],
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: widget.notCompleted.responses?[i]['id'] != user.id
-                                        ? '${L10n.of(context)!.partner}: '
-                                        : '${L10n.of(context)!.you}: ',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.primary,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: widget.notCompleted.responses?[i]['text'].toString(),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.paragraph,
-                                    ),
-                                  ),
-                                ],
+                            ExpandableLabelBodyText(
+                              label: widget.notCompleted.responses?[i]['id'] != user.id
+                                  ? '${L10n.of(context)!.partner}: '
+                                  : '${L10n.of(context)!.you}: ',
+                              body: widget.notCompleted.responses![i]['text']?.toString() ?? '',
+                              labelStyle: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.primary,
+                              ),
+                              bodyStyle: TextStyle(
+                                fontSize: 14,
+                                color: AppColor.paragraph,
                               ),
                             ),
                             _responseEntryImagesRow(widget.notCompleted.responses![i]),
@@ -555,7 +540,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                   ),
                                   const SizedBox(height: 12),
                                   TextFormField(
-                                    maxLength: 100,
+                                    maxLength: 500,
                                     controller: _controller,
                                     onChanged: (_) => setState(() {
                                       // to update the counterText
@@ -563,7 +548,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                                     maxLines: 5,
                                     keyboardType: TextInputType.multiline,
                                     decoration: OlDealInputDecoration(
-                                      counterText: '${_controller.text.length} / 100',
+                                      counterText: '${_controller.text.length} / 500',
                                       counterStyle: TextStyle(
                                         color: AppColor.paragraph,
                                       ),

@@ -3810,6 +3810,12 @@ abstract class L10n {
   /// **'Membership registration'**
   String get membershipReg;
 
+  /// No description provided for @cvBizJuryReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Jury reward'**
+  String get cvBizJuryReward;
+
   /// No description provided for @postSuccess.
   ///
   /// In en, this message translates to:
@@ -4836,6 +4842,18 @@ abstract class L10n {
   /// **'Majority: doer wins'**
   String get juryResultApplicantWins;
 
+  /// No description provided for @juryCvRewardCongrats.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! Your vote matched the ruling. You earned {points} contribution points.'**
+  String juryCvRewardCongrats(int points);
+
+  /// No description provided for @juryCvRewardVoteMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote did not match the winning side. You will not receive contribution points for this case.'**
+  String get juryCvRewardVoteMismatch;
+
   /// No description provided for @juryVoteDealer.
   ///
   /// In en, this message translates to:
@@ -4857,8 +4875,14 @@ abstract class L10n {
   /// No description provided for @juryVoted.
   ///
   /// In en, this message translates to:
-  /// **'Voted'**
+  /// **'You have voted'**
   String get juryVoted;
+
+  /// No description provided for @juryWaitingVoteResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for voting results'**
+  String get juryWaitingVoteResult;
 
   /// No description provided for @jurySectionTaskData.
   ///
@@ -4986,6 +5010,12 @@ abstract class L10n {
   /// **'Jury progress'**
   String get juryPartyCaseAppBarTitle;
 
+  /// No description provided for @juryPartyOpenProgressButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View jury progress & verdict'**
+  String get juryPartyOpenProgressButton;
+
   /// No description provided for @juryPartyCaseMetricJurorsCaption.
   ///
   /// In en, this message translates to:
@@ -5019,14 +5049,38 @@ abstract class L10n {
   /// No description provided for @juryInviteBodyLine1.
   ///
   /// In en, this message translates to:
-  /// **'You must review the case fairly and objectively. You earn 100 contribution points if your vote matches the winning side.'**
-  String get juryInviteBodyLine1;
+  /// **'You must review the case fairly and objectively. If your vote matches the winning side, you will earn {points} contribution points.'**
+  String juryInviteBodyLine1(int points);
+
+  /// No description provided for @juryInviteRewardRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution point rules:'**
+  String get juryInviteRewardRulesTitle;
+
+  /// No description provided for @juryInviteRewardRulesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To discourage random voting, only jurors whose vote matches the final winning side receive contribution points.'**
+  String get juryInviteRewardRulesBody;
 
   /// No description provided for @juryInviteBodyLine2.
   ///
   /// In en, this message translates to:
-  /// **'Please confirm whether you will take part in this jury within the countdown.'**
+  /// **'Please confirm whether you will take part in this jury before the countdown ends.'**
   String get juryInviteBodyLine2;
+
+  /// No description provided for @juryInviteExampleCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Example:'**
+  String get juryInviteExampleCaption;
+
+  /// No description provided for @juryInviteExampleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Five jurors vote: 3 for Party A and 2 for Party B; Party A wins. Only the three jurors who voted for Party A receive contribution points.'**
+  String get juryInviteExampleBody;
 
   /// No description provided for @juryInviteCountdown.
   ///
@@ -5085,7 +5139,7 @@ abstract class L10n {
   /// No description provided for @juryPartyCaseDisputedItemsCaption.
   ///
   /// In en, this message translates to:
-  /// **'Disputed items:'**
+  /// **'Disputed items'**
   String get juryPartyCaseDisputedItemsCaption;
 
   /// No description provided for @juryPartyCaseTaskTitleCaption.

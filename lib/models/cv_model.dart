@@ -12,7 +12,8 @@ class CVModel{
   int? orderId;
   int finalPoints;
   int bizType;
-  int actionType;
+  /// 該筆貢獻值使用的會員倍率（與後端 member_types.rate 一致，如 1、10）。
+  int booter;
   String? title; // bizType为 1 或 2 时为订单的title。
   String? remark;
   DateTime createdAt;
@@ -25,7 +26,7 @@ class CVModel{
     required this.points,
     required this.finalPoints,
     required this.bizType,
-    required this.actionType,
+    required this.booter,
     this.title,
     this.remark,
     required this.createdAt,
@@ -33,20 +34,31 @@ class CVModel{
     this.orderId
   });
 
+  static int _parseBooter(Map<String, dynamic> json) {
+    final raw = json['booter'] ?? json['action_type'];
+    if (raw is int) {
+      return raw;
+    }
+    if (raw is num) {
+      return raw.toInt();
+    }
+    return int.tryParse('$raw') ?? 1;
+  }
+
   factory CVModel.fromJson(Map<String, dynamic> json) {
     return CVModel(
-      id: json['id'],
-      transactionNo: json['transaction_no'],
-      userId: json['user_id'] ,
-      points: json['points'] ,
-      finalPoints: json['final_points'],
-      bizType: json['biz_type'],
-      actionType: json['action_type'],
-      title: json['title'],
-      remark: json['remark'],
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
-      status: json['status'],
-      orderId: json['order_id']
+        id: json['id'],
+        transactionNo: json['transaction_no'],
+        userId: json['user_id'] ,
+        points: json['points'] ,
+        finalPoints: json['final_points'],
+        bizType: json['biz_type'],
+        booter: _parseBooter(json),
+        title: json['title'],
+        remark: json['remark'],
+        createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
+        status: json['status'],
+        orderId: json['order_id']
     );
   }
 

@@ -65,7 +65,7 @@ class CvRecord extends StatelessWidget {
           context.loaderOverlay.show();
           try{
             final result = await Future.wait([MysteryOrderApi.getOrderById(orderId: cv.orderId!),
-            Order.reviewed(cv.orderId!, OrderType.mystery.name)]);
+              Order.reviewed(cv.orderId!, OrderType.mystery.name)]);
             final order =  result[0] as MysteryOrder;
             final isReview = result[1] as bool;
             final status = MysteryOrderStatus.fromId(order.orderStatus!);
@@ -172,22 +172,32 @@ class CvRecord extends StatelessWidget {
     else if(bizType == bizTypeDealGoodReview || bizType == bizTypeMysteryGoodReview){
       return L10n.of(context)!.goodReviewBound;
     }
+    else if (bizType == bizTypeSystem) {
+      if (_isJuryCvRecord(cv)) {
+        return L10n.of(context)!.cvBizJuryReward;
+      }
+      return L10n.of(context)!.membershipReg;
+    }
     else{
       return L10n.of(context)!.membershipReg;
     }
   }
 
-  bool isIncome(){
-    return cv.actionType == actionTypeIncome;
+  /// 後端陪審入帳為 biz_type=3，remark 為 deal_jury_case: / mystery_jury_case:；title 為 Jury reward。
+  static bool _isJuryCvRecord(CVModel cv) {
+    final remark = cv.remark ?? '';
+    if (remark.contains('_jury_case:')) {
+      return true;
+    }
+    return (cv.title ?? '').trim().toLowerCase() == 'jury reward';
+  }
+
+  bool isIncome() {
+    return cv.finalPoints >= 0;
   }
 
   String buildAmount(num amount) {
-    String symbol = '';
-    if (cv.actionType == actionTypeDebiting) {
-      symbol = '-';
-    } else {
-      symbol = '+';
-    }
-    return symbol + currency.format(amount);
+    final symbol = amount < 0 ? '-' : '+';
+    return symbol + currency.format(amount.abs());
   }
 }

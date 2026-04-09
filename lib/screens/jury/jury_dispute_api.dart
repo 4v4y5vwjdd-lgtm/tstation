@@ -184,11 +184,11 @@ class JuryDisputeApi {
   }
 
   static Future<Map<String, dynamic>?> submitVote(
-      int caseId,
-      String voteFor, {
-        String kind = 'mystery',
-        required String voteReason,
-      }) async {
+    int caseId,
+    String voteFor, {
+    String kind = 'mystery',
+    required String voteReason,
+  }) async {
     final base = _baseForKind(kind);
     final res = await Api().post(
       path: '$base/cases/$caseId/vote',

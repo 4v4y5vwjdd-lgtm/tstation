@@ -4,6 +4,7 @@ import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/jury_date_format.dart';
+import '../../widgets/expandable_plain_text.dart';
 import 'jury_dispute_api.dart';
 
 /// 當事人查看陪審進度：謎團訂單或開團訂單。
@@ -303,12 +304,28 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                           if (ctxMap is! Map) {
                             return const SizedBox.shrink();
                           }
-                          final listing =
-                              ctxMap['listing_details']?.toString().trim() ?? '';
                           final ac = ctxMap['application_content']?.toString().trim() ?? '';
                           final ar = ctxMap['application_require']?.toString().trim() ?? '';
                           final titleForCard = partyTitle;
-                          if (listing.isEmpty && titleForCard.isEmpty && ac.isEmpty && ar.isEmpty) {
+                          final reasonRaw = ctxMap['not_complete_reason_labels'];
+                          final reasonLabels = <String>[];
+                          if (reasonRaw is List) {
+                            for (final e in reasonRaw) {
+                              if (e == null) {
+                                continue;
+                              }
+                              final s = e.toString().trim();
+                              if (s.isNotEmpty) {
+                                reasonLabels.add(s);
+                              }
+                            }
+                          }
+                          final commentRaw = ctxMap['not_complete_comment']?.toString().trim() ?? '';
+                          if (titleForCard.isEmpty &&
+                              reasonLabels.isEmpty &&
+                              commentRaw.isEmpty &&
+                              ac.isEmpty &&
+                              ar.isEmpty) {
                             return const SizedBox.shrink();
                           }
                           final bodyStyle = TextStyle(
@@ -320,6 +337,12 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: AppColor.title,
+                          );
+                          final sectionTitleStyle = TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.title,
+                            height: 1.3,
                           );
                           return Padding(
                             padding: const EdgeInsets.only(top: 14),
@@ -334,28 +357,75 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  if (listing.isNotEmpty) ...[
-                                    Text(l.juryPartyCaseDisputedItemsCaption, style: captionStyle),
-                                    const SizedBox(height: 8),
-                                    Text(listing, style: bodyStyle),
-                                  ],
-                                  if (titleForCard.isNotEmpty) ...[
-                                    if (listing.isNotEmpty) const SizedBox(height: 16),
-                                    Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
-                                    const SizedBox(height: 8),
-                                    Text(titleForCard, style: bodyStyle),
-                                  ],
-                                  if (ac.isNotEmpty) ...[
-                                    if (listing.isNotEmpty || titleForCard.isNotEmpty) const SizedBox(height: 16),
-                                    Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
-                                    const SizedBox(height: 8),
-                                    Text(ac, style: bodyStyle),
-                                  ],
-                                  if (ar.isNotEmpty) ...[
-                                    if (listing.isNotEmpty || titleForCard.isNotEmpty || ac.isNotEmpty) const SizedBox(height: 16),
-                                    Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
-                                    const SizedBox(height: 8),
-                                    Text(ar, style: bodyStyle),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.balance_outlined,
+                                        size: 22,
+                                        color: AppColor.primary.withOpacity(0.95),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          l.juryPartyCaseDisputedItemsCaption,
+                                          style: sectionTitleStyle,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(l.juryPartyCaseTaskTitleCaption, style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    titleForCard.isEmpty ? '—' : titleForCard,
+                                    style: bodyStyle,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text('${l.proposedReasons}: ', style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  if (reasonLabels.isEmpty)
+                                    Text('—', style: bodyStyle)
+                                  else
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: reasonLabels
+                                          .map(
+                                            (t) => Text(
+                                              '#$t',
+                                              style: bodyStyle,
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
+                                  const SizedBox(height: 14),
+                                  Text('${l.detailComment}: ', style: captionStyle),
+                                  const SizedBox(height: 6),
+                                  if (commentRaw.isEmpty)
+                                    Text('—', style: bodyStyle)
+                                  else
+                                    ExpandablePlainText(
+                                      text: commentRaw,
+                                      style: bodyStyle,
+                                      l: l,
+                                      collapsedMaxLines: 2,
+                                    ),
+                                  if (ac.isNotEmpty || ar.isNotEmpty) ...[
+                                    const SizedBox(height: 16),
+                                    Divider(height: 1, color: AppColor.paragraph.withOpacity(0.12)),
+                                    if (ac.isNotEmpty) ...[
+                                      const SizedBox(height: 14),
+                                      Text(l.juryPartyCaseApplicationContentCaption, style: captionStyle),
+                                      const SizedBox(height: 6),
+                                      Text(ac, style: bodyStyle),
+                                    ],
+                                    if (ar.isNotEmpty) ...[
+                                      const SizedBox(height: 14),
+                                      Text(l.juryPartyCaseApplicationRequireCaption, style: captionStyle),
+                                      const SizedBox(height: 6),
+                                      Text(ar, style: bodyStyle),
+                                    ],
                                   ],
                                 ],
                               ),

@@ -690,6 +690,7 @@
   "mysteryTran": "盲盒交易",
   "dealTran": "任务交易",
   "membershipReg": "会员注册",
+  "cvBizJuryReward": "陪审奖励",
   "postSuccess": "发布成功",
   "postFailed": "发布失败",
   "saveSuccess": "保存成功",
@@ -854,10 +855,20 @@
   "juryStatusClosed": "已结案",
   "juryResultDealerWins": "多数裁定：发布方胜",
   "juryResultApplicantWins": "多数裁定：接单方胜",
+  "juryCvRewardCongrats": "恭喜您！您的投票与裁定一致，获得 {points} 贡献值。",
+  "@juryCvRewardCongrats": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "juryCvRewardVoteMismatch": "投票结果与胜诉方未能一致，此次无法获得贡献值。",
   "juryVoteDealer": "裁定发布方胜",
   "juryVoteApplicant": "裁定接单方胜",
   "juryVoteSubmit": "提交投票",
-  "juryVoted": "已投票",
+  "juryVoted": "您已投票",
+  "juryWaitingVoteResult": "等待投票结果中",
   "jurySectionTaskData": "任务资料",
   "juryTaskTitleLabel": "任务标题：",
   "juryTaskDescLabel": "任务描述：",
@@ -893,6 +904,7 @@
   "juryVoteReasonTooLong": "投票理由不可超过 100 字",
   "juryCaseTitle": "陪审案件",
   "juryPartyCaseAppBarTitle": "陪审进度",
+  "juryPartyOpenProgressButton": "查看陪审进度与裁定",
   "juryPartyCaseMetricJurorsCaption": "陪审员招募",
   "juryPartyCaseMetricVotesCaption": "投票进度",
   "juryCaseCompletedAt": "案件完成时间：{time}",
@@ -912,8 +924,19 @@
       }
     }
   },
-  "juryInviteBodyLine1": "必须要公正客观态度审阅案件，投票与最终胜诉方一致即可获得100贡献值。",
+  "juryInviteBodyLine1": "必须要公正客观态度审阅案件，投票与最终胜诉方一致即可获得{points}贡献值。",
+  "@juryInviteBodyLine1": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "juryInviteRewardRulesTitle": "贡献值发放规则：",
+  "juryInviteRewardRulesBody": "为杜绝随意投票，仅投票结果与最终胜诉方一致的陪审员，方可获得贡献值奖励。",
   "juryInviteBodyLine2": "请于倒数时限内确认是否参与本次陪审。",
+  "juryInviteExampleCaption": "举例说明：",
+  "juryInviteExampleBody": "5位陪审员投票，3票投甲方、2票投乙方，由甲方胜诉。只有投甲方的3位陪审员可获得贡献值。",
   "juryInviteCountdown": "倒数计时：{time}",
   "@juryInviteCountdown": {
     "placeholders": {
@@ -930,7 +953,7 @@
   "juryInviteDeclined": "已拒绝",
   "juryCaseAlreadyOpenNavigate": "已有进行中的陪审案件，已为您打开",
   "juryPartyCaseIntro": "陪审员将秉持公平公正原则进行投票，双方身份均会隐藏，所有资料严格保密。",
-  "juryPartyCaseDisputedItemsCaption": "争议项目：",
+  "juryPartyCaseDisputedItemsCaption": "争议项目",
   "juryPartyCaseTaskTitleCaption": "任务标题：",
   "juryPartyCaseApplicationContentCaption": "申请说明（接单时填写）",
   "juryPartyCaseApplicationRequireCaption": "附加要求（接单时填写）",

@@ -683,6 +683,7 @@
   "mysteryTran": "盲盒交易",
   "dealTran": "任務交易",
   "membershipReg": "會員註冊",
+  "cvBizJuryReward": "陪審獎勵",
   "postSuccess": "發佈成功",
   "postFailed": "發佈失敗",
   "notCompleteTip": "如接單者沒有完成任務，可申請沒有完成。",
@@ -854,10 +855,20 @@
   "juryStatusClosed": "已結案",
   "juryResultDealerWins": "多數裁定：發布方勝",
   "juryResultApplicantWins": "多數裁定：接單方勝",
+  "juryCvRewardCongrats": "恭喜您！您的投票與裁定一致，已獲得 {points} 貢獻值。",
+  "@juryCvRewardCongrats": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "juryCvRewardVoteMismatch": "投票結果與勝訴方未能一致，此次無法獲得貢獻值。",
   "juryVoteDealer": "裁定發布方勝",
   "juryVoteApplicant": "裁定接單方勝",
   "juryVoteSubmit": "提交投票",
-  "juryVoted": "已投票",
+  "juryVoted": "您已投票",
+  "juryWaitingVoteResult": "等待投票結果中",
   "jurySectionTaskData": "任務資料",
   "juryTaskTitleLabel": "任務標題：",
   "juryTaskDescLabel": "任務描述：",
@@ -893,6 +904,7 @@
   "juryVoteReasonTooLong": "投票理由不可超過 100 字",
   "juryCaseTitle": "陪審案件",
   "juryPartyCaseAppBarTitle": "陪審進度",
+  "juryPartyOpenProgressButton": "查看陪審進度與裁定",
   "juryPartyCaseMetricJurorsCaption": "陪審員招募",
   "juryPartyCaseMetricVotesCaption": "投票進度",
   "juryCaseCompletedAt": "案件完成時間：{time}",
@@ -912,8 +924,19 @@
       }
     }
   },
-  "juryInviteBodyLine1": "必須要公正客觀態度審閱案件，投票與最終勝訴方一致即可獲得100貢獻值。",
+  "juryInviteBodyLine1": "必須要公正客觀態度審閱案件，投票與最終勝訴方一致即可獲得{points}貢獻值。",
+  "@juryInviteBodyLine1": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "juryInviteRewardRulesTitle": "貢獻值發放規則：",
+  "juryInviteRewardRulesBody": "為杜絕隨意投票，僅投票結果與最終勝訴方一致的陪審員，方可獲得貢獻值獎勵。",
   "juryInviteBodyLine2": "請於倒數時限內確認是否參與本次陪審。",
+  "juryInviteExampleCaption": "舉例說明：",
+  "juryInviteExampleBody": "5位陪審員投票，3票投甲方、2票投乙方，由甲方勝訴。只有投甲方的3位陪審員可獲得貢獻值。",
   "juryInviteCountdown": "倒數計時：{time}",
   "@juryInviteCountdown": {
     "placeholders": {
@@ -930,7 +953,7 @@
   "juryInviteDeclined": "已拒絕",
   "juryCaseAlreadyOpenNavigate": "已有進行中的陪審案件，已為您打開",
   "juryPartyCaseIntro": "陪審員將秉持公平公正原則進行投票，雙方身份均會隱藏，所有資料嚴格保密。",
-  "juryPartyCaseDisputedItemsCaption": "爭議項目：",
+  "juryPartyCaseDisputedItemsCaption": "爭議項目",
   "juryPartyCaseTaskTitleCaption": "任務標題：",
   "juryPartyCaseApplicationContentCaption": "申請說明（接單時填寫）",
   "juryPartyCaseApplicationRequireCaption": "附加要求（接單時填寫）",

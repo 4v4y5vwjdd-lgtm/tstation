@@ -279,7 +279,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         Form(
                           key: _formKey,
                           child: TextFormField(
-                            maxLength: 100,
+                            maxLength: 500,
                             controller: _controller,
                             onChanged: (_) => setState(() {
                               // to update the counterText
@@ -287,7 +287,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             maxLines: 5,
                             keyboardType: TextInputType.multiline,
                             decoration: OlDealInputDecoration(
-                              counterText: '${_controller.text.length} / 100',
+                              counterText: '${_controller.text.length} / 500',
                               counterStyle: TextStyle(
                                 color: AppColor.paragraph,
                               ),

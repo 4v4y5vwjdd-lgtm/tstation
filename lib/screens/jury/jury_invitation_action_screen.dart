@@ -34,6 +34,8 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   bool _invitationLoading = false;
   /// 進頁時查詢是否已是陪審員（例如已按接受後退出），避免再顯示過期「接受」並觸發 invitation_not_pending。
   bool _checkingJuror = false;
+  /// 後端依會員倍率計算的可獲貢獻值；未返回時介面暫用 100。
+  int? _jurorCvRewardAmount;
   /// 已送出接受/拒絕，避免連點或成功後仍重複請求。
   bool _locked = false;
   Timer? _countdownTimer;
@@ -67,6 +69,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
           if (dl != null && dl.isNotEmpty) {
             _deadlineStr = dl;
           }
+          _jurorCvRewardAmount = _parseJurorCvRewardAmount(inv['juror_cv_reward_amount']);
           if (_serverInvitationStatus == 'accepted') {
             _checkingJuror = true;
           }
@@ -82,6 +85,26 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     _countdownTimer?.cancel();
     super.dispose();
   }
+
+  static int? _parseJurorCvRewardAmount(dynamic v) {
+    if (v == null) {
+      return null;
+    }
+    if (v is int) {
+      return v > 0 ? v : null;
+    }
+    if (v is num) {
+      final n = v.toInt();
+      return n > 0 ? n : null;
+    }
+    final n = int.tryParse(v.toString());
+    if (n == null || n <= 0) {
+      return null;
+    }
+    return n;
+  }
+
+  int get _inviteCvRewardPoints => _jurorCvRewardAmount ?? 100;
 
   static String _formatHms(Duration d) {
     if (d.isNegative) {
@@ -458,41 +481,85 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
           child: _parseError != null
               ? Text(l.juryInviteBadNotice, style: TextStyle(color: AppColor.paragraph))
               : _checkingJuror
-              ? const Center(
-            child: Padding(
-              padding: EdgeInsets.only(top: 48),
-              child: CircularProgressIndicator(),
-            ),
-          )
-              : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l.juryInviteCaseNo(caseNoDisplay),
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColor.title, height: 1.4),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l.juryInviteBodyLine1,
-                style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l.juryInviteBodyLine2,
-                style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
-              ),
-              if (_showCountdownLine) ...[
-                const SizedBox(height: 16),
-                Text(
-                  l.juryInviteCountdown(_countdownDisplay()),
-                  style: TextStyle(fontSize: 15, color: AppColor.paragraph, height: 1.4),
-                ),
-              ],
-              const Spacer(),
-              _buildFooterActions(l),
-              const SizedBox(height: 24),
-            ],
-          ),
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 48),
+                        child: CircularProgressIndicator(),
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l.juryInviteCaseNo(caseNoDisplay),
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColor.title, height: 1.4),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l.juryInviteBodyLine1(_inviteCvRewardPoints),
+                          style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l.juryInviteRewardRulesTitle,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColor.title,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l.juryInviteRewardRulesBody,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          l.juryInviteExampleCaption,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColor.title,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l.juryInviteExampleBody,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
+                            height: 1.45,
+                          ),
+                        ),
+                        if (_showCountdownLine) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            l.juryInviteBodyLine2,
+                            style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            l.juryInviteCountdown(_countdownDisplay()),
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: AppColor.title,
+                              height: 1.3,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                        const Spacer(),
+                        _buildFooterActions(l),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
         ),
       ),
     );
