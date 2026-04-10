@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
@@ -13,17 +12,15 @@ import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
-import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
-import '../../../widgets/expandable_label_body_text.dart';
 import '../../../widgets/layout_box.dart';
+import '../../../widgets/reply_negotiation_timeline.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../jury/jury_dispute_api.dart';
 import '../../jury/jury_escalation_section.dart';
@@ -64,7 +61,6 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
   String? paymentTime;*/
   String? finishTime;
   String? replyTime;
-  late bool proposedByDealer;
   final User user = GetIt.instance.get<User>();
   int? autoNotCompleteTime;
   int? autoCompleteTime;
@@ -81,7 +77,6 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
     // TODO 改成完成时间
     finishTime = localTimezone(widget.order.updatedAt);
     replyTime = localTimezone(widget.notCompleted.createTime);
-    proposedByDealer = widget.order.owner?.id == widget.partner.id;
     autoNotCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['not_complete_time']) ?? 0) * 86400000);
     autoCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
@@ -105,63 +100,6 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => JuryPartyCaseScreen.mystery(mysteryOrderId: widget.order.id),
-      ),
-    );
-  }
-
-  Widget _responseEntryImagesRow(dynamic entry) {
-    if (entry is! Map) {
-      return const SizedBox.shrink();
-    }
-    final raw = entry['images'];
-    if (raw is! List || raw.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final urls = <String>[];
-    for (final e in raw) {
-      if (e is Map && e['url'] != null) {
-        final u = e['url'].toString();
-        if (u.isNotEmpty) {
-          urls.add(u);
-        }
-      }
-    }
-    if (urls.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: urls
-            .map(
-              (url) => ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              width: 72,
-              height: 72,
-              child: CachedNetworkImage(
-                httpHeaders: getImageHeaders(),
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => const ColoredBox(
-                  color: Color(0xFFEEEEEE),
-                  child: Center(
-                    child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
-                ),
-                fadeInDuration: Duration.zero,
-                fadeOutDuration: Duration.zero,
-              ),
-            ),
-          ),
-        )
-            .toList(),
       ),
     );
   }
@@ -345,80 +283,15 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                             height: 5,
                           ),
                         ],
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Wrap(
-                                runSpacing: 5,
-                                spacing: 5,
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.proposedReasons}: ',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.primary,
-                                    ),
-                                  ),
-                                  for (var reason in widget.notCompleted.reasons) ...[
-                                    Text(
-                                      '#${Translation.fromFieldName('name', reason).get(AppLocalization.currentLocale!)}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: AppColor.paragraph,
-                                      ),
-                                    ),
-                                  ]
-                                ],
-                              ),
-                            ),
-                          ],
+                        ReplyNegotiationTimeline(
+                          l: L10n.of(context)!,
+                          currentUserId: user.id,
+                          reasons: widget.notCompleted.reasons,
+                          comment: widget.notCompleted.comment,
+                          responses: widget.notCompleted.responses,
+                          openingAuthorUserId: widget.notCompleted.doerId,
+                          openingTimeLabel: replyTime ?? '',
                         ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        ExpandableLabelBodyText(
-                          label: '${L10n.of(context)!.detailComment}: ',
-                          body: widget.notCompleted.comment ??
-                              L10n.of(context)!.haveNo + L10n.of(context)!.detailComment,
-                          labelStyle: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.primary,
-                          ),
-                          bodyStyle: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.paragraph,
-                          ),
-                        ),
-                        if (widget.notCompleted.responses != null) ...[
-                          for (int i = 0; i < (widget.notCompleted.responses ?? []).length; i++) ...[
-                            if (i.isEven) ...[
-                              Divider(
-                                color: AppColor.paragraph,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                            ],
-                            ExpandableLabelBodyText(
-                              label: widget.notCompleted.responses?[i]['id'] != user.id
-                                  ? '${L10n.of(context)!.partner}: '
-                                  : '${L10n.of(context)!.you}: ',
-                              body: widget.notCompleted.responses![i]['text']?.toString() ?? '',
-                              labelStyle: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.primary,
-                              ),
-                              bodyStyle: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
-                              ),
-                            ),
-                            _responseEntryImagesRow(widget.notCompleted.responses![i]),
-                            const SizedBox(
-                              height: 8,
-                            )
-                          ]
-                        ],
                         if (widget.notCompleted.lastResponseId == user.id) ...[
                           const SizedBox(
                             height: 8,

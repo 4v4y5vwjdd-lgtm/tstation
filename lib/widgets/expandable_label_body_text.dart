@@ -71,11 +71,11 @@ class _ExpandableLabelBodyTextState extends State<ExpandableLabelBodyText> {
         return;
       }
       if (Object.hash(
-            maxWidth,
-            widget.body,
-            widget.label,
-            widget.maxCollapsedLines,
-          ) !=
+        maxWidth,
+        widget.body,
+        widget.label,
+        widget.maxCollapsedLines,
+      ) !=
           layoutKey) {
         return;
       }
@@ -122,19 +122,24 @@ class _ExpandableLabelBodyTextState extends State<ExpandableLabelBodyText> {
             if (_needsToggle)
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(
+                child: TextButton.icon(
                   style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
+                    foregroundColor: AppColor.title,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   onPressed: () => setState(() => _expanded = !_expanded),
-                  child: Text(
+                  icon: Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 20,
+                    color: AppColor.title,
+                  ),
+                  label: Text(
                     _expanded
                         ? L10n.of(context)!.juryCollapse
                         : L10n.of(context)!.juryExpand,
-                    style: TextStyle(
-                      color: AppColor.secondary,
+                    style: const TextStyle(
                       fontSize: 14,
                     ),
                   ),

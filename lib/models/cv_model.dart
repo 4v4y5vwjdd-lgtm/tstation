@@ -63,17 +63,24 @@ class CVModel{
   }
 
 
-  static  Future<PaginatedData<List<List<CVModel>>>?> fetchList({int page=1, DateTime? dateFilter, dynamic bizType}) async{
+  static  Future<PaginatedData<List<List<CVModel>>>?> fetchList({
+    int page = 1,
+    DateTime? dateFilter,
+    dynamic bizType,
+    bool juryRewardOnly = false,
+  }) async{
     var queries =  {
       'page': page.toString(),
     };
     if(dateFilter != null){
       queries['date_filter']=dateFilter.toString();
     }
-    if (bizType != null) {
+    if (juryRewardOnly) {
+      queries['jury_reward_only'] = '1';
+    } else if (bizType != null) {
       if (bizType is List) {
-        for (var id in bizType) {
-          queries['biz_type[${bizType.indexOf(id)}]'] = id.toString();
+        for (var i = 0; i < bizType.length; i++) {
+          queries['biz_type[$i]'] = bizType[i].toString();
         }
       } else {
         queries['biz_type'] = bizType.toString();

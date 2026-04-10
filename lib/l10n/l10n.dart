@@ -894,6 +894,18 @@ abstract class L10n {
   /// **'Do Deal'**
   String get doDeal;
 
+  /// No description provided for @marketTabAcceptTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept time'**
+  String get marketTabAcceptTime;
+
+  /// No description provided for @marketTabBuyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy time'**
+  String get marketTabBuyTime;
+
   /// No description provided for @personalInformation.
   ///
   /// In en, this message translates to:
@@ -4764,6 +4776,24 @@ abstract class L10n {
   /// **'evaluation reward'**
   String get reviewBound;
 
+  /// No description provided for @cvHistoryTabTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade'**
+  String get cvHistoryTabTrade;
+
+  /// No description provided for @cvHistoryTabReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get cvHistoryTabReview;
+
+  /// No description provided for @cvHistoryTabReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get cvHistoryTabReward;
+
   /// No description provided for @goodReviewBound.
   ///
   /// In en, this message translates to:
@@ -5013,7 +5043,7 @@ abstract class L10n {
   /// No description provided for @juryPartyOpenProgressButton.
   ///
   /// In en, this message translates to:
-  /// **'View jury progress & verdict'**
+  /// **'View jury result'**
   String get juryPartyOpenProgressButton;
 
   /// No description provided for @juryPartyCaseMetricJurorsCaption.

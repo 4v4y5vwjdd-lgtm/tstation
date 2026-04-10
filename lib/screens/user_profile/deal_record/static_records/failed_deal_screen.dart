@@ -13,6 +13,7 @@ import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
+import '../../../../widgets/expandable_label_body_text.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../jury/jury_party_progress_entry.dart';
 import '../../widgets/deal_record.dart';
@@ -196,65 +197,19 @@ class FailedDealScreen extends StatelessWidget {
                         const SizedBox(
                           height: 5,
                         ),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${L10n.of(context)!.detailComment}: ',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                              TextSpan(
-                                text: notCompleted.comment ?? L10n.of(context)!.noDetailComment,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
-                              ),
-                            ],
+                        ExpandableLabelBodyText(
+                          label: '${L10n.of(context)!.detailComment}: ',
+                          body: notCompleted.comment ??
+                              L10n.of(context)!.noDetailComment,
+                          labelStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.primary,
+                          ),
+                          bodyStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
                           ),
                         ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        if (notCompleted.responses != null && (user.id == order?.owner?.id || user.id == order?.finalApplicant?.id)) ...[
-                          for (int i = 0; i < (notCompleted.responses ?? []).length; i++) ...[
-                            if (i.isEven) ...[
-                              Divider(
-                                color: AppColor.paragraph,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                            ],
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text:
-                                    notCompleted.responses?[i]['id'] != user.id ? '${L10n.of(context)!.partner}: ' : '${L10n.of(context)!.you}: ',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.primary,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: notCompleted.responses?[i]['text'].toString(),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.paragraph,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(
-                              height: 8,
-                            )
-                          ]
-                        ],
                       ],
                     ),
                   ),
