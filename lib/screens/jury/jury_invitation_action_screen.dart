@@ -30,7 +30,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   String? _parseError;
   /// 後端邀請狀態（進頁 GET 對齊）；null 表示未拉到或失敗。
   String? _serverInvitationStatus;
-  /// 首次拉取邀請詳情中（不擋上方說明與倒計時，僅底部區域）。
+  /// 首次拉取邀請詳情中；解析成功後首幀即為 true，避免先閃出按鈕／倒計時再「整頁刷新」。
   bool _invitationLoading = false;
   /// 進頁時查詢是否已是陪審員（例如已按接受後退出），避免再顯示過期「接受」並觸發 invitation_not_pending。
   bool _checkingJuror = false;
@@ -44,19 +44,11 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   void initState() {
     super.initState();
     _parseActionData();
-    _countdownTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      if (!mounted || _deadlineStr == null) {
-        return;
-      }
-      setState(() {});
-      _maybeStopCountdownTimer();
-    });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_parseError != null || _invitationId == null || _kind == null) {
         await _bootstrapIfAlreadyJuror();
         return;
       }
-      setState(() => _invitationLoading = true);
       final inv = await JuryDisputeApi.getInvitation(_invitationId!, kind: _kind!);
       if (!mounted) {
         return;
@@ -75,7 +67,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
           }
         }
       });
-      _maybeStopCountdownTimer();
+      _syncCountdownTimer();
       await _bootstrapIfAlreadyJuror();
     });
   }
@@ -181,9 +173,16 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     return !_isPastRespondDeadline;
   }
 
-  /// 已拒絕／已過期／已無需操作時不顯示倒計時行，並停止 [Timer]。
+  /// 僅在內容穩定、且確實需要倒計時時顯示（拉取中／轉跳陪審案件頁時不顯示，避免倒計時空轉）。
+  /// 按下接受／拒絕送出後 [_locked] 為 true：立刻隱藏倒計時並停 Timer，避免等接口期間仍在跳秒。
   bool get _showCountdownLine =>
-      !_inviteDeclinedUi && !_inviteExpiredUi && (_showRespondButtons || _invitationLoading);
+      !_locked &&
+          !_inviteDeclinedUi &&
+          !_inviteExpiredUi &&
+          !_invitationLoading &&
+          !_checkingJuror &&
+          (_showRespondButtons ||
+              (_serverInvitationStatus == 'pending' && !_isPastRespondDeadline));
 
   void _maybeStopCountdownTimer() {
     if (_showCountdownLine) {
@@ -191,6 +190,23 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     }
     _countdownTimer?.cancel();
     _countdownTimer = null;
+  }
+
+  void _syncCountdownTimer() {
+    _maybeStopCountdownTimer();
+    if (!_showCountdownLine || _deadlineStr == null || _deadlineStr!.isEmpty) {
+      return;
+    }
+    _countdownTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      if (!mounted) {
+        return;
+      }
+      if (!_showCountdownLine) {
+        _maybeStopCountdownTimer();
+        return;
+      }
+      setState(() {});
+    });
   }
 
   Future<void> _bootstrapIfAlreadyJuror() async {
@@ -208,6 +224,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     if (!navigated) {
       setState(() => _checkingJuror = false);
     }
+    _syncCountdownTimer();
   }
 
   /// 若當前用戶對該 [case_id] 已是接受狀態的陪審員，則進入投票／材料頁。
@@ -255,6 +272,9 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
         _caseNo = (cno != null && cno.isNotEmpty) ? cno : null;
         _caseIdHint = caseId;
         _parseError = invId == null ? 'bad' : null;
+        if (invId != null) {
+          _invitationLoading = true;
+        }
       });
     } catch (_) {
       setState(() => _parseError = 'bad');
@@ -284,12 +304,14 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
     }
     final l = L10n.of(context)!;
     setState(() => _locked = true);
+    _maybeStopCountdownTimer();
 
     void unlockIfStillHere() {
       if (!mounted) {
         return;
       }
       setState(() => _locked = false);
+      _syncCountdownTimer();
     }
 
     late final ({Map<String, dynamic>? invitation, String? failMessage}) out;
@@ -372,19 +394,6 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
   }
 
   Widget _buildFooterActions(L10n l) {
-    if (_invitationLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
-        child: Center(
-          child: SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
-      );
-    }
-
     if (_inviteDeclinedUi) {
       return Text(
         l.juryInviteDeclined,
@@ -481,85 +490,92 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
           child: _parseError != null
               ? Text(l.juryInviteBadNotice, style: TextStyle(color: AppColor.paragraph))
               : _checkingJuror
-                  ? const Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 48),
-                        child: CircularProgressIndicator(),
-                      ),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l.juryInviteCaseNo(caseNoDisplay),
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColor.title, height: 1.4),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l.juryInviteBodyLine1(_inviteCvRewardPoints),
-                          style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l.juryInviteRewardRulesTitle,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: AppColor.title,
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          l.juryInviteRewardRulesBody,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.paragraph,
-                            height: 1.45,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          l.juryInviteExampleCaption,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: AppColor.title,
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          l.juryInviteExampleBody,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColor.paragraph,
-                            height: 1.45,
-                          ),
-                        ),
-                        if (_showCountdownLine) ...[
-                          const SizedBox(height: 16),
-                          Text(
-                            l.juryInviteBodyLine2,
-                            style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            l.juryInviteCountdown(_countdownDisplay()),
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              color: AppColor.title,
-                              height: 1.3,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
-                        const Spacer(),
-                        _buildFooterActions(l),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
+              ? const Center(
+            child: Padding(
+              padding: EdgeInsets.only(top: 48),
+              child: CircularProgressIndicator(),
+            ),
+          )
+              : _invitationLoading
+              ? const Center(
+            child: Padding(
+              padding: EdgeInsets.only(top: 48),
+              child: CircularProgressIndicator(),
+            ),
+          )
+              : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l.juryInviteCaseNo(caseNoDisplay),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColor.title, height: 1.4),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l.juryInviteBodyLine1(_inviteCvRewardPoints),
+                style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l.juryInviteRewardRulesTitle,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.title,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l.juryInviteRewardRulesBody,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColor.paragraph,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l.juryInviteExampleCaption,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.title,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l.juryInviteExampleBody,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColor.paragraph,
+                  height: 1.45,
+                ),
+              ),
+              if (_showCountdownLine) ...[
+                const SizedBox(height: 16),
+                Text(
+                  l.juryInviteBodyLine2,
+                  style: TextStyle(fontSize: 15, color: AppColor.title, height: 1.4),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  l.juryInviteCountdown(_countdownDisplay()),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: AppColor.title,
+                    height: 1.3,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+              const Spacer(),
+              _buildFooterActions(l),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

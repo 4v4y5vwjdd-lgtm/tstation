@@ -421,6 +421,12 @@ class L10nEn extends L10n {
   String get doDeal => 'Do Deal';
 
   @override
+  String get marketTabAcceptTime => 'Accept time';
+
+  @override
+  String get marketTabBuyTime => 'Buy time';
+
+  @override
   String get personalInformation => 'Personal Information';
 
   @override
@@ -2470,6 +2476,15 @@ class L10nEn extends L10n {
   String get reviewBound => 'evaluation reward';
 
   @override
+  String get cvHistoryTabTrade => 'Trade';
+
+  @override
+  String get cvHistoryTabReview => 'Reviews';
+
+  @override
+  String get cvHistoryTabReward => 'Rewards';
+
+  @override
   String get goodReviewBound => 'Praise Reward';
 
   @override
@@ -2599,7 +2614,7 @@ class L10nEn extends L10n {
   String get juryPartyCaseAppBarTitle => 'Jury progress';
 
   @override
-  String get juryPartyOpenProgressButton => 'View jury progress & verdict';
+  String get juryPartyOpenProgressButton => 'View jury result';
 
   @override
   String get juryPartyCaseMetricJurorsCaption => 'Juror recruitment';

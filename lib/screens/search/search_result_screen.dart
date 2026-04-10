@@ -69,7 +69,7 @@ class SearchResultScreen extends StatefulWidget {
   final SearchType type;
   final SearchQuery query;
   final void Function(SortingOption option, SortingOrder ordering)?
-      onQueryChanged;
+  onQueryChanged;
   final void Function(SearchType type)?
   onTypeChanged;
   final void Function()? onWillPop;
@@ -103,7 +103,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
   bool _isFetching = false;
   late SearchType _currentType;
   final RefreshController _refreshController =
-      RefreshController(initialRefresh: false);
+  RefreshController(initialRefresh: false);
   bool listView = false;
   final ScrollController _scrollController = ScrollController();
   bool canScroll = true;
@@ -112,7 +112,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
   void _updateSortingOption(SortingOption option, SortingOrder ordering) {
     for (SortingOption key in _query.sortingOptions!.keys) {
       _query.sortingOptions![key] =
-          option == key ? ordering : SortingOrder.none;
+      option == key ? ordering : SortingOrder.none;
     }
   }
 
@@ -132,13 +132,13 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
     return _orders
         .whereType<Order>()
         .where((o) =>
-            o.address?.latitude != null && o.address?.longitude != null)
+    o.address?.latitude != null && o.address?.longitude != null)
         .toList();
   }
 
   bool get _showMapButton =>
       _currentType == SearchType.deal &&
-      (_ordersWithAddress.isNotEmpty || _hasOrdersWithAddressInFullResult == true);
+          (_ordersWithAddress.isNotEmpty || _hasOrdersWithAddressInFullResult == true);
 
   /// 用當前搜尋條件拉取所有分頁，篩出帶地址的任務訂單，供地圖顯示
   Future<List<Order>> _fetchAllOrdersForMap() async {
@@ -159,7 +159,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
         (query['address'] == null || query['address']!.isEmpty)) {
       final q = <String, String>{
         'province_code':
-            AppLocalization.locationMap!['province_code'].toString(),
+        AppLocalization.locationMap!['province_code'].toString(),
       };
       if (AppLocalization.locationMap?['city_code'] != null) {
         q['city_code'] = AppLocalization.locationMap!['city_code'].toString();
@@ -201,7 +201,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
           (_query.address == null || _query.address!.isEmpty)) {
         Map<String, String> query_ = {
           'province_code':
-              AppLocalization.locationMap!['province_code'].toString(),
+          AppLocalization.locationMap!['province_code'].toString(),
         };
         if (AppLocalization.locationMap?['city_code'] != null) {
           query_['city_code'] =
@@ -337,31 +337,31 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                 : AppColor.primary,
             floatingButtonText: apply
                 ? Text(
-                    L10n.of(context)!.applied,
-                    style: TextStyle(
-                      color: AppColor.paragraph.withOpacity(0.5),
-                      fontSize: 14,
-                    ),
-                  )
+              L10n.of(context)!.applied,
+              style: TextStyle(
+                color: AppColor.paragraph.withOpacity(0.5),
+                fontSize: 14,
+              ),
+            )
                 : cancelledDeal
-                    ? Text(
-                        L10n.of(context)!.cannotApply,
-                        style: TextStyle(
-                          color: AppColor.paragraph.withOpacity(0.5),
-                          fontSize: 14,
-                        ),
-                      )
-                    : Text(
-                        L10n.of(context)!.apply,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                        ),
-                      ),
+                ? Text(
+              L10n.of(context)!.cannotApply,
+              style: TextStyle(
+                color: AppColor.paragraph.withOpacity(0.5),
+                fontSize: 14,
+              ),
+            )
+                : Text(
+              L10n.of(context)!.apply,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+              ),
+            ),
             floatingButtonAction: apply || cancelledDeal
                 ? () {}
                 : () async {
-                    /*await _user.updateUserStatus();
+              /*await _user.updateUserStatus();
                     if (!context.mounted) return;
                     if (!_user.isLoggedIn) {
                       Navigator.of(context).push(
@@ -394,9 +394,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                 );
               });
 
-                  },
+            },
             btnDescription:
-                cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+            cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
           ),
         ),
       );
@@ -416,7 +416,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
           elevation: 0.0,
           leading: IconButton(
             icon:
-                const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
+            const Icon(Icons.arrow_back_ios_outlined, color: Colors.white),
             onPressed: () {
               widget.onWillPop?.call();
               Navigator.of(context).pop();
@@ -528,9 +528,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                           Flexible(
                             child: Text(
                               _currentType == SearchType.deal
-                                  ? L10n.of(context)!.doDeal
+                                  ? L10n.of(context)!.marketTabAcceptTime
                                   : (_currentType == SearchType.service
-                                  ? L10n.of(context)!.buyService
+                                  ? L10n.of(context)!.marketTabBuyTime
                                   : L10n.of(context)!.playMystery),
                               style: TextStyle(
                                   fontSize: 13,
@@ -560,12 +560,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                       itemBuilder: (context) => [
                         PopupMenuItem(
                           value: SearchType.deal,
-                          child: Text(L10n.of(context)!.doDeal, style: const TextStyle(fontSize: 13)),
+                          child: Text(L10n.of(context)!.marketTabAcceptTime, style: const TextStyle(fontSize: 13)),
                         ),
                         const PopupMenuDivider(), // 顺便帮你加上了你想要的分割线
                         PopupMenuItem(
                           value: SearchType.service,
-                          child: Text(L10n.of(context)!.buyService, style: const TextStyle(fontSize: 13)),
+                          child: Text(L10n.of(context)!.marketTabBuyTime, style: const TextStyle(fontSize: 13)),
                         ),
                         const PopupMenuDivider(),
                         PopupMenuItem(
@@ -577,31 +577,31 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                   ),
 
                 Expanded(
-                  flex: 3,
+                    flex: 3,
                     child: SortingToggleButton(
-                  values: _filteredSortingOptions,
-                  onChanged: (option, ordering) async {
-                    if (option == SortingOption.distance &&
-                        !(await Geolocator.isLocationServiceEnabled())) {
-                      if (!context.mounted) return;
-                      locationServiceDisabledDialog(context);
-                    } else {
-                      _updateSortingOption(option, ordering);
-                      widget.onQueryChanged?.call(option, ordering);
-                      for (SortingOption key in _query.sortingOptions!.keys) {
-                        _query.sortingOptions![key] =
-                        option == key ? ordering : SortingOrder.none;
-                      }
-                      setState(() {
-                        _page = 1;
-                      });
-                      if (!context.mounted) return;
-                      context.loaderOverlay.show();
-                      _orders.clear();
-                      _search();
-                    }
-                  },
-                )),
+                      values: _filteredSortingOptions,
+                      onChanged: (option, ordering) async {
+                        if (option == SortingOption.distance &&
+                            !(await Geolocator.isLocationServiceEnabled())) {
+                          if (!context.mounted) return;
+                          locationServiceDisabledDialog(context);
+                        } else {
+                          _updateSortingOption(option, ordering);
+                          widget.onQueryChanged?.call(option, ordering);
+                          for (SortingOption key in _query.sortingOptions!.keys) {
+                            _query.sortingOptions![key] =
+                            option == key ? ordering : SortingOrder.none;
+                          }
+                          setState(() {
+                            _page = 1;
+                          });
+                          if (!context.mounted) return;
+                          context.loaderOverlay.show();
+                          _orders.clear();
+                          _search();
+                        }
+                      },
+                    )),
               ],
             ),
             const Divider(
@@ -609,135 +609,135 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
             ),
             _orders.isEmpty && !_isFetching
                 ? Expanded(
-                    child: NoRecord(
-                      customText: L10n.of(context)!.noResult,
-                    ),
-                  )
+              child: NoRecord(
+                customText: L10n.of(context)!.noResult,
+              ),
+            )
                 : Expanded(
-                    child: ScrollConfiguration(
-                      behavior: DisableScrollGlow(),
-                      child: StreamProvider<NetworkStatus>(
-                        create: (context) =>
-                            NetworkStatusService.instance.networkStream,
-                        initialData: NetworkStatus.online,
-                        child: NetworkAware(
-                          onlineChild: SmartRefresher(
-                            enablePullDown: true,
-                            enablePullUp: true,
-                            onRefresh: _refresh,
-                            onLoading: _search,
-                            controller: _refreshController,
-                            footer: customFooter(
-                              hide: !canScroll || _isFetching,
-                            ),
-                            child: listView
-                                ? ListView.builder(
-                                    controller: _scrollController,
-                                    itemCount: _orders.length,
-                                    itemBuilder: (context, index) {
-                                      final item = _orders[index];
-                                      if(item is Order){
-                                        Order order = _orders[index];
-                                        bool isOwner =
-                                            order.owner?.id == _user.id;
-                                        bool apply = applied(
-                                          order.applicantsId,
-                                          _user.id,
-                                        );
-                                        bool cancelledDeal = cannotApply(
-                                          order.cancelRecord,
-                                          order.cancelApplicantsId,
-                                          _user.id,
-                                        );
-                                        return DealList(
-                                          order: order,
-                                          onTap: () async {
-                                            context.loaderOverlay.show();
-                                            await Order.viewDeal(
-                                              context: context,
-                                              order: order,
-                                              query: _query,
-                                            ).then((deal) {
-                                              if (deal != null) {
-                                                _itemAction(
-                                                  isOwner: isOwner,
-                                                  order: deal,
-                                                  apply: apply,
-                                                  cancelledDeal: cancelledDeal,
-                                                );
-                                              }
-                                              context.loaderOverlay.hide();
-                                            });
-                                          },
-                                        );
-                                      }
-                                      else{
-                                        return MysteryDealRecord(deal: item,
-                                            onTap: ()=>_mysteryOnTap(item), showBorder: true,);
-                                      }
-                                    },
-                                  )
-                                : MasonryGridView.builder(
-                                    controller: _scrollController,
-                                    itemCount: _orders.length,
-                                    gridDelegate:
-                                        const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                    ),
-                                    itemBuilder: (context, index) {
-                                      final item = _orders[index];
-                                      if(item is Order){
-                                        Order order = _orders[index];
-                                        bool isOwner =
-                                            order.owner?.id == _user.id;
-                                        bool apply = applied(
-                                          order.applicantsId,
-                                          _user.id,
-                                        );
-                                        bool cancelledDeal = cannotApply(
-                                          order.cancelRecord,
-                                          order.cancelApplicantsId,
-                                          _user.id,
-                                        );
-
-                                        return DealGrid(
-                                          order: order,
-                                          onTap: () async {
-                                            try{
-                                              context.loaderOverlay.show();
-                                              await Order.viewDeal(
-                                                context: context,
-                                                order: order,
-                                                query: _query,
-                                              ).then((deal) {
-                                                if (deal != null) {
-                                                  _itemAction(
-                                                    isOwner: isOwner,
-                                                    order: deal,
-                                                    apply: apply,
-                                                    cancelledDeal: cancelledDeal,
-                                                  );
-                                                }
-                                              });
-                                            }finally{
-                                              if(context.mounted) {
-                                                context.loaderOverlay.hide();
-                                              }
-                                            }
-                                          },
-                                        );
-                                      }
-                                      else {
-                                        return MysteryGridCard(deal: item);
-                                      }
-                                    },
-                                  ),
-                          ),
-                          offlineChild: Container(),
+              child: ScrollConfiguration(
+                behavior: DisableScrollGlow(),
+                child: StreamProvider<NetworkStatus>(
+                  create: (context) =>
+                  NetworkStatusService.instance.networkStream,
+                  initialData: NetworkStatus.online,
+                  child: NetworkAware(
+                    onlineChild: SmartRefresher(
+                      enablePullDown: true,
+                      enablePullUp: true,
+                      onRefresh: _refresh,
+                      onLoading: _search,
+                      controller: _refreshController,
+                      footer: customFooter(
+                        hide: !canScroll || _isFetching,
+                      ),
+                      child: listView
+                          ? ListView.builder(
+                        controller: _scrollController,
+                        itemCount: _orders.length,
+                        itemBuilder: (context, index) {
+                          final item = _orders[index];
+                          if(item is Order){
+                            Order order = _orders[index];
+                            bool isOwner =
+                                order.owner?.id == _user.id;
+                            bool apply = applied(
+                              order.applicantsId,
+                              _user.id,
+                            );
+                            bool cancelledDeal = cannotApply(
+                              order.cancelRecord,
+                              order.cancelApplicantsId,
+                              _user.id,
+                            );
+                            return DealList(
+                              order: order,
+                              onTap: () async {
+                                context.loaderOverlay.show();
+                                await Order.viewDeal(
+                                  context: context,
+                                  order: order,
+                                  query: _query,
+                                ).then((deal) {
+                                  if (deal != null) {
+                                    _itemAction(
+                                      isOwner: isOwner,
+                                      order: deal,
+                                      apply: apply,
+                                      cancelledDeal: cancelledDeal,
+                                    );
+                                  }
+                                  context.loaderOverlay.hide();
+                                });
+                              },
+                            );
+                          }
+                          else{
+                            return MysteryDealRecord(deal: item,
+                              onTap: ()=>_mysteryOnTap(item), showBorder: true,);
+                          }
+                        },
+                      )
+                          : MasonryGridView.builder(
+                        controller: _scrollController,
+                        itemCount: _orders.length,
+                        gridDelegate:
+                        const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
                         ),
+                        itemBuilder: (context, index) {
+                          final item = _orders[index];
+                          if(item is Order){
+                            Order order = _orders[index];
+                            bool isOwner =
+                                order.owner?.id == _user.id;
+                            bool apply = applied(
+                              order.applicantsId,
+                              _user.id,
+                            );
+                            bool cancelledDeal = cannotApply(
+                              order.cancelRecord,
+                              order.cancelApplicantsId,
+                              _user.id,
+                            );
+
+                            return DealGrid(
+                              order: order,
+                              onTap: () async {
+                                try{
+                                  context.loaderOverlay.show();
+                                  await Order.viewDeal(
+                                    context: context,
+                                    order: order,
+                                    query: _query,
+                                  ).then((deal) {
+                                    if (deal != null) {
+                                      _itemAction(
+                                        isOwner: isOwner,
+                                        order: deal,
+                                        apply: apply,
+                                        cancelledDeal: cancelledDeal,
+                                      );
+                                    }
+                                  });
+                                }finally{
+                                  if(context.mounted) {
+                                    context.loaderOverlay.hide();
+                                  }
+                                }
+                              },
+                            );
+                          }
+                          else {
+                            return MysteryGridCard(deal: item);
+                          }
+                        },
                       ),
                     ),
+                    offlineChild: Container(),
                   ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -759,7 +759,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
       bool favorite = false;
       if (_user.isLoggedIn) {
         final favoriteFuture =
-            MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+        MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
         favorite = await favoriteFuture;
       }
       final newDeal = await newDealFuture;
@@ -769,10 +769,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
           Navigator.of(context).push(
             MaterialPageRoute(
                 builder: (context) => ViewMysteryScreen(
-                      deal: newDeal,
-                      initFavorite: favorite,
-                      reportable: true,
-                    )),
+                  deal: newDeal,
+                  initFavorite: favorite,
+                  reportable: true,
+                )),
           );
         } else {
           genericDialog(

@@ -414,6 +414,12 @@ class L10nZh extends L10n {
   String get doDeal => '接任务';
 
   @override
+  String get marketTabAcceptTime => '接时间';
+
+  @override
+  String get marketTabBuyTime => '买时间';
+
+  @override
   String get personalInformation => '个人资料';
 
   @override
@@ -2451,6 +2457,15 @@ class L10nZh extends L10n {
   String get reviewBound => '评价奖励';
 
   @override
+  String get cvHistoryTabTrade => '交易';
+
+  @override
+  String get cvHistoryTabReview => '评价';
+
+  @override
+  String get cvHistoryTabReward => '奖励';
+
+  @override
   String get goodReviewBound => '好评奖励';
 
   @override
@@ -2580,7 +2595,7 @@ class L10nZh extends L10n {
   String get juryPartyCaseAppBarTitle => '陪审进度';
 
   @override
-  String get juryPartyOpenProgressButton => '查看陪审进度与裁定';
+  String get juryPartyOpenProgressButton => '查看陪审结果';
 
   @override
   String get juryPartyCaseMetricJurorsCaption => '陪审员招募';
@@ -3101,6 +3116,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get doDeal => '接任務';
+
+  @override
+  String get marketTabAcceptTime => '接時間';
+
+  @override
+  String get marketTabBuyTime => '買時間';
 
   @override
   String get personalInformation => '個人資料';
@@ -5140,6 +5161,15 @@ class L10nZhHk extends L10nZh {
   String get reviewBound => '評價獎勵';
 
   @override
+  String get cvHistoryTabTrade => '交易';
+
+  @override
+  String get cvHistoryTabReview => '評價';
+
+  @override
+  String get cvHistoryTabReward => '獎勵';
+
+  @override
   String get goodReviewBound => '好評獎勵';
 
   @override
@@ -5269,7 +5299,7 @@ class L10nZhHk extends L10nZh {
   String get juryPartyCaseAppBarTitle => '陪審進度';
 
   @override
-  String get juryPartyOpenProgressButton => '查看陪審進度與裁定';
+  String get juryPartyOpenProgressButton => '查看陪審結果';
 
   @override
   String get juryPartyCaseMetricJurorsCaption => '陪審員招募';

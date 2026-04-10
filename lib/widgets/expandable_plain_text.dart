@@ -32,11 +32,11 @@ class _ExpandablePlainTextState extends State<ExpandablePlainText> {
   }
 
   bool _needsExpandToggle(
-    BuildContext context,
-    TextStyle effectiveStyle,
-    double maxWidth,
-    TextDirection direction,
-  ) {
+      BuildContext context,
+      TextStyle effectiveStyle,
+      double maxWidth,
+      TextDirection direction,
+      ) {
     final t = widget.text.trim();
     if (t.isEmpty) {
       return false;
@@ -92,7 +92,7 @@ class _ExpandablePlainTextState extends State<ExpandablePlainText> {
                 icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more, size: 20),
                 label: Text(_expanded ? widget.l.juryCollapse : widget.l.juryExpand),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColor.primary,
+                  foregroundColor: AppColor.title,
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
