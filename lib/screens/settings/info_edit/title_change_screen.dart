@@ -30,14 +30,12 @@ class TitleChangeScreen extends StatefulWidget {
 }
 
 class _TitleChangeScreenState extends State<TitleChangeScreen> {
-  bool showTitle = false;
   bool _isMale = false;
   final User _user = _getIt.get<User>();
 
   @override
   void initState() {
     _isMale = widget.initialValue;
-    showTitle = _user.showTitle;
     super.initState();
   }
 
@@ -70,7 +68,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                     path: '/api/user',
                     payload: {
                       'title_id': _isMale ? 1 : 2,
-                      'show_title': showTitle ? 1 : 0,
+                      'show_title': 1,
                     },
                   );
 
@@ -191,25 +189,6 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
                   ),
                 ),
               ],
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.all(8.0),
-            decoration: roundedBoxWithShadow,
-            child: SwitchListTile(
-              value: showTitle,
-              activeColor: AppColor.primary,
-              title: Text(
-                L10n.of(context)!.showTitle,
-                style: const TextStyle(
-                  fontSize: 14,
-                ),
-              ),
-              onChanged: (value) {
-                setState(() {
-                  showTitle = value;
-                });
-              },
             ),
           ),
         ],
