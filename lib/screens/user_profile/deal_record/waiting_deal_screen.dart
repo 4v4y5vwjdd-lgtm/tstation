@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view.dart';
+import 'package:screen_protector/screen_protector.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/meeting_status.dart';
@@ -27,6 +29,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/composes/order_meetup_section.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/popup_menu.dart';
@@ -78,9 +81,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
   final floatingButtonKey = GlobalKey();
   final User user = GetIt.instance.get<User>();
 
-  final _lockHours = 3;
+
   MeetingScheduleData? _meetingSchedule;
   bool _isLocked = false;
+  bool _isTimeArrived = false;
 
   final GlobalKey<OrderMeetupSectionState> _meetupKey =
       GlobalKey<OrderMeetupSectionState>();
@@ -340,6 +344,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
   @override
   void initState() {
+    _preventScreenshotOn();
     endTime = (widget.order.startTime!.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.paymentId;
@@ -364,7 +369,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     context.loaderOverlay.show();
     final conversation = await ChatConversation.getChatConversation(
         ownerId: widget.order.owner!.id,
-        applicantId: widget.partner.id,
+        applicantId: widget.order.finalApplicant!.id,
         dealId: widget.order.id,
         type: OrderType.deal.name);
     if (mounted) {
@@ -380,12 +385,30 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     }
   }
 
+  void _preventScreenshotOn()async{
+    if(Platform.isAndroid){
+      await ScreenProtector.protectDataLeakageOn();
+    }else if(Platform.isIOS){
+      await ScreenProtector.preventScreenshotOn();
+    }
+  }
+  void _preventScreenshotOff()async{
+    if(Platform.isAndroid){
+      await ScreenProtector.protectDataLeakageOff();
+    }else if(Platform.isIOS){
+      await ScreenProtector.preventScreenshotOff();
+    }
+  }
+
+
   @override
   void dispose() {
+    _preventScreenshotOff();
     controller.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -406,15 +429,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              /*Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context) {
-                  return widget.isOwner
-                      ? const PostDealRecordsScreen(tabIndex: 2)
-                      : widget.order.acceptStatusId == 21
-                          ? const DoDealRecordsScreen(tabIndex: 1)
-                          : const DoDealRecordsScreen(tabIndex: 2);
-                }),
-              );*/
               Navigator.of(context).pop();
             },
           ),
@@ -596,7 +610,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                                       ],
                                     )
                                   ],
-                                  if (widget.order.acceptStatusId == 21) ...[
+                                /*  if (widget.order.acceptStatusId == 21) ...[
                                     const SizedBox(
                                       height: 5,
                                     ),
@@ -609,7 +623,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                                         color: AppColor.secondary,
                                       ),
                                     )
-                                  ],
+                                  ],*/
                                   if (!widget.isOwner &&
                                       widget.order.acceptStatusId == 21) ...[
                                     DateTime.now().isBefore(
@@ -823,7 +837,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                         const SizedBox(
                           height: 10,
                         ),
-                        if (!widget.isOwner &&
+                        /*if (!widget.isOwner &&
                             widget.order.acceptStatusId != 22 &&
                             !_isLocked) ...[
                           Padding(
@@ -890,7 +904,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                               ],
                             ),
                           ),
-                        ],
+                        ],*/
                         if (!doerFinish)
                           OrderMeetupSection(
                             key: _meetupKey,
@@ -917,6 +931,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                                     );
                                   }
                                 : null,
+                            onTimeArrived: (isTimeArrived){
+                              setState(() {
+                                _isTimeArrived = isTimeArrived;
+                              });
+                            },
                           ),
                       ],
                     ),
@@ -924,154 +943,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                 ),
               ),
             ),
-            // Positioned(
-            //   key: floatingButtonKey,
-            //   bottom: 20,
-            //   child: SizedBox(
-            //     width: MediaQuery.of(context).size.width * 0.8,
-            //     child: widget.enableReminder
-            //         ? widget.isOwner
-            //             ? null
-            //             : FloatingActionButton.extended(
-            //                 // Disable scaling animation
-            //                 heroTag: null,
-            //                 elevation: 0,
-            //                 highlightElevation: 0,
-            //                 backgroundColor: AppColor.primary.withOpacity(0.7),
-            //                 shape: RoundedRectangleBorder(
-            //                     borderRadius: BorderRadius.circular(5)),
-            //                 label: Text(
-            //                   L10n.of(context)!.remindConfirm,
-            //                   style: const TextStyle(color: Colors.white),
-            //                 ),
-            //                 onPressed: () async {
-            //                   await Order.getDealById(
-            //                           context: context, ids: widget.order.id)
-            //                       .then((deal) async {
-            //                     if ((deal as Order).statusId == 14 &&
-            //                         deal.acceptStatusId == 22) {
-            //                       await Order.finishDealreminder(id: deal.id)
-            //                           .then(
-            //                         (res) => genericDialog(
-            //                           context: context,
-            //                           title: L10n.of(context)!.reminded,
-            //                           msg: res,
-            //                         ),
-            //                       );
-            //                     } else if (deal.acceptStatusId == 32) {
-            //                       NotCompleted? notCompleted =
-            //                           await Order.fetchNotCompleted(
-            //                               id: deal.id);
-            //                       if (!context.mounted) return;
-            //                       genericDialog(
-            //                         context: context,
-            //                         title: L10n.of(context)!.cannotRemind,
-            //                         msg: L10n.of(context)!.dealerNotComplete,
-            //                         buttonText: L10n.of(context)!.goToReply,
-            //                         onDismissed: () async {
-            //                           Navigator.of(context).pushReplacement(
-            //                             MaterialPageRoute(
-            //                               builder: (context) => ReplyScreen(
-            //                                 order: deal,
-            //                                 partner: deal.owner!,
-            //                                 payment: deal.payment,
-            //                                 isOwner: false,
-            //                                 notCompleted: notCompleted!,
-            //                               ),
-            //                             ),
-            //                           );
-            //                         },
-            //                       );
-            //                     } else if (deal.statusId == 15) {
-            //                       if (!context.mounted) return;
-            //                       genericDialog(
-            //                         context: context,
-            //                         title: L10n.of(context)!.cannotRemind,
-            //                         msg: L10n.of(context)!.dealerConfirmed,
-            //                         buttonText: L10n.of(context)!.goToReview,
-            //                         onDismissed: () async {
-            //                           Navigator.of(context).pushReplacement(
-            //                             MaterialPageRoute(
-            //                               builder: (context) => ReviewScreen(
-            //                                 order: deal,
-            //                                 partner: deal.owner!,
-            //                                 payment: deal.payment,
-            //                                 isOwner: false,
-            //                               ),
-            //                             ),
-            //                           );
-            //                         },
-            //                       );
-            //                     }
-            //                   });
-            //                 },
-            //               )
-            //         : widget.isOwner
-            //             ? FloatingActionButton.extended(
-            //                 // Disable scaling animation
-            //                 heroTag: null,
-            //                 elevation: 0,
-            //                 highlightElevation: 0,
-            //                 backgroundColor: AppColor.primary.withOpacity(0.7),
-            //                 shape: RoundedRectangleBorder(
-            //                     borderRadius: BorderRadius.circular(5)),
-            //                 label: Text(
-            //                   L10n.of(context)!.done,
-            //                   style: const TextStyle(
-            //                     color: Colors.white,
-            //                   ),
-            //                 ),
-            //                 onPressed: () async {
-            //                   final GlobalKey formKey = GlobalKey<FormState>();
-            //                   finishDealDialog(
-            //                     context: context,
-            //                     order: widget.order,
-            //                     partner: widget.order.finalApplicant!,
-            //                     formKey: formKey as GlobalKey<FormState>,
-            //                     controller: controller,
-            //                   );
-            //                 },
-            //               )
-            //             : CountdownTimer(
-            //                 endTime: endTime,
-            //                 onEnd: () {
-            //                   countdownEnded = true;
-            //                 },
-            //                 widgetBuilder: (context, time) =>
-            //                     FloatingActionButton.extended(
-            //                   // Disable scaling animation
-            //                   heroTag: null,
-            //                   elevation: 0,
-            //                   highlightElevation: 0,
-            //                   backgroundColor: time == null
-            //                       ? AppColor.primary
-            //                       : AppColor.paragraph.withOpacity(0.2),
-            //                   shape: RoundedRectangleBorder(
-            //                       borderRadius: BorderRadius.circular(5)),
-            //                   label: Text(
-            //                     time == null
-            //                         ? L10n.of(context)!.completeDeal
-            //                         : '${time.min == null ? '00' : time.min.toString().padLeft(2, '0')} : ${time.sec.toString().padLeft(2, '0')}',
-            //                     style: TextStyle(
-            //                       color: time == null
-            //                           ? Colors.white
-            //                           : AppColor.paragraph.withOpacity(0.5),
-            //                     ),
-            //                   ),
-            //                   onPressed: () async {
-            //                     if (time == null) {
-            //                       Navigator.of(context).push(
-            //                         MaterialPageRoute(
-            //                           builder: (context) =>
-            //                               DoerFinishScreen(id: widget.order.id),
-            //                         ),
-            //                       );
-            //                     }
-            //                   },
-            //                 ),
-            //               ),
-            //   ),
-            // ),
           ],
         ),
         bottomNavigationBar: _buildBottomStickyBar(),
@@ -1080,10 +951,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
   }
 
   Widget _buildBottomStickyBar() {
-    bool needsSchedule = _meetingSchedule == null ||
-        _meetingSchedule!.status == MeetingStatus.cancelled;
+    bool needsSchedule =  _isVerify;
 
-    String leftBtnText = '取消';
+    String leftBtnText = L10n.of(context)!.proposeCancelDeal;
     VoidCallback? leftBtnAction = _isLocked ? null : _handleCancelOrder;
 
 
@@ -1092,19 +962,28 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
     if (!needsSchedule) {
       if (widget.isOwner) {
-        rightBtnText = '預約時間';
-        rightBtnAction =
-            () async
-            {
-              await _meetupKey.currentState?.showDateTimePicker(context);};
+        rightBtnText = _meetingSchedule == null
+            ? L10n.of(context)!.setMeetingTime
+            :( _meetingSchedule!.modificationRemaining > 0)
+                ? L10n.of(context)!.modifyCancelMeeting
+                : L10n.of(context)!.cancelMeeting;
+        rightBtnAction = !_isTimeArrived && !_isLocked
+            ? () async {
+                if (_meetingSchedule!.modificationRemaining > 0) {
+                  await _meetupKey.currentState?.showDateTimePicker(context);
+                } else {
+                  await _meetupKey.currentState?.handleCancel(widget.isOwner);
+                }
+              }
+            : null;
       } else {
-        rightBtnText = '取消預約';
+        rightBtnText = L10n.of(context)!.cancelMeeting;
         rightBtnAction = _isLocked
             ? null
-            : () async=> await _meetupKey.currentState?.handleDoerCancel();
+            : () async=> await _meetupKey.currentState?.handleCancel(false);
       }
     } else {
-      rightBtnText = '確認完成';
+      rightBtnText = L10n.of(context)!.done;
 
       if (widget.isOwner) {
         rightBtnAction = ()async => _handleConfirmTask();
@@ -1134,54 +1013,40 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
         children: [
           Expanded(
             flex: 2,
-            child: OutlinedButton(
+            child: CustomDealButton(
+              text: leftBtnText,
               onPressed: leftBtnAction,
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(
-                    color: leftBtnAction == null
-                        ? Colors.grey.shade300
-                        : AppColor.paragraph),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-              ),
-              child: Text(leftBtnText,
-                  style: TextStyle(
-                      color: leftBtnAction == null
-                          ? Colors.grey
-                          : AppColor.paragraph)),
+              color:
+                  leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
+              isOutlined: false,
+              height: 40,
+              fontSize: 14,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
-            flex: 3,
-            child: ElevatedButton.icon(
-              onPressed: () => _toChat(),
-              icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: Text(L10n.of(context)!.contact),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColor.url,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-          ),
+            flex: 2,
+            child: CustomDealButton(
+                text: L10n.of(context)!.contact,
+                onPressed: () => _toChat(),
+                color: AppColor.primary,
+                isOutlined: false,
+                height: 40,
+                fontSize: 14,
+              )),
           const SizedBox(width: 8),
           Expanded(
             flex: 3,
-            child: ElevatedButton(
-              onPressed: rightBtnAction,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: rightBtnAction == null
-                    ? Colors.grey.shade400
-                    : AppColor.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-              ),
-              child: Text(rightBtnText),
-            ),
-          ),
+            child: CustomDealButton(
+                text: rightBtnText,
+                onPressed: rightBtnAction,
+                color: rightBtnAction != null
+                    ? AppColor.primary
+                    : AppColor.paragraph,
+                isOutlined: false,
+                height: 40,
+                fontSize: 14,
+              )),
         ],
       ),
     );
@@ -1198,16 +1063,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
       isOwner: widget.isOwner,
       notComplete: false,
     );
-  }
-
-// 處理右下角按鈕點擊
-  void _handleBottomRightAction(bool needsSchedule) {
-    if (needsSchedule) {
-      _meetupKey.currentState?.showDateTimePicker(context);
-    } else {
-      // 否則跳轉至完成頁面
-      _handleConfirmTask();
-    }
   }
 
 // 確認完成的跳轉邏輯
@@ -1299,7 +1154,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
       final schedule = await MeetingScheduleData.getMeetingSchedule(
           scheduleType: SCHEDULE_TYPE_DEAL, scheduleId: widget.order.id);
       if (!_canCancel(schedule)) {
-        AppToast.alert('无法取消');
+        AppToast.alert(L10n.of(context)!.cantCancel);
         setState(() {
           _meetingSchedule = schedule;
           _isLocked = _currentIsLocked;
@@ -1321,7 +1176,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
       final schedule = await MeetingScheduleData.getMeetingSchedule(
           scheduleType: SCHEDULE_TYPE_DEAL, scheduleId: widget.order.id);
       if (!_canCompleted(schedule)) {
-        AppToast.alert('无法完成订单, 请先完成面交验证');
+        AppToast.alert(L10n.of(context)!.cantCompletedOrderTip);
         setState(() {
           _meetingSchedule = schedule;
           _isLocked = _currentIsLocked;
@@ -1331,7 +1186,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
       return true;
     } catch (e, s) {
       getIt.get<Logger>().e(e, stackTrace: s);
-      AppToast.alert('错误, 请重试');
+      AppToast.alert(L10n.of(context)!.errorRetry);
       return false;
     } finally {
       if (mounted) context.loaderOverlay.hide();
@@ -1367,4 +1222,5 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
       });
     }
   }
+  int get _lockHours => int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ?? 2;
 }

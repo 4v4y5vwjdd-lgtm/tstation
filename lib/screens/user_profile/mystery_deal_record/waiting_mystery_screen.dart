@@ -976,13 +976,15 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   }
 
   void _onConcatTap() async {
+    bool isOwner = !widget.isApplicant;
     context.loaderOverlay.show();
     final conversation = await ChatConversation.getChatConversation(
-        ownerId: widget.order.owner!.id,
-        applicantId: widget.partner.id,
+        ownerId: isOwner ? user.id! : widget.partner.id,
+        applicantId: isOwner ? widget.partner.id : user.id!,
         dealId: widget.order.mysteryId,
         type: OrderType.mystery.name);
     if (mounted) {
+
       context.loaderOverlay.hide();
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => OrderChatScreen(

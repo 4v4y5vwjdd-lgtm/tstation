@@ -20,6 +20,9 @@ class MeetingScheduleData {
   final int doerCancelRemaining;
   final int doerCancelCount;
   final int doerCancelMax;
+  final int? cancelBy;
+  final int userId;
+  final int doerId;
 
   MeetingScheduleData({
     required this.id,
@@ -32,8 +35,12 @@ class MeetingScheduleData {
     required this.doerCancelRemaining,
     required this.doerCancelCount,
     required this.doerCancelMax,
+    required this.userId,
+    required this.doerId,
     this.partnerSelfie,
     this.confirmAt,
+    this.cancelBy,
+
   });
 
   factory MeetingScheduleData.fromJson(Map<String, dynamic> json) {
@@ -50,6 +57,9 @@ class MeetingScheduleData {
       doerCancelRemaining: json['doer_cancel_remaining'],
       doerCancelCount: json['doer_cancel_count'],
       doerCancelMax: json['doer_cancel_max'],
+      cancelBy: json['cancel_by'],
+      userId: json['user_id'],
+      doerId: json['doer_id']
     );
   }
 

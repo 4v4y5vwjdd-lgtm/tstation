@@ -15,8 +15,10 @@ import 'package:provider/provider.dart';
 import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
@@ -31,6 +33,7 @@ import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
@@ -460,25 +463,34 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                               order: order,
                               showBorder: true,
                               buttonsOnPressed: [
-                                    () {
-                                  if (canFinish) {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => DoerFinishScreen(id: order.id),
-                                      ),
-                                    );
-                                  } else {
-                                    return;
-                                  }
+                                    () async{
+                                      context.loaderOverlay.show();
+                                      final conversation = await ChatConversation.getChatConversation(
+                                          ownerId: order.owner!.id,
+                                          applicantId: order.finalApplicant!.id,
+                                          dealId: order.id,
+                                          type: OrderType.deal.name);
+                                      if (context.mounted) {
+                                        context.loaderOverlay.hide();
+                                        Navigator.of(context).push(MaterialPageRoute(
+                                            builder: (_) => OrderChatScreen(
+                                              conversationUuid: conversation?.uuid,
+                                              type: OrderType.deal,
+                                              dealId:order.id,
+                                              partner: order.owner!,
+                                              isOwner: false,
+                                            )));
+                                      }
                                 },
                               ],
                               buttonsTexts: [
-                                canFinish
+                                L10n.of(context)!.contact
+                                /*canFinish
                                     ? L10n.of(context)!.completeDeal
                                     : durationFormat(
                                   timeRemaining,
                                   TimeFormat.standard,
-                                ),
+                                ),*/
                               ],
                               buttonsColors: [
                                 canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
