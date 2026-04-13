@@ -4,7 +4,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-// import 'firebase_options.dart';
+import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -54,8 +54,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   final type = message.data['type'];
   // NotificationHandler.handle(message.data);
   if (type == NotificationHandler.TYPE_CHAT_MESSAGE) {
-     // PushNotificationService.showLocalNotification(message);
-     print('后台信息: ${message.data}');
+    // PushNotificationService.showLocalNotification(message);
+    print('后台信息: ${message.data}');
   }
 }
 // 定义高优先级通道
@@ -128,24 +128,24 @@ Future<void> main() async {
 
 
     // Initialize Firebase with auto-generated config
-    // await Firebase.initializeApp(
-    //   options: DefaultFirebaseOptions.currentPlatform,
-    // );
-    // RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-    // if (initialMessage != null) {
-    //   NotificationHandler.handle(initialMessage.data);
-    // }
-    //
-    // // await FirebaseAppCheck.instance.activate();
-    // if(!kIsWeb){
-    //   await FirebaseAppCheck.instance.activate(
-    //     androidProvider: AndroidProvider.playIntegrity, // Android security
-    //     appleProvider: AppleProvider.appAttest, // iOS security
-    //   );
-    // }
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      NotificationHandler.handle(initialMessage.data);
+    }
 
-    // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-    // await PushNotificationService.initialize();
+    // await FirebaseAppCheck.instance.activate();
+    if(!kIsWeb){
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: AndroidProvider.playIntegrity, // Android security
+        appleProvider: AppleProvider.appAttest, // iOS security
+      );
+    }
+
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    await PushNotificationService.initialize();
   }
 
   // /// Init Google Map
@@ -195,7 +195,7 @@ Future<void> initDeepLinks() async {
   }*/
 
   // Handle link when app is in warm state (front or background)
-    _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
+  _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
     handleDeepLink(uri);
   });
 }
@@ -250,13 +250,13 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         }),
 
 
-       updateLanguageLocale(),
+        updateLanguageLocale(),
 
 
-       fetchShortPages(),
+        fetchShortPages(),
 
         fetchPages(),
-            // 初始化用户
+        // 初始化用户
             () async {
           if (!mounted) return;
           await User.initialize(context);
@@ -348,7 +348,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     // 设置最新版本号
     SimpleVersionChecker.setServerVersion(version: Global.settings['app_version']);
   }
-  
+
   // 获取长协议名称
   Future<void> fetchPages()async{
     final res = await Api().post(path: 'api/settings/getPages', payload: {
@@ -441,7 +441,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     NotificationHandler.clearBadge();
     _connectivity.initialize();
     _connectivity.networkStream.listen(null);
-     initDeepLinks();
+    initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_)async {
       if (_initUri != null) {

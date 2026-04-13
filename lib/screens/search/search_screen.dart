@@ -385,9 +385,9 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildTypeSelector() {
     return Row(
       children: [
-        _typeButton(SearchType.deal, L10n.of(context)!.doDeal),
+        _typeButton(SearchType.deal, L10n.of(context)!.marketTabAcceptTime),
         const SizedBox(width: 8),
-        _typeButton(SearchType.service, L10n.of(context)!.buyService),
+        _typeButton(SearchType.service, L10n.of(context)!.marketTabBuyTime),
         const SizedBox(width: 8),
         _typeButton(SearchType.mystery, L10n.of(context)!.playMystery),
       ],

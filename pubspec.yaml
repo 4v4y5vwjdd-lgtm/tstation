@@ -78,6 +78,7 @@ dependencies:
   provider: ^6.0.5
   pull_to_refresh_flutter3: ^2.0.2
   requests: ^4.7.0
+  screen_protector: ^1.5.1
   share_plus: ^12.0.1
   slider_captcha: ^1.0.0
   sqflite: ^2.3.2

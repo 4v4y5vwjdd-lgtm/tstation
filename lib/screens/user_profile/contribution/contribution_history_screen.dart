@@ -30,33 +30,23 @@ const int bizTypeDealGoodReview  = 12; // 获得任务好评
 const int bizTypeMysteryReview   = 21; // 提交服务评价
 const int bizTypeMysteryGoodReview = 22; // 获得服务好评
 
-const int actionTypeIncome   = 1;
-const int actionTypeDebiting = 2;
-
 const int statusPending   = 0;
 const int statusCompleted = 1;
 
-// ── Tab 枚举 ───────────────────────────────────────────────────
-enum _Tab { all, mystery, deal, reviews }
+// ── Tab 枚举：全部 / 交易(deal+mystery) / 評價 / 獎勵(陪審員) ──
+enum _Tab { all, trade, review, reward }
 
 extension _TabX on _Tab {
   String label(BuildContext context) {
     switch (this) {
-      case _Tab.all:     return L10n.of(context)!.all;
-      case _Tab.mystery: return L10n.of(context)!.mystery;
-      case _Tab.deal:    return L10n.of(context)!.deal;
-      case _Tab.reviews:  return L10n.of(context)!.reviewBound;
-
-    }
-  }
-
-  dynamic get bizType {
-    switch (this) {
-      case _Tab.all:     return null;
-      case _Tab.mystery: return bizTypeMystery;
-      case _Tab.deal:    return bizTypeDeal;
-      case _Tab.reviews:  return [bizTypeDealReview, bizTypeDealGoodReview, bizTypeMysteryReview, bizTypeMysteryGoodReview];
-
+      case _Tab.all:
+        return L10n.of(context)!.all;
+      case _Tab.trade:
+        return L10n.of(context)!.cvHistoryTabTrade;
+      case _Tab.review:
+        return L10n.of(context)!.cvHistoryTabReview;
+      case _Tab.reward:
+        return L10n.of(context)!.cvHistoryTabReward;
     }
   }
 }
@@ -113,6 +103,25 @@ class _ContributionHistoryScreenState
 
   // ── 数据操作 ───────────────────────────────────────────────────
 
+  /// 與後端 `CVController`：`jury_reward_only` 時忽略 bizType。
+  dynamic _cvBizTypeForTab(_Tab tab) {
+    switch (tab) {
+      case _Tab.all:
+        return null;
+      case _Tab.trade:
+        return [bizTypeDeal, bizTypeMystery];
+      case _Tab.review:
+        return [
+          bizTypeDealReview,
+          bizTypeDealGoodReview,
+          bizTypeMysteryReview,
+          bizTypeMysteryGoodReview,
+        ];
+      case _Tab.reward:
+        return null;
+    }
+  }
+
   Future<void> _refresh() async {
     setState(() {
       _groups.clear();
@@ -130,9 +139,10 @@ class _ContributionHistoryScreenState
 
     try {
       final response = await CVModel.fetchList(
-        page:       _page,
+        page: _page,
         dateFilter: _dateFilter,
-        bizType:    _selectedTab.bizType,
+        bizType: _cvBizTypeForTab(_selectedTab),
+        juryRewardOnly: _selectedTab == _Tab.reward,
       );
 
       if (response != null) {
@@ -312,7 +322,7 @@ class _ContributionHistoryScreenState
               ),
               const SizedBox(width: 10),
               Text(
-                 currency.format(_user.cvBalance),
+                currency.format(_user.cvBalance),
                 style: const TextStyle(
                     fontWeight: FontWeight.w600, fontSize: 18),
               ),
@@ -353,7 +363,7 @@ class _ContributionHistoryScreenState
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          // Tab 芯片（全部 / 服务单 / 任务单）
+          // Tab 芯片（全部 / 交易 / 評價 / 獎勵）
           for (final tab in _Tab.values) ...[
             _buildTabChip(tab),
             const SizedBox(width: 5),

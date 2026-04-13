@@ -82,136 +82,136 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       ),
       body: SafeArea(
           child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-                child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 20),
-                  Text(
-                    L10n.of(context)!.registerUser,
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                  // 计划卡片容器
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      // 如果需要外层橙色边框可以取消下面注释
-                      // border: Border.all(color: Colors.orange.withOpacity(0.5), width: 2),
-                    ),
-                    child:_isLoaded
-                        ? Row(
-                      children: _plans.asMap().entries.map((entry) {
-                        int idx = entry.key;
-                        Plan plan = entry.value;
-                        return Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(left: idx == 0 ? 0 : 15),
-                            child: _buildCard(
-                                title: plan.type.get(AppLocalization.getCurrentLocale(context)),
-                                price: formatPrice(plan.price),
-                                index: idx,
-                                isLimited: plan.isLimit),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const SizedBox(height: 20),
+                          Text(
+                            L10n.of(context)!.registerUser,
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                            ),
                           ),
-                        );
-                      }).toList()) : const Center(child: CircularProgressIndicator()),), // 加载中显示圆圈,
-                  const SizedBox(height: 20),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        L10n.of(context)!.introducerPhone,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: Colors.black87,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      IntlPhoneField(
-                        dropdownIcon: Icon(
-                          Icons.arrow_drop_down,
-                          color: AppColor.primary,
-                        ),
-                        autofocus: false,
-                        invalidNumberMessage:
-                            L10n.of(context)!.invalidPhoneNumber,
-                        initialCountryCode: AppLocalization.defaultCountry.code,
-                        countries: AppLocalization.supportedCountries,
-                        pickerDialogStyle: PickerDialogStyle(
-                          searchFieldInputDecoration: InputDecoration(
-                            hintText: L10n.of(context)!.searchCountry,
+                          const SizedBox(height: 40),
+                          // 计划卡片容器
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              // 如果需要外层橙色边框可以取消下面注释
+                              // border: Border.all(color: Colors.orange.withOpacity(0.5), width: 2),
+                            ),
+                            child:_isLoaded
+                                ? Row(
+                                children: _plans.asMap().entries.map((entry) {
+                                  int idx = entry.key;
+                                  Plan plan = entry.value;
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(left: idx == 0 ? 0 : 15),
+                                      child: _buildCard(
+                                          title: plan.type.get(AppLocalization.getCurrentLocale(context)),
+                                          price: formatPrice(plan.price),
+                                          index: idx,
+                                          isLimited: plan.isLimit),
+                                    ),
+                                  );
+                                }).toList()) : const Center(child: CircularProgressIndicator()),), // 加载中显示圆圈,
+                          const SizedBox(height: 20),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                L10n.of(context)!.introducerPhone,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: Colors.black87,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              IntlPhoneField(
+                                dropdownIcon: Icon(
+                                  Icons.arrow_drop_down,
+                                  color: AppColor.primary,
+                                ),
+                                autofocus: false,
+                                invalidNumberMessage:
+                                L10n.of(context)!.invalidPhoneNumber,
+                                initialCountryCode: AppLocalization.defaultCountry.code,
+                                countries: AppLocalization.supportedCountries,
+                                pickerDialogStyle: PickerDialogStyle(
+                                  searchFieldInputDecoration: InputDecoration(
+                                    hintText: L10n.of(context)!.searchCountry,
+                                  ),
+                                ),
+                                languageCode: AppLocalization.currentLanguageCode,
+                                decoration: UlDealInputDecoration(
+                                  counterText: '',
+                                  label: Text(L10n.of(context)!.phoneNumber),
+                                  errorText: errorMsg?['phone'],
+                                  contentPadding: const EdgeInsets.only(bottom: 16.0),
+                                ),
+                                onChanged: (phone) {
+                                  setState(() {
+                                    _phoneNumber = phone;
+                                    errorMsg?['phone'] = null;
+                                  });
+                                },
+                                onCountryChanged: (country) {
+                                  _phoneNumber = PhoneNumber(
+                                    countryISOCode: country.code,
+                                    countryCode: country.dialCode,
+                                    number: _phoneNumber.number,
+                                  );
+                                },
+                              ),
+                            ],
                           ),
-                        ),
-                        languageCode: AppLocalization.currentLanguageCode,
-                        decoration: UlDealInputDecoration(
-                          counterText: '',
-                          label: Text(L10n.of(context)!.phoneNumber),
-                          errorText: errorMsg?['phone'],
-                          contentPadding: const EdgeInsets.only(bottom: 16.0),
-                        ),
-                        onChanged: (phone) {
-                          setState(() {
-                            _phoneNumber = phone;
-                            errorMsg?['phone'] = null;
-                          });
-                        },
-                        onCountryChanged: (country) {
-                          _phoneNumber = PhoneNumber(
-                            countryISOCode: country.code,
-                            countryCode: country.dialCode,
-                            number: _phoneNumber.number,
-                          );
-                        },
+                          // const Spacer(),
+                        ],
                       ),
-                    ],
-                  ),
-                  // const Spacer(),
-                ],
-              ),
-            )),
-            SizedBox(
-              height: 50,
-            ),
-            // 提交按钮
-            SizedBox(
-              width: double.infinity,
-              height: 55,
-              child: ElevatedButton(
-                onPressed: () {
-                  String selectedPlan = _selectPlan.type.get(AppLocalization.currentLocale!);
-                  String price = _selectPlan.price.toString();
+                    )),
+                SizedBox(
+                  height: 50,
+                ),
+                // 提交按钮
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      String selectedPlan = _selectPlan.type.get(AppLocalization.currentLocale!);
+                      String price = _selectPlan.price.toString();
 
-                  _showPaymentSelection(context, selectedPlan, price);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                      _showPaymentSelection(context, selectedPlan, price);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      L10n.of(context)!.tabled,
+                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    ),
                   ),
                 ),
-                child: Text(
-                  L10n.of(context)!.tabled,
-                  style: TextStyle(color: Colors.white, fontSize: 18),
-                ),
-              ),
+                const SizedBox(
+                  height: 50,
+                )
+              ],
             ),
-            const SizedBox(
-              height: 50,
-            )
-          ],
-        ),
-      )),
+          )),
     );
   }
 
@@ -385,6 +385,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     );
   }
 
+  /// 注册支付会话数据；服务端根据 [referral_country] / [referral_number] 匹配介绍人并写入 `users.referral_id`。
+  /// 若将来需要客户端直传介绍人主键，可额外加入 `referral_id`（与后端约定一致即可）。
   Map<String, dynamic> buildRegisterData() {
     String countryCode = _phoneNumber.countryCode;
     String number = _phoneNumber.number;
@@ -476,7 +478,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // context.loaderOverlay.show();
       final response =
-          await Api().post(path: '/api/${payment.path}', payload: registerData);
+      await Api().post(path: '/api/${payment.path}', payload: registerData);
 // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       if (response?.success ?? false) {
@@ -559,8 +561,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
 
       Map<String, dynamic>? res = await UnipayApi.createPayData(
-        paymentURL: payment.path.toString(),
-        payload: registerData
+          paymentURL: payment.path.toString(),
+          payload: registerData
       );
       /*String? data = '{"miniuser":"2019010762862511","msgType":"trade.appPreOrder","package":"Sign=ALI",'
                         '"minipath":"pages\/appPay\/index\/index",'
@@ -671,7 +673,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                   builder: (context) => const RegisterPwdScreen()),
-              (route) => false,
+                  (route) => false,
             );
           }
         } else {

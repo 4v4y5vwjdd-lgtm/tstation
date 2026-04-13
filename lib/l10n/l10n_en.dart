@@ -421,6 +421,12 @@ class L10nEn extends L10n {
   String get doDeal => 'Do Deal';
 
   @override
+  String get marketTabAcceptTime => 'Accept time';
+
+  @override
+  String get marketTabBuyTime => 'Buy time';
+
+  @override
   String get personalInformation => 'Personal Information';
 
   @override
@@ -1981,6 +1987,9 @@ class L10nEn extends L10n {
   String get membershipReg => 'Membership registration';
 
   @override
+  String get cvBizJuryReward => 'Jury reward';
+
+  @override
   String get postSuccess => 'Post Success';
 
   @override
@@ -2467,6 +2476,15 @@ class L10nEn extends L10n {
   String get reviewBound => 'evaluation reward';
 
   @override
+  String get cvHistoryTabTrade => 'Trade';
+
+  @override
+  String get cvHistoryTabReview => 'Reviews';
+
+  @override
+  String get cvHistoryTabReward => 'Rewards';
+
+  @override
   String get goodReviewBound => 'Praise Reward';
 
   @override
@@ -2476,10 +2494,19 @@ class L10nEn extends L10n {
   String get disputeThisOrder => 'Dispute this order (jury)';
 
   @override
-  String get juryDisputeConfirmTitle => 'Start jury dispute?';
+  String get juryDisputeConfirmTitle => 'Start jury ruling';
 
   @override
-  String get juryDisputeConfirmMsg => 'Random users will be invited as jurors to review and vote. ';
+  String get juryDisputeConfirmMsg => 'You are about to enter the jury ruling process. This dispute will be decided by juror vote. Once a result is issued, it is final and cannot be challenged or withdrawn.';
+
+  @override
+  String get juryEscalationSectionTitle => 'Still deadlocked?';
+
+  @override
+  String get juryEscalationSectionHint => 'If you cannot resolve the dispute yourselves, you may request a jury decision. The platform will randomly select five jurors to review the case and deliver a verdict, in a fair and impartial process. Your identities are not disclosed to jurors and related information is kept strictly confidential.';
+
+  @override
+  String get juryEscalationActionLabel => 'Request jury ruling';
 
   @override
   String get juryStatusRecruiting => 'Recruiting jurors';
@@ -2497,6 +2524,14 @@ class L10nEn extends L10n {
   String get juryResultApplicantWins => 'Majority: doer wins';
 
   @override
+  String juryCvRewardCongrats(int points) {
+    return 'Congratulations! Your vote matched the ruling. You earned $points contribution points.';
+  }
+
+  @override
+  String get juryCvRewardVoteMismatch => 'Your vote did not match the winning side. You will not receive contribution points for this case.';
+
+  @override
   String get juryVoteDealer => 'Publisher should win';
 
   @override
@@ -2506,15 +2541,86 @@ class L10nEn extends L10n {
   String get juryVoteSubmit => 'Submit vote';
 
   @override
-  String juryDeadline(String time) {
-    return 'Deadline: $time';
+  String get juryVoted => 'You have voted';
+
+  @override
+  String get juryWaitingVoteResult => 'Waiting for voting results';
+
+  @override
+  String get jurySectionTaskData => 'Task details';
+
+  @override
+  String get juryTaskTitleLabel => 'Title:';
+
+  @override
+  String get juryTaskDescLabel => 'Description:';
+
+  @override
+  String get jurySectionCompletionHeading => 'Completion proof';
+
+  @override
+  String get juryCompletionPhotosLabel => 'Photos';
+
+  @override
+  String get juryCompletionDescLabel => 'Completion notes';
+
+  @override
+  String get jurySectionTimelineHeading => 'Dispute timeline';
+
+  @override
+  String get juryVoteCountdownIntro => 'Please vote within the time limit. After it expires, this jury duty is treated as forfeited.';
+
+  @override
+  String juryVoteCountdownLine(String time) {
+    return 'Countdown: $time';
   }
 
   @override
-  String get juryOpenFailed => 'Could not open jury dispute';
+  String get juryVoteDeadlinePassed => 'The voting deadline has passed. You can no longer submit your vote.';
 
   @override
-  String get juryCaseTitle => 'Jury dispute';
+  String get juryExpand => 'Show more';
+
+  @override
+  String get juryCollapse => 'Show less';
+
+  @override
+  String get juryVoteConfirmTitle => 'Confirm vote';
+
+  @override
+  String juryVoteConfirmBody(String party) {
+    return 'You chose 【$party】 to win. You cannot change this after submitting. Continue?';
+  }
+
+  @override
+  String get juryVoteConfirmButton => 'Confirm';
+
+  @override
+  String get juryVoteReasonLabel => 'Reason for vote';
+
+  @override
+  String get juryVoteReasonHint => 'Required: 20–100 characters';
+
+  @override
+  String get juryVoteReasonTooShort => 'Reason must be at least 20 characters';
+
+  @override
+  String get juryVoteReasonTooLong => 'Reason must be at most 100 characters';
+
+  @override
+  String get juryCaseTitle => 'Jury case';
+
+  @override
+  String get juryPartyCaseAppBarTitle => 'Jury progress';
+
+  @override
+  String get juryPartyOpenProgressButton => 'View jury result';
+
+  @override
+  String get juryPartyCaseMetricJurorsCaption => 'Juror recruitment';
+
+  @override
+  String get juryPartyCaseMetricVotesCaption => 'Voting progress';
 
   @override
   String juryCaseCompletedAt(String time) {
@@ -2525,14 +2631,33 @@ class L10nEn extends L10n {
   String get juryInviteActionTitle => 'Juror invitation';
 
   @override
-  String get juryInviteRewardLine => 'You can earn 100 contribution points after a valid vote.';
+  String juryInviteCaseNo(String caseNo) {
+    return 'Case no.: $caseNo';
+  }
 
   @override
-  String get juryInviteQuestion => 'Would you like to serve as a juror for this case?';
+  String juryInviteBodyLine1(int points) {
+    return 'You must review the case fairly and objectively. If your vote matches the winning side, you will earn $points contribution points.';
+  }
 
   @override
-  String juryInviteRespondBy(String time) {
-    return 'Please choose Accept or Decline before: $time';
+  String get juryInviteRewardRulesTitle => 'Contribution point rules:';
+
+  @override
+  String get juryInviteRewardRulesBody => 'To discourage random voting, only jurors whose vote matches the final winning side receive contribution points.';
+
+  @override
+  String get juryInviteBodyLine2 => 'Please confirm whether you will take part in this jury before the countdown ends.';
+
+  @override
+  String get juryInviteExampleCaption => 'Example:';
+
+  @override
+  String get juryInviteExampleBody => 'Five jurors vote: 3 for Party A and 2 for Party B; Party A wins. Only the three jurors who voted for Party A receive contribution points.';
+
+  @override
+  String juryInviteCountdown(String time) {
+    return 'Countdown: $time';
   }
 
   @override
@@ -2545,10 +2670,31 @@ class L10nEn extends L10n {
   String get juryInviteBadNotice => 'Invalid invitation data';
 
   @override
+  String get juryInviteAlreadyResponded => 'You have already responded to this jury invitation.';
+
+  @override
+  String get juryInviteExpired => 'This jury invitation has expired.';
+
+  @override
+  String get juryInviteDeclined => 'Declined';
+
+  @override
   String get juryCaseAlreadyOpenNavigate => 'A jury case is already in progress. Opening it for you.';
 
   @override
-  String get juryPartyCaseIntro => 'Jurors are invited at random. As a party you do not vote; results appear here when the case closes.';
+  String get juryPartyCaseIntro => 'Jurors vote fairly and impartially. Both parties\' identities are hidden and all information is kept strictly confidential.';
+
+  @override
+  String get juryPartyCaseDisputedItemsCaption => 'Disputed items';
+
+  @override
+  String get juryPartyCaseTaskTitleCaption => 'Task title:';
+
+  @override
+  String get juryPartyCaseApplicationContentCaption => 'Application note (filled when accepting)';
+
+  @override
+  String get juryPartyCaseApplicationRequireCaption => 'Extra requirements (when accepting)';
 
   @override
   String juryPartyProgressRecruiting(int accepted, int target, int pending) {
@@ -2561,8 +2707,22 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
+  String get juryRoleDealerShort => 'Publisher';
 
   @override
-  String get meetingCancelTip => 'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.';
+  String get juryRoleApplicantShort => 'Doer';
+
+  @override
+  String get juryRolePartyShort => 'Party';
+
+  @override
+  String juryEvidenceTimelineLine(String role, String time) {
+    return '$role · $time';
+  }
+
+  @override
+  String get juryEvidenceNoTimeline => 'No negotiation entries on file.';
+
+  @override
+  String get juryEvidenceNoCompletionExtras => 'No completion photos or remarks on file.';
 }

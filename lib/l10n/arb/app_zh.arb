@@ -144,6 +144,8 @@
   "currentlyNoRecord": "暂时没有任何记录",
   "postDeal": "发任务",
   "doDeal": "接任务",
+  "marketTabAcceptTime": "接时间",
+  "marketTabBuyTime": "买时间",
   "personalInformation": "个人资料",
   "privacy": "账号与安全",
   "oldPwd": "现有密码",
@@ -690,6 +692,7 @@
   "mysteryTran": "盲盒交易",
   "dealTran": "任务交易",
   "membershipReg": "会员注册",
+  "cvBizJuryReward": "陪审奖励",
   "postSuccess": "发布成功",
   "postFailed": "发布失败",
   "saveSuccess": "保存成功",
@@ -841,29 +844,74 @@
   "cv": "贡献值",
   "totalCv": "看总贡献值",
   "reviewBound": "评价奖励",
+  "cvHistoryTabTrade": "交易",
+  "cvHistoryTabReview": "评价",
+  "cvHistoryTabReward": "奖励",
   "goodReviewBound": "好评奖励",
   "verifyTip": "为了保障交易安全，请先完成身份认证。",
   "disputeThisOrder": "对此订单有争议",
-  "juryDisputeConfirmTitle": "启动陪审员争议？",
-  "juryDisputeConfirmMsg": "系统将随机邀请用户担任陪审员审议及投票。",
+  "juryDisputeConfirmTitle": "启动陪审团裁决",
+  "juryDisputeConfirmMsg": "即将进入陪审裁决程序，本争议将交由陪审员投票判定，结果一经产生即为最终裁定，不得异议或撤销。",
+  "juryEscalationSectionTitle": "仍无法协商一致？",
+  "juryEscalationSectionHint": "若双方争议未能自行解决，可申请陪审团裁决。平台将随机抽取五位陪审员审理案件并作出判决，全程公平公正。双方身份不会披露予陪审员，相关资料亦严格保密。",
+  "juryEscalationActionLabel": "申请陪审裁决",
   "juryStatusRecruiting": "招募陪审员中",
   "juryStatusVoting": "投票进行中",
   "juryStatusClosed": "已结案",
   "juryResultDealerWins": "多数裁定：发布方胜",
   "juryResultApplicantWins": "多数裁定：接单方胜",
+  "juryCvRewardCongrats": "恭喜您！您的投票与裁定一致，获得 {points} 贡献值。",
+  "@juryCvRewardCongrats": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "juryCvRewardVoteMismatch": "投票结果与胜诉方未能一致，此次无法获得贡献值。",
   "juryVoteDealer": "裁定发布方胜",
   "juryVoteApplicant": "裁定接单方胜",
   "juryVoteSubmit": "提交投票",
-  "juryDeadline": "截止：{time}",
-  "@juryDeadline": {
+  "juryVoted": "您已投票",
+  "juryWaitingVoteResult": "等待投票结果中",
+  "jurySectionTaskData": "任务资料",
+  "juryTaskTitleLabel": "任务标题：",
+  "juryTaskDescLabel": "任务描述：",
+  "jurySectionCompletionHeading": "完成凭证",
+  "juryCompletionPhotosLabel": "相片",
+  "juryCompletionDescLabel": "完成描述",
+  "jurySectionTimelineHeading": "争议协商时间线",
+  "juryVoteCountdownIntro": "请于限时内投票，逾期视为自动放弃本次陪审。",
+  "juryVoteCountdownLine": "倒数：{time}",
+  "@juryVoteCountdownLine": {
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
-  "juryOpenFailed": "无法启动陪审争议",
-  "juryCaseTitle": "陪审员争议",
+  "juryVoteDeadlinePassed": "投票时限已过，无法再提交投票。",
+  "juryExpand": "展开",
+  "juryCollapse": "收起",
+  "juryVoteConfirmTitle": "确认投票",
+  "juryVoteConfirmBody": "您已选择【{party}】方胜诉，提交后无法修改，是否确认？",
+  "@juryVoteConfirmBody": {
+    "placeholders": {
+      "party": {
+        "type": "String"
+      }
+    }
+  },
+  "juryVoteConfirmButton": "确认",
+  "juryVoteReasonLabel": "投票理由",
+  "juryVoteReasonHint": "请填写 20–100 字（必填）",
+  "juryVoteReasonTooShort": "投票理由须至少 20 字",
+  "juryVoteReasonTooLong": "投票理由不可超过 100 字",
+  "juryCaseTitle": "陪审案件",
+  "juryPartyCaseAppBarTitle": "陪审进度",
+  "juryPartyOpenProgressButton": "查看陪审结果",
+  "juryPartyCaseMetricJurorsCaption": "陪审员招募",
+  "juryPartyCaseMetricVotesCaption": "投票进度",
   "juryCaseCompletedAt": "案件完成时间：{time}",
   "@juryCaseCompletedAt": {
     "placeholders": {
@@ -873,10 +921,29 @@
     }
   },
   "juryInviteActionTitle": "陪审员邀请",
-  "juryInviteRewardLine": "完成有效投票后可获得 100 贡献值奖励。",
-  "juryInviteQuestion": "您是否愿意担任本次陪审员？",
-  "juryInviteRespondBy": "请于以下时限内选择「接受」或「不接受」：{time}",
-  "@juryInviteRespondBy": {
+  "juryInviteCaseNo": "案件编号：{caseNo}",
+  "@juryInviteCaseNo": {
+    "placeholders": {
+      "caseNo": {
+        "type": "String"
+      }
+    }
+  },
+  "juryInviteBodyLine1": "必须要公正客观态度审阅案件，投票与最终胜诉方一致即可获得{points}贡献值。",
+  "@juryInviteBodyLine1": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "juryInviteRewardRulesTitle": "贡献值发放规则：",
+  "juryInviteRewardRulesBody": "为杜绝随意投票，仅投票结果与最终胜诉方一致的陪审员，方可获得贡献值奖励。",
+  "juryInviteBodyLine2": "请于倒数时限内确认是否参与本次陪审。",
+  "juryInviteExampleCaption": "举例说明：",
+  "juryInviteExampleBody": "5位陪审员投票，3票投甲方、2票投乙方，由甲方胜诉。只有投甲方的3位陪审员可获得贡献值。",
+  "juryInviteCountdown": "倒数计时：{time}",
+  "@juryInviteCountdown": {
     "placeholders": {
       "time": {
         "type": "String"
@@ -884,10 +951,17 @@
     }
   },
   "juryInviteAccept": "接受",
-  "juryInviteDecline": "不接受",
+  "juryInviteDecline": "拒绝",
   "juryInviteBadNotice": "无法解析邀请信息",
+  "juryInviteAlreadyResponded": "您已回复过此陪审邀请，无需再次操作。",
+  "juryInviteExpired": "该陪审邀请已过期。",
+  "juryInviteDeclined": "已拒绝",
   "juryCaseAlreadyOpenNavigate": "已有进行中的陪审案件，已为您打开",
-  "juryPartyCaseIntro": "陪审员由系统随机邀请。当事人不参与投票，结案后在此查看结果。",
+  "juryPartyCaseIntro": "陪审员将秉持公平公正原则进行投票，双方身份均会隐藏，所有资料严格保密。",
+  "juryPartyCaseDisputedItemsCaption": "争议项目",
+  "juryPartyCaseTaskTitleCaption": "任务标题：",
+  "juryPartyCaseApplicationContentCaption": "申请说明（接单时填写）",
+  "juryPartyCaseApplicationRequireCaption": "附加要求（接单时填写）",
   "juryPartyProgressRecruiting": "已接受陪审员：{accepted} / {target} · 待回复邀请：{pending}",
   "@juryPartyProgressRecruiting": {
     "placeholders": {
@@ -903,6 +977,16 @@
       "target": {"type": "int"}
     }
   },
-  "meetingTip": "若为面交请买家设定见面时间，平台保障双方安全。到约定见面时间，系统会自动显示对方近照及验证码，供双方核对身份。",
-  "meetingCancelTip": "仅有两次取消预约机会，与可更改预约时间的次数一致。"
+  "juryRoleDealerShort": "发单方",
+  "juryRoleApplicantShort": "接单方",
+  "juryRolePartyShort": "一方",
+  "juryEvidenceTimelineLine": "{role} · {time}",
+  "@juryEvidenceTimelineLine": {
+    "placeholders": {
+      "role": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "juryEvidenceNoTimeline": "暂无协商记录。",
+  "juryEvidenceNoCompletionExtras": "暂无完成图片或说明。"
 }
