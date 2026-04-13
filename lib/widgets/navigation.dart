@@ -32,6 +32,7 @@ import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
+import '../utils/action_guard_mixin.dart';
 import '../utils/compliance_dialog.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
@@ -104,9 +105,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   DateTime? currentBackPressTime;
   final User _user = _getIt.get<User>();
   Map<String, dynamic> currentCountry = AppLocalization.countries!
-          .where((country) =>
-              country['code'] == AppLocalization.currentCountryCode)
-          .firstOrNull ??
+      .where((country) =>
+  country['code'] == AppLocalization.currentCountryCode)
+      .firstOrNull ??
       AppLocalization.countries?.first;
   List<PopupMenuEntry> popupMenuItems = [];
 
@@ -166,24 +167,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         PopupMenuItem(
           value: 0,
           onTap: () async {
-            await _user.updateUserStatus();
-            if (!mounted) return;
-            if (!_user.active) {
-              genericDialog(
-                context: context,
-                title: L10n.of(context)!.cannotCreate,
-                msg: L10n.of(context)!.inactiveUser,
-              );
-              return;
-            }
-            if (!_user.canPost) {
-              genericDialog(
-                  context: context,
-                  title: L10n.of(context)!.cantPostTitle,
-                  msg: L10n.of(context)!.cantPostTip);
-              return;
-            }
-            ComplianceDialog.show(context, onConfirm: ()async{
+            await runGuardedPost(context, () async {
               await Api().get(
                 path: '/api/order/check-limit',
                 queries: {
@@ -236,7 +220,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               MaterialPageRoute(
                 builder: (context) => const DealAppLayout(index: 4),
               ),
-              (route) => false,
+                  (route) => false,
             );
           } else {
             Navigator.of(context).push(
@@ -347,7 +331,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 MaterialPageRoute(
                   builder: (context) => const DealAppLayout(index: 0),
                 ),
-                (route) => false,
+                    (route) => false,
               );
               context.loaderOverlay.hide();
             });
@@ -467,7 +451,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               transitionDuration: Duration.zero,
               reverseTransitionDuration: Duration.zero,
             ),
-            (route) => false,
+                (route) => false,
           );
           return true;
         } else {
@@ -494,13 +478,13 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         floatingActionButton: keyboardIsOpened
             ? Container()
             : SizedBox(
-                height: 50,
-                width: 50,
-                child: FittedBox(
-                  child: FloatingActionButton(
-                    heroTag: null,
-                    onPressed: () async {
-                      /*if (!_user.isLoggedIn) {
+          height: 50,
+          width: 50,
+          child: FittedBox(
+            child: FloatingActionButton(
+              heroTag: null,
+              onPressed: () async {
+                /*if (!_user.isLoggedIn) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => const AuthenticationScreen(),
@@ -545,30 +529,30 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           });
                         });
                       }*/
-                      final query = SearchQuery(
-                        sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
-                      );
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => SearchResultScreen(query: query),
-                        ),
-                      );
-                    },
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    child: Image.asset(
-                      dotenv.env['APP_ICON']!,
-                      width: 18,
-                      height: 18,
-                      errorBuilder: (context, error, stackTrace) => Image.asset(
-                        'assets/images/icon_108x108.png',
-                        width: 50,
-                        height: 50,
-                      ),
-                    ),
+                final query = SearchQuery(
+                  sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
+                );
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => SearchResultScreen(query: query),
                   ),
+                );
+              },
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              child: Image.asset(
+                dotenv.env['APP_ICON']!,
+                width: 18,
+                height: 18,
+                errorBuilder: (context, error, stackTrace) => Image.asset(
+                  'assets/images/icon_108x108.png',
+                  width: 50,
+                  height: 50,
                 ),
               ),
+            ),
+          ),
+        ),
         floatingActionButtonLocation: const FixedCenterDocked(offset: 25),
         // body: pages[_currentIndex],
         body: IndexedStack(
@@ -782,7 +766,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           // );
           break;
         case 2:
-          /*await _user.updateUserStatus();
+        /*await _user.updateUserStatus();
           if (!mounted) return;
           if (!_user.active) {
             genericDialog(
@@ -832,8 +816,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   Future<void> _checkAppVersion() async {
     try {
       final res = await Future.wait([
-          _getForceUpdate(),
-          SimpleVersionChecker.isUpdateAvailable()
+        _getForceUpdate(),
+        SimpleVersionChecker.isUpdateAvailable()
       ]);
       bool needsUpdate = res[1] as bool;
       bool forceUpdate = res[1] ?? true;

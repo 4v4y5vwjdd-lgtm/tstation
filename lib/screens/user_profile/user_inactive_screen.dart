@@ -14,18 +14,37 @@ import '../../utils/dialog.dart';
 import '../../widgets/layout_box.dart';
 import '../../widgets/navigation.dart';
 
+Map<String, dynamic> _normalizeDeclined(dynamic declined, {String? fallbackMessage}) {
+  if (declined is Map) {
+    final m = Map<String, dynamic>.from(declined);
+    final rawReason = m['reason'];
+    m['reason'] = rawReason is List ? List<dynamic>.from(rawReason) : <dynamic>[];
+    final c = m['comment'];
+    m['comment'] = c != null ? c.toString() : (fallbackMessage ?? '');
+    return m;
+  }
+  return {
+    'reason': <dynamic>[],
+    'comment': fallbackMessage ?? '',
+  };
+}
+
 // When user is deactivated or banned
 class UserInactiveScreen extends StatelessWidget {
-  final Map<String, dynamic> details;
+  /// 后端可能给 `null`（无 user_declined 记录）；在 [build] 内归一化，调用方无需再包一层。
+  final dynamic details;
+  final String? fallbackMessage;
   final bool? cantLogin;
   const UserInactiveScreen({
     super.key,
     required this.details,
+    this.fallbackMessage,
     this.cantLogin,
   });
 
   @override
   Widget build(BuildContext context) {
+    final d = _normalizeDeclined(details, fallbackMessage: fallbackMessage);
     final User user = GetIt.instance.get<User>();
     final banned = (cantLogin ?? false) || user.banned;
     return CustomWillPopScope(
@@ -39,11 +58,11 @@ class UserInactiveScreen extends StatelessWidget {
           leading: banned
               ? Container()
               : IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_ios,
-                  ),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
+            icon: const Icon(
+              Icons.arrow_back_ios,
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
           title:  Text(
             L10n.of(context)!.reviewAccount,
             style: TextStyle(
@@ -96,7 +115,7 @@ class UserInactiveScreen extends StatelessWidget {
                                         fontSize: 14,
                                       ),
                                     ),
-                                    for (var r in details['reason'])
+                                    for (var r in d['reason'])
                                       Container(
                                         margin: const EdgeInsets.only(right: 5),
                                         child: Text(
@@ -125,7 +144,7 @@ class UserInactiveScreen extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: details['comment'],
+                                  text: d['comment'],
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,
@@ -187,7 +206,7 @@ class UserInactiveScreen extends StatelessWidget {
                             MaterialPageRoute(
                               builder: (context) => const DealAppLayout(index: 0),
                             ),
-                            (route) => false,
+                                (route) => false,
                           );
                         } else {
                           Navigator.of(context).pop();

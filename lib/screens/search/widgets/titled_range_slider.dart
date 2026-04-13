@@ -5,15 +5,16 @@ import '../../../styles/color.dart';
 /// Price range slider
 class TitledRangeSlider extends StatefulWidget {
   const TitledRangeSlider(
-    this.range, {
-    super.key,
-    this.division,
-    this.title,
-    this.textDisplay = true,
-    this.lowerCap,
-    this.upperCap,
-    this.onChanged,
-  });
+      this.range, {
+        super.key,
+        this.division,
+        this.title,
+        this.textDisplay = true,
+        this.lowerCap,
+        this.upperCap,
+        this.sliderMin = 0.0,
+        this.onChanged,
+      });
 
   final RangeValues range;
   final int? division;
@@ -21,6 +22,8 @@ class TitledRangeSlider extends StatefulWidget {
   final bool textDisplay;
   final double? lowerCap;
   final double? upperCap;
+  /// [RangeSlider.min]，默认 0（价格条与年龄条均为 0 起）。
+  final double sliderMin;
   final void Function(RangeValues range)? onChanged;
 
   @override
@@ -70,6 +73,7 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
             ),
           ),
         RangeSlider(
+          min: widget.sliderMin,
           values: _priceRange,
           max: widget.range.end,
           divisions: widget.division,

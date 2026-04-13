@@ -4698,6 +4698,24 @@ abstract class L10n {
   /// **'gender'**
   String get gender;
 
+  /// No description provided for @searchPublisherGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Poster gender'**
+  String get searchPublisherGender;
+
+  /// No description provided for @searchPublisherAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Poster age'**
+  String get searchPublisherAge;
+
+  /// No description provided for @searchGenderAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get searchGenderAny;
+
   /// No description provided for @userVerifyConfirmed.
   ///
   /// In en, this message translates to:

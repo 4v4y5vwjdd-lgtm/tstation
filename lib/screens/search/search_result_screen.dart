@@ -123,6 +123,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
     if (_query.radius != null && _query.radius! > 0) count += 1;
     if (_query.priceRange != null) count += 1;
     if (_query.tags != null && _query.tags!.isNotEmpty) count += 1;
+    if (_query.publisherTitleId != null) count += 1;
+    if (_query.publisherAgeRange != null) count += 1;
     return count;
   }
 

@@ -155,17 +155,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             errorText: errorMsg?['password'],
                             label: Text(L10n.of(context)!.pwd),
                             suffixIconColor: WidgetStateColor.resolveWith(
-                              (states) => states.contains(WidgetState.focused) ? AppColor.primary : AppColor.paragraph,
+                                  (states) => states.contains(WidgetState.focused) ? AppColor.primary : AppColor.paragraph,
                             ),
                             suffixIcon: IconButton(
                               icon: _pwdObscure
                                   ? const Icon(Icons.visibility)
                                   : const Icon(
-                                      Icons.visibility_off,
-                                    ),
+                                Icons.visibility_off,
+                              ),
                               onPressed: () {
                                 setState(
-                                  () => _pwdObscure = !_pwdObscure,
+                                      () => _pwdObscure = !_pwdObscure,
                                 );
                               },
                             ),
@@ -212,21 +212,26 @@ class _LoginScreenState extends State<LoginScreen> {
                               setState(() {
                                 errorMsg = formatErrorMap(res?.validationErrors());
                               });
-                              if (res!.data!['ban'] == 1) {
+                              final data = res?.data;
+                              if (data != null && data['ban'] == 1) {
                                 if (!context.mounted) return;
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => UserInactiveScreen(
-                                      details: res.data!['declined'],
+                                      details: data['declined'],
+                                      fallbackMessage: res?.message,
                                       cantLogin: true,
                                     ),
                                   ),
                                 );
+                                return;
                               }
-                              if(res.data!['status'] == 0){
+                              if (data != null && data['status'] == 0) {
                                 if (!context.mounted) return;
                                 Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: _phoneNumber, ))
+                                  MaterialPageRoute(
+                                    builder: (context) => PlanSelectionPage(phone: _phoneNumber),
+                                  ),
                                 );
                               }
                             } else {
@@ -238,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     MaterialPageRoute(
                                       builder: (context) => const DealAppLayout(index: 4),
                                     ),
-                                    (route) => false,
+                                        (route) => false,
                                   );
                                 });
                                 if (context.mounted) context.loaderOverlay.hide();
@@ -284,7 +289,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   User user = _getIt.get<User>();
                                   if(!user.active){
                                     Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                                    PlanSelectionPage(phone: _phoneNumber,)));
+                                        PlanSelectionPage(phone: _phoneNumber,)));
                                   }
                                   user.login(token: res.data!['token']);
                                   if (context.mounted) {
@@ -293,7 +298,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         MaterialPageRoute(
                                           builder: (context) => const DealAppLayout(index: 4),
                                         ),
-                                        (route) => false,
+                                            (route) => false,
                                       );
                                     });
                                   }

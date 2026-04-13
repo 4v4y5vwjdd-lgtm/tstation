@@ -21,6 +21,10 @@ class SearchQuery {
   final String? keyword;
   final OrderStatus? status;
   final Map<String, dynamic>? address;
+  /// 发单人称谓/性别：`title_id`，1 男 2 女；`null` 表示不限。
+  final int? publisherTitleId;
+  /// 发单人年龄区间（周岁）；`null` 表示不按年龄筛选。
+  final RangeValues? publisherAgeRange;
 
   SearchQuery({
     this.sortingOptions,
@@ -31,6 +35,8 @@ class SearchQuery {
     this.position,
     this.status,
     this.address,
+    this.publisherTitleId,
+    this.publisherAgeRange,
   });
 
   Map<String, String?> toQuery() {
@@ -48,6 +54,9 @@ class SearchQuery {
       'tags': jsonEncode(tags?.map((e) => e.text).toList()),
       'address': jsonEncode(address),
       'country_code': AppLocalization.currentCountryCode,
+      'publisher_title_id': publisherTitleId?.toString(),
+      'publisher_age_min': publisherAgeRange?.start.round().toString(),
+      'publisher_age_max': publisherAgeRange?.end.round().toString(),
     }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE' || value == 'null');
   }
 
@@ -61,6 +70,8 @@ class SearchQuery {
     Optional<String>? keyword,
     Optional<OrderStatus>? status,
     Optional<Map<String, dynamic>>? address,
+    Optional<int?>? publisherTitleId,
+    Optional<RangeValues?>? publisherAgeRange,
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
@@ -71,6 +82,8 @@ class SearchQuery {
       keyword: keyword == null ? this.keyword : keyword.value,
       status: status == null ? this.status : status.value,
       address: address == null ? this.address : address.value,
+      publisherTitleId: publisherTitleId == null ? this.publisherTitleId : publisherTitleId.value,
+      publisherAgeRange: publisherAgeRange == null ? this.publisherAgeRange : publisherAgeRange.value,
     );
   }
 }

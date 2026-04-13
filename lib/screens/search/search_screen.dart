@@ -74,6 +74,11 @@ class _SearchScreenState extends State<SearchScreen> {
   final bodyKey = GlobalKey();
   final floatingButtonKey = GlobalKey();
   late SearchQuery _query;
+  int? _publisherTitleId;
+  RangeValues _publisherAgeRange = const RangeValues(0, 100);
+
+  bool get _isDefaultPublisherAgeRange =>
+      _publisherAgeRange.start.round() == 0 && _publisherAgeRange.end.round() == 100;
 
   void _updateSortingOption(SortingOption option, SortingOrder ordering) {
     for (SortingOption key in _query.sortingOptions!.keys) {
@@ -247,6 +252,49 @@ class _SearchScreenState extends State<SearchScreen> {
                     upperCap: 1000.0,
                     onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
                   ),
+                  const Divider(
+                    thickness: 1.1,
+                    height: 28,
+                  ),
+                  Text(
+                    L10n.of(context)!.searchPublisherGender,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.title,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _publisherGenderButton(
+                        label: L10n.of(context)!.searchGenderAny,
+                        selected: _publisherTitleId == null,
+                        onTap: () => setState(() => _publisherTitleId = null),
+                      ),
+                      _publisherGenderButton(
+                        label: L10n.of(context)!.male,
+                        selected: _publisherTitleId == 1,
+                        onTap: () => setState(() => _publisherTitleId = 1),
+                      ),
+                      _publisherGenderButton(
+                        label: L10n.of(context)!.female,
+                        selected: _publisherTitleId == 2,
+                        onTap: () => setState(() => _publisherTitleId = 2),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TitledRangeSlider(
+                    const RangeValues(0, 100),
+                    title: '${L10n.of(context)!.searchPublisherAge} ',
+                    upperCap: 100,
+                    division: 100,
+                    onChanged: (range) {
+                      setState(() => _publisherAgeRange = range);
+                    },
+                  ),
                   if(_selectedType == SearchType.deal)...[
                     const Divider(
                       thickness: 1.1,
@@ -348,6 +396,10 @@ class _SearchScreenState extends State<SearchScreen> {
                         tags: Optional(_tags),
                         keyword: Optional(_keywordContoller.text),
                         status: Optional(OrderStatus.dealerApply),
+                        publisherTitleId: Optional(_publisherTitleId),
+                        publisherAgeRange: Optional(
+                          _isDefaultPublisherAgeRange ? null : _publisherAgeRange,
+                        ),
                       );
 
                       return SearchResultScreen(
@@ -433,6 +485,31 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _publisherGenderButton({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return OutlinedButton(
+      onPressed: onTap,
+      style: ButtonStyle(
+        side: WidgetStatePropertyAll(
+          BorderSide(color: AppColor.primary, width: 1, style: BorderStyle.solid),
+        ),
+        backgroundColor: selected
+            ? WidgetStatePropertyAll(AppColor.primary)
+            : const WidgetStatePropertyAll(null),
+        foregroundColor: selected
+            ? const WidgetStatePropertyAll(Colors.white)
+            : WidgetStatePropertyAll(AppColor.primary),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: const WidgetStatePropertyAll(Size(65, 35)),
+        padding: WidgetStateProperty.all(EdgeInsets.zero),
+      ),
+      child: Text(label, style: const TextStyle(fontSize: 14)),
     );
   }
 
