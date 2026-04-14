@@ -2820,6 +2820,12 @@ class L10nZh extends L10n {
 
   @override
   String get modifyCancelMeeting => '修改/取消预约';
+
+  @override
+  String get orderInfo2 => '订单信息';
+
+  @override
+  String get meetupAutoRestoreTip => '约定时间满1小时，对方未到场，按钮自动恢复。';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5638,4 +5644,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get modifyCancelMeeting => '修改/取消預約';
+
+  @override
+  String get orderInfo2 => '訂單信息';
+
+  @override
+  String get meetupAutoRestoreTip => '約定時間滿1小時，對方未到場，按鈕自動恢復。';
 }

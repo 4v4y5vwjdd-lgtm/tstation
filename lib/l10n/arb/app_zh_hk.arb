@@ -1024,5 +1024,7 @@
   "cantCancel": "無法取消",
   "errorRetry": "錯誤, 請重試",
   "partnerSelfieTip": "近照僅顯示一次，離開或確認後即不再顯示。",
-  "modifyCancelMeeting": "修改/取消預約"
+  "modifyCancelMeeting": "修改/取消預約",
+  "orderInfo2": "訂單信息",
+  "meetupAutoRestoreTip": "約定時間滿1小時，對方未到場，按鈕自動恢復。"
 }

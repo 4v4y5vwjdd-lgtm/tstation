@@ -133,16 +133,21 @@ class NotificationHandler{
         case 12:
           final res = await Future.wait([
             MysteryDebateApi.getDebate(orderId: order!.id),
-            MysteryApi.getDealById(id: order.mysteryId)
+            MysteryApi.getDealById(id: order.mysteryId),
+            MysteryPayment.fetchPaymentDetails(orderId: order.id)
           ]);
           final notCompleted = res[0] as MysteryNotComplete;
           final deal = res[1] as MysteryDeal;
+          final payment = res[2] as MysteryPayment?;
+          if(payment == null) break;
           _pushPage(MysteryReplyScreen(
               order: order,
               partner: order.applicant!,
               notCompleted: notCompleted,
               isOwner: true,
-              deal: deal));
+              deal: deal,
+              payment: payment,
+          ));
           break;
 
         case 16:

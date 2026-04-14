@@ -2839,4 +2839,10 @@ class L10nEn extends L10n {
 
   @override
   String get modifyCancelMeeting => 'Modify/cancel the appointment';
+
+  @override
+  String get orderInfo2 => 'Order Info';
+
+  @override
+  String get meetupAutoRestoreTip => 'If the agreed time is 1 hour and the other party does not show up, the button will automatically resume.';
 }

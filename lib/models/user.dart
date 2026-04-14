@@ -213,7 +213,7 @@ class User {
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
       cvBalance = userData['cv_balance'];
-      try{
+      /*try{
         if(!kIsWeb){
           final currentDeviceToken = await PushNotificationService.fetchUserToken();
           if(currentDeviceToken == null){
@@ -232,7 +232,7 @@ class User {
         }
       }catch(e, s){
         _logger.e(e, stackTrace: s);
-      }
+      }*/
       // 同步语言
       var lang = results[2] as String?;
       var locale = parseLocale(lang);

@@ -1023,5 +1023,7 @@
   "cantCancel": "Unable to cancel",
   "errorRetry": "Error, please try again",
   "partnerSelfieTip": "Recent photos are displayed only once, and will no longer appear after leaving or confirming.",
-  "modifyCancelMeeting": "Modify/cancel the appointment"
+  "modifyCancelMeeting": "Modify/cancel the appointment",
+  "orderInfo2": "Order Info",
+  "meetupAutoRestoreTip": "If the agreed time is 1 hour and the other party does not show up, the button will automatically resume."
 }

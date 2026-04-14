@@ -5453,6 +5453,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Modify/cancel the appointment'**
   String get modifyCancelMeeting;
+
+  /// No description provided for @orderInfo2.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Info'**
+  String get orderInfo2;
+
+  /// No description provided for @meetupAutoRestoreTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the agreed time is 1 hour and the other party does not show up, the button will automatically resume.'**
+  String get meetupAutoRestoreTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

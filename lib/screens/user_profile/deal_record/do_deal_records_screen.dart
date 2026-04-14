@@ -458,29 +458,28 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                             bool canFinish = DateTime.now().millisecondsSinceEpoch >= endTime;
                             Duration timeRemaining = Duration(
                                 milliseconds: DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(endTime)).inMilliseconds);
-
                             return DealRecord(
                               order: order,
                               showBorder: true,
                               buttonsOnPressed: [
                                     () async{
-                                      context.loaderOverlay.show();
-                                      final conversation = await ChatConversation.getChatConversation(
-                                          ownerId: order.owner!.id,
-                                          applicantId: order.finalApplicant!.id,
-                                          dealId: order.id,
-                                          type: OrderType.deal.name);
-                                      if (context.mounted) {
-                                        context.loaderOverlay.hide();
-                                        Navigator.of(context).push(MaterialPageRoute(
-                                            builder: (_) => OrderChatScreen(
-                                              conversationUuid: conversation?.uuid,
-                                              type: OrderType.deal,
-                                              dealId:order.id,
-                                              partner: order.owner!,
-                                              isOwner: false,
-                                            )));
-                                      }
+                                  context.loaderOverlay.show();
+                                  final conversation = await ChatConversation.getChatConversation(
+                                      ownerId: order.owner!.id,
+                                      applicantId: order.finalApplicant!.id,
+                                      dealId: order.id,
+                                      type: OrderType.deal.name);
+                                  if (context.mounted) {
+                                    context.loaderOverlay.hide();
+                                    Navigator.of(context).push(MaterialPageRoute(
+                                        builder: (_) => OrderChatScreen(
+                                          conversationUuid: conversation?.uuid,
+                                          type: OrderType.deal,
+                                          dealId:order.id,
+                                          partner: order.owner!,
+                                          isOwner: false,
+                                        )));
+                                  }
                                 },
                               ],
                               buttonsTexts: [
@@ -493,7 +492,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                 ),*/
                               ],
                               buttonsColors: [
-                                canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
+                                 AppColor.primary,
                               ],
                               buttonOutlined: const [
                                 false,
@@ -517,6 +516,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                 }
                               },
                             );
+
                           },
                         ),
                       ),

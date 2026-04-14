@@ -370,7 +370,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                           reasonId: json.encode(selectedReasonIds),
                         ).then((notCompleted) async {
                           context.loaderOverlay.hide();
-                          if (!context.mounted) return;
+                          if (!context.mounted || widget.payment == null) return;
                           Navigator.of(context).pop();
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
@@ -381,6 +381,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                                 notCompleted: notCompleted!,
                                 isOwner: false,
                                 deal: widget.deal,
+                                payment: widget.payment!,
                               ),
                             ),
                           );

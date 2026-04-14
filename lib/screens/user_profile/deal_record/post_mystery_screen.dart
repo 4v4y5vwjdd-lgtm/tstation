@@ -800,9 +800,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   orderId: newOrder.id);
               final dealFuture = MysteryApi.getDealById(
                   id: newOrder.mysteryId);
+              final paymentFuture = MysteryPayment.fetchPaymentDetails(orderId: order.id);
               final notComplete = await notCompleteFuture;
               final deal = await dealFuture;
-              if (!context.mounted) return;
+              final payment = await paymentFuture;
+              if (!context.mounted || payment == null) return;
               genericDialog(
                 context: context,
                 title: L10n.of(context)!.cannotRemind,
@@ -817,6 +819,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                         notCompleted: notComplete,
                         isOwner: true,
                         deal: deal,
+                        payment: payment,
                       ),
                     ),
                   );
@@ -886,9 +889,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               final notCompleteFuture =
               MysteryDebateApi.getDebate(orderId: order.id);
               final dealFuture =  MysteryApi.getDealById(id: order.mysteryId);
+              final paymentFuture = MysteryPayment.fetchPaymentDetails(orderId: order.id);
               final notComplete = await notCompleteFuture;
               final deal = await dealFuture;
-              if (context.mounted) {
+              final payment = await paymentFuture;
+              if (context.mounted && payment!= null) {
                 context.loaderOverlay.hide();
                 Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) => MysteryReplyScreen(
@@ -897,6 +902,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       notCompleted: notComplete,
                       isOwner: true,
                       deal: deal,
+                      payment: payment,
                     )));
               }
             }finally{
