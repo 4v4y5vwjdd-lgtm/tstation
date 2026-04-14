@@ -90,6 +90,9 @@ class L10nZh extends L10n {
   String get mapSearch => '地图搜寻';
 
   @override
+  String get mapView => '地图';
+
+  @override
   String get photo => '照片';
 
   @override
@@ -2418,15 +2421,6 @@ class L10nZh extends L10n {
   String get gender => '性别';
 
   @override
-  String get searchPublisherGender => '发单人性别';
-
-  @override
-  String get searchPublisherAge => '发单人年龄';
-
-  @override
-  String get searchGenderAny => '不限';
-
-  @override
   String get userVerifyConfirmed => '身份验证已通过';
 
   @override
@@ -2801,6 +2795,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get mapSearch => '地圖搜尋';
+
+  @override
+  String get mapView => '地圖';
 
   @override
   String get photo => '相片';
@@ -5129,15 +5126,6 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get gender => '性別';
-
-  @override
-  String get searchPublisherGender => '發單人性別';
-
-  @override
-  String get searchPublisherAge => '發單人年齡';
-
-  @override
-  String get searchGenderAny => '不限';
 
   @override
   String get userVerifyConfirmed => '身份驗證已通過';

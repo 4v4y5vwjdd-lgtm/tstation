@@ -53,6 +53,15 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  /// 各大表单项之间的统一留白（较宽松）
+  static const double _blockGap = 28;
+  /// 区块标题与其下方控件之间的统一留白
+  static const double _labelGap = 12;
+  /// 范围滑块：标题行与轨道之间
+  static const double _sliderTitleGap = 6;
+  /// [RangeSlider] 自带底部触控留白，其后衔接下一区用较小间隙，避免「上窄下宽」
+  static const double _afterSliderGap = 16;
+
   final TextEditingController _keywordContoller = TextEditingController();
 
   SearchType _selectedType = SearchType.deal; // 默认 接任务
@@ -125,20 +134,13 @@ class _SearchScreenState extends State<SearchScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildSectionTitle(L10n.of(context)!.searchType),
-                  const SizedBox(height: 10),
+                  SizedBox(height: _labelGap),
                   _buildTypeSelector(),
-                  const Divider(thickness: 1.1, height: 28),
-                  const SizedBox(height: 10),
-                  Text(
-                    L10n.of(context)!.sorting,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: AppColor.title,
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 5,
-                  ),
+                  SizedBox(height: _blockGap),
+                  const Divider(thickness: 1.1, height: 1),
+                  SizedBox(height: _blockGap),
+                  _buildSectionTitle(L10n.of(context)!.sorting),
+                  SizedBox(height: _labelGap),
                   SortingToggleButton(
                     values: _filteredSortingOptions,
                     onChanged: (option, ordering) async {
@@ -187,17 +189,12 @@ class _SearchScreenState extends State<SearchScreen> {
                       }
                     },
                   ),
-                  const Divider(
-                    thickness: 1.1,
-                    height: 28,
-                  ),
+                  SizedBox(height: _blockGap),
                   TitledTextFormField.nopad(
+                    spacing: _labelGap,
                     title: Text(
                       L10n.of(context)!.keyword,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColor.title,
-                      ),
+                      style: _sectionTitleStyle,
                     ),
                     field: SizedBox(
                       height: 40.0,
@@ -213,18 +210,13 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                   ),
+                  SizedBox(height: _blockGap),
                   if(!(_selectedType == SearchType.mystery))...[
-                    const Divider(
-                      thickness: 1.1,
-                      height: 28,
-                    ),
                     TitledTextFormField.nopad(
+                      spacing: _labelGap,
                       title: Text(
-                        '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
+                        L10n.of(context)!.category,
+                        style: _sectionTitleStyle,
                       ),
                       field: TagFormField(
                         initialValues: widget.tags,
@@ -241,72 +233,60 @@ class _SearchScreenState extends State<SearchScreen> {
                         },
                       ),
                     ),
+                    SizedBox(height: _blockGap),
                   ],
-                  const Divider(
-                    thickness: 1.1,
-                    height: 28,
-                  ),
                   TitledRangeSlider(
                     const RangeValues(0.0, 1000.0),
-                    title: _selectedType == SearchType.deal ? '${L10n.of(context)!.taskFee} ' : '${L10n.of(context)!.price} ',
+                    title: _selectedType == SearchType.deal
+                        ? L10n.of(context)!.taskFee
+                        : L10n.of(context)!.price,
                     upperCap: 1000.0,
+                    gapAfterTitle: _sliderTitleGap,
                     onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
                   ),
-                  const Divider(
-                    thickness: 1.1,
-                    height: 28,
-                  ),
-                  Text(
-                    L10n.of(context)!.searchPublisherGender,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: AppColor.title,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: _afterSliderGap),
+                  _buildSectionTitle(L10n.of(context)!.gender),
+                  SizedBox(height: _labelGap),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       _publisherGenderButton(
-                        label: L10n.of(context)!.searchGenderAny,
-                        selected: _publisherTitleId == null,
-                        onTap: () => setState(() => _publisherTitleId = null),
-                      ),
-                      _publisherGenderButton(
                         label: L10n.of(context)!.male,
                         selected: _publisherTitleId == 1,
-                        onTap: () => setState(() => _publisherTitleId = 1),
+                        onTap: () => setState(() {
+                          _publisherTitleId =
+                          _publisherTitleId == 1 ? null : 1;
+                        }),
                       ),
                       _publisherGenderButton(
                         label: L10n.of(context)!.female,
                         selected: _publisherTitleId == 2,
-                        onTap: () => setState(() => _publisherTitleId = 2),
+                        onTap: () => setState(() {
+                          _publisherTitleId =
+                          _publisherTitleId == 2 ? null : 2;
+                        }),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: _blockGap),
                   TitledRangeSlider(
                     const RangeValues(0, 100),
-                    title: '${L10n.of(context)!.searchPublisherAge} ',
+                    title: L10n.of(context)!.ageTitle,
                     upperCap: 100,
                     division: 100,
+                    gapAfterTitle: _sliderTitleGap,
                     onChanged: (range) {
                       setState(() => _publisherAgeRange = range);
                     },
                   ),
                   if(_selectedType == SearchType.deal)...[
-                    const Divider(
-                      thickness: 1.1,
-                      height: 28,
-                    ),
+                    SizedBox(height: _afterSliderGap),
                     TitledTextFormField.nopad(
+                      spacing: _labelGap,
                       title: Text(
                         L10n.of(context)!.area,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppColor.title,
-                        ),
+                        style: _sectionTitleStyle,
                       ),
                       field: SizedBox(
                         height: 40.0,
@@ -329,10 +309,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                     ),
-                    const Divider(
-                      thickness: 1.1,
-                      height: 28,
-                    ),
+                    SizedBox(height: _blockGap),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -342,10 +319,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               children: [
                                 TextSpan(
                                   text: L10n.of(context)!.specifyRange,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    color: AppColor.title,
-                                  ),
+                                  style: _sectionTitleStyle,
                                 ),
                                 TextSpan(
                                   text: '\n${L10n.of(context)!.mapRangeSearch}',
@@ -513,6 +487,13 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  // 辅助样式和搜索跳转
-  Widget _buildSectionTitle(String text) => Text(text, style: TextStyle(fontSize: 15, color: AppColor.title));
+  /// 各筛选项区块标题（参考「進階搜尋」类：略大、半粗）
+  TextStyle get _sectionTitleStyle => TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    color: AppColor.title,
+    height: 1.25,
+  );
+
+  Widget _buildSectionTitle(String text) => Text(text, style: _sectionTitleStyle);
 }

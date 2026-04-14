@@ -258,6 +258,12 @@ abstract class L10n {
   /// **'Map Search'**
   String get mapSearch;
 
+  /// No description provided for @mapView.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapView;
+
   /// No description provided for @photo.
   ///
   /// In en, this message translates to:
@@ -4697,24 +4703,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'gender'**
   String get gender;
-
-  /// No description provided for @searchPublisherGender.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster gender'**
-  String get searchPublisherGender;
-
-  /// No description provided for @searchPublisherAge.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster age'**
-  String get searchPublisherAge;
-
-  /// No description provided for @searchGenderAny.
-  ///
-  /// In en, this message translates to:
-  /// **'Any'**
-  String get searchGenderAny;
 
   /// No description provided for @userVerifyConfirmed.
   ///

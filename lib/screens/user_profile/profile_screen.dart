@@ -4,7 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
-import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../models/user.dart';
@@ -52,7 +51,6 @@ import 'mystery_deal_record/mystery_all_record.dart';
 import 'transaction_record/transactions_history_screen.dart';
 
 GetIt _getIt = GetIt.instance;
-final _logger = _getIt.get<Logger>();
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -188,6 +186,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_user.isLoggedIn) {
         await _user.fetchUserData(context);
+        await _user.refreshQualifiedIfNeeded();
       }
       if (_user.description == null) {
         _controller = null;
@@ -225,7 +224,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
 
   Future<void> fetchData() async {
     if (_user.isLoggedIn) {
+      // 先拉用户资料（含库里 qualified），仅有时间后再 refreshQualifiedIfNeeded，避免多余 POST
       await updateMysteryCount();
+      await _user.refreshQualifiedIfNeeded();
       if (mounted) {
         score = await Partner.fetchPartnerScores(context, id: _user.id!);
       }
@@ -240,9 +241,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
           () async {
         try {
           allCounts = await MysteryApi.getAllStatusCount();
-        } catch (e) {
-          _logger.d('mOrderCount 失败: $e');
-        }
+        } catch (_) {}
       }(),
       User.getStatusCount(id: _user.id!).then((res) {
         dealCount = res;
@@ -277,7 +276,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
   /// buy Time Post
   ///
   void buyTimePost(BuildContext context) async {
-    guardPost(context, ()async{
+    guardPost(context, () async {
       await Api().get(
         path: '/api/order/check-limit',
         queries: {
@@ -307,7 +306,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
   /// sell Mystery Boxes
   ///  卖盲盒界面
   void sellMystery(BuildContext context) async {
-    guardPost(context, ()async{
+    guardPost(context, () async {
       //  检查任务最大数量
       await MysteryApi.checkLimit().then((res) {
         if (res?.success == true && context.mounted) {
@@ -326,7 +325,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
   }
 
   void giveMystery(BuildContext context) async {
-    guardPost(context, ()async{
+    guardPost(context, () async {
       //  检查任务最大数量
       await MysteryApi.hasMystery().then((deal) {
         if (context.mounted && deal == null) {
@@ -405,11 +404,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                     ),
                     Expanded(
                       child: Container(
+                        width: double.infinity,
                         padding: const EdgeInsets.only(left: 10),
-                        /*width: MediaQuery
-                         .of(context)
-                         .size
-                         .width * 0.64,*/
                         child: _user.username == ''
                             ? const Center(
                             child: CircularProgressIndicator())
@@ -429,15 +425,40 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                           MaterialPageRoute(
                                             builder: (context) =>
                                                 UserInfoScreen(
-                                                  passedInAvatar:
-                                                  _user.avatarImage!,
+                                                  passedInAvatar: _user
+                                                      .avatarImage!,
                                                 ),
                                           ),
                                         );
                                       }
                                     },
-                                    child: Text(
-                                      _user.username,
+                                    child: Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(
+                                              text: _user.username),
+                                          if (_user.qualifiedAt !=
+                                              null)
+                                            WidgetSpan(
+                                              alignment:
+                                              PlaceholderAlignment
+                                                  .middle,
+                                              child: Padding(
+                                                padding:
+                                                const EdgeInsets
+                                                    .only(
+                                                    left: 4),
+                                                child: Icon(
+                                                  Symbols.verified,
+                                                  fill: 1,
+                                                  color: const Color(
+                                                      0xFFE53935),
+                                                  size: 22,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                                       style: TextStyle(
                                         height: 1.3,
                                         fontSize: 16,
@@ -449,187 +470,252 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                     ),
                                   ),
                                 ),
-                                if (_user.showTitle)
-                                  _user.title?.id == 1
-                                      ? const Icon(
-                                    Icons.male,
-                                    color: Color(0xff00affa),
-                                    size: 20,
-                                  )
-                                      : Icon(
-                                    Icons.female,
-                                    color: Colors
-                                        .pinkAccent.shade400,
-                                    size: 20,
-                                  ),
                               ],
                             ),
-                            //  更改年龄显示
-                            if (_user.dob != null)
-                              Row(
-                                children: [
-                                  Text(
-                                    L10n.of(context)!.ageTitle,
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 12,
-                                    ),
-                                    strutStyle: AppLocalization
-                                        .currentLocale ==
-                                        SupportedLocale.en
-                                        ? const StrutStyle(
-                                      height: 1.4,
-                                    )
-                                        : null,
-                                  ),
-                                  const SizedBox(
-                                    width: 3,
-                                  ),
-                                  Text(
-                                    _user.showAge
-                                        ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                        : getAgeRangeString(calculateAge(DateTime.parse(_user.dob!)), context),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.title,
-                                    ),
-                                    strutStyle: const StrutStyle(
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             Row(
+                              crossAxisAlignment:
+                              CrossAxisAlignment.center,
                               children: [
-                                Text(
-                                  L10n.of(context)!.register,
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 12,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      //  更改年龄显示
+                                      if (_user.dob != null)
+                                        Row(
+                                          children: [
+                                            if (_user
+                                                .showTitle) ...[
+                                              _user.title?.id == 1
+                                                  ? const Icon(
+                                                Icons.male,
+                                                color: Color(
+                                                    0xff00affa),
+                                                size: 20,
+                                              )
+                                                  : Icon(
+                                                Icons.female,
+                                                color: Colors
+                                                    .pinkAccent
+                                                    .shade400,
+                                                size: 20,
+                                              ),
+                                              const SizedBox(
+                                                  width: 6),
+                                            ],
+                                            Text(
+                                              L10n.of(context)!
+                                                  .ageTitle,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 12,
+                                              ),
+                                              strutStyle: AppLocalization
+                                                  .currentLocale ==
+                                                  SupportedLocale
+                                                      .en
+                                                  ? const StrutStyle(
+                                                height: 1.4,
+                                              )
+                                                  : null,
+                                            ),
+                                            const SizedBox(
+                                              width: 3,
+                                            ),
+                                            Text(
+                                              _user.showAge
+                                                  ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
+                                                  : getAgeRangeString(
+                                                  calculateAge(
+                                                      DateTime.parse(
+                                                          _user
+                                                              .dob!)),
+                                                  context),
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color:
+                                                AppColor.title,
+                                              ),
+                                              strutStyle:
+                                              const StrutStyle(
+                                                height: 1.4,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            L10n.of(context)!
+                                                .register,
+                                            style: TextStyle(
+                                              color: AppColor
+                                                  .paragraph,
+                                              fontSize: 12,
+                                            ),
+                                            strutStyle: AppLocalization
+                                                .currentLocale ==
+                                                SupportedLocale
+                                                    .en
+                                                ? const StrutStyle(
+                                              height: 1.4,
+                                            )
+                                                : null,
+                                          ),
+                                          const SizedBox(
+                                            width: 3,
+                                          ),
+                                          Text(
+                                            DateFormat('yyyy-MM-dd')
+                                                .format(DateTime
+                                                .parse(_user
+                                                .registerDate))
+                                                .toString(),
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.title,
+                                            ),
+                                            strutStyle:
+                                            const StrutStyle(
+                                              height: 1.4,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      _user.description == null ||
+                                          (_user.description
+                                              ?.isEmpty ??
+                                              true)
+                                          ? Container()
+                                          : InfoPopupWidget(
+                                        onControllerCreated:
+                                            (controller) {
+                                          setState(() {
+                                            _controller =
+                                                controller;
+                                          });
+                                        },
+                                        contentOffset: Offset(
+                                          -MediaQuery.of(
+                                              context)
+                                              .size
+                                              .width *
+                                              0.1,
+                                          3,
+                                        ),
+                                        indicatorOffset:
+                                        Offset(
+                                          -MediaQuery.of(
+                                              context)
+                                              .size
+                                              .width *
+                                              0.165,
+                                          3,
+                                        ),
+                                        dismissTriggerBehavior:
+                                        PopupDismissTriggerBehavior
+                                            .manuel,
+                                        customContent: () =>
+                                            Container(
+                                              width: MediaQuery.of(
+                                                  context)
+                                                  .size
+                                                  .width *
+                                                  0.9,
+                                              decoration:
+                                              BoxDecoration(
+                                                color:
+                                                Colors.white,
+                                                borderRadius:
+                                                BorderRadius
+                                                    .circular(
+                                                    8),
+                                                border:
+                                                Border.all(
+                                                  color:
+                                                  Colors.grey,
+                                                ),
+                                              ),
+                                              padding:
+                                              const EdgeInsets
+                                                  .all(8),
+                                              child: Text(
+                                                _user
+                                                    .description!,
+                                                style:
+                                                const TextStyle(
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                        arrowTheme:
+                                        InfoPopupArrowTheme(
+                                          color: AppColor
+                                              .primary,
+                                        ),
+                                        child:
+                                        GestureDetector(
+                                          onTap: () {
+                                            _controller!
+                                                .isShowing
+                                                ? _controller!
+                                                .dismissInfoPopup()
+                                                : _controller!
+                                                .show();
+                                          },
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  _user
+                                                      .description!,
+                                                  style:
+                                                  TextStyle(
+                                                    fontSize:
+                                                    14,
+                                                    color: AppColor
+                                                        .title,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                  TextOverflow
+                                                      .clip,
+                                                  softWrap:
+                                                  false,
+                                                ),
+                                              ),
+                                              Icon(
+                                                Icons
+                                                    .arrow_drop_down,
+                                                color: AppColor
+                                                    .primary,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  strutStyle: AppLocalization
-                                      .currentLocale ==
-                                      SupportedLocale.en
-                                      ? const StrutStyle(
-                                    height: 1.4,
-                                  )
-                                      : null,
                                 ),
-                                const SizedBox(
-                                  width: 3,
-                                ),
-                                Text(
-                                  DateFormat('yyyy-MM-dd')
-                                      .format(DateTime.parse(
-                                      _user.registerDate))
-                                      .toString(),
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColor.title,
-                                  ),
-                                  strutStyle: const StrutStyle(
-                                    height: 1.4,
-                                  ),
+                                const SizedBox(width: 8),
+                                CustomDealButton(
+                                  text:
+                                  'CV ${currency.format(_user.cvBalance)}',
+                                  onPressed: () {
+                                    pushScreen(context,
+                                        ContributionHistoryScreen());
+                                  },
+                                  color: AppColor.secondary,
+                                  isOutlined: false,
                                 ),
                               ],
-                            ),
-                            _user.description == null ||
-                                (_user.description?.isEmpty ??
-                                    true)
-                                ? Container()
-                                : InfoPopupWidget(
-                              onControllerCreated:
-                                  (controller) {
-                                setState(() {
-                                  _controller = controller;
-                                });
-                              },
-                              contentOffset: Offset(
-                                -MediaQuery.of(context)
-                                    .size
-                                    .width *
-                                    0.1,
-                                3,
-                              ),
-                              indicatorOffset: Offset(
-                                -MediaQuery.of(context)
-                                    .size
-                                    .width *
-                                    0.165,
-                                3,
-                              ),
-                              dismissTriggerBehavior:
-                              PopupDismissTriggerBehavior
-                                  .manuel,
-                              customContent: () => Container(
-                                width: MediaQuery.of(context)
-                                    .size
-                                    .width *
-                                    0.9,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius:
-                                  BorderRadius.circular(
-                                      8),
-                                  border: Border.all(
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                                padding:
-                                const EdgeInsets.all(8),
-                                child: Text(
-                                  _user.description!,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                              arrowTheme: InfoPopupArrowTheme(
-                                color: AppColor.primary,
-                              ),
-                              child: GestureDetector(
-                                onTap: () {
-                                  _controller!.isShowing
-                                      ? _controller!
-                                      .dismissInfoPopup()
-                                      : _controller!.show();
-                                },
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        _user.description!,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color:
-                                          AppColor.title,
-                                        ),
-                                        maxLines: 1,
-                                        overflow:
-                                        TextOverflow.clip,
-                                        softWrap: false,
-                                      ),
-                                    ),
-                                    Icon(
-                                      Icons.arrow_drop_down,
-                                      color: AppColor.primary,
-                                    ),
-                                  ],
-                                ),
-                              ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                    CustomDealButton(
-                      text: '${L10n.of(context)!.cv}: ${currency.format(_user.cvBalance)}',
-                      onPressed: () {
-                        pushScreen(context, ContributionHistoryScreen());
-                      },
-                      color: AppColor.secondary,
-                      isOutlined: false,
-                    )
                   ],
                 ),
               ),

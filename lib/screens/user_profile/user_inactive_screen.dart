@@ -10,7 +10,7 @@ import '../../models/translation.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../utils/dialog.dart';
+// import '../../utils/dialog.dart'; // 聯絡客服入口暫閉時未使用
 import '../../widgets/layout_box.dart';
 import '../../widgets/navigation.dart';
 
@@ -157,45 +157,38 @@ class UserInactiveScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(
-                    height: 15,
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      userDeclinedCsDialog(
-                        context: context,
-                      );
-                    },
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: const Size(0, 0),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Symbols.support_agent,
-                          color: AppColor.primary,
-                          size: 20,
-                        ),
-                        const SizedBox(
-                          width: 3,
-                        ),
-                        Text(
-                          L10n.of(context)!.contactCs,
-                          style: TextStyle(
-                            color: AppColor.primary,
-                            fontSize: 14,
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 15,
-                  ),
+                  // 暫時隱藏「聯絡客服」入口
+                  // const SizedBox(height: 15),
+                  // TextButton(
+                  //   onPressed: () {
+                  //     userDeclinedCsDialog(context: context);
+                  //   },
+                  //   style: TextButton.styleFrom(
+                  //     padding: EdgeInsets.zero,
+                  //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  //     minimumSize: const Size(0, 0),
+                  //   ),
+                  //   child: Row(
+                  //     crossAxisAlignment: CrossAxisAlignment.start,
+                  //     mainAxisSize: MainAxisSize.min,
+                  //     children: [
+                  //       Icon(
+                  //         Symbols.support_agent,
+                  //         color: AppColor.primary,
+                  //         size: 20,
+                  //       ),
+                  //       const SizedBox(width: 3),
+                  //       Text(
+                  //         L10n.of(context)!.contactCs,
+                  //         style: TextStyle(
+                  //           color: AppColor.primary,
+                  //           fontSize: 14,
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+                  const SizedBox(height: 15),
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.8,
                     child: FloatingActionButton.extended(

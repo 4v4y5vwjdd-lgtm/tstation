@@ -90,6 +90,9 @@ class L10nEn extends L10n {
   String get mapSearch => 'Map Search';
 
   @override
+  String get mapView => 'Map';
+
+  @override
   String get photo => 'Photo';
 
   @override
@@ -2435,15 +2438,6 @@ class L10nEn extends L10n {
 
   @override
   String get gender => 'gender';
-
-  @override
-  String get searchPublisherGender => 'Poster gender';
-
-  @override
-  String get searchPublisherAge => 'Poster age';
-
-  @override
-  String get searchGenderAny => 'Any';
 
   @override
   String get userVerifyConfirmed => 'Authentication passed';
