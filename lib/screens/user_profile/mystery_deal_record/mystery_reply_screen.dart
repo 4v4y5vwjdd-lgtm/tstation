@@ -11,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/mystery_payment.dart';
 import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
@@ -39,13 +40,15 @@ class MysteryReplyScreen extends StatefulWidget {
   final MysteryNotComplete notCompleted;
   final bool isOwner;
   final MysteryDeal deal;
+  final MysteryPayment payment;
   const MysteryReplyScreen({
     super.key,
     required this.order,
     required this.partner,
     required this.notCompleted,
     required this.isOwner,
-    required this.deal
+    required this.deal,
+    required this.payment,
   });
 
   @override
@@ -113,12 +116,12 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pushReplacement(
+            Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(builder: (context) {
                 return widget.isOwner
                     ? const PostMysteryScreen(tabIndex: 4)
                     : const DoMysteryScreen(tabIndex: 4); // 争议
-              }),
+              }), (route) => false,
             );
           },
         ),
@@ -155,7 +158,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${widget.order.mysteryId}',
+                                  '${widget.payment.orderId}',
                                   style: TextStyle(
                                     color: AppColor.paragraph,
                                     fontSize: 14,

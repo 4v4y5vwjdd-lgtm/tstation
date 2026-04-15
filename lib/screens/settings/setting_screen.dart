@@ -264,48 +264,6 @@ class _SettingScreenState extends State<SettingScreen> {
                           ],
                         ),
                       ),
-                      /*Divider(
-                        height: 0,
-                        color: AppColor.paragraph,
-                      ),
-                      // 艺人认证
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () async {
-                          final res = await Api().get(path: '/api/user/artistVerify');
-                          final url = res!.data!['url'];
-                          if(!context.mounted)return;
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => WebScreen(approvalUrl: url),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.artistVerify,
-                              style: TextStyle(
-                                color: AppColor.title,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
-                        ),
-                      ),*/
                       Divider(
                         height: 0,
                         color: AppColor.paragraph,

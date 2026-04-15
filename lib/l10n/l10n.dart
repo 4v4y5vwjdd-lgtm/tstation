@@ -5243,6 +5243,252 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No completion photos or remarks on file.'**
   String get juryEvidenceNoCompletionExtras;
+
+  /// No description provided for @meetingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. '**
+  String get meetingTip;
+
+  /// No description provided for @meetingCancelTip.
+  ///
+  /// In en, this message translates to:
+  /// **'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.'**
+  String get meetingCancelTip;
+
+  /// No description provided for @setMeetingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set meeting time'**
+  String get setMeetingTime;
+
+  /// No description provided for @waitMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'wait for the buyer to set the meeting time'**
+  String get waitMeeting;
+
+  /// No description provided for @completeVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'complete verification'**
+  String get completeVerify;
+
+  /// No description provided for @completedVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed certification'**
+  String get completedVerify;
+
+  /// No description provided for @cancelMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'cancel appointment'**
+  String get cancelMeeting;
+
+  /// No description provided for @cancelMeetingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this meeting?'**
+  String get cancelMeetingTip;
+
+  /// No description provided for @cancelledMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment has been canceled'**
+  String get cancelledMeeting;
+
+  /// No description provided for @leftTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} time left'**
+  String leftTime(Object time);
+
+  /// No description provided for @leftModify.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} modifications left after committing'**
+  String leftModify(Object time);
+
+  /// No description provided for @modifyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Both parties have the right to change/cancel the appointment 2 times each'**
+  String get modifyTime;
+
+  /// No description provided for @confirmMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'confirm appointment'**
+  String get confirmMeeting;
+
+  /// No description provided for @meetingSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'appointment successful'**
+  String get meetingSuccess;
+
+  /// No description provided for @modifyMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify the meeting time'**
+  String get modifyMeeting;
+
+  /// No description provided for @setMeetingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Meeting Date'**
+  String get setMeetingDate;
+
+  /// No description provided for @setMeetingTime2.
+  ///
+  /// In en, this message translates to:
+  /// **'Set meeting time'**
+  String get setMeetingTime2;
+
+  /// No description provided for @yourVerifyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your verification code (provided to the other party)'**
+  String get yourVerifyCode;
+
+  /// No description provided for @inputPartnerCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 4-digit verification code displayed on the other person\'s phone'**
+  String get inputPartnerCode;
+
+  /// No description provided for @orderUpdatedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Order status updated, operation canceled'**
+  String get orderUpdatedTip;
+
+  /// No description provided for @canceledMeetingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has canceled the previous appointment, please renegotiate the time'**
+  String get canceledMeetingTip;
+
+  /// No description provided for @resetMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Meeting Time'**
+  String get resetMeeting;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @verifyOther.
+  ///
+  /// In en, this message translates to:
+  /// **'verifyOther'**
+  String get verifyOther;
+
+  /// No description provided for @verifySuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'identity verification successful'**
+  String get verifySuccess;
+
+  /// No description provided for @cancelTimeExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'cancellations exhausted'**
+  String get cancelTimeExhausted;
+
+  /// No description provided for @meetingTimeLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {timeStr} before the agreement, cannot be modified or canceled.'**
+  String meetingTimeLock(Object timeStr);
+
+  /// No description provided for @confirmOrderStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Order status confirmation'**
+  String get confirmOrderStatus;
+
+  /// No description provided for @confirmOrderStatusTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have canceled your appointment to meet. Have you completed this task? '**
+  String get confirmOrderStatusTip;
+
+  /// No description provided for @cantCompletedOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'cant Completed Order'**
+  String get cantCompletedOrder;
+
+  /// No description provided for @verifyCodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code does not match, please recheck'**
+  String get verifyCodeFailed;
+
+  /// No description provided for @cantCompletedOrderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to complete the order, please complete the face-to-face verification first'**
+  String get cantCompletedOrderTip;
+
+  /// No description provided for @cantCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to cancel'**
+  String get cantCancel;
+
+  /// No description provided for @errorRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Error, please try again'**
+  String get errorRetry;
+
+  /// No description provided for @partnerSelfieTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent photos are displayed only once, and will no longer appear after leaving or confirming.'**
+  String get partnerSelfieTip;
+
+  /// No description provided for @modifyCancelMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify/cancel the appointment'**
+  String get modifyCancelMeeting;
+
+  /// No description provided for @orderInfo2.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Info'**
+  String get orderInfo2;
+
+  /// No description provided for @meetupAutoRestoreTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the agreed time is {timeStr} and the other party does not show up, the button will automatically resume.'**
+  String meetupAutoRestoreTip(Object timeStr);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String durationMinutes(num count);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String durationHours(num count);
+
+  /// No description provided for @lockTimeWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.'**
+  String lockTimeWarningTitle(Object timeStr);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

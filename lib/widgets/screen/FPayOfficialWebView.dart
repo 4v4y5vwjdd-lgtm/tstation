@@ -1,3 +1,6 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -25,7 +28,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
 
     // 1. 初始化控制器
     _controller = WebViewController()
-    ..setUserAgent('Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36')
+    ..setUserAgent(getUA())
       ..setJavaScriptMode(JavaScriptMode.unrestricted) // 必须开启 JS 以便自动提交表单
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -54,7 +57,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
               return NavigationDecision.prevent;
             }
             // AliPay HK
-            if (url.startsWith('alipayhk')) {
+            if (url.startsWith('alipayhk') || url.startsWith('alipay')) {
               try {
                 final Uri uri = Uri.parse(url);
                 
@@ -99,22 +102,25 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-
-        if (await _controller.canGoBack()) {
-          final currentUrl = await _controller.currentUrl() ?? '';
-          if (currentUrl.contains('alipay.com') ||
-              currentUrl.contains('alipayplus.com')) {
-            _controller.goBack();
-          } else {
-            if (context.mounted) Navigator.pop(context, 'CANCEL');
-          }
-        } else {
-          if (context.mounted) Navigator.pop(context, 'CANCEL');
-        }
+        if (context.mounted) Navigator.pop(context, 'CANCEL');
       },
       child: SafeArea(
         child: WebViewWidget(controller: _controller),
       ),
     );
+  }
+  String? getUA() {
+    if (kIsWeb) {
+
+      return null;
+    }
+
+    // App 环境：此时可以安全使用 Platform
+    if (Platform.isAndroid) {
+      return 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36';
+    } else if (Platform.isIOS) {
+      return 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1';
+    }
+    return null;
   }
 }

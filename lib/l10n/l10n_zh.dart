@@ -2709,6 +2709,143 @@ class L10nZh extends L10n {
 
   @override
   String get juryEvidenceNoCompletionExtras => '暂无完成图片或说明。';
+
+  @override
+  String get meetingTip => '若为面交请买家设定见面时间，平台保障双方安全。到约定见面时间，系统会自动显示对方近照及验证码，供双方核对身份。';
+
+  @override
+  String get meetingCancelTip => '仅有两次取消预约机会，与可更改预约时间的次数一致。';
+
+  @override
+  String get setMeetingTime => '预约时间';
+
+  @override
+  String get waitMeeting => '等待买家设定见面时间';
+
+  @override
+  String get completeVerify => '完成认证';
+
+  @override
+  String get completedVerify => '已完成认证';
+
+  @override
+  String get cancelMeeting => '取消预约';
+
+  @override
+  String get cancelMeetingTip => '确定要取消本次见面吗？';
+
+  @override
+  String get cancelledMeeting => '已取消本次预约';
+
+  @override
+  String leftTime(Object time) {
+    return '还剩 $time 次';
+  }
+
+  @override
+  String leftModify(Object time) {
+    return '提交后还剩下$time次修改';
+  }
+
+  @override
+  String get modifyTime => '双方各有 2 次变更/取消预约的权利';
+
+  @override
+  String get confirmMeeting => '确认预约';
+
+  @override
+  String get meetingSuccess => '预约成功';
+
+  @override
+  String get modifyMeeting => '修改见面时间';
+
+  @override
+  String get setMeetingDate => '设定见面日期';
+
+  @override
+  String get setMeetingTime2 => '设定见面时间';
+
+  @override
+  String get yourVerifyCode => '您的验证码 (提供给对方)';
+
+  @override
+  String get inputPartnerCode => '请输入对方手机显示的 4 位验证码';
+
+  @override
+  String get orderUpdatedTip => '订单状态已更新，操作已取消';
+
+  @override
+  String get canceledMeetingTip => '对方已取消之前的预约，请重新商议时间';
+
+  @override
+  String get resetMeeting => '重新预约时间';
+
+  @override
+  String get next => '下一步';
+
+  @override
+  String get verifyOther => '双方身份核对';
+
+  @override
+  String get verifySuccess => '身份核对成功';
+
+  @override
+  String get cancelTimeExhausted => '取消次数已用完';
+
+  @override
+  String meetingTimeLock(Object timeStr) {
+    return '约定前$timeStr锁定，不可修改或取消。';
+  }
+
+  @override
+  String get confirmOrderStatus => '订单状态确认';
+
+  @override
+  String get confirmOrderStatusTip => '您已取消见面预约。请问您是否已经完成了本次任务？';
+
+  @override
+  String get cantCompletedOrder => '未完成订单';
+
+  @override
+  String get verifyCodeFailed => '验证码不匹配，请重新核对';
+
+  @override
+  String get cantCompletedOrderTip => '无法完成订单, 请先完成面交验证';
+
+  @override
+  String get cantCancel => '无法取消';
+
+  @override
+  String get errorRetry => '错误, 请重试';
+
+  @override
+  String get partnerSelfieTip => '近照仅显示一次，离开或确认后即不再显示。';
+
+  @override
+  String get modifyCancelMeeting => '修改/取消预约';
+
+  @override
+  String get orderInfo2 => '订单信息';
+
+  @override
+  String meetupAutoRestoreTip(Object timeStr) {
+    return '约定时间满$timeStr，对方未到场，按钮自动恢复。';
+  }
+
+  @override
+  String durationMinutes(num count) {
+    return '$count分钟';
+  }
+
+  @override
+  String durationHours(num count) {
+    return '$count小时';
+  }
+
+  @override
+  String lockTimeWarningTitle(Object timeStr) {
+    return '$timeStr内嘅预约已被锁定，无法修改或取消，需要密码确认。';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5416,4 +5553,141 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get juryEvidenceNoCompletionExtras => '暫無完成圖片或說明。';
+
+  @override
+  String get meetingTip => '若為面交請買家設定見面時間，平台保障雙方安全。到約定見面時間，系統會自動顯示對方近照及驗證碼，供雙方核對身份。';
+
+  @override
+  String get meetingCancelTip => '僅有兩次取消預約機會，與可更改預約時間的次數一致。';
+
+  @override
+  String get setMeetingTime => '預約時間';
+
+  @override
+  String get waitMeeting => '等待買家設定見面時間';
+
+  @override
+  String get completeVerify => '完成認證';
+
+  @override
+  String get completedVerify => '已完成認證';
+
+  @override
+  String get cancelMeeting => '取消預約';
+
+  @override
+  String get cancelMeetingTip => '確定要取消本次見面嗎？';
+
+  @override
+  String get cancelledMeeting => '已取消本次預約';
+
+  @override
+  String leftTime(Object time) {
+    return '還剩 $time 次';
+  }
+
+  @override
+  String leftModify(Object time) {
+    return '提交後還剩下$time次修改';
+  }
+
+  @override
+  String get modifyTime => '雙方各有 2 次變更/取消預約的權利';
+
+  @override
+  String get confirmMeeting => '確認預約';
+
+  @override
+  String get meetingSuccess => '預約成功';
+
+  @override
+  String get modifyMeeting => '修改見面時間';
+
+  @override
+  String get setMeetingDate => '設定見面日期';
+
+  @override
+  String get setMeetingTime2 => '設定見面時間';
+
+  @override
+  String get yourVerifyCode => '您的验证码 (提供給對方)';
+
+  @override
+  String get inputPartnerCode => '請輸入對方手機顯示的 4 位驗證碼';
+
+  @override
+  String get orderUpdatedTip => '訂單狀態已更新，操作已取消';
+
+  @override
+  String get canceledMeetingTip => '對方已取消之前的預約，請重新商議時間';
+
+  @override
+  String get resetMeeting => '重新預約時間';
+
+  @override
+  String get next => '下一步';
+
+  @override
+  String get verifyOther => '雙方身份核對';
+
+  @override
+  String get verifySuccess => '身份核對成功';
+
+  @override
+  String get cancelTimeExhausted => '取消次數已用完';
+
+  @override
+  String meetingTimeLock(Object timeStr) {
+    return '約定前$timeStr鎖定，不可修改或取消。';
+  }
+
+  @override
+  String get confirmOrderStatus => '訂單狀態確認';
+
+  @override
+  String get confirmOrderStatusTip => '您已取消見面預約。請問您是否已經完成了本次任務？';
+
+  @override
+  String get cantCompletedOrder => '未完成訂單';
+
+  @override
+  String get verifyCodeFailed => '驗證碼不匹配，請重新核對';
+
+  @override
+  String get cantCompletedOrderTip => '無法完成訂單, 請先完成面交驗證';
+
+  @override
+  String get cantCancel => '無法取消';
+
+  @override
+  String get errorRetry => '錯誤, 請重試';
+
+  @override
+  String get partnerSelfieTip => '近照僅顯示一次，離開或確認後即不再顯示。';
+
+  @override
+  String get modifyCancelMeeting => '修改/取消預約';
+
+  @override
+  String get orderInfo2 => '訂單信息';
+
+  @override
+  String meetupAutoRestoreTip(Object timeStr) {
+    return '約定時間滿$timeStr，對方未到場，按鈕自動恢復。';
+  }
+
+  @override
+  String durationMinutes(num count) {
+    return '$count分鐘';
+  }
+
+  @override
+  String durationHours(num count) {
+    return '$count小時';
+  }
+
+  @override
+  String lockTimeWarningTitle(Object timeStr) {
+    return '$timeStr內嘅預約已被鎖定，無法修改或取消，需要密碼確認。';
+  }
 }

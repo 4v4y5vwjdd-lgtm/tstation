@@ -23,6 +23,7 @@ class DealRecord extends StatelessWidget {
   final bool disableUsername;
   final bool enableReminder;
   final String? displayStatus;
+  final Color? priceColor;
   final Function()? onTap;
   final List<Function()?>? buttonsOnPressed;
   final List<Color>? buttonsColors;
@@ -49,6 +50,7 @@ class DealRecord extends StatelessWidget {
     this.inactive = false,
     this.onLongPress,
     this.customTime,
+    this.priceColor
   });
 
   @override
@@ -241,7 +243,7 @@ class DealRecord extends StatelessWidget {
                                   ),
                                   style: TextStyle(
                                     fontSize: 16,
-                                    color: AppColor.secondary,
+                                    color: priceColor ?? AppColor.secondary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -402,7 +404,7 @@ class DealRecord extends StatelessWidget {
                                               ),
                                               style: TextStyle(
                                                 fontSize: 16,
-                                                color: AppColor.secondary,
+                                                color: priceColor ?? AppColor.secondary,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                               textAlign: TextAlign.end,

@@ -8,7 +8,9 @@ import '../../../models/bank_verify_model.dart';
 import '../../../models/user.dart';
 import '../../../models/withdraw_bank.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../authentication/authentication_screen.dart';
+import '../../order/widgets/titled_form_field.dart';
 
 class BankVerifyScreen extends StatefulWidget {
   final BankVerifyModel? initialModel;
@@ -176,58 +178,10 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildStatusBanner(),
-            const SizedBox(height: 12),
             _buildCard(),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildStatusBanner() {
-    String text;
-    Color bg;
-    IconData icon;
-
-    switch (_status) {
-      case UserVerifyStatus.pending:
-        text = L10n.of(context)!.bankInfoTip;
-        bg = Colors.blue.shade50;
-        icon = Icons.edit_outlined;
-        break;
-      case UserVerifyStatus.pendingConfirm:
-        text = L10n.of(context)!.reviewYourData;
-        bg = Colors.orange.shade50;
-        icon = Icons.preview_outlined;
-        break;
-      case UserVerifyStatus.verify:
-        text = L10n.of(context)!.auditingTip;
-        bg = Colors.blue.shade50;
-        icon = Icons.hourglass_empty_rounded;
-        break;
-      case UserVerifyStatus.confirmed:
-        text = L10n.of(context)!.bankVerifyConfirmed;
-        bg = Colors.green.shade50;
-        icon = Icons.check_circle_outline;
-        break;
-      case UserVerifyStatus.rejected:
-        text = _confirmedModel?.rejectedReason != null
-            ? L10n.of(context)!.rejectedTip2(_confirmedModel!.rejectedReason!)
-            : L10n.of(context)!.rejectedTip;
-        bg = Colors.red.shade50;
-        icon = Icons.cancel_outlined;
-        break;
-      default:
-        text = L10n.of(context)!.unknownError;
-        bg = Colors.grey.shade50;
-        icon = Icons.help_outline;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-      child: Row(children: [Icon(icon), const SizedBox(width: 8), Expanded(child: Text(text))]),
     );
   }
 
@@ -437,22 +391,45 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
     TextInputType? keyboardType,
     List<TextInputFormatter>? inputFormatters,
     int? maxLength,
+    ValueChanged<String>? onChanged, // 增加回调支持
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          decoration: InputDecoration(hintText: hint, border: OutlineInputBorder()),
-          validator: validator,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          autovalidateMode: _autoValidateMode,
-          maxLength: maxLength,
+    return TitledTextFormField(
+      title: Text(
+        label,
+        style: TextStyle(
+          fontSize: 15,
+          color: AppColor.title,
         ),
-      ]),
+      ),
+      field: TextFormField(
+        maxLength: maxLength,
+        controller: controller,
+        autovalidateMode: _autoValidateMode,
+        textInputAction: TextInputAction.done,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
+        onChanged: (value) {
+
+          setState(() {});
+          if (onChanged != null) onChanged(value);
+        },
+        decoration: OlDealInputDecoration(
+          counterText: maxLength != null ? '${controller.text.length} / $maxLength' : null,
+          counterStyle: TextStyle(
+            color: AppColor.paragraph,
+          ),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 10.0,
+            horizontal: 10.0,
+          ),
+          hintText: hint,
+          filled: true,
+          fillColor: Colors.white,
+        ),
+        validator: validator,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
     );
   }
   Widget _buildReadOnlyWithResubmit() {

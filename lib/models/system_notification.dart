@@ -15,6 +15,7 @@ const NOTIFIABLE_TYPE_MYSTERY_REPORT = 'mystery_report';
 const NOTIFIABLE_TYPE_MYSTERY_CANCEL = 'mystery_cancel';
 /// 陪審邀請（後端 `JuryInviteNotifier::NOTIFIABLE_TYPE_JURY_INVITE`）
 const NOTIFIABLE_TYPE_JURY_INVITE = 'jury_invite';
+const NOTIFIABLE_TYPE_MEETING_SCHEDULE = 'meeting_schedule';
 
 class SystemNotification {
   final int id;

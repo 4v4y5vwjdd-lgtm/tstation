@@ -207,3 +207,23 @@ String formatPrice2({required num price}){
 
 
 String getCurrencySymbol() => dotenv.env['CURRENCY_SYMBOL']!;
+
+/// 将分钟转化为小时
+String formatDuration(BuildContext context, int totalMinutes){
+  final l10n = L10n.of(context)!;
+  if (totalMinutes < 60) {
+    // 小于 60 分钟，直接返回分钟
+    return l10n.durationMinutes(totalMinutes);
+  } else {
+    // 大于等于 60 分钟，转换为小时
+    double hours = totalMinutes / 60.0;
+
+    // 如果是整数（如 120min -> 2.0），去掉小数点
+    String formattedHour = hours % 1 == 0
+        ? hours.toInt().toString()
+        : hours.toStringAsFixed(1); // 保留一位小数
+
+    final hoursNum = num.tryParse(formattedHour) ?? 1;
+    return l10n.durationHours(hoursNum);
+  }
+}

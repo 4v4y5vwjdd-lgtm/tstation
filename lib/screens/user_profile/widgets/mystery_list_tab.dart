@@ -202,9 +202,11 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         try{
           final notCompleteFuture =  MysteryDebateApi.getDebate(orderId: order.id);
           final dealFuture =  MysteryApi.getDealById(id: order.mysteryId);
+          final paymentFuture = MysteryPayment.fetchPaymentDetails(orderId: order.id);
           final notComplete = await notCompleteFuture;
           final deal = await dealFuture;
-          if(context.mounted) {
+          final payment = await paymentFuture;
+          if(context.mounted && payment != null) {
             context.loaderOverlay.hide();
             Navigator.of(context).push(
                 MaterialPageRoute(builder: (context) =>
@@ -212,7 +214,9 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                       partner: deal.owner!,
                       notCompleted: notComplete,
                       isOwner: false,
-                      deal: deal,))
+                      deal: deal,
+                      payment: payment,
+                    ))
             );
           }
         }finally{

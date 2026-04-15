@@ -63,7 +63,7 @@ class UnionStrategy implements PaymentStrategy{
 
   @override
   Future<Map<String, dynamic>?> verifyPayment(Map<String, dynamic> payData) async{
-    final String orderId = payData['order_id']?.toString() ?? '';
+    final String orderId = payData['data']['order_no']?.toString() ?? '';
     if (orderId.isEmpty) return null;
 
     final completer = Completer<Map<String, dynamic>?>();

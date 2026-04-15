@@ -2728,4 +2728,153 @@ class L10nEn extends L10n {
 
   @override
   String get juryEvidenceNoCompletionExtras => 'No completion photos or remarks on file.';
+
+  @override
+  String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
+
+  @override
+  String get meetingCancelTip => 'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.';
+
+  @override
+  String get setMeetingTime => 'Set meeting time';
+
+  @override
+  String get waitMeeting => 'wait for the buyer to set the meeting time';
+
+  @override
+  String get completeVerify => 'complete verification';
+
+  @override
+  String get completedVerify => 'Completed certification';
+
+  @override
+  String get cancelMeeting => 'cancel appointment';
+
+  @override
+  String get cancelMeetingTip => 'Are you sure you want to cancel this meeting?';
+
+  @override
+  String get cancelledMeeting => 'This appointment has been canceled';
+
+  @override
+  String leftTime(Object time) {
+    return '$time time left';
+  }
+
+  @override
+  String leftModify(Object time) {
+    return '$time modifications left after committing';
+  }
+
+  @override
+  String get modifyTime => 'Both parties have the right to change/cancel the appointment 2 times each';
+
+  @override
+  String get confirmMeeting => 'confirm appointment';
+
+  @override
+  String get meetingSuccess => 'appointment successful';
+
+  @override
+  String get modifyMeeting => 'Modify the meeting time';
+
+  @override
+  String get setMeetingDate => 'Set Meeting Date';
+
+  @override
+  String get setMeetingTime2 => 'Set meeting time';
+
+  @override
+  String get yourVerifyCode => 'Your verification code (provided to the other party)';
+
+  @override
+  String get inputPartnerCode => 'Please enter the 4-digit verification code displayed on the other person\'s phone';
+
+  @override
+  String get orderUpdatedTip => 'Order status updated, operation canceled';
+
+  @override
+  String get canceledMeetingTip => 'The other party has canceled the previous appointment, please renegotiate the time';
+
+  @override
+  String get resetMeeting => 'Reset Meeting Time';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get verifyOther => 'verifyOther';
+
+  @override
+  String get verifySuccess => 'identity verification successful';
+
+  @override
+  String get cancelTimeExhausted => 'cancellations exhausted';
+
+  @override
+  String meetingTimeLock(Object timeStr) {
+    return 'Lock $timeStr before the agreement, cannot be modified or canceled.';
+  }
+
+  @override
+  String get confirmOrderStatus => 'Order status confirmation';
+
+  @override
+  String get confirmOrderStatusTip => 'You have canceled your appointment to meet. Have you completed this task? ';
+
+  @override
+  String get cantCompletedOrder => 'cant Completed Order';
+
+  @override
+  String get verifyCodeFailed => 'Verification code does not match, please recheck';
+
+  @override
+  String get cantCompletedOrderTip => 'Unable to complete the order, please complete the face-to-face verification first';
+
+  @override
+  String get cantCancel => 'Unable to cancel';
+
+  @override
+  String get errorRetry => 'Error, please try again';
+
+  @override
+  String get partnerSelfieTip => 'Recent photos are displayed only once, and will no longer appear after leaving or confirming.';
+
+  @override
+  String get modifyCancelMeeting => 'Modify/cancel the appointment';
+
+  @override
+  String get orderInfo2 => 'Order Info';
+
+  @override
+  String meetupAutoRestoreTip(Object timeStr) {
+    return 'If the agreed time is $timeStr and the other party does not show up, the button will automatically resume.';
+  }
+
+  @override
+  String durationMinutes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockTimeWarningTitle(Object timeStr) {
+    return 'The appointment in $timeStr is locked and cannot be modified or canceled, and a password confirmation is required.';
+  }
 }

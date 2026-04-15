@@ -12,8 +12,10 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
@@ -25,6 +27,7 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../../order/order_screen.dart';
 import '../widgets/deal_record.dart';
@@ -767,35 +770,27 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                 enableReminder: true,
                                 showBorder: true,
                                 buttonsTexts: [
-                                  L10n.of(context)!.done,
+                                  L10n.of(context)!.contact,
                                 ],
                                 buttonsOnPressed: [
                                       () async {
-                                    await Order.getDealById(context: context, ids: order.id).then((deal) {
-                                      if ((deal as Order).acceptStatusId == null) {
-                                        genericDialog(
-                                          context: context,
-                                          title: L10n.of(context)!.cannotFinishDeal,
-                                          msg: L10n.of(context)!.doerCancelled,
-                                          onDismissed: () {
-                                            Navigator.of(context).pop();
-                                            Navigator.of(context).pushReplacement(
-                                              MaterialPageRoute(
-                                                builder: (context) => const PostDealRecordsScreen(tabIndex: 4),
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      } else {
-                                        finishDealDialog(
-                                          context: context,
-                                          order: deal,
-                                          partner: deal.finalApplicant!,
-                                          formKey: dialogFormKey as GlobalKey<FormState>,
-                                          controller: controller,
-                                        );
-                                      }
-                                    });
+                                        context.loaderOverlay.show();
+                                        final conversation = await ChatConversation.getChatConversation(
+                                            ownerId: order.owner!.id,
+                                            applicantId: order.finalApplicant!.id,
+                                            dealId:order.id,
+                                            type: OrderType.deal.name);
+                                        if (context.mounted) {
+                                          context.loaderOverlay.hide();
+                                          Navigator.of(context).push(MaterialPageRoute(
+                                              builder: (_) => OrderChatScreen(
+                                                conversationUuid: conversation?.uuid,
+                                                type: OrderType.deal,
+                                                dealId: order.id,
+                                                partner: order.finalApplicant!,
+                                                isOwner: true,
+                                              )));
+                                        }
                                   },
                                 ],
                                 buttonsColors: [

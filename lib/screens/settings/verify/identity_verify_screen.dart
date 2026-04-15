@@ -9,6 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/identity_verify_model.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
 import '../../../utils/common.dart';
 import '../../../utils/toast.dart';
 import '../../authentication/authentication_screen.dart';
@@ -197,15 +198,13 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(L10n.of(context)!.settingReceive, style: const TextStyle(fontSize: 18, color: Colors.white)),
+        title: Text(L10n.of(context)!.idVerify, style: const TextStyle(fontSize: 18, color: Colors.white)),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Column(
           children: [
-            _buildStatusBanner(),
-            const SizedBox(height: 12),
             _buildCard(),
           ],
         ),
@@ -232,36 +231,6 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
 
   // ─── 各状态视图构建 ───────────────────────────────────────────
 
-  /// 状态横幅
-  Widget _buildStatusBanner() {
-    Color bg; IconData icon; String text;
-    switch (_status) {
-      case UserVerifyStatus.pendingConfirm:
-        bg = Colors.orange.shade50; icon = Icons.preview_outlined; text = L10n.of(context)!.reviewYourData;
-        break;
-      case UserVerifyStatus.verify:
-        bg = Colors.blue.shade50; icon = Icons.hourglass_empty_rounded; text = L10n.of(context)!.auditingTip;
-        break;
-      case UserVerifyStatus.confirmed:
-        bg = Colors.green.shade50; icon = Icons.check_circle_outline; text = L10n.of(context)!.userVerifyConfirmed;
-        break;
-      case UserVerifyStatus.rejected:
-        bg = Colors.red.shade50; icon = Icons.cancel_outlined;
-        text = widget.model?.rejectedReason != null ? L10n.of(context)!.rejectedTip2(widget.model!.rejectedReason!) : L10n.of(context)!.rejectedTip;
-        break;
-      default:
-        bg = Colors.blue.shade50; icon = Icons.edit_outlined; text = L10n.of(context)!.writeYourID;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-      child: Row(children: [
-        Icon(icon, size: 18, color: Colors.black54),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 13, color: Colors.black87))),
-      ]),
-    );
-  }
 
   /// 表单页 (编辑模式)
   Widget _buildEditableForm() {
@@ -273,7 +242,6 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
           label: L10n.of(context)!.idFullNameTip,
           hint: L10n.of(context)!.idFullNameHint,
           validator: (v) => v!.trim().length < 2 ? L10n.of(context)!.minCharacters(2) : null,
-          maxLength: 25,
         ),
         _buildTextField(
           controller: _idNumberCtrl,
@@ -284,7 +252,6 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
             final val = v.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
             _idNumberCtrl.value = _idNumberCtrl.value.copyWith(text: val, selection: TextSelection.collapsed(offset: val.length));
           },
-          maxLength: 9,
         ),
         _buildFieldLabel(L10n.of(context)!.dateOfBirth),
         const SizedBox(height: 6),
@@ -296,7 +263,10 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
         const SizedBox(height: 16),
         TitledTextFormField(
           spacing: 0,
-          title: Text(L10n.of(context)!.idFrontImage, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text(L10n.of(context)!.idFrontImage, style:  TextStyle(
+            fontSize: 15,
+            color: AppColor.title,
+          )),
           field: PhotoFormField(
             keyboardController: _keyboardController,
             initialValues: widget.model != null ? {'imageUrls': [widget.model?.idFrontUrl], 'imageNames': [widget.model?.idFrontFileName]} : null,
@@ -308,7 +278,10 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
         const SizedBox(height: 20),
         TitledTextFormField(
           spacing: 0,
-          title: Text(L10n.of(context)!.selfie, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text(L10n.of(context)!.selfie, style:  TextStyle(
+            fontSize: 15,
+            color: AppColor.title,
+          )),
           field: PhotoFormField(
             keyboardController: _keyboardController,
             initialValues: widget.model != null ? {'imageUrls': [widget.model?.selfieUrl], 'imageNames': [widget.model?.selfieFileName]} : null,
@@ -425,27 +398,78 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.amber.shade50, border: Border.all(color: Colors.amber.shade200), borderRadius: BorderRadius.circular(10)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Icon(Icons.info_outline, size: 16, color: Colors.amber.shade800), const SizedBox(width: 6), Text(L10n.of(context)!.selfieTip, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amber.shade900))]),
       const SizedBox(height: 8),
-      Text("• ${L10n.of(context)!.selfieTip2}", style: TextStyle(fontSize: 12, color: Colors.amber.shade900)),
+      Text('• ${L10n.of(context)!.selfieTip2}', style: TextStyle(fontSize: 12, color: Colors.amber.shade900)),
       Text("• ${L10n.of(context)!.selfieTip3}", style: TextStyle(fontSize: 12, color: Colors.amber.shade900)),
     ]));
   }
 
-  Widget _buildTextField({required TextEditingController controller, required String label, required String hint, String? Function(String?)? validator, ValueChanged<String>? onChanged, TextInputType? keyboardType, int? maxLength}) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _buildFieldLabel(label), const SizedBox(height: 6),
-      TextFormField(controller: controller, decoration: InputDecoration(hintText: hint, filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))), validator: validator, onChanged: onChanged, keyboardType: keyboardType, autovalidateMode: _autoValidateMode, maxLength: maxLength),
-      const SizedBox(height: 10),
-    ]);
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    String? Function(String?)? validator,
+    ValueChanged<String>? onChanged,
+    TextInputType? keyboardType,
+    int? maxLength,
+    List<TextInputFormatter>? inputFormatters,
+  }) {
+    return TitledTextFormField(
+      title: Text(
+        label,
+        style: TextStyle(
+          fontSize: 15,
+          color: AppColor.title,
+        ),
+      ),
+      field: TextFormField(
+        maxLength: maxLength,
+        controller: controller,
+        autovalidateMode: _autoValidateMode,
+        textInputAction: TextInputAction.done,
+        keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
+        onChanged: (value) {
+          setState(() {
+            // 触发重绘以更新 counterText
+
+          });
+          if (onChanged != null) onChanged(value);
+        },
+        decoration: OlDealInputDecoration(
+          counterText: maxLength != null ? '${controller.text.length} / $maxLength' : null,
+          counterStyle: TextStyle(
+            color: AppColor.paragraph,
+          ),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 10.0,
+            horizontal: 10.0,
+          ),
+          hintText: hint,
+          filled: true,
+          fillColor: Colors.white,
+        ),
+        validator: validator,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
+    );
   }
 
   Widget _buildReadOnlyRow(String label, String value) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
       const SizedBox(height: 4),
-      Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+      Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
       const Divider(height: 20),
     ]);
   }
 
-  Widget _buildFieldLabel(String label) => Text(label, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColor.paragraph));
+  Widget _buildFieldLabel(String label) =>  Text(
+
+    label,
+    style: TextStyle(
+      fontSize: 15,
+      color: AppColor.title,
+    ),
+  );
 }
