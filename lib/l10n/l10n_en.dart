@@ -2817,7 +2817,7 @@ class L10nEn extends L10n {
   String get confirmOrderStatus => 'Order status confirmation';
 
   @override
-  String get confirmOrderStatusTip => 'You have canceled your appointment to meet. Have you completed this task? ';
+  String get confirmOrderStatusTip => 'You have canceled your appointment to meet. Have you completed this order? ';
 
   @override
   String get cantCompletedOrder => 'cant Completed Order';
@@ -2874,4 +2874,7 @@ class L10nEn extends L10n {
   String lockTimeWarningTitle(Object timeStr) {
     return 'The appointment in $timeStr is locked and cannot be modified or canceled, and a password confirmation is required.';
   }
+
+  @override
+  String get distributing => 'Distributing';
 }

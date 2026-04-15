@@ -91,7 +91,7 @@ class MeetingScheduleData {
     };
     final res = await Api().get(path: 'api/meeting', queries: queries);
     if(res?.success ?? false){
-      getIt.get<Logger>().d((res!.data!));
+      // getIt.get<Logger>().d((res!.data!));
       return MeetingScheduleData.fromJson(res!.data!);
     }
     return null;

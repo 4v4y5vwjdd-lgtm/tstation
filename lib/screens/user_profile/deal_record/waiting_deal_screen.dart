@@ -4,7 +4,6 @@ import 'dart:io' show Platform;
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view.dart';
@@ -181,51 +180,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                 value: 2,
                 onTap: widget.isOwner
                     ? () async {
-                        final completed = await _completedAction();
-                        if (!completed) return;
-                        if (!mounted) return;
-                        final GlobalKey formKey = GlobalKey<FormState>();
-                        await Order.getDealById(
-                                context: context, ids: widget.order.id)
-                            .then((deal) {
-                          if ((deal as Order).acceptStatusId == null) {
-                            if (!mounted) return;
-                            genericDialog(
-                              context: context,
-                              title: L10n.of(context)!.cannotFinishDeal,
-                              msg: L10n.of(context)!.doerCancelled,
-                              onDismissed: () {
-                                Navigator.of(context)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => PartnerPostDealScreen(
-                                      tabIndex: 1,
-                                      partnerId: user.id!,
-                                    ),
-                                  ),
-                                )
-                                    .then((value) {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const DealAppLayout(index: 4),
-                                    ),
-                                    (route) => false,
-                                  );
-                                });
-                              },
-                            );
-                          } else {
-                            if (!mounted) return;
-                            finishDealDialog(
-                              context: context,
-                              order: deal,
-                              partner: deal.finalApplicant!,
-                              formKey: formKey as GlobalKey<FormState>,
-                              controller: controller,
-                            );
-                          }
-                        });
+                        await _handleFinished();
                       }
                     : countdownEnded
                         ? () async {
@@ -635,9 +590,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
   Widget _buildBottomStickyBar() {
     bool needsSchedule =  _isVerify || _isTimeout;
 
-    String leftBtnText = (_isTimeout && widget.isOwner) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
+    String leftBtnText = ((_isTimeout && widget.isOwner) || (doerFinish && widget.isOwner)) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
     // 锁定但未超时
-    VoidCallback? leftBtnAction = (_isLocked && !_isTimeout) ? null : _handleCancelOrder;
+    VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout) || (!widget.isOwner&&doerFinish)) ? null : _handleCancelOrder;
     String rightBtnText;
     final Future<void> Function()? rightBtnAction;
 
@@ -753,10 +708,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
   }
 
   Future<void> _handleCancelOrder() async {
-    final canCancel = await _cancelAction();
-    if (!canCancel) return;
-    if (!mounted) return;
-    if(!_isTimeout) {
+    getIt.get<Logger>().d(!_isTimeout || (doerFinish && !widget.isOwner));
+    if((!_isTimeout && !doerFinish) || (doerFinish && !widget.isOwner)) {
+      final canCancel = await _cancelAction();
+      if (!canCancel) return;
+      if (!mounted) return;
       // 提出取消
       dealDisputeDialog(
       context: context,
@@ -776,6 +732,9 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
           notComplete: true,
         );
       }else{
+        final canCancel = await _cancelAction();
+        if (!canCancel) return;
+        if (!mounted) return;
         dealDisputeDialog(
             context: context,
             order: widget.order,
@@ -856,49 +815,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 // 確認完成的跳轉邏輯
   void _handleConfirmTask() async {
     if (widget.isOwner) {
-      final completed = await _completedAction();
-      if (!completed) return;
-      if (!mounted) return;
-      final GlobalKey formKey = GlobalKey<FormState>();
-      await Order.getDealById(context: context, ids: widget.order.id)
-          .then((deal) {
-        if ((deal as Order).acceptStatusId == null) {
-          if (!mounted) return;
-          genericDialog(
-            context: context,
-            title: L10n.of(context)!.cannotFinishDeal,
-            msg: L10n.of(context)!.doerCancelled,
-            onDismissed: () {
-              Navigator.of(context)
-                  .push(
-                MaterialPageRoute(
-                  builder: (context) => PartnerPostDealScreen(
-                    tabIndex: 1,
-                    partnerId: user.id!,
-                  ),
-                ),
-              )
-                  .then((value) {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => const DealAppLayout(index: 4),
-                  ),
-                  (route) => false,
-                );
-              });
-            },
-          );
-        } else {
-          if (!mounted) return;
-          finishDealDialog(
-            context: context,
-            order: deal,
-            partner: deal.finalApplicant!,
-            formKey: formKey as GlobalKey<FormState>,
-            controller: controller,
-          );
-        }
-      });
+      await _handleFinished();
     } else {
       final canCompleted = await _completedAction();
       if (!canCompleted) return;
@@ -909,6 +826,52 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
         ),
       );
     }
+  }
+
+  Future<void> _handleFinished()async{
+    final completed = await _completedAction();
+    if (!completed) return;
+    if (!mounted) return;
+    final GlobalKey formKey = GlobalKey<FormState>();
+    await Order.getDealById(context: context, ids: widget.order.id)
+        .then((deal) {
+      if ((deal as Order).acceptStatusId == null) {
+        if (!mounted) return;
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.cannotFinishDeal,
+          msg: L10n.of(context)!.doerCancelled,
+          onDismissed: () {
+            Navigator.of(context)
+                .push(
+              MaterialPageRoute(
+                builder: (context) => PartnerPostDealScreen(
+                  tabIndex: 1,
+                  partnerId: user.id!,
+                ),
+              ),
+            )
+                .then((value) {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => const DealAppLayout(index: 4),
+                ),
+                    (route) => false,
+              );
+            });
+          },
+        );
+      } else {
+        if (!mounted) return;
+        finishDealDialog(
+          context: context,
+          order: deal,
+          partner: deal.finalApplicant!,
+          formKey: formKey as GlobalKey<FormState>,
+          controller: controller,
+        );
+      }
+    });
   }
 
   /// 面交时间是否已锁定
@@ -948,6 +911,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
           _meetingSchedule = schedule;
           _isLocked = _currentIsLocked;
         });
+        _meetupKey.currentState?.loadMeetingSchedule();
         return false;
       }
       return true;
@@ -970,6 +934,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
           _meetingSchedule = schedule;
           _isLocked = _currentIsLocked;
         });
+        _meetupKey.currentState?.loadMeetingSchedule();
         return false;
       }
       return true;

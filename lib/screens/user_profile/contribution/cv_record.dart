@@ -20,6 +20,7 @@ import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../models/review.dart';
 import '../../../utils/common.dart';
+import '../../../widgets/composes/app_tag.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../mystery_deal_record/cancelled_mystery_screen.dart';
@@ -29,6 +30,7 @@ import 'contribution_history_screen.dart';
 
 class CvRecord extends StatelessWidget {
   final CVModel cv;
+
   const CvRecord({
     super.key,
     required this.cv,
@@ -38,7 +40,9 @@ class CvRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        if(cv.bizType == bizTypeDeal || cv.bizType == bizTypeDealReview || cv.bizType == bizTypeDealGoodReview){
+        if (cv.bizType == bizTypeDeal ||
+            cv.bizType == bizTypeDealReview ||
+            cv.bizType == bizTypeDealGoodReview) {
           context.loaderOverlay.show();
           Order? order = await Order.getDealById(
             context: context,
@@ -60,43 +64,68 @@ class CvRecord extends StatelessWidget {
             );
           }
           context.loaderOverlay.hide();
-        }else if(cv.bizType == bizTypeMystery || bizTypeMysteryGoodReview == cv.bizType || cv.bizType == bizTypeMysteryReview){
+        } else if (cv.bizType == bizTypeMystery ||
+            bizTypeMysteryGoodReview == cv.bizType ||
+            cv.bizType == bizTypeMysteryReview) {
           final user = GetIt.instance.get<User>();
           context.loaderOverlay.show();
-          try{
-            final result = await Future.wait([MysteryOrderApi.getOrderById(orderId: cv.orderId!),
-              Order.reviewed(cv.orderId!, OrderType.mystery.name)]);
-            final order =  result[0] as MysteryOrder;
+          try {
+            final result = await Future.wait([
+              MysteryOrderApi.getOrderById(orderId: cv.orderId!),
+              Order.reviewed(cv.orderId!, OrderType.mystery.name)
+            ]);
+            final order = result[0] as MysteryOrder;
             final isReview = result[1] as bool;
             final status = MysteryOrderStatus.fromId(order.orderStatus!);
             final futures = <Future<dynamic>>[];
             bool isOwner = order.owner!.id == user.id;
             futures.add(MysteryPayment.fetchPaymentDetails(orderId: order.id));
             // 查看是否已评价对方
-            if(isReview){
-              futures.add(Order.getReview(recipientId: user.id!, dealId: order.id, type: OrderType.mystery.name));
+            if (isReview) {
+              futures.add(Order.getReview(
+                  recipientId: user.id!,
+                  dealId: order.id,
+                  type: OrderType.mystery.name));
             }
             final results = await Future.wait(futures);
             final payment = results[0] as MysteryPayment;
 
             final partner = isOwner ? order.applicant! : order.owner!;
-            if(!context.mounted)return;
-            if(status == MysteryOrderStatus.rate){
-              if(!isReview){
-                pushScreen(context, MysteryReviewScreen(order: order, partner: partner, payment: payment, isOwner: isOwner));
-              }else{
+            if (!context.mounted) return;
+            if (status == MysteryOrderStatus.rate) {
+              if (!isReview) {
+                pushScreen(
+                    context,
+                    MysteryReviewScreen(
+                        order: order,
+                        partner: partner,
+                        payment: payment,
+                        isOwner: isOwner));
+              } else {
                 final review = results[1] as Review?;
-                pushScreen(context, CompletedMysteryScreen(order: order, review: review, doRecord: isOwner, payment: payment));
+                pushScreen(
+                    context,
+                    CompletedMysteryScreen(
+                        order: order,
+                        review: review,
+                        doRecord: isOwner,
+                        payment: payment));
               }
-            }else if(status == MysteryOrderStatus.complete){
+            } else if (status == MysteryOrderStatus.complete) {
               final review = results[1] as Review?;
-              pushScreen(context, CompletedMysteryScreen(order: order, review: review, doRecord: isOwner, payment: payment));
+              pushScreen(
+                  context,
+                  CompletedMysteryScreen(
+                      order: order,
+                      review: review,
+                      doRecord: isOwner,
+                      payment: payment));
             }
-          }catch(e, s){
+          } catch (e, s) {
             getIt.get<Logger>().e(e.toString(), stackTrace: s);
             debugPrint(e.toString());
-          }finally{
-            if(context.mounted)context.loaderOverlay.hide();
+          } finally {
+            if (context.mounted) context.loaderOverlay.hide();
           }
         }
       },
@@ -121,7 +150,9 @@ class CvRecord extends StatelessWidget {
                       Text(
                         buildAmount(cv.finalPoints),
                         style: TextStyle(
-                          color: !isIncome()  ? AppColor.primary : AppColor.secondary,
+                          color: !isIncome()
+                              ? AppColor.primary
+                              : AppColor.secondary,
                           fontWeight: FontWeight.w600,
                         ),
                         textAlign: TextAlign.end,
@@ -141,6 +172,14 @@ class CvRecord extends StatelessWidget {
                           fontSize: 12,
                         ),
                       ),
+                      if (cv.status == 'pending')
+                        AppTag(
+                          text: L10n.of(context)!.distributing,
+                          bgColor: Color(0xFFE6F0FF),
+                          fontSize: 12,
+                          textColor: Colors.black,
+                        )
+
                       /*Text(
                         tran.type.localizedName(),
                         style: TextStyle(
@@ -159,26 +198,23 @@ class CvRecord extends StatelessWidget {
     );
   }
 
-  String _getTitleFromCategory(BuildContext context, int bizType){
-    if(bizType == bizTypeDeal){
+  String _getTitleFromCategory(BuildContext context, int bizType) {
+    if (bizType == bizTypeDeal) {
       return L10n.of(context)!.dealTran;
-    }
-    else if(bizType == bizTypeMystery){
+    } else if (bizType == bizTypeMystery) {
       return L10n.of(context)!.mysteryTran;
-    }
-    else if(bizType == bizTypeMysteryReview || bizType == bizTypeDealReview){
+    } else if (bizType == bizTypeMysteryReview ||
+        bizType == bizTypeDealReview) {
       return L10n.of(context)!.reviewBound;
-    }
-    else if(bizType == bizTypeDealGoodReview || bizType == bizTypeMysteryGoodReview){
+    } else if (bizType == bizTypeDealGoodReview ||
+        bizType == bizTypeMysteryGoodReview) {
       return L10n.of(context)!.goodReviewBound;
-    }
-    else if (bizType == bizTypeSystem) {
+    } else if (bizType == bizTypeSystem) {
       if (_isJuryCvRecord(cv)) {
         return L10n.of(context)!.cvBizJuryReward;
       }
       return L10n.of(context)!.membershipReg;
-    }
-    else{
+    } else {
       return L10n.of(context)!.membershipReg;
     }
   }

@@ -223,6 +223,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   @override
   void initState() {
+    // _preventScreenshotOn();
     endTime = ((widget.order.startAt?.millisecondsSinceEpoch ?? 0) +
         (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.paymentId;
@@ -242,6 +243,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   @override
   void dispose() {
+    // _preventScreenshotOff();
     controller.dispose();
     super.dispose();
   }
@@ -473,6 +475,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                         MysteryDetailsBox(
                             order: widget.order, isOwner: !widget.isApplicant,
                           showBackground: false,
+                          priceColor: AppColor.primary,
                         ),
                         const SizedBox(
                           height: 10,
@@ -515,9 +518,9 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   Widget _buildBottomStickyBar() {
     bool needsSchedule =  _isVerify || _isTimeout;
 
-    String leftBtnText = (_isTimeout && widget.isApplicant) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
+    String leftBtnText = (_isTimeout && widget.isApplicant) || (doerFinish && widget.isApplicant)? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
     // 锁定但未超时
-    VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout)|| doerFinish) ? null : _handleCancelOrder;
+    VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout)||(!widget.isApplicant&& doerFinish)) ? null : _handleCancelOrder;
     String rightBtnText;
     final Future<void> Function()? rightBtnAction;
 
@@ -649,14 +652,16 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   /// 提出取消和未完成
   Future<void> _handleCancelOrder()async{
-    final canCancel = await _cancelAction();
-    if (!canCancel || !mounted) return;
-    if(!_isTimeout){
+    if((!_isTimeout && !doerFinish) || (doerFinish && !widget.isApplicant)){
+      final canCancel = await _cancelAction();
+      if (!canCancel || !mounted) return;
       await _onDispute();
     }else{
       if(widget.isApplicant){
         await _onNotComplete();
       }else{
+        final canCancel = await _cancelAction();
+        if (!canCancel || !mounted) return;
         await _onDispute();
       }
     }
@@ -674,6 +679,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           _meetingSchedule = schedule;
           _isLocked = _currentIsLocked;
         });
+        _meetupKey.currentState?.loadMeetingSchedule();
         return false;
       }
       return true;
@@ -696,6 +702,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           _meetingSchedule = schedule;
           _isLocked = _currentIsLocked;
         });
+        _meetupKey.currentState?.loadMeetingSchedule();
         return false;
       }
       return true;
@@ -1014,6 +1021,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         ),
       );
     }
+    context.loaderOverlay.hide();
   }
 
   /// 未完成

@@ -17,7 +17,7 @@ class CVModel{
   String? title; // bizType为 1 或 2 时为订单的title。
   String? remark;
   DateTime createdAt;
-  int status;
+  String status;
 
   CVModel({
     required this.id,

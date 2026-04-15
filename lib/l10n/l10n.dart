@@ -5409,7 +5409,7 @@ abstract class L10n {
   /// No description provided for @confirmOrderStatusTip.
   ///
   /// In en, this message translates to:
-  /// **'You have canceled your appointment to meet. Have you completed this task? '**
+  /// **'You have canceled your appointment to meet. Have you completed this order? '**
   String get confirmOrderStatusTip;
 
   /// No description provided for @cantCompletedOrder.
@@ -5483,6 +5483,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.'**
   String lockTimeWarningTitle(Object timeStr);
+
+  /// No description provided for @distributing.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributing'**
+  String get distributing;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

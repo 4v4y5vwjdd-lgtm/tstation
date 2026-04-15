@@ -13,7 +13,6 @@ import '../../models/order.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/order/apis/mystery_order_api.dart';
 import '../../styles/color.dart';
-import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -55,7 +54,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadMeetingSchedule();
+    loadMeetingSchedule();
   }
 
   @override
@@ -69,13 +68,13 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _loadMeetingSchedule();
+      loadMeetingSchedule();
     }
   }
 
   // --- 逻辑处理 ---
 
-  Future<void> _loadMeetingSchedule() async {
+  Future<void> loadMeetingSchedule() async {
     final schedule = await MeetingScheduleData.getMeetingSchedule(
         scheduleType: widget.scheduleType, scheduleId: widget.orderId);
 
@@ -183,7 +182,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
         if(mounted){
           AppToast.success(L10n.of(context)!.cancelledMeeting);
         }
-        await _loadMeetingSchedule();
+        await loadMeetingSchedule();
 
         if (mounted && !isOwner) {
           twoBtnDialog(
@@ -260,21 +259,6 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
         context.loaderOverlay.hide();
       }
     }
-  }
-
-  Future<void> _handleCompleteAuth() async {
-    try {
-      context.loaderOverlay.show();
-      await MeetingScheduleData.markSelfieViewed(
-          scheduleType: widget.scheduleType, scheduleId: widget.orderId);
-      _loadMeetingSchedule();
-    } finally {
-      if (mounted) context.loaderOverlay.hide();
-    }
-
-   if(mounted){
-     AppToast.success(L10n.of(context)!.completedVerify);
-   }
   }
 
   bool get isShowConfirmed {

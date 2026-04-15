@@ -2798,7 +2798,7 @@ class L10nZh extends L10n {
   String get confirmOrderStatus => '订单状态确认';
 
   @override
-  String get confirmOrderStatusTip => '您已取消见面预约。请问您是否已经完成了本次任务？';
+  String get confirmOrderStatusTip => '您已取消见面预约。请问您是否已经完成了本次订单？';
 
   @override
   String get cantCompletedOrder => '未完成订单';
@@ -2843,6 +2843,9 @@ class L10nZh extends L10n {
   String lockTimeWarningTitle(Object timeStr) {
     return '$timeStr内嘅预约已被锁定，无法修改或取消，需要密码确认。';
   }
+
+  @override
+  String get distributing => '发放中';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5639,7 +5642,7 @@ class L10nZhHk extends L10nZh {
   String get confirmOrderStatus => '訂單狀態確認';
 
   @override
-  String get confirmOrderStatusTip => '您已取消見面預約。請問您是否已經完成了本次任務？';
+  String get confirmOrderStatusTip => '您已取消見面預約。請問您是否已經完成了本次訂單？';
 
   @override
   String get cantCompletedOrder => '未完成訂單';
@@ -5684,4 +5687,7 @@ class L10nZhHk extends L10nZh {
   String lockTimeWarningTitle(Object timeStr) {
     return '$timeStr內嘅預約已被鎖定，無法修改或取消，需要密碼確認。';
   }
+
+  @override
+  String get distributing => '發放中';
 }
