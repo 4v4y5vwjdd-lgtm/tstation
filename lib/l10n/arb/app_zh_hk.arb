@@ -1015,7 +1015,7 @@
   "verifyOther": "雙方身份核對",
   "verifySuccess": "身份核對成功",
   "cancelTimeExhausted": "取消次數已用完",
-  "meetingTimeLock": "約定前{time}小時鎖定，不可修改或取消。",
+  "meetingTimeLock": "約定前{timeStr}鎖定，不可修改或取消。",
   "confirmOrderStatus": "訂單狀態確認",
   "confirmOrderStatusTip": "您已取消見面預約。請問您是否已經完成了本次任務？",
   "cantCompletedOrder": "未完成訂單",
@@ -1026,5 +1026,8 @@
   "partnerSelfieTip": "近照僅顯示一次，離開或確認後即不再顯示。",
   "modifyCancelMeeting": "修改/取消預約",
   "orderInfo2": "訂單信息",
-  "meetupAutoRestoreTip": "約定時間滿1小時，對方未到場，按鈕自動恢復。"
+  "meetupAutoRestoreTip": "約定時間滿{timeStr}，對方未到場，按鈕自動恢復。",
+  "durationMinutes": "{count}分鐘",
+  "durationHours": "{count}小時",
+  "lockTimeWarningTitle": "{timeStr}內嘅預約已被鎖定，無法修改或取消，需要密碼確認。"
 }

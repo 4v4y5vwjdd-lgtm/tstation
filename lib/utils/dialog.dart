@@ -3406,7 +3406,7 @@ void showPaymentVerifyDialog({
                           } else {
                             setDialogState(() {
                               isVerifying = false;
-                              errorMsg = L10n.of(context)!.unknownError;
+                              errorMsg = L10n.of(context)!.confirmPwdException;
                             });
                             // 手动触发 Form 校验，使 validator 重新执行并显示 errorMsg
                             _formKey.currentState?.validate();

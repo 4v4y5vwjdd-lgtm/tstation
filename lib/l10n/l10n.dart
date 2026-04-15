@@ -5397,8 +5397,8 @@ abstract class L10n {
   /// No description provided for @meetingTimeLock.
   ///
   /// In en, this message translates to:
-  /// **'Lock {time} hours before the agreement, cannot be modified or canceled.'**
-  String meetingTimeLock(Object time);
+  /// **'Lock {timeStr} before the agreement, cannot be modified or canceled.'**
+  String meetingTimeLock(Object timeStr);
 
   /// No description provided for @confirmOrderStatus.
   ///
@@ -5463,8 +5463,26 @@ abstract class L10n {
   /// No description provided for @meetupAutoRestoreTip.
   ///
   /// In en, this message translates to:
-  /// **'If the agreed time is 1 hour and the other party does not show up, the button will automatically resume.'**
-  String get meetupAutoRestoreTip;
+  /// **'If the agreed time is {timeStr} and the other party does not show up, the button will automatically resume.'**
+  String meetupAutoRestoreTip(Object timeStr);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String durationMinutes(num count);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String durationHours(num count);
+
+  /// No description provided for @lockTimeWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.'**
+  String lockTimeWarningTitle(Object timeStr);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

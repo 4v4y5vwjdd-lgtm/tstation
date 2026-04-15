@@ -471,7 +471,9 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           ),
                         ],
                         MysteryDetailsBox(
-                            order: widget.order, isOwner: !widget.isApplicant),
+                            order: widget.order, isOwner: !widget.isApplicant,
+                          showBackground: false,
+                        ),
                         const SizedBox(
                           height: 10,
                         ),
@@ -566,7 +568,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             color: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              L10n.of(context)!.meetupAutoRestoreTip,
+              L10n.of(context)!.meetupAutoRestoreTip(formatDuration(context, _timeoutMins)),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColor.paragraph,
@@ -637,7 +639,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     if (schedule.status == MeetingStatus.cancelled) return true;
     if (schedule.confirmAt == null) {
       final lockStart =
-      schedule.meetingTime.subtract(Duration(hours: _lockHours));
+      schedule.meetingTime.subtract(Duration(minutes: _lockMins));
       final timeout = schedule.meetingTime.add(Duration(minutes: _timeoutMins));
       final now = DateTime.now();
       return !now.isAfter(lockStart) || now.isAfter(timeout);
@@ -721,7 +723,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     if (_meetingSchedule!.isLocked) return true;
     if (_meetingSchedule!.status == MeetingStatus.confirmed) return true;
     if (_meetingSchedule!.status == MeetingStatus.pending) {
-      final lockStart = _meetingSchedule!.meetingTime.subtract(Duration(hours: _lockHours));
+      final lockStart = _meetingSchedule!.meetingTime.subtract(Duration(minutes: _lockMins));
       return DateTime.now().isAfter(lockStart);
     }
     return false;
@@ -1155,6 +1157,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
       });
     }
   }
-  int get _lockHours => int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ?? 3;
+  int get _lockMins => int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ?? 180;
   int get _timeoutMins => int.tryParse(Global.settings['meetup_timeout']?.toString() ?? '') ?? 60;
 }

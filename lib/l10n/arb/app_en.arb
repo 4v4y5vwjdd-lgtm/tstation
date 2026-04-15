@@ -1014,7 +1014,7 @@
   "verifyOther": "verifyOther",
   "verifySuccess": "identity verification successful",
   "cancelTimeExhausted": "cancellations exhausted",
-  "meetingTimeLock": "Lock {time} hours before the agreement, cannot be modified or canceled.",
+  "meetingTimeLock": "Lock {timeStr} before the agreement, cannot be modified or canceled.",
   "confirmOrderStatus": "Order status confirmation",
   "confirmOrderStatusTip": "You have canceled your appointment to meet. Have you completed this task? ",
   "cantCompletedOrder": "cant Completed Order",
@@ -1025,5 +1025,8 @@
   "partnerSelfieTip": "Recent photos are displayed only once, and will no longer appear after leaving or confirming.",
   "modifyCancelMeeting": "Modify/cancel the appointment",
   "orderInfo2": "Order Info",
-  "meetupAutoRestoreTip": "If the agreed time is 1 hour and the other party does not show up, the button will automatically resume."
+  "meetupAutoRestoreTip": "If the agreed time is {timeStr} and the other party does not show up, the button will automatically resume.",
+  "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "lockTimeWarningTitle": "The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required."
 }

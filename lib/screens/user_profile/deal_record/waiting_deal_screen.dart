@@ -572,6 +572,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                           child: DealRecord(
                             order: widget.order,
                             disableDate: true,
+                            priceColor: AppColor.primary,
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
@@ -687,7 +688,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
         color: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
-          L10n.of(context)!.meetupAutoRestoreTip,
+          L10n.of(context)!.meetupAutoRestoreTip(formatDuration(context, _timeoutMins)),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColor.paragraph,
@@ -917,7 +918,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     if (_meetingSchedule!.status == MeetingStatus.confirmed) return true;
     if (_meetingSchedule!.status == MeetingStatus.pending) {
       final lockStart =
-          _meetingSchedule!.meetingTime.subtract(Duration(hours: _lockHours));
+          _meetingSchedule!.meetingTime.subtract(Duration(minutes: _lockMins));
       return DateTime.now().isAfter(lockStart);
     }
     return false;
@@ -928,7 +929,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     if (schedule.status == MeetingStatus.cancelled) return true;
     if (schedule.confirmAt == null) {
       final lockStart =
-          schedule.meetingTime.subtract(Duration(hours: _lockHours));
+          schedule.meetingTime.subtract(Duration(minutes: _lockMins));
       final timeout = schedule.meetingTime.add(Duration(minutes: _timeoutMins));
       final now = DateTime.now();
       return !now.isAfter(lockStart) || now.isAfter(timeout);
@@ -1046,6 +1047,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
       });
     }
   }
-  int get _lockHours => int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ?? 3;
+  int get _lockMins => int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ?? 180;
   int get _timeoutMins => int.tryParse(Global.settings['meetup_timeout']?.toString() ?? '') ?? 60;
 }

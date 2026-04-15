@@ -2790,8 +2790,8 @@ class L10nZh extends L10n {
   String get cancelTimeExhausted => '取消次数已用完';
 
   @override
-  String meetingTimeLock(Object time) {
-    return '约定前$time小时锁定，不可修改或取消。';
+  String meetingTimeLock(Object timeStr) {
+    return '约定前$timeStr锁定，不可修改或取消。';
   }
 
   @override
@@ -2825,7 +2825,24 @@ class L10nZh extends L10n {
   String get orderInfo2 => '订单信息';
 
   @override
-  String get meetupAutoRestoreTip => '约定时间满1小时，对方未到场，按钮自动恢复。';
+  String meetupAutoRestoreTip(Object timeStr) {
+    return '约定时间满$timeStr，对方未到场，按钮自动恢复。';
+  }
+
+  @override
+  String durationMinutes(num count) {
+    return '$count分钟';
+  }
+
+  @override
+  String durationHours(num count) {
+    return '$count小时';
+  }
+
+  @override
+  String lockTimeWarningTitle(Object timeStr) {
+    return '$timeStr内嘅预约已被锁定，无法修改或取消，需要密码确认。';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5614,8 +5631,8 @@ class L10nZhHk extends L10nZh {
   String get cancelTimeExhausted => '取消次數已用完';
 
   @override
-  String meetingTimeLock(Object time) {
-    return '約定前$time小時鎖定，不可修改或取消。';
+  String meetingTimeLock(Object timeStr) {
+    return '約定前$timeStr鎖定，不可修改或取消。';
   }
 
   @override
@@ -5649,5 +5666,22 @@ class L10nZhHk extends L10nZh {
   String get orderInfo2 => '訂單信息';
 
   @override
-  String get meetupAutoRestoreTip => '約定時間滿1小時，對方未到場，按鈕自動恢復。';
+  String meetupAutoRestoreTip(Object timeStr) {
+    return '約定時間滿$timeStr，對方未到場，按鈕自動恢復。';
+  }
+
+  @override
+  String durationMinutes(num count) {
+    return '$count分鐘';
+  }
+
+  @override
+  String durationHours(num count) {
+    return '$count小時';
+  }
+
+  @override
+  String lockTimeWarningTitle(Object timeStr) {
+    return '$timeStr內嘅預約已被鎖定，無法修改或取消，需要密碼確認。';
+  }
 }

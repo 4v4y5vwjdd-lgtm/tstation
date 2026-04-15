@@ -15,6 +15,7 @@ import '../../screens/order/apis/mystery_order_api.dart';
 import '../../styles/color.dart';
 import '../../utils/common.dart';
 import '../../utils/dialog.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../custom_deal_button.dart';
 import 'zoomable_preview_image.dart';
@@ -107,7 +108,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     if (_meetingSchedule!.status == MeetingStatus.confirmed) return true;
     if (_meetingSchedule!.status == MeetingStatus.pending) {
       final lockStart = _meetingSchedule!.meetingTime
-          .subtract( Duration(hours: _lockHours));
+          .subtract( Duration(minutes: _lockMins));
       return DateTime.now().isAfter(lockStart);
     }
     return false;
@@ -126,7 +127,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
     final now = DateTime.now();
     final meetingTime = _meetingSchedule!.meetingTime;
-    final lockTime = meetingTime.subtract( Duration(hours: _lockHours));
+    final lockTime = meetingTime.subtract( Duration(minutes: _lockMins));
 
     if (now.isAfter(meetingTime)) {
       setState(() => _isTimeArrived = true);
@@ -388,7 +389,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
               if (isLocked && !_isTimeArrived)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: _buildTag(L10n.of(context)!.meetingTimeLock(_lockHours), AppColor.secondary),
+                  child: _buildTag(L10n.of(context)!.meetingTimeLock(formatDuration(context, _lockMins)), AppColor.secondary),
                 ),
             ],
           ),
@@ -628,39 +629,6 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
       },
     );
   }
-  // Future<void> showDateTimePicker(BuildContext context) async {
-  //   final int remaining =
-  //       _meetingSchedule?.modificationRemaining ?? _maxModifyCount - 1;
-  //   DateTime selected = DateTime.now().add(const Duration(hours: 1));
-  //
-  //
-  //
-  //   final DateTime? pickedDate = await showDatePicker(
-  //     context: context,
-  //     initialDate: DateTime.now().add(const Duration(hours: 1)),
-  //     firstDate: DateTime.now(),
-  //     lastDate: DateTime.now().add(const Duration(days: 30)),
-  //     helpText: '${L10n.of(context)!.setMeetingDate} (${L10n.of(context)!.leftTime(remaining)})',
-  //     cancelText: L10n.of(context)!.cancel,
-  //     confirmText: L10n.of(context)!.next,
-  //   );
-  //
-  //   if (pickedDate == null || !context.mounted) return;
-  //   final now = DateTime.now().add(Duration(minutes: 1));
-  //   final TimeOfDay? pickedTime = await showTimePicker(
-  //     context: context,
-  //     initialTime: TimeOfDay(hour: now.hour, minute: now.minute),
-  //     initialEntryMode: TimePickerEntryMode.input,
-  //     helpText: L10n.of(context)!.setMeetingTime2,
-  //   );
-  //
-  //   if (pickedTime == null) return;
-  //
-  //   final selectedDateTime = DateTime(pickedDate.year, pickedDate.month,
-  //       pickedDate.day, pickedTime.hour, pickedTime.minute);
-  //
-  //   _showConfirmDialog(selectedDateTime);
-  // }
   void _showConfirmDialog(DateTime selectedTime) {
     final timeStr = DateFormat('yyyy-MM-dd HH:mm').format(selectedTime);
     final bool isRecreating =
@@ -741,8 +709,20 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
                   borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () {
-              Navigator.pop(context);
-              _submitMeetingTime(selectedTime);
+              final now = DateTime.now();
+              final bool isWithinLockTime = selectedTime.isBefore(now.add(Duration(minutes: _lockMins)));
+              if(isWithinLockTime){
+                showPaymentVerifyDialog(
+                    context: context,
+                    title: L10n.of(context)!.lockTimeWarningTitle(formatDuration(context, _lockMins)),
+                    onVerified: (password){
+                  Navigator.pop(context);
+                  _submitMeetingTime(selectedTime);
+                });
+              }else{
+                Navigator.pop(context);
+                _submitMeetingTime(selectedTime);
+              }
             },
             child:  Text(L10n.of(context)!.confirmMeeting),
           ),
@@ -797,6 +777,6 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   }
 
   int get _maxModifyCount => int.tryParse(Global.settings['meeting_max_modify_count']?.toString() ?? '') ?? 2;
-  int get _lockHours => int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ?? 2;
+  int get _lockMins => int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ?? 180;
 
 }

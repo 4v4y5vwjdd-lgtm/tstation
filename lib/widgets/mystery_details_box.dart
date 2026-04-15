@@ -12,13 +12,15 @@ import 'layout_box.dart';
 class MysteryDetailsBox extends StatelessWidget{
   final MysteryOrder order;
   final bool isOwner;
+  final bool showBackground;
   final Widget? childWidget;
 
   const MysteryDetailsBox(
       {super.key,
       required this.order,
       required this.isOwner,
-      this.childWidget});
+      this.childWidget,
+      this.showBackground = true});
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +50,7 @@ class MysteryDetailsBox extends StatelessWidget{
       child: childWidget ?? MysteryOrderDetailCard(
         order: order,
         isPublisher: isOwner,
+        showBackground: showBackground,
       ),
     );
   }

@@ -2809,8 +2809,8 @@ class L10nEn extends L10n {
   String get cancelTimeExhausted => 'cancellations exhausted';
 
   @override
-  String meetingTimeLock(Object time) {
-    return 'Lock $time hours before the agreement, cannot be modified or canceled.';
+  String meetingTimeLock(Object timeStr) {
+    return 'Lock $timeStr before the agreement, cannot be modified or canceled.';
   }
 
   @override
@@ -2844,5 +2844,34 @@ class L10nEn extends L10n {
   String get orderInfo2 => 'Order Info';
 
   @override
-  String get meetupAutoRestoreTip => 'If the agreed time is 1 hour and the other party does not show up, the button will automatically resume.';
+  String meetupAutoRestoreTip(Object timeStr) {
+    return 'If the agreed time is $timeStr and the other party does not show up, the button will automatically resume.';
+  }
+
+  @override
+  String durationMinutes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockTimeWarningTitle(Object timeStr) {
+    return 'The appointment in $timeStr is locked and cannot be modified or canceled, and a password confirmation is required.';
+  }
 }

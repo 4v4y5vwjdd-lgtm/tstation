@@ -26,6 +26,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
   final Function()? onTap;
   final String? statusName;
   final bool showContent;
+  final bool showBackground;
 
   const MysteryOrderDetailCard({
     super.key,
@@ -33,7 +34,8 @@ class MysteryOrderDetailCard extends StatelessWidget {
      this.isPublisher = true,
     this.onTap,
     this.statusName,
-    this.showContent = true
+    this.showContent = true,
+    this.showBackground = true,
   });
 
   @override
@@ -46,7 +48,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
+        decoration: showBackground ? BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
@@ -56,7 +58,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
               offset: const Offset(0, 2),
             ),
           ],
-        ),
+        ) : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -155,11 +157,11 @@ class MysteryOrderDetailCard extends StatelessWidget {
   Widget _buildMysteryContext(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF7F8FA),
+      padding: showBackground ? const EdgeInsets.all(10) : EdgeInsets.zero,
+      decoration: showBackground ? BoxDecoration(
+        color:  Colors.white,
         borderRadius: BorderRadius.circular(8),
-      ),
+      ) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
