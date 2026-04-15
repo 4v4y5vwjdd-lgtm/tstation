@@ -258,6 +258,12 @@ abstract class L10n {
   /// **'Map Search'**
   String get mapSearch;
 
+  /// No description provided for @mapView.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapView;
+
   /// No description provided for @photo.
   ///
   /// In en, this message translates to:
@@ -3315,7 +3321,7 @@ abstract class L10n {
   /// No description provided for @cvCenter.
   ///
   /// In en, this message translates to:
-  /// **'Contribution Value / Promotion Center'**
+  /// **'Promotion Center'**
   String get cvCenter;
 
   /// No description provided for @buyTime2.

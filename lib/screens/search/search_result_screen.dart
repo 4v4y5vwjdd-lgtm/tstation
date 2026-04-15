@@ -123,6 +123,8 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
     if (_query.radius != null && _query.radius! > 0) count += 1;
     if (_query.priceRange != null) count += 1;
     if (_query.tags != null && _query.tags!.isNotEmpty) count += 1;
+    if (_query.publisherTitleId != null) count += 1;
+    if (_query.publisherAgeRange != null) count += 1;
     return count;
   }
 
@@ -425,7 +427,25 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
           actions: [
             if (_showMapButton)
               IconButton(
-                icon: const Icon(Icons.map_outlined, color: Colors.white),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.pin_drop_outlined, color: Colors.white, size: 22),
+                    const SizedBox(height: 2),
+                    Text(
+                      L10n.of(context)!.mapView,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                        height: 1.05,
+                      ),
+                    ),
+                  ],
+                ),
                 onPressed: () async {
                   context.loaderOverlay.show();
                   final orders = await _fetchAllOrdersForMap();

@@ -90,6 +90,9 @@ class L10nZh extends L10n {
   String get mapSearch => '地图搜寻';
 
   @override
+  String get mapView => '地图';
+
+  @override
   String get photo => '照片';
 
   @override
@@ -1679,7 +1682,7 @@ class L10nZh extends L10n {
   String get mysteryNumber => '盲盒编号';
 
   @override
-  String get cvCenter => '贡献值 / 推广中心';
+  String get cvCenter => '推广中心';
 
   @override
   String get buyTime2 => '买时间';
@@ -2932,6 +2935,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get mapSearch => '地圖搜尋';
+
+  @override
+  String get mapView => '地圖';
 
   @override
   String get photo => '相片';
@@ -4523,7 +4529,7 @@ class L10nZhHk extends L10nZh {
   String get mysteryNumber => '盲盒編號';
 
   @override
-  String get cvCenter => '貢獻值 / 推廣中心';
+  String get cvCenter => '推廣中心';
 
   @override
   String get buyTime2 => '買時間';

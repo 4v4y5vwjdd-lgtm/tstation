@@ -14,6 +14,8 @@ class CVModel{
   int bizType;
   /// 該筆貢獻值使用的會員倍率（與後端 member_types.rate 一致，如 1、10）。
   int booter;
+  /// 後端依 biz_types 與 Accept-Language 解析的展示標題（有則優先於本地 L10n）。
+  String? bizTypeLabel;
   String? title; // bizType为 1 或 2 时为订单的title。
   String? remark;
   DateTime createdAt;
@@ -27,6 +29,7 @@ class CVModel{
     required this.finalPoints,
     required this.bizType,
     required this.booter,
+    this.bizTypeLabel,
     this.title,
     this.remark,
     required this.createdAt,
@@ -54,6 +57,14 @@ class CVModel{
         finalPoints: json['final_points'],
         bizType: json['biz_type'],
         booter: _parseBooter(json),
+        bizTypeLabel: () {
+          final raw = json['biz_type_label'];
+          if (raw == null) {
+            return null;
+          }
+          final s = raw.toString().trim();
+          return s.isEmpty ? null : s;
+        }(),
         title: json['title'],
         remark: json['remark'],
         createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),

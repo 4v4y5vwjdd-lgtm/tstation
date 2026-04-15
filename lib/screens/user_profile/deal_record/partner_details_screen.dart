@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -26,6 +28,7 @@ import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/action_guard_mixin.dart';
 import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
@@ -35,7 +38,6 @@ import '../../../utils/toast.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
-import '../../authentication/authentication_screen.dart';
 import '../../home/widgets/component/deal_list.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -341,33 +343,45 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      widget.partner.username,
-                                      style: TextStyle(
-                                        height: 1.3,
-                                        fontSize: 18,
-                                        color: AppColor.primary,
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  const double genderIconWidth = 20;
+                                  final bool showGender = widget.partner.showTitle;
+                                  final double maxTextWidth = math.max(
+                                    0,
+                                    constraints.maxWidth - (showGender ? genderIconWidth : 0),
+                                  );
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      ConstrainedBox(
+                                        constraints: BoxConstraints(maxWidth: maxTextWidth),
+                                        child: Text(
+                                          widget.partner.username,
+                                          style: TextStyle(
+                                            height: 1.3,
+                                            fontSize: 18,
+                                            color: AppColor.primary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  if (widget.partner.showTitle)
-                                    widget.partner.title.id == 1
-                                        ? const Icon(
-                                      Icons.male,
-                                      color: Color(0xff00affa),
-                                      size: 20,
-                                    )
-                                        : Icon(
-                                      Icons.female,
-                                      color: Colors.pinkAccent.shade400,
-                                      size: 20,
-                                    ),
-                                ],
+                                      if (showGender)
+                                        widget.partner.title.id == 1
+                                            ? const Icon(
+                                          Icons.male,
+                                          color: Color(0xff00affa),
+                                          size: 20,
+                                        )
+                                            : Icon(
+                                          Icons.female,
+                                          color: Colors.pinkAccent.shade400,
+                                          size: 20,
+                                        ),
+                                    ],
+                                  );
+                                },
                               ),
                               // 更改年龄显示
                               if (widget.partner.dob != null)
@@ -1348,29 +1362,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                                     floatingButtonAction: apply || cancelledDeal
                                                         ? () {}
                                                         : () async {
-                                                      await user.updateUserStatus();
-                                                      if (!context.mounted) return;
-                                                      if (!user.isLoggedIn) {
-                                                        Navigator.of(context).push(
-                                                          MaterialPageRoute(
-                                                            builder: (context) => const AuthenticationScreen(),
-                                                          ),
-                                                        );
-                                                        return;
-                                                      }
-                                                      if (!user.active) {
-                                                        genericDialog(
+                                                      await runGuardedApply(context, () async {
+                                                        applyConfirmationDialog(
                                                           context: context,
-                                                          title: L10n.of(context)!.cannotApply2,
-                                                          msg: L10n.of(context)!.inactiveUser,
+                                                          order: order,
                                                         );
-                                                        return;
-                                                      }
-
-                                                      applyConfirmationDialog(
-                                                        context: context,
-                                                        order: order,
-                                                      );
+                                                      });
                                                     },
                                                     btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
                                                   ),

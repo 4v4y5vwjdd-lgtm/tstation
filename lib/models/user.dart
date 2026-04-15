@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
@@ -69,6 +68,7 @@ class User {
   UserVerifyStatus kyc = UserVerifyStatus.pending;
   UserVerifyStatus withdrawStatus = UserVerifyStatus.pending;
   num cvBalance = 0;
+  DateTime? qualifiedAt;
 
   String? _token;
   String? fcm_token;
@@ -94,6 +94,7 @@ class User {
     _token = null;
     id = null;
     _loggedIn = false;
+    qualifiedAt = null;
     _lstorage.delete(key: 'userToken');
     try {
       await PushNotificationService.deleteToken();
@@ -114,6 +115,7 @@ class User {
       _token = null;
       id = null;
       _loggedIn = false;
+      qualifiedAt = null;
       await _lstorage.delete(key: 'userToken');
       await PushNotificationService.deleteToken();
       return true;
@@ -123,8 +125,8 @@ class User {
   }
 
   static Future<void> initialize(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     final user = GetIt.instance.get<User>();
     if (user.isLoggedIn) {
       try {
@@ -163,13 +165,13 @@ class User {
   }
 
   Future<void> fetchUserData(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     try {
 
       final results = await Future.wait([
-          Api().get(path: '/api/user',)!,
-         getMyStatusCount(),
+        Api().get(path: '/api/user',)!,
+        getMyStatusCount(),
         GetIt.instance.get<LocalStorage>().read(key: 'lang')
       ]);
 
@@ -180,6 +182,7 @@ class User {
         _token = null;
         id = null;
         _loggedIn = false;
+        qualifiedAt = null;
         _lstorage.delete(key: 'userToken');
         if(context.mounted){
           AppToast.alert(L10n.of(context)!.logout);
@@ -213,6 +216,7 @@ class User {
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
       cvBalance = userData['cv_balance'];
+      qualifiedAt = _parseQualifiedTimestamp(userData['qualified']);
       try{
         if(!kIsWeb){
           final currentDeviceToken = await PushNotificationService.fetchUserToken();
@@ -272,6 +276,39 @@ class User {
       return null;
     }
   }
+  static DateTime? _parseQualifiedTimestamp(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is int) {
+      if (raw <= 0) return null;
+      return DateTime.fromMillisecondsSinceEpoch(raw < 2000000000 ? raw * 1000 : raw);
+    }
+    return DateTime.tryParse(raw.toString());
+  }
+
+  /// 進入「我的」且 [qualifiedAt] 仍為 null 時調用。後端按「款結」（支付與業務 completed）統計買/賣單數，不要求評價。
+  /// 約定：`POST /api/user/qualified/check`，body `{}`；成功時 `data` 僅含 `qualified`（ISO 時間字串）或 `null`（未達標）。
+  ///
+  /// 請先調用 [fetchUserData]（或等同的 `/api/user` 同步），使 [qualifiedAt] 反映庫裡已有時間；若已非 null 則不會發請求。
+  Future<bool> refreshQualifiedIfNeeded() async {
+    if (!isLoggedIn || id == null) return false;
+    if (qualifiedAt != null) return false;
+    try {
+      final res = await Api().post(
+        path: '/api/user/qualified/check',
+        payload: <String, dynamic>{},
+      );
+      if (res?.success != true || res!.data == null) return false;
+      final next = _parseQualifiedTimestamp(res.data!['qualified']);
+      if (next != null && qualifiedAt == null) {
+        qualifiedAt = next;
+        return true;
+      }
+    } catch (e, s) {
+      _logger.d('refreshQualifiedIfNeeded: $e', error: e, stackTrace: s);
+    }
+    return false;
+  }
+
   static Future<Map<String, dynamic>> getMyStatusCount() async {
     var res = await Api().get(
       path: '/api/user/count/me',
@@ -367,12 +404,12 @@ class User {
   }
 
   static Future<PaginatedData<List<Order>>?> fetchUserDealHistory(
-    BuildContext context, {
-    required int userId,
-    OrderStatus? status,
-    String? sort,
-    required int page,
-  }) async {
+      BuildContext context, {
+        required int userId,
+        OrderStatus? status,
+        String? sort,
+        required int page,
+      }) async {
     try {
       Map<String, String?> queries = {
         'country_code': AppLocalization.currentCountryCode,
@@ -427,12 +464,12 @@ class User {
   }
 
   static Future<PaginatedData<List<Cancellation>>?> fetchCancellationHistory(
-    BuildContext context, {
-    bool isPost = true,
-    String filter = 'all',
-    required int userId,
-    required int page,
-  }) async {
+      BuildContext context, {
+        bool isPost = true,
+        String filter = 'all',
+        required int userId,
+        required int page,
+      }) async {
     try {
       var res = await Api().get(
         path: '/api/user/cancellations',
@@ -463,12 +500,12 @@ class User {
   }
 
   static Future<PaginatedData<List<Order>>?> fetchUserAcceptDealHistory(
-    BuildContext context, {
-    required int userId,
-    OrderStatus? acceptStatus,
-    String? sort,
-    required int page,
-  }) async {
+      BuildContext context, {
+        required int userId,
+        OrderStatus? acceptStatus,
+        String? sort,
+        required int page,
+      }) async {
     Map<String, String?> queries = {
       'country_code': AppLocalization.currentCountryCode,
       'user_id': userId.toString(),
@@ -548,8 +585,8 @@ class User {
   }
 
   static Future<void> checkFailedOrCompleted(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     try {
       var res = await Api().get(
         path: '/api/user/check-reply',
@@ -568,9 +605,9 @@ class User {
   }
 
   static Future<void> massRemoveFavorites(
-    BuildContext context,
-    List<String> ids,
-  ) async {
+      BuildContext context,
+      List<String> ids,
+      ) async {
     try {
       var res = await Api().delete(
         path: '/api/user/favorites',
