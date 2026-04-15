@@ -12,10 +12,10 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
-import '../screens/authentication/authentication_screen.dart';
 import '../screens/search/search_result_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
+import '../utils/action_guard_mixin.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import '../widgets/navigation.dart';
@@ -470,19 +470,12 @@ class Order {
                     ),
                   ),
                   floatingButtonAction: () async {
-                    if (!GetIt.instance.get<User>().isLoggedIn) {
-                      AppToast.warn(L10n.of(context)!.notLoggedIn);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const AuthenticationScreen(),
-                        ),
+                    await runGuardedApply(context, () async {
+                      applyConfirmationDialog(
+                        context: context,
+                        order: deal,
                       );
-                      return;
-                    }
-                    applyConfirmationDialog(
-                      context: context,
-                      order: deal,
-                    );
+                    });
                   },
                 ),
               ),

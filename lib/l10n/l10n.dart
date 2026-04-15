@@ -258,6 +258,12 @@ abstract class L10n {
   /// **'Map Search'**
   String get mapSearch;
 
+  /// No description provided for @mapView.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapView;
+
   /// No description provided for @photo.
   ///
   /// In en, this message translates to:

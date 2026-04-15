@@ -16,7 +16,6 @@ import '../models/payment.dart';
 import '../models/review.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
-import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
 import '../screens/user_profile/deal_record/reply_screen.dart';
@@ -29,6 +28,7 @@ import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
 import '../widgets/screen/view_order_screen.dart';
 
+import 'action_guard_mixin.dart';
 import 'dialog.dart';
 
 /// Get corresponding page according to the deal's status
@@ -450,18 +450,12 @@ Future<Widget> pagePresetByStatus({
         floatingButtonAction: apply || cancelledDeal
             ? null
             : () async {
-          if (!user.isLoggedIn) {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const AuthenticationScreen(),
-              ),
+          await runGuardedApply(context, () async {
+            applyConfirmationDialog(
+              context: context,
+              order: order,
             );
-            return;
-          }
-          applyConfirmationDialog(
-            context: context,
-            order: order,
-          );
+          });
         },
         btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
       );

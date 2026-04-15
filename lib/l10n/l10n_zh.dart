@@ -90,6 +90,9 @@ class L10nZh extends L10n {
   String get mapSearch => '地图搜寻';
 
   @override
+  String get mapView => '地图';
+
+  @override
   String get photo => '照片';
 
   @override
@@ -2929,6 +2932,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get mapSearch => '地圖搜尋';
+
+  @override
+  String get mapView => '地圖';
 
   @override
   String get photo => '相片';

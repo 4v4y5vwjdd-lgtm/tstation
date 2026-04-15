@@ -5,15 +5,17 @@ import '../../../styles/color.dart';
 /// Price range slider
 class TitledRangeSlider extends StatefulWidget {
   const TitledRangeSlider(
-    this.range, {
-    super.key,
-    this.division,
-    this.title,
-    this.textDisplay = true,
-    this.lowerCap,
-    this.upperCap,
-    this.onChanged,
-  });
+      this.range, {
+        super.key,
+        this.division,
+        this.title,
+        this.textDisplay = true,
+        this.lowerCap,
+        this.upperCap,
+        this.sliderMin = 0.0,
+        this.gapAfterTitle = 6,
+        this.onChanged,
+      });
 
   final RangeValues range;
   final int? division;
@@ -21,6 +23,10 @@ class TitledRangeSlider extends StatefulWidget {
   final bool textDisplay;
   final double? lowerCap;
   final double? upperCap;
+  /// [RangeSlider.min]，默认 0（价格条与年龄条均为 0 起）。
+  final double sliderMin;
+  /// 标题行与 [RangeSlider] 之间的垂直间距。
+  final double gapAfterTitle;
   final void Function(RangeValues range)? onChanged;
 
   @override
@@ -47,38 +53,52 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.textDisplay)
-          Text.rich(
-            TextSpan(
-              children: [
-                if (widget.title != null)
-                  TextSpan(
-                    text: widget.title,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: AppColor.title,
-                    ),
-                  ),
-                TextSpan(
-                  text: _rangeText(),
+        if (widget.textDisplay) ...[
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.title != null && widget.title!.trim().isNotEmpty) ...[
+                Text(
+                  widget.title!.trim(),
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
                     color: AppColor.title,
+                    height: 1.25,
                   ),
                 ),
+                const SizedBox(height: 2),
               ],
-            ),
+              Text(
+                _rangeText(),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColor.paragraph,
+                  height: 1.2,
+                ),
+              ),
+            ],
           ),
-        RangeSlider(
-          values: _priceRange,
-          max: widget.range.end,
-          divisions: widget.division,
-          onChanged: (RangeValues values) {
-            setState(() {
-              _priceRange = values;
-            });
-            widget.onChanged?.call(values);
-          },
+          SizedBox(height: widget.gapAfterTitle),
+        ],
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 4,
+            rangeThumbShape: const RoundRangeSliderThumbShape(enabledThumbRadius: 10),
+          ),
+          child: RangeSlider(
+            min: widget.sliderMin,
+            values: _priceRange,
+            max: widget.range.end,
+            divisions: widget.division,
+            onChanged: (RangeValues values) {
+              setState(() {
+                _priceRange = values;
+              });
+              widget.onChanged?.call(values);
+            },
+          ),
         )
       ],
     );
