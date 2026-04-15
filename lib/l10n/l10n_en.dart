@@ -90,6 +90,9 @@ class L10nEn extends L10n {
   String get mapSearch => 'Map Search';
 
   @override
+  String get mapView => 'Map';
+
+  @override
   String get photo => 'Photo';
 
   @override
@@ -1698,7 +1701,7 @@ class L10nEn extends L10n {
   String get mysteryNumber => 'Mystery Number';
 
   @override
-  String get cvCenter => 'Contribution Value / Promotion Center';
+  String get cvCenter => 'Promotion Center';
 
   @override
   String get buyTime2 => 'Buy Time';
@@ -2817,7 +2820,7 @@ class L10nEn extends L10n {
   String get confirmOrderStatus => 'Order status confirmation';
 
   @override
-  String get confirmOrderStatusTip => 'You have canceled your appointment to meet. Have you completed this task? ';
+  String get confirmOrderStatusTip => 'You have canceled your appointment to meet. Have you completed this order? ';
 
   @override
   String get cantCompletedOrder => 'cant Completed Order';
@@ -2874,4 +2877,7 @@ class L10nEn extends L10n {
   String lockTimeWarningTitle(Object timeStr) {
     return 'The appointment in $timeStr is locked and cannot be modified or canceled, and a password confirmation is required.';
   }
+
+  @override
+  String get distributing => 'Distributing';
 }

@@ -14,7 +14,6 @@ import '../models/mystery_deal.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/user.dart';
-import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_favorites_api.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
@@ -23,6 +22,7 @@ import '../styles/color.dart';
 import '../widgets/screen/view_mystery_screen.dart';
 import '../widgets/screen/view_order_screen.dart';
 
+import 'action_guard_mixin.dart';
 import 'deal.dart';
 import 'dialog.dart';
 import 'misc.dart';
@@ -174,29 +174,12 @@ void handleDeepLink(Uri deepLink) async {
                   floatingButtonAction: apply || cancelledDeal
                       ? () {}
                       : () async {
-                    await user.updateUserStatus();
-                    if (!context.mounted) return;
-                    if (!user.isLoggedIn) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const AuthenticationScreen(),
-                        ),
-                      );
-                      return;
-                    }
-                    if (!user.active) {
-                      genericDialog(
+                    await runGuardedApply(context, () async {
+                      applyConfirmationDialog(
                         context: context,
-                        title: L10n.of(context)!.cannotApply2,
-                        msg: L10n.of(context)!.inactiveUser,
+                        order: order,
                       );
-                      return;
-                    }
-
-                    applyConfirmationDialog(
-                      context: context,
-                      order: order,
-                    );
+                    });
                   },
                   btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
                 ),
@@ -212,27 +195,27 @@ void handleDeepLink(Uri deepLink) async {
       final mysteryId = path.split('/').last;
 
       MysteryDeal deal =  await MysteryApi.getDealByMysteryId(id:mysteryId);
-    if(deal.owner?.id == user.id){
-      final favorite =   await MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
-      Navigator.of(navigatorKey.currentContext!).push(
-        MaterialPageRoute(
-          builder: (context) => ViewMysteryScreen(deal: deal, initFavorite: favorite),
-        ),
-      );
-    }else{
-      bool favorite = false;
-      if(user.isLoggedIn){
-        favorite =  await MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+      if(deal.owner?.id == user.id){
+        final favorite =   await MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+        Navigator.of(navigatorKey.currentContext!).push(
+          MaterialPageRoute(
+            builder: (context) => ViewMysteryScreen(deal: deal, initFavorite: favorite),
+          ),
+        );
+      }else{
+        bool favorite = false;
+        if(user.isLoggedIn){
+          favorite =  await MysteryFavoritesApi.checkFavorites(mysteryId: deal.id);
+        }
+        if(navigatorKey.currentContext == null){
+          AppToast.success('content is NULL');
+        }
+        Navigator.of(navigatorKey.currentContext!).push(
+          MaterialPageRoute(
+            builder: (context) => ViewMysteryScreen(deal: deal, initFavorite: favorite),
+          ),
+        );
       }
-      if(navigatorKey.currentContext == null){
-        AppToast.success('content is NULL');
-      }
-      Navigator.of(navigatorKey.currentContext!).push(
-        MaterialPageRoute(
-          builder: (context) => ViewMysteryScreen(deal: deal, initFavorite: favorite),
-        ),
-      );
-    }
 
     }
 

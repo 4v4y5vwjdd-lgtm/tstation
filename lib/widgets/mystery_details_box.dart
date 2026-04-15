@@ -14,13 +14,16 @@ class MysteryDetailsBox extends StatelessWidget{
   final bool isOwner;
   final bool showBackground;
   final Widget? childWidget;
+  final Color? priceColor;
 
-  const MysteryDetailsBox(
-      {super.key,
-      required this.order,
-      required this.isOwner,
-      this.childWidget,
-      this.showBackground = true});
+  const MysteryDetailsBox({
+    super.key,
+    required this.order,
+    required this.isOwner,
+    this.childWidget,
+    this.showBackground = true,
+    this.priceColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,7 @@ class MysteryDetailsBox extends StatelessWidget{
               formatPrice2(price: order.price),
               style: TextStyle(
                 fontSize: 16,
-                color: AppColor.secondary,
+                color: priceColor ?? AppColor.secondary,
                 fontWeight: FontWeight.bold,
               ),
             ),

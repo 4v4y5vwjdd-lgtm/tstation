@@ -20,6 +20,7 @@ import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../models/review.dart';
 import '../../../utils/common.dart';
+import '../../../widgets/composes/app_tag.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../mystery_deal_record/cancelled_mystery_screen.dart';
@@ -38,7 +39,9 @@ class CvRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        if(cv.bizType == bizTypeDeal || cv.bizType == bizTypeDealReview || cv.bizType == bizTypeDealGoodReview){
+        if (cv.bizType == bizTypeDeal ||
+            cv.bizType == bizTypeDealReview ||
+            cv.bizType == bizTypeDealGoodReview) {
           context.loaderOverlay.show();
           Order? order = await Order.getDealById(
             context: context,
@@ -60,7 +63,9 @@ class CvRecord extends StatelessWidget {
             );
           }
           context.loaderOverlay.hide();
-        }else if(cv.bizType == bizTypeMystery || bizTypeMysteryGoodReview == cv.bizType || cv.bizType == bizTypeMysteryReview){
+        } else if (cv.bizType == bizTypeMystery ||
+            bizTypeMysteryGoodReview == cv.bizType ||
+            cv.bizType == bizTypeMysteryReview) {
           final user = GetIt.instance.get<User>();
           context.loaderOverlay.show();
           try{
@@ -113,7 +118,9 @@ class CvRecord extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          _getTitleFromCategory(context, cv.bizType),
+                          (cv.bizTypeLabel != null && cv.bizTypeLabel!.isNotEmpty)
+                              ? cv.bizTypeLabel!
+                              : _getTitleFromCategory(context, cv.bizType),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 2,
                         ),
@@ -141,6 +148,14 @@ class CvRecord extends StatelessWidget {
                           fontSize: 12,
                         ),
                       ),
+                      if (cv.status == 'pending')
+                        AppTag(
+                          text: L10n.of(context)!.distributing,
+                          bgColor: Color(0xFFE6F0FF),
+                          fontSize: 12,
+                          textColor: Colors.black,
+                        )
+
                       /*Text(
                         tran.type.localizedName(),
                         style: TextStyle(
@@ -172,10 +187,10 @@ class CvRecord extends StatelessWidget {
     else if(bizType == bizTypeDealGoodReview || bizType == bizTypeMysteryGoodReview){
       return L10n.of(context)!.goodReviewBound;
     }
+    else if (bizType == bizTypeJury) {
+      return L10n.of(context)!.cvBizJuryReward;
+    }
     else if (bizType == bizTypeSystem) {
-      if (_isJuryCvRecord(cv)) {
-        return L10n.of(context)!.cvBizJuryReward;
-      }
       return L10n.of(context)!.membershipReg;
     }
     else{

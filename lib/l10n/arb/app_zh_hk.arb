@@ -32,6 +32,7 @@
   "locNotYetSelected": "尚未選擇地點",
   "selectedLocation": "已選地點",
   "mapSearch": "地圖搜尋",
+  "mapView": "地圖",
   "photo": "相片",
   "title": "標題",
   "publish": "確定發佈",
@@ -579,7 +580,7 @@
   "mysteryDetail": "盲盒資料",
   "pendingPayment": "待支付",
   "mysteryNumber": "盲盒編號",
-  "cvCenter": "貢獻值 / 推廣中心",
+  "cvCenter": "推廣中心",
   "buyTime2" : "買時間",
   "takeTime": "接時間",
   "buyService": "買服務",
@@ -1017,7 +1018,7 @@
   "cancelTimeExhausted": "取消次數已用完",
   "meetingTimeLock": "約定前{timeStr}鎖定，不可修改或取消。",
   "confirmOrderStatus": "訂單狀態確認",
-  "confirmOrderStatusTip": "您已取消見面預約。請問您是否已經完成了本次任務？",
+  "confirmOrderStatusTip": "您已取消見面預約。請問您是否已經完成了本次訂單？",
   "cantCompletedOrder": "未完成訂單",
   "verifyCodeFailed": "驗證碼不匹配，請重新核對",
   "cantCompletedOrderTip": "無法完成訂單, 請先完成面交驗證",
@@ -1029,5 +1030,6 @@
   "meetupAutoRestoreTip": "約定時間滿{timeStr}，對方未到場，按鈕自動恢復。",
   "durationMinutes": "{count}分鐘",
   "durationHours": "{count}小時",
-  "lockTimeWarningTitle": "{timeStr}內嘅預約已被鎖定，無法修改或取消，需要密碼確認。"
+  "lockTimeWarningTitle": "{timeStr}內嘅預約已被鎖定，無法修改或取消，需要密碼確認。",
+  "distributing": "發放中"
 }

@@ -226,14 +226,21 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     }
     else if(widget.status == MysteryOrderStatus.executing){
       return () async{
-        final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+        context.loaderOverlay.show();
+        final res = await Future.wait([
+          MysteryOrderApi.getOrderById(orderId: order.id),
+          MysteryPayment.fetchPaymentDetails(orderId: order.id),
+        ]);
+        final newOrder = res[0] as MysteryOrder;
+        final payment = res[1] as MysteryPayment;
         if(context.mounted){
           Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => WaitingMysteryScreen(
-                  order: order,
-                  partner: order.owner!,
+                  order: newOrder,
+                  partner: newOrder.owner!,
                   isApplicant: true,
                   payment: payment)));
+          context.loaderOverlay.hide();
         }
       };
     }else if(widget.status == MysteryOrderStatus.rate){

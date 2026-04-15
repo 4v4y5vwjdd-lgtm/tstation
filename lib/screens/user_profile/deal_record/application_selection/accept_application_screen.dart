@@ -201,21 +201,17 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       color: AppColor.primary,
                                     ),
                                   ),
-                                  if (widget.partner.showTitle)
-                                    widget.partner.title.id == 1
-                                        ? const Icon(
-                                      Icons.male,
-                                      color: Color(0xff00affa),
-                                      size: 20,
-                                    )
-                                        : Icon(
-                                      Icons.female,
-                                      color: Colors.pinkAccent.shade400,
-                                      size: 20,
-                                    ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    widget.partner.title.gender.isMale ? Icons.male : Icons.female,
+                                    color: widget.partner.title.gender.isMale
+                                        ? const Color(0xff00affa)
+                                        : Colors.pinkAccent.shade400,
+                                    size: 20,
+                                  ),
                                 ],
                               ),
-                              if (widget.partner.showAge && widget.partner.dob != null)
+                              if (widget.partner.dob != null)
                                 Row(
                                   children: [
                                     Text(

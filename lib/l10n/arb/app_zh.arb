@@ -31,6 +31,7 @@
   "locNotYetSelected": "尚未选择地点",
   "selectedLocation": "已选地点",
   "mapSearch": "地图搜寻",
+  "mapView": "地图",
   "photo": "照片",
   "title": "标题",
   "publish": "确定发布",
@@ -586,7 +587,7 @@
   "mysteryDetail": "盲盒资料",
   "pendingPayment": "待支付",
   "mysteryNumber": "盲盒编号",
-  "cvCenter": "贡献值 / 推广中心",
+  "cvCenter": "推广中心",
   "buyTime2" : "买时间",
   "takeTime": "接时间",
   "buyService": "买服务",
@@ -1017,7 +1018,7 @@
   "cancelTimeExhausted": "取消次数已用完",
   "meetingTimeLock": "约定前{timeStr}锁定，不可修改或取消。",
   "confirmOrderStatus": "订单状态确认",
-  "confirmOrderStatusTip": "您已取消见面预约。请问您是否已经完成了本次任务？",
+  "confirmOrderStatusTip": "您已取消见面预约。请问您是否已经完成了本次订单？",
   "cantCompletedOrder": "未完成订单",
   "verifyCodeFailed": "验证码不匹配，请重新核对",
   "cantCompletedOrderTip": "无法完成订单, 请先完成面交验证",
@@ -1029,6 +1030,6 @@
   "meetupAutoRestoreTip": "约定时间满{timeStr}，对方未到场，按钮自动恢复。",
   "durationMinutes": "{count}分钟",
   "durationHours": "{count}小时",
-  "lockTimeWarningTitle": "{timeStr}内嘅预约已被锁定，无法修改或取消，需要密码确认。"
-
+  "lockTimeWarningTitle": "{timeStr}内嘅预约已被锁定，无法修改或取消，需要密码确认。",
+  "distributing": "发放中"
 }

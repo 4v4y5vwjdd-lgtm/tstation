@@ -121,7 +121,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                 return widget.isOwner
                     ? const PostMysteryScreen(tabIndex: 4)
                     : const DoMysteryScreen(tabIndex: 4); // 争议
-              }), (route) => false,
+              }), (route) => route.isFirst,
             );
           },
         ),

@@ -38,6 +38,7 @@ import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../../order/models/mystery_order_request.dart';
+import '../../order/models/new_order.dart';
 import '../../order/mystery_order_screen.dart';
 import '../mystery_deal_record/mystery_application_selection_screen.dart';
 import '../mystery_deal_record/mystery_reply_screen.dart';
@@ -701,7 +702,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         }else if(isExecuting || isConfirm){
           try{
             context.loaderOverlay.show();
-            final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+            final res = await Future.wait([
+            MysteryOrderApi.getOrderById(orderId: order.id),
+            MysteryPayment.fetchPaymentDetails(orderId: order.id),
+            ]);
+            final newOrder = res[0] as MysteryOrder;
+            final payment = res[1] as MysteryPayment;
             if (context.mounted) {
               context.loaderOverlay.hide();
               Navigator.push(
@@ -709,8 +715,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   MaterialPageRoute(
                       builder: (_) =>
                           WaitingMysteryScreen(
-                            order: order,
-                            partner: order.applicant!,
+                            order: newOrder,
+                            partner: newOrder.applicant!,
                             isApplicant: false,
                             payment: payment,
                             enableReminder: isConfirm,)));
