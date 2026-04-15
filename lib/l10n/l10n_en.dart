@@ -1701,7 +1701,7 @@ class L10nEn extends L10n {
   String get mysteryNumber => 'Mystery Number';
 
   @override
-  String get cvCenter => 'Contribution Value / Promotion Center';
+  String get cvCenter => 'Promotion Center';
 
   @override
   String get buyTime2 => 'Buy Time';

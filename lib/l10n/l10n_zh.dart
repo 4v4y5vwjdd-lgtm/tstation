@@ -1682,7 +1682,7 @@ class L10nZh extends L10n {
   String get mysteryNumber => '盲盒编号';
 
   @override
-  String get cvCenter => '贡献值 / 推广中心';
+  String get cvCenter => '推广中心';
 
   @override
   String get buyTime2 => '买时间';
@@ -4526,7 +4526,7 @@ class L10nZhHk extends L10nZh {
   String get mysteryNumber => '盲盒編號';
 
   @override
-  String get cvCenter => '貢獻值 / 推廣中心';
+  String get cvCenter => '推廣中心';
 
   @override
   String get buyTime2 => '買時間';

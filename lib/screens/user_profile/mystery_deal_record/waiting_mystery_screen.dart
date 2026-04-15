@@ -1016,6 +1016,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         ),
       );
     }
+    context.loaderOverlay.hide();
   }
 
   /// 未完成

@@ -38,7 +38,9 @@ class CvRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        if(cv.bizType == bizTypeDeal || cv.bizType == bizTypeDealReview || cv.bizType == bizTypeDealGoodReview){
+        if (cv.bizType == bizTypeDeal ||
+            cv.bizType == bizTypeDealReview ||
+            cv.bizType == bizTypeDealGoodReview) {
           context.loaderOverlay.show();
           Order? order = await Order.getDealById(
             context: context,
@@ -60,7 +62,9 @@ class CvRecord extends StatelessWidget {
             );
           }
           context.loaderOverlay.hide();
-        }else if(cv.bizType == bizTypeMystery || bizTypeMysteryGoodReview == cv.bizType || cv.bizType == bizTypeMysteryReview){
+        } else if (cv.bizType == bizTypeMystery ||
+            bizTypeMysteryGoodReview == cv.bizType ||
+            cv.bizType == bizTypeMysteryReview) {
           final user = GetIt.instance.get<User>();
           context.loaderOverlay.show();
           try{
@@ -113,7 +117,9 @@ class CvRecord extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          _getTitleFromCategory(context, cv.bizType),
+                          (cv.bizTypeLabel != null && cv.bizTypeLabel!.isNotEmpty)
+                              ? cv.bizTypeLabel!
+                              : _getTitleFromCategory(context, cv.bizType),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 2,
                         ),
@@ -172,24 +178,15 @@ class CvRecord extends StatelessWidget {
     else if(bizType == bizTypeDealGoodReview || bizType == bizTypeMysteryGoodReview){
       return L10n.of(context)!.goodReviewBound;
     }
+    else if (bizType == bizTypeJury) {
+      return L10n.of(context)!.cvBizJuryReward;
+    }
     else if (bizType == bizTypeSystem) {
-      if (_isJuryCvRecord(cv)) {
-        return L10n.of(context)!.cvBizJuryReward;
-      }
       return L10n.of(context)!.membershipReg;
     }
     else{
       return L10n.of(context)!.membershipReg;
     }
-  }
-
-  /// 後端陪審入帳為 biz_type=3，remark 為 deal_jury_case: / mystery_jury_case:；title 為 Jury reward。
-  static bool _isJuryCvRecord(CVModel cv) {
-    final remark = cv.remark ?? '';
-    if (remark.contains('_jury_case:')) {
-      return true;
-    }
-    return (cv.title ?? '').trim().toLowerCase() == 'jury reward';
   }
 
   bool isIncome() {

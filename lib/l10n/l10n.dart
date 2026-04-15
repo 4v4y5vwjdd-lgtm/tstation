@@ -3321,7 +3321,7 @@ abstract class L10n {
   /// No description provided for @cvCenter.
   ///
   /// In en, this message translates to:
-  /// **'Contribution Value / Promotion Center'**
+  /// **'Promotion Center'**
   String get cvCenter;
 
   /// No description provided for @buyTime2.

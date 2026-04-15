@@ -21,14 +21,15 @@ import '../../authentication/authentication_screen.dart';
 import '../widgets/no_record.dart';
 import 'cv_record_per_month.dart';
 
-// ── biz_type 常量 ──────────────────────────────────────────────
+// ── biz_type 常量（與後端 user_cvs / biz_types.id 1–8 一致）──────────────
 const int bizTypeDeal    = 1;
 const int bizTypeMystery = 2;
 const int bizTypeSystem  = 3;
-const int bizTypeDealReview      = 11; // 提交任务评价
-const int bizTypeDealGoodReview  = 12; // 获得任务好评
-const int bizTypeMysteryReview   = 21; // 提交服务评价
-const int bizTypeMysteryGoodReview = 22; // 获得服务好评
+const int bizTypeJury    = 4;
+const int bizTypeDealReview      = 5; // 提交任务评价
+const int bizTypeDealGoodReview  = 6; // 获得任务好评
+const int bizTypeMysteryReview   = 7; // 提交服务评价
+const int bizTypeMysteryGoodReview = 8; // 获得服务好评
 
 const int statusPending   = 0;
 const int statusCompleted = 1;
