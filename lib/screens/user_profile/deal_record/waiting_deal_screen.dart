@@ -289,7 +289,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
   @override
   void initState() {
-    // _preventScreenshotOn();
+    _preventScreenshotOn();
     endTime = (widget.order.startTime!.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.paymentId;
@@ -348,7 +348,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
   @override
   void dispose() {
-    // _preventScreenshotOff();
+    _preventScreenshotOff();
     controller.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
