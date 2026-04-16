@@ -18,6 +18,7 @@ import '../utils/common.dart';
 import '../utils/deal_factory.dart';
 import '../utils/fileio.dart';
 import '../utils/misc.dart';
+import '../utils/webview_cookies.dart';
 import 'cancellation.dart';
 import 'mystery_order.dart';
 import 'order.dart';
@@ -91,6 +92,7 @@ class User {
         ?.then((res) {
       AppToast.success(res.message);
     });
+    await clearEmbeddedWebViewCookies();
     _token = null;
     id = null;
     _loggedIn = false;
@@ -118,6 +120,7 @@ class User {
       qualifiedAt = null;
       await _lstorage.delete(key: 'userToken');
       await PushNotificationService.deleteToken();
+      await clearEmbeddedWebViewCookies();
       return true;
     }
     AppToast.alert(res!.message);
