@@ -244,7 +244,7 @@
   "enterPhoneNumber": "Please enter a phone number",
   "cannotApply": "Cannot Apply",
   "cannotApplyTip": "You have already applied for this deal twice or cancelled this deal before",
-  "priceLimit": "Price must be at least $1",
+  "priceLimit": "Price must be at least ${price}",
   "dealPriceTooHigh": "Amount must not exceed {max}",
   "@dealPriceTooHigh": {
     "placeholders": {
@@ -744,7 +744,7 @@
   "unFavoriteFailed": "unFavorite Failed",
   "hadAccept": "You had accept",
   "sureCancelApply2": "Sure Cancel Apply?",
-  "myWallet": "My Wallet",
+  "myWallet": "My Balance",
   "withdrawAmountTip": "Enter the withdrawal amount",
   "withdrawAmountTip2": "Please enter the withdrawal amount",
   "validAmountTip": "Please enter a valid amount",

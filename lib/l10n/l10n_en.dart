@@ -749,7 +749,9 @@ class L10nEn extends L10n {
   String get cannotApplyTip => 'You have already applied for this deal twice or cancelled this deal before';
 
   @override
-  String get priceLimit => 'Price must be at least \$1';
+  String priceLimit(Object price) {
+    return 'Price must be at least \$$price';
+  }
 
   @override
   String dealPriceTooHigh(String max) {
@@ -2171,7 +2173,7 @@ class L10nEn extends L10n {
   String get sureCancelApply2 => 'Sure Cancel Apply?';
 
   @override
-  String get myWallet => 'My Wallet';
+  String get myWallet => 'My Balance';
 
   @override
   String get withdrawAmountTip => 'Enter the withdrawal amount';

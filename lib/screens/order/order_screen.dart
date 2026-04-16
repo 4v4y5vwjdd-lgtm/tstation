@@ -91,6 +91,7 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final minimumPrice = num.parse(Global.settings['minimum_price']);
     return KeyboardDetection(
       controller: _keyboardController,
       child: GestureDetector(
@@ -190,8 +191,8 @@ class _OrderScreenState extends State<OrderScreen> {
                             return L10n.of(context)!.inputNumber;
                           }
                           final parsed = double.tryParse(value);
-                          if (parsed == null || parsed < 1) {
-                            return L10n.of(context)!.priceLimit;
+                          if (parsed == null || parsed < minimumPrice) {
+                            return L10n.of(context)!.priceLimit(minimumPrice);
                           }
                           if (parsed > DealPriceLimits.maxHkd) {
                             return L10n.of(context)!.dealPriceTooHigh(DealPriceLimits.maxHkdDisplay);

@@ -1521,8 +1521,8 @@ abstract class L10n {
   /// No description provided for @priceLimit.
   ///
   /// In en, this message translates to:
-  /// **'Price must be at least \$1'**
-  String get priceLimit;
+  /// **'Price must be at least \${price}'**
+  String priceLimit(Object price);
 
   /// No description provided for @dealPriceTooHigh.
   ///
@@ -4185,7 +4185,7 @@ abstract class L10n {
   /// No description provided for @myWallet.
   ///
   /// In en, this message translates to:
-  /// **'My Wallet'**
+  /// **'My Balance'**
   String get myWallet;
 
   /// No description provided for @withdrawAmountTip.

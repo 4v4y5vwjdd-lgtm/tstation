@@ -246,7 +246,7 @@
   "noResult": "沒有結果",
   "cannotApply": "未能申請",
   "cannotApplyTip": "您已兩次取消申請或取消合作此任務",
-  "priceLimit": "任務金額不得少於1元",
+  "priceLimit": "任務金額不得少於{price}元",
   "dealPriceTooHigh": "任務金額不得超過 {max} 元",
   "@dealPriceTooHigh": {
     "placeholders": {
@@ -745,7 +745,7 @@
   "saveSuccess": "保存成功",
   "hadAccept": "您已接受",
   "sureCancelApply2": "確定取消申請?",
-  "myWallet": "我的錢包",
+  "myWallet": "我的餘額",
   "withdrawAmountTip": "輸入提現金額",
   "withdrawAmountTip2": "請輸入提現金額",
   "validAmountTip": "請輸入有效金額",

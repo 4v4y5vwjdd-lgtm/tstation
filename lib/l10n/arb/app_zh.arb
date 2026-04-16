@@ -245,7 +245,7 @@
   "enterPhoneNumber": "请先输入电话号码",
   "cannotApply": "无法申请",
   "cannotApplyTip": "您已两次取消申请或取消合作此任务",
-  "priceLimit": "任务金额不得少于1元",
+  "priceLimit": "任务金额不得少于{price}元",
   "dealPriceTooHigh": "任务金额不得超过 {max} 元",
   "@dealPriceTooHigh": {
     "placeholders": {
@@ -745,7 +745,7 @@
   "unFavoriteFailed": "取消收藏失败",
   "hadAccept": "您已接受",
   "sureCancelApply2": "确定取消申请?",
-  "myWallet": "我的钱包",
+  "myWallet": "我的余额",
   "withdrawAmountTip": "输入提现金额",
   "withdrawAmountTip2": "请输入提现金额",
   "validAmountTip": "请输入有效金额",

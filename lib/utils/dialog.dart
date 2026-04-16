@@ -204,6 +204,7 @@ void showPriceUpdateDialog(
     required TextEditingController priceController,
     required VoidCallback onCancel,
     required VoidCallback onConfirm}) async {
+  final minimumPrice = num.parse(Global.settings['minimum_price']);
   num price = originalPrice;
   priceController.clear();
   showModalBottomSheet(
@@ -263,7 +264,7 @@ void showPriceUpdateDialog(
                     child: TextFormField(
                       validator: (value) {
                         if (value == null || value == '0' || value.isEmpty) {
-                          return L10n.of(context)!.priceLimit;
+                          return L10n.of(context)!.priceLimit(minimumPrice);
                         }
                         final extra = double.tryParse(value);
                         if (extra == null) {
@@ -362,6 +363,7 @@ void showPriceUpdateModal({
   required GlobalKey<FormState> formKey,
   required BuildContext context,
 }) async {
+  final minimumPrice = num.parse(Global.settings['minimum_price']);
   num price = originalPrice;
   final TextEditingController priceController = TextEditingController();
   priceController.clear();
@@ -422,7 +424,7 @@ void showPriceUpdateModal({
                     child: TextFormField(
                       validator: (value) {
                         if (value == null || value == '0' || value.isEmpty) {
-                          return L10n.of(context)!.priceLimit;
+                          return L10n.of(context)!.priceLimit(minimumPrice);
                         }
                         final extra = double.tryParse(value);
                         if (extra == null) {

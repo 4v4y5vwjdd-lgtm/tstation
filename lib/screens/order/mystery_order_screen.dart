@@ -223,6 +223,16 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     return completer.future;
   }
 
+  bool gtePrice(num minimumPrice){
+    final int price = int.tryParse(_priceController.text) ?? 0;
+
+    final int duration = widget.isMystery
+        ? 1
+        : (int.tryParse(_minServiceController.text) ?? 1);
+    final int totalPrice = price * duration;
+
+    return totalPrice >= minimumPrice ;
+  }
   @override
   void initState() {
     if (widget.deal != null) {
@@ -252,6 +262,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final minimumPrice = num.parse(Global.settings['minimum_price']);
     return KeyboardDetection(controller: _keyboardController,
         child: GestureDetector(
           onTap: (){closeKeyboard();},
@@ -540,6 +551,12 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               if (!_canPost) return;
                               if(_isSubmiting) return;
                               _isSubmiting = true;
+                              if(!gtePrice(minimumPrice)){
+                                AppToast.alert(L10n.of(context)!.priceLimit(minimumPrice));
+                                _isSubmiting = false;
+                                return;
+                              }
+
                               if (!await _isActive(context)) return;
                               if (!context.mounted) return;
                               context.loaderOverlay.show();
@@ -582,6 +599,11 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               if (!_canPost) return;
                               if(_isSubmiting) return;
                               _isSubmiting = true;
+                              if(!gtePrice(minimumPrice)){
+                                AppToast.alert(L10n.of(context)!.priceLimit(minimumPrice));
+                                _isSubmiting = false;
+                                return;
+                              }
                               closeKeyboard();
                               //  发布任务
                               if (!await _isActive(context)) return;

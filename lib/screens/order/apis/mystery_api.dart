@@ -27,7 +27,6 @@ class MysteryApi {
   static const _publishDealPath = '$_basePath/publish';
   static const _closeDealPath = '$_basePath/close';
   static const _unpublishPath = '$_basePath/unpublish/';
-  static const _priceUpdatePath = '$_basePath/price-update';
   static const _allPublishedPath = '$_basePath/all';
   static const _getMysteryDetailsPath= '$_basePath/mysteryDetails';
   static const _getMyDealsPath = '$_basePath/getMyDeals';
@@ -150,20 +149,6 @@ class MysteryApi {
     }
   }
 
-  static Future<void> priceUpdate({required int id,
-    required double price,
-  }) async{
-    RequestBody body = {
-      'id': id,
-      'price': price,
-    };
-    var res = await  Api().post(path: _priceUpdatePath, payload: body);
-    if(res?.success ?? false){
-      // AppToast.success(res?.message ?? '');
-    }else{
-      AppToast.alert(res?.message ?? '');
-    }
-  }
 
   static Future<PaginatedData<List<MysteryDeal>>?> getAllPublished({required int page}) async{
     final body = {
