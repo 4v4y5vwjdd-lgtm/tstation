@@ -5495,6 +5495,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Distributing'**
   String get distributing;
+
+  /// No description provided for @myCV.
+  ///
+  /// In en, this message translates to:
+  /// **'My contribution value'**
+  String get myCV;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

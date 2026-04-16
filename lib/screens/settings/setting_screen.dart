@@ -21,6 +21,7 @@ import '../../widgets/navigation.dart';
 import '../../widgets/screen/web_screen.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 
+import '../user_profile/contribution/contribution_history_screen.dart';
 import '../user_profile/deal_record/legal_document_page.dart';
 import 'info_edit/user_info_screen.dart';
 import 'language_screen.dart';
@@ -110,48 +111,14 @@ class _SettingScreenState extends State<SettingScreen> {
                           ],
                         ),
                       ),
-                      // 关于接不接
+                      // 我的贡献值
                       Divider(
                         height: 0,
                         color: AppColor.paragraph,
                       ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () async {
-                          final res = await Api().get(path: '/api/user/aboutJBJ');
-                          final url = res!.data!['url'];
-                          if(!context.mounted)return;
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.aboutJBJ,),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.aboutJBJ,
-                              style: TextStyle(
-                                color: AppColor.title,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
-                        ),
-                      ),
+                      CommonSettingTile(title: L10n.of(context)!.myCV, onTap:(){
+                        pushScreen(context, ContributionHistoryScreen());
+                      }),
                     ],
                   )
                 ),
@@ -481,6 +448,48 @@ class _SettingScreenState extends State<SettingScreen> {
                         children: [
                           Text(
                             L10n.of(context)!.accountInfo,
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
+                      ),
+                    ),
+                    // 关于接不接
+                    Divider(
+                      height: 0,
+                      color: AppColor.paragraph,
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () async {
+                        final res = await Api().get(path: '/api/user/aboutJBJ');
+                        final url = res!.data!['url'];
+                        if(!context.mounted)return;
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.aboutJBJ,),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            L10n.of(context)!.aboutJBJ,
                             style: TextStyle(
                               color: AppColor.title,
                               fontSize: 14,

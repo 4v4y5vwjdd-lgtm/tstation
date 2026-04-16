@@ -1031,5 +1031,6 @@
   "durationMinutes": "{count}分鐘",
   "durationHours": "{count}小時",
   "lockTimeWarningTitle": "{timeStr}內嘅預約已被鎖定，無法修改或取消，需要密碼確認。",
-  "distributing": "發放中"
+  "distributing": "發放中",
+  "myCV": "我的貢獻值"
 }

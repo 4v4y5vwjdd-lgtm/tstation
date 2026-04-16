@@ -1030,5 +1030,6 @@
   "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
   "lockTimeWarningTitle": "The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.",
-  "distributing": "Distributing"
+  "distributing": "Distributing",
+  "myCV": "My contribution value"
 }

@@ -2849,6 +2849,9 @@ class L10nZh extends L10n {
 
   @override
   String get distributing => '发放中';
+
+  @override
+  String get myCV => '我的贡献值';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5696,4 +5699,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get distributing => '發放中';
+
+  @override
+  String get myCV => '我的貢獻值';
 }
