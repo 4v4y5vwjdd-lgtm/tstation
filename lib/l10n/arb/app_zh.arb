@@ -85,6 +85,8 @@
   "inRangeClickToApply": "已进入范围，请点击下方按钮申请",
   "close": "关闭",
   "language": "语言",
+  "platformGuide": "平台说明",
+  "playHow": "玩法",
   "logout": "登出",
   "en": "英文",
   "zhCH": "简体中文",
@@ -245,7 +247,7 @@
   "enterPhoneNumber": "请先输入电话号码",
   "cannotApply": "无法申请",
   "cannotApplyTip": "您已两次取消申请或取消合作此任务",
-  "priceLimit": "任务金额不得少于{price}元",
+  "priceLimit": "任务金额不得少于1元",
   "dealPriceTooHigh": "任务金额不得超过 {max} 元",
   "@dealPriceTooHigh": {
     "placeholders": {
@@ -529,6 +531,7 @@
   "accountInfo": "账号信息与管理",
   "terminationTip3": "操作后账号信息无法恢复,请谨慎操作",
   "registerUser": "注册用户",
+  "viewUserPlanDetails": "查看用户计划详情",
   "normalPlan": "普通计划",
   "vipPlan": "尊享计划",
   "introducerPhone": "介绍人手机号码(选填)",
@@ -587,7 +590,7 @@
   "mysteryDetail": "盲盒资料",
   "pendingPayment": "待支付",
   "mysteryNumber": "盲盒编号",
-  "cvCenter": "邀请中心",
+  "cvCenter": "推广中心",
   "buyTime2" : "买时间",
   "takeTime": "接时间",
   "buyService": "买服务",
@@ -745,7 +748,7 @@
   "unFavoriteFailed": "取消收藏失败",
   "hadAccept": "您已接受",
   "sureCancelApply2": "确定取消申请?",
-  "myWallet": "我的余额",
+  "myWallet": "我的钱包",
   "withdrawAmountTip": "输入提现金额",
   "withdrawAmountTip2": "请输入提现金额",
   "validAmountTip": "请输入有效金额",
@@ -811,7 +814,7 @@
   "showActualAge": "显示实际年龄",
   "showRangeAge": "显示年龄范围",
   "cannotModifyTip": "您已通过实名认证，无法修改该资料。",
-  "settingBank": "收款户口",
+  "settingBank": "设置收款银行户口",
   "verifyUser": "认证身份",
   "cannotVerifyBank": "无法认证银行信息",
   "cannotVerifyBankTip": "未通过身份验证无法银行信息",
@@ -1031,6 +1034,35 @@
   "durationMinutes": "{count}分钟",
   "durationHours": "{count}小时",
   "lockTimeWarningTitle": "{timeStr}内嘅预约已被锁定，无法修改或取消，需要密码确认。",
+  "distributing": "发放中",
+  "qualifiedMissionProgress": "{completed}/{requiredCount} 笔买卖时间订单 · 本周期剩余 {remaining}",
+  "@qualifiedMissionProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "requiredCount": {"type": "int"},
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionCountdown": "剩余时间：{remaining}",
+  "@qualifiedMissionCountdown": {
+    "placeholders": {
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionPeriodBuySellLine": "倒数期内：买时间 {buyCompleted}/{buyRequired} | 卖时间 {sellCompleted}/{sellRequired}",
+  "@qualifiedMissionPeriodBuySellLine": {
+    "placeholders": {
+      "buyCompleted": {"type": "int"},
+      "buyRequired": {"type": "int"},
+      "sellCompleted": {"type": "int"},
+      "sellRequired": {"type": "int"}
+    }
+  },
+  "qualifiedMissionActivateGuide": "激活说明",
+  "qualifiedMissionActivateTitle": "激活接B奖励",
+  "qualifiedMissionRemainingTimePrefix": "剩余 ",
+  "qualifiedMissionPostAppJiebPendingLine1": "激活接B奖励 已完成",
+  "qualifiedMissionPostAppJiebPendingLine2": "待怀疑人生计划达标"
   "distributing": "发放中",
   "myCV": "我的贡献值",
   "paying": "支付中",

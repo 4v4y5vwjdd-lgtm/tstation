@@ -244,7 +244,7 @@
   "enterPhoneNumber": "Please enter a phone number",
   "cannotApply": "Cannot Apply",
   "cannotApplyTip": "You have already applied for this deal twice or cancelled this deal before",
-  "priceLimit": "Price must be at least ${price}",
+  "priceLimit": "Price must be at least $1",
   "dealPriceTooHigh": "Amount must not exceed {max}",
   "@dealPriceTooHigh": {
     "placeholders": {
@@ -579,7 +579,7 @@
   "mysteryDetail": "Mystery Detail",
   "pendingPayment": "Pending Payment",
   "mysteryNumber": "Mystery Number",
-  "cvCenter": "invite Center",
+  "cvCenter": "Promotion Center",
   "buyTime2" : "Buy Time",
   "takeTime": "Take Time",
   "buyService": "Buy service",
@@ -744,7 +744,7 @@
   "unFavoriteFailed": "unFavorite Failed",
   "hadAccept": "You had accept",
   "sureCancelApply2": "Sure Cancel Apply?",
-  "myWallet": "My Balance",
+  "myWallet": "My Wallet",
   "withdrawAmountTip": "Enter the withdrawal amount",
   "withdrawAmountTip2": "Please enter the withdrawal amount",
   "validAmountTip": "Please enter a valid amount",
@@ -810,7 +810,7 @@
   "showActualAge": "show actual age",
   "showRangeAge": "Show age range",
   "cannotModifyTip": "You have passed real-name authentication and cannot modify this information." ,
-  "settingBank": "beneficiary bank account",
+  "settingBank": "Set up a beneficiary bank account",
   "verifyUser": "authenticate identity",
   "cannotVerifyBank": "Unable to verify bank information",
   "cannotVerifyBankTip": "Banking information cannot be done without authentication",
@@ -1030,6 +1030,35 @@
   "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
   "lockTimeWarningTitle": "The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.",
+  "distributing": "Distributing",
+  "qualifiedMissionProgress": "{completed}/{requiredCount} buy/sell time orders · {remaining} left this cycle",
+  "@qualifiedMissionProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "requiredCount": {"type": "int"},
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionCountdown": "Remaining time: {remaining}",
+  "@qualifiedMissionCountdown": {
+    "placeholders": {
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionPeriodBuySellLine": "Within period: Buy time {buyCompleted}/{buyRequired} | Sell time {sellCompleted}/{sellRequired}",
+  "@qualifiedMissionPeriodBuySellLine": {
+    "placeholders": {
+      "buyCompleted": {"type": "int"},
+      "buyRequired": {"type": "int"},
+      "sellCompleted": {"type": "int"},
+      "sellRequired": {"type": "int"}
+    }
+  },
+  "qualifiedMissionActivateGuide": "Activation guide",
+  "qualifiedMissionActivateTitle": "JieB Rewards",
+  "qualifiedMissionRemainingTimePrefix": "Left ",
+  "qualifiedMissionPostAppJiebPendingLine1": "JieB Rewards completed",
+  "qualifiedMissionPostAppJiebPendingLine2": "Pending doubt-life plan qualification"
   "distributing": "Distributing",
   "myCV": "My contribution value",
   "paying": "paying",

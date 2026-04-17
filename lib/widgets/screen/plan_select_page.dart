@@ -36,6 +36,7 @@ import '../../utils/toast.dart';
 import '../payment_selection_sheet.dart';
 import 'otp_input_screen.dart';
 import 'payment_me_screen.dart';
+import 'web_screen.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 
@@ -125,64 +126,81 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                                     ),
                                   );
                                 }).toList()) : const Center(child: CircularProgressIndicator()),), // 加载中显示圆圈,
-                          const SizedBox(height: 20),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                L10n.of(context)!.introducerPhone,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.w500,
+                          if (_isLoaded) ...[
+                            const SizedBox(height: 10),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                foregroundColor: AppColor.primary,
+                              ),
+                              onPressed: () => _openUserPlanDetails(context),
+                              child: Text(
+                                L10n.of(context)!.viewUserPlanDetails,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  decoration: TextDecoration.underline,
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                              IntlPhoneField(
-                                dropdownIcon: Icon(
-                                  Icons.arrow_drop_down,
-                                  color: AppColor.primary,
-                                ),
-                                autofocus: false,
-                                invalidNumberMessage:
-                                L10n.of(context)!.invalidPhoneNumber,
-                                initialCountryCode: AppLocalization.defaultCountry.code,
-                                countries: AppLocalization.supportedCountries,
-                                pickerDialogStyle: PickerDialogStyle(
-                                  searchFieldInputDecoration: InputDecoration(
-                                    hintText: L10n.of(context)!.searchCountry,
-                                  ),
-                                ),
-                                languageCode: AppLocalization.currentLanguageCode,
-                                decoration: UlDealInputDecoration(
-                                  counterText: '',
-                                  label: Text(L10n.of(context)!.phoneNumber),
-                                  errorText: errorMsg?['phone'],
-                                  contentPadding: const EdgeInsets.only(bottom: 16.0),
-                                ),
-                                onChanged: (phone) {
-                                  setState(() {
-                                    _phoneNumber = phone;
-                                    errorMsg?['phone'] = null;
-                                  });
-                                },
-                                onCountryChanged: (country) {
-                                  _phoneNumber = PhoneNumber(
-                                    countryISOCode: country.code,
-                                    countryCode: country.dialCode,
-                                    number: _phoneNumber.number,
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                          // const Spacer(),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
                         ],
                       ),
                     )),
-                SizedBox(
-                  height: 50,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      L10n.of(context)!.introducerPhone,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    IntlPhoneField(
+                      dropdownIcon: Icon(
+                        Icons.arrow_drop_down,
+                        color: AppColor.primary,
+                      ),
+                      autofocus: false,
+                      invalidNumberMessage:
+                      L10n.of(context)!.invalidPhoneNumber,
+                      initialCountryCode: AppLocalization.defaultCountry.code,
+                      countries: AppLocalization.supportedCountries,
+                      pickerDialogStyle: PickerDialogStyle(
+                        searchFieldInputDecoration: InputDecoration(
+                          hintText: L10n.of(context)!.searchCountry,
+                        ),
+                      ),
+                      languageCode: AppLocalization.currentLanguageCode,
+                      decoration: UlDealInputDecoration(
+                        counterText: '',
+                        label: Text(L10n.of(context)!.phoneNumber),
+                        errorText: errorMsg?['phone'],
+                        contentPadding: const EdgeInsets.only(bottom: 16.0),
+                      ),
+                      onChanged: (phone) {
+                        setState(() {
+                          _phoneNumber = phone;
+                          errorMsg?['phone'] = null;
+                        });
+                      },
+                      onCountryChanged: (country) {
+                        _phoneNumber = PhoneNumber(
+                          countryISOCode: country.code,
+                          countryCode: country.dialCode,
+                          number: _phoneNumber.number,
+                        );
+                      },
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 12),
                 // 提交按钮
                 SizedBox(
                   width: double.infinity,
@@ -212,6 +230,33 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               ],
             ),
           )),
+    );
+  }
+
+  Future<void> _openUserPlanDetails(BuildContext context) async {
+    String? url;
+    final resIntro = await Api().get(path: '/api/user/appintro-url');
+    if (resIntro != null &&
+        resIntro.success &&
+        resIntro.data?['url'] != null) {
+      url = resIntro.data!['url'].toString();
+    }
+    if (url == null || url.isEmpty) {
+      if (context.mounted) {
+        AppToast.warn(L10n.of(context)!.failDisplay);
+      }
+      return;
+    }
+    final base = url.replaceAll(RegExp(r'/+$'), '');
+    final planUrl = '$base/plan';
+    if (!context.mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => WebScreen(
+          approvalUrl: planUrl,
+          title: L10n.of(context)!.viewUserPlanDetails,
+        ),
+      ),
     );
   }
 

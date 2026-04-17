@@ -540,6 +540,18 @@ abstract class L10n {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @platformGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform guide'**
+  String get platformGuide;
+
+  /// No description provided for @playHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How to play'**
+  String get playHow;
+
   /// No description provided for @logout.
   ///
   /// In en, this message translates to:
@@ -1521,8 +1533,8 @@ abstract class L10n {
   /// No description provided for @priceLimit.
   ///
   /// In en, this message translates to:
-  /// **'Price must be at least \${price}'**
-  String priceLimit(Object price);
+  /// **'Price must be at least \$1'**
+  String get priceLimit;
 
   /// No description provided for @dealPriceTooHigh.
   ///
@@ -3102,6 +3114,12 @@ abstract class L10n {
   /// **'Register User'**
   String get registerUser;
 
+  /// No description provided for @viewUserPlanDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View user plan details'**
+  String get viewUserPlanDetails;
+
   /// No description provided for @normalPlan.
   ///
   /// In en, this message translates to:
@@ -3321,7 +3339,7 @@ abstract class L10n {
   /// No description provided for @cvCenter.
   ///
   /// In en, this message translates to:
-  /// **'invite Center'**
+  /// **'Promotion Center'**
   String get cvCenter;
 
   /// No description provided for @buyTime2.
@@ -4185,7 +4203,7 @@ abstract class L10n {
   /// No description provided for @myWallet.
   ///
   /// In en, this message translates to:
-  /// **'My Balance'**
+  /// **'My Wallet'**
   String get myWallet;
 
   /// No description provided for @withdrawAmountTip.
@@ -4581,7 +4599,7 @@ abstract class L10n {
   /// No description provided for @settingBank.
   ///
   /// In en, this message translates to:
-  /// **'beneficiary bank account'**
+  /// **'Set up a beneficiary bank account'**
   String get settingBank;
 
   /// No description provided for @verifyUser.
@@ -5495,6 +5513,54 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Distributing'**
   String get distributing;
+
+  /// No description provided for @qualifiedMissionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{requiredCount} buy/sell time orders · {remaining} left this cycle'**
+  String qualifiedMissionProgress(int completed, int requiredCount, String remaining);
+
+  /// No description provided for @qualifiedMissionCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining time: {remaining}'**
+  String qualifiedMissionCountdown(String remaining);
+
+  /// No description provided for @qualifiedMissionPeriodBuySellLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Within period: Buy time {buyCompleted}/{buyRequired} | Sell time {sellCompleted}/{sellRequired}'**
+  String qualifiedMissionPeriodBuySellLine(int buyCompleted, int buyRequired, int sellCompleted, int sellRequired);
+
+  /// No description provided for @qualifiedMissionActivateGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation guide'**
+  String get qualifiedMissionActivateGuide;
+
+  /// No description provided for @qualifiedMissionActivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB Rewards'**
+  String get qualifiedMissionActivateTitle;
+
+  /// No description provided for @qualifiedMissionRemainingTimePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Left '**
+  String get qualifiedMissionRemainingTimePrefix;
+
+  /// No description provided for @qualifiedMissionPostAppJiebPendingLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB Rewards completed'**
+  String get qualifiedMissionPostAppJiebPendingLine1;
+
+  /// No description provided for @qualifiedMissionPostAppJiebPendingLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending doubt-life plan qualification'**
+  String get qualifiedMissionPostAppJiebPendingLine2;
 
   /// No description provided for @myCV.
   ///
