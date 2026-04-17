@@ -517,9 +517,9 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   Widget _buildBottomStickyBar() {
     bool needsSchedule =  _isVerify || _isTimeout;
 
-    String leftBtnText = (_isTimeout && widget.isApplicant) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
+    String leftBtnText = (_isTimeout && widget.isApplicant) || (doerFinish && widget.isApplicant) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
     // 锁定但未超时
-    VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout)|| doerFinish) ? null : _handleCancelOrder;
+    VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout)|| (doerFinish && !widget.isApplicant)) ? null : _handleCancelOrder;
     String rightBtnText;
     final Future<void> Function()? rightBtnAction;
 
@@ -653,7 +653,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   Future<void> _handleCancelOrder()async{
     final canCancel = await _cancelAction();
     if (!canCancel || !mounted) return;
-    if(!_isTimeout){
+    if((!_isTimeout && !doerFinish) || (doerFinish && !widget.isApplicant)){
       await _onDispute();
     }else{
       if(widget.isApplicant){

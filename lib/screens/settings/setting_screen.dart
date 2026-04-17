@@ -7,8 +7,11 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../enums/page_component.dart';
+import '../../enums/user_verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../models/bank_verify_model.dart';
+import '../../models/identity_verify_model.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
@@ -23,10 +26,13 @@ import '../../widgets/tag/tag_selection_screen.dart';
 
 import '../user_profile/contribution/contribution_history_screen.dart';
 import '../user_profile/deal_record/legal_document_page.dart';
+import '../user_profile/transaction_record/withdraw_screen.dart';
 import 'info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';
 import 'termination_setting_screen.dart';
+import 'verify/bank_verify_screen.dart';
+import 'verify/identity_verify_screen.dart';
 import 'verify_screen.dart';
 import 'widget/common_setting_tile.dart';
 
@@ -119,6 +125,61 @@ class _SettingScreenState extends State<SettingScreen> {
                       CommonSettingTile(title: L10n.of(context)!.myCV, onTap:(){
                         pushScreen(context, ContributionHistoryScreen());
                       }),
+                      // 我的余额
+                      Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
+                      ),
+                      CommonSettingTile(title: L10n.of(context)!.myWallet, onTap:() async {
+                        if(_user.kyc == UserVerifyStatus.confirmed &&
+                            _user.withdrawStatus == UserVerifyStatus.confirmed){
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (context) => WithdrawScreen()
+                            ),
+                          );
+                          return;
+                        }else if(_user.kyc != UserVerifyStatus.confirmed){
+                          if(_user.kyc == UserVerifyStatus.pending){
+                            pushScreen(context, IdentityVerifyScreen());
+                            return;
+                          }else{
+                            context.loaderOverlay.show();
+                            try{
+                              final model = await IdentityVerifyModel.getLasterModel();
+                              if(!context.mounted)return;
+                              if(model != null){
+                                pushScreen(context, IdentityVerifyScreen(initialStatus: _user.kyc,model: model,));
+                              }
+                            }finally{
+                              context.loaderOverlay.hide();
+                            }
+                            return;
+                          }
+                        }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
+                          if(_user.withdrawStatus == UserVerifyStatus.pending){
+                            pushScreen(context, BankVerifyScreen());
+                          }else{
+                            context.loaderOverlay.show();
+                            try{
+                              final res = await Future.wait([
+                                BankVerifyModel.getModel(),
+                                IdentityVerifyModel.getLasterModel()
+                              ]);
+                              final bank = res[0] as BankVerifyModel?;
+                              final identity = res[1] as IdentityVerifyModel;
+                              if(!context.mounted)return;
+                              if(bank != null){
+                                pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
+                              }
+                            }finally{
+                              context.loaderOverlay.hide();
+                            }
+                          }
+                        }
+
+                      }),
+
                     ],
                   )
                 ),
@@ -190,13 +251,13 @@ class _SettingScreenState extends State<SettingScreen> {
                         height: 0,
                         color: AppColor.paragraph,
                       ),
-                      CommonSettingTile(title: L10n.of(context)!.verifyNCollection, onTap: (){
-                        pushScreen(context, VerifyScreen());
-                      },),
-                      Divider(
-                        height: 0,
-                        color: AppColor.paragraph,
-                      ),
+                      // CommonSettingTile(title: L10n.of(context)!.verifyNCollection, onTap: (){
+                      //   pushScreen(context, VerifyScreen());
+                      // },),
+                      // Divider(
+                      //   height: 0,
+                      //   color: AppColor.paragraph,
+                      // ),
                       TextButton(
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),

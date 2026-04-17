@@ -15,14 +15,14 @@ class AppTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: bgColor ?? AppColor.primary.withValues(alpha: 0.8), //
+        color: bgColor ?? Color(0xFFE6F0FF), //
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         text,
         style:  TextStyle(
-          color: textColor ?? Colors.white,
-          fontSize: fontSize ?? 14,
+          color: textColor ?? Colors.black,
+          fontSize: fontSize ?? 12,
           fontWeight: FontWeight.bold,
         ),
       ),

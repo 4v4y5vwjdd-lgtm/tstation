@@ -61,11 +61,13 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
 
   @override
   Widget build(BuildContext context) {
+
     if (walletInfo == null) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
     }
+    final minWithdraw = int.parse(Global.settings['minimum_withdraw'].toString());
 
     return Scaffold(
         appBar: AppBar(
@@ -131,8 +133,8 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                       return L10n.of(context)!.noBalanceTip;
                     }
                     double result = amount - walletInfo!.withdrawFee;
-                    if(result < 10){
-                      return L10n.of(context)!.minBalanceTip(10);
+                    if(result < minWithdraw){
+                      return L10n.of(context)!.minBalanceTip(minWithdraw);
                     }
 
                     return null;

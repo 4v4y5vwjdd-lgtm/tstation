@@ -3321,7 +3321,7 @@ abstract class L10n {
   /// No description provided for @cvCenter.
   ///
   /// In en, this message translates to:
-  /// **'Promotion Center'**
+  /// **'invite Center'**
   String get cvCenter;
 
   /// No description provided for @buyTime2.
@@ -4581,7 +4581,7 @@ abstract class L10n {
   /// No description provided for @settingBank.
   ///
   /// In en, this message translates to:
-  /// **'Set up a beneficiary bank account'**
+  /// **'beneficiary bank account'**
   String get settingBank;
 
   /// No description provided for @verifyUser.
@@ -5501,6 +5501,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'My contribution value'**
   String get myCV;
+
+  /// No description provided for @paying.
+  ///
+  /// In en, this message translates to:
+  /// **'paying'**
+  String get paying;
+
+  /// No description provided for @balance2.
+  ///
+  /// In en, this message translates to:
+  /// **'balance'**
+  String get balance2;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

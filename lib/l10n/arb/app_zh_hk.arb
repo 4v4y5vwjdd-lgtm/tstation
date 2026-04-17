@@ -580,7 +580,7 @@
   "mysteryDetail": "盲盒資料",
   "pendingPayment": "待支付",
   "mysteryNumber": "盲盒編號",
-  "cvCenter": "推廣中心",
+  "cvCenter": "邀請中心",
   "buyTime2" : "買時間",
   "takeTime": "接時間",
   "buyService": "買服務",
@@ -811,7 +811,7 @@
   "showActualAge": "顯示實際年齡",
   "showRangeAge": "顯示年齡範圍",
   "cannotModifyTip": "您已通過實名認證，無法修改該資料。",
-  "settingBank": "設置收款銀行户口",
+  "settingBank": "收款户口",
   "verifyUser": "認證身份",
   "cannotVerifyBank": "無法認證銀行信息",
   "cannotVerifyBankTip": "未通過身份驗證無法銀行信息",
@@ -1032,5 +1032,7 @@
   "durationHours": "{count}小時",
   "lockTimeWarningTitle": "{timeStr}內嘅預約已被鎖定，無法修改或取消，需要密碼確認。",
   "distributing": "發放中",
-  "myCV": "我的貢獻值"
+  "myCV": "我的貢獻值",
+  "paying": "支付中",
+  "balance2": "餘額"
 }

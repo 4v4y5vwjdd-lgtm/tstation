@@ -7,6 +7,7 @@ import '../utils/misc.dart';
 
 import 'order.dart';
 import 'paginated_data.dart';
+import 'translation.dart';
 
 /// Table `user_trans`
 /*class Transaction {
@@ -67,10 +68,13 @@ import 'paginated_data.dart';
 class Transaction{
   final num amount;
   final TransactionType type;
-  final String category;
+  final int category;
   final int? dealId;
   final DateTime createTime;
   final String? orderId;
+  final Translation typeName;
+  final String status;
+  final String? targetName;
 
   Transaction( {
     required this.amount,
@@ -79,6 +83,9 @@ class Transaction{
     required this.createTime,
     required this.orderId,
     required this.dealId,
+    required this.typeName,
+    required this.status,
+    this.targetName
   });
 
   static Transaction fromJson(Map<String, dynamic> json) {
@@ -88,19 +95,11 @@ class Transaction{
       type: TransactionType.fromFieldName(json['type']),
       createTime: json['createTime'] != null ? toLocale(json['createTime']): DateTime.now().subtract(Duration(days: 1)),
       orderId: json['order_id'],
-      dealId: json['deal_id']
+      dealId: json['deal_id'],
+      typeName: Translation.fromFieldName('type_name', json),
+      status: json['status'],
+      targetName: json['target_user_name']
     );
-    /*try{
-      return Transaction(
-          amount: json['amount'],
-          category: json['biz_type'],
-          type: TransactionType.fromFieldName(json['type']),
-          createTime: toLocale(json['createTime']),
-          orderId: json['order_id']
-      );
-    }catch(e){
-      throw(e.toString());
-    }*/
   }
 
   static Future<PaginatedData<List<List<Transaction>>>?> fetchUserTransactions({

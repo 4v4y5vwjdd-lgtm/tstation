@@ -1703,7 +1703,7 @@ class L10nEn extends L10n {
   String get mysteryNumber => 'Mystery Number';
 
   @override
-  String get cvCenter => 'Promotion Center';
+  String get cvCenter => 'invite Center';
 
   @override
   String get buyTime2 => 'Buy Time';
@@ -2377,7 +2377,7 @@ class L10nEn extends L10n {
   String get cannotModifyTip => 'You have passed real-name authentication and cannot modify this information.';
 
   @override
-  String get settingBank => 'Set up a beneficiary bank account';
+  String get settingBank => 'beneficiary bank account';
 
   @override
   String get verifyUser => 'authenticate identity';
@@ -2885,4 +2885,10 @@ class L10nEn extends L10n {
 
   @override
   String get myCV => 'My contribution value';
+
+  @override
+  String get paying => 'paying';
+
+  @override
+  String get balance2 => 'balance';
 }

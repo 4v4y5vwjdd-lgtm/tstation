@@ -1684,7 +1684,7 @@ class L10nZh extends L10n {
   String get mysteryNumber => '盲盒编号';
 
   @override
-  String get cvCenter => '推广中心';
+  String get cvCenter => '邀请中心';
 
   @override
   String get buyTime2 => '买时间';
@@ -2358,7 +2358,7 @@ class L10nZh extends L10n {
   String get cannotModifyTip => '您已通过实名认证，无法修改该资料。';
 
   @override
-  String get settingBank => '设置收款银行户口';
+  String get settingBank => '收款户口';
 
   @override
   String get verifyUser => '认证身份';
@@ -2854,6 +2854,12 @@ class L10nZh extends L10n {
 
   @override
   String get myCV => '我的贡献值';
+
+  @override
+  String get paying => '支付中';
+
+  @override
+  String get balance2 => '余额';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4536,7 +4542,7 @@ class L10nZhHk extends L10nZh {
   String get mysteryNumber => '盲盒編號';
 
   @override
-  String get cvCenter => '推廣中心';
+  String get cvCenter => '邀請中心';
 
   @override
   String get buyTime2 => '買時間';
@@ -5210,7 +5216,7 @@ class L10nZhHk extends L10nZh {
   String get cannotModifyTip => '您已通過實名認證，無法修改該資料。';
 
   @override
-  String get settingBank => '設置收款銀行户口';
+  String get settingBank => '收款户口';
 
   @override
   String get verifyUser => '認證身份';
@@ -5706,4 +5712,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get myCV => '我的貢獻值';
+
+  @override
+  String get paying => '支付中';
+
+  @override
+  String get balance2 => '餘額';
 }

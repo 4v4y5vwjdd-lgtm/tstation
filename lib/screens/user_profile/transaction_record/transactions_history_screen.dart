@@ -53,7 +53,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   int _page = 1;
   final ScrollController _scrollController = ScrollController();
   final ptr.RefreshController _refreshController = ptr.RefreshController(initialRefresh: false);
-  TransactionType? selectedFilterType = TransactionType.accept;
+  TransactionType? selectedFilterType;
   bool filterDate = false;
 
   void _scrollListener() {
@@ -157,7 +157,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
   Future<void> _refresh() async {
     setState(() {
       filterDate = false;
-      selectedFilterType = TransactionType.accept;
+      selectedFilterType = null;
       _transactions.clear();
       _isFetching = false;
       _page = 1;
@@ -373,7 +373,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                 scrollDirection: Axis.horizontal,
                                 children: [
                                   // 全部
-                                  /*TextButton(
+                                  TextButton(
                                     onPressed: () {
                                       if (!filterDate && selectedFilterType == null) {
                                         return;
@@ -409,7 +409,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                         ),
                                       ),
                                     ),
-                                  ),*/
+                                  ),
                                   const SizedBox(
                                     width: 5,
                                   ),

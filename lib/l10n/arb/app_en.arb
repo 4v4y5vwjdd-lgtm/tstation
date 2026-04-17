@@ -579,7 +579,7 @@
   "mysteryDetail": "Mystery Detail",
   "pendingPayment": "Pending Payment",
   "mysteryNumber": "Mystery Number",
-  "cvCenter": "Promotion Center",
+  "cvCenter": "invite Center",
   "buyTime2" : "Buy Time",
   "takeTime": "Take Time",
   "buyService": "Buy service",
@@ -810,7 +810,7 @@
   "showActualAge": "show actual age",
   "showRangeAge": "Show age range",
   "cannotModifyTip": "You have passed real-name authentication and cannot modify this information." ,
-  "settingBank": "Set up a beneficiary bank account",
+  "settingBank": "beneficiary bank account",
   "verifyUser": "authenticate identity",
   "cannotVerifyBank": "Unable to verify bank information",
   "cannotVerifyBankTip": "Banking information cannot be done without authentication",
@@ -1031,5 +1031,7 @@
   "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
   "lockTimeWarningTitle": "The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.",
   "distributing": "Distributing",
-  "myCV": "My contribution value"
+  "myCV": "My contribution value",
+  "paying": "paying",
+  "balance2": "balance"
 }

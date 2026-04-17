@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:path/path.dart';
 
+import '../../../../config/definition.dart';
 import '../../../../enums/mystery_order_status.dart';
 import '../../../../enums/transaction_type.dart';
 import '../../../../l10n/l10n.dart';
@@ -13,8 +14,10 @@ import '../../../../models/refund.dart';
 import '../../../../models/transaction.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
+import '../../../../utils/biz_type_id.dart';
 import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
+import '../../../../widgets/composes/app_tag.dart';
 import '../../../order/apis/mystery_order_api.dart';
 import '../../mystery_deal_record/cancelled_mystery_screen.dart';
 
@@ -29,7 +32,7 @@ class TransactionRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        if(tran.category == 'deal'){
+        if(tran.category == BizTypeID.transDeal){
           context.loaderOverlay.show();
           Order? order = await Order.getDealById(
             context: context,
@@ -51,7 +54,8 @@ class TransactionRecord extends StatelessWidget {
             );
           }
           context.loaderOverlay.hide();
-        }else if(tran.category == 'mystery'){
+        }
+        else if(tran.category == BizTypeID.transMystery || BizTypeID.transService == tran.category){
           final user = GetIt.instance.get<User>();
           context.loaderOverlay.show();
           final order = await MysteryOrderApi.getOrderById(orderId: tran.dealId!);
@@ -91,13 +95,14 @@ class TransactionRecord extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
                         child: Text(
-                          /*tran.order.title*/_getTitleFromCategory(context, tran.category),
+                          tran.typeName.get(AppLocalization.currentLocale!),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 2,
                         ),
@@ -115,6 +120,18 @@ class TransactionRecord extends StatelessWidget {
                   const SizedBox(
                     height: 10,
                   ),
+                  if(tran.category == BizTypeID.transJieB)...[
+                    Row(children: [Text(
+                      'jieB奖励: ${tran.targetName}',
+                      style: TextStyle(
+                        color: AppColor.paragraph,
+                        fontSize: 12,
+                      ),
+                    ),],),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                  ],
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -125,13 +142,16 @@ class TransactionRecord extends StatelessWidget {
                           fontSize: 12,
                         ),
                       ),
-                      Text(
-                        tran.type.localizedName(),
-                        style: TextStyle(
-                          color: AppColor.paragraph,
-                          fontSize: 12,
-                        ),
-                      ),
+                      // Text(
+                      //   tran.type.localizedName(),
+                      //   style: TextStyle(
+                      //     color: AppColor.paragraph,
+                      //     fontSize: 12,
+                      //   ),
+                      // ),
+                      if(tran.status == 'processing' && tran.category == BizTypeID.transWithdraw)
+                        AppTag(text: L10n.of(context)!.paying)
+
                     ],
                   ),
                 ],
@@ -143,21 +163,6 @@ class TransactionRecord extends StatelessWidget {
     );
   }
 
-  String _getTitleFromCategory(BuildContext context, String category){
-    if(category == 'deal'){
-      return L10n.of(context)!.dealTran;
-    }else if(category == 'mystery'){
-      return L10n.of(context)!.mysteryTran;
-    }else if(category == 'service'){
-      return L10n.of(context)!.serviceTran;
-    }
-    else if(category == 'withdrawn'){
-      return L10n.of(context)!.withdraw;
-    }
-    else{
-      return L10n.of(context)!.membershipReg;
-    }
-  }
 
   bool isIncome(){
     return !(tran.type == TransactionType.accept || tran.type == TransactionType.withdrawn);
