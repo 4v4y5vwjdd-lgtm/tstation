@@ -68,92 +68,92 @@ class _SettingScreenState extends State<SettingScreen> {
               // 貢獻值/推廣中心
               if(_user.isLoggedIn)
                 Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: roundedBoxWithShadow,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () async {
-                          final res = await Api().get(path: '/api/user/cvcenter');
-                          final url = res!.data!['url'];
-                          if(!context.mounted)return;
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.cvCenter,),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.cvCenter,
-                              style: TextStyle(
-                                color: AppColor.title,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
+                    margin: const EdgeInsets.all(8),
+                    decoration: roundedBoxWithShadow,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            final res = await Api().get(path: '/api/user/cvcenter');
+                            final url = res!.data!['url'];
+                            if(!context.mounted)return;
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.cvCenter,),
                               ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
-                        ),
-                      ),
-                      // 关于接不接
-                      Divider(
-                        height: 0,
-                        color: AppColor.paragraph,
-                      ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () async {
-                          final res = await Api().get(path: '/api/user/aboutJBJ');
-                          final url = res!.data!['url'];
-                          if(!context.mounted)return;
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.aboutJBJ,),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.aboutJBJ,
-                              style: TextStyle(
-                                color: AppColor.title,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
+                            );
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.cvCenter,
+                                style: TextStyle(
+                                  color: AppColor.title,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              )
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  )
+                        // 关于接不接
+                        Divider(
+                          height: 0,
+                          color: AppColor.paragraph,
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            final res = await Api().get(path: '/api/user/aboutJBJ');
+                            final url = res!.data!['url'];
+                            if(!context.mounted)return;
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.aboutJBJ,),
+                              ),
+                            );
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.aboutJBJ,
+                                style: TextStyle(
+                                  color: AppColor.title,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              )
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
                 ),
               if (_user.isLoggedIn)
                 Container(
@@ -193,7 +193,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                     MaterialPageRoute(
                                       builder: (context) => const DealAppLayout(index: 4),
                                     ),
-                                    (route) => false,
+                                        (route) => false,
                                   );
                                 },
                               );
@@ -264,6 +264,48 @@ class _SettingScreenState extends State<SettingScreen> {
                           ],
                         ),
                       ),
+                      /*Divider(
+                        height: 0,
+                        color: AppColor.paragraph,
+                      ),
+                      // 艺人认证
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 0),
+                          splashFactory: NoSplash.splashFactory,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () async {
+                          final res = await Api().get(path: '/api/user/artistVerify');
+                          final url = res!.data!['url'];
+                          if(!context.mounted)return;
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => WebScreen(approvalUrl: url),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(context)!.artistVerify,
+                              style: TextStyle(
+                                color: AppColor.title,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColor.paragraph,
+                              size: 16,
+                            )
+                          ],
+                        ),
+                      ),*/
                       Divider(
                         height: 0,
                         color: AppColor.paragraph,
@@ -335,47 +377,105 @@ class _SettingScreenState extends State<SettingScreen> {
               Container(
                 margin: const EdgeInsets.all(8),
                 decoration: roundedBoxWithShadow,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    minimumSize: const Size(0, 0),
-                    splashFactory: NoSplash.splashFactory,
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const LanguageScreen(),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
                       ),
-                    );
-                    // 切换语言后触发一下刷新
-                    // 这里的延迟是为了给全局 Locale 切换留出渲染帧时间
-                    Future.delayed(const Duration(milliseconds: 100), () {
-                      if (mounted) {
-                        setState(() {
+                      onPressed: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const LanguageScreen(),
+                          ),
+                        );
+                        Future.delayed(const Duration(milliseconds: 100), () {
+                          if (mounted) {
+                            setState(() {
+                            });
+                          }
                         });
-                      }
-                    });
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        L10n.of(context)!.language,
-                        style: TextStyle(
-                          color: AppColor.title,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            L10n.of(context)!.language,
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
                       ),
-                      Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        color: AppColor.paragraph,
-                        size: 16,
-                      )
-                    ],
-                  ),
+                    ),
+                    Divider(
+                      height: 0,
+                      color: AppColor.paragraph,
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () async {
+                        String? url;
+                        final resIntro =
+                        await Api().get(path: '/api/user/appintro-url');
+                        if (resIntro != null &&
+                            resIntro.success &&
+                            resIntro.data?['url'] != null) {
+                          url = resIntro.data!['url'].toString();
+                        }
+                        if (!context.mounted) return;
+                        if (url == null || url.isEmpty) {
+                          AppToast.warn(L10n.of(context)!.failDisplay);
+                          return;
+                        }
+                        final approvedUrl = url!;
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => WebScreen(
+                              approvalUrl: approvedUrl,
+                              title: L10n.of(context)!.platformGuide,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            L10n.of(context)!.platformGuide,
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               // 条款与细则
@@ -519,7 +619,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               MaterialPageRoute(
                                 builder: (context) => const DealAppLayout(index: 0),
                               ),
-                              (route) => false,
+                                  (route) => false,
                             );
                             context.loaderOverlay.hide();
                           });

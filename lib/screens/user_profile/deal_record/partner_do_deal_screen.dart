@@ -4,7 +4,6 @@ import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
@@ -12,7 +11,6 @@ import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
-import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
@@ -27,7 +25,6 @@ import '../../../models/payment.dart';
 import '../../../models/refund.dart';
 import '../../../models/review.dart';
 import '../../../models/user.dart';
-import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
@@ -35,7 +32,6 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
-import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../mystery_deal_record/cancelled_mystery_screen.dart';
@@ -108,6 +104,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
   Partner? partner;
 
   final List<bool> _selected = [true, false, false];
+  bool get _canViewOrderDetails => user.id == widget.partnerId;
 
   Future<void> _fetch(OrderStatus status, {String? filter}) async {
     if (_isFetching[status]!) return;
@@ -368,7 +365,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                   showBorder: true,
                                   customTime: order.reviews.where((e) => e.recipientId == widget.partnerId).firstOrNull?.createTime ??
                                       DateTime(1980, 1, 1),
-                                  onTap: () async {
+                                  onTap: _canViewOrderDetails
+                                      ? () async {
                                     context.loaderOverlay.show();
                                     Partner doer = order.finalApplicant!;
                                     Review? review = await Order.getReview(recipientId: doer.id, dealId: order.id);
@@ -407,13 +405,16 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                       );
                                     }
                                     context.loaderOverlay.hide();
-                                  },
+                                  }
+                                      : null,
                                 );
                               }else if(order is MysteryOrder){
                                 return Column(
                                   children: [
                                     InkWell(
-                                      onTap: () => _handleMysteryOrderTap(order),
+                                      onTap: _canViewOrderDetails
+                                          ? () => _handleMysteryOrderTap(order)
+                                          : null,
                                       // 抽取盲盒点击逻辑
                                       child: MysteryOrderDetailCard(
                                         order: order, isPublisher: order.owner?.id == user.id,),
@@ -453,7 +454,8 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                 return DealRecord(
                                   order: order,
                                   showBorder: true,
-                                  onTap: () async {
+                                  onTap: _canViewOrderDetails
+                                      ? () async {
                                     context.loaderOverlay.show();
                                     Payment? payment = await Payment.fetchPaymentDetails(
                                       dealId: order.id,
@@ -472,11 +474,14 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                       ),
                                     );
                                     context.loaderOverlay.hide();
-                                  },
+                                  }
+                                      : null,
                                 );
                               }else if(order is MysteryOrder){
                                 return MysteryOrderDetailCard(order: order,
-                                  onTap: ()=>handleFailedMysteryOnTap(context, order),
+                                  onTap: _canViewOrderDetails
+                                      ? () => handleFailedMysteryOnTap(context, order)
+                                      : null,
                                   isPublisher: order.owner?.id == user.id,);
                               }
                             },
@@ -628,13 +633,15 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                                     ? CancelRecord(
                                   cancellation: cancellation,
                                   user: partner!,
-                                  onTap: () async {
+                                  onTap: _canViewOrderDetails
+                                      ? () async {
                                     if(cancellation.type == 'deal'){
                                       handleCancelDealOnTap(context, cancellation);
                                     }else{
                                       handleCancelMysteryOnTap(context, cancellation);
                                     }
-                                  },
+                                  }
+                                      : null,
                                 )
                                     : Container()
                               ]
@@ -689,15 +696,13 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     context.loaderOverlay.show();
     try {
       var res = await Future.wait([
-        Order.getReview(recipientId: order.owner!.id, dealId: order.id, type: OrderType.mystery.name),
-        MysteryPayment.fetchPaymentDetails(orderId: order.id),
-        reviewed(order.id, OrderType.mystery.name)
+        Order.getReview(recipientId: order.owner!.id, dealId: order.id),
+        MysteryPayment.fetchPaymentDetails(orderId: order.id)
       ]);
       Review? review = res[0] as Review?;
       MysteryPayment? payment = res[1] as MysteryPayment?;
-      bool isReview = res[2] as bool;
       if(!mounted)return;
-      if (order.orderStatus == MysteryOrderStatus.complete.id || isReview) {
+      if (order.orderStatus == MysteryOrderStatus.complete.id) {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => CompletedMysteryScreen(
@@ -809,14 +814,5 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
       ),
     );
     context.loaderOverlay.hide();
-  }
-
-  Future<bool> reviewed(int dealId, String type) async{
-    final res = await  Api().get(path: 'api/review/reviewed/$dealId', queries: {'type': type});
-    getIt.get<Logger>().d(res);
-    if(res?.success ?? false){
-      return res!.data!['review'];
-    }
-    return false;
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -82,6 +84,225 @@ class UserProfileScreenState extends State<UserProfileScreen>
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
+  Timer? _qualifiedCountdownTimer;
+  bool _refetchingQualifiedWindow = false;
+
+  String _formatQualifiedRemaining(BuildContext context, DateTime endsAt) {
+    final d = endsAt.difference(DateTime.now());
+    if (d.isNegative || d.inSeconds <= 0) {
+      if (AppLocalization.currentLocale == SupportedLocale.en) {
+        return '0d 00h 00m 00s';
+      }
+      if (AppLocalization.currentLocale == SupportedLocale.zhHk) {
+        return '0日00時00分00秒';
+      }
+      return '0日00时00分00秒';
+    }
+    final days = d.inDays;
+    final h = d.inHours.remainder(24);
+    final m = d.inMinutes.remainder(60);
+    final s = d.inSeconds.remainder(60);
+    final hh = h.toString().padLeft(2, '0');
+    final mm = m.toString().padLeft(2, '0');
+    final ss = s.toString().padLeft(2, '0');
+    if (AppLocalization.currentLocale == SupportedLocale.en) {
+      return '${days}d ${hh}h ${mm}m ${ss}s';
+    }
+    if (AppLocalization.currentLocale == SupportedLocale.zhHk) {
+      return '${days}日${hh}時${mm}分${ss}秒';
+    }
+    return '${days}日${hh}时${mm}分${ss}秒';
+  }
+
+  Widget _buildQualifiedMissionBanner(BuildContext context) {
+    final guideRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          L10n.of(context)!.qualifiedMissionActivateGuide,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF8A5A00),
+          ),
+        ),
+        const SizedBox(width: 2),
+        const Icon(
+          Icons.chevron_right,
+          size: 16,
+          color: Color(0xFF8A5A00),
+        ),
+      ],
+    );
+
+    // App 內 jieb_activated 已完成，本庫 jieb_qualified 尚未同步為真
+    if (_user.jiebActivatedAt != null) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8DD),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFFFE082)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              L10n.of(context)!.qualifiedMissionPostAppJiebPendingLine1,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF5D4037),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              L10n.of(context)!.qualifiedMissionPostAppJiebPendingLine2,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF6D4C41),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // 未開表：僅一行，左標題、右「激活說明」
+    if (_user.qualifiedWindowEndsAt == null) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8DD),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFFFE082)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Text(
+                L10n.of(context)!.qualifiedMissionActivateTitle,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF5D4037),
+                ),
+              ),
+            ),
+            GestureDetector(
+              onTap: () {},
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    L10n.of(context)!.qualifiedMissionActivateGuide,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF8A5A00),
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 16,
+                    color: Color(0xFF8A5A00),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8DD),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFFE082)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  L10n.of(context)!.qualifiedMissionActivateTitle,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF5D4037),
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text.rich(
+                TextSpan(
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF5D4037),
+                  ),
+                  children: [
+                    TextSpan(
+                      text: L10n.of(context)!
+                          .qualifiedMissionRemainingTimePrefix,
+                    ),
+                    TextSpan(
+                      text: _formatQualifiedRemaining(
+                        context,
+                        _user.qualifiedWindowEndsAt!,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  L10n.of(context)!.qualifiedMissionPeriodBuySellLine(
+                    _user.qualifiedBuyCompleted,
+                    _user.qualifiedBuyRequired,
+                    _user.qualifiedSellCompleted,
+                    _user.qualifiedSellRequired,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF6D4C41),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () {},
+                child: guideRow,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget? _badgeContent(String status) {
     if (_user.statusCount[status] != 0 && _user.statusCount[status] != null) {
@@ -105,6 +326,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
 
   @override
   void dispose() {
+    _qualifiedCountdownTimer?.cancel();
     routeObserver.unsubscribe(this);
     super.dispose();
   }
@@ -183,6 +405,24 @@ class UserProfileScreenState extends State<UserProfileScreen>
         TabController(length: 3, vsync: this, initialIndex: _currentPage);
 
     _pageController = PageController(initialPage: _currentPage);
+    _qualifiedCountdownTimer =
+        Timer.periodic(const Duration(seconds: 1), (_) {
+          if (!mounted) return;
+          if (_user.jiebActivatedAt == null && _user.qualifiedWindowEndsAt != null) {
+            final left =
+            _user.qualifiedWindowEndsAt!.difference(DateTime.now());
+            if (left.inSeconds <= 0 && !_refetchingQualifiedWindow) {
+              _refetchingQualifiedWindow = true;
+              _user.fetchUserData(context).then((_) {
+                _refetchingQualifiedWindow = false;
+                if (mounted) setState(() {});
+              }).catchError((_) {
+                _refetchingQualifiedWindow = false;
+              });
+            }
+            setState(() {});
+          }
+        });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_user.isLoggedIn) {
         await _user.fetchUserData(context);
@@ -437,8 +677,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                         children: [
                                           TextSpan(
                                               text: _user.username),
-                                          if (_user.qualifiedAt !=
-                                              null)
+                                          if (_user.jiebRedCheckVerified)
                                             WidgetSpan(
                                               alignment:
                                               PlaceholderAlignment
@@ -854,6 +1093,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                   ],
                 ),
               ),
+              if (!_user.jiebRedCheckVerified)
+                _buildQualifiedMissionBanner(context),
               const SizedBox(height: 15),
               Column(
                 children: [

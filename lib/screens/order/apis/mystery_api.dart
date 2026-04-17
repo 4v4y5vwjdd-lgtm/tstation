@@ -11,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/mystery_count_model.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
+import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart';
 
@@ -41,9 +42,11 @@ class MysteryApi {
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
-  static Future<int> postDeal(RequestBody body) {
+  static Future<int> postDeal(RequestBody body) async {
     body['country_code'] = AppLocalization.currentCountryCode;
-    return  _requestMysteryDeal(_postPath, body);
+    final id = await _requestMysteryDeal(_postPath, body);
+    await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
+    return id;
   }
 
   /// 保存到草稿
@@ -111,6 +114,7 @@ class MysteryApi {
       // AppToast.alert(res?.message ?? '');
       throw Exception(res?.message);
     }else{
+      await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
       final deal = MysteryDeal.fromJson(res!.data!['mysteryDeal']);
       return deal;
     }

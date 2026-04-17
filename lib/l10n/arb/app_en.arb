@@ -81,6 +81,8 @@
   "inRangeClickToApply": "Already in range, please click the button below to apply",
   "close": "Close",
   "language": "Language",
+  "platformGuide": "Platform guide",
+  "playHow": "How to play",
   "logout": "Logout",
   "en": "English",
   "zhCH": "Simpified chinese",
@@ -522,6 +524,7 @@
   "accountInfo": "Account information and management",
   "terminationTip3": "After the operation, the account information cannot be recovered, so please proceed with caution",
   "registerUser": "Register User",
+  "viewUserPlanDetails": "View user plan details",
   "normalPlan": "Normal Plan",
   "vipPlan": "Vip Plan",
   "introducerPhone": "Introducer Phone(Optional)",
@@ -1030,5 +1033,33 @@
   "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
   "lockTimeWarningTitle": "The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.",
-  "distributing": "Distributing"
+  "distributing": "Distributing",
+  "qualifiedMissionProgress": "{completed}/{requiredCount} buy/sell time orders · {remaining} left this cycle",
+  "@qualifiedMissionProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "requiredCount": {"type": "int"},
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionCountdown": "Remaining time: {remaining}",
+  "@qualifiedMissionCountdown": {
+    "placeholders": {
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionPeriodBuySellLine": "Within period: Buy time {buyCompleted}/{buyRequired} | Sell time {sellCompleted}/{sellRequired}",
+  "@qualifiedMissionPeriodBuySellLine": {
+    "placeholders": {
+      "buyCompleted": {"type": "int"},
+      "buyRequired": {"type": "int"},
+      "sellCompleted": {"type": "int"},
+      "sellRequired": {"type": "int"}
+    }
+  },
+  "qualifiedMissionActivateGuide": "Activation guide",
+  "qualifiedMissionActivateTitle": "JieB Rewards",
+  "qualifiedMissionRemainingTimePrefix": "Left ",
+  "qualifiedMissionPostAppJiebPendingLine1": "JieB Rewards completed",
+  "qualifiedMissionPostAppJiebPendingLine2": "Pending doubt-life plan qualification"
 }

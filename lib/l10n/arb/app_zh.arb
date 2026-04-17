@@ -85,6 +85,8 @@
   "inRangeClickToApply": "已进入范围，请点击下方按钮申请",
   "close": "关闭",
   "language": "语言",
+  "platformGuide": "平台说明",
+  "playHow": "玩法",
   "logout": "登出",
   "en": "英文",
   "zhCH": "简体中文",
@@ -529,6 +531,7 @@
   "accountInfo": "账号信息与管理",
   "terminationTip3": "操作后账号信息无法恢复,请谨慎操作",
   "registerUser": "注册用户",
+  "viewUserPlanDetails": "查看用户计划详情",
   "normalPlan": "普通计划",
   "vipPlan": "尊享计划",
   "introducerPhone": "介绍人手机号码(选填)",
@@ -1031,5 +1034,33 @@
   "durationMinutes": "{count}分钟",
   "durationHours": "{count}小时",
   "lockTimeWarningTitle": "{timeStr}内嘅预约已被锁定，无法修改或取消，需要密码确认。",
-  "distributing": "发放中"
+  "distributing": "发放中",
+  "qualifiedMissionProgress": "{completed}/{requiredCount} 笔买卖时间订单 · 本周期剩余 {remaining}",
+  "@qualifiedMissionProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "requiredCount": {"type": "int"},
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionCountdown": "剩余时间：{remaining}",
+  "@qualifiedMissionCountdown": {
+    "placeholders": {
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionPeriodBuySellLine": "倒数期内：买时间 {buyCompleted}/{buyRequired} | 卖时间 {sellCompleted}/{sellRequired}",
+  "@qualifiedMissionPeriodBuySellLine": {
+    "placeholders": {
+      "buyCompleted": {"type": "int"},
+      "buyRequired": {"type": "int"},
+      "sellCompleted": {"type": "int"},
+      "sellRequired": {"type": "int"}
+    }
+  },
+  "qualifiedMissionActivateGuide": "激活说明",
+  "qualifiedMissionActivateTitle": "激活接B奖励",
+  "qualifiedMissionRemainingTimePrefix": "剩余 ",
+  "qualifiedMissionPostAppJiebPendingLine1": "激活接B奖励 已完成",
+  "qualifiedMissionPostAppJiebPendingLine2": "待怀疑人生计划达标"
 }

@@ -88,6 +88,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   final ScrollController _scrollController = ScrollController();
   bool _canScroll = true;
 
+  /// 仅本人资料页可进入订单/评价详情；第三方仅可看汇总，防止付款信息与代评价风险
+  bool get _allowPartnerOrderDrillDown => user.id == widget.partner.id;
+
   Future<void> _refresh() async {
     setState(() {
       _orders.clear();
@@ -286,7 +289,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                 Padding(
                   padding: const EdgeInsets.fromLTRB(15, 18, 15, 0),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       SizedBox(
                         width: 100,
@@ -341,6 +344,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                         child: Padding(
                           padding: const EdgeInsets.only(left: 12),
                           child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               LayoutBuilder(
@@ -646,7 +650,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             textAlign: TextAlign.center,
                                           ),
                                           TextButton(
-                                            onPressed: () {
+                                            onPressed: !_allowPartnerOrderDrillDown
+                                                ? null
+                                                : () {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) => RatingRecordsScreen(
@@ -694,7 +700,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             width: 0,
                                           ),
                                           TextButton(
-                                            onPressed: () {
+                                            onPressed: !_allowPartnerOrderDrillDown
+                                                ? null
+                                                : () {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) => RatingRecordsScreen(
@@ -742,7 +750,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                             width: 0,
                                           ),
                                           TextButton(
-                                            onPressed: () {
+                                            onPressed: !_allowPartnerOrderDrillDown
+                                                ? null
+                                                : () {
                                               Navigator.of(context).push(
                                                 MaterialPageRoute(
                                                   builder: (context) => RatingRecordsScreen(
@@ -953,7 +963,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           textAlign: TextAlign.center,
                                         ),
                                         TextButton(
-                                          onPressed: () {
+                                          onPressed: !_allowPartnerOrderDrillDown
+                                              ? null
+                                              : () {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => RatingRecordsScreen(
@@ -1001,7 +1013,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           width: 0,
                                         ),
                                         TextButton(
-                                          onPressed: () {
+                                          onPressed: !_allowPartnerOrderDrillDown
+                                              ? null
+                                              : () {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => RatingRecordsScreen(
@@ -1049,7 +1063,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                           width: 0,
                                         ),
                                         TextButton(
-                                          onPressed: () {
+                                          onPressed: !_allowPartnerOrderDrillDown
+                                              ? null
+                                              : () {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (context) => RatingRecordsScreen(
@@ -1380,9 +1396,13 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                       );
                                     }else{
                                       MysteryDeal deal = _orders[index];
-                                      return MysteryDealRecord(deal: deal,
+                                      return MysteryDealRecord(
+                                        deal: deal,
                                         showBorder: true,
-                                        onTap:()async{ _mysteryOnTap(context, deal);},);
+                                        onTap: () async {
+                                          _mysteryOnTap(context, deal);
+                                        },
+                                      );
                                     }
                                   },
                                 ),

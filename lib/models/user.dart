@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-import 'package:flutter/foundation.dart';
+
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/order_status.dart';
@@ -69,7 +69,29 @@ class User {
   UserVerifyStatus kyc = UserVerifyStatus.pending;
   UserVerifyStatus withdrawStatus = UserVerifyStatus.pending;
   num cvBalance = 0;
-  DateTime? qualifiedAt;
+  /// 對應本庫 users.jieb_activated（接 B 獎勵任務完成時間）。
+  DateTime? jiebActivatedAt;
+
+  /// 當前資格統計週期結束時間（未獲得認證前由後端下發，用於「我的」倒計時）。
+  DateTime? qualifiedWindowEndsAt;
+
+  int qualifiedBuyCompleted = 0;
+
+  int qualifiedBuyRequired = 5;
+
+  int qualifiedSellCompleted = 0;
+
+  int qualifiedSellRequired = 5;
+
+  int qualifiedOrdersCompleted = 0;
+
+  int qualifiedOrdersRequired = 5;
+
+  /// 對應本庫 users.jieb_qualified（與 Web membership 同步）。
+  bool jiebQualified = false;
+
+  bool get jiebRedCheckVerified =>
+      jiebActivatedAt != null && jiebQualified;
 
   String? _token;
   String? fcm_token;
@@ -96,7 +118,15 @@ class User {
     _token = null;
     id = null;
     _loggedIn = false;
-    qualifiedAt = null;
+    jiebActivatedAt = null;
+    qualifiedWindowEndsAt = null;
+    qualifiedBuyCompleted = 0;
+    qualifiedBuyRequired = 5;
+    qualifiedSellCompleted = 0;
+    qualifiedSellRequired = 5;
+    qualifiedOrdersCompleted = 0;
+    qualifiedOrdersRequired = 5;
+    jiebQualified = false;
     _lstorage.delete(key: 'userToken');
     try {
       await PushNotificationService.deleteToken();
@@ -117,7 +147,15 @@ class User {
       _token = null;
       id = null;
       _loggedIn = false;
-      qualifiedAt = null;
+      jiebActivatedAt = null;
+      qualifiedWindowEndsAt = null;
+      qualifiedBuyCompleted = 0;
+      qualifiedBuyRequired = 5;
+      qualifiedSellCompleted = 0;
+      qualifiedSellRequired = 5;
+      qualifiedOrdersCompleted = 0;
+      qualifiedOrdersRequired = 5;
+      jiebQualified = false;
       await _lstorage.delete(key: 'userToken');
       await PushNotificationService.deleteToken();
       await clearEmbeddedWebViewCookies();
@@ -185,7 +223,15 @@ class User {
         _token = null;
         id = null;
         _loggedIn = false;
-        qualifiedAt = null;
+        jiebActivatedAt = null;
+        qualifiedWindowEndsAt = null;
+        qualifiedBuyCompleted = 0;
+        qualifiedBuyRequired = 5;
+        qualifiedSellCompleted = 0;
+        qualifiedSellRequired = 5;
+        qualifiedOrdersCompleted = 0;
+        qualifiedOrdersRequired = 5;
+        jiebQualified = false;
         _lstorage.delete(key: 'userToken');
         if(context.mounted){
           AppToast.alert(L10n.of(context)!.logout);
@@ -219,7 +265,35 @@ class User {
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
       cvBalance = userData['cv_balance'];
-      qualifiedAt = _parseQualifiedTimestamp(userData['qualified']);
+      jiebActivatedAt = _parseQualifiedTimestamp(
+        userData['jieb_activated'] ?? userData['qualified'],
+      );
+      qualifiedWindowEndsAt =
+          _parseQualifiedTimestamp(userData['qualified_window_ends_at']);
+      qualifiedBuyCompleted =
+          int.tryParse((userData['qualified_buy_completed'] ?? userData['qualified_pay_completed'])?.toString() ?? '') ??
+              0;
+      qualifiedBuyRequired =
+          int.tryParse((userData['qualified_buy_required'] ?? userData['qualified_pay_required'])?.toString() ?? '') ??
+              5;
+      qualifiedSellCompleted =
+          int.tryParse((userData['qualified_sell_completed'] ?? userData['qualified_receive_completed'])?.toString() ?? '') ??
+              0;
+      qualifiedSellRequired =
+          int.tryParse((userData['qualified_sell_required'] ?? userData['qualified_receive_required'])?.toString() ?? '') ??
+              5;
+      qualifiedOrdersCompleted =
+          int.tryParse(userData['qualified_orders_completed']?.toString() ?? '') ??
+              (qualifiedBuyCompleted + qualifiedSellCompleted);
+      qualifiedOrdersRequired =
+          int.tryParse(userData['qualified_orders_required']?.toString() ?? '') ??
+              (qualifiedBuyRequired + qualifiedSellRequired);
+      if (jiebActivatedAt != null) {
+        qualifiedWindowEndsAt = null;
+      }
+      final jq = userData['jieb_qualified'];
+      jiebQualified =
+          jq == 1 || jq == true || jq == '1' || jq?.toString() == '1';
       try{
         if(!kIsWeb){
           final currentDeviceToken = await PushNotificationService.fetchUserToken();
@@ -288,28 +362,94 @@ class User {
     return DateTime.tryParse(raw.toString());
   }
 
-  /// 進入「我的」且 [qualifiedAt] 仍為 null 時調用。後端按「款結」（支付與業務 completed）統計買/賣單數，不要求評價。
-  /// 約定：`POST /api/user/qualified/check`，body `{}`；成功時 `data` 僅含 `qualified`（ISO 時間字串）或 `null`（未達標）。
+  void applyQualifiedPayload(Map<String, dynamic>? data) {
+    if (data == null) return;
+    final nextQ = _parseQualifiedTimestamp(
+      data['jieb_activated'] ?? data['qualified'],
+    );
+    if (nextQ != null) {
+      jiebActivatedAt = nextQ;
+    }
+    qualifiedWindowEndsAt =
+        _parseQualifiedTimestamp(data['qualified_window_ends_at']);
+    final buyCompleted = data['qualified_buy_completed'] ?? data['qualified_pay_completed'];
+    final buyRequired = data['qualified_buy_required'] ?? data['qualified_pay_required'];
+    final sellCompleted = data['qualified_sell_completed'] ?? data['qualified_receive_completed'];
+    final sellRequired = data['qualified_sell_required'] ?? data['qualified_receive_required'];
+    if (buyCompleted != null) {
+      qualifiedBuyCompleted =
+          int.tryParse(buyCompleted.toString()) ?? qualifiedBuyCompleted;
+    }
+    if (buyRequired != null) {
+      qualifiedBuyRequired =
+          int.tryParse(buyRequired.toString()) ?? qualifiedBuyRequired;
+    }
+    if (sellCompleted != null) {
+      qualifiedSellCompleted =
+          int.tryParse(sellCompleted.toString()) ?? qualifiedSellCompleted;
+    }
+    if (sellRequired != null) {
+      qualifiedSellRequired =
+          int.tryParse(sellRequired.toString()) ?? qualifiedSellRequired;
+    }
+    final c = data['qualified_orders_completed'];
+    final r = data['qualified_orders_required'];
+    if (c != null) {
+      qualifiedOrdersCompleted = int.tryParse(c.toString()) ?? qualifiedOrdersCompleted;
+    } else {
+      qualifiedOrdersCompleted = qualifiedBuyCompleted + qualifiedSellCompleted;
+    }
+    if (r != null) {
+      qualifiedOrdersRequired = int.tryParse(r.toString()) ?? qualifiedOrdersRequired;
+    } else {
+      qualifiedOrdersRequired = qualifiedBuyRequired + qualifiedSellRequired;
+    }
+    if (jiebActivatedAt != null) {
+      qualifiedWindowEndsAt = null;
+    }
+    final jq = data['jieb_qualified'];
+    if (jq != null) {
+      jiebQualified =
+          jq == 1 || jq == true || jq == '1' || jq.toString() == '1';
+    }
+  }
+
+  /// 進入「我的」且 [jiebActivatedAt] 仍為 null 時調用。在當前 7 日週期內統計付款/收款單數，不要求評價。
+  /// 約定：`POST /api/user/qualified/check`；成功時 `data` 含 `jieb_activated`、`qualified_window_ends_at`、
+  /// `qualified_buy_completed`、`qualified_buy_required`、`qualified_sell_completed`、`qualified_sell_required`。
   ///
-  /// 請先調用 [fetchUserData]（或等同的 `/api/user` 同步），使 [qualifiedAt] 反映庫裡已有時間；若已非 null 則不會發請求。
+  /// 請先調用 [fetchUserData]（或等同的 `/api/user` 同步），使 [jiebActivatedAt] 反映庫裡已有時間；若已非 null 則不會發請求。
   Future<bool> refreshQualifiedIfNeeded() async {
     if (!isLoggedIn || id == null) return false;
-    if (qualifiedAt != null) return false;
+    if (jiebActivatedAt != null) return false;
     try {
       final res = await Api().post(
         path: '/api/user/qualified/check',
         payload: <String, dynamic>{},
       );
       if (res?.success != true || res!.data == null) return false;
-      final next = _parseQualifiedTimestamp(res.data!['qualified']);
-      if (next != null && qualifiedAt == null) {
-        qualifiedAt = next;
-        return true;
-      }
+      applyQualifiedPayload(res.data);
+      return jiebActivatedAt != null;
     } catch (e, s) {
       _logger.d('refreshQualifiedIfNeeded: $e', error: e, stackTrace: s);
     }
     return false;
+  }
+
+  Future<void> touchQualifiedWindowStartIfNeeded() async {
+    if (!isLoggedIn || id == null) return;
+    if (jiebActivatedAt != null) return;
+    try {
+      final res = await Api().post(
+        path: '/api/user/qualified/touch',
+        payload: <String, dynamic>{},
+      );
+      if (res?.success == true && res?.data != null) {
+        applyQualifiedPayload(res!.data);
+      }
+    } catch (e, s) {
+      _logger.d('touchQualifiedWindowStartIfNeeded: $e', error: e, stackTrace: s);
+    }
   }
 
   static Future<Map<String, dynamic>> getMyStatusCount() async {
