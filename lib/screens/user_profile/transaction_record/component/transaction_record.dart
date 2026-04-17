@@ -122,7 +122,7 @@ class TransactionRecord extends StatelessWidget {
                   ),
                   if(tran.category == BizTypeID.transJieB)...[
                     Row(children: [Text(
-                      'jieB奖励: ${tran.targetName}',
+                      L10n.of(context)!.jieBAccountPartner(tran.targetName ?? ''),
                       style: TextStyle(
                         color: AppColor.paragraph,
                         fontSize: 12,

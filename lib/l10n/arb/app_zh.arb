@@ -247,7 +247,7 @@
   "enterPhoneNumber": "请先输入电话号码",
   "cannotApply": "无法申请",
   "cannotApplyTip": "您已两次取消申请或取消合作此任务",
-  "priceLimit": "任务金额不得少于1元",
+  "priceLimit": "任务金额不得少于{price}元",
   "dealPriceTooHigh": "任务金额不得超过 {max} 元",
   "@dealPriceTooHigh": {
     "placeholders": {
@@ -363,6 +363,14 @@
   "keywordEmpty": "请输入关键字",
   "post": "发布",
   "paymentRecord": "交易记录",
+  "jieBAccountPartner": "接B户: {name}",
+  "@jieBAccountPartner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pay": "付款",
   "receive": "收款",
   "refund": "退款",
@@ -590,7 +598,7 @@
   "mysteryDetail": "盲盒资料",
   "pendingPayment": "待支付",
   "mysteryNumber": "盲盒编号",
-  "cvCenter": "推广中心",
+  "cvCenter": "邀请中心",
   "buyTime2" : "买时间",
   "takeTime": "接时间",
   "buyService": "买服务",
@@ -748,7 +756,7 @@
   "unFavoriteFailed": "取消收藏失败",
   "hadAccept": "您已接受",
   "sureCancelApply2": "确定取消申请?",
-  "myWallet": "我的钱包",
+  "myWallet": "我的余额",
   "withdrawAmountTip": "输入提现金额",
   "withdrawAmountTip2": "请输入提现金额",
   "validAmountTip": "请输入有效金额",
@@ -1062,8 +1070,7 @@
   "qualifiedMissionActivateTitle": "激活接B奖励",
   "qualifiedMissionRemainingTimePrefix": "剩余 ",
   "qualifiedMissionPostAppJiebPendingLine1": "激活接B奖励 已完成",
-  "qualifiedMissionPostAppJiebPendingLine2": "待怀疑人生计划达标"
-  "distributing": "发放中",
+  "qualifiedMissionPostAppJiebPendingLine2": "待怀疑人生计划达标",
   "myCV": "我的贡献值",
   "paying": "支付中",
   "balance2": "余额"

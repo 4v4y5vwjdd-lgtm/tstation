@@ -755,7 +755,9 @@ class L10nEn extends L10n {
   String get cannotApplyTip => 'You have already applied for this deal twice or cancelled this deal before';
 
   @override
-  String get priceLimit => 'Price must be at least \$1';
+  String priceLimit(Object price) {
+    return 'Price must be at least \$$price';
+  }
 
   @override
   String dealPriceTooHigh(String max) {
@@ -1080,6 +1082,11 @@ class L10nEn extends L10n {
 
   @override
   String get paymentRecord => 'Payment Record';
+
+  @override
+  String jieBAccountPartner(String name) {
+    return 'Jie-B account: $name';
+  }
 
   @override
   String get pay => 'Pay';
@@ -1710,7 +1717,7 @@ class L10nEn extends L10n {
   String get mysteryNumber => 'Mystery Number';
 
   @override
-  String get cvCenter => 'Promotion Center';
+  String get cvCenter => 'Invite Center';
 
   @override
   String get buyTime2 => 'Buy Time';
@@ -2180,7 +2187,7 @@ class L10nEn extends L10n {
   String get sureCancelApply2 => 'Sure Cancel Apply?';
 
   @override
-  String get myWallet => 'My Wallet';
+  String get myWallet => 'My Balance';
 
   @override
   String get withdrawAmountTip => 'Enter the withdrawal amount';

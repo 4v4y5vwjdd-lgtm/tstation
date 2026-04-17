@@ -748,7 +748,9 @@ class L10nZh extends L10n {
   String get cannotApplyTip => '您已两次取消申请或取消合作此任务';
 
   @override
-  String get priceLimit => '任务金额不得少于1元';
+  String priceLimit(Object price) {
+    return '任务金额不得少于$price元';
+  }
 
   @override
   String dealPriceTooHigh(String max) {
@@ -1073,6 +1075,11 @@ class L10nZh extends L10n {
 
   @override
   String get paymentRecord => '交易记录';
+
+  @override
+  String jieBAccountPartner(String name) {
+    return '接B户: $name';
+  }
 
   @override
   String get pay => '付款';
@@ -1691,7 +1698,7 @@ class L10nZh extends L10n {
   String get mysteryNumber => '盲盒编号';
 
   @override
-  String get cvCenter => '推广中心';
+  String get cvCenter => '邀请中心';
 
   @override
   String get buyTime2 => '买时间';
@@ -2161,7 +2168,7 @@ class L10nZh extends L10n {
   String get sureCancelApply2 => '确定取消申请?';
 
   @override
-  String get myWallet => '我的钱包';
+  String get myWallet => '我的余额';
 
   @override
   String get withdrawAmountTip => '输入提现金额';
@@ -3643,7 +3650,9 @@ class L10nZhHk extends L10nZh {
   String get cannotApplyTip => '您已兩次取消申請或取消合作此任務';
 
   @override
-  String get priceLimit => '任務金額不得少於1元';
+  String priceLimit(Object price) {
+    return '任務金額不得少於$price元';
+  }
 
   @override
   String dealPriceTooHigh(String max) {
@@ -3968,6 +3977,11 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get paymentRecord => '交易記錄';
+
+  @override
+  String jieBAccountPartner(String name) {
+    return '接B戶: $name';
+  }
 
   @override
   String get pay => '付款';
@@ -5056,7 +5070,7 @@ class L10nZhHk extends L10nZh {
   String get sureCancelApply2 => '確定取消申請?';
 
   @override
-  String get myWallet => '我的錢包';
+  String get myWallet => '我的餘額';
 
   @override
   String get withdrawAmountTip => '輸入提現金額';
