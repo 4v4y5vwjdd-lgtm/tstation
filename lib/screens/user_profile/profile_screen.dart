@@ -734,12 +734,14 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                     children: [
-                                      //  更改年龄显示
-                                      if (_user.dob != null)
+                                      if (_user.showTitle ||
+                                          _user.dob != null)
                                         Row(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment
+                                              .center,
                                           children: [
-                                            if (_user
-                                                .showTitle) ...[
+                                            if (_user.showTitle) ...[
                                               _user.title?.id == 1
                                                   ? const Icon(
                                                 Icons.male,
@@ -757,45 +759,48 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                               const SizedBox(
                                                   width: 6),
                                             ],
-                                            Text(
-                                              L10n.of(context)!
-                                                  .ageTitle,
-                                              style: TextStyle(
-                                                color: AppColor
-                                                    .paragraph,
-                                                fontSize: 12,
+                                            if (_user.dob !=
+                                                null) ...[
+                                              Text(
+                                                L10n.of(context)!
+                                                    .ageTitle,
+                                                style: TextStyle(
+                                                  color: AppColor
+                                                      .paragraph,
+                                                  fontSize: 12,
+                                                ),
+                                                strutStyle: AppLocalization
+                                                    .currentLocale ==
+                                                    SupportedLocale
+                                                        .en
+                                                    ? const StrutStyle(
+                                                  height:
+                                                  1.4,
+                                                )
+                                                    : null,
                                               ),
-                                              strutStyle: AppLocalization
-                                                  .currentLocale ==
-                                                  SupportedLocale
-                                                      .en
-                                                  ? const StrutStyle(
-                                                height: 1.4,
-                                              )
-                                                  : null,
-                                            ),
-                                            const SizedBox(
-                                              width: 3,
-                                            ),
-                                            Text(
-                                              _user.showAge
-                                                  ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                                  : getAgeRangeString(
-                                                  calculateAge(
-                                                      DateTime.parse(
-                                                          _user
-                                                              .dob!)),
-                                                  context),
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color:
-                                                AppColor.title,
+                                              const SizedBox(
+                                                width: 3,
                                               ),
-                                              strutStyle:
-                                              const StrutStyle(
-                                                height: 1.4,
+                                              Text(
+                                                _user.showAge
+                                                    ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
+                                                    : getAgeRangeString(
+                                                    calculateAge(
+                                                        DateTime.parse(_user
+                                                            .dob!)),
+                                                    context),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor
+                                                      .title,
+                                                ),
+                                                strutStyle:
+                                                const StrutStyle(
+                                                  height: 1.4,
+                                                ),
                                               ),
-                                            ),
+                                            ],
                                           ],
                                         ),
                                       Row(
