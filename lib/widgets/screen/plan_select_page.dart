@@ -33,10 +33,10 @@ import '../../utils/payment/union_strategy.dart';
 import '../../utils/payment/user_register_handler.dart';
 import '../../utils/payment_manager.dart';
 import '../../utils/toast.dart';
+import '../navigation.dart';
 import '../payment_selection_sheet.dart';
 import 'otp_input_screen.dart';
 import 'payment_me_screen.dart';
-import 'web_screen.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 
@@ -233,30 +233,16 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     );
   }
 
-  Future<void> _openUserPlanDetails(BuildContext context) async {
-    String? url;
-    final resIntro = await Api().get(path: '/api/user/appintro-url');
-    if (resIntro != null &&
-        resIntro.success &&
-        resIntro.data?['url'] != null) {
-      url = resIntro.data!['url'].toString();
-    }
-    if (url == null || url.isEmpty) {
-      if (context.mounted) {
-        AppToast.warn(L10n.of(context)!.failDisplay);
-      }
-      return;
-    }
-    final base = url.replaceAll(RegExp(r'/+$'), '');
-    final planUrl = '$base/plan';
+  void _openUserPlanDetails(BuildContext context) {
     if (!context.mounted) return;
-    Navigator.of(context).push(
+    Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (context) => WebScreen(
-          approvalUrl: planUrl,
-          title: L10n.of(context)!.viewUserPlanDetails,
+        builder: (context) => const DealAppLayout(
+          index: 1,
+          initialAppIntroTab: 'plan',
         ),
       ),
+          (route) => false,
     );
   }
 

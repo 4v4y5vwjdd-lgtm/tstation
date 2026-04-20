@@ -30,7 +30,7 @@ import '../screens/settings/setting_screen.dart';
 import '../screens/user_profile/deal_record/legal_document_page.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
-import '../widgets/screen/web_screen.dart';
+import '../widgets/screen/platform_guide_tab.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
 import '../utils/action_guard_mixin.dart';
@@ -44,6 +44,37 @@ import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
 
+void replaceWithHomeAndOpenSearch(
+    BuildContext context, {
+      List<Tag>? tags,
+      Address? address,
+      double? radius,
+      dynamic keyword,
+      Map<SortingOption, SortingOrder>? sortingOptions,
+      SearchType type = SearchType.deal,
+    }) {
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute(builder: (_) => const DealAppLayout(index: 0)),
+        (route) => false,
+  );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final nav = navigatorKey.currentState;
+    if (nav == null) return;
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => SearchScreen(
+          tags: tags,
+          address: address,
+          radius: radius,
+          keyword: keyword,
+          sortingOptions: sortingOptions,
+          type: type,
+        ),
+      ),
+    );
+  });
+}
+
 class DealAppLayout extends StatefulWidget {
   const DealAppLayout({
     super.key,
@@ -54,11 +85,15 @@ class DealAppLayout extends StatefulWidget {
     this.radius,
     this.keyword,
     this.sortingOptions,
-    this.type = SearchType.deal
+    this.type = SearchType.deal,
+    this.initialAppIntroTab,
   });
   final int index;
   final SearchType type;
   final int? lastIndex;
+
+  /// 玩法 WebView（appintro）首次載入後要切到的 H5 分頁 key，例如 `activate`。
+  final String? initialAppIntroTab;
 
   /// Initial values of [tags] for search page when filter is clicked
   final List<Tag>? tags;
@@ -81,15 +116,13 @@ class DealAppLayout extends StatefulWidget {
 
 class _DealAppLayoutState extends State<DealAppLayout> {
   final GlobalKey<UserProfileScreenState> _profileKey = GlobalKey<UserProfileScreenState>();
+  final GlobalKey<PlatformGuideTabState> _platformGuideKey =
+  GlobalKey<PlatformGuideTabState>();
   late final List<Widget> pages = [
     const HomeScreen(),
-    SearchScreen(
-      tags: widget.tags,
-      address: widget.address,
-      radius: widget.radius,
-      keyword: widget.keyword,
-      sortingOptions: widget.sortingOptions,
-      type: widget.type,
+    PlatformGuideTab(
+      key: _platformGuideKey,
+      initialAppIntroTab: widget.initialAppIntroTab,
     ),
     Container(), // Order screen
     NotificationScreen(
@@ -210,29 +243,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       PopupMenuItem(
         value: 7,
         onTap: () async {
-          String? url;
-          final resIntro = await Api().get(path: '/api/user/appintro-url');
-          if (resIntro != null &&
-              resIntro.success &&
-              resIntro.data?['url'] != null) {
-            url = resIntro.data!['url'].toString();
-          }
-          if (url == null || url.isEmpty) {
-            if (context.mounted) {
-              AppToast.warn(L10n.of(context)!.failDisplay);
-            }
-            return;
-          }
-          final approvedUrl = url!;
-          if (!context.mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => WebScreen(
-                approvalUrl: approvedUrl,
-                title: L10n.of(context)!.platformGuide,
-              ),
-            ),
-          );
+          setState(() {
+            Global.lastIndex = _currentIndex;
+            _currentIndex = 1;
+          });
+          Global.notificationCount = await DealNotification.count();
+          if (mounted) setState(() {});
         },
         child: Row(
           children: [
@@ -458,6 +474,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 (route) => false,
           );
           return true;
+        }
+        if (_currentIndex == 1 && widget.lastIndex == null) {
+          final st = _platformGuideKey.currentState;
+          if (st != null && await st.tryGoBackInWebView()) {
+            return false;
+          }
+          setState(() {
+            _currentIndex = 0;
+          });
+          return false;
         } else {
           DateTime now = DateTime.now();
           if (currentBackPressTime == null || now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
@@ -482,13 +508,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         floatingActionButton: keyboardIsOpened
             ? Container()
             : SizedBox(
-          height: 50,
-          width: 50,
-          child: FittedBox(
-            child: FloatingActionButton(
-              heroTag: null,
-              onPressed: () async {
-                /*if (!_user.isLoggedIn) {
+          width: 80,
+          height: 80,
+          child: FloatingActionButton(
+            heroTag: null,
+            onPressed: () async {
+              /*if (!_user.isLoggedIn) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => const AuthenticationScreen(),
@@ -533,31 +558,30 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           });
                         });
                       }*/
-                final query = SearchQuery(
-                  sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
-                );
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => SearchResultScreen(query: query),
-                  ),
-                );
-              },
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              child: Image.asset(
-                dotenv.env['APP_ICON']!,
-                width: 18,
-                height: 18,
-                errorBuilder: (context, error, stackTrace) => Image.asset(
-                  'assets/images/icon_108x108.png',
-                  width: 50,
-                  height: 50,
+              final query = SearchQuery(
+                sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
+              );
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => SearchResultScreen(query: query),
                 ),
+              );
+            },
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Image.asset(
+              dotenv.env['APP_ICON']!,
+              width: 52,
+              height: 52,
+              errorBuilder: (context, error, stackTrace) => Image.asset(
+                'assets/images/icon_108x108.png',
+                width: 52,
+                height: 52,
               ),
             ),
           ),
         ),
-        floatingActionButtonLocation: const FixedCenterDocked(offset: 25),
+        floatingActionButtonLocation: const FixedCenterDocked(offset: 32),
         // body: pages[_currentIndex],
         body: IndexedStack(
           index: _currentIndex,
@@ -600,20 +624,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   Icons.lightbulb,
                   size: 20,
                 ),
-                label: '玩法',
+                label: L10n.of(context)!.playHow,
               ),
               BottomNavigationBarItem(
-                icon: SizedBox()/*Image.asset(
-                  dotenv.env['APP_ICON']!,
-                  height: 50,
-                  width: 50,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Image.asset(
-                    'assets/images/icon_108x108.png',
-                    height: 50,
-                    width: 50,
-                  ),
-                )*/,
+                icon: const SizedBox(width: 64, height: 28),
                 label: '',
               ),
               BottomNavigationBarItem(
@@ -740,7 +754,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       }
     }
     if (!mounted) return;
-    if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
+    if (!_getIt<User>().isLoggedIn &&
+        pages[index] is! HomeScreen &&
+        pages[index] is! SearchScreen &&
+        index != 1) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),
@@ -754,29 +771,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
       switch (index) {
         case 1:
-          String? url;
-          final resIntro = await Api().get(path: '/api/user/appintro-url');
-          if (resIntro != null &&
-              resIntro.success &&
-              resIntro.data?['url'] != null) {
-            url = resIntro.data!['url'].toString();
-          }
-          if (url == null || url.isEmpty) {
-            if (context.mounted) {
-              AppToast.warn(L10n.of(context)!.failDisplay);
-            }
-            return;
-          }
-          final approvedUrl = url!;
-          if (!context.mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => WebScreen(
-                approvalUrl: approvedUrl,
-                title: L10n.of(context)!.playHow,
-              ),
-            ),
-          );
+          setState(() {
+            Global.lastIndex = _currentIndex;
+            _currentIndex = 1;
+          });
+          Global.notificationCount = await DealNotification.count();
+          if (mounted) setState(() {});
           return;
         case 2:
         /*await _user.updateUserStatus();

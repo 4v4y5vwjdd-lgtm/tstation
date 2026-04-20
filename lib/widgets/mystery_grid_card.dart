@@ -8,6 +8,7 @@ import '../enums/mystery_deal_status.dart';
 import '../l10n/l10n.dart';
 import '../models/mystery_deal.dart';
 import '../models/user.dart';
+import '../screens/home/widgets/component/deal_grid.dart' show kHomeMasonryHorizontalPadding;
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_favorites_api.dart';
 import '../screens/user_profile/deal_record/post_mystery_screen.dart';
@@ -31,7 +32,8 @@ class MysteryGridCard extends StatelessWidget{
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width * 0.42;
+    final contentW = MediaQuery.sizeOf(context).width - kHomeMasonryHorizontalPadding * 2;
+    final width = contentW * 0.42;
 
     // 2. 判断是否有图
     final bool noImage = deal.thumbUrls.isEmpty && deal.imageUrls.isEmpty;

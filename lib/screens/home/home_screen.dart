@@ -21,6 +21,7 @@ import '../../widgets/network_aware.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
+import '../search/search_screen.dart';
 
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
@@ -58,14 +59,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ElevatedButton(
                 onPressed: () async {
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
-                  Navigator.of(context).pushAndRemoveUntil(
+                  Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const DealAppLayout(
-                        index: 1,
-                        lastIndex: 0,
-                      ),
+                      builder: (context) => const SearchScreen(),
                     ),
-                        (route) => false,
                   );
                 },
                 style: ElevatedButton.styleFrom(
@@ -116,16 +113,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               builder: (context) => SearchResultScreen(
                                 query: query,
                                 onFilter: (type) {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) => DealAppLayout(
-                                        index: 1,
-                                        lastIndex: 0,
-                                        tags: selectedOptions,
-                                        type: type,
-                                      ),
-                                    ),
-                                        (route) => false,
+                                  replaceWithHomeAndOpenSearch(
+                                    context,
+                                    tags: selectedOptions,
+                                    type: type,
                                   );
                                 },
                               ),

@@ -417,30 +417,14 @@ class _SettingScreenState extends State<SettingScreen> {
                         splashFactory: NoSplash.splashFactory,
                         foregroundColor: Colors.white,
                       ),
-                      onPressed: () async {
-                        String? url;
-                        final resIntro =
-                        await Api().get(path: '/api/user/appintro-url');
-                        if (resIntro != null &&
-                            resIntro.success &&
-                            resIntro.data?['url'] != null) {
-                          url = resIntro.data!['url'].toString();
-                        }
-                        if (url == null || url.isEmpty) {
-                          if (context.mounted) {
-                            AppToast.warn(L10n.of(context)!.failDisplay);
-                          }
-                          return;
-                        }
-                        final approvedUrl = url!;
+                      onPressed: () {
                         if (!context.mounted) return;
-                        Navigator.of(context).push(
+                        Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                            builder: (context) => WebScreen(
-                              approvalUrl: approvedUrl,
-                              title: L10n.of(context)!.platformGuide,
-                            ),
+                            builder: (context) =>
+                            const DealAppLayout(index: 1),
                           ),
+                              (route) => false,
                         );
                       },
                       child: Row(
@@ -583,47 +567,47 @@ class _SettingScreenState extends State<SettingScreen> {
                       ),
                     ),
                     // 关于接不接
-                    Divider(
-                      height: 0,
-                      color: AppColor.paragraph,
-                    ),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: const Size(0, 0),
-                        splashFactory: NoSplash.splashFactory,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () async {
-                        final res = await Api().get(path: '/api/user/aboutJBJ');
-                        final url = res!.data!['url'];
-                        if(!context.mounted)return;
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.aboutJBJ,),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            L10n.of(context)!.aboutJBJ,
-                            style: TextStyle(
-                              color: AppColor.title,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: AppColor.paragraph,
-                            size: 16,
-                          )
-                        ],
-                      ),
-                    ),
+                    // Divider(
+                    //   height: 0,
+                    //   color: AppColor.paragraph,
+                    // ),
+                    // TextButton(
+                    //   style: TextButton.styleFrom(
+                    //     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                    //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    //     minimumSize: const Size(0, 0),
+                    //     splashFactory: NoSplash.splashFactory,
+                    //     foregroundColor: Colors.white,
+                    //   ),
+                    //   onPressed: () async {
+                    //     final res = await Api().get(path: '/api/user/aboutJBJ');
+                    //     final url = res!.data!['url'];
+                    //     if(!context.mounted)return;
+                    //     Navigator.of(context).push(
+                    //       MaterialPageRoute(
+                    //         builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.aboutJBJ,),
+                    //       ),
+                    //     );
+                    //   },
+                    //   child: Row(
+                    //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //     children: [
+                    //       Text(
+                    //         L10n.of(context)!.aboutJBJ,
+                    //         style: TextStyle(
+                    //           color: AppColor.title,
+                    //           fontSize: 14,
+                    //           fontWeight: FontWeight.w400,
+                    //         ),
+                    //       ),
+                    //       Icon(
+                    //         Icons.arrow_forward_ios_rounded,
+                    //         color: AppColor.paragraph,
+                    //         size: 16,
+                    //       )
+                    //     ],
+                    //   ),
+                    // ),
                   ],
                 ),
               ),

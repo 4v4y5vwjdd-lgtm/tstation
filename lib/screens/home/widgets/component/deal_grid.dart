@@ -9,6 +9,8 @@ import '../../../../utils/misc.dart';
 import '../../../../utils/package.dart';
 import '../../../../widgets/colored_corner.dart';
 
+const double kHomeMasonryHorizontalPadding = 6;
+
 class DealGrid extends StatelessWidget {
   final Order order;
   final void Function()? onTap;
@@ -20,7 +22,8 @@ class DealGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width * 0.42;
+    final contentW = MediaQuery.sizeOf(context).width - kHomeMasonryHorizontalPadding * 2;
+    final width = contentW * 0.42;
     final bool noImage = order.thumbUrls.isEmpty && order.imageUrls.isEmpty;
     int priceHistoryLength = order.priceHistory.length;
     bool isPriceUpdated = priceHistoryLength > 1 && order.priceHistory[priceHistoryLength - 2]['price']! < order.price;
@@ -63,30 +66,30 @@ class DealGrid extends StatelessWidget {
                   noImage
                       ? Container()
                       : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              height: width,
-                              width: width,
-                              margin: const EdgeInsets.only(top: 8),
-                              decoration: BoxDecoration(
-                                image: DecorationImage(
-                                  image: appNetworkImage(
-                                    order.thumbUrls.isEmpty
-                                        ? order.imageUrls[0].toString()
-                                        : order.thumbUrls[0].toString(),
-                                  ),
-                                  fit: BoxFit.cover,
-                                ),
-                                borderRadius: BorderRadius.circular(5),
-                                border: Border.all(
-                                  color: AppColor.paragraph.withOpacity(0.2),
-                                  width: 1,
-                                ),
-                              ),
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        height: width,
+                        width: width,
+                        margin: const EdgeInsets.only(top: 8),
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                            image: appNetworkImage(
+                              order.thumbUrls.isEmpty
+                                  ? order.imageUrls[0].toString()
+                                  : order.thumbUrls[0].toString(),
                             ),
-                          ],
+                            fit: BoxFit.cover,
+                          ),
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: AppColor.paragraph.withOpacity(0.2),
+                            width: 1,
+                          ),
                         ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(
                     height: 8,
                   ),
@@ -166,7 +169,7 @@ class DealGrid extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 2),
                           child: SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.25,
+                            width: width * 0.72,
                             child: Text(
                               order.approxAddress ?? L10n.of(context)!.anyLocation,
                               style: TextStyle(
@@ -211,40 +214,40 @@ class DealGrid extends StatelessWidget {
                         ),
                         order.price < 10000
                             ? Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    ('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[0],
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColor.secondary,
-                                    ),
-                                  ),
-                                  if (('${getCurrencySymbol()}${currency.format(order.price)}').split('.').length > 1)
-                                    Text(
-                                      '.${('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[1]}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColor.secondary,
-                                        height: 1.5,
-                                      ),
-                                    ),
-                                ],
-                              )
-                            : Text(
-                                priceFormat(
-                                  context: context,
-                                  price: order.price,
-                                  locale: AppLocalization.currentLocale!,
-                                ),
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              ('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[0],
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColor.secondary,
+                              ),
+                            ),
+                            if (('${getCurrencySymbol()}${currency.format(order.price)}').split('.').length > 1)
+                              Text(
+                                '.${('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[1]}',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: AppColor.secondary,
+                                  height: 1.5,
                                 ),
-                              )
+                              ),
+                          ],
+                        )
+                            : Text(
+                          priceFormat(
+                            context: context,
+                            price: order.price,
+                            locale: AppLocalization.currentLocale!,
+                          ),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColor.secondary,
+                          ),
+                        )
                       ],
                     ),
                     const SizedBox(

@@ -468,32 +468,32 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           backgroundColor: AppColor.primary,
           actions: popupMenuButtons.isNotEmpty
               ? <Widget>[
-                  // 分享按钮
+            // 分享按钮
             if(!isOwner)
-                  IconButton(
-                    onPressed: () =>
-                        ShareUtil.shareOrder(context, order: widget.order),
-                    icon: Icon(
-                      Icons.share,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                  PopupMenu(
-                    items: popupMenuButtons,
-                  ),
-                ]
+              IconButton(
+                onPressed: () =>
+                    ShareUtil.shareOrder(context, order: widget.order),
+                icon: Icon(
+                  Icons.share,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            PopupMenu(
+              items: popupMenuButtons,
+            ),
+          ]
               : [
-                  IconButton(
-                    onPressed: () =>
-                        ShareUtil.shareOrder(context, order: widget.order),
-                    icon: Icon(
-                      Icons.share,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                ],
+            IconButton(
+              onPressed: () =>
+                  ShareUtil.shareOrder(context, order: widget.order),
+              icon: Icon(
+                Icons.share,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          ],
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
@@ -906,15 +906,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             MaterialPageRoute(
                                               builder: (context) => SearchResultScreen(
                                                 onFilter: (type) {
-                                                  Navigator.of(context).pushAndRemoveUntil(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => DealAppLayout(
-                                                        index: 1,
-                                                        tags: [tag],
-                                                        type: type,
-                                                      ),
-                                                    ),
-                                                        (route) => false,
+                                                  replaceWithHomeAndOpenSearch(
+                                                    context,
+                                                    tags: [tag],
+                                                    type: type,
                                                   );
                                                 },
                                                 query: SearchQuery(
@@ -1006,21 +1001,21 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             itemCount: widget.order.imageUrls.length,
                                             scrollPhysics: const BouncingScrollPhysics(),
                                             builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
-                                              minScale: 0.7,
-                                              maxScale: 3.5,
-                                              child: Stack(
-                                                children: [
-                                                  GestureDetector(
-                                                    onTap: () => Navigator.of(context).pop(),
-                                                    child: Container(color: Colors.transparent),
-                                                  ),
-                                                  Center(
-                                                    child: appImage(
-                                                      widget.order.imageUrls[index].toString(),
+                                                minScale: 0.7,
+                                                maxScale: 3.5,
+                                                child: Stack(
+                                                  children: [
+                                                    GestureDetector(
+                                                      onTap: () => Navigator.of(context).pop(),
+                                                      child: Container(color: Colors.transparent),
                                                     ),
-                                                  ),
-                                                ],
-                                              )
+                                                    Center(
+                                                      child: appImage(
+                                                        widget.order.imageUrls[index].toString(),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
 
                                             ),
                                             loadingBuilder: (context, event) => const Center(
@@ -1028,21 +1023,21 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             ),
                                           ),
                                           Positioned(
-                                            top: 20,
-                                            right: 10,
-                                            child: SafeArea(child: TextButton(
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
-                                              },
-                                              style: TextButton.styleFrom(
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                minimumSize: const Size(0, 0),
-                                              ),
-                                              child: const Icon(
-                                                Icons.close,
-                                                color: Colors.white,
-                                              ),
-                                            ),)
+                                              top: 20,
+                                              right: 10,
+                                              child: SafeArea(child: TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                },
+                                                style: TextButton.styleFrom(
+                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  minimumSize: const Size(0, 0),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  color: Colors.white,
+                                                ),
+                                              ),)
                                           )
                                         ],
                                       ),
@@ -1131,8 +1126,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 _inRangeHintShown
                                     ? L10n.of(context)!.inRangeClickToApply
                                     : _showLiveKmHint
-                                        ? L10n.of(context)!.kmToEnterRange(_kmToEnter)
-                                        : L10n.of(context)!.withinCircle,
+                                    ? L10n.of(context)!.kmToEnterRange(_kmToEnter)
+                                    : L10n.of(context)!.withinCircle,
                                 style: TextStyle(
                                   color: _inRangeHintShown ? const Color(0xFF43A047) : AppColor.title,
                                 ),
@@ -1159,34 +1154,34 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                       ],
                       // if(dotenv.env['APP_MODE'] == 'CN')
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Expanded(child:  Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    ruleTitle,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: AppColor.title,
-                                    ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Expanded(child:  Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ruleTitle,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: AppColor.title,
                                   ),
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
-                                  Column(
-                                    children: rules.map<Widget>((rule){
-                                      return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
-                                    }).toList(),
-                                  ),
-                                ],
-                              ),)
-                            ],
-                          ),
+                                ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Column(
+                                  children: rules.map<Widget>((rule){
+                                    return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
+                                  }).toList(),
+                                ),
+                              ],
+                            ),)
+                          ],
                         ),
+                      ),
                       if (hasMainFloatingButton || hasSecondaryButton)
                         SizedBox(
                           height: widget.btnDescription != null ? 100 : 65,
