@@ -5513,6 +5513,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'balance'**
   String get balance2;
+
+  /// No description provided for @toKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'To Known'**
+  String get toKnown;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

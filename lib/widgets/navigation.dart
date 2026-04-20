@@ -38,6 +38,7 @@ import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
 import 'appbar.dart';
+import 'composes/dialog/notice_dialog.dart';
 import 'fixed_center_docked.dart';
 import 'simple_version_checker.dart';
 
@@ -131,6 +132,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             ),
           );
         }
+        NoticeManager.checkAndShowNotice();
       }
       if (!(_user.hasPassword ?? false) && _user.isLoggedIn) {
         await Future.delayed(const Duration(milliseconds: 250), () {

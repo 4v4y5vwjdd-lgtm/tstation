@@ -2891,4 +2891,7 @@ class L10nEn extends L10n {
 
   @override
   String get balance2 => 'balance';
+
+  @override
+  String get toKnown => 'To Known';
 }
