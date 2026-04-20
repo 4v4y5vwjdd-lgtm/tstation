@@ -18,10 +18,10 @@ class NoticeActionHandler {
     if (context == null || !context.mounted) return;
     switch (type) {
       case 'app':
-        _handleAppNavigation(context, path);
+        await _handleAppNavigation(context, path);
         break;
       case 'web':
-        _handleWebLaunch(context, path);
+        await _handleWebLaunch(context, path);
         break;
       default:
         debugPrint('Unknown notice action type: $type');
@@ -29,14 +29,14 @@ class NoticeActionHandler {
   }
 
   // 处理 App 内部跳转
-  static void _handleAppNavigation(BuildContext context, String path) {
+  static Future<void> _handleAppNavigation(BuildContext context, String path) async{
     if (!context.mounted) return;
-    Navigator.of(context).pushNamed(path);
+    await Navigator.of(context).pushNamed(path);
   }
 
   static Future<void> _handleWebLaunch(BuildContext context, String path) async {
     if (!context.mounted) return;
     getIt.get<Logger>().d(path);
-    pushScreen(context, WebScreen(approvalUrl: 'https://www.baidu.com', title: ''));
+    await pushScreen(context, WebScreen(approvalUrl: 'https://www.baidu.com', title: ''));
   }
 }

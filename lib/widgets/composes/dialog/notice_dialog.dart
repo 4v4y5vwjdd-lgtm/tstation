@@ -1,9 +1,11 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:logger/logger.dart';
 
 import '../../../main.dart';
 import '../../../models/notice_model.dart';
+import '../../../screens/authentication/authentication_screen.dart';
 import 'notice_action_handler.dart';
 import 'notice_atmosphere.dart';
 import 'notice_gradient.dart';
@@ -64,7 +66,7 @@ class _NoticeDialogState extends State<NoticeDialog>
     Widget child;
     switch(template){
       case 0:
-        child = NoticeStandard(notice: widget.notice, onLook: widget.onKnown, onKnown: widget.onLook,);
+        child = NoticeStandard(notice: widget.notice, onKnown: widget.onKnown, onLook: widget.onLook,);
         break;
       case 1:
         child = NoticeGradient(notice: widget.notice, onLook: widget.onLook, onKnown: widget.onKnown,);
@@ -548,8 +550,10 @@ class NoticeManager {
       final context = navigatorKey.currentContext;
       if (context == null || !context.mounted) return;
       if (notices != null && notices.isNotEmpty) {
+        await _processNoticeQueue(notices);
         // 等待一小段时间，确保UI已加载
-        for(var notice in notices){
+        /*for(var notice in notices){
+
           await showDialog(
             context: context,
             barrierDismissible: false,
@@ -566,11 +570,52 @@ class NoticeManager {
               },
             ),
           );
-        }
+        }*/
       }
     } catch (e) {
       print('Error checking notice: $e');
       // 静默失败,不影响用户体验
+    }
+  }
+  static Future<void> _processNoticeQueue(List<NoticeModel> notices) async {
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    if (notices.isEmpty) return;
+
+
+    final notice = notices.first;
+    final remainingNotices = notices.sublist(1);
+
+
+    final result = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => NoticeDialog(
+        notice: notice,
+        onLook: () {
+          Navigator.of(ctx).pop('look');
+        },
+        onKnown: () {
+          Navigator.of(ctx).pop('known');
+        },
+      ),
+    );
+
+    getIt.get<Logger>().d(result);
+    if (result == 'look') {
+      await notice.confirmNotice();
+      await NoticeActionHandler.handle(notice.payload);
+      if (remainingNotices.isNotEmpty) {
+        await Future.delayed(const Duration(milliseconds: 100));
+        await _processNoticeQueue(remainingNotices);
+      }
+    }
+    else if (result == 'known') {
+      await notice.confirmNotice();
+      if (remainingNotices.isNotEmpty) {
+        await Future.delayed(const Duration(milliseconds: 100));
+        await _processNoticeQueue(remainingNotices);
+      }
     }
   }
 }
