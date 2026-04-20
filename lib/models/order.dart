@@ -351,6 +351,7 @@ class Order {
     if (!(res?.success ?? false)) {
       // AppToast.alert(res?.message ?? '');
     } else {
+      await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
       if (fromCreate) {
         AppToast.success(res?.message ?? '');
       } else {
@@ -484,6 +485,7 @@ class Order {
         );
         return false;
       } else {
+        await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
         var res = await Api().get(
           path: '/api/order/do/apply/$id',
         );

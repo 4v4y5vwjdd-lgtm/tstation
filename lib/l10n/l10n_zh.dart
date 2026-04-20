@@ -233,6 +233,12 @@ class L10nZh extends L10n {
   String get language => '语言';
 
   @override
+  String get platformGuide => '平台说明';
+
+  @override
+  String get playHow => '玩法';
+
+  @override
   String get logout => '登出';
 
   @override
@@ -1071,6 +1077,11 @@ class L10nZh extends L10n {
   String get paymentRecord => '交易记录';
 
   @override
+  String jieBAccountPartner(String name) {
+    return '接B户: $name';
+  }
+
+  @override
   String get pay => '付款';
 
   @override
@@ -1568,6 +1579,9 @@ class L10nZh extends L10n {
 
   @override
   String get registerUser => '注册用户';
+
+  @override
+  String get viewUserPlanDetails => '查看用户计划详情';
 
   @override
   String get normalPlan => '普通计划';
@@ -2358,7 +2372,7 @@ class L10nZh extends L10n {
   String get cannotModifyTip => '您已通过实名认证，无法修改该资料。';
 
   @override
-  String get settingBank => '收款户口';
+  String get settingBank => '设置收款银行户口';
 
   @override
   String get verifyUser => '认证身份';
@@ -2853,6 +2867,36 @@ class L10nZh extends L10n {
   String get distributing => '发放中';
 
   @override
+  String qualifiedMissionProgress(int completed, int requiredCount, String remaining) {
+    return '$completed/$requiredCount 笔买卖时间订单 · 本周期剩余 $remaining';
+  }
+
+  @override
+  String qualifiedMissionCountdown(String remaining) {
+    return '剩余时间：$remaining';
+  }
+
+  @override
+  String qualifiedMissionPeriodBuySellLine(int buyCompleted, int buyRequired, int sellCompleted, int sellRequired) {
+    return '倒数期内：买时间 $buyCompleted/$buyRequired | 卖时间 $sellCompleted/$sellRequired';
+  }
+
+  @override
+  String get qualifiedMissionActivateGuide => '激活说明';
+
+  @override
+  String get qualifiedMissionActivateTitle => '激活接B奖励';
+
+  @override
+  String get qualifiedMissionRemainingTimePrefix => '剩余 ';
+
+  @override
+  String get qualifiedMissionPostAppJiebPendingLine1 => '激活接B奖励 已完成';
+
+  @override
+  String get qualifiedMissionPostAppJiebPendingLine2 => '待怀疑人生计划达标';
+
+  @override
   String get myCV => '我的贡献值';
 
   @override
@@ -3092,6 +3136,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get language => '語言';
+
+  @override
+  String get platformGuide => '平台說明';
+
+  @override
+  String get playHow => '玩法';
 
   @override
   String get logout => '登出';
@@ -3932,6 +3982,11 @@ class L10nZhHk extends L10nZh {
   String get paymentRecord => '交易記錄';
 
   @override
+  String jieBAccountPartner(String name) {
+    return '接B戶: $name';
+  }
+
+  @override
   String get pay => '付款';
 
   @override
@@ -4429,6 +4484,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get registerUser => '注冊用戶';
+
+  @override
+  String get viewUserPlanDetails => '查看用戶計劃詳情';
 
   @override
   String get normalPlan => '普通計劃';
@@ -5219,7 +5277,7 @@ class L10nZhHk extends L10nZh {
   String get cannotModifyTip => '您已通過實名認證，無法修改該資料。';
 
   @override
-  String get settingBank => '收款户口';
+  String get settingBank => '設置收款銀行户口';
 
   @override
   String get verifyUser => '認證身份';
@@ -5712,6 +5770,36 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get distributing => '發放中';
+
+  @override
+  String qualifiedMissionProgress(int completed, int requiredCount, String remaining) {
+    return '$completed/$requiredCount 筆買賣時間訂單 · 本週期剩餘 $remaining';
+  }
+
+  @override
+  String qualifiedMissionCountdown(String remaining) {
+    return '剩餘時間：$remaining';
+  }
+
+  @override
+  String qualifiedMissionPeriodBuySellLine(int buyCompleted, int buyRequired, int sellCompleted, int sellRequired) {
+    return '倒數期內：買時間 $buyCompleted/$buyRequired | 賣時間 $sellCompleted/$sellRequired';
+  }
+
+  @override
+  String get qualifiedMissionActivateGuide => '激活說明';
+
+  @override
+  String get qualifiedMissionActivateTitle => '激活接B獎勵';
+
+  @override
+  String get qualifiedMissionRemainingTimePrefix => '剩餘 ';
+
+  @override
+  String get qualifiedMissionPostAppJiebPendingLine1 => '激活接B獎勵 已完成';
+
+  @override
+  String get qualifiedMissionPostAppJiebPendingLine2 => '待懷疑人生計劃達標';
 
   @override
   String get myCV => '我的貢獻值';

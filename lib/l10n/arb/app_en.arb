@@ -81,6 +81,8 @@
   "inRangeClickToApply": "Already in range, please click the button below to apply",
   "close": "Close",
   "language": "Language",
+  "platformGuide": "Platform guide",
+  "playHow": "How to play",
   "logout": "Logout",
   "en": "English",
   "zhCH": "Simpified chinese",
@@ -354,6 +356,14 @@
   "keywordEmpty": "Please enter a keyword",
   "post": "Post",
   "paymentRecord": "Payment Record",
+  "jieBAccountPartner": "Jie-B account: {name}",
+  "@jieBAccountPartner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pay": "Pay",
   "receive": "Receive",
   "refund": "Refund",
@@ -522,6 +532,7 @@
   "accountInfo": "Account information and management",
   "terminationTip3": "After the operation, the account information cannot be recovered, so please proceed with caution",
   "registerUser": "Register User",
+  "viewUserPlanDetails": "View user plan details",
   "normalPlan": "Normal Plan",
   "vipPlan": "Vip Plan",
   "introducerPhone": "Introducer Phone(Optional)",
@@ -579,7 +590,7 @@
   "mysteryDetail": "Mystery Detail",
   "pendingPayment": "Pending Payment",
   "mysteryNumber": "Mystery Number",
-  "cvCenter": "invite Center",
+  "cvCenter": "Invite Center",
   "buyTime2" : "Buy Time",
   "takeTime": "Take Time",
   "buyService": "Buy service",
@@ -810,7 +821,7 @@
   "showActualAge": "show actual age",
   "showRangeAge": "Show age range",
   "cannotModifyTip": "You have passed real-name authentication and cannot modify this information." ,
-  "settingBank": "beneficiary bank account",
+  "settingBank": "Set up a beneficiary bank account",
   "verifyUser": "authenticate identity",
   "cannotVerifyBank": "Unable to verify bank information",
   "cannotVerifyBankTip": "Banking information cannot be done without authentication",
@@ -1030,6 +1041,35 @@
   "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
   "lockTimeWarningTitle": "The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.",
+  "distributing": "Distributing",
+  "qualifiedMissionProgress": "{completed}/{requiredCount} buy/sell time orders · {remaining} left this cycle",
+  "@qualifiedMissionProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "requiredCount": {"type": "int"},
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionCountdown": "Remaining time: {remaining}",
+  "@qualifiedMissionCountdown": {
+    "placeholders": {
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionPeriodBuySellLine": "Within period: Buy time {buyCompleted}/{buyRequired} | Sell time {sellCompleted}/{sellRequired}",
+  "@qualifiedMissionPeriodBuySellLine": {
+    "placeholders": {
+      "buyCompleted": {"type": "int"},
+      "buyRequired": {"type": "int"},
+      "sellCompleted": {"type": "int"},
+      "sellRequired": {"type": "int"}
+    }
+  },
+  "qualifiedMissionActivateGuide": "Activation guide",
+  "qualifiedMissionActivateTitle": "JieB Rewards",
+  "qualifiedMissionRemainingTimePrefix": "Left ",
+  "qualifiedMissionPostAppJiebPendingLine1": "JieB Rewards completed",
+  "qualifiedMissionPostAppJiebPendingLine2": "Pending doubt-life plan qualification",
   "distributing": "Distributing",
   "myCV": "My contribution value",
   "paying": "paying",

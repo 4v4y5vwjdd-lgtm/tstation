@@ -30,6 +30,7 @@ import '../screens/settings/setting_screen.dart';
 import '../screens/user_profile/deal_record/legal_document_page.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
+import '../widgets/screen/web_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
 import '../utils/action_guard_mixin.dart';
@@ -165,55 +166,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
 
     popupMenuItems = [
-      if (_user.isLoggedIn) ...[
-        PopupMenuItem(
-          value: 0,
-          onTap: () async {
-            await runGuardedPost(context, () async {
-              await Api().get(
-                path: '/api/order/check-limit',
-                queries: {
-                  'country_code': AppLocalization.currentCountryCode,
-                },
-              )?.then((res) {
-                if (res.success) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const OrderScreen(),
-                    ),
-                  );
-                } else {
-                  AppToast.info(res.message);
-                }
-              });
-            });
-          },
-          child: Row(
-            children: [
-              Icon(
-                Icons.add,
-                color: AppColor.paragraph,
-                size: 15,
-              ),
-              const SizedBox(
-                width: 5,
-              ),
-              Text.rich(
-                TextSpan(
-                  text: L10n.of(context)!.post,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const PopupMenuDivider(
-          height: 5,
-        ),
-      ],
       PopupMenuItem(
         value: 1,
         onTap: () {
@@ -245,6 +197,58 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             Text.rich(
               TextSpan(
                 text: L10n.of(context)!.profile2,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const PopupMenuDivider(
+        height: 5,
+      ),
+      PopupMenuItem(
+        value: 7,
+        onTap: () async {
+          String? url;
+          final resIntro = await Api().get(path: '/api/user/appintro-url');
+          if (resIntro != null &&
+              resIntro.success &&
+              resIntro.data?['url'] != null) {
+            url = resIntro.data!['url'].toString();
+          }
+          if (url == null || url.isEmpty) {
+            if (context.mounted) {
+              AppToast.warn(L10n.of(context)!.failDisplay);
+            }
+            return;
+          }
+          final approvedUrl = url!;
+          if (!context.mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => WebScreen(
+                approvalUrl: approvedUrl,
+                title: L10n.of(context)!.platformGuide,
+              ),
+            ),
+          );
+        },
+        child: Row(
+          children: [
+            Icon(
+              Icons.lightbulb_outline,
+              color: AppColor.paragraph,
+              size: 15,
+            ),
+            const SizedBox(
+              width: 5,
+            ),
+            Text.rich(
+              TextSpan(
+                text: L10n.of(context)!.platformGuide,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
@@ -379,7 +383,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           child: Row(
             children: [
               Icon(
-                Icons.privacy_tip_outlined,
+                Icons.info_outline,
                 color: AppColor.paragraph,
                 size: 15,
               ),
@@ -416,7 +420,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           child: Row(
             children: [
               Icon(
-                Icons.privacy_tip_outlined,
+                Icons.info_outline,
                 color: AppColor.paragraph,
                 size: 15,
               ),
@@ -590,15 +594,15 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 label: L10n.of(context)!.home,
               ),
               BottomNavigationBarItem(
-                icon: Image.asset(
-                  'assets/images/btn/search_inactive.png',
-                  height: 18,
+                icon: const Icon(
+                  Icons.lightbulb_outline,
+                  size: 20,
                 ),
-                activeIcon: Image.asset(
-                  'assets/images/btn/search.png',
-                  height: 18,
+                activeIcon: const Icon(
+                  Icons.lightbulb,
+                  size: 20,
                 ),
-                label: L10n.of(context)!.search,
+                label: '玩法',
               ),
               BottomNavigationBarItem(
                 icon: SizedBox()/*Image.asset(
@@ -752,21 +756,30 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
       switch (index) {
         case 1:
+          String? url;
+          final resIntro = await Api().get(path: '/api/user/appintro-url');
+          if (resIntro != null &&
+              resIntro.success &&
+              resIntro.data?['url'] != null) {
+            url = resIntro.data!['url'].toString();
+          }
+          if (url == null || url.isEmpty) {
+            if (context.mounted) {
+              AppToast.warn(L10n.of(context)!.failDisplay);
+            }
+            return;
+          }
+          final approvedUrl = url!;
           if (!context.mounted) return;
-          // To pass in the last index for the search page
-          // 取消清除所有路由,避免清除其他页面的状态
-          // Navigator.of(context).pushAndRemoveUntil(
-          //   PageRouteBuilder(
-          //     pageBuilder: (context, animation1, animation2) => DealAppLayout(
-          //       index: 1,
-          //       lastIndex: Global.lastIndex,
-          //     ),
-          //     transitionDuration: Duration.zero,
-          //     reverseTransitionDuration: Duration.zero,
-          //   ),
-          //   (route) => false,
-          // );
-          break;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => WebScreen(
+                approvalUrl: approvedUrl,
+                title: L10n.of(context)!.playHow,
+              ),
+            ),
+          );
+          return;
         case 2:
         /*await _user.updateUserStatus();
           if (!mounted) return;

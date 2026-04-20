@@ -10,9 +10,31 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../l10n/l10n.dart';
+import '../../models/user.dart';
+import '../../screens/authentication/authentication_screen.dart';
 import '../navigation.dart';
 
 final _logger = GetIt.instance.get<Logger>();
+
+/// App 內嵌介紹頁「去註冊」：與 H5 約定路徑，由 [WebScreen] 攔截後進原生頁（見 [NavigationDelegate]）。
+bool isAppIntroRegisterNavigationUrl(String url) {
+  final u = Uri.parse(url);
+  if (u.scheme == 'https' || u.scheme == 'http') {
+    var p = u.path;
+    if (p.endsWith('/') && p.length > 1) {
+      p = p.substring(0, p.length - 1);
+    }
+    return p == '/app/intro-register';
+  }
+  if (u.scheme == 'jbjhk') {
+    var combined = '/${u.host}${u.path}';
+    if (combined.endsWith('/') && combined.length > 1) {
+      combined = combined.substring(0, combined.length - 1);
+    }
+    return combined == '/app/intro-register';
+  }
+  return false;
+}
 class WebScreen extends StatefulWidget {
   final String approvalUrl;
   final String title;
@@ -32,10 +54,31 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(NavigationDelegate(
-        onNavigationRequest: (request) async{
+        onNavigationRequest: (NavigationRequest request) async{
           final url = request.url;
           final uri = Uri.parse(url);
           _logger.d(request.url);
+          if (isAppIntroRegisterNavigationUrl(request.url)) {
+            final user = GetIt.instance.get<User>();
+            if (context.mounted) {
+              if (user.isLoggedIn) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const DealAppLayout(index: 4),
+                  ),
+                      (route) => false,
+                );
+              } else {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const AuthenticationScreen(),
+                  ),
+                      (route) => false,
+                );
+              }
+            }
+            return NavigationDecision.prevent;
+          }
           if(url.startsWith('whatsapp://')){
             try {
               final uri = Uri.parse(url);

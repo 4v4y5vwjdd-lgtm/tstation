@@ -233,6 +233,12 @@ class L10nEn extends L10n {
   String get language => 'Language';
 
   @override
+  String get platformGuide => 'Platform guide';
+
+  @override
+  String get playHow => 'How to play';
+
+  @override
   String get logout => 'Logout';
 
   @override
@@ -1078,6 +1084,11 @@ class L10nEn extends L10n {
   String get paymentRecord => 'Payment Record';
 
   @override
+  String jieBAccountPartner(String name) {
+    return 'Jie-B account: $name';
+  }
+
+  @override
   String get pay => 'Pay';
 
   @override
@@ -1589,6 +1600,9 @@ class L10nEn extends L10n {
   String get registerUser => 'Register User';
 
   @override
+  String get viewUserPlanDetails => 'View user plan details';
+
+  @override
   String get normalPlan => 'Normal Plan';
 
   @override
@@ -1703,7 +1717,7 @@ class L10nEn extends L10n {
   String get mysteryNumber => 'Mystery Number';
 
   @override
-  String get cvCenter => 'invite Center';
+  String get cvCenter => 'Invite Center';
 
   @override
   String get buyTime2 => 'Buy Time';
@@ -2377,7 +2391,7 @@ class L10nEn extends L10n {
   String get cannotModifyTip => 'You have passed real-name authentication and cannot modify this information.';
 
   @override
-  String get settingBank => 'beneficiary bank account';
+  String get settingBank => 'Set up a beneficiary bank account';
 
   @override
   String get verifyUser => 'authenticate identity';
@@ -2882,6 +2896,36 @@ class L10nEn extends L10n {
 
   @override
   String get distributing => 'Distributing';
+
+  @override
+  String qualifiedMissionProgress(int completed, int requiredCount, String remaining) {
+    return '$completed/$requiredCount buy/sell time orders · $remaining left this cycle';
+  }
+
+  @override
+  String qualifiedMissionCountdown(String remaining) {
+    return 'Remaining time: $remaining';
+  }
+
+  @override
+  String qualifiedMissionPeriodBuySellLine(int buyCompleted, int buyRequired, int sellCompleted, int sellRequired) {
+    return 'Within period: Buy time $buyCompleted/$buyRequired | Sell time $sellCompleted/$sellRequired';
+  }
+
+  @override
+  String get qualifiedMissionActivateGuide => 'Activation guide';
+
+  @override
+  String get qualifiedMissionActivateTitle => 'JieB Rewards';
+
+  @override
+  String get qualifiedMissionRemainingTimePrefix => 'Left ';
+
+  @override
+  String get qualifiedMissionPostAppJiebPendingLine1 => 'JieB Rewards completed';
+
+  @override
+  String get qualifiedMissionPostAppJiebPendingLine2 => 'Pending doubt-life plan qualification';
 
   @override
   String get myCV => 'My contribution value';

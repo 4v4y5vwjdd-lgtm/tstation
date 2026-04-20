@@ -86,6 +86,8 @@
   "inRangeClickToApply": "已進入範圍，請點擊下方按鈕申請",
   "close": "關閉",
   "language": "語言",
+  "platformGuide": "平台說明",
+  "playHow": "玩法",
   "logout": "登出",
   "en": "英文",
   "zhCH": "簡體中文",
@@ -355,6 +357,14 @@
   "keywordEmpty": "請輸入關鍵字",
   "post": "發佈",
   "paymentRecord": "交易記錄",
+  "jieBAccountPartner": "接B戶: {name}",
+  "@jieBAccountPartner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pay": "付款",
   "receive": "收款",
   "refund": "退款",
@@ -523,6 +533,7 @@
   "accountInfo": "賬號訊息與管理",
   "terminationTip3": "操作后賬號信息無法恢復,請謹慎操作",
   "registerUser": "注冊用戶",
+  "viewUserPlanDetails": "查看用戶計劃詳情",
   "normalPlan": "普通計劃",
   "vipPlan": "尊享計劃",
   "introducerPhone": "介紹人手機號碼(選填)",
@@ -811,7 +822,7 @@
   "showActualAge": "顯示實際年齡",
   "showRangeAge": "顯示年齡範圍",
   "cannotModifyTip": "您已通過實名認證，無法修改該資料。",
-  "settingBank": "收款户口",
+  "settingBank": "設置收款銀行户口",
   "verifyUser": "認證身份",
   "cannotVerifyBank": "無法認證銀行信息",
   "cannotVerifyBankTip": "未通過身份驗證無法銀行信息",
@@ -1031,6 +1042,35 @@
   "durationMinutes": "{count}分鐘",
   "durationHours": "{count}小時",
   "lockTimeWarningTitle": "{timeStr}內嘅預約已被鎖定，無法修改或取消，需要密碼確認。",
+  "distributing": "發放中",
+  "qualifiedMissionProgress": "{completed}/{requiredCount} 筆買賣時間訂單 · 本週期剩餘 {remaining}",
+  "@qualifiedMissionProgress": {
+    "placeholders": {
+      "completed": {"type": "int"},
+      "requiredCount": {"type": "int"},
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionCountdown": "剩餘時間：{remaining}",
+  "@qualifiedMissionCountdown": {
+    "placeholders": {
+      "remaining": {"type": "String"}
+    }
+  },
+  "qualifiedMissionPeriodBuySellLine": "倒數期內：買時間 {buyCompleted}/{buyRequired} | 賣時間 {sellCompleted}/{sellRequired}",
+  "@qualifiedMissionPeriodBuySellLine": {
+    "placeholders": {
+      "buyCompleted": {"type": "int"},
+      "buyRequired": {"type": "int"},
+      "sellCompleted": {"type": "int"},
+      "sellRequired": {"type": "int"}
+    }
+  },
+  "qualifiedMissionActivateGuide": "激活說明",
+  "qualifiedMissionActivateTitle": "激活接B獎勵",
+  "qualifiedMissionRemainingTimePrefix": "剩餘 ",
+  "qualifiedMissionPostAppJiebPendingLine1": "激活接B獎勵 已完成",
+  "qualifiedMissionPostAppJiebPendingLine2": "待懷疑人生計劃達標",
   "distributing": "發放中",
   "myCV": "我的貢獻值",
   "paying": "支付中",

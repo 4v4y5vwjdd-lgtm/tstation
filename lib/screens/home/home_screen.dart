@@ -207,9 +207,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 children: [
                   Container(
                     width: MediaQuery.of(context).size.width,
-                    height: 40,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                    ),
                     alignment: Alignment.center,
-                    color: Colors.grey.shade100,
                     child: Theme(
                       data: ThemeData(
                         textTheme: GoogleFonts.getTextTheme(
@@ -223,6 +233,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                       ),
                       child: TabBar(
+                        dividerColor: AppColor.paragraph.withOpacity(0.2),
                         tabAlignment: TabAlignment.fill,
                         indicatorSize: TabBarIndicatorSize.tab,
                         labelPadding: EdgeInsets.zero,
@@ -230,15 +241,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         indicatorColor: AppColor.secondary,
                         labelColor: AppColor.secondary,
                         unselectedLabelColor: AppColor.paragraph,
+                        labelStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        unselectedLabelStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
                         tabs: [
-                          //  tab文本
                           Tab(
                             child: Text(
                               L10n.of(context)!.marketTabBuyTime,
-                              style: TextStyle(
-                                fontSize: 12,
-
-                              ),
                               softWrap: false,
                               overflow: TextOverflow.fade,
                             ),
@@ -246,9 +260,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           Tab(
                             child: Text(
                               L10n.of(context)!.marketTabAcceptTime,
-                              style: TextStyle(
-                                fontSize: 12,
-                              ),
                               softWrap: false,
                               overflow: TextOverflow.fade,
                             ),
@@ -257,6 +268,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
+                  const SizedBox(height: 10),
                   Expanded(
                     child: StreamProvider<NetworkStatus>(
                       create: (context) =>
