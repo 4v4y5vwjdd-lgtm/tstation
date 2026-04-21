@@ -2518,7 +2518,7 @@ class L10nZh extends L10n {
   String get juryStatusClosed => '已结案';
 
   @override
-  String get juryResultDealerWins => '多数裁定：发布方胜';
+  String get juryResultDealerWins => '多数裁定：发单方胜';
 
   @override
   String get juryResultApplicantWins => '多数裁定：接单方胜';
@@ -2532,7 +2532,7 @@ class L10nZh extends L10n {
   String get juryCvRewardVoteMismatch => '投票结果与胜诉方未能一致，此次无法获得贡献值。';
 
   @override
-  String get juryVoteDealer => '裁定发布方胜';
+  String get juryVoteDealer => '裁定发单方胜';
 
   @override
   String get juryVoteApplicant => '裁定接单方胜';

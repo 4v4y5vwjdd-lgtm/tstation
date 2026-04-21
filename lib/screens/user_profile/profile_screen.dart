@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../models/user.dart';
@@ -15,8 +16,11 @@ import '../../enums/mystery_order_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
+import '../../enums/user_verify_status.dart';
 import '../../l10n/l10n.dart';
 import '../../main.dart';
+import '../../models/bank_verify_model.dart';
+import '../../models/identity_verify_model.dart';
 import '../../models/mystery_count_model.dart';
 import '../../models/notice_model.dart';
 import '../../models/partner.dart';
@@ -35,12 +39,13 @@ import '../../utils/toast.dart';
 import '../../widgets/composes/dialog/notice_dialog.dart';
 import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
-import '../../widgets/navigation.dart' show DealAppLayout;
 import '../order/apis/mystery_api.dart';
 import '../order/apis/mystery_order_api.dart';
 import '../order/mystery_order_screen.dart';
 import '../order/order_screen.dart';
 import '../settings/info_edit/user_info_screen.dart';
+import '../settings/verify/bank_verify_screen.dart';
+import '../settings/verify/identity_verify_screen.dart';
 import 'contribution/contribution_history_screen.dart';
 import 'deal_record/all_record_screen.dart';
 import 'deal_record/do_deal_records_screen.dart';
@@ -54,6 +59,7 @@ import 'deal_record/static_records/rating_records_screen.dart';
 import 'mystery_deal_record/mystery_all_application.dart';
 import 'mystery_deal_record/mystery_all_record.dart';
 import 'transaction_record/transactions_history_screen.dart';
+import 'transaction_record/withdraw_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -115,19 +121,6 @@ class UserProfileScreenState extends State<UserProfileScreen>
       return '${days}日${hh}時${mm}分${ss}秒';
     }
     return '${days}日${hh}时${mm}分${ss}秒';
-  }
-
-  void _openActivationGuideInGameplay() {
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (context) => const DealAppLayout(
-          index: 1,
-          initialAppIntroTab: 'activate',
-        ),
-      ),
-          (route) => false,
-    );
   }
 
   Widget _buildQualifiedMissionBanner(BuildContext context) {
@@ -212,7 +205,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
               ),
             ),
             GestureDetector(
-              onTap: _openActivationGuideInGameplay,
+              onTap: () {},
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -310,7 +303,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: _openActivationGuideInGameplay,
+                onTap: () {},
                 child: guideRow,
               ),
             ],
@@ -736,14 +729,12 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                     children: [
-                                      if (_user.showTitle ||
-                                          _user.dob != null)
+                                      //  更改年龄显示
+                                      if (_user.dob != null)
                                         Row(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment
-                                              .center,
                                           children: [
-                                            if (_user.showTitle) ...[
+                                            if (_user
+                                                .showTitle) ...[
                                               _user.title?.id == 1
                                                   ? const Icon(
                                                 Icons.male,
@@ -761,48 +752,45 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                               const SizedBox(
                                                   width: 6),
                                             ],
-                                            if (_user.dob !=
-                                                null) ...[
-                                              Text(
-                                                L10n.of(context)!
-                                                    .ageTitle,
-                                                style: TextStyle(
-                                                  color: AppColor
-                                                      .paragraph,
-                                                  fontSize: 12,
-                                                ),
-                                                strutStyle: AppLocalization
-                                                    .currentLocale ==
-                                                    SupportedLocale
-                                                        .en
-                                                    ? const StrutStyle(
-                                                  height:
-                                                  1.4,
-                                                )
-                                                    : null,
+                                            Text(
+                                              L10n.of(context)!
+                                                  .ageTitle,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 12,
                                               ),
-                                              const SizedBox(
-                                                width: 3,
+                                              strutStyle: AppLocalization
+                                                  .currentLocale ==
+                                                  SupportedLocale
+                                                      .en
+                                                  ? const StrutStyle(
+                                                height: 1.4,
+                                              )
+                                                  : null,
+                                            ),
+                                            const SizedBox(
+                                              width: 3,
+                                            ),
+                                            Text(
+                                              _user.showAge
+                                                  ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
+                                                  : getAgeRangeString(
+                                                  calculateAge(
+                                                      DateTime.parse(
+                                                          _user
+                                                              .dob!)),
+                                                  context),
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color:
+                                                AppColor.title,
                                               ),
-                                              Text(
-                                                _user.showAge
-                                                    ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                                    : getAgeRangeString(
-                                                    calculateAge(
-                                                        DateTime.parse(_user
-                                                            .dob!)),
-                                                    context),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor
-                                                      .title,
-                                                ),
-                                                strutStyle:
-                                                const StrutStyle(
-                                                  height: 1.4,
-                                                ),
+                                              strutStyle:
+                                              const StrutStyle(
+                                                height: 1.4,
                                               ),
-                                            ],
+                                            ),
                                           ],
                                         ),
                                       Row(
@@ -959,17 +947,6 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                CustomDealButton(
-                                  text:
-                                  'CV ${currency.format(_user.cvBalance)}',
-                                  onPressed: () {
-                                    pushScreen(context,
-                                        ContributionHistoryScreen());
-                                  },
-                                  color: AppColor.secondary,
-                                  isOutlined: false,
-                                ),
                               ],
                             ),
                           ],
@@ -979,6 +956,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                   ],
                 ),
               ),
+              buildBalanceSection(context),
               Padding(
                 padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
                 child: Row(
@@ -3433,5 +3411,102 @@ class UserProfileScreenState extends State<UserProfileScreen>
       ),
     )
         : SizedBox();
+  }
+
+  Widget buildBalanceSection(BuildContext context){
+    TextStyle labelStyle = TextStyle(
+      color: AppColor.primary,
+      fontSize: 12,
+      fontWeight: FontWeight.w400,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+      child: Row(
+        children: [
+          // 按钮 1：CV 余额
+          Expanded(
+            child: CustomDealButton(
+              color: AppColor.primary,
+              isOutlined: true,
+              onPressed: () => pushScreen(context, ContributionHistoryScreen()),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('CV', style: labelStyle),
+                  Text('${currency.format(_user.cvBalance)}', style: labelStyle),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(width: 10),
+
+          Expanded(
+            child: CustomDealButton(
+              color: AppColor.primary,
+              isOutlined: true,
+              onPressed: () async=> await navigatorToWithdraw(),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(L10n.of(context)!.balance2, style: labelStyle),
+                  Text('${getCurrencySymbol()}${currency.format(_user.balance)}', style: labelStyle),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> navigatorToWithdraw() async {
+    if(_user.kyc == UserVerifyStatus.confirmed &&
+        _user.withdrawStatus == UserVerifyStatus.confirmed){
+      Navigator.of(context).push(
+        MaterialPageRoute(
+            builder: (context) => WithdrawScreen()
+        ),
+      );
+      return;
+    }else if(_user.kyc != UserVerifyStatus.confirmed){
+      if(_user.kyc == UserVerifyStatus.pending){
+        pushScreen(context, IdentityVerifyScreen());
+        return;
+      }else{
+        context.loaderOverlay.show();
+        try{
+          final model = await IdentityVerifyModel.getLasterModel();
+          if(!context.mounted)return;
+          if(model != null){
+            pushScreen(context, IdentityVerifyScreen(initialStatus: _user.kyc,model: model,));
+          }
+        }finally{
+          context.loaderOverlay.hide();
+        }
+        return;
+      }
+    }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
+      if(_user.withdrawStatus == UserVerifyStatus.pending){
+        pushScreen(context, BankVerifyScreen());
+      }else{
+        context.loaderOverlay.show();
+        try{
+          final res = await Future.wait([
+            BankVerifyModel.getModel(),
+            IdentityVerifyModel.getLasterModel()
+          ]);
+          final bank = res[0] as BankVerifyModel?;
+          final identity = res[1] as IdentityVerifyModel;
+          if(!context.mounted)return;
+          if(bank != null){
+            pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
+          }
+        }finally{
+          context.loaderOverlay.hide();
+        }
+      }
+    }
+
   }
 }

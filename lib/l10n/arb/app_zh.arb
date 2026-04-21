@@ -870,7 +870,7 @@
   "juryStatusRecruiting": "招募陪审员中",
   "juryStatusVoting": "投票进行中",
   "juryStatusClosed": "已结案",
-  "juryResultDealerWins": "多数裁定：发布方胜",
+  "juryResultDealerWins": "多数裁定：发单方胜",
   "juryResultApplicantWins": "多数裁定：接单方胜",
   "juryCvRewardCongrats": "恭喜您！您的投票与裁定一致，获得 {points} 贡献值。",
   "@juryCvRewardCongrats": {
@@ -881,7 +881,7 @@
     }
   },
   "juryCvRewardVoteMismatch": "投票结果与胜诉方未能一致，此次无法获得贡献值。",
-  "juryVoteDealer": "裁定发布方胜",
+  "juryVoteDealer": "裁定发单方胜",
   "juryVoteApplicant": "裁定接单方胜",
   "juryVoteSubmit": "提交投票",
   "juryVoted": "您已投票",
