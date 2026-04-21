@@ -27,11 +27,29 @@ import 'preset_address/preset_address_selection_screen.dart';
 
 /// TODO: refactor
 AppBar buildAppBar(
-  int index,
-  List<PopupMenuEntry<dynamic>> popupMenuItems,
-  Map<String, dynamic> currentCountry, {
-  int? lastIndex,
-}) {
+    int index,
+    List<PopupMenuEntry<dynamic>> popupMenuItems,
+    Map<String, dynamic> currentCountry, {
+      int? lastIndex,
+    }) {
+  final ctx = navigatorKey.currentContext!;
+  if (index == 1 && lastIndex == null) {
+    return AppBar(
+      backgroundColor: AppColor.primary,
+      titleSpacing: 0,
+      automaticallyImplyLeading: false,
+      title: Text(
+        L10n.of(ctx)!.platformGuide,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+        ),
+      ),
+      centerTitle: true,
+      elevation: 2,
+    );
+  }
+
   Map<int, AppBar> appbar = {
     0: AppBar(
       elevation: 2,
@@ -64,7 +82,7 @@ AppBar buildAppBar(
                     MaterialPageRoute(
                       builder: (context) => const DealAppLayout(index: 0),
                     ),
-                    (route) => false,
+                        (route) => false,
                   );
                 },
               ),
@@ -117,16 +135,10 @@ AppBar buildAppBar(
                   return SearchResultScreen(
                     query: query,
                     onFilter: (type) {
-                      Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
-                        MaterialPageRoute(
-                          builder: (context) => DealAppLayout(
-                            index: 1,
-                            lastIndex: 0,
-                            keyword: value,
-                            type: type,
-                          ),
-                        ),
-                        (route) => false,
+                      replaceWithHomeAndOpenSearch(
+                        navigatorKey.currentContext!,
+                        keyword: value,
+                        type: type,
                       );
                     },
                   );
@@ -139,20 +151,20 @@ AppBar buildAppBar(
       actions: [
         index == 4
             ? IconButton(
-                icon: Icon(
-                  Icons.settings,
-                  color: AppColor.primary,
-                ),
-                onPressed: () => Navigator.of(navigatorKey.currentContext!).push(
-                  MaterialPageRoute(
-                    builder: (context) => const SettingScreen(),
-                  ),
-                ),
-              )
+          icon: Icon(
+            Icons.settings,
+            color: AppColor.primary,
+          ),
+          onPressed: () => Navigator.of(navigatorKey.currentContext!).push(
+            MaterialPageRoute(
+              builder: (context) => const SettingScreen(),
+            ),
+          ),
+        )
             : PopupMenu(
-                iconColor: AppColor.primary,
-                items: popupMenuItems,
-              ),
+          iconColor: AppColor.primary,
+          items: popupMenuItems,
+        ),
       ],
     ),
     1: AppBar(
@@ -179,7 +191,7 @@ AppBar buildAppBar(
                 transitionDuration: Duration.zero,
                 reverseTransitionDuration: Duration.zero,
               ),
-              (route) => false,
+                  (route) => false,
             );
           }
         },
@@ -206,7 +218,7 @@ AppBar buildAppBar(
                   transitionDuration: Duration.zero,
                   reverseTransitionDuration: Duration.zero,
                 ),
-                (route) => false,
+                    (route) => false,
               );
             });
           },

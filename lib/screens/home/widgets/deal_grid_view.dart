@@ -93,7 +93,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
       if (widget.option == SortingOption.distance) {
         query['sort_distance'] = 'ASC';
         Position? currentPosition = await getCurrentPosition().onError(
-          (error, stackTrace) {
+              (error, stackTrace) {
             context.loaderOverlay.hide();
             AppToast.info(error.toString());
             return;
@@ -169,100 +169,103 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
       ),
       child: _isFetching
           ? Container()
-          : MasonryGridView.builder(
-              controller: _scrollController,
-              gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-              ),
-              itemCount: _orders.length,
-              itemBuilder: (context, index) {
-                Order order = _orders[index];
-                bool isOwner = order.owner?.id == _user.id;
-                bool apply = applied(
-                  order.applicantsId,
-                  _user.id,
-                );
-                bool cancelledDeal = cannotApply(
-                  order.cancelRecord,
-                  order.cancelApplicantsId,
-                  _user.id,
-                );
+          : Padding(
+        padding: const EdgeInsets.symmetric(horizontal: kHomeMasonryHorizontalPadding),
+        child: MasonryGridView.builder(
+          controller: _scrollController,
+          gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+          ),
+          itemCount: _orders.length,
+          itemBuilder: (context, index) {
+            Order order = _orders[index];
+            bool isOwner = order.owner?.id == _user.id;
+            bool apply = applied(
+              order.applicantsId,
+              _user.id,
+            );
+            bool cancelledDeal = cannotApply(
+              order.cancelRecord,
+              order.cancelApplicantsId,
+              _user.id,
+            );
 
-                return DealGrid(
+            return DealGrid(
+              order: order,
+              onTap: isOwner
+                  ? () async {
+                await pagePresetByStatus(
+                  context: context,
                   order: order,
-                  onTap: isOwner
-                      ? () async {
-                          await pagePresetByStatus(
-                            context: context,
-                            order: order,
-                            user: _user,
-                          ).then((page) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => page,
-                              ),
-                            );
-                          });
-                        }
-                      : () async {
-                          context.loaderOverlay.show();
-                          await Order.viewDeal(
-                            order: order,
-                            context: context,
-                          ).then((deal) {
-                            if (deal != null) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    enableShare: true,
-                                    order: deal,
-                                    floatingButtonColor:
-                                        apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
-                                    reportable: true,
-                                    floatingButtonText: apply
-                                        ? Text(
-                                            L10n.of(context)!.applied,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph.withOpacity(0.5),
-                                              fontSize: 14,
-                                            ),
-                                          )
-                                        : cancelledDeal
-                                            ? Text(
-                                                L10n.of(context)!.cannotApply,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph.withOpacity(0.5),
-                                                  fontSize: 14,
-                                                ),
-                                              )
-                                            : Text(
-                                                L10n.of(context)!.apply,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                    floatingButtonAction: apply || cancelledDeal
-                                        ? () {}
-                                        : () async {
-                                            guardApply(context, () async {
-                                              applyConfirmationDialog(
-                                                context: context,
-                                                order: order,
-                                              );
-                                            });
-                                          },
-                                    btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
-                                  ),
-                                ),
+                  user: _user,
+                ).then((page) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => page,
+                    ),
+                  );
+                });
+              }
+                  : () async {
+                context.loaderOverlay.show();
+                await Order.viewDeal(
+                  order: order,
+                  context: context,
+                ).then((deal) {
+                  if (deal != null) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ViewOrderScreen(
+                          enableShare: true,
+                          order: deal,
+                          floatingButtonColor:
+                          apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                          reportable: true,
+                          floatingButtonText: apply
+                              ? Text(
+                            L10n.of(context)!.applied,
+                            style: TextStyle(
+                              color: AppColor.paragraph.withOpacity(0.5),
+                              fontSize: 14,
+                            ),
+                          )
+                              : cancelledDeal
+                              ? Text(
+                            L10n.of(context)!.cannotApply,
+                            style: TextStyle(
+                              color: AppColor.paragraph.withOpacity(0.5),
+                              fontSize: 14,
+                            ),
+                          )
+                              : Text(
+                            L10n.of(context)!.apply,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                          floatingButtonAction: apply || cancelledDeal
+                              ? () {}
+                              : () async {
+                            guardApply(context, () async {
+                              applyConfirmationDialog(
+                                context: context,
+                                order: order,
                               );
-                            }
-                            context.loaderOverlay.hide();
-                          });
-                        },
-                );
+                            });
+                          },
+                          btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                        ),
+                      ),
+                    );
+                  }
+                  context.loaderOverlay.hide();
+                });
               },
-            ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

@@ -17,6 +17,7 @@ import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/colored_corner.dart';
 import '../../../widgets/mystery_grid_card.dart';
+import 'component/deal_grid.dart' show kHomeMasonryHorizontalPadding;
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_favorites_api.dart';
@@ -115,15 +116,17 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
     super.build(context);
     // 使用 GridView 展示商品卡片
     return SmartRefresher(
-        controller: _refreshController,
-        enablePullDown: true,
-        enablePullUp: true,
-        onRefresh: _onRefresh,
-        onLoading: _onLoading,
-        footer: customFooter(
-        ),
+      controller: _refreshController,
+      enablePullDown: true,
+      enablePullUp: true,
+      onRefresh: _onRefresh,
+      onLoading: _onLoading,
+      footer: customFooter(
+      ),
       child: _isFetching ? Container()
-      : MasonryGridView.builder(
+          : Padding(
+        padding: const EdgeInsets.symmetric(horizontal: kHomeMasonryHorizontalPadding),
+        child: MasonryGridView.builder(
           controller: _scrollController,
           gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
@@ -132,6 +135,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
           itemBuilder: (context, index){
             return MysteryGridCard(deal: _orders[index]);
           },
+        ),
       ),
     );
   }
