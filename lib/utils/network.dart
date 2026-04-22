@@ -239,7 +239,7 @@ void handleDeepLink(Uri deepLink) async {
   // deeplink: jbjhk://mp/JBJ-pamns4ay, host: mp, path: /JBJ-pamns4ay
   final mpLinkHandler = MPLinkHandler();
   if(mpLinkHandler.canHandle(deepLink)){
-    mpLinkHandler.handle(deepLink.path);
+    await mpLinkHandler.handle(deepLink.path);
   }
   if(scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'){
     final data = {

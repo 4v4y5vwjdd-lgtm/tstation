@@ -15,8 +15,8 @@ class TermsCheckboxFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userAgreementTitle =Global.settings['terms_conditions_title'].get(AppLocalization.currentLocale!) ?? '';
-    final privacyTitle = Global.settings['privacy_policy_title'].get(AppLocalization.currentLocale!) ??'';
+    final userAgreementTitle =Global.settings['terms_conditions_title'].get(AppLocalization.getCurrentLocale(context)) ?? '';
+    final privacyTitle = Global.settings['privacy_policy_title'].get(AppLocalization.getCurrentLocale(context)) ??'';
     return CheckboxFormField(
       title: Text.rich(
         TextSpan(

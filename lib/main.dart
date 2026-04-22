@@ -92,7 +92,7 @@ Future<void> main() async {
       res[0] as User
   );
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
-  await initDeepLinks(); // 等待初始化完成
+  // await initDeepLinks(); // 等待初始化完成
 
   final startTime = DateTime.now().millisecondsSinceEpoch;
 
@@ -173,11 +173,23 @@ Future<void> main() async {
   final savedLang = results[1];
   Locale locale = localeFromLocal(savedLang) ??
       AppLocalization.defaultLocale.locale;
-  runApp(
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    // await Global.init();
+    runApp(
+      DealApp(
+        locale: locale,
+      ),
+    );
+  }, (Object error, StackTrace stack) {
+    debugPrint("🔥 异步致命异常: $error");
+    debugPrint("📜 堆栈: $stack");
+  });
+  /*runApp(
     DealApp(
       locale: locale,
     ),
-  );
+  );*/
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     final endTime = DateTime.now().millisecondsSinceEpoch;
     debugPrint('启动耗时: ${endTime - startTime}ms');
@@ -415,7 +427,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   /// Initialization for Deep Linking
   Future<void> initDeepLinks() async {
     _appLinks = AppLinks();
-    // 冷启动
+    /*// 冷启动
     try {
       final initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
@@ -426,7 +438,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       }
     } catch (e) {
       print('Failed to get initial uri: $e');
-    }
+    }*/
 
     // Handle link when app is in warm state (front or background)
     _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
@@ -441,7 +453,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     NotificationHandler.clearBadge();
     _connectivity.initialize();
     _connectivity.networkStream.listen(null);
-    // initDeepLinks();
+    initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
     /*WidgetsBinding.instance.addPostFrameCallback((_)async {
       if (_initUri != null) {
