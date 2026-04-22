@@ -1590,7 +1590,7 @@ class L10nZh extends L10n {
   String get vipPlan => '尊享计划';
 
   @override
-  String get introducerPhone => '介绍人手机号码(选填)';
+  String get introducerPhone => '邀请人手机号码(选填)';
 
   @override
   String get selectPayment => '选择付款方式';
@@ -2907,6 +2907,12 @@ class L10nZh extends L10n {
 
   @override
   String get toKnown => '去了解';
+
+  @override
+  String get invalidRefer => '无效邀请人';
+
+  @override
+  String get invalidReferTip => '该邀请人的手机号码无效，是否继续注册';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4495,7 +4501,7 @@ class L10nZhHk extends L10nZh {
   String get vipPlan => '尊享計劃';
 
   @override
-  String get introducerPhone => '介紹人手機號碼(選填)';
+  String get introducerPhone => '邀請人手機號碼(選填)';
 
   @override
   String get selectPayment => '選擇付款方式';
@@ -5812,4 +5818,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get toKnown => '去了解';
+
+  @override
+  String get invalidRefer => '無效邀請人';
+
+  @override
+  String get invalidReferTip => '該邀請人的手機號碼無效，是否繼續注冊';
 }

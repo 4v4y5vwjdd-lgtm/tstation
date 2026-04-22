@@ -542,7 +542,7 @@
   "viewUserPlanDetails": "查看用户计划详情",
   "normalPlan": "普通计划",
   "vipPlan": "尊享计划",
-  "introducerPhone": "介绍人手机号码(选填)",
+  "introducerPhone": "邀请人手机号码(选填)",
   "selectPayment": "选择付款方式",
   "goToPay": "去付款",
   "tabled": "提交",
@@ -1074,5 +1074,7 @@
   "myCV": "我的贡献值",
   "paying": "支付中",
   "balance2": "余额",
-  "toKnown": "去了解"
+  "toKnown": "去了解",
+  "invalidRefer": "无效邀请人",
+  "invalidReferTip": "该邀请人的手机号码无效，是否继续注册"
 }

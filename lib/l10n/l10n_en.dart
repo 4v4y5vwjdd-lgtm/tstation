@@ -2938,4 +2938,10 @@ class L10nEn extends L10n {
 
   @override
   String get toKnown => 'To Known';
+
+  @override
+  String get invalidRefer => 'Invalid Referrer';
+
+  @override
+  String get invalidReferTip => 'The referrer is invalid, whether to continue the registration';
 }

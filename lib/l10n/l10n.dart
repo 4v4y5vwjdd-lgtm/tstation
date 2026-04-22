@@ -5591,6 +5591,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'To Known'**
   String get toKnown;
+
+  /// No description provided for @invalidRefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Referrer'**
+  String get invalidRefer;
+
+  /// No description provided for @invalidReferTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The referrer is invalid, whether to continue the registration'**
+  String get invalidReferTip;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

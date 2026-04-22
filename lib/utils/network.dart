@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
@@ -14,6 +15,7 @@ import '../models/mystery_deal.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/user.dart';
+import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_favorites_api.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
@@ -24,6 +26,7 @@ import '../widgets/screen/view_order_screen.dart';
 
 import 'action_guard_mixin.dart';
 import 'deal.dart';
+import 'deep_link/mp_link_handler.dart';
 import 'dialog.dart';
 import 'misc.dart';
 import 'payment_manager.dart';
@@ -78,6 +81,8 @@ Uri buildAppUri({
     fragment: fragment,
   );
 }
+
+
 
 /// Deep Linking
 void handleDeepLink(Uri deepLink) async {
@@ -230,6 +235,11 @@ void handleDeepLink(Uri deepLink) async {
         ),
       );
     }
+  }
+  // deeplink: jbjhk://mp/JBJ-pamns4ay, host: mp, path: /JBJ-pamns4ay
+  final mpLinkHandler = MPLinkHandler();
+  if(mpLinkHandler.canHandle(deepLink)){
+    mpLinkHandler.handle(deepLink.path);
   }
   if(scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'){
     final data = {

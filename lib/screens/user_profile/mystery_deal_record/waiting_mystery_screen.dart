@@ -223,7 +223,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   @override
   void initState() {
-    _preventScreenshotOn();
     endTime = ((widget.order.startAt?.millisecondsSinceEpoch ?? 0) +
         (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.paymentId;
@@ -243,24 +242,11 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   @override
   void dispose() {
-    _preventScreenshotOff();
+
     controller.dispose();
     super.dispose();
   }
-  void _preventScreenshotOn()async{
-    if(Platform.isAndroid){
-      await ScreenProtector.protectDataLeakageOn();
-    }else if(Platform.isIOS){
-      await ScreenProtector.preventScreenshotOn();
-    }
-  }
-  void _preventScreenshotOff()async{
-    if(Platform.isAndroid){
-      await ScreenProtector.protectDataLeakageOff();
-    }else if(Platform.isIOS){
-      await ScreenProtector.preventScreenshotOff();
-    }
-  }
+
 
 
   @override

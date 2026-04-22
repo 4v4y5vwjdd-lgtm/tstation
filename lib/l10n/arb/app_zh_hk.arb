@@ -536,7 +536,7 @@
   "viewUserPlanDetails": "查看用戶計劃詳情",
   "normalPlan": "普通計劃",
   "vipPlan": "尊享計劃",
-  "introducerPhone": "介紹人手機號碼(選填)",
+  "introducerPhone": "邀請人手機號碼(選填)",
   "selectPayment": "選擇付款方式",
   "goToPay": "去付款",
   "tabled": "提交",
@@ -1071,9 +1071,10 @@
   "qualifiedMissionRemainingTimePrefix": "剩餘 ",
   "qualifiedMissionPostAppJiebPendingLine1": "激活接B獎勵 已完成",
   "qualifiedMissionPostAppJiebPendingLine2": "待懷疑人生計劃達標",
-  "distributing": "發放中",
   "myCV": "我的貢獻值",
   "paying": "支付中",
   "balance2": "餘額",
-  "toKnown": "去了解"
+  "toKnown": "去了解",
+  "invalidRefer": "無效邀請人",
+  "invalidReferTip": "該邀請人的手機號碼無效，是否繼續注冊"
 }
