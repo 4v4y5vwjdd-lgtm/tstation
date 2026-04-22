@@ -244,7 +244,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
   @override
   void initState() {
-    _preventScreenshotOn();
+
     endTime = (widget.order.startTime!.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
     paymentId = widget.payment?.paymentId;
@@ -285,25 +285,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     }
   }
 
-  void _preventScreenshotOn()async{
-    if(Platform.isAndroid){
-      await ScreenProtector.protectDataLeakageOn();
-    }else if(Platform.isIOS){
-      await ScreenProtector.preventScreenshotOn();
-    }
-  }
-  void _preventScreenshotOff()async{
-    if(Platform.isAndroid){
-      await ScreenProtector.protectDataLeakageOff();
-    }else if(Platform.isIOS){
-      await ScreenProtector.preventScreenshotOff();
-    }
-  }
-
-
   @override
   void dispose() {
-    _preventScreenshotOff();
     controller.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();

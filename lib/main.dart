@@ -441,14 +441,14 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     NotificationHandler.clearBadge();
     _connectivity.initialize();
     _connectivity.networkStream.listen(null);
-    initDeepLinks();
+    // initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_)async {
+    /*WidgetsBinding.instance.addPostFrameCallback((_)async {
       if (_initUri != null) {
         handleDeepLink(_initUri!);
         _initUri = null; // 避免重复处理
       }
-    });
+    });*/
     super.initState();
   }
 

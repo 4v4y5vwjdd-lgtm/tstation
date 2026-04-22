@@ -23,6 +23,7 @@ import '../../services/api.dart';
 import '../../services/unipay_api.dart';
 import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
+import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/payment/PaymentStrategy.dart';
 import '../../utils/payment/alipay_hk_strategy.dart';
@@ -42,8 +43,10 @@ final _logger = GetIt.instance.get<Logger>();
 
 class PlanSelectionPage extends StatefulWidget {
   final PhoneNumber phone;
+  final String? referralCode;
+  final String? referralNumber;
 
-  const PlanSelectionPage({super.key, required this.phone});
+  const PlanSelectionPage({super.key, required this.phone, this.referralCode, this.referralNumber});
 
   @override
   State<PlanSelectionPage> createState() => _PlanSelectionPageState();
@@ -150,68 +153,66 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         ],
                       ),
                     )),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      L10n.of(context)!.introducerPhone,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    IntlPhoneField(
-                      dropdownIcon: Icon(
-                        Icons.arrow_drop_down,
-                        color: AppColor.primary,
-                      ),
-                      autofocus: false,
-                      invalidNumberMessage:
-                      L10n.of(context)!.invalidPhoneNumber,
-                      initialCountryCode: AppLocalization.defaultCountry.code,
-                      countries: AppLocalization.supportedCountries,
-                      pickerDialogStyle: PickerDialogStyle(
-                        searchFieldInputDecoration: InputDecoration(
-                          hintText: L10n.of(context)!.searchCountry,
+                if(!hasReferral)...[
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        L10n.of(context)!.introducerPhone,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      languageCode: AppLocalization.currentLanguageCode,
-                      decoration: UlDealInputDecoration(
-                        counterText: '',
-                        label: Text(L10n.of(context)!.phoneNumber),
-                        errorText: errorMsg?['phone'],
-                        contentPadding: const EdgeInsets.only(bottom: 16.0),
+                      const SizedBox(height: 10),
+                      IntlPhoneField(
+                        dropdownIcon: Icon(
+                          Icons.arrow_drop_down,
+                          color: AppColor.primary,
+                        ),
+                        autofocus: false,
+                        controller: _referrerController,
+                        invalidNumberMessage:
+                        L10n.of(context)!.invalidPhoneNumber,
+                        initialCountryCode: AppLocalization.defaultCountry.code,
+                        countries: AppLocalization.supportedCountries,
+                        pickerDialogStyle: PickerDialogStyle(
+                          searchFieldInputDecoration: InputDecoration(
+                            hintText: L10n.of(context)!.searchCountry,
+                          ),
+                        ),
+                        languageCode: AppLocalization.currentLanguageCode,
+                        decoration: UlDealInputDecoration(
+                          counterText: '',
+                          label: Text(L10n.of(context)!.phoneNumber),
+                          errorText: errorMsg?['phone'],
+                          contentPadding: const EdgeInsets.only(bottom: 16.0),
+                        ),
+                        onChanged: (phone) {
+                          setState(() {
+                            _phoneNumber = phone;
+                            errorMsg?['phone'] = null;
+                          });
+                        },
+                        onCountryChanged: (country) {
+                          _phoneNumber = PhoneNumber(
+                            countryISOCode: country.code,
+                            countryCode: country.dialCode,
+                            number: _phoneNumber.number,
+                          );
+                        },
                       ),
-                      onChanged: (phone) {
-                        setState(() {
-                          _phoneNumber = phone;
-                          errorMsg?['phone'] = null;
-                        });
-                      },
-                      onCountryChanged: (country) {
-                        _phoneNumber = PhoneNumber(
-                          countryISOCode: country.code,
-                          countryCode: country.dialCode,
-                          number: _phoneNumber.number,
-                        );
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 // 提交按钮
                 SizedBox(
                   width: double.infinity,
                   height: 55,
                   child: ElevatedButton(
-                    onPressed: () {
-                      String selectedPlan = _selectPlan.type.get(AppLocalization.currentLocale!);
-                      String price = _selectPlan.price.toString();
-
-                      _showPaymentSelection(context, selectedPlan, price);
-                    },
+                    onPressed: onSubmit,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
                       shape: RoundedRectangleBorder(
@@ -430,6 +431,39 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     );
   }
 
+
+  Future<void> onSubmit () async{
+    String selectedPlan = _selectPlan.type.get(AppLocalization.currentLocale!);
+    String price = _selectPlan.price.toString();
+    if(_phoneNumber.number.isNotEmpty){
+      final res = await Api().post(path: 'api/user/valid/refer',payload: {
+        'isd_code': _phoneNumber.countryCode,
+        'phone': _phoneNumber.number
+      });
+      if(!mounted) return;
+      if(res?.success ?? false){
+        if(res!.data!['valid']){
+          _showPaymentSelection(context, selectedPlan, price);
+        }else{
+          twoBtnDialog(context: context, title: L10n.of(context)!.invalidRefer, msg: L10n.of(context)!.invalidReferTip, onSubmit: (){
+            Navigator.of(context).pop();
+            _phoneNumber.number = '';
+            setState(() {
+              _referrerController.text = '';
+            });
+            _showPaymentSelection(context, selectedPlan, price);
+          });
+        }
+      }else{
+        _logger.e(res?.message);
+        AppToast.alert(L10n.of(context)!.unknownError);
+      }
+    }else{
+      _showPaymentSelection(context, selectedPlan, price);
+    }
+
+  }
+
   /// 注册支付会话数据；服务端根据 [referral_country] / [referral_number] 匹配介绍人并写入 `users.referral_id`。
   /// 若将来需要客户端直传介绍人主键，可额外加入 `referral_id`（与后端约定一致即可）。
   Map<String, dynamic> buildRegisterData() {
@@ -440,8 +474,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       'countryCode': widget.phone.countryCode,
       'type': _selectPlan.type.get(AppLocalization.currentLocale!),
       'price': _selectPlan.price,
-      'referral_country': countryCode,
-      'referral_number': number,
+      'referral_country': hasReferral ? widget.referralCode : countryCode,
+      'referral_number': hasReferral ? widget.referralNumber : number,
       'member_type': _selectPlan.id
     };
   }
@@ -729,6 +763,11 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         _logger.e('轮询出错: $e');
       }
     });
+  }
+
+
+  bool get hasReferral{
+    return (widget.referralNumber != null) && (widget.referralCode != null);
   }
 
 // 辅助方法：显示提示

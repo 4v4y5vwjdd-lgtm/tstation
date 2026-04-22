@@ -1070,9 +1070,10 @@
   "qualifiedMissionRemainingTimePrefix": "Left ",
   "qualifiedMissionPostAppJiebPendingLine1": "JieB Rewards completed",
   "qualifiedMissionPostAppJiebPendingLine2": "Pending doubt-life plan qualification",
-  "distributing": "Distributing",
   "myCV": "My contribution value",
   "paying": "paying",
   "balance2": "balance",
-  "toKnown": "To Known"
+  "toKnown": "To Known",
+  "invalidRefer": "Invalid Referrer",
+  "invalidReferTip": "The referrer is invalid, whether to continue the registration"
 }

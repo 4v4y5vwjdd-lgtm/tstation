@@ -22,8 +22,12 @@ import 'widgets/terms_form_field.dart';
 GetIt getIt = GetIt.instance;
 
 class AuthenticationScreen extends StatefulWidget {
+  final String? referralCode;
+  final String? referralNumber;
   const AuthenticationScreen({
     super.key,
+    this.referralNumber,
+    this.referralCode
   });
 
   @override
@@ -67,7 +71,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
           context: context,
           onConfirm: () {
             Navigator.of(context).push(
-              MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber,))
+              MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber, referralCode: widget.referralCode, referralNumber: widget.referralNumber,))
             );
             /*Navigator.push(
               context,
