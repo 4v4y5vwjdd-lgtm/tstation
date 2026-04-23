@@ -1,29 +1,14 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
-import '../../enums/page_component.dart';
-import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
-import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
-import '../../utils/dialog.dart';
-import '../../utils/toast.dart';
-import '../../widgets/navigation.dart';
-import '../../widgets/tag/tag_selection_screen.dart';
-
 import '../user_profile/deal_record/legal_document_page.dart';
 import 'account_delete_page.dart';
-import 'info_edit/user_info_screen.dart';
-import 'language_screen.dart';
-import 'security_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -38,14 +23,6 @@ class _TerminationSettingScreenState extends State<TerminationSettingScreen> {
   final User _user = _getIt.get<User>();
   @override
   Widget build(BuildContext context) {
-    /*final terminationTitle = Global.settings['account_termination']
-    [PageComponent.title]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';
-    final terminationDetails = Global.settings['account_termination']
-    [PageComponent.details]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';*/
     final terminationTitle =Global.settings['account_termination_title'].get(AppLocalization.currentLocale!) ?? '';
     return Scaffold(
       appBar: AppBar(

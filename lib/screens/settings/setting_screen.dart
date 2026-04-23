@@ -1,12 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
-import '../../enums/page_component.dart';
 import '../../enums/user_verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
@@ -23,7 +21,6 @@ import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/screen/web_screen.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
-
 import '../user_profile/contribution/contribution_history_screen.dart';
 import '../user_profile/deal_record/legal_document_page.dart';
 import '../user_profile/transaction_record/withdraw_screen.dart';
@@ -33,7 +30,6 @@ import 'security_screen.dart';
 import 'termination_setting_screen.dart';
 import 'verify/bank_verify_screen.dart';
 import 'verify/identity_verify_screen.dart';
-import 'verify_screen.dart';
 import 'widget/common_setting_tile.dart';
 
 GetIt _getIt = GetIt.instance;

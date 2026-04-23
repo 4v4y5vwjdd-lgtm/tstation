@@ -1,14 +1,24 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+import '../styles/color.dart';
 import 'time_manager.dart';
 
 class PriceHikeTimer extends StatefulWidget {
   final DateTime targetDate;
   final VoidCallback onFinished;
   final double scale;
+  final String planName;
+  final String futurePrice;
 
-  const PriceHikeTimer({super.key, required this.targetDate, required this.onFinished, this.scale = 1});
+  const PriceHikeTimer(
+      {super.key,
+      required this.targetDate,
+      required this.onFinished,
+      required this.planName,
+      required this.futurePrice,
+      this.scale = 1});
 
   @override
   State<PriceHikeTimer> createState() => _PriceHikeTimerState();
@@ -62,17 +72,35 @@ class _PriceHikeTimerState extends State<PriceHikeTimer> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.bolt, size: 12 * scale, color:  Color(0xFFE94C6E)),
-           SizedBox(width: 4 * scale),
+
+          Text(
+            '${widget.planName} ',
+            style: TextStyle(
+              fontSize: 11 * scale,
+              color: AppColor.secondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+
+          /*Icon(Icons.bolt, size: 12 * scale, color:  Color(0xFFE94C6E)),
+           SizedBox(width: 4 * scale),*/
           _text(h), _dot(), _text(m), _dot(), _text(s),
            SizedBox(width: 2 * scale),
           Text(
             '.$ms',
             style: TextStyle(
               fontSize: 10 * scale,
-              color: Color(0xFFE94C6E),
+              color: AppColor.secondary,
               fontFeatures: const [FontFeature.tabularFigures()],
               fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            ' ${L10n.of(context)!.afterAddTo} ${widget.futurePrice}',
+            style: TextStyle(
+              fontSize: 11 * scale,
+              color: AppColor.secondary,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -85,7 +113,7 @@ class _PriceHikeTimerState extends State<PriceHikeTimer> {
     style: TextStyle(
       fontSize: 11 * widget.scale,
       fontWeight: FontWeight.bold,
-      color: Colors.orange.shade900,
+      color: AppColor.secondary,
       fontFeatures: const [FontFeature.tabularFigures()],
     ),
   );

@@ -5,23 +5,13 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/mystery_deal_status.dart';
-import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
-import '../../../styles/color.dart';
-import '../../../utils/dialog.dart';
-import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../../../widgets/colored_corner.dart';
 import '../../../widgets/mystery_grid_card.dart';
-import 'component/deal_grid.dart' show kHomeMasonryHorizontalPadding;
-import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../order/apis/mystery_api.dart';
-import '../../order/apis/mystery_favorites_api.dart';
-import '../../user_profile/deal_record/post_mystery_screen.dart';
+import 'component/deal_grid.dart' show kHomeMasonryHorizontalPadding;
 
 
 final _logger = GetIt.instance.get<Logger>();

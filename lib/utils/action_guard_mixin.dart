@@ -108,7 +108,7 @@ Future<void> actionGuardPerform(
       genericDialog(
         context: context,
         title: L10n.of(context)!.cantPostTitle,
-        msg: L10n.of(context)!.cantPostTip,
+        msg: L10n.of(context)!.postTip2,
       );
       return;
     }
@@ -119,7 +119,7 @@ Future<void> actionGuardPerform(
       genericDialog(
         context: context,
         title: L10n.of(context)!.cantApplyTitle,
-        msg: L10n.of(context)!.cantApplyTip,
+        msg: L10n.of(context)!.postTip2,
       );
       return;
     }

@@ -41,4 +41,26 @@ class Plan{
       startTime: json['start_new_price'] != null ? toUtc(json['start_new_price']): null,
     );
   }
+
+  Plan copyWith({
+    int? id,
+    int? price,
+    Translation? type,
+    bool? isLimit,
+    bool? isDefault,
+    DateTime? serviceTime,
+    int? futurePrice,
+    DateTime? startTime,
+  }) {
+    return Plan(
+      id: id ?? this.id,
+      price: price ?? this.price,
+      type: type ?? this.type,
+      isLimit: isLimit ?? this.isLimit,
+      isDefault: isDefault ?? this.isDefault,
+      serviceTime: serviceTime ?? this.serviceTime,
+      futurePrice: futurePrice ?? this.futurePrice,
+      startTime: startTime ?? this.startTime,
+    );
+  }
 }

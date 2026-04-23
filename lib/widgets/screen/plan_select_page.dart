@@ -49,7 +49,8 @@ class PlanSelectionPage extends StatefulWidget {
   final String? referralCode;
   final String? referralNumber;
 
-  const PlanSelectionPage({super.key, required this.phone, this.referralCode, this.referralNumber});
+  const PlanSelectionPage(
+      {super.key, required this.phone, this.referralCode, this.referralNumber});
 
   @override
   State<PlanSelectionPage> createState() => _PlanSelectionPageState();
@@ -57,6 +58,7 @@ class PlanSelectionPage extends StatefulWidget {
 
 class _PlanSelectionPageState extends State<PlanSelectionPage> {
   late Plan _selectPlan;
+  late Plan vipPlan;
 
   late List<Plan> _plans;
   bool _isLoaded = false;
@@ -90,164 +92,193 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       ),
       body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 20),
-                          Text(
-                            L10n.of(context)!.registerUser,
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.2,
-                            ),
-                          ),
-                          const SizedBox(height: 40),
-                          // 计划卡片容器
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              // 如果需要外层橙色边框可以取消下面注释
-                              // border: Border.all(color: Colors.orange.withOpacity(0.5), width: 2),
-                            ),
-                            child:_isLoaded
-                                ? Row(
-                                children: _plans.asMap().entries.map((entry) {
-                                  int idx = entry.key;
-                                  Plan plan = entry.value;
-                                  return Expanded(
-                                    child: Padding(
-                                      padding: EdgeInsets.only(left: idx == 0 ? 0 : 15),
-                                      child: _buildCard(
-                                          title: plan.type.get(AppLocalization.getCurrentLocale(context)),
-                                          price: formatPrice(plan.price),
-                                          index: idx,
-                                          isLimited: plan.isLimit,
-                                        futurePrice: plan.futurePrice != null ? formatPrice(plan.futurePrice!) : null,
-                                        hikeTime: plan.startTime
-                                      ),
-                                    ),
-                                  );
-                                }).toList()) : const Center(child: CircularProgressIndicator()),), // 加载中显示圆圈,
-                          if (_isLoaded) ...[
-                            const SizedBox(height: 10),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                foregroundColor: AppColor.primary,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+                child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 20),
+                  Text(
+                    L10n.of(context)!.registerUser,
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                  // 计划卡片容器
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      // 如果需要外层橙色边框可以取消下面注释
+                      // border: Border.all(color: Colors.orange.withOpacity(0.5), width: 2),
+                    ),
+                    child: _isLoaded
+                        ? Row(
+                            children: _plans.asMap().entries.map((entry) {
+                            int idx = entry.key;
+                            Plan plan = entry.value;
+                            return Expanded(
+                              child: Padding(
+                                padding:
+                                    EdgeInsets.only(left: idx == 0 ? 0 : 15),
+                                child: _buildCard(
+                                    title: plan.type.get(
+                                        AppLocalization.getCurrentLocale(
+                                            context)),
+                                    price: formatPrice(plan.price),
+                                    index: idx,
+                                    isLimited: plan.isLimit,
+                                    futurePrice: plan.futurePrice != null
+                                        ? formatPrice(plan.futurePrice!)
+                                        : null,
+                                    hikeTime: plan.startTime),
                               ),
-                              onPressed: () => _openUserPlanDetails(context),
-                              child: Text(
-                                L10n.of(context)!.viewUserPlanDetails,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ),
-                            if(startTime != null)...[
-                              const SizedBox(height: 10,),
-                              PriceHikeTimer(
-                                scale: 3,
-                                targetDate: startTime!,
-                                onFinished: () => Future.delayed(const Duration(seconds: 1), (){_initData();}),
-                              ),
-
-                            ]
-
-                          ],
-                          const SizedBox(height: 24),
-                        ],
+                            );
+                          }).toList())
+                        : const Center(child: CircularProgressIndicator()),
+                  ),
+                  // 加载中显示圆圈,
+                  if (_isLoaded) ...[
+                    const SizedBox(height: 10),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        foregroundColor: AppColor.primary,
                       ),
-                    )),
-                if(!hasReferral)...[
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        L10n.of(context)!.introducerPhone,
+                      onPressed: () => _openUserPlanDetails(context),
+                      child: Text(
+                        L10n.of(context)!.viewUserPlanDetails,
                         style: const TextStyle(
-                          fontSize: 15,
-                          color: Colors.black87,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          decoration: TextDecoration.underline,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      IntlPhoneField(
-                        dropdownIcon: Icon(
-                          Icons.arrow_drop_down,
-                          color: AppColor.primary,
-                        ),
-                        autofocus: false,
-                        controller: _referrerController,
-                        invalidNumberMessage:
-                        L10n.of(context)!.invalidPhoneNumber,
-                        initialCountryCode: AppLocalization.defaultCountry.code,
-                        countries: AppLocalization.supportedCountries,
-                        pickerDialogStyle: PickerDialogStyle(
-                          searchFieldInputDecoration: InputDecoration(
-                            hintText: L10n.of(context)!.searchCountry,
-                          ),
-                        ),
-                        languageCode: AppLocalization.currentLanguageCode,
-                        decoration: UlDealInputDecoration(
-                          counterText: '',
-                          label: Text(L10n.of(context)!.phoneNumber),
-                          errorText: errorMsg?['phone'],
-                          contentPadding: const EdgeInsets.only(bottom: 16.0),
-                        ),
-                        onChanged: (phone) {
-                          setState(() {
-                            _phoneNumber = phone;
-                            errorMsg?['phone'] = null;
+                    ),
+                    if (startTime != null && startTime!.isAfter(TimeManager.now)) ...[
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      PriceHikeTimer(
+                        planName: vipPlan.type
+                            .get(AppLocalization.getCurrentLocale(context)),
+                        futurePrice: formatPrice2(price: vipPlan.futurePrice!),
+                        scale: 1.8,
+                        targetDate: startTime!,
+                        onFinished: ()  {
+                         setState(() {
+                           _plans = _plans.map((plan) {
+                             if (plan.futurePrice != null) {
+                               return plan.copyWith(
+                                 price: plan.futurePrice,
+                               );
+                             }
+                             return plan;
+                           }).toList();
+                           startTime = null;
+                           _selectPlan = _plans.firstWhere(
+                                   (p) => p.id == _selectPlan.id,
+                               orElse: () => _plans.first
+                           );
+                         });
+                           Future.delayed(const Duration(seconds: 1), () {
+                            _initData();
                           });
                         },
-                        onCountryChanged: (country) {
-                          _phoneNumber = PhoneNumber(
-                            countryISOCode: country.code,
-                            countryCode: country.dialCode,
-                            number: _phoneNumber.number,
-                          );
-                        },
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+                    ]
+                  ],
+                  const SizedBox(height: 24),
                 ],
-                // 提交按钮
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton(
-                    onPressed: onSubmit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+              ),
+            )),
+            if (!hasReferral) ...[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    L10n.of(context)!.introducerPhone,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  IntlPhoneField(
+                    dropdownIcon: Icon(
+                      Icons.arrow_drop_down,
+                      color: AppColor.primary,
+                    ),
+                    autofocus: false,
+                    controller: _referrerController,
+                    invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
+                    initialCountryCode: AppLocalization.defaultCountry.code,
+                    countries: AppLocalization.supportedCountries,
+                    pickerDialogStyle: PickerDialogStyle(
+                      searchFieldInputDecoration: InputDecoration(
+                        hintText: L10n.of(context)!.searchCountry,
                       ),
                     ),
-                    child: Text(
-                      L10n.of(context)!.tabled,
-                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    languageCode: AppLocalization.currentLanguageCode,
+                    decoration: UlDealInputDecoration(
+                      counterText: '',
+                      label: Text(L10n.of(context)!.phoneNumber),
+                      errorText: errorMsg?['phone'],
+                      contentPadding: const EdgeInsets.only(bottom: 16.0),
                     ),
+                    onChanged: (phone) {
+                      setState(() {
+                        _phoneNumber = phone;
+                        errorMsg?['phone'] = null;
+                      });
+                    },
+                    onCountryChanged: (country) {
+                      _phoneNumber = PhoneNumber(
+                        countryISOCode: country.code,
+                        countryCode: country.dialCode,
+                        number: _phoneNumber.number,
+                      );
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 30),
+            ],
+            // 提交按钮
+            SizedBox(
+              width: double.infinity,
+              height: 55,
+              child: ElevatedButton(
+                onPressed: onSubmit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                const SizedBox(
-                  height: 50,
-                )
-              ],
+                child: Text(
+                  L10n.of(context)!.tabled,
+                  style: TextStyle(color: Colors.white, fontSize: 18),
+                ),
+              ),
             ),
-          )),
+            const SizedBox(
+              height: 50,
+            )
+          ],
+        ),
+      )),
     );
   }
 
@@ -260,22 +291,18 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
           initialAppIntroTab: 'plan',
         ),
       ),
-          (route) => false,
+      (route) => false,
     );
   }
 
-  Widget _buildCard({
-    required String title,
-    required String price,
-    required int index,
-    bool isLimited = false,
-    String? futurePrice,
-    DateTime? hikeTime
-  }) {
+  Widget _buildCard(
+      {required String title,
+      required String price,
+      required int index,
+      bool isLimited = false,
+      String? futurePrice,
+      DateTime? hikeTime}) {
     bool isSelected = _selectPlan.id == _plans[index].id;
-
-    bool isCountingDown = hikeTime != null && hikeTime.isAfter(TimeManager.now);
-
     const Color primaryRed = Color(0xFFE94C6E);
 
     return GestureDetector(
@@ -283,7 +310,6 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       child: SizedBox(
         width: 160,
         height: 135,
-
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(
@@ -318,29 +344,6 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                           fontSize: 18,
                         ),
                       ),
-
-                      if(isCountingDown)...[
-                        /*const SizedBox(height: 6),
-                        PriceHikeTimer(
-                          targetDate: hikeTime,
-                          onFinished: () => Future.delayed(const Duration(seconds: 1), (){_initData();}),
-                        ),*/
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text('即将加价 ', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                            Text(
-                              futurePrice ?? '',
-                              style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: primaryRed
-                              ),
-                            ),
-                          ],
-                        ),
-                      ]
                     ],
                   ),
                 ),
@@ -408,7 +411,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       setState(() {
         _plans = data;
         _isLoaded = true;
-        _selectPlan = data.firstWhere((item)=>item.isDefault, orElse: ()=>data.first);
+        _selectPlan =
+            data.firstWhere((item) => item.isDefault, orElse: () => data.first);
+        vipPlan = _selectPlan;
         TimeManager.sync(serverTime: _selectPlan.serviceTime);
         startTime = _selectPlan.startTime;
       });
@@ -451,11 +456,11 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               _handleAliPay(context, payment);
             } else if (payment.id == 6) {
               _handlePayMe(otpContext, payment);
-            }else if(payment.id == 7){
+            } else if (payment.id == 7) {
               _handleFPayAlipay(otpContext, payment);
-            }else if(payment.id == 8){
+            } else if (payment.id == 8) {
               _handleFPayCNP(otpContext, payment);
-            }else if(payment.id == 9){
+            } else if (payment.id == 9) {
               _handleUnionPay(context, payment);
             }
           },
@@ -464,37 +469,39 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     );
   }
 
-
-  Future<void> onSubmit () async{
+  Future<void> onSubmit() async {
     String selectedPlan = _selectPlan.type.get(AppLocalization.currentLocale!);
     String price = _selectPlan.price.toString();
-    if(_phoneNumber.number.isNotEmpty){
-      final res = await Api().post(path: 'api/user/valid/refer',payload: {
+    if (_phoneNumber.number.isNotEmpty) {
+      final res = await Api().post(path: 'api/user/valid/refer', payload: {
         'isd_code': _phoneNumber.countryCode,
         'phone': _phoneNumber.number
       });
-      if(!mounted) return;
-      if(res?.success ?? false){
-        if(res!.data!['valid']){
+      if (!mounted) return;
+      if (res?.success ?? false) {
+        if (res!.data!['valid']) {
           _showPaymentSelection(context, selectedPlan, price);
-        }else{
-          twoBtnDialog(context: context, title: L10n.of(context)!.invalidRefer, msg: L10n.of(context)!.invalidReferTip, onSubmit: (){
-            Navigator.of(context).pop();
-            _phoneNumber.number = '';
-            setState(() {
-              _referrerController.text = '';
-            });
-            _showPaymentSelection(context, selectedPlan, price);
-          });
+        } else {
+          twoBtnDialog(
+              context: context,
+              title: L10n.of(context)!.invalidRefer,
+              msg: L10n.of(context)!.invalidReferTip,
+              onSubmit: () {
+                Navigator.of(context).pop();
+                _phoneNumber.number = '';
+                setState(() {
+                  _referrerController.text = '';
+                });
+                _showPaymentSelection(context, selectedPlan, price);
+              });
         }
-      }else{
+      } else {
         _logger.e(res?.message);
         AppToast.alert(L10n.of(context)!.unknownError);
       }
-    }else{
+    } else {
       _showPaymentSelection(context, selectedPlan, price);
     }
-
   }
 
   /// 注册支付会话数据；服务端根据 [referral_country] / [referral_number] 匹配介绍人并写入 `users.referral_id`。
@@ -512,9 +519,10 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       'member_type': _selectPlan.id
     };
   }
-  Future<void> _handleUnionPay(BuildContext context, PaymentMethod payment) async {
-    final registerData = buildRegisterData();
 
+  Future<void> _handleUnionPay(
+      BuildContext context, PaymentMethod payment) async {
+    final registerData = buildRegisterData();
 
     final payCtx = PaymentContext(
       strategy: UnionStrategy(PaymentBusinessType.register),
@@ -523,9 +531,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     await payCtx.pay(context, payment, registerData);
   }
 
-  Future<void> _handleFPayCNP(BuildContext context, PaymentMethod payment) async {
+  Future<void> _handleFPayCNP(
+      BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
-
 
     final payCtx = PaymentContext(
       strategy: CreditCardStrategy(PaymentBusinessType.register),
@@ -534,9 +542,10 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     await payCtx.pay(context, payment, registerData);
   }
-  Future<void> _handleFPayAlipay(BuildContext context, PaymentMethod payment) async {
-    final registerData = buildRegisterData();
 
+  Future<void> _handleFPayAlipay(
+      BuildContext context, PaymentMethod payment) async {
+    final registerData = buildRegisterData();
 
     final payCtx = PaymentContext(
       strategy: AliPayHKStrategy(PaymentBusinessType.register),
@@ -546,7 +555,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     await payCtx.pay(context, payment, registerData);
   }
 
-  Future<void> _handlePayment(BuildContext context, PaymentMethod payment) async{
+  Future<void> _handlePayment(
+      BuildContext context, PaymentMethod payment) async {
     final registerData = buildRegisterData();
 
     final payCtx = PaymentContext(
@@ -558,7 +568,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   }
 
   Future<void> _handlePayMe(BuildContext context, PaymentMethod payment) async {
-    final  registerData = buildRegisterData();
+    final registerData = buildRegisterData();
     try {
       showDialog(
         context: context,
@@ -590,7 +600,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
       // context.loaderOverlay.show();
       final response =
-      await Api().post(path: '/api/${payment.path}', payload: registerData);
+          await Api().post(path: '/api/${payment.path}', payload: registerData);
 // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       if (response?.success ?? false) {
@@ -605,18 +615,20 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             return;
           }
 
-
-
           if (kIsWeb) {
             launchUrl(
               Uri.parse(approvalUrl),
               webOnlyWindowName: '_self',
             );
-          }else{
+          } else {
             if (context.mounted) context.loaderOverlay.hide();
             final res = await Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (context) =>PaymentMeScreen (approvalUrl: appLink!, orderId: orderId!, webLink: approvalUrl,),
+                builder: (context) => PaymentMeScreen(
+                  approvalUrl: appLink!,
+                  orderId: orderId!,
+                  webLink: approvalUrl,
+                ),
               ),
             );
             // 支付成功, 去后端查询是否成功,防止网络问题.
@@ -628,7 +640,6 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               }
             }
           }
-
         }
       } else {
         _logger.e('后端创建订单失败: ${response?.message}');
@@ -640,7 +651,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     }
   }
 
-  Future<void> _handleAliPay(BuildContext context, PaymentMethod payment) async {
+  Future<void> _handleAliPay(
+      BuildContext context, PaymentMethod payment) async {
     final Map<String, dynamic> registerData = buildRegisterData();
     try {
       showDialog(
@@ -673,33 +685,31 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
       );
 
       Map<String, dynamic>? res = await UnipayApi.createPayData(
-          paymentURL: payment.path.toString(),
-          payload: registerData
-      );
+          paymentURL: payment.path.toString(), payload: registerData);
       /*String? data = '{"miniuser":"2019010762862511","msgType":"trade.appPreOrder","package":"Sign=ALI",'
                         '"minipath":"pages\/appPay\/index\/index",'
     '"sign":"YhlnKvfuveDwdmQfEVeCYEabZlvbTTGDINMGcfUSVdhWmggCxcNWUWPINXYpbWUS","prepayid":"ori=3BP820241126145052",'
                             '"noncestr":"qbVMfsQylObZGbTDwjUzmxjrSEzcOSci","timestamp":"20241126145054"}';*/
 
       String? data = res?['payData'];
-      if(data != null) {
+      if (data != null) {
         // 2. 拿到响应后，第一时间关闭转圈（要在跳转之前关闭）
         if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
         print(data);
         final result = await _startAliPay(data);
-        if(result == 'success'){
+        if (result == 'success') {
           String orderId = res!['order_id'];
           _verifyPaymentStatus(orderId);
-        }else if(result == 'cancel'){
-          if(context.mounted)AppToast.alert(L10n.of(context)!.paymentCancel);
+        } else if (result == 'cancel') {
+          if (context.mounted) AppToast.alert(L10n.of(context)!.paymentCancel);
         }
       }
-
     } catch (e) {
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
       _logger.e(e.toString());
     }
   }
+
   Future<String> _startAliPay(String orderString) async {
     final completer = Completer<String>();
 
@@ -707,7 +717,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     // 监听支付宝支付返回
     sub = PaymentManager.instance.stream.listen((data) {
       Uri deepLink = data['uri'];
-      if(deepLink.scheme == 'jbjalipaymini' && deepLink.host == 'backfromalipay'){
+      if (deepLink.scheme == 'jbjalipaymini' &&
+          deepLink.host == 'backfromalipay') {
         Map<String, String> queryParams = deepLink.queryParameters;
 
         List<int> codeArray = [1000, 1001, 1002, 1003, 2001, 2002, 2003];
@@ -715,12 +726,12 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         if (codeArray.contains(errCode)) {
           _logger.d('errCode: $errCode');
           String? errStr = queryParams['errStr'];
-          if(errCode == 1000) {
+          if (errCode == 1000) {
             completer.complete('cancel');
           } else {
             completer.complete('error');
           }
-        }else{
+        } else {
           completer.complete('success');
         }
       }
@@ -733,6 +744,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     return completer.future;
   }
+
   void _verifyPaymentStatus(String orderId) {
     context.loaderOverlay.show(
       widgetBuilder: (progress) => Center(
@@ -785,7 +797,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                   builder: (context) => const RegisterPwdScreen()),
-                  (route) => false,
+              (route) => false,
             );
           }
         } else {
@@ -798,8 +810,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     });
   }
 
-
-  bool get hasReferral{
+  bool get hasReferral {
     return (widget.referralNumber != null) && (widget.referralCode != null);
   }
 

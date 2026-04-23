@@ -2913,6 +2913,12 @@ class L10nZh extends L10n {
 
   @override
   String get invalidReferTip => '该邀请人的手机号码无效，是否继续注册';
+
+  @override
+  String get postTip2 => '时间交易测试版即将开始，睇熟玩法，冲刺激活接B！留意随时启动！';
+
+  @override
+  String get afterAddTo => '后加至';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5824,4 +5830,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get invalidReferTip => '該邀請人的手機號碼無效，是否繼續注冊';
+
+  @override
+  String get postTip2 => '時間交易測試版即將開始，睇熟玩法，衝刺激活接B！留意隨時啟動！';
+
+  @override
+  String get afterAddTo => '後加至';
 }

@@ -795,10 +795,6 @@ class User {
     }
   }
 
-  static Future<DealResponse?> checkKyc() async {
-    return Api().get(path: '/api/user/kyc');
-  }
-
 
   @override
   String toString() {

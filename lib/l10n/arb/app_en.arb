@@ -1075,5 +1075,7 @@
   "balance2": "balance",
   "toKnown": "To Known",
   "invalidRefer": "Invalid Referrer",
-  "invalidReferTip": "The referrer is invalid, whether to continue the registration"
+  "invalidReferTip": "The referrer is invalid, whether to continue the registration",
+  "postTip2": "The time trading beta version is about to start, familiarize yourself with the gameplay, and rush the excitement to catch B! Watch out for activation at any time! ",
+  "afterAddTo": "After Add To"
 }

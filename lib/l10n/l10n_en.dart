@@ -2944,4 +2944,10 @@ class L10nEn extends L10n {
 
   @override
   String get invalidReferTip => 'The referrer is invalid, whether to continue the registration';
+
+  @override
+  String get postTip2 => 'The time trading beta version is about to start, familiarize yourself with the gameplay, and rush the excitement to catch B! Watch out for activation at any time! ';
+
+  @override
+  String get afterAddTo => 'After Add To';
 }

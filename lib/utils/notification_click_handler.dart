@@ -1,22 +1,16 @@
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
-
 import '../main.dart';
 import '../models/deal_report.dart';
-import '../models/mystery_deal.dart';
 import '../models/mystery_report.dart';
 import '../models/order.dart';
 import '../models/refund_detail.dart';
 import '../models/system_notification.dart';
 import '../models/user.dart';
-import '../models/user_verify_data.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
-import '../screens/user_profile/transaction_record/user_verify_screen.dart';
-import '../screens/user_profile/transaction_record/verify_confirm_screen.dart';
 import '../screens/jury/jury_invitation_action_screen.dart';
 import '../widgets/screen/refund_failed_screen.dart';
 import '../widgets/screen/report_result_screen.dart';
@@ -86,20 +80,8 @@ class NotificationClickHandler{
   }
 
   Future<void> _handleUserVerify(SystemNotification notification)async{
-    final context = navigatorKey.currentContext;
-    if(context == null)return;
-    context.loaderOverlay.show();
-    final model = await  UserVerifyData.fetchVerifyById(id: notification.notifiableId!);
-    if(model == null || !context.mounted){
-      if(context.mounted)context.loaderOverlay.hide();
-      return;
-    }
-    context.loaderOverlay.hide();
-    Navigator.of(context).push(MaterialPageRoute(builder: (_)=>VerifyConfirmScreen(model: model, errorMessage: notification.notice,
-      returnEdit: (){
-        _pushPage(UserVerifyScreen());
-      },
-    )));
+    // TODO 更新为最新的身份审核界面
+
   }
 
   Future<void> _handleDealReport(SystemNotification notification)async{

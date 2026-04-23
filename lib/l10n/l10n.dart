@@ -5603,6 +5603,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The referrer is invalid, whether to continue the registration'**
   String get invalidReferTip;
+
+  /// No description provided for @postTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The time trading beta version is about to start, familiarize yourself with the gameplay, and rush the excitement to catch B! Watch out for activation at any time! '**
+  String get postTip2;
+
+  /// No description provided for @afterAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'After Add To'**
+  String get afterAddTo;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

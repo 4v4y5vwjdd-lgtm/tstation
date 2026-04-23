@@ -17,7 +17,6 @@ import '../../../models/identity_verify_model.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/transaction.dart';
 import '../../../models/user.dart';
-import '../../../models/user_verify_data.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -27,13 +26,10 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
-import '../../authentication/authentication_screen.dart';
 import '../../settings/verify/bank_verify_screen.dart';
 import '../../settings/verify/identity_verify_screen.dart';
 import '../widgets/no_record.dart';
 import 'component/record_per_month.dart';
-import 'user_verify_screen.dart';
-import 'verify_confirm_screen.dart';
 import 'withdraw_screen.dart';
 
 class TransactionsHistoryScreen extends StatefulWidget {
