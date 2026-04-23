@@ -173,7 +173,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                         planName: vipPlan.type
                             .get(AppLocalization.getCurrentLocale(context)),
                         futurePrice: formatPrice2(price: vipPlan.futurePrice!),
-                        scale: 1.8,
+                        scale: 1.5,
                         targetDate: startTime!,
                         onFinished: ()  {
                          setState(() {
