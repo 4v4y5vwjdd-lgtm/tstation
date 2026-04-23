@@ -867,6 +867,25 @@
   "juryEscalationSectionTitle": "仍無法協商一致？",
   "juryEscalationSectionHint": "若雙方爭議未能自行解決，可申請陪審團裁決。平台將隨機抽取五位陪審員審理案件並作出判決，全程公平公正。雙方身份不會披露予陪審員，相關資料亦嚴格保密。",
   "juryEscalationActionLabel": "申請陪審裁決",
+  "juryPartyConsentActionTitle": "陪審團介入確認",
+  "juryPartyConsentBadNotice": "無法載入請求資料，請返回通知列表重試。",
+  "juryPartyConsentAccept": "接受",
+  "juryPartyConsentDecline": "不接受",
+  "juryPartyConsentRequestedToast": "已向對方發起確認",
+  "juryPartyConsentAcceptedNavigateHint": "陪審已開始",
+  "juryPartyConsentDeclinedDone": "已確認",
+  "juryPartyConsentOrderTitleLabel": "訂單標題",
+  "juryPartyConsentScreenBody": "對方已申請由平台陪審團介入本訂單爭議之裁決，若接受將進入陪審裁決程序，本爭議將交由陪審員投票判定，結果一經產生即為最終裁定，不得異議或撤銷。",
+  "@juryPartyConsentScreenBody": {
+    "description": "陪審介入確認頁內文"
+  },
+  "juryPartyConsentJuryFaqLink": "陪審團說明>",
+  "@juryPartyConsentJuryFaqLink": {
+    "description": "陪審介入確認頁正文後可點連結，前往平台說明 Q&A 陪審區塊"
+  },
+  "juryPartyConsentDeclineDialogTitle": "確認不接受陪審？",
+  "juryPartyConsentDeclineMsgDoer": "您不接受陪審團介入，視為該訂單未完成，您將得不到報酬。",
+  "juryPartyConsentDeclineMsgBuyer": "您不接受陪審團介入，視為該訂單已完成，您將會支付對應金額。",
   "juryStatusRecruiting": "招募陪審員中",
   "juryStatusVoting": "投票進行中",
   "juryStatusClosed": "已結案",

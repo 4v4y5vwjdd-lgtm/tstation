@@ -866,6 +866,25 @@
   "juryEscalationSectionTitle": "Still deadlocked?",
   "juryEscalationSectionHint": "If you cannot resolve the dispute yourselves, you may request a jury decision. The platform will randomly select five jurors to review the case and deliver a verdict, in a fair and impartial process. Your identities are not disclosed to jurors and related information is kept strictly confidential.",
   "juryEscalationActionLabel": "Request jury ruling",
+  "juryPartyConsentActionTitle": "Jury involvement confirmation",
+  "juryPartyConsentBadNotice": "Cannot load request data. Try again from notifications.",
+  "juryPartyConsentAccept": "Accept",
+  "juryPartyConsentDecline": "Decline",
+  "juryPartyConsentRequestedToast": "The other party will be asked to confirm whether they accept jury involvement. ",
+  "juryPartyConsentAcceptedNavigateHint": "The jury process has started. ",
+  "juryPartyConsentDeclinedDone": "Confirmed",
+  "juryPartyConsentOrderTitleLabel": "Order title",
+  "juryPartyConsentScreenBody": "The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.",
+  "@juryPartyConsentScreenBody": {
+    "description": "Jury party consent screen body (long); "
+  },
+  "juryPartyConsentJuryFaqLink": "Jury FAQ >",
+  "@juryPartyConsentJuryFaqLink": {
+    "description": "Tappable suffix on jury party consent notice; opens app intro Q&A jury section"
+  },
+  "juryPartyConsentDeclineDialogTitle": "Decline jury involvement?",
+  "juryPartyConsentDeclineMsgDoer": "by declining jury involvement you treat this order as not completed and you will not receive payment.",
+  "juryPartyConsentDeclineMsgBuyer": "by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.",
   "juryStatusRecruiting": "Recruiting jurors",
   "juryStatusVoting": "Voting in progress",
   "juryStatusClosed": "Closed",

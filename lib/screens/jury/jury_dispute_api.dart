@@ -13,6 +13,15 @@ class JuryDisputeApi {
   static const invitationNotPending = 'invitation_not_pending';
   static const invitationExpired = 'invitation_expired';
 
+  static const String _kPartyConsentOpenJuryCase = '_open_jury_case';
+  static const Map<String, dynamic> _partyConsentOpenJuryCaseResult = {
+    _kPartyConsentOpenJuryCase: true,
+  };
+
+  /// [requestDealPartyConsent] / [requestMysteryPartyConsent] 在案已開時的返回值，UI 應導向 [JuryPartyCaseScreen]。
+  static bool isPartyConsentResultOpenJuryCase(Map<String, dynamic>? m) =>
+      m != null && m[_kPartyConsentOpenJuryCase] == true;
+
   static String _baseForKind(String kind) =>
       kind == 'deal' ? _dealBase : _mysteryBase;
 
@@ -22,7 +31,142 @@ class JuryDisputeApi {
     AppToast.info(l.juryCaseAlreadyOpenNavigate);
   }
 
-  /// 開團訂單陪審：`POST /api/jury/deal/open`
+  /// 對方確認陪審：`POST /api/jury/deal/party-consent/request`
+  static Future<Map<String, dynamic>?> requestDealPartyConsent(int dealId) async {
+    final res = await Api().post(
+      path: '$_dealBase/party-consent/request',
+      payload: {'deal_id': dealId},
+    );
+    if (res == null || !res.success) {
+      final msg = res?.message ?? '';
+      if (msg == juryCaseAlreadyOpen) {
+        final existing = await getCaseByDeal(dealId, showErrorToast: false);
+        if (existing != null) {
+          _toastJuryCaseAlreadyOpenNavigate();
+          return Map<String, dynamic>.from(_partyConsentOpenJuryCaseResult);
+        }
+      }
+      AppToast.alert(msg);
+      return null;
+    }
+    final raw = res.data!['party_request'];
+    if (raw == null) {
+      return null;
+    }
+    if (raw is Map<String, dynamic>) {
+      return raw;
+    }
+    return Map<String, dynamic>.from(raw as Map);
+  }
+
+  /// `GET /api/jury/deal/party-consent/by-deal/{dealId}`
+  static Future<Map<String, dynamic>?> getPartyRequestByDeal(int dealId, {bool showErrorToast = false}) async {
+    final res = await Api().get(path: '$_dealBase/party-consent/by-deal/$dealId');
+    if (res == null || !res.success) {
+      if (showErrorToast) {
+        AppToast.alert(res?.message ?? '');
+      }
+      return null;
+    }
+    final raw = res.data!['party_request'];
+    if (raw == null) {
+      return null;
+    }
+    if (raw is Map<String, dynamic>) {
+      return raw;
+    }
+    return Map<String, dynamic>.from(raw as Map);
+  }
+
+  /// `POST /api/jury/deal/party-consent/{id}/respond`
+  /// 拒絕陪審時 [password] 必填（與後端校驗登入密碼一致）。
+  static Future<Map<String, dynamic>?> respondDealPartyConsent(
+      int partyRequestId,
+      bool accept, {
+        String? password,
+      }) async {
+    final payload = <String, dynamic>{'accept': accept};
+    if (!accept && password != null && password.isNotEmpty) {
+      payload['password'] = password;
+    }
+    final res = await Api().post(
+      path: '$_dealBase/party-consent/$partyRequestId/respond',
+      payload: payload,
+    );
+    if (res == null || !res.success) {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+    return Map<String, dynamic>.from(res.data ?? {});
+  }
+
+  /// Mystery：`POST /api/jury/mystery/party-consent/request`
+  static Future<Map<String, dynamic>?> requestMysteryPartyConsent(int mysteryOrderId) async {
+    final res = await Api().post(
+      path: '$_mysteryBase/party-consent/request',
+      payload: {'mystery_order_id': mysteryOrderId},
+    );
+    if (res == null || !res.success) {
+      final msg = res?.message ?? '';
+      if (msg == juryCaseAlreadyOpen) {
+        final existing = await getCaseByOrder(mysteryOrderId, showErrorToast: false);
+        if (existing != null) {
+          _toastJuryCaseAlreadyOpenNavigate();
+          return Map<String, dynamic>.from(_partyConsentOpenJuryCaseResult);
+        }
+      }
+      AppToast.alert(msg);
+      return null;
+    }
+    final raw = res.data!['party_request'];
+    if (raw == null) {
+      return null;
+    }
+    if (raw is Map<String, dynamic>) {
+      return raw;
+    }
+    return Map<String, dynamic>.from(raw as Map);
+  }
+
+  static Future<Map<String, dynamic>?> getPartyRequestByOrder(int mysteryOrderId, {bool showErrorToast = false}) async {
+    final res = await Api().get(path: '$_mysteryBase/party-consent/by-order/$mysteryOrderId');
+    if (res == null || !res.success) {
+      if (showErrorToast) {
+        AppToast.alert(res?.message ?? '');
+      }
+      return null;
+    }
+    final raw = res.data!['party_request'];
+    if (raw == null) {
+      return null;
+    }
+    if (raw is Map<String, dynamic>) {
+      return raw;
+    }
+    return Map<String, dynamic>.from(raw as Map);
+  }
+
+  static Future<Map<String, dynamic>?> respondMysteryPartyConsent(
+      int partyRequestId,
+      bool accept, {
+        String? password,
+      }) async {
+    final payload = <String, dynamic>{'accept': accept};
+    if (!accept && password != null && password.isNotEmpty) {
+      payload['password'] = password;
+    }
+    final res = await Api().post(
+      path: '$_mysteryBase/party-consent/$partyRequestId/respond',
+      payload: payload,
+    );
+    if (res == null || !res.success) {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+    return Map<String, dynamic>.from(res.data ?? {});
+  }
+
+  /// 開團訂單陪審：`POST /api/jury/deal/open`（等同發起對方確認陪審；成功時返回 `party_request`）
   static Future<Map<String, dynamic>?> openDealCase(int dealId) async {
     final res = await Api().post(
       path: '$_dealBase/open',
@@ -40,16 +184,21 @@ class JuryDisputeApi {
       AppToast.alert(msg);
       return null;
     }
-    final raw = res.data!['case'];
-    if (raw is Map<String, dynamic>) {
-      return raw;
-    }
-    if (raw is Map) {
-      return Map<String, dynamic>.from(raw);
+    final blob = res.data;
+    if (blob != null && blob is Map) {
+      final map = Map<String, dynamic>.from(blob as Map);
+      final pr = map['party_request'];
+      if (pr is Map<String, dynamic>) {
+        return pr;
+      }
+      if (pr is Map) {
+        return Map<String, dynamic>.from(pr);
+      }
     }
     return null;
   }
 
+  /// Mystery：`POST /api/jury/mystery/open`（同上）
   static Future<Map<String, dynamic>?> openCase(int mysteryOrderId) async {
     final res = await Api().post(
       path: '$_mysteryBase/open',
@@ -67,12 +216,16 @@ class JuryDisputeApi {
       AppToast.alert(msg);
       return null;
     }
-    final raw = res.data!['case'];
-    if (raw is Map<String, dynamic>) {
-      return raw;
-    }
-    if (raw is Map) {
-      return Map<String, dynamic>.from(raw);
+    final blob = res.data;
+    if (blob != null && blob is Map) {
+      final map = Map<String, dynamic>.from(blob as Map);
+      final pr = map['party_request'];
+      if (pr is Map<String, dynamic>) {
+        return pr;
+      }
+      if (pr is Map) {
+        return Map<String, dynamic>.from(pr);
+      }
     }
     return null;
   }
@@ -184,11 +337,11 @@ class JuryDisputeApi {
   }
 
   static Future<Map<String, dynamic>?> submitVote(
-    int caseId,
-    String voteFor, {
-    String kind = 'mystery',
-    required String voteReason,
-  }) async {
+      int caseId,
+      String voteFor, {
+        String kind = 'mystery',
+        required String voteReason,
+      }) async {
     final base = _baseForKind(kind);
     final res = await Api().post(
       path: '$base/cases/$caseId/vote',

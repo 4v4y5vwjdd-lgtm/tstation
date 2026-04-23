@@ -4872,6 +4872,84 @@ abstract class L10n {
   /// **'Request jury ruling'**
   String get juryEscalationActionLabel;
 
+  /// No description provided for @juryPartyConsentActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jury involvement confirmation'**
+  String get juryPartyConsentActionTitle;
+
+  /// No description provided for @juryPartyConsentBadNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot load request data. Try again from notifications.'**
+  String get juryPartyConsentBadNotice;
+
+  /// No description provided for @juryPartyConsentAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get juryPartyConsentAccept;
+
+  /// No description provided for @juryPartyConsentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get juryPartyConsentDecline;
+
+  /// No description provided for @juryPartyConsentRequestedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party will be asked to confirm whether they accept jury involvement. '**
+  String get juryPartyConsentRequestedToast;
+
+  /// No description provided for @juryPartyConsentAcceptedNavigateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The jury process has started. '**
+  String get juryPartyConsentAcceptedNavigateHint;
+
+  /// No description provided for @juryPartyConsentDeclinedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get juryPartyConsentDeclinedDone;
+
+  /// No description provided for @juryPartyConsentOrderTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Order title'**
+  String get juryPartyConsentOrderTitleLabel;
+
+  /// Jury party consent screen body (long);
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.'**
+  String get juryPartyConsentScreenBody;
+
+  /// Tappable suffix on jury party consent notice; opens app intro Q&A jury section
+  ///
+  /// In en, this message translates to:
+  /// **'Jury FAQ >'**
+  String get juryPartyConsentJuryFaqLink;
+
+  /// No description provided for @juryPartyConsentDeclineDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline jury involvement?'**
+  String get juryPartyConsentDeclineDialogTitle;
+
+  /// No description provided for @juryPartyConsentDeclineMsgDoer.
+  ///
+  /// In en, this message translates to:
+  /// **'by declining jury involvement you treat this order as not completed and you will not receive payment.'**
+  String get juryPartyConsentDeclineMsgDoer;
+
+  /// No description provided for @juryPartyConsentDeclineMsgBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.'**
+  String get juryPartyConsentDeclineMsgBuyer;
+
   /// No description provided for @juryStatusRecruiting.
   ///
   /// In en, this message translates to:

@@ -88,6 +88,7 @@ class DealAppLayout extends StatefulWidget {
     this.sortingOptions,
     this.type = SearchType.deal,
     this.initialAppIntroTab,
+    this.initialAppIntroRevealJuryQa = false,
   });
   final int index;
   final SearchType type;
@@ -95,6 +96,9 @@ class DealAppLayout extends StatefulWidget {
 
   /// 玩法 WebView（appintro）首次載入後要切到的 H5 分頁 key，例如 `activate`。
   final String? initialAppIntroTab;
+
+  /// 與 [initialAppIntroTab] 為 `qa` 時併用：載入後展開並捲動至含陪審說明的 Q&A 區塊（H5 `data-qa-jury-target`）。
+  final bool initialAppIntroRevealJuryQa;
 
   /// Initial values of [tags] for search page when filter is clicked
   final List<Tag>? tags;
@@ -124,6 +128,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     PlatformGuideTab(
       key: _platformGuideKey,
       initialAppIntroTab: widget.initialAppIntroTab,
+      initialAppIntroRevealJuryQa: widget.initialAppIntroRevealJuryQa,
     ),
     Container(), // Order screen
     NotificationScreen(

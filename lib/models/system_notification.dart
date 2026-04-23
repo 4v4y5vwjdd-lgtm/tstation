@@ -15,6 +15,8 @@ const NOTIFIABLE_TYPE_MYSTERY_REPORT = 'mystery_report';
 const NOTIFIABLE_TYPE_MYSTERY_CANCEL = 'mystery_cancel';
 /// 陪審邀請（後端 `JuryInviteNotifier::NOTIFIABLE_TYPE_JURY_INVITE`）
 const NOTIFIABLE_TYPE_JURY_INVITE = 'jury_invite';
+/// 對方確認是否同意陪審介入（後端 `JuryPartyConsentNotifier::NOTIFIABLE_TYPE`）
+const NOTIFIABLE_TYPE_JURY_PARTY_CONSENT = 'jury_party_consent';
 const NOTIFIABLE_TYPE_MEETING_SCHEDULE = 'meeting_schedule';
 
 class SystemNotification {

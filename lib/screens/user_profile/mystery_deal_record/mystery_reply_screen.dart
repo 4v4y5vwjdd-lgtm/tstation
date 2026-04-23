@@ -26,6 +26,7 @@ import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../jury/jury_dispute_api.dart';
 import '../../jury/jury_escalation_section.dart';
 import '../../jury/jury_party_case_screen.dart';
+import '../../jury/jury_escalation_section.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
@@ -81,9 +82,9 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
     finishTime = localTimezone(widget.order.updatedAt);
     replyTime = localTimezone(widget.notCompleted.createTime);
     autoNotCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
-        (int.tryParse(Global.settings['not_complete_time']) ?? 0) * 86400000);
+        (int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     autoCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
-        (int.tryParse(Global.settings['complete_time']) ?? 0) * 86400000);
+        (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     super.initState();
   }
 
@@ -93,18 +94,26 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
       return;
     }
     context.loaderOverlay.show();
-    final opened = await JuryDisputeApi.openCase(widget.order.id);
+    final pr = await JuryDisputeApi.requestMysteryPartyConsent(widget.order.id);
     if (mounted) {
       context.loaderOverlay.hide();
     }
-    if (!mounted || opened == null) {
+    if (!mounted || pr == null) {
       return;
     }
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (context) => JuryPartyCaseScreen.mystery(mysteryOrderId: widget.order.id),
-      ),
-    );
+    if (JuryDisputeApi.isPartyConsentResultOpenJuryCase(pr)) {
+      if (!mounted) {
+        return;
+      }
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => JuryPartyCaseScreen.mystery(mysteryOrderId: widget.order.id),
+        ),
+      );
+      return;
+    }
+    final l = L10n.of(context)!;
+    AppToast.info(l.juryPartyConsentRequestedToast);
   }
 
   @override
