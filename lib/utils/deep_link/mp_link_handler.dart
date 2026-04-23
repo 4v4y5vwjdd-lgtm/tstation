@@ -28,7 +28,7 @@ class MPLinkHandler extends DeepLinkHandler{
         getIt.get<Logger>().i(refer);
         final referCode = refer['refer_code'];
         final referNumber = refer['refer_phone'];
-        await waitUntil(() => (Global.settings['terms_conditions_title'] != null) && (Global.settings['privacy_policy_title'] != null));
+        // await waitUntil(() => (Global.settings['terms_conditions_title'] != null) && (Global.settings['privacy_policy_title'] != null));
         if(!context.mounted) return;
         pushScreen(context, AuthenticationScreen(referralCode: referCode.toString(), referralNumber: referNumber,));
       }

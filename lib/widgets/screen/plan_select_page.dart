@@ -11,6 +11,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:timeago/timeago.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/definition.dart';
@@ -33,6 +34,8 @@ import '../../utils/payment/paypal_strategy.dart';
 import '../../utils/payment/union_strategy.dart';
 import '../../utils/payment/user_register_handler.dart';
 import '../../utils/payment_manager.dart';
+import '../../utils/price_hike_timer.dart';
+import '../../utils/time_manager.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
 import '../payment_selection_sheet.dart';
@@ -66,6 +69,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     number: '',
   );
   Map<String, dynamic>? errorMsg = {};
+  DateTime? startTime;
 
   @override
   void initState() {
@@ -125,7 +129,10 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                                           title: plan.type.get(AppLocalization.getCurrentLocale(context)),
                                           price: formatPrice(plan.price),
                                           index: idx,
-                                          isLimited: plan.isLimit),
+                                          isLimited: plan.isLimit,
+                                        futurePrice: plan.futurePrice != null ? formatPrice(plan.futurePrice!) : null,
+                                        hikeTime: plan.startTime
+                                      ),
                                     ),
                                   );
                                 }).toList()) : const Center(child: CircularProgressIndicator()),), // 加载中显示圆圈,
@@ -148,6 +155,16 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                                 ),
                               ),
                             ),
+                            if(startTime != null)...[
+                              const SizedBox(height: 10,),
+                              PriceHikeTimer(
+                                scale: 3,
+                                targetDate: startTime!,
+                                onFinished: () => Future.delayed(const Duration(seconds: 1), (){_initData();}),
+                              ),
+
+                            ]
+
                           ],
                           const SizedBox(height: 24),
                         ],
@@ -252,15 +269,20 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
     required String price,
     required int index,
     bool isLimited = false,
+    String? futurePrice,
+    DateTime? hikeTime
   }) {
     bool isSelected = _selectPlan.id == _plans[index].id;
+
+    bool isCountingDown = hikeTime != null && hikeTime.isAfter(TimeManager.now);
+
     const Color primaryRed = Color(0xFFE94C6E);
 
     return GestureDetector(
       onTap: () => setState(() => _selectPlan = _plans[index]),
       child: SizedBox(
         width: 160,
-        height: 110,
+        height: 135,
 
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
@@ -296,6 +318,29 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
                           fontSize: 18,
                         ),
                       ),
+
+                      if(isCountingDown)...[
+                        /*const SizedBox(height: 6),
+                        PriceHikeTimer(
+                          targetDate: hikeTime,
+                          onFinished: () => Future.delayed(const Duration(seconds: 1), (){_initData();}),
+                        ),*/
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text('即将加价 ', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                            Text(
+                              futurePrice ?? '',
+                              style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: primaryRed
+                              ),
+                            ),
+                          ],
+                        ),
+                      ]
                     ],
                   ),
                 ),
@@ -364,6 +409,8 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
         _plans = data;
         _isLoaded = true;
         _selectPlan = data.firstWhere((item)=>item.isDefault, orElse: ()=>data.first);
+        TimeManager.sync(serverTime: _selectPlan.serviceTime);
+        startTime = _selectPlan.startTime;
       });
     } catch (e) {
       // 处理错误

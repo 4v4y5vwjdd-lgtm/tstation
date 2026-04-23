@@ -89,6 +89,9 @@ void handleDeepLink(Uri deepLink) async {
   final scheme = deepLink.scheme;
   final res = await Api().get(path: 'api/settings/key', queries: {'key': 'share_url'});
   final share_host = res?.data!['data'];
+
+  await waitUntil(() => Global.initialized);
+  await WidgetsBinding.instance.endOfFrame;
   if(scheme=='https' && deepLink.host==share_host){
 
     //String aaa = "jbjalipaymini://backfromalipay?errCode=1000&errStr=%E7%94%A8%E6%88%B7%E5%8F%96%E6%B6%88%E6%94%AF%E4%BB%98";
@@ -108,10 +111,9 @@ void handleDeepLink(Uri deepLink) async {
       AppToast.success("支付成功");
     }
     print('All Parameters: $queryParams');*/
-    await waitUntil(() => Global.initialized);
+
     final User user = _getIt.get<User>();
     final path = deepLink.path;
-    await WidgetsBinding.instance.endOfFrame;
     if (path.startsWith('/app/deal/')) {
       final dealId = path.split('/').last;
       Order? order = await Order.getDealByDealId(context: navigatorKey.currentContext!, dealId: (dealId));
