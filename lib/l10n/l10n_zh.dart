@@ -2958,6 +2958,9 @@ class L10nZh extends L10n {
 
   @override
   String get afterAddTo => '后加至';
+
+  @override
+  String get gift => '驿站礼物';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5914,4 +5917,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get afterAddTo => '後加至';
+
+  @override
+  String get gift => '驿站礼物';
 }

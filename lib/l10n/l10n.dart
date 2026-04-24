@@ -5693,6 +5693,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'After Add To'**
   String get afterAddTo;
+
+  /// No description provided for @gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get gift;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -2989,4 +2989,7 @@ class L10nEn extends L10n {
 
   @override
   String get afterAddTo => 'After Add To';
+
+  @override
+  String get gift => 'Gift';
 }

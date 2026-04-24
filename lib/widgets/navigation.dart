@@ -41,6 +41,7 @@ import '../utils/misc.dart';
 import 'appbar.dart';
 import 'composes/dialog/notice_dialog.dart';
 import 'fixed_center_docked.dart';
+import 'screen/gift_web_screen.dart';
 import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -137,8 +138,9 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         setState(() {});
       },
     ),
-    UserProfileScreen(key: _profileKey,)
+    UserProfileScreen(key: _profileKey,),
     // PaymentMethodScreen()
+    // GiftWebScreen(),
   ];
   int _currentIndex = 0;
   int lastTime = 0;
