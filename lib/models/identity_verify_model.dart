@@ -109,7 +109,7 @@ class IdentityVerifyModel {
     );
   }
 
-  Future<bool> identityVerify() async{
+  Future<bool> identityVerify(bool hadIdFront) async{
     final url = Uri.https(AppConnectivity.appHost, '/api/verify/identity');
     var request = http.MultipartRequest('POST', url);
     request.headers.addAll(Api().defaultHeaders);
@@ -148,6 +148,7 @@ class IdentityVerifyModel {
       'email': email,
       'gender': isMale ? 'M' : 'F',
       'date_of_birth': dateOfBirth.toIso8601String().split('T').first,
+      'had_id_front': hadIdFront ? '1' : '0'
     });
     final response = await  request.send();
     final res = await http.Response.fromStream(response);
@@ -159,6 +160,7 @@ class IdentityVerifyModel {
   static Future<IdentityVerifyModel?> getLasterModel()async{
     final res = await Api().get(path: 'api/verify/identity');
     if(res?.success ?? false){
+      getIt.get<Logger>().d(res!.data!['identity']);
       return IdentityVerifyModel.fromJson(res!.data!['identity']);
     }
     getIt.get<Logger>().d(res?.message);

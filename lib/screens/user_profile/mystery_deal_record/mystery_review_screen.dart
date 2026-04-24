@@ -126,7 +126,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
           ),
           centerTitle: true,
         ),
-        body: ScrollConfiguration(
+        body: SafeArea(child: ScrollConfiguration(
           behavior: DisableScrollGlow(),
           child: SingleChildScrollView(
             child: Padding(
@@ -626,7 +626,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

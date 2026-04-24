@@ -275,7 +275,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         centerTitle: true,
       ),
       // Dismiss popup when tap anywhere on screen other than the popup content
-      body: GestureDetector(
+      body: SafeArea(child: GestureDetector(
         onTap: () {
           if (widget.partner.description != null) {
             _controller.dismissInfoPopup();
@@ -1418,7 +1418,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 

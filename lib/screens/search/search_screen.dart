@@ -142,7 +142,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
         centerTitle: true,
       ),
-      body: Material(
+      body:SafeArea(child:  Material(
         color: Theme.of(context).scaffoldBackgroundColor,
         child: Stack(
           alignment: Alignment.center,
@@ -448,7 +448,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 

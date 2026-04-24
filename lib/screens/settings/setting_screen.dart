@@ -19,6 +19,7 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
+import '../../widgets/screen/gift_web_screen.dart';
 import '../../widgets/screen/web_screen.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 import '../user_profile/contribution/contribution_history_screen.dart';
@@ -63,7 +64,7 @@ class _SettingScreenState extends State<SettingScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           child: Column(
@@ -113,6 +114,14 @@ class _SettingScreenState extends State<SettingScreen> {
                             ],
                           ),
                         ),
+                        // 驿站礼物
+                        Divider(
+                          height: 0,
+                          color: AppColor.paragraph,
+                        ),
+                        CommonSettingTile(title: L10n.of(context)!.gift, onTap:(){
+                          pushScreen(context, GiftWebScreen());
+                        }),
                         // 我的贡献值
                         Divider(
                           height: 0,
@@ -562,48 +571,6 @@ class _SettingScreenState extends State<SettingScreen> {
                         ],
                       ),
                     ),
-                    // 关于接不接
-                    // Divider(
-                    //   height: 0,
-                    //   color: AppColor.paragraph,
-                    // ),
-                    // TextButton(
-                    //   style: TextButton.styleFrom(
-                    //     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                    //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    //     minimumSize: const Size(0, 0),
-                    //     splashFactory: NoSplash.splashFactory,
-                    //     foregroundColor: Colors.white,
-                    //   ),
-                    //   onPressed: () async {
-                    //     final res = await Api().get(path: '/api/user/aboutJBJ');
-                    //     final url = res!.data!['url'];
-                    //     if(!context.mounted)return;
-                    //     Navigator.of(context).push(
-                    //       MaterialPageRoute(
-                    //         builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.aboutJBJ,),
-                    //       ),
-                    //     );
-                    //   },
-                    //   child: Row(
-                    //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //     children: [
-                    //       Text(
-                    //         L10n.of(context)!.aboutJBJ,
-                    //         style: TextStyle(
-                    //           color: AppColor.title,
-                    //           fontSize: 14,
-                    //           fontWeight: FontWeight.w400,
-                    //         ),
-                    //       ),
-                    //       Icon(
-                    //         Icons.arrow_forward_ios_rounded,
-                    //         color: AppColor.paragraph,
-                    //         size: 16,
-                    //       )
-                    //     ],
-                    //   ),
-                    // ),
                   ],
                 ),
               ),
@@ -658,7 +625,7 @@ class _SettingScreenState extends State<SettingScreen> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

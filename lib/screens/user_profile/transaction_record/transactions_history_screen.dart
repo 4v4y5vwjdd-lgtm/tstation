@@ -196,7 +196,7 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child:  ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           child: StreamProvider<NetworkStatus>(
@@ -213,126 +213,126 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
               onlineChild: _initLoad
                   ? Container()
                   : SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.9 - 15,
-                      child: ptr.SmartRefresher(
-                        enablePullDown: true,
-                        enablePullUp: true,
-                        onRefresh: _refresh,
-                        onLoading: () {
-                          _fetch(type: selectedFilterType);
-                        },
-                        footer: customFooter(
-                          hide: !_canScroll || _transactions.isEmpty,
-                        ),
-                        controller: _refreshController,
-                        child: ListView(
-                          controller: _scrollController,
+                height: MediaQuery.of(context).size.height * 0.9 - 15,
+                child: ptr.SmartRefresher(
+                  enablePullDown: true,
+                  enablePullUp: true,
+                  onRefresh: _refresh,
+                  onLoading: () {
+                    _fetch(type: selectedFilterType);
+                  },
+                  footer: customFooter(
+                    hide: !_canScroll || _transactions.isEmpty,
+                  ),
+                  controller: _refreshController,
+                  child: ListView(
+                    controller: _scrollController,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.all(15),
+                        padding: const EdgeInsets.all(15),
+                        decoration: roundedBoxWithShadow,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              margin: const EdgeInsets.all(15),
-                              padding: const EdgeInsets.all(15),
-                              decoration: roundedBoxWithShadow,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    L10n.of(context)!.balance,
+                            Text(
+                              L10n.of(context)!.balance,
+                            ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  formatPrice2(price: _user.balance),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 18,
                                   ),
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
-                                  Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        formatPrice2(price: _user.balance),
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 18,
+                                ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        minimumSize: Size.zero,
+                                      ),
+                                      onPressed: () async {
+                                        if(_user.kyc == UserVerifyStatus.confirmed &&
+                                            _user.withdrawStatus == UserVerifyStatus.confirmed){
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                                builder: (context) => WithdrawScreen()
+                                            ),
+                                          );
+                                          return;
+                                        }else if(_user.kyc != UserVerifyStatus.confirmed){
+                                          if(_user.kyc == UserVerifyStatus.pending){
+                                            pushScreen(context, IdentityVerifyScreen());
+                                            return;
+                                          }else{
+                                            context.loaderOverlay.show();
+                                            try{
+                                              final model = await IdentityVerifyModel.getLasterModel();
+                                              if(!context.mounted)return;
+                                              if(model != null){
+                                                pushScreen(context, IdentityVerifyScreen(initialStatus: _user.kyc,model: model,));
+                                              }
+                                            }finally{
+                                              context.loaderOverlay.hide();
+                                            }
+                                            return;
+                                          }
+                                        }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
+                                          if(_user.withdrawStatus == UserVerifyStatus.pending){
+                                            pushScreen(context, BankVerifyScreen());
+                                          }else{
+                                            context.loaderOverlay.show();
+                                            try{
+                                              final res = await Future.wait([
+                                                BankVerifyModel.getModel(),
+                                                IdentityVerifyModel.getLasterModel()
+                                              ]);
+                                              final bank = res[0] as BankVerifyModel?;
+                                              final identity = res[1] as IdentityVerifyModel;
+                                              if(!context.mounted)return;
+                                              if(bank != null){
+                                                pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
+                                              }
+                                            }finally{
+                                              context.loaderOverlay.hide();
+                                            }
+                                          }
+                                        }
+
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          border: Border.all(color: AppColor.secondary),
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        child: Text(
+                                          L10n.of(context)!.withdraw,
+                                          style: TextStyle(
+                                            color: AppColor.secondary,
+                                            fontSize: 14,
+                                          ),
                                         ),
                                       ),
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          TextButton(
-                                            style: TextButton.styleFrom(
-                                              padding: EdgeInsets.zero,
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                              minimumSize: Size.zero,
-                                            ),
-                                            onPressed: () async {
-                                              if(_user.kyc == UserVerifyStatus.confirmed &&
-                                                _user.withdrawStatus == UserVerifyStatus.confirmed){
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                      builder: (context) => WithdrawScreen()
-                                                  ),
-                                                );
-                                                return;
-                                              }else if(_user.kyc != UserVerifyStatus.confirmed){
-                                                if(_user.kyc == UserVerifyStatus.pending){
-                                                  pushScreen(context, IdentityVerifyScreen());
-                                                  return;
-                                                }else{
-                                                  context.loaderOverlay.show();
-                                                  try{
-                                                    final model = await IdentityVerifyModel.getLasterModel();
-                                                    if(!context.mounted)return;
-                                                    if(model != null){
-                                                      pushScreen(context, IdentityVerifyScreen(initialStatus: _user.kyc,model: model,));
-                                                    }
-                                                  }finally{
-                                                    context.loaderOverlay.hide();
-                                                  }
-                                                  return;
-                                                }
-                                              }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
-                                                if(_user.withdrawStatus == UserVerifyStatus.pending){
-                                                  pushScreen(context, BankVerifyScreen());
-                                                }else{
-                                                  context.loaderOverlay.show();
-                                                  try{
-                                                    final res = await Future.wait([
-                                                      BankVerifyModel.getModel(),
-                                                      IdentityVerifyModel.getLasterModel()
-                                                    ]);
-                                                    final bank = res[0] as BankVerifyModel?;
-                                                    final identity = res[1] as IdentityVerifyModel;
-                                                    if(!context.mounted)return;
-                                                    if(bank != null){
-                                                      pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
-                                                    }
-                                                  }finally{
-                                                    context.loaderOverlay.hide();
-                                                  }
-                                                }
-                                              }
-
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                border: Border.all(color: AppColor.secondary),
-                                                borderRadius: BorderRadius.circular(5),
-                                              ),
-                                              child: Text(
-                                                L10n.of(context)!.withdraw,
-                                                style: TextStyle(
-                                                  color: AppColor.secondary,
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: 5,
-                                          ),
-                                          /*TextButton(
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    /*TextButton(
                                         onPressed: () {},
                                         style: TextButton.styleFrom(
                                           padding: EdgeInsets.zero,
@@ -355,188 +355,188 @@ class _TransactionsHistoryScreenState extends State<TransactionsHistoryScreen> {
                                           ),
                                         ),
                                       ),*/
-                                        ],
-                                      )
-                                    ],
+                                  ],
+                                )
+                              ],
+                            )
+                          ],
+                        ),
+                      ),
+                      Container(
+                        height: 50,
+                        margin: const EdgeInsets.fromLTRB(15, 0, 15, 5),
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            // 全部
+                            TextButton(
+                              onPressed: () {
+                                if (!filterDate && selectedFilterType == null) {
+                                  return;
+                                }
+                                setState(() {
+                                  filterDate = false;
+                                  selectedFilterType = null;
+                                  _refresh();
+                                });
+                              },
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                minimumSize: Size.zero,
+                                splashFactory: NoSplash.splashFactory,
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: !filterDate && selectedFilterType == null
+                                      ? AppColor.primary
+                                      : Colors.transparent,
+                                  border: Border.all(color: AppColor.primary),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: Text(
+                                  L10n.of(context)!.all,
+                                  style: TextStyle(
+                                    color: !filterDate && selectedFilterType == null
+                                        ? Colors.white
+                                        : AppColor.primary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            for (var type in TransactionType.values) ...[
+                              TextButton(
+                                onPressed: () async {
+                                  setState(() {
+                                    filterDate = false;
+                                    selectedFilterType = type;
+                                  });
+                                  _transactions.clear();
+                                  _isFetching = false;
+                                  _page = 1;
+                                  await _fetch(type: type);
+                                },
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  minimumSize: Size.zero,
+                                  splashFactory: NoSplash.splashFactory,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: !filterDate && type == selectedFilterType
+                                        ? AppColor.primary
+                                        : Colors.transparent,
+                                    border: Border.all(color: AppColor.primary),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: Text(
+                                    type.localizedName(),
+                                    style: TextStyle(
+                                      color: !filterDate && type == selectedFilterType
+                                          ? Colors.white
+                                          : AppColor.primary,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(
+                                width: 5,
+                              ),
+                            ],
+                            TextButton(
+                              onPressed: () {
+                                _selectDate(context, DateTime.now());
+                              },
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                minimumSize: Size.zero,
+                                splashFactory: NoSplash.splashFactory,
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: filterDate && selectedFilterType == null
+                                      ? AppColor.primary
+                                      : Colors.transparent,
+                                  border: Border.all(color: AppColor.primary),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: Text(
+                                  L10n.of(context)!.filter,
+                                  style: TextStyle(
+                                    color: filterDate && selectedFilterType == null
+                                        ? Colors.white
+                                        : AppColor.primary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_transactions.isEmpty) ...[
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.9 - 250,
+                          child: _isFetching
+                              ? const Center(
+                            child: CircularProgressIndicator(),
+                          )
+                              : const NoRecord(),
+                        ),
+                      ] else ...[
+                        for (var tran in _transactions) ...[
+                          TextButton(
+                            onPressed: () {
+                              _selectDate(context, tran[0].createTime);
+                            },
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              minimumSize: Size.zero,
+                            ),
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 15),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    tran[0].createTime.month == DateTime.now().month &&
+                                        tran[0].createTime.year == DateTime.now().year
+                                        ? L10n.of(context)!.thisMonth
+                                        : '${tran[0].createTime.month.toString().padLeft(2, '0')}/${tran[0].createTime.year}',
+                                  ),
+                                  const Icon(
+                                    Symbols.keyboard_arrow_down_rounded,
                                   )
                                 ],
                               ),
                             ),
-                            Container(
-                              height: 50,
-                              margin: const EdgeInsets.fromLTRB(15, 0, 15, 5),
-                              child: ListView(
-                                scrollDirection: Axis.horizontal,
-                                children: [
-                                  // 全部
-                                  TextButton(
-                                    onPressed: () {
-                                      if (!filterDate && selectedFilterType == null) {
-                                        return;
-                                      }
-                                      setState(() {
-                                        filterDate = false;
-                                        selectedFilterType = null;
-                                        _refresh();
-                                      });
-                                    },
-                                    style: TextButton.styleFrom(
-                                      padding: EdgeInsets.zero,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      minimumSize: Size.zero,
-                                      splashFactory: NoSplash.splashFactory,
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: !filterDate && selectedFilterType == null
-                                            ? AppColor.primary
-                                            : Colors.transparent,
-                                        border: Border.all(color: AppColor.primary),
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
-                                      child: Text(
-                                        L10n.of(context)!.all,
-                                        style: TextStyle(
-                                          color: !filterDate && selectedFilterType == null
-                                              ? Colors.white
-                                              : AppColor.primary,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    width: 5,
-                                  ),
-                                  for (var type in TransactionType.values) ...[
-                                    TextButton(
-                                      onPressed: () async {
-                                        setState(() {
-                                          filterDate = false;
-                                          selectedFilterType = type;
-                                        });
-                                        _transactions.clear();
-                                        _isFetching = false;
-                                        _page = 1;
-                                        await _fetch(type: type);
-                                      },
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        minimumSize: Size.zero,
-                                        splashFactory: NoSplash.splashFactory,
-                                      ),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: !filterDate && type == selectedFilterType
-                                              ? AppColor.primary
-                                              : Colors.transparent,
-                                          border: Border.all(color: AppColor.primary),
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        child: Text(
-                                          type.localizedName(),
-                                          style: TextStyle(
-                                            color: !filterDate && type == selectedFilterType
-                                                ? Colors.white
-                                                : AppColor.primary,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 5,
-                                    ),
-                                  ],
-                                  TextButton(
-                                    onPressed: () {
-                                      _selectDate(context, DateTime.now());
-                                    },
-                                    style: TextButton.styleFrom(
-                                      padding: EdgeInsets.zero,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      minimumSize: Size.zero,
-                                      splashFactory: NoSplash.splashFactory,
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: filterDate && selectedFilterType == null
-                                            ? AppColor.primary
-                                            : Colors.transparent,
-                                        border: Border.all(color: AppColor.primary),
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
-                                      child: Text(
-                                        L10n.of(context)!.filter,
-                                        style: TextStyle(
-                                          color: filterDate && selectedFilterType == null
-                                              ? Colors.white
-                                              : AppColor.primary,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (_transactions.isEmpty) ...[
-                              SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.9 - 250,
-                                child: _isFetching
-                                    ? const Center(
-                                        child: CircularProgressIndicator(),
-                                      )
-                                    : const NoRecord(),
-                              ),
-                            ] else ...[
-                              for (var tran in _transactions) ...[
-                                TextButton(
-                                  onPressed: () {
-                                    _selectDate(context, tran[0].createTime);
-                                  },
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    minimumSize: Size.zero,
-                                  ),
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(horizontal: 15),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          tran[0].createTime.month == DateTime.now().month &&
-                                                  tran[0].createTime.year == DateTime.now().year
-                                              ? L10n.of(context)!.thisMonth
-                                              : '${tran[0].createTime.month.toString().padLeft(2, '0')}/${tran[0].createTime.year}',
-                                        ),
-                                        const Icon(
-                                          Symbols.keyboard_arrow_down_rounded,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(
-                                  height: 10,
-                                ),
-                                RecordPerMonth(transactions: tran)
-                              ],
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          RecordPerMonth(transactions: tran)
+                        ],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
               offlineChild: Container(),
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }
