@@ -48,7 +48,7 @@ import '../deal_record/partner_post_deal_screen.dart';
 import 'cancelled_mystery_screen.dart';
 import 'mystery_finish_screen.dart';
 import 'mystery_not_complete_screen.dart';
-import 'mystery_reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import 'mystery_review_screen.dart';
 
 class WaitingMysteryScreen extends StatefulWidget {
@@ -473,7 +473,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           ),
                         ],
                         MysteryDetailsBox(
-                            order: widget.order, isOwner: !widget.isApplicant,
+                          order: widget.order, isOwner: !widget.isApplicant,
                           showBackground: false,
                         ),
                         const SizedBox(
@@ -789,17 +789,17 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         msg: L10n.of(context)!.dealerNotComplete,
         buttonText: L10n.of(context)!.goToReply,
         onDismissed: () async {
+          final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+            order: newOrder,
+            partner: newOrder.applicant!,
+            notCompleted: notComplete,
+            isOwner: true,
+            deal: deal,
+            payment: payment,
+          );
+          if (!context.mounted) return;
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => MysteryReplyScreen(
-                order: newOrder,
-                partner: newOrder.applicant!,
-                notCompleted: notComplete,
-                isOwner: true,
-                deal: deal,
-                payment: payment,
-              ),
-            ),
+            MaterialPageRoute(builder: (_) => page),
           );
         },
       );
@@ -869,16 +869,18 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         final deal = res[1] as MysteryDeal;
         final payment = res[2] as MysteryPayment?;
         if(mounted && payment != null) {
+          final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+            order: newOrder,
+            partner: deal.owner!,
+            notCompleted: notComplete,
+            isOwner: false,
+            deal: deal,
+            payment: payment,
+          );
+          if (!mounted) return;
           context.loaderOverlay.hide();
           Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (context) =>
-                  MysteryReplyScreen(order: newOrder,
-                    partner: deal.owner!,
-                    notCompleted: notComplete,
-                    isOwner: false,
-                    deal: deal,
-                    payment: payment,
-                  ))
+            MaterialPageRoute(builder: (_) => page),
           );
         }
       }finally{

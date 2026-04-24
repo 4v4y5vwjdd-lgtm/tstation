@@ -954,7 +954,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get cantComplete => 'Cannot Complete';
+  String get cantComplete => 'To be completed';
 
   @override
   String get waitForDealerConfirm => 'Waiting for dealer to confirm...';
@@ -2567,6 +2567,15 @@ class L10nEn extends L10n {
   String get juryPartyConsentDeclineMsgBuyer => 'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.';
 
   @override
+  String get juryPartyConsentTimeRemaining => 'Time to respond: ';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => 'No response before the deadline. The case was closed automatically.';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => 'This confirmation was already completed. You do not need to respond again.';
+
+  @override
   String get juryStatusRecruiting => 'Recruiting jurors';
 
   @override
@@ -2670,6 +2679,21 @@ class L10nEn extends L10n {
 
   @override
   String get juryPartyCaseAppBarTitle => 'Jury progress';
+
+  @override
+  String get juryPartyCasePendingCounterpartyTitle => 'Waiting for the other party';
+
+  @override
+  String get juryPartyCasePendingCounterpartyBody => 'A jury confirmation request was sent; the other party must accept in the app before the case can open. Pull down to refresh this page.';
+
+  @override
+  String get juryPartyCasePendingYourConsentTitle => 'Your jury confirmation is needed';
+
+  @override
+  String get juryPartyCasePendingYourConsentBody => 'The other party has requested jury intervention. Open the system notification or message center to accept or decline within the time limit. Pull down to refresh this page.';
+
+  @override
+  String get juryPartyCaseEmptyProgressBody => 'No jury progress to show yet.';
 
   @override
   String get juryPartyOpenProgressButton => 'View jury result';

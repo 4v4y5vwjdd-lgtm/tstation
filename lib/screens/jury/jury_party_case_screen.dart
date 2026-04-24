@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../l10n/l10n.dart';
+import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/common.dart';
@@ -29,6 +31,7 @@ class JuryPartyCaseScreen extends StatefulWidget {
 
 class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
   Map<String, dynamic>? _case;
+  Map<String, dynamic>? _partyRequest;
   bool _loading = true;
 
   @override
@@ -39,17 +42,25 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final Map<String, dynamic>? c;
+    Map<String, dynamic>? c;
+    Map<String, dynamic>? pr;
     if (widget.kind == 'deal') {
       c = await JuryDisputeApi.getCaseByDeal(widget.dealId!);
+      if (c == null) {
+        pr = await JuryDisputeApi.getPartyRequestByDeal(widget.dealId!, showErrorToast: false);
+      }
     } else {
       c = await JuryDisputeApi.getCaseByOrder(widget.mysteryOrderId!);
+      if (c == null) {
+        pr = await JuryDisputeApi.getPartyRequestByOrder(widget.mysteryOrderId!, showErrorToast: false);
+      }
     }
     if (!mounted) {
       return;
     }
     setState(() {
       _case = c;
+      _partyRequest = pr;
       _loading = false;
     });
   }
@@ -296,6 +307,10 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
     _case == null ? '' : (_case!['deal_title']?.toString().trim() ?? '');
     final caseNoRaw = _case == null ? null : _case!['case_no']?.toString().trim();
     final status = _case?['status'] as String?;
+    final partyConsentPending =
+        _partyRequest != null && JuryDisputeApi.isPartyRequestMapPending(_partyRequest);
+    final partyConsentIsRequester = partyConsentPending &&
+        JuryDisputeApi.isPartyConsentRequestedByUser(_partyRequest!, GetIt.instance.get<User>().id);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF0F2F5),
@@ -328,12 +343,7 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
             children: [
-              if (_case == null)
-                Text(
-                  l.noResult,
-                  style: TextStyle(color: AppColor.paragraph),
-                )
-              else ...[
+              if (_case != null) ...[
                 Text(
                   l.juryInviteCaseNo(
                     (caseNoRaw != null && caseNoRaw.isNotEmpty) ? caseNoRaw : '—',
@@ -622,6 +632,31 @@ class _JuryPartyCaseScreenState extends State<JuryPartyCaseScreen> {
                     ),
                   ),
                 ],
+              ] else if (partyConsentPending) ...[
+                Icon(Icons.hourglass_empty_outlined, size: 48, color: AppColor.primary.withOpacity(0.7)),
+                const SizedBox(height: 16),
+                Text(
+                  partyConsentIsRequester
+                      ? l.juryPartyCasePendingCounterpartyTitle
+                      : l.juryPartyCasePendingYourConsentTitle,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColor.title,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  partyConsentIsRequester
+                      ? l.juryPartyCasePendingCounterpartyBody
+                      : l.juryPartyCasePendingYourConsentBody,
+                  style: TextStyle(color: AppColor.paragraph, fontSize: 14, height: 1.45),
+                ),
+              ] else ...[
+                Text(
+                  l.juryPartyCaseEmptyProgressBody,
+                  style: TextStyle(color: AppColor.paragraph, fontSize: 14),
+                ),
               ],
             ],
           ),

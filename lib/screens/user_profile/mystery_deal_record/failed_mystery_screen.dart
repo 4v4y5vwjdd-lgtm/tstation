@@ -10,7 +10,6 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/expandable_label_body_text.dart';
 import '../../../../widgets/layout_box.dart';
-import '../../jury/jury_party_progress_entry.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
@@ -56,8 +55,6 @@ class FailedMysteryScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                if (order != null)
-                  JuryPartyProgressEntry.mystery(mysteryOrderId: order!.id),
                 LayoutBox(
                   title: L10n.of(context)!.failedOrder,
                   child: Padding(

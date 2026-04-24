@@ -19,7 +19,6 @@ import '../../../../utils/misc.dart';
 import '../../../../widgets/custom_deal_button.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/screen/order_chat_screen.dart';
-import '../../../jury/jury_party_progress_entry.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
 
@@ -106,7 +105,6 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                JuryPartyProgressEntry.deal(dealId: widget.order.id),
                 LayoutBox(
                   title: L10n.of(context)!.completedDeal,
                   subtitle: localTimezone(widget.review?.createTime) ?? '',

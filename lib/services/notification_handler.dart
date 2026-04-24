@@ -33,7 +33,7 @@ import '../screens/user_profile/deal_record/post_mystery_screen.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../screens/user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
-import '../screens/user_profile/mystery_deal_record/mystery_reply_screen.dart';
+import '../screens/jury/jury_dispute_entry.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
 import '../utils/deal.dart';
 import '../utils/dialog.dart';
@@ -140,14 +140,15 @@ class NotificationHandler{
           final deal = res[1] as MysteryDeal;
           final payment = res[2] as MysteryPayment?;
           if(payment == null) break;
-          _pushPage(MysteryReplyScreen(
-              order: order,
-              partner: order.applicant!,
-              notCompleted: notCompleted,
-              isOwner: true,
-              deal: deal,
-              payment: payment,
-          ));
+          final replyPage = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+            order: order,
+            partner: order.applicant!,
+            notCompleted: notCompleted,
+            isOwner: true,
+            deal: deal,
+            payment: payment,
+          );
+          _pushPage(replyPage);
           break;
 
         case 16:
@@ -200,98 +201,98 @@ class NotificationHandler{
     final context = _context;
     if (context == null) return;
     if (!(notification.noticeId == 9 || notification.noticeId == 13)) {
-        if (notification.order != null) {
-          context.loaderOverlay.show();
-          // check for unpublished review
-          Review? review = await Order.getReview(recipientId: _user.id!, dealId: notification.order!.id);
-          if ((notification.order?.acceptStatusId == 29 || notification.order?.statusId == 18) && !(review?.published ?? true)) {
-            Partner doer = notification.order!.finalApplicant!;
-            Partner dealer = notification.order!.owner!;
-            bool isOwner = _user.id == dealer.id;
+      if (notification.order != null) {
+        context.loaderOverlay.show();
+        // check for unpublished review
+        Review? review = await Order.getReview(recipientId: _user.id!, dealId: notification.order!.id);
+        if ((notification.order?.acceptStatusId == 29 || notification.order?.statusId == 18) && !(review?.published ?? true)) {
+          Partner doer = notification.order!.finalApplicant!;
+          Partner dealer = notification.order!.owner!;
+          bool isOwner = _user.id == dealer.id;
+          if (!context.mounted) return;
+          context.loaderOverlay.hide();
+          genericDialog(
+            context: context,
+            title: L10n.of(context)!.reviewFirst,
+            msg: L10n.of(context)!.checkAfterReview,
+            buttonText: L10n.of(context)!.goToReview,
+            onDismissed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => ReviewScreen(
+                    order: notification.order!,
+                    partner: isOwner ? doer : dealer,
+                    payment: notification.order!.payment,
+                    isOwner: isOwner,
+                  ),
+                ),
+              );
+            },
+          );
+        } else {
+          // non-review case
+          if (notification.noticeId == 6 && !applied(notification.order?.applicantsId, _user.id)) {
+            AppToast.alert(L10n.of(context)!.canceledApply);
+          }
+          if (!context.mounted) return;
+          if (notification.order?.verify == VerifyStatus.warning || notification.order?.verify == VerifyStatus.checking) {
+            await Order.getDeclinedDetails(id: notification.order!.id).then((details) {
+              context.loaderOverlay.hide();
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => ClosedDealScreen(
+                    order: notification.order!,
+                    declinedDetails: details,
+                  ),
+                ),
+              );
+            });
+          } else {
+            Widget page = await pagePresetByStatus(
+              order: notification.order!,
+              user: _user,
+              cancelId: notification.cancelId,
+              context: context,
+            );
             if (!context.mounted) return;
             context.loaderOverlay.hide();
-            genericDialog(
-              context: context,
-              title: L10n.of(context)!.reviewFirst,
-              msg: L10n.of(context)!.checkAfterReview,
-              buttonText: L10n.of(context)!.goToReview,
-              onDismissed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => ReviewScreen(
-                      order: notification.order!,
-                      partner: isOwner ? doer : dealer,
-                      payment: notification.order!.payment,
-                      isOwner: isOwner,
-                    ),
-                  ),
-                );
-              },
-            );
-          } else {
-            // non-review case
-            if (notification.noticeId == 6 && !applied(notification.order?.applicantsId, _user.id)) {
-              AppToast.alert(L10n.of(context)!.canceledApply);
-            }
-            if (!context.mounted) return;
-            if (notification.order?.verify == VerifyStatus.warning || notification.order?.verify == VerifyStatus.checking) {
-              await Order.getDeclinedDetails(id: notification.order!.id).then((details) {
-                context.loaderOverlay.hide();
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => ClosedDealScreen(
-                      order: notification.order!,
-                      declinedDetails: details,
-                    ),
-                  ),
-                );
-              });
-            } else {
-              Widget page = await pagePresetByStatus(
-                order: notification.order!,
-                user: _user,
-                cancelId: notification.cancelId,
-                context: context,
+            if (page is! Container) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => page,
+                ),
               );
-              if (!context.mounted) return;
-              context.loaderOverlay.hide();
-              if (page is! Container) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => page,
-                  ),
-                );
-              }
             }
           }
-        } else {
-          // User status case
-          context.loaderOverlay.show();
-          Map<String, dynamic> resData = await _user.fetchDeclinedDetails();
-          if (!context.mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => UserInactiveScreen(
-                details: resData['declined'],
-              ),
-            ),
-          );
-          context.loaderOverlay.hide();
         }
       } else {
-        // Go to homepage case
-        Navigator.of(context).pushAndRemoveUntil(
+        // User status case
+        context.loaderOverlay.show();
+        Map<String, dynamic> resData = await _user.fetchDeclinedDetails();
+        if (!context.mounted) return;
+        Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => const DealAppLayout(index: 0),
+            builder: (context) => UserInactiveScreen(
+              details: resData['declined'],
+            ),
           ),
-              (route) => false,
         );
+        context.loaderOverlay.hide();
       }
+    } else {
+      // Go to homepage case
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const DealAppLayout(index: 0),
+        ),
+            (route) => false,
+      );
+    }
 
-      /// To pass the updated number of notifications to bottom nav and app bar
-      _markAsRead(notification);
+    /// To pass the updated number of notifications to bottom nav and app bar
+    _markAsRead(notification);
   }
-  
+
   static void readMessage({required String? conversationUuid}) {
     if(conversationUuid == null)return;
     final queries = {

@@ -1,7 +1,9 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
+import '../../widgets/navigation.dart';
 
 /// 主張已在 reason/comment；response 僅存雙方後續文字。至少 1 條表示對方已回過一則，可顯示申請陪審入口。
 bool juryEscalationEligible({
@@ -52,14 +54,7 @@ class JuryEscalationSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                l.juryEscalationSectionHint,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: AppColor.paragraph,
-                ),
-              ),
+              _JuryEscalationHintWithFaqLink(),
               const SizedBox(height: 14),
               Center(
                 child: SizedBox(
@@ -81,6 +76,61 @@ class JuryEscalationSection extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// [juryEscalationSectionHint] 文末接上可點「陪審團說明>」，與 [JuryPartyConsentActionScreen] 同一跳轉。
+class _JuryEscalationHintWithFaqLink extends StatefulWidget {
+  @override
+  State<_JuryEscalationHintWithFaqLink> createState() =>
+      _JuryEscalationHintWithFaqLinkState();
+}
+
+class _JuryEscalationHintWithFaqLinkState extends State<_JuryEscalationHintWithFaqLink> {
+  late final TapGestureRecognizer _juryFaqLinkTap = TapGestureRecognizer()
+    ..onTap = _openJuryFaqInAppIntro;
+
+  void _openJuryFaqInAppIntro() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const DealAppLayout(
+          index: 1,
+          initialAppIntroTab: 'qa',
+          initialAppIntroRevealJuryQa: true,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _juryFaqLinkTap.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L10n.of(context)!;
+    return Text.rich(
+      TextSpan(
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.4,
+          color: AppColor.paragraph,
+        ),
+        children: [
+          TextSpan(text: l.juryEscalationSectionHint),
+          TextSpan(
+            text: l.juryPartyConsentJuryFaqLink,
+            style: TextStyle(
+              color: AppColor.error,
+              fontWeight: FontWeight.w600,
+            ),
+            recognizer: _juryFaqLinkTap,
+          ),
+        ],
+      ),
     );
   }
 }
