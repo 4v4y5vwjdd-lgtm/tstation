@@ -19,7 +19,7 @@ import '../../../widgets/layout_box.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../order/widgets/titled_form_field.dart';
 import 'do_deal_records_screen.dart';
-import 'reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
 
@@ -187,22 +187,22 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                               msg: L10n.of(context)!.dealerNotComplete,
                               buttonText: L10n.of(context)!.goToReply,
                               onDismissed: () async {
+                                final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                  order: deal,
+                                  partner: deal.owner!,
+                                  payment: deal.payment,
+                                  isOwner: false,
+                                  notCompleted: notCompleted!,
+                                );
+                                if (!context.mounted) return;
                                 Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => ReplyScreen(
-                                      order: deal,
-                                      partner: deal.owner!,
-                                      payment: deal.payment,
-                                      isOwner: false,
-                                      notCompleted: notCompleted!,
-                                    ),
-                                  ),
+                                  MaterialPageRoute(builder: (_) => page),
                                 );
                               },
                             );
                           } else if (deal.statusId == 12 || deal.statusId == 17) {
                             Cancellation? cancellation =
-                                await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
+                            await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
                             if (!context.mounted) return;
                             genericDialog(
                               context: context,

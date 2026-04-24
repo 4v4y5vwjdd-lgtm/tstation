@@ -18,9 +18,29 @@ class JuryDisputeApi {
     _kPartyConsentOpenJuryCase: true,
   };
 
-  /// [requestDealPartyConsent] / [requestMysteryPartyConsent] 在案已開時的返回值，UI 應導向 [JuryPartyCaseScreen]。
+  /// [requestDealPartyConsent] / [requestMysteryPartyConsent] 在案已開時的返回值（見 [isPartyConsentResultOpenJuryCase]）；列表/入口僅在已開案時導向 [JuryPartyCaseScreen]。
   static bool isPartyConsentResultOpenJuryCase(Map<String, dynamic>? m) =>
       m != null && m[_kPartyConsentOpenJuryCase] == true;
+
+  /// 當前用戶是否為發起「對方確認陪審」的一方（`requested_by_user_id`）。
+  static bool isPartyConsentRequestedByUser(Map<String, dynamic> pr, int? userId) {
+    if (userId == null) {
+      return false;
+    }
+    final rid = pr['requested_by_user_id'];
+    final r = rid is int ? rid : int.tryParse('$rid') ?? 0;
+
+    return r == userId;
+  }
+
+  /// 與後端 `party_request.status` 一致（例如 `pending` = 待對方確認陪審）。
+  static bool isPartyRequestMapPending(Map<String, dynamic>? m) {
+    if (m == null) {
+      return false;
+    }
+    final s = m['status']?.toString().toLowerCase().trim() ?? '';
+    return s == 'pending';
+  }
 
   static String _baseForKind(String kind) =>
       kind == 'deal' ? _dealBase : _mysteryBase;
@@ -59,9 +79,55 @@ class JuryDisputeApi {
     return Map<String, dynamic>.from(raw as Map);
   }
 
+  /// 後端僅回傳 **pending** 的請求；`party_request == null` 表示已回覆或尚無待確認。
+  /// 返回 `true` 仍有待處理；`false` 明確無待處理；`null` 請求失敗（勿鎖定 UI）。
+  static Future<bool?> getHasPendingPartyRequest({
+    required String kind,
+    int? dealId,
+    int? mysteryOrderId,
+  }) async {
+    final path = kind == 'deal'
+        ? '$_dealBase/party-consent/by-deal/$dealId'
+        : '$_mysteryBase/party-consent/by-order/$mysteryOrderId';
+    final res = await Api().get(path: path);
+    if (res == null || !res.success) {
+      return null;
+    }
+    final raw = res.data!['party_request'];
+    if (raw == null) {
+      return false;
+    }
+    if (raw is Map<String, dynamic>) {
+      return isPartyRequestMapPending(raw);
+    }
+    if (raw is Map) {
+      return isPartyRequestMapPending(Map<String, dynamic>.from(raw));
+    }
+    return true;
+  }
+
   /// `GET /api/jury/deal/party-consent/by-deal/{dealId}`
   static Future<Map<String, dynamic>?> getPartyRequestByDeal(int dealId, {bool showErrorToast = false}) async {
     final res = await Api().get(path: '$_dealBase/party-consent/by-deal/$dealId');
+    if (res == null || !res.success) {
+      if (showErrorToast) {
+        AppToast.alert(res?.message ?? '');
+      }
+      return null;
+    }
+    final raw = res.data!['party_request'];
+    if (raw == null) {
+      return null;
+    }
+    if (raw is Map<String, dynamic>) {
+      return raw;
+    }
+    return Map<String, dynamic>.from(raw as Map);
+  }
+
+  /// `GET /api/jury/mystery/party-consent/by-order/{mysteryOrderId}`
+  static Future<Map<String, dynamic>?> getPartyRequestByOrder(int mysteryOrderId, {bool showErrorToast = false}) async {
+    final res = await Api().get(path: '$_mysteryBase/party-consent/by-order/$mysteryOrderId');
     if (res == null || !res.success) {
       if (showErrorToast) {
         AppToast.alert(res?.message ?? '');
@@ -116,24 +182,6 @@ class JuryDisputeApi {
         }
       }
       AppToast.alert(msg);
-      return null;
-    }
-    final raw = res.data!['party_request'];
-    if (raw == null) {
-      return null;
-    }
-    if (raw is Map<String, dynamic>) {
-      return raw;
-    }
-    return Map<String, dynamic>.from(raw as Map);
-  }
-
-  static Future<Map<String, dynamic>?> getPartyRequestByOrder(int mysteryOrderId, {bool showErrorToast = false}) async {
-    final res = await Api().get(path: '$_mysteryBase/party-consent/by-order/$mysteryOrderId');
-    if (res == null || !res.success) {
-      if (showErrorToast) {
-        AppToast.alert(res?.message ?? '');
-      }
       return null;
     }
     final raw = res.data!['party_request'];

@@ -1899,7 +1899,7 @@ abstract class L10n {
   /// No description provided for @cantComplete.
   ///
   /// In en, this message translates to:
-  /// **'Cannot Complete'**
+  /// **'To be completed'**
   String get cantComplete;
 
   /// No description provided for @waitForDealerConfirm.
@@ -4950,6 +4950,24 @@ abstract class L10n {
   /// **'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.'**
   String get juryPartyConsentDeclineMsgBuyer;
 
+  /// Prefix before the countdown on the jury party consent (confirm) screen; same deadline as the dispute reply screen
+  ///
+  /// In en, this message translates to:
+  /// **'Time to respond: '**
+  String get juryPartyConsentTimeRemaining;
+
+  /// Shown on jury party consent screen when the response window has passed; accept/decline are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'No response before the deadline. The case was closed automatically.'**
+  String get juryPartyConsentTimeoutSettled;
+
+  /// No description provided for @juryPartyConsentAlreadyResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'This confirmation was already completed. You do not need to respond again.'**
+  String get juryPartyConsentAlreadyResolved;
+
   /// No description provided for @juryStatusRecruiting.
   ///
   /// In en, this message translates to:
@@ -5147,6 +5165,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Jury progress'**
   String get juryPartyCaseAppBarTitle;
+
+  /// No description provided for @juryPartyCasePendingCounterpartyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the other party'**
+  String get juryPartyCasePendingCounterpartyTitle;
+
+  /// No description provided for @juryPartyCasePendingCounterpartyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A jury confirmation request was sent; the other party must accept in the app before the case can open. Pull down to refresh this page.'**
+  String get juryPartyCasePendingCounterpartyBody;
+
+  /// No description provided for @juryPartyCasePendingYourConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your jury confirmation is needed'**
+  String get juryPartyCasePendingYourConsentTitle;
+
+  /// No description provided for @juryPartyCasePendingYourConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has requested jury intervention. Open the system notification or message center to accept or decline within the time limit. Pull down to refresh this page.'**
+  String get juryPartyCasePendingYourConsentBody;
+
+  /// No description provided for @juryPartyCaseEmptyProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No jury progress to show yet.'**
+  String get juryPartyCaseEmptyProgressBody;
 
   /// No description provided for @juryPartyOpenProgressButton.
   ///

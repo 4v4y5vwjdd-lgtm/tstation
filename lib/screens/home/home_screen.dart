@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../config/definition.dart';
 import '../../enums/network_status.dart';
+import '../../models/translation.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
@@ -25,6 +26,7 @@ import '../search/search_screen.dart';
 
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
+import 'widgets/home_announcement_bar.dart';
 import 'widgets/mystery_deal_page_view.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -187,6 +189,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ],
           ),
+        ),
+        HomeAnnouncementBar(
+          translation: Global.settings['home_announcement'] as Translation?,
         ),
 
         /// Deals display

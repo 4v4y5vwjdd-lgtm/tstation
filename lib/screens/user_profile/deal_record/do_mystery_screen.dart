@@ -19,7 +19,13 @@ import '../widgets/no_record.dart';
 /// 个人玩盲盒页面
 class DoMysteryScreen extends StatefulWidget {
   final int tabIndex;
-  const DoMysteryScreen({super.key, required this.tabIndex});
+  final bool refreshTargetTabOnOpen;
+
+  const DoMysteryScreen({
+    super.key,
+    required this.tabIndex,
+    this.refreshTargetTabOnOpen = false,
+  });
 
   @override
   State<DoMysteryScreen> createState() => _DoMysteryScreenState();
@@ -123,12 +129,17 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
                         behavior: DisableScrollGlow(),
                         child: TabBarView(
                           controller: _tabController,
-                          children: const [
-                            MysteryListTab(status: MysteryOrderStatus.applying),
-                            MysteryListTab(status: MysteryOrderStatus.pending), // 待支付
-                            MysteryListTab(status: MysteryOrderStatus.executing),
-                            MysteryListTab(status: MysteryOrderStatus.rate),
-                            MysteryListTab(status: MysteryOrderStatus.debatable)
+                          children: [
+                            const MysteryListTab(status: MysteryOrderStatus.applying),
+                            const MysteryListTab(status: MysteryOrderStatus.pending), // 待支付
+                            const MysteryListTab(status: MysteryOrderStatus.executing),
+                            const MysteryListTab(status: MysteryOrderStatus.rate),
+                            MysteryListTab(
+                              status: MysteryOrderStatus.debatable,
+                              extraListRefreshAfterMs: widget.refreshTargetTabOnOpen && widget.tabIndex == 4
+                                  ? 400
+                                  : null,
+                            ),
                           ],
                         ),
                       ),

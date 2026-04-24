@@ -271,7 +271,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             ),
             Text.rich(
               TextSpan(
-                text: L10n.of(context)!.platformGuide,
+                text: L10n.of(context)!.playHow,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,

@@ -22,7 +22,6 @@ import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../../widgets/layout_box.dart';
-import '../../jury/jury_party_progress_entry.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/rating_bar.dart';
 
@@ -137,7 +136,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
               padding: const EdgeInsets.all(8.0),
               child: Column(
                 children: [
-                  JuryPartyProgressEntry.deal(dealId: widget.order.id),
                   LayoutBox(
                     title: L10n.of(context)!.pRate,
                     child: Padding(

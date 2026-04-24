@@ -39,7 +39,7 @@ import '../../authentication/authentication_screen.dart';
 import '../widgets/deal_record.dart';
 import 'doer_finish_screen.dart';
 import 'partner_post_deal_screen.dart';
-import 'reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import 'review_screen.dart';
 
 /// For status: 14 (dealer waiting), 22 (doer doing), 23 (doer waiting confirmation) -- processing deal
@@ -88,19 +88,79 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
   Timer? _timeoutTimer;
 
   final GlobalKey<OrderMeetupSectionState> _meetupKey =
-      GlobalKey<OrderMeetupSectionState>();
+  GlobalKey<OrderMeetupSectionState>();
 
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
     List<PopupMenuEntry<dynamic>> buttons = widget.enableReminder
         ? [
+      PopupMenuItem(
+        value: 0,
+        onTap: _handleReminder,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Text(
+              L10n.of(context)!.remindConfirm,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ]
+        : [
+      if (widget.isOwner) ...[
+        if (widget.order.acceptStatusId == 22) ...[
+          PopupMenuItem(
+            value: 0,
+            onTap: () {
+              dealDisputeDialog(
+                context: context,
+                order: widget.order,
+                partner: widget.partner,
+                isOwner: widget.isOwner,
+                notComplete: true,
+              );
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  L10n.of(context)!.notComplete,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(
+            height: 0,
+          ),
+        ] else ...[
+          if (!_isLocked || _isTimeout) ...[
             PopupMenuItem(
-              value: 0,
-              onTap: _handleReminder,
+              value: 1,
+              onTap: () async {
+                final canCancel = await _cancelAction();
+                if (!canCancel) return;
+                if (!mounted) return;
+                dealDisputeDialog(
+                  context: context,
+                  order: widget.order,
+                  partner: widget.partner,
+                  isOwner: widget.isOwner,
+                  notComplete: false,
+                );
+              },
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Text(
-                    L10n.of(context)!.remindConfirm,
+                    L10n.of(context)!.proposeCancelDeal,
                     style: const TextStyle(
                       color: Colors.black,
                       fontSize: 13,
@@ -109,118 +169,58 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                 ],
               ),
             ),
+            const PopupMenuDivider(
+              height: 0,
+            ),
           ]
-        : [
-            if (widget.isOwner) ...[
-              if (widget.order.acceptStatusId == 22) ...[
-                PopupMenuItem(
-                  value: 0,
-                  onTap: () {
-                    dealDisputeDialog(
-                      context: context,
-                      order: widget.order,
-                      partner: widget.partner,
-                      isOwner: widget.isOwner,
-                      notComplete: true,
-                    );
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        L10n.of(context)!.notComplete,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const PopupMenuDivider(
-                  height: 0,
-                ),
-              ] else ...[
-                if (!_isLocked || _isTimeout) ...[
-                  PopupMenuItem(
-                    value: 1,
-                    onTap: () async {
-                      final canCancel = await _cancelAction();
-                      if (!canCancel) return;
-                      if (!mounted) return;
-                      dealDisputeDialog(
-                        context: context,
-                        order: widget.order,
-                        partner: widget.partner,
-                        isOwner: widget.isOwner,
-                        notComplete: false,
-                      );
-                    },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Text(
-                          L10n.of(context)!.proposeCancelDeal,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(
-                    height: 0,
-                  ),
-                ]
-              ],
-            ],
-            if (_isVerify || _isTimeout) ...[
-              PopupMenuItem(
-                value: 2,
-                onTap: widget.isOwner
-                    ? () async {
-                        await _handleFinished();
-                      }
+        ],
+      ],
+      if (_isVerify || _isTimeout) ...[
+        PopupMenuItem(
+          value: 2,
+          onTap: widget.isOwner
+              ? () async {
+            await _handleFinished();
+          }
+              : countdownEnded
+              ? () async {
+            final canCompleted = await _completedAction();
+            if (!canCompleted) return;
+            if (!context.mounted) return;
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) =>
+                    DoerFinishScreen(id: widget.order.id),
+              ),
+            );
+          }
+              : null,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                widget.isOwner
+                    ? L10n.of(context)!.done
                     : countdownEnded
-                        ? () async {
-                            final canCompleted = await _completedAction();
-                            if (!canCompleted) return;
-                            if (!context.mounted) return;
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    DoerFinishScreen(id: widget.order.id),
-                              ),
-                            );
-                          }
-                        : null,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.isOwner
-                          ? L10n.of(context)!.done
-                          : countdownEnded
-                              ? L10n.of(context)!.completeDeal
-                              : L10n.of(context)!.cantComplete,
-                      style: TextStyle(
-                        color: widget.isOwner
-                            ? Colors.black
-                            : countdownEnded
-                                ? Colors.black
-                                : AppColor.paragraph.withOpacity(0.3),
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
+                    ? L10n.of(context)!.completeDeal
+                    : L10n.of(context)!.cantComplete,
+                style: TextStyle(
+                  color: widget.isOwner
+                      ? Colors.black
+                      : countdownEnded
+                      ? Colors.black
+                      : AppColor.paragraph.withOpacity(0.3),
+                  fontSize: 13,
                 ),
               ),
-              const PopupMenuDivider(
-                height: 0,
-              ),
-            ]
-          ];
+            ],
+          ),
+        ),
+        const PopupMenuDivider(
+          height: 0,
+        ),
+      ]
+    ];
     buttons.add(PopupMenuItem(
       value: 3,
       onTap: () async {
@@ -276,12 +276,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
       context.loaderOverlay.hide();
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => OrderChatScreen(
-                conversationUuid: conversation?.uuid,
-                type: OrderType.deal,
-                dealId: widget.order.id,
-                partner: widget.partner,
-                isOwner: widget.isOwner,
-              )));
+            conversationUuid: conversation?.uuid,
+            type: OrderType.deal,
+            dealId: widget.order.id,
+            partner: widget.partner,
+            isOwner: widget.isOwner,
+          )));
     }
   }
 
@@ -364,7 +364,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                                       ),
                                       Text(
                                         localTimezone(
-                                                widget.order.completeTime) ??
+                                            widget.order.completeTime) ??
                                             '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
@@ -381,7 +381,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                                       children: [
                                         TextSpan(
                                           text:
-                                              '${L10n.of(context)!.detailComment}: ',
+                                          '${L10n.of(context)!.detailComment}: ',
                                           style: TextStyle(
                                             color: AppColor.title,
                                             fontSize: 14,
@@ -418,62 +418,62 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                                           PageRouteBuilder(
                                             opaque: false,
                                             barrierColor:
-                                                Colors.black.withOpacity(0.7),
+                                            Colors.black.withOpacity(0.7),
                                             pageBuilder: (context, animation,
-                                                    secondaryAnimation) =>
+                                                secondaryAnimation) =>
                                                 Stack(
-                                              children: [
-                                                PhotoView.customChild(
-                                                    backgroundDecoration:
+                                                  children: [
+                                                    PhotoView.customChild(
+                                                        backgroundDecoration:
                                                         const BoxDecoration(
                                                             color: Colors
                                                                 .transparent),
-                                                    minScale: 0.7,
-                                                    maxScale: 3.5,
-                                                    child: Stack(
-                                                      children: [
-                                                        GestureDetector(
-                                                          onTap: () =>
-                                                              Navigator.of(
+                                                        minScale: 0.7,
+                                                        maxScale: 3.5,
+                                                        child: Stack(
+                                                          children: [
+                                                            GestureDetector(
+                                                              onTap: () =>
+                                                                  Navigator.of(
                                                                       context)
-                                                                  .pop(),
-                                                          child: Container(
-                                                              color: Colors
-                                                                  .transparent),
-                                                        ),
-                                                        Center(
-                                                          child: appImage(
-                                                            widget.order.evident
-                                                                .toString(),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    )),
-                                                Positioned(
-                                                  top: 20,
-                                                  right: 10,
-                                                  child: TextButton(
-                                                      onPressed: () {
-                                                        Navigator.of(context)
-                                                            .pop();
-                                                      },
-                                                      style:
+                                                                      .pop(),
+                                                              child: Container(
+                                                                  color: Colors
+                                                                      .transparent),
+                                                            ),
+                                                            Center(
+                                                              child: appImage(
+                                                                widget.order.evident
+                                                                    .toString(),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        )),
+                                                    Positioned(
+                                                      top: 20,
+                                                      right: 10,
+                                                      child: TextButton(
+                                                          onPressed: () {
+                                                            Navigator.of(context)
+                                                                .pop();
+                                                          },
+                                                          style:
                                                           TextButton.styleFrom(
-                                                        tapTargetSize:
+                                                            tapTargetSize:
                                                             MaterialTapTargetSize
                                                                 .shrinkWrap,
-                                                        minimumSize:
+                                                            minimumSize:
                                                             const Size(0, 0),
-                                                      ),
-                                                      child: SafeArea(
-                                                        child: const Icon(
-                                                          Icons.close,
-                                                          color: Colors.white,
-                                                        ),
-                                                      )),
-                                                )
-                                              ],
-                                            ),
+                                                          ),
+                                                          child: SafeArea(
+                                                            child: const Icon(
+                                                              Icons.close,
+                                                              color: Colors.white,
+                                                            ),
+                                                          )),
+                                                    )
+                                                  ],
+                                                ),
                                           ),
                                         );
                                       },
@@ -539,17 +539,17 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
                             },
                             onOrderCompleted: countdownEnded
                                 ? () async {
-                                    final canCompleted =
-                                        await _completedAction();
-                                    if (!canCompleted) return;
-                                    if (!context.mounted) return;
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => DoerFinishScreen(
-                                            id: widget.order.id),
-                                      ),
-                                    );
-                                  }
+                              final canCompleted =
+                              await _completedAction();
+                              if (!canCompleted) return;
+                              if (!context.mounted) return;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => DoerFinishScreen(
+                                      id: widget.order.id),
+                                ),
+                              );
+                            }
                                 : null,
                             onTimeArrived: (isTimeArrived){
                               setState(() {
@@ -585,16 +585,16 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
         rightBtnText = _meetingSchedule == null
             ? L10n.of(context)!.setMeetingTime
             :( _meetingSchedule!.modificationRemaining > 0)
-                ? L10n.of(context)!.modifyCancelMeeting
-                : L10n.of(context)!.cancelMeeting;
+            ? L10n.of(context)!.modifyCancelMeeting
+            : L10n.of(context)!.cancelMeeting;
         rightBtnAction = !_isTimeArrived && !_isLocked
             ?(_meetingSchedule!= null &&_meetingSchedule!.modificationRemaining <= 0 && _meetingSchedule!.cancelBy == _meetingSchedule!.userId) ? null :  () async {
-                if (_meetingSchedule!.modificationRemaining > 0) {
-                  await _meetupKey.currentState?.showDateTimePicker(context);
-                } else {
-                  await _meetupKey.currentState?.handleCancel(widget.isOwner);
-                }
-              }
+          if (_meetingSchedule!.modificationRemaining > 0) {
+            await _meetupKey.currentState?.showDateTimePicker(context);
+          } else {
+            await _meetupKey.currentState?.handleCancel(widget.isOwner);
+          }
+        }
             : null;
       } else {
         rightBtnText = L10n.of(context)!.cancelMeeting;
@@ -619,75 +619,75 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     }
 
     return Column(mainAxisSize: MainAxisSize.min,
-    children: [
-      if(_isTimeArrived)
-      Container(
-        width: double.infinity,
-        color: Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          L10n.of(context)!.meetupAutoRestoreTip(formatDuration(context, _timeoutMins)),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColor.paragraph,
-            fontSize: 12,
-          ),
-        ),
-      ),
-      Container(
-        padding: EdgeInsets.fromLTRB(
-            16, 10, 16, MediaQuery.of(context).padding.bottom + 10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, -2))
-          ],
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: CustomDealButton(
-                text: leftBtnText,
-                onPressed: leftBtnAction,
-                color:
-                leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
-                isOutlined: false,
-                height: 40,
-                fontSize: 14,
+      children: [
+        if(_isTimeArrived)
+          Container(
+            width: double.infinity,
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              L10n.of(context)!.meetupAutoRestoreTip(formatDuration(context, _timeoutMins)),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColor.paragraph,
+                fontSize: 12,
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
+          ),
+        Container(
+          padding: EdgeInsets.fromLTRB(
+              16, 10, 16, MediaQuery.of(context).padding.bottom + 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2))
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
                 flex: 2,
                 child: CustomDealButton(
-                  text: L10n.of(context)!.contact,
-                  onPressed: () => _toChat(),
-                  color: AppColor.primary,
+                  text: leftBtnText,
+                  onPressed: leftBtnAction,
+                  color:
+                  leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
                   isOutlined: false,
                   height: 40,
                   fontSize: 14,
-                )),
-            const SizedBox(width: 8),
-            Expanded(
-                flex: 3,
-                child: CustomDealButton(
-                  text: rightBtnText,
-                  onPressed: rightBtnAction,
-                  color: rightBtnAction != null
-                      ? AppColor.secondary
-                      : AppColor.paragraph,
-                  isOutlined: false,
-                  height: 40,
-                  fontSize: 14,
-                )),
-          ],
-        ),
-      )
-    ],);
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                  flex: 2,
+                  child: CustomDealButton(
+                    text: L10n.of(context)!.contact,
+                    onPressed: () => _toChat(),
+                    color: AppColor.primary,
+                    isOutlined: false,
+                    height: 40,
+                    fontSize: 14,
+                  )),
+              const SizedBox(width: 8),
+              Expanded(
+                  flex: 3,
+                  child: CustomDealButton(
+                    text: rightBtnText,
+                    onPressed: rightBtnAction,
+                    color: rightBtnAction != null
+                        ? AppColor.secondary
+                        : AppColor.paragraph,
+                    isOutlined: false,
+                    height: 40,
+                    fontSize: 14,
+                  )),
+            ],
+          ),
+        )
+      ],);
   }
 
   Future<void> _handleCancelOrder() async {
@@ -698,12 +698,12 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
       if (!mounted) return;
       // 提出取消
       dealDisputeDialog(
-      context: context,
-      order: widget.order,
-      partner: widget.partner,
-      isOwner: widget.isOwner,
-      notComplete: false,
-    );
+        context: context,
+        order: widget.order,
+        partner: widget.partner,
+        isOwner: widget.isOwner,
+        notComplete: false,
+      );
     }else{
       // 未完成
       if(widget.isOwner){
@@ -719,11 +719,11 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
         if (!canCancel) return;
         if (!mounted) return;
         dealDisputeDialog(
-            context: context,
-            order: widget.order,
-            partner: widget.partner,
-            isOwner: widget.isOwner,
-            notComplete: false,
+          context: context,
+          order: widget.order,
+          partner: widget.partner,
+          isOwner: widget.isOwner,
+          notComplete: false,
         );
       }
     }
@@ -752,16 +752,16 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
             msg: L10n.of(context)!.dealerNotComplete,
             buttonText: L10n.of(context)!.goToReply,
             onDismissed: () async {
+              final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                order: deal,
+                partner: deal.owner!,
+                payment: deal.payment,
+                isOwner: false,
+                notCompleted: notCompleted!,
+              );
+              if (!context.mounted) return;
               Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (context) => ReplyScreen(
-                    order: deal,
-                    partner: deal.owner!,
-                    payment: deal.payment,
-                    isOwner: false,
-                    notCompleted: notCompleted!,
-                  ),
-                ),
+                MaterialPageRoute(builder: (_) => page),
               );
             },
           );
@@ -864,7 +864,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     if (_meetingSchedule!.status == MeetingStatus.confirmed) return true;
     if (_meetingSchedule!.status == MeetingStatus.pending) {
       final lockStart =
-          _meetingSchedule!.meetingTime.subtract(Duration(minutes: _lockMins));
+      _meetingSchedule!.meetingTime.subtract(Duration(minutes: _lockMins));
       return DateTime.now().isAfter(lockStart);
     }
     return false;
@@ -875,7 +875,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     if (schedule.status == MeetingStatus.cancelled) return true;
     if (schedule.confirmAt == null) {
       final lockStart =
-          schedule.meetingTime.subtract(Duration(minutes: _lockMins));
+      schedule.meetingTime.subtract(Duration(minutes: _lockMins));
       final timeout = schedule.meetingTime.add(Duration(minutes: _timeoutMins));
       final now = DateTime.now();
       return !now.isAfter(lockStart) || now.isAfter(timeout);

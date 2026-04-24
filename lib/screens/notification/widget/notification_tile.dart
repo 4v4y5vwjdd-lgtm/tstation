@@ -33,7 +33,7 @@ import '../../user_profile/deal_record/post_mystery_screen.dart';
 import '../../user_profile/deal_record/review_screen.dart';
 import '../../user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../../user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
-import '../../user_profile/mystery_deal_record/mystery_reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../../user_profile/user_inactive_screen.dart';
 
 class NotificationTile extends StatefulWidget {
@@ -171,18 +171,18 @@ class _NotificationTileState extends State<NotificationTile> {
             switch(noticeId){
               case 1:
               // 有新的接单者
-              _pushPage(PostMysteryScreen(tabIndex: 1));
-              break;
+                _pushPage(PostMysteryScreen(tabIndex: 1));
+                break;
               case 2:
-                // 选中待支付
+              // 选中待支付
                 _pushPage(DoMysteryScreen(tabIndex: 1));
                 break;
               case 3:
-                // 任务完成待确认
+              // 任务完成待确认
                 _pushPage(DoMysteryScreen(tabIndex: 2));
                 break;
               case 4:
-                // 任务完成待评价
+              // 任务完成待评价
                 _pushPage(PostMysteryScreen(tabIndex: 3));
                 break;
               case 5:
@@ -191,7 +191,7 @@ class _NotificationTileState extends State<NotificationTile> {
                 _pushPage(page);
               case 7:
               case 8:
-                // 接单者取消任务
+              // 接单者取消任务
                 final res = await Future.wait([
                   MysteryPayment.fetchPaymentDetails(orderId: order!.id),
                   Cancellation.fetchByOrderId(orderId: order.id)
@@ -208,10 +208,10 @@ class _NotificationTileState extends State<NotificationTile> {
                 // 发单者取消任务
                 break;
               case 11:
-                // 任务提醒
-              _pushPage(DoMysteryScreen(tabIndex: 2));
+              // 任务提醒
+                _pushPage(DoMysteryScreen(tabIndex: 2));
                 break;
-                //未完成待回应
+            //未完成待回应
               case 10:
               case 12:
 
@@ -223,15 +223,17 @@ class _NotificationTileState extends State<NotificationTile> {
 
                 final notCompleted = res[0] as MysteryNotComplete;
                 final deal = res[1] as MysteryDeal;
-                final payment = res[2] as MysteryPayment;
-                _pushPage(MysteryReplyScreen(
-                    order: order,
-                    partner: order.applicant!,
-                    notCompleted: notCompleted,
-                    isOwner: true,
-                    deal: deal,
-                    payment: payment,
-                ));
+                final payment = res[2] as MysteryPayment?;
+                if (payment == null) break;
+                final replyPage = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+                  order: order,
+                  partner: order.applicant!,
+                  notCompleted: notCompleted,
+                  isOwner: true,
+                  deal: deal,
+                  payment: payment,
+                );
+                _pushPage(replyPage);
                 break;
 
               case 16:
@@ -241,13 +243,13 @@ class _NotificationTileState extends State<NotificationTile> {
             widget.onRead?.call(
               order != null
                   ? await DealNotification.read(
-                dealId: notification.order!.id,
-                noticeId: notification.noticeId,
-                mystery: true
+                  dealId: notification.order!.id,
+                  noticeId: notification.noticeId,
+                  mystery: true
               )
                   : await DealNotification.read(
-                id: notification.id,
-                mystery: true
+                  id: notification.id,
+                  mystery: true
               ),
             );
             notification.readAt = DateTime.now();

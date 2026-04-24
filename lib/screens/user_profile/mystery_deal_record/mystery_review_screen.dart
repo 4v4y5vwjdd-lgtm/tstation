@@ -22,7 +22,6 @@ import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/mystery_details_box.dart';
-import '../../jury/jury_party_progress_entry.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
@@ -133,7 +132,6 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
               padding: const EdgeInsets.all(8.0),
               child: Column(
                 children: [
-                  JuryPartyProgressEntry.mystery(mysteryOrderId: widget.order.id),
                   LayoutBox(
                     title: L10n.of(context)!.pRate,
                     child: Padding(

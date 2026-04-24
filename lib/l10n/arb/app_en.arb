@@ -314,7 +314,7 @@
   "toBeAccepted": "To Be Accepted",
   "remindConfirm": "Remind Dealer",
   "waitForRespond": "Waiting for {by}'s reply...",
-  "cantComplete": "Cannot Complete",
+  "cantComplete": "To be completed",
   "waitForDealerConfirm": "Waiting for dealer to confirm...",
   "dealerNotConfirmTip": "If dealer does not confirm within 3 days, the system will automatically confirm that the deal has been completed.",
   "waitingReply": "Waiting for reply...",
@@ -885,6 +885,15 @@
   "juryPartyConsentDeclineDialogTitle": "Decline jury involvement?",
   "juryPartyConsentDeclineMsgDoer": "by declining jury involvement you treat this order as not completed and you will not receive payment.",
   "juryPartyConsentDeclineMsgBuyer": "by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.",
+  "juryPartyConsentTimeRemaining": "Time to respond: ",
+  "@juryPartyConsentTimeRemaining": {
+    "description": "Prefix before the countdown on the jury party consent (confirm) screen; same deadline as the dispute reply screen"
+  },
+  "juryPartyConsentTimeoutSettled": "No response before the deadline. The case was closed automatically.",
+  "juryPartyConsentAlreadyResolved": "This confirmation was already completed. You do not need to respond again.",
+  "@juryPartyConsentTimeoutSettled": {
+    "description": "Shown on jury party consent screen when the response window has passed; accept/decline are hidden"
+  },
   "juryStatusRecruiting": "Recruiting jurors",
   "juryStatusVoting": "Voting in progress",
   "juryStatusClosed": "Closed",
@@ -939,6 +948,11 @@
   "juryVoteReasonTooLong": "Reason must be at most 100 characters",
   "juryCaseTitle": "Jury case",
   "juryPartyCaseAppBarTitle": "Jury progress",
+  "juryPartyCasePendingCounterpartyTitle": "Waiting for the other party",
+  "juryPartyCasePendingCounterpartyBody": "A jury confirmation request was sent; the other party must accept in the app before the case can open. Pull down to refresh this page.",
+  "juryPartyCasePendingYourConsentTitle": "Your jury confirmation is needed",
+  "juryPartyCasePendingYourConsentBody": "The other party has requested jury intervention. Open the system notification or message center to accept or decline within the time limit. Pull down to refresh this page.",
+  "juryPartyCaseEmptyProgressBody": "No jury progress to show yet.",
   "juryPartyOpenProgressButton": "View jury result",
   "juryPartyCaseMetricJurorsCaption": "Juror recruitment",
   "juryPartyCaseMetricVotesCaption": "Voting progress",

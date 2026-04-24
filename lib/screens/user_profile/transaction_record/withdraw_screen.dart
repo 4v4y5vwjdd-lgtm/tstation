@@ -85,212 +85,212 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
           ),
           centerTitle: true,
         ),
-      body: SafeArea(child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(L10n.of(context)!.myWallet, style: TextStyle(color: AppColor.paragraph, fontSize: 18)),
-              const SizedBox(height: 8),
-              Text(
-                formatPrice2(price: walletInfo!.balance),
-                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-              ),
+        body: SafeArea(child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(L10n.of(context)!.myWallet, style: TextStyle(color: AppColor.paragraph, fontSize: 18)),
+                const SizedBox(height: 8),
+                Text(
+                  formatPrice2(price: walletInfo!.balance),
+                  style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                ),
 
-              const SizedBox(height: 24),
-              Form(
-                key: _formKey,
-                child: TextFormField(
-                  controller: _amountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(
-                      RegExp(r'^\d*\.?\d{0,2}$'),
+                const SizedBox(height: 24),
+                Form(
+                  key: _formKey,
+                  child: TextFormField(
+                    controller: _amountController,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d*\.?\d{0,2}$'),
+                      ),
+                    ],
+
+                    decoration:  InputDecoration(
+                      labelText: L10n.of(context)!.withdrawAmountTip,
+                      border: OutlineInputBorder(),
                     ),
-                  ],
+                    onChanged: calculateSettlementAmount,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return L10n.of(context)!.withdrawAmountTip2;
+                      }
 
-                  decoration:  InputDecoration(
-                    labelText: L10n.of(context)!.withdrawAmountTip,
-                    border: OutlineInputBorder(),
+                      final amount = double.tryParse(value);
+                      if (amount == null) {
+                        return L10n.of(context)!.validAmountTip;
+                      }
+
+                      if (amount <= 0) {
+                        return L10n.of(context)!.minAmountTip;
+                      }
+
+                      if (amount > walletInfo!.balance) {
+                        return L10n.of(context)!.noBalanceTip;
+                      }
+                      double result = amount - walletInfo!.withdrawFee;
+                      if(result < minWithdraw){
+                        return L10n.of(context)!.minBalanceTip(minWithdraw);
+                      }
+
+                      return null;
+                    },
+                    autovalidateMode: _autoValidateMode,
                   ),
-                  onChanged: calculateSettlementAmount,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return L10n.of(context)!.withdrawAmountTip2;
-                    }
-
-                    final amount = double.tryParse(value);
-                    if (amount == null) {
-                      return L10n.of(context)!.validAmountTip;
-                    }
-
-                    if (amount <= 0) {
-                      return L10n.of(context)!.minAmountTip;
-                    }
-
-                    if (amount > walletInfo!.balance) {
-                      return L10n.of(context)!.noBalanceTip;
-                    }
-                    double result = amount - walletInfo!.withdrawFee;
-                    if(result < minWithdraw){
-                      return L10n.of(context)!.minBalanceTip(minWithdraw);
-                    }
-
-                    return null;
-                  },
-                  autovalidateMode: _autoValidateMode,
                 ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(8)),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                         Text(L10n.of(context)!.withdrawFee),
-                        Text(formatPrice2(price: walletInfo!.withdrawFee)),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Divider(height: 8,),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                         Text(L10n.of(context)!.finalAmount, style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text(formatPrice2(price: settlementAmount),
-                            style: const TextStyle(fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ],
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(8)),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(L10n.of(context)!.withdrawFee),
+                          Text(formatPrice2(price: walletInfo!.withdrawFee)),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Divider(height: 8,),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(L10n.of(context)!.finalAmount, style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text(formatPrice2(price: settlementAmount),
+                              style: const TextStyle(fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              /*Text(
+                const SizedBox(height: 24),
+                /*Text(
                 L10n.of(context)!.bankAndAccount(walletInfo!.bankTail, walletInfo!.bankName),
                 style: const TextStyle(fontSize: 16),
               ),*/
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: _isSumbitting ? null : ()async {
-                    // TODO: 提现逻辑
-                    if(!_formKey.currentState!.validate()){
-                      if(_autoValidateMode != AutovalidateMode.onUserInteraction){
-                        _autoValidateMode = AutovalidateMode.onUserInteraction;
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: _isSumbitting ? null : ()async {
+                      // TODO: 提现逻辑
+                      if(!_formKey.currentState!.validate()){
+                        if(_autoValidateMode != AutovalidateMode.onUserInteraction){
+                          _autoValidateMode = AutovalidateMode.onUserInteraction;
+                        }
+                        return;
                       }
-                      return;
-                    }
-                    setState(() {
-                      _isSumbitting = true;
-                    });
-                    context.loaderOverlay.show();
-                    try{
-                      final res = await Api().post(path: '/api/verify/withdraw', payload: {
-                        'amount': double.parse(_amountController.text)
-                      });
-                      if(res?.success ?? false){
-                        if(!context.mounted)return;
-                        AppToast.success(L10n.of(context)!.withdrawSuccess);
-                        await GetIt.instance.get<User>().fetchUserData(context);
-                        if(!context.mounted)return;
-                          Navigator.of(context).pop();
-                      }
-                    }catch(e){
-                      GetIt.instance.get<Logger>().e(e.toString(), error: e);
-                    }finally{
                       setState(() {
-                        _isSumbitting = false;
+                        _isSumbitting = true;
                       });
-                      if(context.mounted)context.loaderOverlay.hide();
-                    }
-                  },
-                  child:  Text(L10n.of(context)!.confirmWithdraw),
+                      context.loaderOverlay.show();
+                      try{
+                        final res = await Api().post(path: '/api/verify/withdraw', payload: {
+                          'amount': double.parse(_amountController.text)
+                        });
+                        if(res?.success ?? false){
+                          if(!context.mounted)return;
+                          AppToast.success(L10n.of(context)!.withdrawSuccess);
+                          await GetIt.instance.get<User>().fetchUserData(context);
+                          if(!context.mounted)return;
+                          Navigator.of(context).pop();
+                        }
+                      }catch(e){
+                        GetIt.instance.get<Logger>().e(e.toString(), error: e);
+                      }finally{
+                        setState(() {
+                          _isSumbitting = false;
+                        });
+                        if(context.mounted)context.loaderOverlay.hide();
+                      }
+                    },
+                    child:  Text(L10n.of(context)!.confirmWithdraw),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerLeft,
-                child:  FutureBuilder<Map<PageComponent, Translation>?>(
-                future: future,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const SizedBox(
-                      height: 20,
-                      child: Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    );
-                  }
-
-                  if (snapshot.hasError) {
-                    return  Text(
-                      L10n.of(context)!.failedDeal2,
-                      style: TextStyle(color: Colors.red, fontSize: 12),
-                    );
-                  }
-
-                  final content = snapshot.data;
-
-                  List<String> items = [];
-                  if(content != null){
-
-                    final title = content[PageComponent.title]?.get(AppLocalization.getCurrentLocale(context)) ?? '';
-                    final detailRaw = content[PageComponent.details]?.get(AppLocalization.getCurrentLocale(context)) ?? '';
-                    try {
-                      final decoded = jsonDecode(detailRaw);
-                      items = List<String>.from(decoded['items'] ?? []);
-                    } catch (e) {
-                      debugPrint('解析失败: $e');
-                    }
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        /// 标题
-                        Text(
-                          title,
-                          style:  TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColor.secondary,
+                const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child:  FutureBuilder<Map<PageComponent, Translation>?>(
+                    future: future,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const SizedBox(
+                          height: 20,
+                          child: Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           ),
-                        ),
+                        );
+                      }
 
-                        const SizedBox(height: 6),
+                      if (snapshot.hasError) {
+                        return  Text(
+                          L10n.of(context)!.failedDeal2,
+                          style: TextStyle(color: Colors.red, fontSize: 12),
+                        );
+                      }
 
-                        /// 列表
-                        ...items.map(
-                              (e) => Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              e,
+                      final content = snapshot.data;
+
+                      List<String> items = [];
+                      if(content != null){
+
+                        final title = content[PageComponent.title]?.get(AppLocalization.getCurrentLocale(context)) ?? '';
+                        final detailRaw = content[PageComponent.details]?.get(AppLocalization.getCurrentLocale(context)) ?? '';
+                        try {
+                          final decoded = jsonDecode(detailRaw);
+                          items = List<String>.from(decoded['items'] ?? []);
+                        } catch (e) {
+                          debugPrint('解析失败: $e');
+                        }
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            /// 标题
+                            Text(
+                              title,
                               style:  TextStyle(
-                                fontSize: 12,
-                                color: AppColor.paragraph,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: AppColor.secondary,
                               ),
                             ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }else{
-                    return SizedBox();
-                  }
 
-                },
-              ),)
-            ],
+                            const SizedBox(height: 6),
+
+                            /// 列表
+                            ...items.map(
+                                  (e) => Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text(
+                                  e,
+                                  style:  TextStyle(
+                                    fontSize: 12,
+                                    color: AppColor.paragraph,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }else{
+                        return SizedBox();
+                      }
+
+                    },
+                  ),)
+              ],
+            ),
           ),
-        ),
-      ))
+        ))
     );
   }
 

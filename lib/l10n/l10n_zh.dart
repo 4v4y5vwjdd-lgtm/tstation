@@ -947,7 +947,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get cantComplete => '尚未能完成';
+  String get cantComplete => '待完成';
 
   @override
   String get waitForDealerConfirm => '等待发者确认...';
@@ -2548,6 +2548,15 @@ class L10nZh extends L10n {
   String get juryPartyConsentDeclineMsgBuyer => '您不接受陪审团介入，视为该订单已完成，您将会支付对应金额。';
 
   @override
+  String get juryPartyConsentTimeRemaining => '回应期限：';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => '超时未回应，已自动结案';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => '此确认已处理，无需再次回应。';
+
+  @override
   String get juryStatusRecruiting => '招募陪审员中';
 
   @override
@@ -2651,6 +2660,21 @@ class L10nZh extends L10n {
 
   @override
   String get juryPartyCaseAppBarTitle => '陪审进度';
+
+  @override
+  String get juryPartyCasePendingCounterpartyTitle => '等待对方确认';
+
+  @override
+  String get juryPartyCasePendingCounterpartyBody => '已发起陪审介入确认，对方需在 App 内同意后方可进入招募与投票。您可下拉刷新本页状态。';
+
+  @override
+  String get juryPartyCasePendingYourConsentTitle => '请您确认陪审';
+
+  @override
+  String get juryPartyCasePendingYourConsentBody => '对方已发起陪审介入确认，请您通过系统通知或「消息」打开相关提醒，在期限内选择「同意」或「不接受」。您可下拉刷新本页状态。';
+
+  @override
+  String get juryPartyCaseEmptyProgressBody => '暂无陪审进度';
 
   @override
   String get juryPartyOpenProgressButton => '查看陪审结果';
@@ -3906,7 +3930,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get cantComplete => '尚未能完成';
+  String get cantComplete => '待完成';
 
   @override
   String get waitForDealerConfirm => '等待發者確認...';
@@ -5507,6 +5531,15 @@ class L10nZhHk extends L10nZh {
   String get juryPartyConsentDeclineMsgBuyer => '您不接受陪審團介入，視為該訂單已完成，您將會支付對應金額。';
 
   @override
+  String get juryPartyConsentTimeRemaining => '回應期限：';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => '超時未回應，已自動結案';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => '此確認已處理，無需再次回應。';
+
+  @override
   String get juryStatusRecruiting => '招募陪審員中';
 
   @override
@@ -5610,6 +5643,21 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get juryPartyCaseAppBarTitle => '陪審進度';
+
+  @override
+  String get juryPartyCasePendingCounterpartyTitle => '等待對方確認';
+
+  @override
+  String get juryPartyCasePendingCounterpartyBody => '已發起陪審介入確認，對方需在 App 內同意後方可進入招募與投票。您可下拉重新整理本頁狀態。';
+
+  @override
+  String get juryPartyCasePendingYourConsentTitle => '請您確認陪審';
+
+  @override
+  String get juryPartyCasePendingYourConsentBody => '對方已發起陪審介入確認，請您透過系統通知或「消息」打開相關提醒，在期限內選擇「同意」或「不接受」。您可下拉重新整理本頁狀態。';
+
+  @override
+  String get juryPartyCaseEmptyProgressBody => '暫無陪審進度';
 
   @override
   String get juryPartyOpenProgressButton => '查看陪審結果';
