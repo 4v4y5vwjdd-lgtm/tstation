@@ -947,7 +947,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get cantComplete => '尚未能完成';
+  String get cantComplete => '待完成';
 
   @override
   String get waitForDealerConfirm => '等待发者确认...';
@@ -2613,6 +2613,7 @@ class L10nZh extends L10n {
   @override
   String get juryPartyCaseAppBarTitle => '陪审进度';
 
+
   @override
   String get juryPartyOpenProgressButton => '查看陪审结果';
 
@@ -3867,7 +3868,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get cantComplete => '尚未能完成';
+  String get cantComplete => '待完成';
 
   @override
   String get waitForDealerConfirm => '等待發者確認...';
@@ -5427,6 +5428,54 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get juryEscalationActionLabel => '申請陪審裁決';
+
+  @override
+  String get juryPartyConsentActionTitle => '陪審團介入確認';
+
+  @override
+  String get juryPartyConsentBadNotice => '無法載入請求資料，請返回通知列表重試。';
+
+  @override
+  String get juryPartyConsentAccept => '接受';
+
+  @override
+  String get juryPartyConsentDecline => '不接受';
+
+  @override
+  String get juryPartyConsentRequestedToast => '已向對方發起確認';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => '陪審已開始';
+
+  @override
+  String get juryPartyConsentDeclinedDone => '已確認';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => '訂單標題';
+
+  @override
+  String get juryPartyConsentScreenBody => '對方已申請由平台陪審團介入本訂單爭議之裁決，若接受將進入陪審裁決程序，本爭議將交由陪審員投票判定，結果一經產生即為最終裁定，不得異議或撤銷。';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => '陪審團說明>';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => '確認不接受陪審？';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => '您不接受陪審團介入，視為該訂單未完成，您將得不到報酬。';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => '您不接受陪審團介入，視為該訂單已完成，您將會支付對應金額。';
+
+  @override
+  String get juryPartyConsentTimeRemaining => '回應期限：';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => '超時未回應，已自動結案';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => '此確認已處理，無需再次回應。';
 
   @override
   String get juryStatusRecruiting => '招募陪審員中';
