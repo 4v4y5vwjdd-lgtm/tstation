@@ -867,6 +867,25 @@
   "juryEscalationSectionTitle": "仍无法协商一致？",
   "juryEscalationSectionHint": "若双方争议未能自行解决，可申请陪审团裁决。平台将随机抽取五位陪审员审理案件并作出判决，全程公平公正。双方身份不会披露予陪审员，相关资料亦严格保密。",
   "juryEscalationActionLabel": "申请陪审裁决",
+  "juryPartyConsentActionTitle": "陪审团介入确认",
+  "juryPartyConsentBadNotice": "无法载入请求资料，请返回通知列表重试。",
+  "juryPartyConsentAccept": "接受",
+  "juryPartyConsentDecline": "不接受",
+  "juryPartyConsentRequestedToast": "已向对方发起确认",
+  "juryPartyConsentAcceptedNavigateHint": "陪审已开始",
+  "juryPartyConsentDeclinedDone": "已确认",
+  "juryPartyConsentOrderTitleLabel": "订单标题",
+  "juryPartyConsentScreenBody": "对方已申请由平台陪审团介入本订单争议之裁决，若接受将进入陪审裁决程序，本争议将交由陪审员投票判定，结果一经产生即为最终裁定，不得异议或撤销。",
+  "@juryPartyConsentScreenBody": {
+    "description": "陪审介入确认页内文"
+  },
+  "juryPartyConsentJuryFaqLink": "陪审团说明>",
+  "@juryPartyConsentJuryFaqLink": {
+    "description": "陪审介入确认页正文后可点链接，前往平台说明 Q&A 陪审区块"
+  },
+  "juryPartyConsentDeclineDialogTitle": "确认不接受陪审？",
+  "juryPartyConsentDeclineMsgDoer": "您不接受陪审团介入，视为该订单未完成，您将得不到报酬。",
+  "juryPartyConsentDeclineMsgBuyer": "您不接受陪审团介入，视为该订单已完成，您将会支付对应金额。",
   "juryStatusRecruiting": "招募陪审员中",
   "juryStatusVoting": "投票进行中",
   "juryStatusClosed": "已结案",

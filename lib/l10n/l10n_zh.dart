@@ -2509,6 +2509,45 @@ class L10nZh extends L10n {
   String get juryEscalationActionLabel => '申请陪审裁决';
 
   @override
+  String get juryPartyConsentActionTitle => '陪审团介入确认';
+
+  @override
+  String get juryPartyConsentBadNotice => '无法载入请求资料，请返回通知列表重试。';
+
+  @override
+  String get juryPartyConsentAccept => '接受';
+
+  @override
+  String get juryPartyConsentDecline => '不接受';
+
+  @override
+  String get juryPartyConsentRequestedToast => '已向对方发起确认';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => '陪审已开始';
+
+  @override
+  String get juryPartyConsentDeclinedDone => '已确认';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => '订单标题';
+
+  @override
+  String get juryPartyConsentScreenBody => '对方已申请由平台陪审团介入本订单争议之裁决，若接受将进入陪审裁决程序，本争议将交由陪审员投票判定，结果一经产生即为最终裁定，不得异议或撤销。';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => '陪审团说明>';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => '确认不接受陪审？';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => '您不接受陪审团介入，视为该订单未完成，您将得不到报酬。';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => '您不接受陪审团介入，视为该订单已完成，您将会支付对应金额。';
+
+  @override
   String get juryStatusRecruiting => '招募陪审员中';
 
   @override
@@ -5424,6 +5463,45 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get juryEscalationActionLabel => '申請陪審裁決';
+
+  @override
+  String get juryPartyConsentActionTitle => '陪審團介入確認';
+
+  @override
+  String get juryPartyConsentBadNotice => '無法載入請求資料，請返回通知列表重試。';
+
+  @override
+  String get juryPartyConsentAccept => '接受';
+
+  @override
+  String get juryPartyConsentDecline => '不接受';
+
+  @override
+  String get juryPartyConsentRequestedToast => '已向對方發起確認';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => '陪審已開始';
+
+  @override
+  String get juryPartyConsentDeclinedDone => '已確認';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => '訂單標題';
+
+  @override
+  String get juryPartyConsentScreenBody => '對方已申請由平台陪審團介入本訂單爭議之裁決，若接受將進入陪審裁決程序，本爭議將交由陪審員投票判定，結果一經產生即為最終裁定，不得異議或撤銷。';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => '陪審團說明>';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => '確認不接受陪審？';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => '您不接受陪審團介入，視為該訂單未完成，您將得不到報酬。';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => '您不接受陪審團介入，視為該訂單已完成，您將會支付對應金額。';
 
   @override
   String get juryStatusRecruiting => '招募陪審員中';

@@ -2139,6 +2139,21 @@ Future<bool> showJuryVoteConfirmDialog(
   );
 }
 
+/// 陪審介入確認頁：點「不接受」後之後果說明（取消 / 確認）。
+Future<bool> showJuryPartyConsentDeclineConfirmDialog(
+    BuildContext context, {
+      required String title,
+      required String message,
+    }) {
+  final l = L10n.of(context)!;
+  return _showJuryMaterialConfirmDialog(
+    context,
+    title: title,
+    msg: message,
+    confirmLabel: l.confirm,
+  );
+}
+
 // 处理盲盒提出取消
 void mysteryDisputeDialog({
   required MysteryOrder order,

@@ -39,6 +39,7 @@ import '../../utils/toast.dart';
 import '../../widgets/composes/dialog/notice_dialog.dart';
 import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../widgets/navigation.dart' show DealAppLayout;
 import '../order/apis/mystery_api.dart';
 import '../order/apis/mystery_order_api.dart';
 import '../order/mystery_order_screen.dart';
@@ -123,6 +124,19 @@ class UserProfileScreenState extends State<UserProfileScreen>
     return '${days}日${hh}时${mm}分${ss}秒';
   }
 
+  void _openActivationGuideInGameplay() {
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const DealAppLayout(
+          index: 1,
+          initialAppIntroTab: 'activate',
+        ),
+      ),
+          (route) => false,
+    );
+  }
+
   Widget _buildQualifiedMissionBanner(BuildContext context) {
     final guideRow = Row(
       mainAxisSize: MainAxisSize.min,
@@ -205,7 +219,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
               ),
             ),
             GestureDetector(
-              onTap: () {},
+              onTap: _openActivationGuideInGameplay,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -303,7 +317,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () {},
+                onTap: _openActivationGuideInGameplay,
                 child: guideRow,
               ),
             ],
@@ -729,12 +743,16 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                     children: [
-                                      //  更改年龄显示
-                                      if (_user.dob != null)
+                                      if ((_user.title?.id == 1 ||
+                                          _user.title?.id == 2) ||
+                                          _user.dob != null)
                                         Row(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment
+                                              .center,
                                           children: [
-                                            if (_user
-                                                .showTitle) ...[
+                                            if (_user.title?.id == 1 ||
+                                                _user.title?.id == 2) ...[
                                               _user.title?.id == 1
                                                   ? const Icon(
                                                 Icons.male,
@@ -752,45 +770,48 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                               const SizedBox(
                                                   width: 6),
                                             ],
-                                            Text(
-                                              L10n.of(context)!
-                                                  .ageTitle,
-                                              style: TextStyle(
-                                                color: AppColor
-                                                    .paragraph,
-                                                fontSize: 12,
+                                            if (_user.dob !=
+                                                null) ...[
+                                              Text(
+                                                L10n.of(context)!
+                                                    .ageTitle,
+                                                style: TextStyle(
+                                                  color: AppColor
+                                                      .paragraph,
+                                                  fontSize: 12,
+                                                ),
+                                                strutStyle: AppLocalization
+                                                    .currentLocale ==
+                                                    SupportedLocale
+                                                        .en
+                                                    ? const StrutStyle(
+                                                  height:
+                                                  1.4,
+                                                )
+                                                    : null,
                                               ),
-                                              strutStyle: AppLocalization
-                                                  .currentLocale ==
-                                                  SupportedLocale
-                                                      .en
-                                                  ? const StrutStyle(
-                                                height: 1.4,
-                                              )
-                                                  : null,
-                                            ),
-                                            const SizedBox(
-                                              width: 3,
-                                            ),
-                                            Text(
-                                              _user.showAge
-                                                  ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                                  : getAgeRangeString(
-                                                  calculateAge(
-                                                      DateTime.parse(
-                                                          _user
-                                                              .dob!)),
-                                                  context),
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color:
-                                                AppColor.title,
+                                              const SizedBox(
+                                                width: 3,
                                               ),
-                                              strutStyle:
-                                              const StrutStyle(
-                                                height: 1.4,
+                                              Text(
+                                                _user.showAge
+                                                    ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
+                                                    : getAgeRangeString(
+                                                    calculateAge(
+                                                        DateTime.parse(_user
+                                                            .dob!)),
+                                                    context),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor
+                                                      .title,
+                                                ),
+                                                strutStyle:
+                                                const StrutStyle(
+                                                  height: 1.4,
+                                                ),
                                               ),
-                                            ),
+                                            ],
                                           ],
                                         ),
                                       Row(

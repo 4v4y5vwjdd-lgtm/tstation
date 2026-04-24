@@ -2528,6 +2528,45 @@ class L10nEn extends L10n {
   String get juryEscalationActionLabel => 'Request jury ruling';
 
   @override
+  String get juryPartyConsentActionTitle => 'Jury involvement confirmation';
+
+  @override
+  String get juryPartyConsentBadNotice => 'Cannot load request data. Try again from notifications.';
+
+  @override
+  String get juryPartyConsentAccept => 'Accept';
+
+  @override
+  String get juryPartyConsentDecline => 'Decline';
+
+  @override
+  String get juryPartyConsentRequestedToast => 'The other party will be asked to confirm whether they accept jury involvement. ';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => 'The jury process has started. ';
+
+  @override
+  String get juryPartyConsentDeclinedDone => 'Confirmed';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => 'Order title';
+
+  @override
+  String get juryPartyConsentScreenBody => 'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => 'Jury FAQ >';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => 'Decline jury involvement?';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => 'by declining jury involvement you treat this order as not completed and you will not receive payment.';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => 'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.';
+
+  @override
   String get juryStatusRecruiting => 'Recruiting jurors';
 
   @override
