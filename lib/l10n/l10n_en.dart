@@ -1487,7 +1487,7 @@ class L10nEn extends L10n {
   String get cannotApply2 => 'Cannot Apply';
 
   @override
-  String get cannotCreate => 'Cannot Create';
+  String get cannotCreate => 'Cannot create order';
 
   @override
   String get cannotPublish => 'Cannot Publish';
@@ -1831,7 +1831,7 @@ class L10nEn extends L10n {
   String get quote => 'Quote';
 
   @override
-  String get purchaseItems => 'Purchase Items';
+  String get purchaseItems => 'Purchase orders';
 
   @override
   String get purchaseAmount => 'Purchase Amount';
@@ -1849,7 +1849,7 @@ class L10nEn extends L10n {
   String get chosePartner => 'Chose Partner';
 
   @override
-  String get itemDetail => 'Item Detail';
+  String get itemDetail => 'Order details';
 
   @override
   String get acceptCooperation => 'Accept cooperation';
@@ -1899,7 +1899,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get itemHourlyWage => 'Item Hourly Wage';
+  String get itemHourlyWage => 'Order hourly rate';
 
   @override
   String get baseInfo => 'Base Info';
@@ -2039,7 +2039,7 @@ class L10nEn extends L10n {
   String get changeToPending => 'The task status has changed to Pending Evaluation';
 
   @override
-  String get itemFinished => 'Item Finished';
+  String get itemFinished => 'Order completed';
 
   @override
   String get rating => 'Rating';
@@ -2051,7 +2051,7 @@ class L10nEn extends L10n {
   String get applyFailedTip => 'Application failed! Unknown error';
 
   @override
-  String get itemRemoved => 'The project has been taken off the shelves';
+  String get itemRemoved => 'This order has been closed';
 
   @override
   String get loadFailed => 'Load Failed';
@@ -2081,10 +2081,10 @@ class L10nEn extends L10n {
   String get cancellationSuccess => 'Successful cancellation';
 
   @override
-  String get deleteItem => 'Delete Item';
+  String get deleteItem => 'Delete order';
 
   @override
-  String get sureDeleteItem => 'Sure to delete an item? This action cannot be reversed.';
+  String get sureDeleteItem => 'Are you sure you want to delete this order? This action cannot be reversed.';
 
   @override
   String get dealerNoRespondTip2 => 'If you do not respond after the timeout, the system will automatically confirm the completion of the order.';
@@ -2166,7 +2166,7 @@ class L10nEn extends L10n {
   String get systemNotification => 'Notification';
 
   @override
-  String get mysteryPostTip => 'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple projects, etc.), please go to [Service (Sell Time)] to create an exclusive service order. ';
+  String get mysteryPostTip => 'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple orders, etc.), please go to [Service (Sell Time)] to create an exclusive service order. ';
 
   @override
   String get favoriteSuccess => 'Favorite Success';
@@ -2334,13 +2334,13 @@ class L10nEn extends L10n {
   String get settingReceive => 'setting receive';
 
   @override
-  String get closeItem => 'Close Item';
+  String get closeItem => 'Close order';
 
   @override
-  String get closeItemTip => 'Once the Item is closed it can no longer be applied. \nThis action cannot be undone.';
+  String get closeItemTip => 'Once the order is closed it can no longer be applied. \nThis action cannot be undone.';
 
   @override
-  String get itemInactive => 'This item is inactive or has been deleted.';
+  String get itemInactive => 'This order is inactive or has been removed.';
 
   @override
   String get auditingTip => 'During the data review, please wait patiently...';
@@ -2358,10 +2358,10 @@ class L10nEn extends L10n {
   String get chatHistory => 'Chat history';
 
   @override
-  String get itemFinishedChatTip => 'The item is finished and the message cannot be sent';
+  String get itemFinishedChatTip => 'The order is completed and messages cannot be sent';
 
   @override
-  String get csProcessing2 => 'Customer service is reviewing the dispute over this project';
+  String get csProcessing2 => 'Customer service is reviewing the dispute for this order';
 
   @override
   String get contactCs2Tip => 'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. ';
@@ -2767,7 +2767,7 @@ class L10nEn extends L10n {
   String get juryPartyCaseIntro => 'Jurors vote fairly and impartially. Both parties\' identities are hidden and all information is kept strictly confidential.';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => 'Disputed items';
+  String get juryPartyCaseDisputedItemsCaption => 'Disputed orders';
 
   @override
   String get juryPartyCaseTaskTitleCaption => 'Task title:';

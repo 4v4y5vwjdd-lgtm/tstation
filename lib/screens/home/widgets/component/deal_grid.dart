@@ -187,68 +187,95 @@ class DealGrid extends StatelessWidget {
                     const SizedBox(
                       height: 5,
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        const double iconW = 16;
+                        const double nameLeadingPad = 2;
+                        const double middleGap = 2;
+                        final double splitBudget =
+                            constraints.maxWidth - iconW - nameLeadingPad - middleGap;
+                        final double maxNameW = splitBudget * 5.0 / 13.0;
+
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Icon(
                               Icons.person_sharp,
                               color: AppColor.paragraph,
                               size: 16,
                             ),
-                            SizedBox(
-                              width: width / 2.7,
-                              child: Text(
-                                order.owner?.username ?? '',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColor.paragraph,
+                            Padding(
+                              padding: const EdgeInsets.only(left: nameLeadingPad),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: maxNameW),
+                                child: Text(
+                                  order.owner?.username ?? '',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColor.paragraph,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  softWrap: false,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                softWrap: false,
+                              ),
+                            ),
+                            SizedBox(width: middleGap),
+                            Expanded(
+                              child: order.price < 10000
+                                  ? Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        ('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[0],
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColor.secondary,
+                                        ),
+                                      ),
+                                      if (('${getCurrencySymbol()}${currency.format(order.price)}').split('.').length > 1)
+                                        Text(
+                                          '.${('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[1]}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColor.secondary,
+                                            height: 1.5,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                                  : Align(
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  priceFormat(
+                                    context: context,
+                                    price: order.price,
+                                    locale: AppLocalization.currentLocale!,
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColor.secondary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.right,
+                                ),
                               ),
                             ),
                           ],
-                        ),
-                        order.price < 10000
-                            ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              ('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[0],
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: AppColor.secondary,
-                              ),
-                            ),
-                            if (('${getCurrencySymbol()}${currency.format(order.price)}').split('.').length > 1)
-                              Text(
-                                '.${('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[1]}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColor.secondary,
-                                  height: 1.5,
-                                ),
-                              ),
-                          ],
-                        )
-                            : Text(
-                          priceFormat(
-                            context: context,
-                            price: order.price,
-                            locale: AppLocalization.currentLocale!,
-                          ),
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColor.secondary,
-                          ),
-                        )
-                      ],
+                        );
+                      },
                     ),
                     const SizedBox(
                       height: 10,

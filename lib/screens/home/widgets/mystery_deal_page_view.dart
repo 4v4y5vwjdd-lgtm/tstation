@@ -138,23 +138,28 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       onLoading: _onLoading,
       footer: customFooter(
       ),
-      child:/* _isFetching && _orders.isEmpty ? Container()
-          : */MasonryGridView.builder(
-
-        // controller: _scrollController,
-        padding: const EdgeInsets.symmetric(
-          horizontal: kHomeMasonryHorizontalPadding,
-          vertical: 10,
-        ),
+      // 与 DealGridView 相同：须用 CustomScrollView，SmartRefresher 才能识别 ScrollView 并联动下拉/上拉
+      child: CustomScrollView(
+        primary: false,
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-        ),
-        itemCount: _orders.length,
-        itemBuilder: (context, index){
-          return MysteryGridCard(deal: _orders[index]);
-        },
-      )
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: kHomeMasonryHorizontalPadding,
+              vertical: 10,
+            ),
+            sliver: SliverMasonryGrid.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 0,
+              crossAxisSpacing: 0,
+              childCount: _orders.length,
+              itemBuilder: (context, index) {
+                return MysteryGridCard(deal: _orders[index]);
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 
