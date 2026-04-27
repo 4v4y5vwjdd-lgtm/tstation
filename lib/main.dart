@@ -173,23 +173,11 @@ Future<void> main() async {
   final savedLang = results[1];
   Locale locale = localeFromLocal(savedLang) ??
       AppLocalization.defaultLocale.locale;
-  runZonedGuarded(() async {
-    WidgetsFlutterBinding.ensureInitialized();
-    // await Global.init();
-    runApp(
-      DealApp(
-        locale: locale,
-      ),
-    );
-  }, (Object error, StackTrace stack) {
-    debugPrint("🔥 异步致命异常: $error");
-    debugPrint("📜 堆栈: $stack");
-  });
-  /*runApp(
+  runApp(
     DealApp(
       locale: locale,
     ),
-  );*/
+  );
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     final endTime = DateTime.now().millisecondsSinceEpoch;
     debugPrint('启动耗时: ${endTime - startTime}ms');

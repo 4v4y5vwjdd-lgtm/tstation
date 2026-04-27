@@ -130,7 +130,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return SmartRefresher(
+    return SafeArea(child:  SmartRefresher(
       enablePullDown: true,
       enablePullUp: true,
       controller: _refreshController,
@@ -155,7 +155,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           );
         },
       ),
-    );
+    ));
   }
 
   List<Widget> _buildActionButtons(BuildContext context, MysteryOrder item, int index) {

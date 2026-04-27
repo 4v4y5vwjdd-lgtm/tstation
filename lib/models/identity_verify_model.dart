@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
+import 'package:requests/requests.dart';
 
 import '../config/definition.dart';
 import '../enums/user_verify_status.dart';
@@ -109,52 +111,55 @@ class IdentityVerifyModel {
     );
   }
 
-  Future<bool> identityVerify(bool hadIdFront) async{
-    final url = Uri.https(AppConnectivity.appHost, '/api/verify/identity');
-    var request = http.MultipartRequest('POST', url);
-    request.headers.addAll(Api().defaultHeaders);
+  Future<DealResponse?> identityVerify(bool hadIdFront) async{
+    try{
+      final url = Uri.https(AppConnectivity.appHost, '/api/verify/identity');
+      var request = http.MultipartRequest('POST', url);
+      request.headers.addAll(Api().defaultHeaders);
 
-    List<Future<http.MultipartFile>> futures = [];
+      List<Future<http.MultipartFile>> futures = [];
 
 
-    if (idFrontFile != null) {
-      futures.add(
-          http.MultipartFile.fromPath(
-            'id_front',
-            idFrontFile!.path,
-            filename: idFrontFile!.path.split('/').last,
-          )
-      );
+      if (idFrontFile != null) {
+        futures.add(
+            http.MultipartFile.fromPath(
+              'id_front',
+              idFrontFile!.path,
+              filename: idFrontFile!.path.split('/').last,
+            )
+        );
+      }
+
+      if (selfieFile != null) {
+        futures.add(
+            http.MultipartFile.fromPath(
+              'selfie',
+              selfieFile!.path,
+              filename: selfieFile!.path.split('/').last,
+            )
+        );
+      }
+      if (futures.isNotEmpty) {
+        final List<http.MultipartFile> multipartFiles = await Future.wait(futures);
+        request.files.addAll(multipartFiles);
+      }
+      request.fields.addAll({
+        'id_name': idName,
+        'id_number': idNumber,
+        'email': email,
+        'gender': isMale ? 'M' : 'F',
+        'date_of_birth': dateOfBirth.toIso8601String().split('T').first,
+        'had_id_front': hadIdFront ? '1' : '0'
+      });
+      final response = await  request.send();
+      final res = await http.Response.fromStream(response);
+      final dealResponse = DealResponse.fromJson(res.json(), ResponseInfo.fromResponse(res));
+      getIt.get<Logger>().d(res.body);
+      return dealResponse;
+    }catch(e, s){
+      getIt.get<Logger>().e(e, stackTrace: s);
+      return null;
     }
-
-    if (selfieFile != null) {
-      futures.add(
-          http.MultipartFile.fromPath(
-            'selfie',
-            selfieFile!.path,
-            filename: selfieFile!.path.split('/').last,
-          )
-      );
-    }
-
-
-    if (futures.isNotEmpty) {
-      final List<http.MultipartFile> multipartFiles = await Future.wait(futures);
-      request.files.addAll(multipartFiles);
-    }
-    request.fields.addAll({
-      'id_name': idName,
-      'id_number': idNumber,
-      'email': email,
-      'gender': isMale ? 'M' : 'F',
-      'date_of_birth': dateOfBirth.toIso8601String().split('T').first,
-      'had_id_front': hadIdFront ? '1' : '0'
-    });
-    final response = await  request.send();
-    final res = await http.Response.fromStream(response);
-    getIt.get<Logger>().d(res.body);
-
-    return response.statusCode == 200;
   }
 
   static Future<IdentityVerifyModel?> getLasterModel()async{
