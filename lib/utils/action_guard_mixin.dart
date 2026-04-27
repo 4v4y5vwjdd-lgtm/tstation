@@ -21,6 +21,7 @@ void _actionGuardShowKycInterrupt(BuildContext context, User user) {
     msg: L10n.of(context)!.verifyTip,
     submitText: L10n.of(context)!.gotoVerify,
     onSubmit: () async {
+      Navigator.of(context).pop();
       await _actionGuardNavigateToIdentity(context);
     },
   );

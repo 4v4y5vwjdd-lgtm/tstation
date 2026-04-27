@@ -190,9 +190,11 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     context.loaderOverlay.show();
     try {
       final res = await model.identityVerify(webIdFront != null);
-      if (res) {
+      if (res?.success ?? false) {
         getIt.get<User>().kyc = UserVerifyStatus.verify;
         if (mounted) setState(() => _status = UserVerifyStatus.verify);
+      }else{
+        if (mounted) AppToast.alert(res?.message ?? L10n.of(context)!.unknownError);
       }
     } finally {
       if (mounted) context.loaderOverlay.hide();
@@ -252,6 +254,41 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     return Form(
       key: _formKey,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+        if (_status == UserVerifyStatus.rejected && widget.model?.rejectedReason != null)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColor.error.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColor.error.withValues(alpha: 0.2)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.error_outline, color: AppColor.error, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        L10n.of(context)!.rejectedTip,
+                        style: TextStyle(color: AppColor.error, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        L10n.of(context)!.rejectedTip2(widget.model?.rejectedReason ?? ''), // 后端返回的理由
+                        style: TextStyle(color: AppColor.error, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
         _buildTextField(
           controller: _idNameCtrl,
           label: L10n.of(context)!.idFullNameTip,

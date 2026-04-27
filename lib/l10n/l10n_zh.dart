@@ -2661,7 +2661,6 @@ class L10nZh extends L10n {
   @override
   String get juryPartyCaseAppBarTitle => '陪审进度';
 
-
   @override
   String get juryPartyCasePendingCounterpartyTitle => '等待对方确认';
 
@@ -2672,7 +2671,7 @@ class L10nZh extends L10n {
   String get juryPartyCasePendingYourConsentTitle => '请您确认陪审';
 
   @override
-  String get juryPartyCasePendingYourConsentBody => '对方已发起陪审介入确认，请您通过系统通知或「消息」打开相关提醒，在期限内选择「同意」或「不接受」。您可下拉刷新本页状态。';
+  String get juryPartyCasePendingYourConsentBody => '对方已发起陪审介入确认，请您通过系统通知或「消息」打开相关提醒，在期限内选择「接受」或「不接受」。您可下拉刷新本页状态。';
 
   @override
   String get juryPartyCaseEmptyProgressBody => '暂无陪审进度';
@@ -5655,7 +5654,7 @@ class L10nZhHk extends L10nZh {
   String get juryPartyCasePendingYourConsentTitle => '請您確認陪審';
 
   @override
-  String get juryPartyCasePendingYourConsentBody => '對方已發起陪審介入確認，請您透過系統通知或「消息」打開相關提醒，在期限內選擇「同意」或「不接受」。您可下拉重新整理本頁狀態。';
+  String get juryPartyCasePendingYourConsentBody => '對方已發起陪審介入確認，請您透過系統通知或「消息」打開相關提醒，在期限內選擇「接受」或「不接受」。您可下拉重新整理本頁狀態。';
 
   @override
   String get juryPartyCaseEmptyProgressBody => '暫無陪審進度';

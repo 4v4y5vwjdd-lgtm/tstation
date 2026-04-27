@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../config/definition.dart';
 import '../../enums/sorting_order.dart';
@@ -87,6 +91,25 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
           ),
         )
         ..loadRequest(Uri.parse(targetUrl));
+
+      if (Platform.isAndroid) {
+        final platform = _controller.platform;
+        if (platform is AndroidWebViewController) {
+          platform.setOnPlatformPermissionRequest(
+                  (PlatformWebViewPermissionRequest request) async {
+                var status = await Permission.camera.status;
+                if (status.isDenied || status.isLimited) {
+                  status = await Permission.camera.request();
+                }
+                if (status.isGranted) {
+                  request.grant();
+                } else {
+                  request.deny();
+                }
+              });
+        }
+      }
+
     }catch(e, s){
       getIt.get<Logger>().e(e, stackTrace: s);
       _handleFailure();

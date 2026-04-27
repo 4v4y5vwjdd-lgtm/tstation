@@ -158,16 +158,18 @@ class _SecurityScreenState extends State<SecurityScreen>{
                     ),
                     CommonSettingTile(title: L10n.of(context)!.idVerify, onTap: ()async{
                       await _navigateToIdentity(context);
-                      // TODO 认证身份页面
+                      //  认证身份页面
                     },trailingText:  isPending ? null : user.kyc.label(context),),
                     Divider(
                       height: 0,
                       color: AppColor.paragraph,
                     ),
                     CommonSettingTile(title:L10n.of(context)!.settingBank, onTap: ()async{
-                      // TODO 银行信息界面
+                      //  银行信息界面
                       if(!isConfirmed){
                         twoBtnDialog(context: context, title:L10n.of(context)!.cannotVerifyBank, msg: L10n.of(context)!.cannotVerifyBankTip, submitText: L10n.of(context)!.gotoVerify, onSubmit: ()async{
+                          // 关闭弹窗
+                          Navigator.of(context).pop();
                           await _navigateToIdentity(context);
                           setState(() {
 
