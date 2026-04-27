@@ -144,7 +144,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
         // controller: _scrollController,
         padding: const EdgeInsets.symmetric(
           horizontal: kHomeMasonryHorizontalPadding,
-          vertical: 10,
+          // vertical: 10,
         ),
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
