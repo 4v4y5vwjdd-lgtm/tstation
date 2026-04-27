@@ -1034,7 +1034,7 @@ class L10nZh extends L10n {
   String get sureToUnfavorite => '确定取消收藏?';
 
   @override
-  String get sureUnpublish => '项目将转为草稿，状态为待发布。';
+  String get sureUnpublish => '订单将转为草稿，状态为待发布。';
 
   @override
   String get selectAll => '全选';
@@ -1468,7 +1468,7 @@ class L10nZh extends L10n {
   String get cannotApply2 => '无法提出申请';
 
   @override
-  String get cannotCreate => '无法创建项目';
+  String get cannotCreate => '无法创建订单';
 
   @override
   String get cannotPublish => '无法发布任务';
@@ -1812,7 +1812,7 @@ class L10nZh extends L10n {
   String get quote => '开价';
 
   @override
-  String get purchaseItems => '购买项目';
+  String get purchaseItems => '购买订单';
 
   @override
   String get purchaseAmount => '购买金额';
@@ -1830,7 +1830,7 @@ class L10nZh extends L10n {
   String get chosePartner => '选择合作者';
 
   @override
-  String get itemDetail => '项目资料';
+  String get itemDetail => '订单资料';
 
   @override
   String get acceptCooperation => '接收合作';
@@ -1880,7 +1880,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get itemHourlyWage => '项目时薪';
+  String get itemHourlyWage => '订单时薪';
 
   @override
   String get baseInfo => '基本信息';
@@ -2020,7 +2020,7 @@ class L10nZh extends L10n {
   String get changeToPending => '任务状态已转为待评价';
 
   @override
-  String get itemFinished => '项目完成';
+  String get itemFinished => '订单完成';
 
   @override
   String get rating => '评级';
@@ -2032,7 +2032,7 @@ class L10nZh extends L10n {
   String get applyFailedTip => '申请失败! 未知错误';
 
   @override
-  String get itemRemoved => '该项目已关闭';
+  String get itemRemoved => '该订单已关闭';
 
   @override
   String get loadFailed => '加载失败';
@@ -2062,10 +2062,10 @@ class L10nZh extends L10n {
   String get cancellationSuccess => '注销成功';
 
   @override
-  String get deleteItem => '删除项目';
+  String get deleteItem => '删除订单';
 
   @override
-  String get sureDeleteItem => '确定删除项目? 此操作不可被撤销。';
+  String get sureDeleteItem => '确定删除订单? 此操作不可被撤销。';
 
   @override
   String get dealerNoRespondTip2 => '若您超时未回应，系统将自动确认订单完成。';
@@ -2147,7 +2147,7 @@ class L10nZh extends L10n {
   String get systemNotification => '通知';
 
   @override
-  String get mysteryPostTip => '每位用户仅可发布一个盲盒。请认真填写您的自我介绍，让对方更好地了解您！如有其他需求（如提供服务、发布多个项目等），欢迎前往【服务(卖时间)】创建专属服务订单。';
+  String get mysteryPostTip => '每位用户仅可发布一个盲盒。请认真填写您的自我介绍，让对方更好地了解您！如有其他需求（如提供服务、发布多个订单等），欢迎前往【服务(卖时间)】创建专属服务订单。';
 
   @override
   String get favoriteSuccess => '收藏成功';
@@ -2315,13 +2315,13 @@ class L10nZh extends L10n {
   String get settingReceive => '设置收款资料';
 
   @override
-  String get closeItem => '关闭项目';
+  String get closeItem => '关闭订单';
 
   @override
-  String get closeItemTip => '关闭后该项目将不能再被申请，此操作不能被撤销。';
+  String get closeItemTip => '关闭后该订单将不能再被申请，此操作不能被撤销。';
 
   @override
-  String get itemInactive => '项目已关闭或下架';
+  String get itemInactive => '订单已关闭或下架';
 
   @override
   String get auditingTip => '资料审核中,请耐心等待...';
@@ -2339,10 +2339,10 @@ class L10nZh extends L10n {
   String get chatHistory => '聊天记录';
 
   @override
-  String get itemFinishedChatTip => '项目已完成,无法继续发送消息';
+  String get itemFinishedChatTip => '订单已完成,无法继续发送消息';
 
   @override
-  String get csProcessing2 => '客服正在进行审核此项目的争议';
+  String get csProcessing2 => '客服正在进行审核此订单的争议';
 
   @override
   String get contactCs2Tip => '申请客服重新审核此账户。请注意，在过程中客服会与您联系。';
@@ -2748,7 +2748,7 @@ class L10nZh extends L10n {
   String get juryPartyCaseIntro => '陪审员将秉持公平公正原则进行投票，双方身份均会隐藏，所有资料严格保密。';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => '争议项目';
+  String get juryPartyCaseDisputedItemsCaption => '争议订单';
 
   @override
   String get juryPartyCaseTaskTitleCaption => '任务标题：';
@@ -4017,7 +4017,7 @@ class L10nZhHk extends L10nZh {
   String get sureToUnfavorite => '確定取消收藏?';
 
   @override
-  String get sureUnpublish => '項目將轉為草稿，狀態為待發佈。';
+  String get sureUnpublish => '訂單將轉為草稿，狀態為待發佈。';
 
   @override
   String get selectAll => '全選';
@@ -4451,7 +4451,7 @@ class L10nZhHk extends L10nZh {
   String get cannotApply2 => '無法提出申請';
 
   @override
-  String get cannotCreate => '無法創建項目';
+  String get cannotCreate => '無法創建訂單';
 
   @override
   String get cannotPublish => '無法發佈任務';
@@ -4795,7 +4795,7 @@ class L10nZhHk extends L10nZh {
   String get quote => '開價';
 
   @override
-  String get purchaseItems => '購買項目';
+  String get purchaseItems => '購買訂單';
 
   @override
   String get purchaseAmount => '購買金額';
@@ -4813,7 +4813,7 @@ class L10nZhHk extends L10nZh {
   String get chosePartner => '選擇合作者';
 
   @override
-  String get itemDetail => '項目資料';
+  String get itemDetail => '訂單資料';
 
   @override
   String get acceptCooperation => '接受合作';
@@ -4863,7 +4863,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get itemHourlyWage => '項目時薪';
+  String get itemHourlyWage => '訂單時薪';
 
   @override
   String get baseInfo => '基本訊息';
@@ -5003,7 +5003,7 @@ class L10nZhHk extends L10nZh {
   String get changeToPending => '任務狀態已轉爲待評價';
 
   @override
-  String get itemFinished => '項目完成';
+  String get itemFinished => '訂單完成';
 
   @override
   String get rating => '評級';
@@ -5015,7 +5015,7 @@ class L10nZhHk extends L10nZh {
   String get applyFailedTip => '申請失敗! 未知錯誤';
 
   @override
-  String get itemRemoved => '該項目已關閉';
+  String get itemRemoved => '該訂單已關閉';
 
   @override
   String get loadFailed => '加載失敗';
@@ -5045,10 +5045,10 @@ class L10nZhHk extends L10nZh {
   String get cancellationSuccess => '註銷成功';
 
   @override
-  String get deleteItem => '刪除項目';
+  String get deleteItem => '刪除訂單';
 
   @override
-  String get sureDeleteItem => '確定刪除項目? 此操作不可被撤銷。';
+  String get sureDeleteItem => '確定刪除訂單? 此操作不可被撤銷。';
 
   @override
   String get dealerNoRespondTip2 => '若您超時未回應，系統將自動確認訂單完成。';
@@ -5130,7 +5130,7 @@ class L10nZhHk extends L10nZh {
   String get systemNotification => '通知';
 
   @override
-  String get mysteryPostTip => '每位用户僅可發佈一個盲盒。請認真填寫您的自我介紹，讓對方更好地瞭解您！ 如有其他需求（如提供服務、發佈多個項目等），歡迎前往【服務(賣時間)】創建專屬服務訂單。';
+  String get mysteryPostTip => '每位用户僅可發佈一個盲盒。請認真填寫您的自我介紹，讓對方更好地瞭解您！ 如有其他需求（如提供服務、發佈多個訂單等），歡迎前往【服務(賣時間)】創建專屬服務訂單。';
 
   @override
   String get favoriteSuccess => '收藏成功';
@@ -5298,13 +5298,13 @@ class L10nZhHk extends L10nZh {
   String get settingReceive => '設置收款資料';
 
   @override
-  String get closeItem => '關閉項目';
+  String get closeItem => '關閉訂單';
 
   @override
-  String get closeItemTip => '關閉後該項目將不能再被申請，此操作不能被撤銷。';
+  String get closeItemTip => '關閉後該訂單將不能再被申請，此操作不能被撤銷。';
 
   @override
-  String get itemInactive => '項目已關閉或下架';
+  String get itemInactive => '訂單已關閉或下架';
 
   @override
   String get auditingTip => '資料審核中,請耐心等待...';
@@ -5322,10 +5322,10 @@ class L10nZhHk extends L10nZh {
   String get chatHistory => '聊天記錄';
 
   @override
-  String get itemFinishedChatTip => '項目已完成，無法繼續發送消息';
+  String get itemFinishedChatTip => '訂單已完成，無法繼續發送消息';
 
   @override
-  String get csProcessing2 => '客服正在進行審核此項目的爭議';
+  String get csProcessing2 => '客服正在進行審核此訂單的爭議';
 
   @override
   String get contactCs2Tip => '申請客服重新審核此賬戶。請注意，在過程中客服會與您聯繫。';
@@ -5731,7 +5731,7 @@ class L10nZhHk extends L10nZh {
   String get juryPartyCaseIntro => '陪審員將秉持公平公正原則進行投票，雙方身份均會隱藏，所有資料嚴格保密。';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => '爭議項目';
+  String get juryPartyCaseDisputedItemsCaption => '爭議訂單';
 
   @override
   String get juryPartyCaseTaskTitleCaption => '任務標題：';

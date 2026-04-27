@@ -2901,7 +2901,7 @@ abstract class L10n {
   /// No description provided for @cannotCreate.
   ///
   /// In en, this message translates to:
-  /// **'Cannot Create'**
+  /// **'Cannot create order'**
   String get cannotCreate;
 
   /// No description provided for @cannotPublish.
@@ -3549,7 +3549,7 @@ abstract class L10n {
   /// No description provided for @purchaseItems.
   ///
   /// In en, this message translates to:
-  /// **'Purchase Items'**
+  /// **'Purchase orders'**
   String get purchaseItems;
 
   /// No description provided for @purchaseAmount.
@@ -3585,7 +3585,7 @@ abstract class L10n {
   /// No description provided for @itemDetail.
   ///
   /// In en, this message translates to:
-  /// **'Item Detail'**
+  /// **'Order details'**
   String get itemDetail;
 
   /// No description provided for @acceptCooperation.
@@ -3681,7 +3681,7 @@ abstract class L10n {
   /// No description provided for @itemHourlyWage.
   ///
   /// In en, this message translates to:
-  /// **'Item Hourly Wage'**
+  /// **'Order hourly rate'**
   String get itemHourlyWage;
 
   /// No description provided for @baseInfo.
@@ -3921,7 +3921,7 @@ abstract class L10n {
   /// No description provided for @itemFinished.
   ///
   /// In en, this message translates to:
-  /// **'Item Finished'**
+  /// **'Order completed'**
   String get itemFinished;
 
   /// No description provided for @rating.
@@ -3945,7 +3945,7 @@ abstract class L10n {
   /// No description provided for @itemRemoved.
   ///
   /// In en, this message translates to:
-  /// **'The project has been taken off the shelves'**
+  /// **'This order has been closed'**
   String get itemRemoved;
 
   /// No description provided for @loadFailed.
@@ -4005,13 +4005,13 @@ abstract class L10n {
   /// No description provided for @deleteItem.
   ///
   /// In en, this message translates to:
-  /// **'Delete Item'**
+  /// **'Delete order'**
   String get deleteItem;
 
   /// No description provided for @sureDeleteItem.
   ///
   /// In en, this message translates to:
-  /// **'Sure to delete an item? This action cannot be reversed.'**
+  /// **'Are you sure you want to delete this order? This action cannot be reversed.'**
   String get sureDeleteItem;
 
   /// No description provided for @dealerNoRespondTip2.
@@ -4167,7 +4167,7 @@ abstract class L10n {
   /// No description provided for @mysteryPostTip.
   ///
   /// In en, this message translates to:
-  /// **'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple projects, etc.), please go to [Service (Sell Time)] to create an exclusive service order. '**
+  /// **'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple orders, etc.), please go to [Service (Sell Time)] to create an exclusive service order. '**
   String get mysteryPostTip;
 
   /// No description provided for @favoriteSuccess.
@@ -4491,19 +4491,19 @@ abstract class L10n {
   /// No description provided for @closeItem.
   ///
   /// In en, this message translates to:
-  /// **'Close Item'**
+  /// **'Close order'**
   String get closeItem;
 
   /// No description provided for @closeItemTip.
   ///
   /// In en, this message translates to:
-  /// **'Once the Item is closed it can no longer be applied. \nThis action cannot be undone.'**
+  /// **'Once the order is closed it can no longer be applied. \nThis action cannot be undone.'**
   String get closeItemTip;
 
   /// No description provided for @itemInactive.
   ///
   /// In en, this message translates to:
-  /// **'This item is inactive or has been deleted.'**
+  /// **'This order is inactive or has been removed.'**
   String get itemInactive;
 
   /// No description provided for @auditingTip.
@@ -4539,13 +4539,13 @@ abstract class L10n {
   /// No description provided for @itemFinishedChatTip.
   ///
   /// In en, this message translates to:
-  /// **'The item is finished and the message cannot be sent'**
+  /// **'The order is completed and messages cannot be sent'**
   String get itemFinishedChatTip;
 
   /// No description provided for @csProcessing2.
   ///
   /// In en, this message translates to:
-  /// **'Customer service is reviewing the dispute over this project'**
+  /// **'Customer service is reviewing the dispute for this order'**
   String get csProcessing2;
 
   /// No description provided for @contactCs2Tip.
@@ -5325,7 +5325,7 @@ abstract class L10n {
   /// No description provided for @juryPartyCaseDisputedItemsCaption.
   ///
   /// In en, this message translates to:
-  /// **'Disputed items'**
+  /// **'Disputed orders'**
   String get juryPartyCaseDisputedItemsCaption;
 
   /// No description provided for @juryPartyCaseTaskTitleCaption.
