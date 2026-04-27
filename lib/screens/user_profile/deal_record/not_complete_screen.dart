@@ -429,12 +429,14 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                                 payment: deal.payment,
                                 notCompleted: notCompleted,
                                 isOwner: true,
+                                exitToDisputeRecordsTabOnBack: true,
                               );
                               if (!context.mounted) {
                                 return;
                               }
-                              await Navigator.of(context).pushReplacement(
+                              await Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute<void>(builder: (_) => page),
+                                    (route) => route.isFirst,
                               );
                             });
                           }

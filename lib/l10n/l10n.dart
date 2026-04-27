@@ -5175,7 +5175,7 @@ abstract class L10n {
   /// No description provided for @juryPartyCasePendingCounterpartyBody.
   ///
   /// In en, this message translates to:
-  /// **'A jury confirmation request was sent; the other party must accept in the app before the case can open. Pull down to refresh this page.'**
+  /// **'You have applied for platform jury adjudication. We are now waiting for the other party to confirm acceptance within the time limit. If they do not accept, it will be treated as their withdrawal from the dispute.'**
   String get juryPartyCasePendingCounterpartyBody;
 
   /// No description provided for @juryPartyCasePendingYourConsentTitle.
@@ -5676,11 +5676,11 @@ abstract class L10n {
   /// **'JieB Rewards'**
   String get qualifiedMissionActivateTitle;
 
-  /// No description provided for @qualifiedMissionRemainingTimePrefix.
+  /// No description provided for @qualifiedMissionRemainingCountdownEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Left '**
-  String get qualifiedMissionRemainingTimePrefix;
+  /// **'0 seconds left'**
+  String get qualifiedMissionRemainingCountdownEmpty;
 
   /// No description provided for @qualifiedMissionPostAppJiebPendingLine1.
   ///

@@ -164,7 +164,7 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
             ),
           ),
         ),
-        floatingActionButtonLocation: const FixedCenterDocked(offset: 32),
+        floatingActionButtonLocation: const FixedCenterDocked(offset: 28),
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
             border: Border.all(

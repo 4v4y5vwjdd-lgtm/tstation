@@ -590,7 +590,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             ),
           ),
         ),
-        floatingActionButtonLocation: const FixedCenterDocked(offset: 32),
+        floatingActionButtonLocation: const FixedCenterDocked(offset: 28),
         // body: pages[_currentIndex],
         body: IndexedStack(
           index: _currentIndex,

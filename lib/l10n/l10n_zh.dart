@@ -2665,13 +2665,13 @@ class L10nZh extends L10n {
   String get juryPartyCasePendingCounterpartyTitle => '等待对方确认';
 
   @override
-  String get juryPartyCasePendingCounterpartyBody => '已发起陪审介入确认，对方需在 App 内同意后方可进入招募与投票。您可下拉刷新本页状态。';
+  String get juryPartyCasePendingCounterpartyBody => '您已申请平台陪审团介入判决，现在等待对方在限时内确认接受。若对方不接受，即视为他放弃争议。';
 
   @override
   String get juryPartyCasePendingYourConsentTitle => '请您确认陪审';
 
   @override
-  String get juryPartyCasePendingYourConsentBody => '对方已发起陪审介入确认，请您通过系统通知或「消息」打开相关提醒，在期限内选择「同意」或「不接受」。您可下拉刷新本页状态。';
+  String get juryPartyCasePendingYourConsentBody => '对方已发起陪审介入确认，请您通过系统通知或「消息」打开相关提醒，在期限内选择「接受」或「不接受」。您可下拉刷新本页状态。';
 
   @override
   String get juryPartyCaseEmptyProgressBody => '暂无陪审进度';
@@ -2951,7 +2951,7 @@ class L10nZh extends L10n {
   String get qualifiedMissionActivateTitle => '激活接B奖励';
 
   @override
-  String get qualifiedMissionRemainingTimePrefix => '剩余 ';
+  String get qualifiedMissionRemainingCountdownEmpty => '还剩0秒';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine1 => '激活接B奖励 已完成';
@@ -5648,13 +5648,13 @@ class L10nZhHk extends L10nZh {
   String get juryPartyCasePendingCounterpartyTitle => '等待對方確認';
 
   @override
-  String get juryPartyCasePendingCounterpartyBody => '已發起陪審介入確認，對方需在 App 內同意後方可進入招募與投票。您可下拉重新整理本頁狀態。';
+  String get juryPartyCasePendingCounterpartyBody => '您已申請平台陪審團介入判決，現在等待對方在限時內確認接受。若對方不接受，即視為他放棄爭議。';
 
   @override
   String get juryPartyCasePendingYourConsentTitle => '請您確認陪審';
 
   @override
-  String get juryPartyCasePendingYourConsentBody => '對方已發起陪審介入確認，請您透過系統通知或「消息」打開相關提醒，在期限內選擇「同意」或「不接受」。您可下拉重新整理本頁狀態。';
+  String get juryPartyCasePendingYourConsentBody => '對方已發起陪審介入確認，請您透過系統通知或「消息」打開相關提醒，在期限內選擇「接受」或「不接受」。您可下拉重新整理本頁狀態。';
 
   @override
   String get juryPartyCaseEmptyProgressBody => '暫無陪審進度';
@@ -5934,7 +5934,7 @@ class L10nZhHk extends L10nZh {
   String get qualifiedMissionActivateTitle => '激活接B獎勵';
 
   @override
-  String get qualifiedMissionRemainingTimePrefix => '剩餘 ';
+  String get qualifiedMissionRemainingCountdownEmpty => '還剩0秒';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine1 => '激活接B獎勵 已完成';

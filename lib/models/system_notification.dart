@@ -107,4 +107,92 @@ class SystemNotification {
     }
     return null;
   }
+
+  static int? _partyRequestIdFromActionData(Map<String, dynamic>? ad) {
+    if (ad == null) {
+      return null;
+    }
+    final v = ad['party_request_id'];
+    if (v is int) {
+      return v;
+    }
+    return int.tryParse('$v');
+  }
+
+  static bool _matchesJuryPartyConsent(
+      SystemNotification n,
+      String kind,
+      int? dealId,
+      int? mysteryOrderId,
+      int? partyRequestId,
+      ) {
+    if (n.notifiableType != NOTIFIABLE_TYPE_JURY_PARTY_CONSENT) {
+      return false;
+    }
+    final ad = n.actionData;
+    if (ad == null) {
+      return false;
+    }
+    final adPr = _partyRequestIdFromActionData(ad);
+    if (partyRequestId != null && partyRequestId > 0 && adPr != null && adPr == partyRequestId) {
+      return true;
+    }
+    final rawKind = ad['kind']?.toString() ?? '';
+    final k = rawKind.isNotEmpty ? rawKind : 'deal';
+    if (k != kind) {
+      return false;
+    }
+    if (kind == 'deal') {
+      final d = ad['deal_id'];
+      final did = d is int ? d : int.tryParse('$d');
+      return did != null && dealId != null && did == dealId;
+    }
+    final mo = ad['mystery_order_id'];
+    final oid = mo is int ? mo : int.tryParse('$mo');
+    return oid != null && mysteryOrderId != null && oid == mysteryOrderId;
+  }
+
+  /// 未讀優先、同狀態取較新建立時間。
+  static int _compareJuryConsentPreferUnreadThenNewest(SystemNotification a, SystemNotification b) {
+    final aUnread = a.readAt == null;
+    final bUnread = b.readAt == null;
+    if (aUnread != bUnread) {
+      return aUnread ? -1 : 1;
+    }
+    return b.createdAt.compareTo(a.createdAt);
+  }
+
+  /// 在最近若干頁系統通知中查找 [NOTIFIABLE_TYPE_JURY_PARTY_CONSENT]，供列表等入口與「點通知」共用同一 [SystemNotification]。
+  ///
+  /// 優先以 [partyRequestId] 對齊 [action_data.party_request_id]；否則以 [kind] + 訂單 id 對齊。
+  static Future<SystemNotification?> findJuryPartyConsentNotification({
+    required String kind,
+    int? dealId,
+    int? mysteryOrderId,
+    int? partyRequestId,
+    int maxPages = 2,
+  }) async {
+    final matches = <SystemNotification>[];
+    var page = 1;
+    while (page <= maxPages) {
+      final res = await fetch(page: page);
+      if (res == null) {
+        break;
+      }
+      for (final n in res.data) {
+        if (_matchesJuryPartyConsent(n, kind, dealId, mysteryOrderId, partyRequestId)) {
+          matches.add(n);
+        }
+      }
+      if (page >= res.lastPage || !res.hasNextPage()) {
+        break;
+      }
+      page++;
+    }
+    if (matches.isEmpty) {
+      return null;
+    }
+    matches.sort(_compareJuryConsentPreferUnreadThenNewest);
+    return matches.first;
+  }
 }

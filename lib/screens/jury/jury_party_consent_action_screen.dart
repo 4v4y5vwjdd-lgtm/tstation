@@ -20,11 +20,74 @@ import '../order/apis/mystery_order_api.dart';
 import 'jury_dispute_api.dart';
 import 'jury_party_case_screen.dart';
 
+/// 從爭議/未完成列表點入時攜帶的上下文（無 [SystemNotification]）。
+class _JuryListConsentContext {
+  _JuryListConsentContext({
+    required this.kind,
+    this.dealId,
+    this.mysteryOrderId,
+    required this.partyRequest,
+    this.orderTitle,
+  });
+
+  final String kind;
+  final int? dealId;
+  final int? mysteryOrderId;
+  final Map<String, dynamic> partyRequest;
+  final String? orderTitle;
+}
+
 /// 系統通知：`jury_party_consent`，由對方確認是否同意進入陪審。
 class JuryPartyConsentActionScreen extends StatefulWidget {
-  const JuryPartyConsentActionScreen({super.key, required this.systemNotification});
+  JuryPartyConsentActionScreen._({
+    Key? key,
+    this.systemNotification,
+    _JuryListConsentContext? listContext,
+  })  : assert((systemNotification != null) != (listContext != null)),
+        _list = listContext,
+        super(key: key);
 
-  final SystemNotification systemNotification;
+  /// 從 [SystemNotification] 打開（與既有通知入口一致）
+  JuryPartyConsentActionScreen({Key? key, required SystemNotification systemNotification})
+      : this._(key: key, systemNotification: systemNotification, listContext: null);
+
+  /// 從未完成／爭議列表等進入：被邀方待確認、無關聯系統通知時
+  JuryPartyConsentActionScreen.juryListDealEntry({
+    Key? key,
+    required int dealId,
+    required Map<String, dynamic> partyRequest,
+    String? orderTitle,
+  }) : this._(
+    key: key,
+    systemNotification: null,
+    listContext: _JuryListConsentContext(
+      kind: 'deal',
+      dealId: dealId,
+      mysteryOrderId: null,
+      partyRequest: partyRequest,
+      orderTitle: orderTitle,
+    ),
+  );
+
+  JuryPartyConsentActionScreen.juryListMysteryEntry({
+    Key? key,
+    required int mysteryOrderId,
+    required Map<String, dynamic> partyRequest,
+    String? orderTitle,
+  }) : this._(
+    key: key,
+    systemNotification: null,
+    listContext: _JuryListConsentContext(
+      kind: 'mystery',
+      dealId: null,
+      mysteryOrderId: mysteryOrderId,
+      partyRequest: partyRequest,
+      orderTitle: orderTitle,
+    ),
+  );
+
+  final SystemNotification? systemNotification;
+  final _JuryListConsentContext? _list;
 
   @override
   State<JuryPartyConsentActionScreen> createState() => _JuryPartyConsentActionScreenState();
@@ -92,38 +155,60 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
   void initState() {
     super.initState();
     _juryFaqLinkTap = TapGestureRecognizer()..onTap = _openJuryFaqInAppIntro;
-    final ad = widget.systemNotification.actionData;
-    if (ad != null) {
-      final pr = ad['party_request_id'];
-      if (pr is int) {
-        _partyRequestId = pr;
-      } else if (pr != null) {
-        _partyRequestId = int.tryParse('$pr');
-      }
-      final k = ad['kind']?.toString();
-      if (k != null && k.isNotEmpty) {
-        _kind = k;
-      }
-      final d = ad['deal_id'];
-      if (d is int) {
-        _dealId = d;
-      } else if (d != null) {
-        _dealId = int.tryParse('$d');
-      }
-      final mo = ad['mystery_order_id'];
-      if (mo is int) {
-        _mysteryOrderId = mo;
-      } else if (mo != null) {
-        _mysteryOrderId = int.tryParse('$mo');
-      }
-      final ot = ad['order_title'] ?? ad['deal_title'];
-      if (ot != null) {
-        final s = '$ot'.trim();
-        if (s.isNotEmpty) {
-          _orderTitle = s;
+    final n = widget.systemNotification;
+    final le = widget._list;
+    if (n != null) {
+      final ad = n.actionData;
+      if (ad != null) {
+        final pr = ad['party_request_id'];
+        if (pr is int) {
+          _partyRequestId = pr;
+        } else if (pr != null) {
+          _partyRequestId = int.tryParse('$pr');
         }
+        final k = ad['kind']?.toString();
+        if (k != null && k.isNotEmpty) {
+          _kind = k;
+        }
+        final d = ad['deal_id'];
+        if (d is int) {
+          _dealId = d;
+        } else if (d != null) {
+          _dealId = int.tryParse('$d');
+        }
+        final mo = ad['mystery_order_id'];
+        if (mo is int) {
+          _mysteryOrderId = mo;
+        } else if (mo != null) {
+          _mysteryOrderId = int.tryParse('$mo');
+        }
+        final ot = ad['order_title'] ?? ad['deal_title'];
+        if (ot != null) {
+          final s = '$ot'.trim();
+          if (s.isNotEmpty) {
+            _orderTitle = s;
+          }
+        }
+        _parseDeclineIncompleteFromAction(ad);
       }
-      _parseDeclineIncompleteFromAction(ad);
+    } else if (le != null) {
+      _kind = le.kind;
+      if (le.kind == 'deal') {
+        _dealId = le.dealId;
+      } else {
+        _mysteryOrderId = le.mysteryOrderId;
+      }
+      final pr = le.partyRequest;
+      final prid = pr['id'];
+      if (prid is int) {
+        _partyRequestId = prid;
+      } else if (prid != null) {
+        _partyRequestId = int.tryParse('$prid');
+      }
+      final ots = le.orderTitle?.trim() ?? '';
+      if (ots.isNotEmpty) {
+        _orderTitle = ots;
+      }
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
@@ -270,6 +355,14 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
     }
   }
 
+  Future<void> _readBoundNotificationIfAny() async {
+    final id = widget.systemNotification?.id;
+    if (id == null || id < 1) {
+      return;
+    }
+    await SystemNotification.read(id: id);
+  }
+
   /// 與爭議回應頁一致：逾時結案走 `GET /api/user/check-reply` 內的批量對帳（含陪審確認逾時），
   /// 再同步 pending；若仍未結則回退為本頁 `respond`（時鐘偏差等）。
   Future<void> _onNegotiationDeadlineElapsed() async {
@@ -287,7 +380,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
       return;
     }
     if (_alreadyResolvedOnServer) {
-      await SystemNotification.read(id: widget.systemNotification.id);
+      await _readBoundNotificationIfAny();
       return;
     }
     await _respond(false, password: null);
@@ -391,7 +484,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
       });
       return;
     }
-    await SystemNotification.read(id: widget.systemNotification.id);
+    await _readBoundNotificationIfAny();
     if (!mounted) {
       return;
     }
@@ -502,7 +595,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                 const SizedBox(height: 16),
               ],
               Text(
-                widget.systemNotification.title,
+                widget.systemNotification?.title ?? l.juryPartyCasePendingYourConsentTitle,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColor.title),
               ),
               const SizedBox(height: 12),

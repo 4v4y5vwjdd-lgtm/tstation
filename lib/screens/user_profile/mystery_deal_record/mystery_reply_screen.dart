@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
@@ -25,6 +26,7 @@ import '../../../widgets/reply_negotiation_timeline.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../jury/jury_dispute_api.dart';
 import '../../jury/jury_escalation_section.dart';
+import '../../jury/jury_party_case_screen.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
@@ -40,6 +42,8 @@ class MysteryReplyScreen extends StatefulWidget {
   final bool isOwner;
   final MysteryDeal deal;
   final MysteryPayment payment;
+  /// 为 true 时（例如从「提出未完成」提交后进入）：返回键落到盲盒订单记录争议 Tab。
+  final bool exitToDisputeRecordsTabOnBack;
   const MysteryReplyScreen({
     super.key,
     required this.order,
@@ -48,6 +52,7 @@ class MysteryReplyScreen extends StatefulWidget {
     required this.isOwner,
     required this.deal,
     required this.payment,
+    this.exitToDisputeRecordsTabOnBack = false,
   });
 
   @override
@@ -69,22 +74,24 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
   bool notAccept = false;
   final KeyboardDetectionController _debatePhotoKeyboard = KeyboardDetectionController();
   List<File> _debateReplyPhotos = [];
+  late MysteryNotComplete _notCompleted;
   bool _juryPartyConsentPendingChecked = false;
   bool _juryPartyConsentPending = false;
   Map<String, dynamic>? _juryPartyRequestMap;
 
   @override
   void initState() {
+    _notCompleted = widget.notCompleted;
     /*paymentId = widget.payment?.id;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;*/
 
     // TODO 改成完成时间
     finishTime = localTimezone(widget.order.updatedAt);
-    replyTime = localTimezone(widget.notCompleted.createTime);
-    autoNotCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
+    replyTime = localTimezone(_notCompleted.createTime);
+    autoNotCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
-    autoCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
+    autoCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -150,9 +157,20 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
     });
     await Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(
-        builder: (_) => widget.isOwner
-            ? const PostMysteryScreen(tabIndex: 4, refreshTargetTabOnOpen: true)
-            : const DoMysteryScreen(tabIndex: 4, refreshTargetTabOnOpen: true),
+        builder: (_) =>
+            JuryPartyCaseScreen.mystery(mysteryOrderId: widget.order.id),
+      ),
+          (route) => route.isFirst,
+    );
+  }
+
+  void _exitToDisputeRecordsTab() {
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (context) => widget.isOwner
+            ? const PostMysteryScreen(tabIndex: 4)
+            : const DoMysteryScreen(tabIndex: 4),
       ),
           (route) => route.isFirst,
     );
@@ -160,20 +178,18 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (context) {
-                return widget.isOwner
-                    ? const PostMysteryScreen(tabIndex: 4)
-                    : const DoMysteryScreen(tabIndex: 4);
-              }), (route) => route.isFirst,
-            );
+            if (widget.exitToDisputeRecordsTabOnBack) {
+              _exitToDisputeRecordsTab();
+            } else {
+              Navigator.of(context).pop();
+            }
           },
         ),
         title: Text(
@@ -315,7 +331,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (widget.notCompleted.csSupport) ...[
+                        if (_notCompleted.csSupport) ...[
                           Text(
                             L10n.of(context)!.csProcessing2,
                             style: TextStyle(
@@ -340,13 +356,13 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                         ReplyNegotiationTimeline(
                           l: L10n.of(context)!,
                           currentUserId: user.id,
-                          reasons: widget.notCompleted.reasons,
-                          comment: widget.notCompleted.comment,
-                          responses: widget.notCompleted.responses,
-                          openingAuthorUserId: widget.notCompleted.doerId,
+                          reasons: _notCompleted.reasons,
+                          comment: _notCompleted.comment,
+                          responses: _notCompleted.responses,
+                          openingAuthorUserId: _notCompleted.doerId,
                           openingTimeLabel: replyTime ?? '',
                         ),
-                        if (widget.notCompleted.lastResponseId == user.id) ...[
+                        if (_notCompleted.lastResponseId == user.id) ...[
                           const SizedBox(
                             height: 8,
                           ),
@@ -547,7 +563,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                     ),
                   ),
                 ),
-                if (widget.notCompleted.lastResponseId != user.id) ...[
+                if (_notCompleted.lastResponseId != user.id) ...[
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Text(
@@ -575,29 +591,38 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                             if (notAccept) {
                               if (!_formKey.currentState!.validate()) return;
                               setState(() {});
-                              context.loaderOverlay.show();
-                              try{
-                                await MysteryDebateApi.reply(
+                              try {
+                                context.loaderOverlay.show();
+                                final updated = await MysteryDebateApi.reply(
                                   orderId: widget.order.id,
                                   agree: 0,
                                   response: _controller.text,
                                   responseImagesBase64: _debateReplyPhotos.isEmpty
                                       ? null
                                       : _debateReplyPhotos.map((f) => base64Encode(f.readAsBytesSync())).toList(),
-                                ).then((value) {
-                                  context.loaderOverlay.hide();
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => widget.isOwner
-                                          ? const PostMysteryScreen(tabIndex: 4)
-                                          : const DoMysteryScreen(tabIndex: 4),
-                                    ),
-                                  );
+                                );
+                                if (!context.mounted) return;
+                                setState(() {
+                                  _notCompleted = updated;
+                                  notAccept = false;
+                                  _controller.clear();
+                                  _debateReplyPhotos = [];
+                                  replyTime = localTimezone(updated.createTime);
+                                  autoNotCompleteTime = (updated.updateTime.millisecondsSinceEpoch +
+                                      (int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ??
+                                          0) *
+                                          60 *
+                                          1000);
+                                  autoCompleteTime = (updated.updateTime.millisecondsSinceEpoch +
+                                      (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) *
+                                          60 *
+                                          1000);
                                 });
-                              }catch(e){
+                                _formKey.currentState?.reset();
+                              } catch (e) {
                                 AppToast.alert(e.toString());
-                              }finally{
-                                if(context.mounted)context.loaderOverlay.hide();
+                              } finally {
+                                if (context.mounted) context.loaderOverlay.hide();
                               }
                             } else {
                               setState(() {
@@ -642,9 +667,9 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                   ),
                 ],
                 if (juryEscalationEligible(
-                  agree: widget.notCompleted.agree,
-                  csSupport: widget.notCompleted.csSupport,
-                  responses: widget.notCompleted.responses,
+                  agree: _notCompleted.agree,
+                  csSupport: _notCompleted.csSupport,
+                  responses: _notCompleted.responses,
                 ))
                   JuryEscalationSection(onRequestJury: _onRequestJuryMystery),
               ],
@@ -652,6 +677,16 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
           ),
         ),
       ),
+    );
+    if (!widget.exitToDisputeRecordsTabOnBack) {
+      return scaffold;
+    }
+    return CustomWillPopScope(
+      onWillPop: () async {
+        _exitToDisputeRecordsTab();
+        return false;
+      },
+      child: scaffold,
     );
   }
 }

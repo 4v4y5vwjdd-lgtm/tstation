@@ -70,6 +70,19 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
     });
   }
 
+  /// 清到根栈再打开待评价 Tab。
+  void _goToMysteryRecordsRateTab() {
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => widget.isOwner
+            ? const PostMysteryScreen(tabIndex: 3)
+            : const DoMysteryScreen(tabIndex: 3),
+      ),
+          (route) => route.isFirst,
+    );
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -96,13 +109,8 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        /*Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3),
-          ),
-        );*/
-        // Navigator.of(context).pop();
-        return true;
+        _goToMysteryRecordsRateTab();
+        return false;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -111,12 +119,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              /*Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context) {
-                  return widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3);
-                }),
-              );*/
-              Navigator.of(context).pop();
+              _goToMysteryRecordsRateTab();
             },
           ),
           title: Text(
@@ -125,7 +128,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
           ),
           centerTitle: true,
         ),
-        body: SafeArea(child: ScrollConfiguration(
+        body: ScrollConfiguration(
           behavior: DisableScrollGlow(),
           child: SingleChildScrollView(
             child: Padding(
@@ -582,25 +585,12 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                                   msg: L10n.of(context)!.reviewPublish,
                                   buttonText: L10n.of(context)!.back,
                                   onDismissed: () {
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                        widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3),
-                                      ),
-                                    );
+                                    _goToMysteryRecordsRateTab();
                                   },
                                 );
                               } else {
                                 AppToast.success(L10n.of(context)!.reviewSubmitted);
-                                // 先 pop 再 replace 列表页，避免栈里仍留着旧的盲盒记录页，返回时看到未刷新的待评价列表
-                                final navigator = Navigator.of(context);
-                                navigator.pop(true);
-                                navigator.pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                    widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3),
-                                  ),
-                                );
+                                _goToMysteryRecordsRateTab();
                               }
                             } else {
                               if (context.mounted) {
@@ -624,7 +614,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
               ),
             ),
           ),
-        )),
+        ),
       ),
     );
   }

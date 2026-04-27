@@ -254,10 +254,14 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                               image: image != null ? base64Encode(image.readAsBytesSync()) : null,
                               remarks: _controller.text,
                             ).then((value) {
-                              Navigator.of(context).pushReplacement(
+                              if (!context.mounted) return;
+                              // 清掉详情等中间页，只保留根路由再打开接任务列表，返回不进旧详情。
+                              Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) => const DoDealRecordsScreen(tabIndex: 2),
+                                  builder: (context) =>
+                                  const DoDealRecordsScreen(tabIndex: 2),
                                 ),
+                                    (route) => route.isFirst,
                               );
                             });
                           }

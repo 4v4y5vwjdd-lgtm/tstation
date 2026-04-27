@@ -391,13 +391,15 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                             isOwner: isPublisher,
                             deal: widget.deal,
                             payment: widget.payment!,
+                            exitToDisputeRecordsTabOnBack: true,
                           );
                           if (!context.mounted) {
                             return;
                           }
                           context.loaderOverlay.hide();
-                          await Navigator.of(context).pushReplacement(
+                          await Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute<void>(builder: (_) => page),
+                                (route) => route.isFirst,
                           );
                         });
                       },

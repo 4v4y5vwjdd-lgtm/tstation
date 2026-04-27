@@ -2684,7 +2684,7 @@ class L10nEn extends L10n {
   String get juryPartyCasePendingCounterpartyTitle => 'Waiting for the other party';
 
   @override
-  String get juryPartyCasePendingCounterpartyBody => 'A jury confirmation request was sent; the other party must accept in the app before the case can open. Pull down to refresh this page.';
+  String get juryPartyCasePendingCounterpartyBody => 'You have applied for platform jury adjudication. We are now waiting for the other party to confirm acceptance within the time limit. If they do not accept, it will be treated as their withdrawal from the dispute.';
 
   @override
   String get juryPartyCasePendingYourConsentTitle => 'Your jury confirmation is needed';
@@ -2982,7 +2982,7 @@ class L10nEn extends L10n {
   String get qualifiedMissionActivateTitle => 'JieB Rewards';
 
   @override
-  String get qualifiedMissionRemainingTimePrefix => 'Left ';
+  String get qualifiedMissionRemainingCountdownEmpty => '0 seconds left';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine1 => 'JieB Rewards completed';

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
@@ -25,6 +26,7 @@ import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
 import '../../jury/jury_dispute_api.dart';
 import '../../jury/jury_escalation_section.dart';
+import '../../jury/jury_party_case_screen.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
@@ -37,6 +39,8 @@ class ReplyScreen extends StatefulWidget {
   final Payment? payment;
   final NotCompleted notCompleted;
   final bool isOwner;
+  /// 为 true 时（例如从「提出未完成」提交后进入）：返回键落到订单记录争议 Tab。
+  final bool exitToDisputeRecordsTabOnBack;
   const ReplyScreen({
     super.key,
     required this.order,
@@ -44,6 +48,7 @@ class ReplyScreen extends StatefulWidget {
     required this.payment,
     required this.notCompleted,
     required this.isOwner,
+    this.exitToDisputeRecordsTabOnBack = false,
   });
 
   @override
@@ -65,6 +70,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
   bool notAccept = false;
   final KeyboardDetectionController _debatePhotoKeyboard = KeyboardDetectionController();
   List<File> _debateReplyPhotos = [];
+  late NotCompleted _notCompleted;
   /// 陪審「對方確認」尚為 pending 時不顯示協商倒計時（發起申請後即視為失效）。
   bool _juryPartyConsentPendingChecked = false;
   bool _juryPartyConsentPending = false;
@@ -72,14 +78,15 @@ class _ReplyScreenState extends State<ReplyScreen> {
 
   @override
   void initState() {
+    _notCompleted = widget.notCompleted;
     paymentId = widget.payment?.paymentId;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
     finishTime = localTimezone(widget.order.completeTime);
-    replyTime = localTimezone(widget.notCompleted.createTime);
-    autoNotCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
+    replyTime = localTimezone(_notCompleted.createTime);
+    autoNotCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
-    autoCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
+    autoCompleteTime = (_notCompleted.updateTime.millisecondsSinceEpoch +
         (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -145,9 +152,21 @@ class _ReplyScreenState extends State<ReplyScreen> {
     });
     await Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(
-        builder: (_) => widget.isOwner
-            ? const PostDealRecordsScreen(tabIndex: 4, refreshTargetTabOnOpen: true)
-            : const DoDealRecordsScreen(tabIndex: 4, refreshTargetTabOnOpen: true),
+        builder: (_) =>
+            JuryPartyCaseScreen.deal(dealId: widget.order.id),
+      ),
+          (route) => route.isFirst,
+    );
+  }
+
+  /// 清栈到根后打开订单记录「争议」Tab，避免连续返回穿过等待页等中间页。
+  void _exitToDisputeRecordsTab() {
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (context) => widget.isOwner
+            ? const PostDealRecordsScreen(tabIndex: 4)
+            : const DoDealRecordsScreen(tabIndex: 4),
       ),
           (route) => route.isFirst,
     );
@@ -155,20 +174,18 @@ class _ReplyScreenState extends State<ReplyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
         elevation: 0.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (context) {
-                return widget.isOwner
-                    ? const PostDealRecordsScreen(tabIndex: 4)
-                    : const DoDealRecordsScreen(tabIndex: 4);
-              }),
-            );
+            if (widget.exitToDisputeRecordsTabOnBack) {
+              _exitToDisputeRecordsTab();
+            } else {
+              Navigator.of(context).pop();
+            }
           },
         ),
         title: Text(
@@ -306,7 +323,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (widget.notCompleted.csSupport) ...[
+                        if (_notCompleted.csSupport) ...[
                           Text(
                             L10n.of(context)!.csProcessing,
                             style: TextStyle(
@@ -331,13 +348,13 @@ class _ReplyScreenState extends State<ReplyScreen> {
                         ReplyNegotiationTimeline(
                           l: L10n.of(context)!,
                           currentUserId: user.id,
-                          reasons: widget.notCompleted.reasons,
-                          comment: widget.notCompleted.comment,
-                          responses: widget.notCompleted.responses,
-                          openingAuthorUserId: widget.notCompleted.dealerId,
+                          reasons: _notCompleted.reasons,
+                          comment: _notCompleted.comment,
+                          responses: _notCompleted.responses,
+                          openingAuthorUserId: _notCompleted.dealerId,
                           openingTimeLabel: replyTime ?? '',
                         ),
-                        if (widget.notCompleted.lastResponseId == user.id) ...[
+                        if (_notCompleted.lastResponseId == user.id) ...[
                           const SizedBox(
                             height: 8,
                           ),
@@ -538,7 +555,7 @@ class _ReplyScreenState extends State<ReplyScreen> {
                     ),
                   ),
                 ),
-                if (widget.notCompleted.lastResponseId != user.id) ...[
+                if (_notCompleted.lastResponseId != user.id) ...[
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Text(
@@ -565,24 +582,42 @@ class _ReplyScreenState extends State<ReplyScreen> {
                             if (notAccept) {
                               if (!_formKey.currentState!.validate()) return;
                               setState(() {});
-                              context.loaderOverlay.show();
-                              await Order.replyToNotCompleted(
-                                id: widget.order.id,
-                                accept: 0,
-                                response: _controller.text,
-                                responseImagesBase64: _debateReplyPhotos.isEmpty
-                                    ? null
-                                    : _debateReplyPhotos.map((f) => base64Encode(f.readAsBytesSync())).toList(),
-                              ).then((value) {
-                                context.loaderOverlay.hide();
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => widget.isOwner
-                                        ? const PostDealRecordsScreen(tabIndex: 4)
-                                        : const DoDealRecordsScreen(tabIndex: 4),
-                                  ),
+                              try {
+                                context.loaderOverlay.show();
+                                final updated = await Order.replyToNotCompleted(
+                                  id: widget.order.id,
+                                  accept: 0,
+                                  response: _controller.text,
+                                  responseImagesBase64: _debateReplyPhotos.isEmpty
+                                      ? null
+                                      : _debateReplyPhotos.map((f) => base64Encode(f.readAsBytesSync())).toList(),
                                 );
-                              });
+                                if (!context.mounted) return;
+                                if (updated != null) {
+                                  setState(() {
+                                    _notCompleted = updated;
+                                    notAccept = false;
+                                    _controller.clear();
+                                    _debateReplyPhotos = [];
+                                    replyTime = localTimezone(updated.createTime);
+                                    autoNotCompleteTime = (updated.updateTime.millisecondsSinceEpoch +
+                                        (int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0) *
+                                            60 *
+                                            1000);
+                                    autoCompleteTime = (updated.updateTime.millisecondsSinceEpoch +
+                                        (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) *
+                                            60 *
+                                            1000);
+                                  });
+                                  _formKey.currentState?.reset();
+                                }
+                              } catch (e) {
+                                if (context.mounted) {
+                                  AppToast.alert(e.toString().replaceFirst(RegExp(r'^Exception:\s*'), ''));
+                                }
+                              } finally {
+                                if (context.mounted) context.loaderOverlay.hide();
+                              }
                             } else {
                               setState(() {
                                 notAccept = true;
@@ -626,9 +661,9 @@ class _ReplyScreenState extends State<ReplyScreen> {
                 ],
                 // 陪審入口勿僅在「輪到己方回覆」時顯示；自己已回覆、等待對方時也應可見。
                 if (juryEscalationEligible(
-                  agree: widget.notCompleted.agree,
-                  csSupport: widget.notCompleted.csSupport,
-                  responses: widget.notCompleted.responses,
+                  agree: _notCompleted.agree,
+                  csSupport: _notCompleted.csSupport,
+                  responses: _notCompleted.responses,
                 ))
                   JuryEscalationSection(onRequestJury: _onRequestJuryDeal),
               ],
@@ -636,6 +671,16 @@ class _ReplyScreenState extends State<ReplyScreen> {
           ),
         ),
       ),
+    );
+    if (!widget.exitToDisputeRecordsTabOnBack) {
+      return scaffold;
+    }
+    return CustomWillPopScope(
+      onWillPop: () async {
+        _exitToDisputeRecordsTab();
+        return false;
+      },
+      child: scaffold,
     );
   }
 }
