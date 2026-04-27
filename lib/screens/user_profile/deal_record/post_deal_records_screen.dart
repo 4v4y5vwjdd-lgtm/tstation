@@ -33,7 +33,7 @@ import '../../order/order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 import 'application_selection/application_selection_screen.dart';
-import 'reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import 'review_screen.dart';
 import 'static_records/failed_deal_screen.dart';
 import 'waiting_deal_screen.dart';
@@ -42,7 +42,14 @@ GetIt _getIt = GetIt.instance;
 
 class PostDealRecordsScreen extends StatefulWidget {
   final int tabIndex;
-  const PostDealRecordsScreen({super.key, required this.tabIndex});
+  /// 为 true 時在首次載入完成後，再強制重拉 [tabIndex] 對應分頁（如申請陪審返回後需最新列表）。
+  final bool refreshTargetTabOnOpen;
+
+  const PostDealRecordsScreen({
+    super.key,
+    required this.tabIndex,
+    this.refreshTargetTabOnOpen = false,
+  });
 
   @override
   State<PostDealRecordsScreen> createState() => _PostDealRecordsScreenState();
@@ -144,6 +151,20 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: false);
   }
 
+  Future<void> _refetchTabAtIndex(int index) async {
+    if (!mounted) return;
+    final idx = index.clamp(0, OrderStatus.postStatuses.length - 1);
+    final st = _getStatusFromIndex(idx);
+    if (!mounted) return;
+    setState(() {
+      _orders[st]!.clear();
+      _isFetching[st] = false;
+      _page.update(st, (value) => 1, ifAbsent: () => 1);
+    });
+    _refreshController[st]!.resetNoData();
+    await _fetch(st);
+  }
+
   /// After saving an existing deal in [OrderScreen], we pop with this tab index (0=draft, 1=published).
   Future<void> _refreshAfterOrderEdit(int tabIndex) async {
     if (!mounted) return;
@@ -187,6 +208,12 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       await User.checkFailedOrCompleted(context);
       for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
+      }
+      if (widget.refreshTargetTabOnOpen) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        if (mounted) {
+          await _refetchTabAtIndex(widget.tabIndex);
+        }
       }
       if (mounted) context.loaderOverlay.hide();
     });
@@ -774,23 +801,23 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                 ],
                                 buttonsOnPressed: [
                                       () async {
-                                        context.loaderOverlay.show();
-                                        final conversation = await ChatConversation.getChatConversation(
-                                            ownerId: order.owner!.id,
-                                            applicantId: order.finalApplicant!.id,
-                                            dealId:order.id,
-                                            type: OrderType.deal.name);
-                                        if (context.mounted) {
-                                          context.loaderOverlay.hide();
-                                          Navigator.of(context).push(MaterialPageRoute(
-                                              builder: (_) => OrderChatScreen(
-                                                conversationUuid: conversation?.uuid,
-                                                type: OrderType.deal,
-                                                dealId: order.id,
-                                                partner: order.finalApplicant!,
-                                                isOwner: true,
-                                              )));
-                                        }
+                                    context.loaderOverlay.show();
+                                    final conversation = await ChatConversation.getChatConversation(
+                                        ownerId: order.owner!.id,
+                                        applicantId: order.finalApplicant!.id,
+                                        dealId:order.id,
+                                        type: OrderType.deal.name);
+                                    if (context.mounted) {
+                                      context.loaderOverlay.hide();
+                                      Navigator.of(context).push(MaterialPageRoute(
+                                          builder: (_) => OrderChatScreen(
+                                            conversationUuid: conversation?.uuid,
+                                            type: OrderType.deal,
+                                            dealId: order.id,
+                                            partner: order.finalApplicant!,
+                                            isOwner: true,
+                                          )));
+                                    }
                                   },
                                 ],
                                 buttonsColors: [
@@ -929,18 +956,16 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         );
                                         return;
                                       }
+                                      final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                        order: order,
+                                        partner: order.finalApplicant!,
+                                        payment: order.payment,
+                                        notCompleted: notCompleted!,
+                                        isOwner: true,
+                                      );
+                                      if (!context.mounted) return;
                                       Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (context) {
-                                            return ReplyScreen(
-                                              order: order,
-                                              partner: order.finalApplicant!,
-                                              payment: order.payment,
-                                              notCompleted: notCompleted!,
-                                              isOwner: true,
-                                            );
-                                          },
-                                        ),
+                                        MaterialPageRoute(builder: (_) => page),
                                       );
                                       context.loaderOverlay.hide();
                                     },

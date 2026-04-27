@@ -387,7 +387,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   // 加载部分短协议
   Future<void> fetchShortPages()async{
     final res = await Api().post(path: '/api/settings/getMultiplePages', payload: {
-      'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules']
+      'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules', 'Home Announcement',]
     });
     if(res?.success ?? false){
       _processShortPages(res!.data!['pages']);
@@ -419,6 +419,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };
+      } else if (remark == 'Home Announcement') {
+        Global.settings['home_announcement'] = Translation.fromFieldName('details', pageData);
       }
     }
   }

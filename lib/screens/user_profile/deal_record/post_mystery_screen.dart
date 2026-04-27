@@ -41,7 +41,7 @@ import '../../order/models/mystery_order_request.dart';
 import '../../order/models/new_order.dart';
 import '../../order/mystery_order_screen.dart';
 import '../mystery_deal_record/mystery_application_selection_screen.dart';
-import '../mystery_deal_record/mystery_reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import '../widgets/mystery_deal_record.dart';
@@ -54,8 +54,13 @@ final Logger _logger = _getIt.get<Logger>();
 /// 盲盒记录界面
 class PostMysteryScreen extends StatefulWidget {
   final int tabIndex;
+  final bool refreshTargetTabOnOpen;
 
-  const PostMysteryScreen({super.key, required this.tabIndex});
+  const PostMysteryScreen({
+    super.key,
+    required this.tabIndex,
+    this.refreshTargetTabOnOpen = false,
+  });
 
   @override
   State<PostMysteryScreen> createState() => _PostMysteryRecordsScreenState();
@@ -228,6 +233,16 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       }*/
       // 只加载当前页面
       await _fetch(widget.tabIndex);
+      if (widget.refreshTargetTabOnOpen) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        if (mounted) {
+          setState(() {
+            _pages.update(widget.tabIndex, (v) => 1, ifAbsent: () => 1);
+          });
+          _refreshControllers[widget.tabIndex]!.resetNoData();
+          await _fetch(widget.tabIndex, isRefresh: true);
+        }
+      }
       if (mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -703,8 +718,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           try{
             context.loaderOverlay.show();
             final res = await Future.wait([
-            MysteryOrderApi.getOrderById(orderId: order.id),
-            MysteryPayment.fetchPaymentDetails(orderId: order.id),
+              MysteryOrderApi.getOrderById(orderId: order.id),
+              MysteryPayment.fetchPaymentDetails(orderId: order.id),
             ]);
             final newOrder = res[0] as MysteryOrder;
             final payment = res[1] as MysteryPayment;
@@ -817,17 +832,17 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                 msg: L10n.of(context)!.dealerNotComplete,
                 buttonText: L10n.of(context)!.goToReply,
                 onDismissed: () async {
+                  final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+                    order: newOrder,
+                    partner: newOrder.applicant!,
+                    notCompleted: notComplete,
+                    isOwner: true,
+                    deal: deal,
+                    payment: payment,
+                  );
+                  if (!context.mounted) return;
                   Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (context) => MysteryReplyScreen(
-                        order: newOrder,
-                        partner: newOrder.applicant!,
-                        notCompleted: notComplete,
-                        isOwner: true,
-                        deal: deal,
-                        payment: payment,
-                      ),
-                    ),
+                    MaterialPageRoute(builder: (_) => page),
                   );
                 },
               );
@@ -900,16 +915,17 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               final deal = await dealFuture;
               final payment = await paymentFuture;
               if (context.mounted && payment!= null) {
+                final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+                  order: order,
+                  partner: order.applicant!,
+                  notCompleted: notComplete,
+                  isOwner: true,
+                  deal: deal,
+                  payment: payment,
+                );
+                if (!context.mounted) return;
                 context.loaderOverlay.hide();
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => MysteryReplyScreen(
-                      order: order,
-                      partner: order.applicant!,
-                      notCompleted: notComplete,
-                      isOwner: true,
-                      deal: deal,
-                      payment: payment,
-                    )));
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
               }
             }finally{
               if(context.mounted)context.loaderOverlay.hide();

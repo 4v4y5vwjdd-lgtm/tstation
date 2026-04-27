@@ -149,6 +149,26 @@ Locale? localeFromLocal(String? lang) {
   }
 }
 
+/// 與 deal_hkweb `appintro/{tab?}/{lang?}` 約定一致：`en`、`zh`、`zh-Hant`
+String webAppIntroLangCode(Locale locale) {
+  if (locale.languageCode == 'en') return 'en';
+  if (locale.languageCode == 'zh') {
+    if (locale.countryCode == 'HK') return 'zh-Hant';
+    return 'zh';
+  }
+  return 'zh-Hant';
+}
+
+/// 將 API 回傳的 `/appintro` 基底 URL 加上語種路徑段（如 `/appintro/zh-Hant`）
+String appendAppIntroWebLang(String baseUrl, String langCode) {
+  final u = Uri.parse(baseUrl);
+  var path = u.path;
+  if (path.endsWith('/')) {
+    path = path.substring(0, path.length - 1);
+  }
+  return u.replace(path: '$path/$langCode').toString();
+}
+
 String countEstimate(int? count) {
   if (count == null) return '';
   int k = count ~/ 1000;

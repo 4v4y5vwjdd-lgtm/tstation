@@ -18,13 +18,13 @@ import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/reply_negotiation_timeline.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../widgets/deal_record.dart';
 import '../../jury/jury_dispute_api.dart';
 import '../../jury/jury_escalation_section.dart';
-import '../../jury/jury_party_case_screen.dart';
 
 import 'do_deal_records_screen.dart';
 import 'post_deal_records_screen.dart';
@@ -65,6 +65,10 @@ class _ReplyScreenState extends State<ReplyScreen> {
   bool notAccept = false;
   final KeyboardDetectionController _debatePhotoKeyboard = KeyboardDetectionController();
   List<File> _debateReplyPhotos = [];
+  /// 陪審「對方確認」尚為 pending 時不顯示協商倒計時（發起申請後即視為失效）。
+  bool _juryPartyConsentPendingChecked = false;
+  bool _juryPartyConsentPending = false;
+  Map<String, dynamic>? _juryPartyRequestMap;
 
   @override
   void initState() {
@@ -74,10 +78,39 @@ class _ReplyScreenState extends State<ReplyScreen> {
     finishTime = localTimezone(widget.order.completeTime);
     replyTime = localTimezone(widget.notCompleted.createTime);
     autoNotCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
-        (int.tryParse(Global.settings['not_complete_time']) ?? 0) * 86400000);
+        (int.tryParse(Global.settings['not_complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     autoCompleteTime = (widget.notCompleted.updateTime.millisecondsSinceEpoch +
-        (int.tryParse(Global.settings['complete_time']) ?? 0) * 86400000);
+        (int.tryParse(Global.settings['complete_time']?.toString() ?? '') ?? 0) * 60 * 1000);
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final pr = await JuryDisputeApi.getPartyRequestByDeal(
+        widget.order.id,
+        showErrorToast: false,
+      );
+      if (!mounted) {
+        return;
+      }
+      final prSnap = pr;
+      setState(() {
+        _juryPartyConsentPendingChecked = true;
+        _juryPartyConsentPending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
+        _juryPartyRequestMap = _juryPartyConsentPending && prSnap != null
+            ? Map<String, dynamic>.from(prSnap!)
+            : null;
+      });
+    });
+  }
+
+  String _juryPartyConsentPendingLabel(BuildContext context) {
+    final l = L10n.of(context)!;
+    final m = _juryPartyRequestMap;
+    if (m != null && JuryDisputeApi.isPartyConsentRequestedByUser(m, user.id)) {
+      return l.juryPartyCasePendingCounterpartyTitle;
+    }
+    if (m != null) {
+      return l.juryPartyCasePendingYourConsentTitle;
+    }
+    return l.juryPartyCasePendingCounterpartyTitle;
   }
 
   Future<void> _onRequestJuryDeal() async {
@@ -85,18 +118,38 @@ class _ReplyScreenState extends State<ReplyScreen> {
     if (go != true || !mounted) {
       return;
     }
-    context.loaderOverlay.show();
-    final opened = await JuryDisputeApi.openDealCase(widget.order.id);
-    if (mounted) {
-      context.loaderOverlay.hide();
+    Map<String, dynamic>? pr;
+    try {
+      if (!mounted) return;
+      context.loaderOverlay.show();
+      pr = await JuryDisputeApi.requestDealPartyConsent(widget.order.id);
+    } finally {
+      if (mounted) {
+        context.loaderOverlay.hide();
+      }
     }
-    if (!mounted || opened == null) {
+    if (!mounted || pr == null) {
       return;
     }
-    await Navigator.of(context).push<void>(
+    final l = L10n.of(context)!;
+    AppToast.info(l.juryPartyConsentRequestedToast);
+    if (!mounted) {
+      return;
+    }
+    final prSnap = pr;
+    setState(() {
+      _juryPartyConsentPendingChecked = true;
+      _juryPartyConsentPending = JuryDisputeApi.isPartyRequestMapPending(prSnap);
+      _juryPartyRequestMap =
+      _juryPartyConsentPending ? Map<String, dynamic>.from(prSnap) : null;
+    });
+    await Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(
-        builder: (context) => JuryPartyCaseScreen.deal(dealId: widget.order.id),
+        builder: (_) => widget.isOwner
+            ? const PostDealRecordsScreen(tabIndex: 4, refreshTargetTabOnOpen: true)
+            : const DoDealRecordsScreen(tabIndex: 4, refreshTargetTabOnOpen: true),
       ),
+          (route) => route.isFirst,
     );
   }
 
@@ -303,21 +356,36 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               const SizedBox(
                                 width: 5,
                               ),
-                              CountdownTimer(
-                                endTime: widget.isOwner ? autoNotCompleteTime : autoCompleteTime,
-                                widgetBuilder: (context, time) => Text(
-                                  durationFormat(
-                                    Duration(
-                                        milliseconds: (widget.isOwner ? autoNotCompleteTime : autoCompleteTime)! -
-                                            DateTime.now().millisecondsSinceEpoch),
-                                    TimeFormat.units,
+                              if (_juryPartyConsentPendingChecked && _juryPartyConsentPending)
+                                Expanded(
+                                  child: Text(
+                                    _juryPartyConsentPendingLabel(context),
+                                    style: TextStyle(
+                                      color: AppColor.paragraph,
+                                      fontSize: 13,
+                                      height: 1.3,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  style: TextStyle(
-                                    color: AppColor.title,
-                                    fontSize: 14,
+                                )
+                              else
+                                CountdownTimer(
+                                  endTime: widget.isOwner ? autoNotCompleteTime : autoCompleteTime,
+                                  widgetBuilder: (context, time) => Text(
+                                    durationFormat(
+                                      Duration(
+                                        milliseconds: (widget.isOwner ? autoNotCompleteTime : autoCompleteTime)! -
+                                            DateTime.now().millisecondsSinceEpoch,
+                                      ),
+                                      TimeFormat.units,
+                                    ),
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                 ),
-                              )
                             ],
                           ),
                           const SizedBox(
@@ -354,24 +422,38 @@ class _ReplyScreenState extends State<ReplyScreen> {
                               const SizedBox(
                                 width: 5,
                               ),
-                              Flexible(
-                                child: CountdownTimer(
-                                  endTime: widget.isOwner ? autoCompleteTime : autoNotCompleteTime,
-                                  widgetBuilder: (context, time) => Text(
-                                    durationFormat(
-                                      Duration(
-                                        milliseconds: (widget.isOwner ? autoCompleteTime : autoNotCompleteTime)! -
-                                            DateTime.now().millisecondsSinceEpoch,
-                                      ),
-                                      TimeFormat.units,
-                                    ),
+                              if (_juryPartyConsentPendingChecked && _juryPartyConsentPending)
+                                Expanded(
+                                  child: Text(
+                                    _juryPartyConsentPendingLabel(context),
                                     style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
+                                      color: AppColor.paragraph,
+                                      fontSize: 13,
+                                      height: 1.3,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                )
+                              else
+                                Flexible(
+                                  child: CountdownTimer(
+                                    endTime: widget.isOwner ? autoCompleteTime : autoNotCompleteTime,
+                                    widgetBuilder: (context, time) => Text(
+                                      durationFormat(
+                                        Duration(
+                                          milliseconds: (widget.isOwner ? autoCompleteTime : autoNotCompleteTime)! -
+                                              DateTime.now().millisecondsSinceEpoch,
+                                        ),
+                                        TimeFormat.units,
+                                      ),
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              )
                             ],
                           ),
                           const SizedBox(

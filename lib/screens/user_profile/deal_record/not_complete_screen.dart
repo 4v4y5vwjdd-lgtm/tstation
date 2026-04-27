@@ -18,7 +18,7 @@ import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
-import 'reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'waiting_deal_screen.dart';
 
@@ -420,17 +420,21 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                               if (notCompleted == null) {
                                 return;
                               }
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => ReplyScreen(
-                                    order: deal,
-                                    partner: deal.finalApplicant!,
-                                    payment: deal.payment,
-                                    notCompleted: notCompleted,
-                                    isOwner: true,
-                                  ),
-                                ),
+                              if (!context.mounted) {
+                                return;
+                              }
+                              final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                order: deal,
+                                partner: deal.finalApplicant!,
+                                payment: deal.payment,
+                                notCompleted: notCompleted,
+                                isOwner: true,
+                              );
+                              if (!context.mounted) {
+                                return;
+                              }
+                              await Navigator.of(context).pushReplacement(
+                                MaterialPageRoute<void>(builder: (_) => page),
                               );
                             });
                           }

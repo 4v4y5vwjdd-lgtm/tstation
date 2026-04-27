@@ -34,7 +34,7 @@ import '../../user_profile/deal_record/post_mystery_screen.dart';
 import '../../user_profile/deal_record/review_screen.dart';
 import '../../user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../../user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
-import '../../user_profile/mystery_deal_record/mystery_reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../../user_profile/user_inactive_screen.dart';
 import 'notification_layout.dart';
 
@@ -158,9 +158,9 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
                 if(!notification.mystery){
                   if(notification.order == null) {
                     return NotificationLayout(
-                      title:  notification.text.get(AppLocalization.currentLocale!),
-                      subtitle: null,
-                      time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:null, onTap: ()async{await handleDeal(context, notification, user);});
+                        title:  notification.text.get(AppLocalization.currentLocale!),
+                        subtitle: null,
+                        time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:null, onTap: ()async{await handleDeal(context, notification, user);});
                   }else{
                     final order = notification.order as Order;
                     final bool hasImage = order.imageUrls.isNotEmpty;
@@ -258,15 +258,17 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
 
         final notCompleted = res[0] as MysteryNotComplete;
         final deal = res[1] as MysteryDeal;
-        final payment = res[2] as MysteryPayment;
-        _pushPage(MysteryReplyScreen(
-            order: order,
-            partner: order.applicant!,
-            notCompleted: notCompleted,
-            isOwner: true,
-            deal: deal,
-            payment: payment,
-        ));
+        final payment = res[2] as MysteryPayment?;
+        if (payment == null) break;
+        final replyPage = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+          order: order,
+          partner: order.applicant!,
+          notCompleted: notCompleted,
+          isOwner: true,
+          deal: deal,
+          payment: payment,
+        );
+        _pushPage(replyPage);
         break;
 
       case 16:

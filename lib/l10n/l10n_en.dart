@@ -954,7 +954,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get cantComplete => 'Cannot Complete';
+  String get cantComplete => 'To be completed';
 
   @override
   String get waitForDealerConfirm => 'Waiting for dealer to confirm...';
@@ -2528,6 +2528,54 @@ class L10nEn extends L10n {
   String get juryEscalationActionLabel => 'Request jury ruling';
 
   @override
+  String get juryPartyConsentActionTitle => 'Jury involvement confirmation';
+
+  @override
+  String get juryPartyConsentBadNotice => 'Cannot load request data. Try again from notifications.';
+
+  @override
+  String get juryPartyConsentAccept => 'Accept';
+
+  @override
+  String get juryPartyConsentDecline => 'Decline';
+
+  @override
+  String get juryPartyConsentRequestedToast => 'The other party will be asked to confirm whether they accept jury involvement. ';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => 'The jury process has started. ';
+
+  @override
+  String get juryPartyConsentDeclinedDone => 'Confirmed';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => 'Order title';
+
+  @override
+  String get juryPartyConsentScreenBody => 'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => 'Jury FAQ >';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => 'Decline jury involvement?';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => 'by declining jury involvement you treat this order as not completed and you will not receive payment.';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => 'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.';
+
+  @override
+  String get juryPartyConsentTimeRemaining => 'Time to respond: ';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => 'No response before the deadline. The case was closed automatically.';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => 'This confirmation was already completed. You do not need to respond again.';
+
+  @override
   String get juryStatusRecruiting => 'Recruiting jurors';
 
   @override
@@ -2631,6 +2679,21 @@ class L10nEn extends L10n {
 
   @override
   String get juryPartyCaseAppBarTitle => 'Jury progress';
+
+  @override
+  String get juryPartyCasePendingCounterpartyTitle => 'Waiting for the other party';
+
+  @override
+  String get juryPartyCasePendingCounterpartyBody => 'A jury confirmation request was sent; the other party must accept in the app before the case can open. Pull down to refresh this page.';
+
+  @override
+  String get juryPartyCasePendingYourConsentTitle => 'Your jury confirmation is needed';
+
+  @override
+  String get juryPartyCasePendingYourConsentBody => 'The other party has requested jury intervention. Open the system notification or message center to accept or decline within the time limit. Pull down to refresh this page.';
+
+  @override
+  String get juryPartyCaseEmptyProgressBody => 'No jury progress to show yet.';
 
   @override
   String get juryPartyOpenProgressButton => 'View jury result';

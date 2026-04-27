@@ -18,7 +18,7 @@ import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
-import '../screens/user_profile/deal_record/reply_screen.dart';
+import '../screens/jury/jury_dispute_entry.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
@@ -256,7 +256,7 @@ Future<Widget> pagePresetByStatus({
     case 16:
       Partner partner = order.finalApplicant!;
       NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
-      return ReplyScreen(
+      return JuryDisputeEntry.buildDealReplyOrJuryProgress(
         order: order,
         partner: partner,
         payment: order.payment,
@@ -395,7 +395,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
-      return ReplyScreen(
+      return JuryDisputeEntry.buildDealReplyOrJuryProgress(
         order: order,
         partner: order.owner!,
         payment: order.payment,

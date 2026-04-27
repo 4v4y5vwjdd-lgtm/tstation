@@ -5,6 +5,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services/api.dart';
+import '../../utils/misc.dart';
 import 'web_screen.dart';
 
 /// 主頁底部導航「平台說明」頁：在 [IndexedStack] 內顯示 WebView，與主殼共用底部欄。
@@ -12,10 +13,14 @@ class PlatformGuideTab extends StatefulWidget {
   const PlatformGuideTab({
     super.key,
     this.initialAppIntroTab,
+    this.initialAppIntroRevealJuryQa = false,
   });
 
   /// appintro H5 首次載入後要切到的分頁 key（如 `activate`），由 [DealAppLayout.initialAppIntroTab] 傳入。
   final String? initialAppIntroTab;
+
+  /// 切到常見問題後是否自動展開陪審相關區塊（見 [DealAppLayout.initialAppIntroRevealJuryQa]）。
+  final bool initialAppIntroRevealJuryQa;
 
   @override
   State<PlatformGuideTab> createState() => PlatformGuideTabState();
@@ -27,10 +32,41 @@ class PlatformGuideTabState extends State<PlatformGuideTab> {
   String? _error;
   bool _appliedPendingH5Tab = false;
 
+  /// API 回傳的 `/appintro` 基底（無語種段），供切換語言後重新 [loadRequest]
+  String? _baseIntroUrl;
+
+  /// 當前 WebView 載入網址所對應的語言（用於 [didChangeDependencies] 檢測變更）
+  Locale? _loadedLocale;
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final loc = Localizations.localeOf(context);
+    if (_controller == null ||
+        _loading ||
+        _error != null ||
+        _baseIntroUrl == null ||
+        _loadedLocale == null ||
+        _loadedLocale == loc) {
+      return;
+    }
+    _reloadForLocale(loc);
+  }
+
+  Future<void> _reloadForLocale(Locale loc) async {
+    final c = _controller;
+    if (c == null || !mounted) return;
+    final lang = webAppIntroLangCode(loc);
+    final fullUrl = appendAppIntroWebLang(_baseIntroUrl!, lang);
+    _loadedLocale = loc;
+    _appliedPendingH5Tab = false;
+    await c.loadRequest(Uri.parse(fullUrl));
   }
 
   Future<void> _load() async {
@@ -51,23 +87,36 @@ class PlatformGuideTabState extends State<PlatformGuideTab> {
     }
     if (!mounted) return;
 
+    _baseIntroUrl = url;
+    final loc = Localizations.localeOf(context);
+    final lang = webAppIntroLangCode(loc);
+    final fullUrl = appendAppIntroWebLang(url, lang);
+    _loadedLocale = loc;
+
     final pendingTab = widget.initialAppIntroTab;
-    final hasPending = pendingTab != null &&
+    final revealJury = widget.initialAppIntroRevealJuryQa;
+    final hasPendingTab = pendingTab != null &&
         pendingTab.isNotEmpty &&
         RegExp(r'^[a-z]+$').hasMatch(pendingTab);
+    final String? categoryToClick = revealJury
+        ? 'qa'
+        : (hasPendingTab ? pendingTab! : null);
+    final needsIntroScript = categoryToClick != null || revealJury;
 
     final controller = createAppIntroWebViewController(
       context,
-      url,
-      onPageFinished: hasPending
+      fullUrl,
+      onPageFinished: needsIntroScript
           ? (_) {
         Future.microtask(() {
           if (!mounted || _appliedPendingH5Tab) return;
           final c = _controller;
           if (c == null) return;
           _appliedPendingH5Tab = true;
+          final cat = categoryToClick ?? '';
+          final rev = revealJury ? '1' : '0';
           c.runJavaScript(
-            '(function(){var b=document.querySelector(".category-btn[data-category=\\"$pendingTab\\"]");if(b)b.click();})();',
+            '(function(){var t="$cat",r="$rev";if(t){var b=document.querySelector(".category-btn[data-category=\\""+t+"\\"]");if(b)b.click();}if(r==="1"){setTimeout(function(){var block=document.querySelector("[data-qa-jury-target=\\"1\\"]");if(!block)return;var btn=block.querySelector(".qa-block-chevron-btn:not(.show-popup)");if(btn)btn.click();try{block.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){block.scrollIntoView(true);}},800);}})();',
           );
         });
       }

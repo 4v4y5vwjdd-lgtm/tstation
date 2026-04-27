@@ -12,6 +12,7 @@ import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/jury/jury_invitation_action_screen.dart';
+import '../screens/jury/jury_party_consent_action_screen.dart';
 import '../widgets/screen/refund_failed_screen.dart';
 import '../widgets/screen/report_result_screen.dart';
 
@@ -29,6 +30,7 @@ class NotificationClickHandler{
     NOTIFIABLE_TYPE_REFUND: _handleRefund,
     NOTIFIABLE_TYPE_MYSTERY_REPORT: _handleMysteryReport,
     NOTIFIABLE_TYPE_JURY_INVITE: _handleJuryInvite,
+    NOTIFIABLE_TYPE_JURY_PARTY_CONSENT: _handleJuryPartyConsent,
     NOTIFIABLE_TYPE_MEETING_SCHEDULE: _handleMeeting,
     // 以后新增直接加这里
   };
@@ -104,6 +106,18 @@ class NotificationClickHandler{
     await Navigator.of(ctx).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => JuryInvitationActionScreen(systemNotification: notification),
+      ),
+    );
+  }
+
+  Future<void> _handleJuryPartyConsent(SystemNotification notification) async {
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) {
+      return;
+    }
+    await Navigator.of(ctx).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => JuryPartyConsentActionScreen(systemNotification: notification),
       ),
     );
   }
