@@ -491,7 +491,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
           ),
           centerTitle: true,
         ),
-        body: Column(
+        body: SafeArea(child: Column(
           children: [
             const SizedBox(
               height: 10,
@@ -759,7 +759,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
               ),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

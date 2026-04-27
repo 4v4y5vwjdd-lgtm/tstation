@@ -26,7 +26,7 @@ class MysteryDealPageView extends StatefulWidget {
 class _MysteryDealPageViewState extends State<MysteryDealPageView> with AutomaticKeepAliveClientMixin{
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool _isFetching = false;
-  final ScrollController _scrollController = ScrollController();
+  // final ScrollController _scrollController = ScrollController();
   bool canScroll = true;
   final User _user = GetIt.instance.get<User>();
   int _pageSize = 1;
@@ -36,23 +36,48 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
   @override
   bool get wantKeepAlive => true;
 
-  void _scrollListener() {
+  /*void _scrollListener() {
     if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
       canScroll = true;
     } else {
       canScroll = false;
     }
-  }
+  }*/
 
   // 下拉刷新逻辑
   Future<void> _onRefresh() async{
     setState(() {
-      _orders.clear();
+      // _orders.clear();
       _isFetching = false;
       _pageSize = 1;
     });
-    await _onLoading();
+    await _fetchNewData();
     _refreshController.refreshCompleted(resetFooterState: true);
+  }
+  Future<void> _fetchNewData() async {
+    if (_isFetching) return;
+    _isFetching = true;
+
+    try {
+      // 假设我们刷新永远拿第一页
+      var response = await MysteryApi.getAllPublished(page: 1);
+
+      if (!mounted) return;
+
+      setState(() {
+        // 拿到数据后再统一更新，这样列表不会经历“从有到无再到有”的瞬间消失
+        _orders.clear();
+        if (response != null) {
+          _orders.addAll(response.data);
+        }
+        _pageSize = 2; // 下一次加载从第二页开始
+        _isFetching = false;
+      });
+    } catch (e, s) {
+      _logger.e(e.toString());
+      _refreshController.refreshFailed();
+      setState(() => _isFetching = false);
+    }
   }
   // 上拉加载逻辑
   Future<void> _onLoading() async{
@@ -74,7 +99,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
         _refreshController.loadComplete();
       }
       await Future.delayed(const Duration(milliseconds: 50));
-      _scrollListener();
+      // _scrollListener();
     }catch(e, s){
       _logger.e(e.toString());
       _logger.e(s.toString());
@@ -113,20 +138,23 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       onLoading: _onLoading,
       footer: customFooter(
       ),
-      child: _isFetching ? Container()
-          : Padding(
-        padding: const EdgeInsets.symmetric(horizontal: kHomeMasonryHorizontalPadding),
-        child: MasonryGridView.builder(
-          controller: _scrollController,
-          gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-          ),
-          itemCount: _orders.length,
-          itemBuilder: (context, index){
-            return MysteryGridCard(deal: _orders[index]);
-          },
+      child:/* _isFetching && _orders.isEmpty ? Container()
+          : */MasonryGridView.builder(
+
+        // controller: _scrollController,
+        padding: const EdgeInsets.symmetric(
+          horizontal: kHomeMasonryHorizontalPadding,
+          vertical: 10,
         ),
-      ),
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+        ),
+        itemCount: _orders.length,
+        itemBuilder: (context, index){
+          return MysteryGridCard(deal: _orders[index]);
+        },
+      )
     );
   }
 
