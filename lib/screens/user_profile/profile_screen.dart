@@ -740,17 +740,6 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                CustomDealButton(
-                                  text:
-                                  'CV ${currency.format(_user.cvBalance)}',
-                                  onPressed: () {
-                                    pushScreen(context,
-                                        ContributionHistoryScreen());
-                                  },
-                                  color: AppColor.secondary,
-                                  isOutlined: false,
-                                ),
                               ],
                             ),
                           ],
