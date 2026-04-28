@@ -1103,6 +1103,7 @@
   "qualifiedMissionRemainingCountdownEmpty": "0 seconds left",
   "qualifiedMissionPostAppJiebPendingLine1": "JieB Rewards completed",
   "qualifiedMissionPostAppJiebPendingLine2": "Pending doubt-life plan qualification",
+  "qualifiedMissionPreOpenHint": "JieB activation countdown will start immediately for 7 days once test launch begins.",
   "myCV": "My contribution value",
   "paying": "paying",
   "balance2": "balance",
@@ -1111,5 +1112,39 @@
   "invalidReferTip": "The referrer is invalid, whether to continue the registration",
   "postTip2": "The time trading beta version is about to start, familiarize yourself with the gameplay, and rush the excitement to catch B! Watch out for activation at any time! ",
   "afterAddTo": "After Add To",
-  "gift": "Gift"
+  "gift": "Gift",
+  "homeAnnouncementCountdownDhms": "{days}d {hours}:{minutes}:{seconds}",
+  "@homeAnnouncementCountdownDhms": {
+    "description": "Home announcement bar countdown when days > 0; hours/minutes/seconds are zero-padded.",
+    "placeholders": {
+      "days": {"type": "String"},
+      "hours": {"type": "String"},
+      "minutes": {"type": "String"},
+      "seconds": {"type": "String"}
+    }
+  },
+  "homeAnnouncementCountdownHms": "{hours}:{minutes}:{seconds}",
+  "@homeAnnouncementCountdownHms": {
+    "description": "Countdown same calendar day, hours > 0.",
+    "placeholders": {
+      "hours": {"type": "String"},
+      "minutes": {"type": "String"},
+      "seconds": {"type": "String"}
+    }
+  },
+  "homeAnnouncementCountdownMs": "{minutes}:{seconds}",
+  "@homeAnnouncementCountdownMs": {
+    "description": "Countdown under one hour.",
+    "placeholders": {
+      "minutes": {"type": "String"},
+      "seconds": {"type": "String"}
+    }
+  },
+  "homeAnnouncementCountdownS": "{seconds}s",
+  "@homeAnnouncementCountdownS": {
+    "description": "Countdown under one minute.",
+    "placeholders": {
+      "seconds": {"type": "String"}
+    }
+  }
 }

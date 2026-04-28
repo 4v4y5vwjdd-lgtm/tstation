@@ -2960,6 +2960,9 @@ class L10nZh extends L10n {
   String get qualifiedMissionPostAppJiebPendingLine2 => '待怀疑人生计划达标';
 
   @override
+  String get qualifiedMissionPreOpenHint => '激活接B将在测试版启动后立即开始倒计时7日';
+
+  @override
   String get myCV => '我的贡献值';
 
   @override
@@ -2985,6 +2988,26 @@ class L10nZh extends L10n {
 
   @override
   String get gift => '驿站礼物';
+
+  @override
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
+    return '$days天$hours时$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds) {
+    return '$hours时$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownMs(String minutes, String seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownS(String seconds) {
+    return '$seconds秒';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5943,6 +5966,9 @@ class L10nZhHk extends L10nZh {
   String get qualifiedMissionPostAppJiebPendingLine2 => '待懷疑人生計劃達標';
 
   @override
+  String get qualifiedMissionPreOpenHint => '激活接B將會在測試版啟動立即開始倒數7日';
+
+  @override
   String get myCV => '我的貢獻值';
 
   @override
@@ -5968,4 +5994,24 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get gift => '驿站礼物';
+
+  @override
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
+    return '$days天$hours時$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds) {
+    return '$hours時$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownMs(String minutes, String seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownS(String seconds) {
+    return '$seconds秒';
+  }
 }

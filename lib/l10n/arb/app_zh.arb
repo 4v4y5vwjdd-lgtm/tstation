@@ -1098,6 +1098,7 @@
   "qualifiedMissionRemainingCountdownEmpty": "还剩0秒",
   "qualifiedMissionPostAppJiebPendingLine1": "激活接B奖励 已完成",
   "qualifiedMissionPostAppJiebPendingLine2": "待怀疑人生计划达标",
+  "qualifiedMissionPreOpenHint": "激活接B将在测试版启动后立即开始倒计时7日",
   "myCV": "我的贡献值",
   "paying": "支付中",
   "balance2": "余额",
@@ -1106,5 +1107,9 @@
   "invalidReferTip": "该邀请人的手机号码无效，是否继续注册",
   "postTip2": "时间交易测试版即将开始，睇熟玩法，冲刺激活接B！留意随时启动！",
   "afterAddTo": "后加至",
-  "gift": "驿站礼物"
+  "gift": "驿站礼物",
+  "homeAnnouncementCountdownDhms": "{days}天{hours}时{minutes}分{seconds}秒",
+  "homeAnnouncementCountdownHms": "{hours}时{minutes}分{seconds}秒",
+  "homeAnnouncementCountdownMs": "{minutes}分{seconds}秒",
+  "homeAnnouncementCountdownS": "{seconds}秒"
 }
