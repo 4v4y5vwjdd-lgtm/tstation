@@ -51,15 +51,15 @@ class WechatFPayStrategy implements PaymentStrategy {
     if(context == null) return null;
     final url = payData['res']['payUrl'];
     if (url == null) return null;
-    /*final res = await Navigator.of(context).pushReplacement(
+    final res = await Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (context) =>
             FPayOfficialWebView(url: url,),
       ),
     );
-    return res;*/
-    launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    return STATUS_SUSCCESS;
+    return res;
+    /*launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    return STATUS_SUSCCESS;*/
   }
 
   @override
