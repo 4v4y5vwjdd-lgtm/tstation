@@ -3325,13 +3325,29 @@ class _QualifiedMissionBannerState extends State<_QualifiedMissionBanner> {
   Timer? _ticker;
   bool _refetchingQualifiedWindow = false;
 
+  bool _shouldShowPreOpenHint(User user) {
+    if (user.qualifiedWindowStartedAt == null) return false;
+    final raw = Global.settings['order_acceptance_opened_at']?.toString();
+    if (raw == null) return true;
+    var value = raw.trim();
+    if (value.isEmpty || value.toLowerCase() == 'null') return true;
+    if (!value.contains('T') && RegExp(r'^\d{4}-\d{2}-\d{2}\s+\d').hasMatch(value)) {
+      value = value.replaceFirst(RegExp(r'\s+'), 'T');
+    }
+    final openedAt = DateTime.tryParse(value);
+    if (openedAt == null) return true;
+    return DateTime.now().isBefore(openedAt);
+  }
+
   @override
   void initState() {
     super.initState();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       final endsAt = widget.user.qualifiedWindowEndsAt;
-      if (widget.user.jiebActivatedAt != null || endsAt == null) {
+      if (widget.user.jiebActivatedAt != null ||
+          endsAt == null ||
+          _shouldShowPreOpenHint(widget.user)) {
         return;
       }
       final left = endsAt.difference(DateTime.now());
@@ -3423,6 +3439,52 @@ class _QualifiedMissionBannerState extends State<_QualifiedMissionBanner> {
       );
     }
 
+    if (_shouldShowPreOpenHint(user)) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8DD),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFFFE082)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    L10n.of(context)!.qualifiedMissionActivateTitle,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF5D4037),
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: widget.onOpenGuide,
+                  child: guideRow,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              L10n.of(context)!.qualifiedMissionPreOpenHint,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF6D4C41),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     // 未开表：仅一行，左标题、右「激活说明」。
     if (user.qualifiedWindowEndsAt == null) {
       return Container(
@@ -3434,22 +3496,27 @@ class _QualifiedMissionBannerState extends State<_QualifiedMissionBanner> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: const Color(0xFFFFE082)),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                L10n.of(context)!.qualifiedMissionActivateTitle,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF5D4037),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    L10n.of(context)!.qualifiedMissionActivateTitle,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF5D4037),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            GestureDetector(
-              onTap: widget.onOpenGuide,
-              child: guideRow,
+                GestureDetector(
+                  onTap: widget.onOpenGuide,
+                  child: guideRow,
+                ),
+              ],
             ),
           ],
         ),

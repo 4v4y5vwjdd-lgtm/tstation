@@ -2991,6 +2991,9 @@ class L10nEn extends L10n {
   String get qualifiedMissionPostAppJiebPendingLine2 => 'Pending doubt-life plan qualification';
 
   @override
+  String get qualifiedMissionPreOpenHint => 'JieB activation countdown will start immediately for 7 days once test launch begins.';
+
+  @override
   String get myCV => 'My contribution value';
 
   @override
@@ -3016,4 +3019,24 @@ class L10nEn extends L10n {
 
   @override
   String get gift => 'Gift';
+
+  @override
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
+    return '${days}d $hours:$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds) {
+    return '$hours:$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownMs(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownS(String seconds) {
+    return '${seconds}s';
+  }
 }

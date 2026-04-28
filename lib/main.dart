@@ -40,6 +40,7 @@ import 'styles/scroll_behavior.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'utils/package.dart';
+import 'utils/server_clock.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 import 'widgets/simple_version_checker.dart';
@@ -378,7 +379,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules', 'Home Announcement',]
     });
     if(res?.success ?? false){
-      _processShortPages(res!.data!['pages']);
+      final data = res!.data!;
+      ServerClock.syncFromIso(data['server_time']?.toString());
+      _processShortPages(data['pages'] as List);
     }
   }
 
