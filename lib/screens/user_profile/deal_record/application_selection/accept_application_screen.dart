@@ -28,6 +28,7 @@ import '../../../../utils/payment/deal_handler.dart';
 import '../../../../utils/payment/payment_context.dart';
 import '../../../../utils/payment/paypal_strategy.dart';
 import '../../../../utils/payment/union_strategy.dart';
+import '../../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
@@ -810,6 +811,9 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
                         }else if(_selectedPaymentMethod!.id == 8){
                           final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod!.id == 11){
+                          final payCxt = PaymentContext(strategy: WechatFPayStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
                         }
 

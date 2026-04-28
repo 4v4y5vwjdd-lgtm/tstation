@@ -2,17 +2,20 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../config/definition.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../utils/payment/payment_context.dart';
 
 class FPayOfficialWebView extends StatefulWidget {
-  final String htmlContent;
+  final String? htmlContent;
+  final String? url;
 
-  const FPayOfficialWebView({super.key, required this.htmlContent});
+  const FPayOfficialWebView({super.key,  this.htmlContent, this.url});
 
   @override
   State<FPayOfficialWebView> createState() => _FPayOfficialWebViewState();
@@ -73,6 +76,22 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
               return NavigationDecision
                   .prevent;
             }
+            if (url.startsWith('weixin') || url.startsWith('wechat')) {
+              try {
+                final Uri uri = Uri.parse(url);
+
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }else{
+                  getIt.get<Logger>().d('无法打开链接,$url');
+                }
+              } catch (e) {
+                getIt.get<Logger>().d('无法打开链接,$url');
+                print(e);
+              }
+              return NavigationDecision
+                  .prevent;
+            }
 
             if (request.url.startsWith('jbjhk://payment/')) {
               getIt.get<Logger>().d('success: $url');
@@ -92,8 +111,15 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
           },
 
         ),
-      )
-      ..loadHtmlString(widget.htmlContent);
+      );
+    if(widget.htmlContent != null){
+    _controller.loadHtmlString(widget.htmlContent!);
+    }
+    if(widget.url != null){
+      _controller.loadRequest(Uri.parse(widget.url!), headers: {
+        'Referer': 'https://${AppConnectivity.appHost}',
+      },);
+    }
   }
 
   @override

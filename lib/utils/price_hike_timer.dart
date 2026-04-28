@@ -35,7 +35,7 @@ class _PriceHikeTimerState extends State<PriceHikeTimer> {
   }
 
   void _startTimer() {
-    _timer = Timer.periodic(const Duration(milliseconds: 41), (timer) {
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
       final now = TimeManager.now;
       final diff = widget.targetDate.difference(now);
       if (diff.isNegative) {

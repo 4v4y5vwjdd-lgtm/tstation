@@ -7,6 +7,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:logger/logger.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../config/definition.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../utils/payment/payment_context.dart';
 
@@ -47,7 +48,7 @@ class _FPayCashierScreenState extends State<FPayCashierScreen> {
       ..loadRequest(
         Uri.parse(widget.payUrl),
         headers: {
-          'Referer': 'https://${dotenv.env['APP_HOST']}',
+          'Referer': 'https://${AppConnectivity.appHost}',
         },
       );
   }
