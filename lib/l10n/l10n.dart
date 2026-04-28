@@ -5694,6 +5694,12 @@ abstract class L10n {
   /// **'Pending doubt-life plan qualification'**
   String get qualifiedMissionPostAppJiebPendingLine2;
 
+  /// No description provided for @qualifiedMissionPreOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB activation countdown will start immediately for 7 days once test launch begins.'**
+  String get qualifiedMissionPreOpenHint;
+
   /// No description provided for @myCV.
   ///
   /// In en, this message translates to:
@@ -5747,6 +5753,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Gift'**
   String get gift;
+
+  /// Home announcement bar countdown when days > 0; hours/minutes/seconds are zero-padded.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d {hours}:{minutes}:{seconds}'**
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds);
+
+  /// Countdown same calendar day, hours > 0.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}:{minutes}:{seconds}'**
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds);
+
+  /// Countdown under one hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String homeAnnouncementCountdownMs(String minutes, String seconds);
+
+  /// Countdown under one minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String homeAnnouncementCountdownS(String seconds);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
