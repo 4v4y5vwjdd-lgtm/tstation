@@ -264,7 +264,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
                   Expanded(
                     child: StreamProvider<NetworkStatus>(
                       create: (context) =>
