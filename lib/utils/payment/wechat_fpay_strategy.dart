@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../config/definition.dart';
 import '../../main.dart';
 import '../../models/payment_method.dart';
 import '../../screens/authentication/authentication_screen.dart';
@@ -40,21 +42,30 @@ class WechatFPayStrategy implements PaymentStrategy {
       getIt.get<Logger>().d('createPayment ${jsonEncode(data)}');
       return data;
     } else {
+      getIt.get<Logger>().e('createPayment failed');
       return null;
     }
   }
-
+/*
+* {"res":{"authMchtId":"344100054110001","returnCode":"P000","amount":0.03,"returnMsg":"payment processing","transType":"WXPAY_H5","orderId":"260429100610311","mchtId":"344100054110001","currency":"HKD","payUrl":"https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=wx290838561363256229bee6d9aea7bb0000&ct=1777423136&sign=BgAAPKHTo49eCkXa7CW-7WERzQkrPBdco_ju_4UTJvVcGSI&package=1939585563","version":"V1.0.0","reqId":"JBJ2026042908385394"}}
+*
+* [2026-04-29 08:38:53] local.INFO: array (
+  'sign_string' => '/gateway/qr/unifiedOrdering?reqId=JBJ2026042908385394&version=V1.0.0&authMchtId=344100054110001&{"amount":"0.03","business_type":"5","currency":"HKD","mchtId":"344100054110001","mchtIp":"113.70.223.177","notifyUrl":"https://app.deal5deal.com/fpay/deal-webhook","other_business_type":"D2604FNVYYQ","paymentInstitution":"HK","referUrl":"https://app.deal5deal.com","returnUrl":"jbjhk://payment/success","subAppid":"wxb87f5b9ce9a9d1ef","transType":"WXPAY_H5"}',
+)
+* */
   @override
   Future<String?> jumpToPay(
       Map<String, dynamic> payData) async {
     final context = navigatorKey.currentContext;
     if(context == null) return null;
     final url = payData['res']['payUrl'];
+    final redirectUrl = dotenv.env['ENV'] == 'development' ? Uri.encodeComponent('https://apphk.tstation.hk/payment/result?status=success') : Uri.encodeComponent('https://${AppConnectivity.appHost}/payment/result?status=success');
+    final finalUrl = '$url&redirect_url=$redirectUrl';
     if (url == null) return null;
     final res = await Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (context) =>
-            FPayOfficialWebView(url: url,),
+            FPayOfficialWebView(url: finalUrl,),
       ),
     );
     return res;
@@ -65,7 +76,7 @@ class WechatFPayStrategy implements PaymentStrategy {
   @override
   Future<Map<String, dynamic>?> verifyPayment(
       Map<String, dynamic> payData) async {
-    final String orderId = payData['res']?['orderId']?.toString() ?? '';
+    final String orderId = payData['order_id']?.toString() ?? '';
     if (orderId.isEmpty) return null;
 
     // 将你的 Timer 逻辑转为 Future 包装，配合 await 使用

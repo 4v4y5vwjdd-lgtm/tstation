@@ -39,7 +39,7 @@ class _FPayCashierScreenState extends State<FPayCashierScreen> {
           // 拦截 returnUrl，不让 WebView 真正加载
           getIt.get<Logger>().d(request.url);
           if (request.url.startsWith(widget.successUrl)) {
-            Navigator.of(context).pop(STATUS_SUSCCESS);
+            Navigator.of(context).pop(STATUS_SUCCESS);
             return NavigationDecision.prevent;
           }
           return NavigationDecision.navigate;
@@ -61,14 +61,7 @@ class _FPayCashierScreenState extends State<FPayCashierScreen> {
         if (!didPop) Navigator.of(context).pop(STATUS_CANCEL);
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('安全支付'),
-          leading: IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.of(context).pop(STATUS_CANCEL),
-          ),
-        ),
-        body: WebViewWidget(controller: _controller),
+        body: SafeArea(child: WebViewWidget(controller: _controller)),
       ),
     );
   }

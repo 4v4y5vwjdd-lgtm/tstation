@@ -11,7 +11,7 @@ import 'PaymentStrategy.dart';
 import 'payment_handler.dart';
 
 const String STATUS_CANCEL = 'cancel';
-const String STATUS_SUSCCESS = 'success';
+const String STATUS_SUCCESS = 'success';
 class PaymentContext {
   final PaymentStrategy strategy;
   final PaymentHandler handler;
@@ -34,7 +34,7 @@ class PaymentContext {
       if(!context.mounted)return;
       final message =  L10n.of(context)!.syncingPayment;
       final result = await strategy.jumpToPay(payData);
-      if (result == STATUS_SUSCCESS) {
+      if (result == STATUS_SUCCESS) {
         _showLoading(message:message);
         final resultData = await strategy.verifyPayment(payData);
         _hideLoading();

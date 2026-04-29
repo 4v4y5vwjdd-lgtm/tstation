@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:logger/logger.dart';
 
 import '../../main.dart';
 import '../../models/payment_method.dart';
+import '../../screens/authentication/authentication_screen.dart';
 import '../../services/api.dart';
 import '../../widgets/screen/FPayOfficialWebView.dart';
 import 'PaymentStrategy.dart';
@@ -32,6 +34,7 @@ class AliPayHKStrategy implements PaymentStrategy {
         path: requestPath, payload: registerData);
     if (response?.success ?? false) {
       final data = response!.data!;
+      getIt.get<Logger>().d(data);
       return data;
     } else {
       return null;

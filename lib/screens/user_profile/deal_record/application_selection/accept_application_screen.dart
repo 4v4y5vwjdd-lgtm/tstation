@@ -111,7 +111,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           controller: _scrollController,
@@ -801,7 +801,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                   }
                                 });
                               });
-                        }else if(_selectedPaymentMethod!.id == 9 || _selectedPaymentMethod!.id == 10){
+                        }else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
                           // union
                           final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
@@ -812,7 +812,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         }else if(_selectedPaymentMethod!.id == 8){
                           final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod!.id == 11){
+                        }else if(_selectedPaymentMethod!.id == 9){
                           final payCxt = PaymentContext(strategy: WechatFPayStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
                           payCxt.pay(context, _selectedPaymentMethod!, registerData);
                         }
@@ -831,7 +831,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
   Widget _buildPaymentMethodItem({

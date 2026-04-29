@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
+import '../../../enums/user_verify_status.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
@@ -60,7 +61,7 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
           SizedBox(
             width: 70,
             child: TextButton(
-              onPressed: () async {
+              onPressed:  _isFieldRestricted ? null : () async {
                 closeKeyboard();
                 context.loaderOverlay.show();
                 try {
@@ -101,8 +102,8 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
               },
               child: Text(
                 L10n.of(context)!.save,
-                style: const TextStyle(
-                  color: Colors.white,
+                style:  TextStyle(
+                  color:  _isFieldRestricted ? Colors.white54 : Colors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                 ),
@@ -194,5 +195,9 @@ class _TitleChangeScreenState extends State<TitleChangeScreen> {
         ],
       ),
     );
+  }
+
+  bool get _isFieldRestricted{
+    return _user.kyc == UserVerifyStatus.confirmed;
   }
 }

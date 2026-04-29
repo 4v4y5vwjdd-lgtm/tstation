@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:logger/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../config/definition.dart';
@@ -73,10 +74,10 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                 getIt.get<Logger>().d('无法打开链接,$url');
                 print(e);
               }
-              return NavigationDecision
-                  .prevent;
+              return NavigationDecision.prevent;
             }
-            if (url.startsWith('weixin') || url.startsWith('wechat')) {
+            // weixin://wap/pay?prepayid%3Dwx290903180418477ed9a038e14b36a30000&package=1473030078&noncestr=1777424598&sign=f473f73380d93ad291db09c9472727d5
+            if (url.startsWith('weixin://wap/pay') || url.startsWith('wechat')) {
               try {
                 final Uri uri = Uri.parse(url);
 
@@ -89,35 +90,40 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                 getIt.get<Logger>().d('无法打开链接,$url');
                 print(e);
               }
-              return NavigationDecision
-                  .prevent;
+              return NavigationDecision.prevent;
+            }
+            if(url.contains('payment/result?status=success')){
+              Navigator.pop(context, STATUS_SUCCESS);
+              return NavigationDecision.prevent;
             }
 
             if (request.url.startsWith('jbjhk://payment/')) {
               getIt.get<Logger>().d('success: $url');
               if (request.url.contains('success')) {
                 getIt.get<Logger>().d('success2: $url');
-                Navigator.pop(context, STATUS_SUSCCESS);
+                Navigator.pop(context, STATUS_SUCCESS);
               } else {
-                Navigator.pop(context, "FAIL");
+                Navigator.pop(context, 'FAIL');
               }
               return NavigationDecision.prevent; // 阻止 WebView 继续跳转
             }
             return NavigationDecision.navigate;
           },
           onUrlChange: (UrlChange change) async{
-            final url = change.url ?? '';
+            // final url = change.url ?? '';
             // getIt.get<Logger>().d('onUrlChange: $url');
           },
-
+            // https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=wx2910060580788794799bec4017ad370000&ct=1777428365&sign=BgAAng-f1lj3VZnVRBHqrzoB9RKtDjL0QegEeiUCWYuIMV4&package=2366021835
+            // https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=wx2910060580788794799bec4017ad370000&ct=1777428365&sign=BgAAng-f1lj3VZnVRBHqrzoB9RKtDjL0QegEeiUCWYuIMV4&package=2366021835#
         ),
       );
     if(widget.htmlContent != null){
     _controller.loadHtmlString(widget.htmlContent!);
     }
     if(widget.url != null){
+      final refer = dotenv.env['ENV'] == 'development' ? 'https://apphk.tstation.hk' : 'https://${AppConnectivity.appHost}';
       _controller.loadRequest(Uri.parse(widget.url!), headers: {
-        'Referer': 'https://${AppConnectivity.appHost}',
+        'Referer': refer,
       },);
     }
   }

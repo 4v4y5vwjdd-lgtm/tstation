@@ -42,7 +42,7 @@ class _PayPalPaymentScreenState extends State<UnionPayScreen> {
             // getIt.get<Logger>().i(request.url);
             final url = request.url;
             if (request.url.contains(widget.successUrl)) {
-              Navigator.of(context).pop(STATUS_SUSCCESS);
+              Navigator.of(context).pop(STATUS_SUCCESS);
               return NavigationDecision.prevent;
             }
             // upwrp://uppayservice/?style=token&paydata=dG49NDkwNzA1OTE3MjE3MjU0NTA2MzIzLHJlc3VsdFVSTD1leGl0LHNjaGVtZT0scGFja2FnZU5hbWU9LHVzZXRlc3Rtb2RlPXRydWU%3D

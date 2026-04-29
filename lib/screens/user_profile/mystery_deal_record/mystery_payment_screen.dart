@@ -113,7 +113,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           controller: _scrollController,
@@ -729,7 +729,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
 
                           payCxt.pay(
                               context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod?.id == 11) {
+                        }else if(_selectedPaymentMethod?.id == 9) {
                           final payCxt = PaymentContext(
                               strategy: WechatFPayStrategy(
                                   PaymentBusinessType.mystery),
@@ -752,7 +752,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
   Widget _buildPaymentMethodItem({
