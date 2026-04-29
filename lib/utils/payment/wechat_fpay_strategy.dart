@@ -42,6 +42,7 @@ class WechatFPayStrategy implements PaymentStrategy {
       getIt.get<Logger>().d('createPayment ${jsonEncode(data)}');
       return data;
     } else {
+      getIt.get<Logger>().e('createPayment failed');
       return null;
     }
   }
