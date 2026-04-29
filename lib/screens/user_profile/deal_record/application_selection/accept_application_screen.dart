@@ -111,7 +111,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           controller: _scrollController,
@@ -831,7 +831,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
   Widget _buildPaymentMethodItem({
