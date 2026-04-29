@@ -75,6 +75,7 @@ class User {
 
   /// 當前資格統計週期結束時間（未獲得認證前由後端下發，用於「我的」倒計時）。
   DateTime? qualifiedWindowEndsAt;
+  DateTime? qualifiedWindowStartedAt;
 
   int qualifiedBuyCompleted = 0;
 
@@ -121,6 +122,7 @@ class User {
     _loggedIn = false;
     jiebActivatedAt = null;
     qualifiedWindowEndsAt = null;
+    qualifiedWindowStartedAt = null;
     qualifiedBuyCompleted = 0;
     qualifiedBuyRequired = 5;
     qualifiedSellCompleted = 0;
@@ -150,6 +152,7 @@ class User {
       _loggedIn = false;
       jiebActivatedAt = null;
       qualifiedWindowEndsAt = null;
+      qualifiedWindowStartedAt = null;
       qualifiedBuyCompleted = 0;
       qualifiedBuyRequired = 5;
       qualifiedSellCompleted = 0;
@@ -226,6 +229,7 @@ class User {
         _loggedIn = false;
         jiebActivatedAt = null;
         qualifiedWindowEndsAt = null;
+        qualifiedWindowStartedAt = null;
         qualifiedBuyCompleted = 0;
         qualifiedBuyRequired = 5;
         qualifiedSellCompleted = 0;
@@ -271,6 +275,8 @@ class User {
       );
       qualifiedWindowEndsAt =
           _parseQualifiedTimestamp(userData['qualified_window_ends_at']);
+      qualifiedWindowStartedAt =
+          _parseQualifiedTimestamp(userData['qualified_window_started_at']);
       qualifiedBuyCompleted =
           int.tryParse((userData['qualified_buy_completed'] ?? userData['qualified_pay_completed'])?.toString() ?? '') ??
               0;
@@ -373,6 +379,8 @@ class User {
     }
     qualifiedWindowEndsAt =
         _parseQualifiedTimestamp(data['qualified_window_ends_at']);
+    qualifiedWindowStartedAt =
+        _parseQualifiedTimestamp(data['qualified_window_started_at']);
     final buyCompleted = data['qualified_buy_completed'] ?? data['qualified_pay_completed'];
     final buyRequired = data['qualified_buy_required'] ?? data['qualified_pay_required'];
     final sellCompleted = data['qualified_sell_completed'] ?? data['qualified_receive_completed'];
@@ -793,10 +801,6 @@ class User {
     } catch (e) {
       return false;
     }
-  }
-
-  static Future<DealResponse?> checkKyc() async {
-    return Api().get(path: '/api/user/kyc');
   }
 
 

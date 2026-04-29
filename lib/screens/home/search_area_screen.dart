@@ -157,17 +157,11 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                           return SearchResultScreen(
                             query: _query,
                             onFilter: (type) {
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) => DealAppLayout(
-                                    index: 1,
-                                    lastIndex: 0,
-                                    address: initialValue,
-                                    radius: initialRadius,
-                                    type: type,
-                                  ),
-                                ),
-                                    (route) => false,
+                              replaceWithHomeAndOpenSearch(
+                                context,
+                                address: initialValue,
+                                radius: initialRadius,
+                                type: type,
                               );
                             },
                           );

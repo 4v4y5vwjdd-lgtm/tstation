@@ -29,6 +29,7 @@ import '../../../utils/payment/PaymentStrategy.dart';
 import '../../../utils/payment/alipay_hk_strategy.dart';
 import '../../../utils/payment/mystery_handler.dart';
 import '../../../utils/payment/payment_context.dart';
+import '../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../widgets/mystery_details_box.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
@@ -112,7 +113,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           controller: _scrollController,
@@ -728,6 +729,14 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
 
                           payCxt.pay(
                               context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod?.id == 9) {
+                          final payCxt = PaymentContext(
+                              strategy: WechatFPayStrategy(
+                                  PaymentBusinessType.mystery),
+                              handler: MysteryHandler());
+
+                          payCxt.pay(
+                              context, _selectedPaymentMethod!, registerData);
                         }
                       },
                       label: Text(
@@ -743,7 +752,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
   Widget _buildPaymentMethodItem({

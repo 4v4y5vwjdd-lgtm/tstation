@@ -8,6 +8,7 @@ import '../../../enums/user_verify_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/identity_verify_model.dart';
 import '../../../models/user.dart';
+import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../utils/common.dart';
@@ -55,6 +56,8 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   File? _confirmedSelfie;
   List<File>? _confirmedImages;
 
+  String? webIdFront;
+
   // ─── 计算属性 (Getters) ──────────────────────────────────────────
 
   String get _currentName => _status == UserVerifyStatus.pendingConfirm
@@ -76,6 +79,9 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   @override
   void initState() {
     super.initState();
+    if(widget.model == null){
+      getWebIdFront();
+    }
     _status = widget.initialStatus;
     _idNameCtrl.text = widget.model?.idName ?? '';
     _idNumberCtrl.text = widget.model?.idNumber ?? '';
@@ -94,6 +100,15 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     super.dispose();
   }
 
+  Future<void> getWebIdFront()async{
+    final res = await Api().get(path: 'api/verify/web/id_front');
+    if(res?.success ?? false){
+      setState(() {
+        webIdFront = res!.data!['web_id_front'];
+      });
+    }
+  }
+
   // ─── 逻辑分流 (不昏庸的核心) ──────────────────────────────────────
 
   /// 情况 A：初次提交（或驳回后）—— 图片必须新上传
@@ -107,7 +122,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     // 满足以下任一条件即视为“有图”：
     //   - _idFrontImage 有值 (用户新选了图)
     //   - widget.model?.idFrontUrl 不为空 (进入页面时带入的旧图)
-    final hasFront = (_idFrontImage?.isNotEmpty ?? false) || (widget.model?.idFrontUrl != null);
+    final hasFront = (_idFrontImage?.isNotEmpty ?? false) || (widget.model?.idFrontUrl != null) || (webIdFront != null && webIdFront!.isNotEmpty);
     final hasSelfie = (_selfieImage?.isNotEmpty ?? false) || (widget.model?.selfieUrl != null);
 
     if (!hasFront) {
@@ -174,10 +189,12 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
 
     context.loaderOverlay.show();
     try {
-      final res = await model.identityVerify();
-      if (res) {
+      final res = await model.identityVerify(webIdFront != null);
+      if (res?.success ?? false) {
         getIt.get<User>().kyc = UserVerifyStatus.verify;
         if (mounted) setState(() => _status = UserVerifyStatus.verify);
+      }else{
+        if (mounted) AppToast.alert(res?.message ?? L10n.of(context)!.unknownError);
       }
     } finally {
       if (mounted) context.loaderOverlay.hide();
@@ -201,14 +218,14 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
         title: Text(L10n.of(context)!.idVerify, style: const TextStyle(fontSize: 18, color: Colors.white)),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
+      body: SafeArea(child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Column(
           children: [
             _buildCard(),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -237,6 +254,41 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     return Form(
       key: _formKey,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+        if (_status == UserVerifyStatus.rejected && widget.model?.rejectedReason != null)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColor.error.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColor.error.withValues(alpha: 0.2)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.error_outline, color: AppColor.error, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        L10n.of(context)!.rejectedTip,
+                        style: TextStyle(color: AppColor.error, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        L10n.of(context)!.rejectedTip2(widget.model?.rejectedReason ?? ''), // 后端返回的理由
+                        style: TextStyle(color: AppColor.error, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
         _buildTextField(
           controller: _idNameCtrl,
           label: L10n.of(context)!.idFullNameTip,
@@ -261,6 +313,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
         const SizedBox(height: 8),
         _buildGenderToggle(),
         const SizedBox(height: 16),
+        if(!(webIdFront != null && webIdFront!.isNotEmpty && (_idFrontImage == null || _idFrontImage!.isEmpty)))
         TitledTextFormField(
           spacing: 0,
           title: Text(L10n.of(context)!.idFrontImage, style:  TextStyle(
@@ -323,7 +376,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
       _buildReadOnlyRow(L10n.of(context)!.dateOfBirth, dobText),
       _buildReadOnlyRow(L10n.of(context)!.gender, (_confirmedIsMale ?? true) ? L10n.of(context)!.male : L10n.of(context)!.female),
       _buildReadOnlyRow(L10n.of(context)!.emailTip, _confirmedEmail ?? ''),
-      _buildSmartPhotoPreview(label: L10n.of(context)!.idFrontImage, localFile: _confirmedImages?.firstOrNull, remoteUrl: widget.model?.idFrontUrl),
+      _buildSmartPhotoPreview(label: L10n.of(context)!.idFrontImage, localFile: _confirmedImages?.firstOrNull, remoteUrl: widget.model?.idFrontUrl ?? webIdFront),
       _buildSmartPhotoPreview(label: L10n.of(context)!.selfie, localFile: _confirmedSelfie, remoteUrl: widget.model?.selfieUrl, isSelfie: true),
       const SizedBox(height: 12),
       Row(children: [
@@ -344,7 +397,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
       _buildReadOnlyRow(L10n.of(context)!.dateOfBirth, dobText),
       _buildReadOnlyRow(L10n.of(context)!.gender, _currentIsMale ? L10n.of(context)!.male : L10n.of(context)!.female),
       _buildReadOnlyRow(L10n.of(context)!.emailTip, _currentEmail),
-      _buildSmartPhotoPreview(label: L10n.of(context)!.idFrontImage, localFile: _idFrontImage?.firstOrNull ?? _confirmedImages?.firstOrNull, remoteUrl: widget.model?.idFrontUrl),
+      _buildSmartPhotoPreview(label: L10n.of(context)!.idFrontImage, localFile: _idFrontImage?.firstOrNull ?? _confirmedImages?.firstOrNull, remoteUrl: widget.model?.idFrontUrl ?? webIdFront),
       _buildSmartPhotoPreview(label: L10n.of(context)!.selfie, localFile: _selfieImage?.firstOrNull ?? _confirmedSelfie, remoteUrl: widget.model?.selfieUrl, isSelfie: true),
       Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)), child: Row(children: [
         const Icon(Icons.info_outline, size: 16, color: Colors.blueGrey), const SizedBox(width: 8),
@@ -395,11 +448,11 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   }
 
   Widget _buildSelfieNotice() {
-    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.amber.shade50, border: Border.all(color: Colors.amber.shade200), borderRadius: BorderRadius.circular(10)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Icon(Icons.info_outline, size: 16, color: Colors.amber.shade800), const SizedBox(width: 6), Text(L10n.of(context)!.selfieTip, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amber.shade900))]),
+    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColor.warning.withValues(alpha: 0.1), border: Border.all(color:AppColor.warning.withValues(alpha: 0.4)), borderRadius: BorderRadius.circular(10)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Icon(Icons.info_outline, size: 16, color: AppColor.warning), const SizedBox(width: 6), Text(L10n.of(context)!.selfieTip, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColor.warning))]),
       const SizedBox(height: 8),
-      Text('• ${L10n.of(context)!.selfieTip2}', style: TextStyle(fontSize: 12, color: Colors.amber.shade900)),
-      Text("• ${L10n.of(context)!.selfieTip3}", style: TextStyle(fontSize: 12, color: Colors.amber.shade900)),
+      Text('• ${L10n.of(context)!.selfieTip2}', style: TextStyle(fontSize: 12, color: AppColor.warning)),
+      Text('• ${L10n.of(context)!.selfieTip3}', style: TextStyle(fontSize: 12, color: AppColor.warning)),
     ]));
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../config/definition.dart';
 import '../enums/network_status.dart';
@@ -14,6 +15,7 @@ import '../models/mystery_deal.dart';
 import '../models/order.dart';
 import '../models/partner.dart';
 import '../models/user.dart';
+import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_favorites_api.dart';
 import '../screens/user_profile/deal_record/partner_details_screen.dart';
@@ -24,6 +26,7 @@ import '../widgets/screen/view_order_screen.dart';
 
 import 'action_guard_mixin.dart';
 import 'deal.dart';
+import 'deep_link/mp_link_handler.dart';
 import 'dialog.dart';
 import 'misc.dart';
 import 'payment_manager.dart';
@@ -79,11 +82,16 @@ Uri buildAppUri({
   );
 }
 
+
+
 /// Deep Linking
 void handleDeepLink(Uri deepLink) async {
   final scheme = deepLink.scheme;
   final res = await Api().get(path: 'api/settings/key', queries: {'key': 'share_url'});
   final share_host = res?.data!['data'];
+
+  await waitUntil(() => Global.initialized);
+  await WidgetsBinding.instance.endOfFrame;
   if(scheme=='https' && deepLink.host==share_host){
 
     //String aaa = "jbjalipaymini://backfromalipay?errCode=1000&errStr=%E7%94%A8%E6%88%B7%E5%8F%96%E6%B6%88%E6%94%AF%E4%BB%98";
@@ -103,10 +111,9 @@ void handleDeepLink(Uri deepLink) async {
       AppToast.success("支付成功");
     }
     print('All Parameters: $queryParams');*/
-    await waitUntil(() => Global.initialized);
+
     final User user = _getIt.get<User>();
     final path = deepLink.path;
-    await WidgetsBinding.instance.endOfFrame;
     if (path.startsWith('/app/deal/')) {
       final dealId = path.split('/').last;
       Order? order = await Order.getDealByDealId(context: navigatorKey.currentContext!, dealId: (dealId));
@@ -230,6 +237,11 @@ void handleDeepLink(Uri deepLink) async {
         ),
       );
     }
+  }
+  // deeplink: jbjhk://mp/JBJ-pamns4ay, host: mp, path: /JBJ-pamns4ay
+  final mpLinkHandler = MPLinkHandler();
+  if(mpLinkHandler.canHandle(deepLink)){
+    await mpLinkHandler.handle(deepLink.path);
   }
   if(scheme=='jbjalipaymini' && deepLink.host=='backfromalipay'){
     final data = {

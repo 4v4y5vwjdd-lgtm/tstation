@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:screen_protector/screen_protector.dart';
 
 import '../../config/definition.dart';
 import '../../enums/meeting_status.dart';
@@ -18,7 +20,9 @@ import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../custom_deal_button.dart';
 import 'zoomable_preview_image.dart';
+
 final _logger = getIt.get<Logger>();
+
 class OrderMeetupSection extends StatefulWidget {
   final int orderId;
   final bool isOwner;
@@ -27,6 +31,7 @@ class OrderMeetupSection extends StatefulWidget {
   final Function(MeetingScheduleData? schedule)? onStatusChanged;
   final Future<void> Function()? onOrderCompleted;
   final Function(bool isTimeArrived)? onTimeArrived;
+
   const OrderMeetupSection(
       {super.key,
       required this.orderId,
@@ -42,13 +47,13 @@ class OrderMeetupSection extends StatefulWidget {
 
 class OrderMeetupSectionState extends State<OrderMeetupSection>
     with WidgetsBindingObserver {
-
   MeetingScheduleData? _meetingSchedule;
   bool _isMeetingLoading = true;
   bool _isTimeArrived = false;
   bool _isVerified = false;
   Timer? _meetingTimer;
   Timer? _lockCheckTimer;
+  bool _isProtectionReady = false; // 默认为 false，保护未生效前不展示图片
 
   @override
   void initState() {
@@ -61,18 +66,46 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   void dispose() {
     _meetingTimer?.cancel();
     _lockCheckTimer?.cancel();
+    _preventScreenshotOff();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    /*if (state == AppLifecycleState.resumed) {
       loadMeetingSchedule();
-    }
+    }*/
   }
 
   // --- 逻辑处理 ---
+
+  void _preventScreenshotOn() async {
+    if (_isProtectionReady) return;
+    if (Platform.isAndroid) {
+      await ScreenProtector.protectDataLeakageOn();
+    } else if (Platform.isIOS) {
+      await ScreenProtector.preventScreenshotOn();
+    }
+    if (mounted) {
+      setState(() {
+        _isProtectionReady = true;
+      });
+    }
+  }
+
+  void _preventScreenshotOff() async {
+    if (Platform.isAndroid) {
+      await ScreenProtector.protectDataLeakageOff();
+    } else if (Platform.isIOS) {
+      await ScreenProtector.preventScreenshotOff();
+    }
+    if (mounted) {
+      setState(() {
+        _isProtectionReady = false;
+      });
+    }
+  }
 
   Future<void> loadMeetingSchedule() async {
     final schedule = await MeetingScheduleData.getMeetingSchedule(
@@ -97,6 +130,11 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
         }
       });
       _initMeetingTimer();
+      if (_meetingSchedule?.partnerSelfie != null) {
+        _preventScreenshotOn();
+      } else {
+        _preventScreenshotOff();
+      }
       widget.onStatusChanged?.call(_meetingSchedule);
     }
   }
@@ -106,8 +144,8 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     if (_meetingSchedule!.isLocked) return true;
     if (_meetingSchedule!.status == MeetingStatus.confirmed) return true;
     if (_meetingSchedule!.status == MeetingStatus.pending) {
-      final lockStart = _meetingSchedule!.meetingTime
-          .subtract( Duration(minutes: _lockMins));
+      final lockStart =
+          _meetingSchedule!.meetingTime.subtract(Duration(minutes: _lockMins));
       return DateTime.now().isAfter(lockStart);
     }
     return false;
@@ -126,7 +164,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
     final now = DateTime.now();
     final meetingTime = _meetingSchedule!.meetingTime;
-    final lockTime = meetingTime.subtract( Duration(minutes: _lockMins));
+    final lockTime = meetingTime.subtract(Duration(minutes: _lockMins));
 
     if (now.isAfter(meetingTime)) {
       setState(() => _isTimeArrived = true);
@@ -138,7 +176,6 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
         if (mounted) setState(() => _isTimeArrived = true);
         widget.onTimeArrived?.call(true);
       });
-
     }
 
     // 判定锁定倒计时
@@ -161,55 +198,56 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
     final action = await canAction();
     if (!action) {
-      if(mounted)AppToast.alert(L10n.of(context)!.orderUpdatedTip);
+      if (mounted) AppToast.alert(L10n.of(context)!.orderUpdatedTip);
       return;
     }
-    if(!mounted)return;
-    twoBtnDialog(context: context, title: L10n.of(context)!.cancelMeeting, msg:L10n.of(context)!.cancelMeetingTip, onSubmit: ()async{
-      // 关闭确认弹窗
-      Navigator.of(context).pop();
-      context.loaderOverlay.show();
-      var res = false;
-      try{
-         res = await MeetingScheduleData.cancel(
-            scheduleType: widget.scheduleType, scheduleId: widget.orderId);
-      }catch(e, s){
-        _logger.e(e, stackTrace: s);
-      }finally{
-        if(mounted)context.loaderOverlay.hide();
-      }
-      if (res) {
-        if(mounted){
-          AppToast.success(L10n.of(context)!.cancelledMeeting);
-        }
-        await loadMeetingSchedule();
-
-        if (mounted && !isOwner) {
-          twoBtnDialog(
-            context: context,
-            title: L10n.of(context)!.confirmOrderStatus,
-            msg: L10n.of(context)!.confirmOrderStatusTip,
-            submitText: L10n.of(context)!.completedOrder,
-            buttonText: L10n.of(context)!.cantCompletedOrder,
-            onSubmit: () async{
-              Navigator.pop(context);
-              if (widget.onOrderCompleted != null) {
-                context.loaderOverlay.show();
-                try {
-                  await widget.onOrderCompleted!.call();
-                } catch (e, s) {
-                  _logger.e(e, stackTrace: s);
-                } finally {
-                  if (mounted) context.loaderOverlay.hide();
-                }
-              }
+    if (!mounted) return;
+    twoBtnDialog(
+        context: context,
+        title: L10n.of(context)!.cancelMeeting,
+        msg: L10n.of(context)!.cancelMeetingTip,
+        onSubmit: () async {
+          // 关闭确认弹窗
+          Navigator.of(context).pop();
+          context.loaderOverlay.show();
+          var res = false;
+          try {
+            res = await MeetingScheduleData.cancel(
+                scheduleType: widget.scheduleType, scheduleId: widget.orderId);
+          } catch (e, s) {
+            _logger.e(e, stackTrace: s);
+          } finally {
+            if (mounted) context.loaderOverlay.hide();
+          }
+          if (res) {
+            if (mounted) {
+              AppToast.success(L10n.of(context)!.cancelledMeeting);
             }
-          );
-        }
-      }
-    });
+            await loadMeetingSchedule();
 
-
+            if (mounted && !isOwner) {
+              twoBtnDialog(
+                  context: context,
+                  title: L10n.of(context)!.confirmOrderStatus,
+                  msg: L10n.of(context)!.confirmOrderStatusTip,
+                  submitText: L10n.of(context)!.completedOrder,
+                  buttonText: L10n.of(context)!.cantCompletedOrder,
+                  onSubmit: () async {
+                    Navigator.pop(context);
+                    if (widget.onOrderCompleted != null) {
+                      context.loaderOverlay.show();
+                      try {
+                        await widget.onOrderCompleted!.call();
+                      } catch (e, s) {
+                        _logger.e(e, stackTrace: s);
+                      } finally {
+                        if (mounted) context.loaderOverlay.hide();
+                      }
+                    }
+                  });
+            }
+          }
+        });
   }
 
   void _handleVerify(String input) async {
@@ -243,13 +281,17 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
             _meetingSchedule!.verifyCode = '$myPart $input';
           } else {
-            final myPart = _meetingSchedule!.verifyCode.substring(5, 9);
+            final myPart = _meetingSchedule!.verifyCode.substring(5, 8);
+
 
             _meetingSchedule!.verifyCode = '$input $myPart';
           }
         });
         await MeetingScheduleData.markSelfieViewed(
             scheduleType: widget.scheduleType, scheduleId: widget.orderId);
+        if (_meetingSchedule?.partnerSelfie != null) {
+          _preventScreenshotOn();
+        }
         widget.onStatusChanged?.call(_meetingSchedule);
       } else {
         AppToast.alert(L10n.of(context)!.verifyCodeFailed);
@@ -266,7 +308,6 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     return (_meetingSchedule!.confirmAt != null &&
         _meetingSchedule!.partnerSelfie != null);
   }
-
 
   // --- UI 构建 ---
 
@@ -321,7 +362,8 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   Widget _buildEmptyState() {
     if (widget.isOwner) {
       bool isCancelledByDoer =
-          _meetingSchedule?.status == MeetingStatus.cancelled && _meetingSchedule?.cancelBy == _meetingSchedule?.doerId;
+          _meetingSchedule?.status == MeetingStatus.cancelled &&
+              _meetingSchedule?.cancelBy == _meetingSchedule?.doerId;
       return Column(
         children: [
           if (isCancelledByDoer)
@@ -333,10 +375,13 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
                       fontSize: 12,
                       fontWeight: FontWeight.bold)),
             ),
-          if(_meetingSchedule == null || _meetingSchedule!.modificationRemaining > 0)
+          if (_meetingSchedule == null ||
+              _meetingSchedule!.modificationRemaining > 0)
             Center(
               child: CustomDealButton(
-                text: isCancelledByDoer ? L10n.of(context)!.resetMeeting : L10n.of(context)!.setMeetingTime,
+                text: isCancelledByDoer
+                    ? L10n.of(context)!.resetMeeting
+                    : L10n.of(context)!.setMeetingTime,
                 onPressed: () => showDateTimePicker(context),
                 color: AppColor.primary,
                 height: 40,
@@ -373,7 +418,10 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
               if (isLocked && !_isTimeArrived)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: _buildTag(L10n.of(context)!.meetingTimeLock(formatDuration(context, _lockMins)), AppColor.secondary),
+                  child: _buildTag(
+                      L10n.of(context)!
+                          .meetingTimeLock(formatDuration(context, _lockMins)),
+                      AppColor.secondary),
                 ),
             ],
           ),
@@ -433,7 +481,10 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
           ),
           child: Column(
             children: [
-              Text(_isVerified ? L10n.of(context)!.verifySuccess : L10n.of(context)!.verifyOther,
+              Text(
+                  _isVerified
+                      ? L10n.of(context)!.verifySuccess
+                      : L10n.of(context)!.verifyOther,
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: _isVerified ? AppColor.success : AppColor.url)),
@@ -452,7 +503,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.check_circle, color: AppColor.success, size: 20),
-                     SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Text(L10n.of(context)!.completedVerify,
                         style: TextStyle(
                             color: AppColor.success,
@@ -462,7 +513,8 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
                 ),
               ] else ...[
                 const Divider(height: 24),
-                 Text(L10n.of(context)!.inputPartnerCode, style: TextStyle(fontSize: 12)),
+                Text(L10n.of(context)!.inputPartnerCode,
+                    style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: 160,
@@ -499,14 +551,31 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
             ],
           ),
           const SizedBox(height: 8),
-         ZoomablePreviewImage(imageUrl: _meetingSchedule!.partnerSelfie!, height: 180, width: double.infinity)
-         /* ClipRRect(
+          _isProtectionReady
+              ? ZoomablePreviewImage(
+                  imageUrl: _meetingSchedule!.partnerSelfie!,
+                  height: 180,
+                  width: double.infinity)
+              : Container(
+                  // 保护开启前的占位，此时即使截屏也只能截到这个 Loading
+                  height: 180,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(strokeWidth: 2),
+                    ],
+                  ),
+                ),
+          /* ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: appImage(_meetingSchedule!.partnerSelfie!,
                 height: 180, width: double.infinity, fit: BoxFit.cover),
           ),*/
-
-
         ]
       ],
     );
@@ -528,7 +597,8 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     final int remaining =
         _meetingSchedule?.modificationRemaining ?? _maxModifyCount;
 
-    final DateTime? pickedDate = await _showCustomDatePicker(context, remaining);
+    final DateTime? pickedDate =
+        await _showCustomDatePicker(context, remaining);
     if (pickedDate == null || !context.mounted) return;
 
     final now = DateTime.now().add(Duration(minutes: 1));
@@ -552,7 +622,8 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     _showConfirmDialog(selectedDateTime);
   }
 
-  Future<DateTime?> _showCustomDatePicker(BuildContext context, int remaining) async {
+  Future<DateTime?> _showCustomDatePicker(
+      BuildContext context, int remaining) async {
     DateTime selectedDate = DateTime.now().add(const Duration(hours: 1));
 
     return showDialog<DateTime>(
@@ -567,14 +638,20 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
                   Expanded(
                     child: Text(
                       '${L10n.of(context)!.setMeetingDate} (${L10n.of(context)!.leftTime(remaining)})',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                   ),
-                  if(_meetingSchedule?.status == MeetingStatus.pending)
-                    CustomDealButton(text: L10n.of(context)!.cancelMeeting, onPressed: () async{
-                      Navigator.of(context).pop();
-                      await handleCancel(widget.isOwner);
-                    }, color: AppColor.primary, isOutlined: false,)
+                  if (_meetingSchedule?.status == MeetingStatus.pending)
+                    CustomDealButton(
+                      text: L10n.of(context)!.cancelMeeting,
+                      onPressed: () async {
+                        Navigator.of(context).pop();
+                        await handleCancel(widget.isOwner);
+                      },
+                      color: AppColor.primary,
+                      isOutlined: false,
+                    )
                   /*TextButton(
                     onPressed: () async{
                       await handleCancel(widget.isOwner);
@@ -603,7 +680,8 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
                   child: Text(L10n.of(context)!.cancel),
                 ),
                 TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(selectedDate),
+                  onPressed: () =>
+                      Navigator.of(dialogContext).pop(selectedDate),
                   child: Text(L10n.of(context)!.next),
                 ),
               ],
@@ -613,10 +691,12 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
       },
     );
   }
+
   void _showConfirmDialog(DateTime selectedTime) {
     final timeStr = DateFormat('yyyy-MM-dd HH:mm').format(selectedTime);
     final bool isRecreating =
-        _meetingSchedule?.status == MeetingStatus.cancelled && _meetingSchedule?.cancelBy == _meetingSchedule?.doerId;
+        _meetingSchedule?.status == MeetingStatus.cancelled &&
+            _meetingSchedule?.cancelBy == _meetingSchedule?.doerId;
     final int usedCount = _meetingSchedule?.modificationCount ?? 0;
 
     int remainingAfter;
@@ -658,11 +738,10 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
               L10n.of(context)!.leftModify(remainingAfter),
               style: TextStyle(
                 fontSize: 13,
-                color: remainingAfter > 0
-                    ? AppColor.primary
-                    : AppColor.secondary,
+                color:
+                    remainingAfter > 0 ? AppColor.primary : AppColor.secondary,
                 fontWeight:
-                remainingAfter > 0 ? FontWeight.normal : FontWeight.bold,
+                    remainingAfter > 0 ? FontWeight.normal : FontWeight.bold,
               ),
             ),
             const SizedBox(height: 16),
@@ -694,21 +773,23 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
             ),
             onPressed: () {
               final now = DateTime.now();
-              final bool isWithinLockTime = selectedTime.isBefore(now.add(Duration(minutes: _lockMins)));
-              if(isWithinLockTime){
+              final bool isWithinLockTime =
+                  selectedTime.isBefore(now.add(Duration(minutes: _lockMins)));
+              if (isWithinLockTime) {
                 showPaymentVerifyDialog(
                     context: context,
-                    title: L10n.of(context)!.lockTimeWarningTitle(formatDuration(context, _lockMins)),
-                    onVerified: (password){
-                  Navigator.pop(context);
-                  _submitMeetingTime(selectedTime);
-                });
-              }else{
+                    title: L10n.of(context)!.lockTimeWarningTitle(
+                        formatDuration(context, _lockMins)),
+                    onVerified: (password) {
+                      Navigator.pop(context);
+                      _submitMeetingTime(selectedTime);
+                    });
+              } else {
                 Navigator.pop(context);
                 _submitMeetingTime(selectedTime);
               }
             },
-            child:  Text(L10n.of(context)!.confirmMeeting),
+            child: Text(L10n.of(context)!.confirmMeeting),
           ),
         ],
       ),
@@ -730,7 +811,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
         meetingTime: selectedTime,
       );
       if (res != null) {
-        if(mounted){
+        if (mounted) {
           AppToast.success(L10n.of(context)!.meetingSuccess);
         }
         setState(() {
@@ -760,7 +841,12 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     }
   }
 
-  int get _maxModifyCount => int.tryParse(Global.settings['meeting_max_modify_count']?.toString() ?? '') ?? 2;
-  int get _lockMins => int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ?? 180;
+  int get _maxModifyCount =>
+      int.tryParse(
+          Global.settings['meeting_max_modify_count']?.toString() ?? '') ??
+      2;
 
+  int get _lockMins =>
+      int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ??
+      180;
 }

@@ -275,7 +275,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         centerTitle: true,
       ),
       // Dismiss popup when tap anywhere on screen other than the popup content
-      body: GestureDetector(
+      body: SafeArea(child: GestureDetector(
         onTap: () {
           if (widget.partner.description != null) {
             _controller.dismissInfoPopup();
@@ -1418,7 +1418,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 
@@ -1511,7 +1511,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
           _orders.clear();
           _page = 1;
         });
-        _refreshController.requestRefresh(); // 自动触发下拉刷新效果并请求后端
+        _refreshController.requestRefresh();
       },
       style: TextButton.styleFrom(
         padding: EdgeInsets.zero,

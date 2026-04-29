@@ -22,6 +22,7 @@ import '../../main.dart';
 import '../../models/bank_verify_model.dart';
 import '../../models/identity_verify_model.dart';
 import '../../models/mystery_count_model.dart';
+import '../../models/notice_model.dart';
 import '../../models/partner.dart';
 import '../../models/review.dart';
 import '../../models/translation.dart';
@@ -35,8 +36,10 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/action_guard_mixin.dart';
 import '../../utils/toast.dart';
+import '../../widgets/composes/dialog/notice_dialog.dart';
 import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
+import '../../widgets/navigation.dart' show DealAppLayout;
 import '../order/apis/mystery_api.dart';
 import '../order/apis/mystery_order_api.dart';
 import '../order/mystery_order_screen.dart';
@@ -91,223 +94,27 @@ class UserProfileScreenState extends State<UserProfileScreen>
   bool isFetching = true;
   List<String> postCriteria = [];
   List<String> doCriteria = [];
-  Timer? _qualifiedCountdownTimer;
-  bool _refetchingQualifiedWindow = false;
 
-  String _formatQualifiedRemaining(BuildContext context, DateTime endsAt) {
-    final d = endsAt.difference(DateTime.now());
-    if (d.isNegative || d.inSeconds <= 0) {
-      if (AppLocalization.currentLocale == SupportedLocale.en) {
-        return '0d 00h 00m 00s';
-      }
-      if (AppLocalization.currentLocale == SupportedLocale.zhHk) {
-        return '0日00時00分00秒';
-      }
-      return '0日00时00分00秒';
-    }
-    final days = d.inDays;
-    final h = d.inHours.remainder(24);
-    final m = d.inMinutes.remainder(60);
-    final s = d.inSeconds.remainder(60);
-    final hh = h.toString().padLeft(2, '0');
-    final mm = m.toString().padLeft(2, '0');
-    final ss = s.toString().padLeft(2, '0');
-    if (AppLocalization.currentLocale == SupportedLocale.en) {
-      return '${days}d ${hh}h ${mm}m ${ss}s';
-    }
-    if (AppLocalization.currentLocale == SupportedLocale.zhHk) {
-      return '${days}日${hh}時${mm}分${ss}秒';
-    }
-    return '${days}日${hh}时${mm}分${ss}秒';
+  void _openActivationGuideInGameplay() {
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const DealAppLayout(
+          index: 1,
+          initialAppIntroTab: 'activate',
+        ),
+      ),
+          (route) => false,
+    );
   }
 
   Widget _buildQualifiedMissionBanner(BuildContext context) {
-    final guideRow = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          L10n.of(context)!.qualifiedMissionActivateGuide,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF8A5A00),
-          ),
-        ),
-        const SizedBox(width: 2),
-        const Icon(
-          Icons.chevron_right,
-          size: 16,
-          color: Color(0xFF8A5A00),
-        ),
-      ],
-    );
-
-    // App 內 jieb_activated 已完成，本庫 jieb_qualified 尚未同步為真
-    if (_user.jiebActivatedAt != null) {
-      return Container(
-        width: double.infinity,
-        margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFF8DD),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFFFE082)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              L10n.of(context)!.qualifiedMissionPostAppJiebPendingLine1,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF5D4037),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              L10n.of(context)!.qualifiedMissionPostAppJiebPendingLine2,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF6D4C41),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // 未開表：僅一行，左標題、右「激活說明」
-    if (_user.qualifiedWindowEndsAt == null) {
-      return Container(
-        width: double.infinity,
-        margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFF8DD),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFFFE082)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                L10n.of(context)!.qualifiedMissionActivateTitle,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF5D4037),
-                ),
-              ),
-            ),
-            GestureDetector(
-              onTap: () {},
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    L10n.of(context)!.qualifiedMissionActivateGuide,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF8A5A00),
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  const Icon(
-                    Icons.chevron_right,
-                    size: 16,
-                    color: Color(0xFF8A5A00),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF8DD),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFFE082)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  L10n.of(context)!.qualifiedMissionActivateTitle,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF5D4037),
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text.rich(
-                TextSpan(
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF5D4037),
-                  ),
-                  children: [
-                    TextSpan(
-                      text: L10n.of(context)!
-                          .qualifiedMissionRemainingTimePrefix,
-                    ),
-                    TextSpan(
-                      text: _formatQualifiedRemaining(
-                        context,
-                        _user.qualifiedWindowEndsAt!,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  L10n.of(context)!.qualifiedMissionPeriodBuySellLine(
-                    _user.qualifiedBuyCompleted,
-                    _user.qualifiedBuyRequired,
-                    _user.qualifiedSellCompleted,
-                    _user.qualifiedSellRequired,
-                  ),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF6D4C41),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () {},
-                child: guideRow,
-              ),
-            ],
-          ),
-        ],
-      ),
+    return _QualifiedMissionBanner(
+      user: _user,
+      onOpenGuide: _openActivationGuideInGameplay,
+      onUserRefetched: () {
+        if (mounted) setState(() {});
+      },
     );
   }
 
@@ -333,7 +140,6 @@ class UserProfileScreenState extends State<UserProfileScreen>
 
   @override
   void dispose() {
-    _qualifiedCountdownTimer?.cancel();
     routeObserver.unsubscribe(this);
     super.dispose();
   }
@@ -412,24 +218,6 @@ class UserProfileScreenState extends State<UserProfileScreen>
         TabController(length: 3, vsync: this, initialIndex: _currentPage);
 
     _pageController = PageController(initialPage: _currentPage);
-    _qualifiedCountdownTimer =
-        Timer.periodic(const Duration(seconds: 1), (_) {
-          if (!mounted) return;
-          if (_user.jiebActivatedAt == null && _user.qualifiedWindowEndsAt != null) {
-            final left =
-            _user.qualifiedWindowEndsAt!.difference(DateTime.now());
-            if (left.inSeconds <= 0 && !_refetchingQualifiedWindow) {
-              _refetchingQualifiedWindow = true;
-              _user.fetchUserData(context).then((_) {
-                _refetchingQualifiedWindow = false;
-                if (mounted) setState(() {});
-              }).catchError((_) {
-                _refetchingQualifiedWindow = false;
-              });
-            }
-            setState(() {});
-          }
-        });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_user.isLoggedIn) {
         await _user.fetchUserData(context);
@@ -727,12 +515,16 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                     children: [
-                                      //  更改年龄显示
-                                      if (_user.dob != null)
+                                      if ((_user.title?.id == 1 ||
+                                          _user.title?.id == 2) ||
+                                          _user.dob != null)
                                         Row(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment
+                                              .center,
                                           children: [
-                                            if (_user
-                                                .showTitle) ...[
+                                            if (_user.title?.id == 1 ||
+                                                _user.title?.id == 2) ...[
                                               _user.title?.id == 1
                                                   ? const Icon(
                                                 Icons.male,
@@ -750,45 +542,48 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                               const SizedBox(
                                                   width: 6),
                                             ],
-                                            Text(
-                                              L10n.of(context)!
-                                                  .ageTitle,
-                                              style: TextStyle(
-                                                color: AppColor
-                                                    .paragraph,
-                                                fontSize: 12,
+                                            if (_user.dob !=
+                                                null) ...[
+                                              Text(
+                                                L10n.of(context)!
+                                                    .ageTitle,
+                                                style: TextStyle(
+                                                  color: AppColor
+                                                      .paragraph,
+                                                  fontSize: 12,
+                                                ),
+                                                strutStyle: AppLocalization
+                                                    .currentLocale ==
+                                                    SupportedLocale
+                                                        .en
+                                                    ? const StrutStyle(
+                                                  height:
+                                                  1.4,
+                                                )
+                                                    : null,
                                               ),
-                                              strutStyle: AppLocalization
-                                                  .currentLocale ==
-                                                  SupportedLocale
-                                                      .en
-                                                  ? const StrutStyle(
-                                                height: 1.4,
-                                              )
-                                                  : null,
-                                            ),
-                                            const SizedBox(
-                                              width: 3,
-                                            ),
-                                            Text(
-                                              _user.showAge
-                                                  ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                                  : getAgeRangeString(
-                                                  calculateAge(
-                                                      DateTime.parse(
-                                                          _user
-                                                              .dob!)),
-                                                  context),
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color:
-                                                AppColor.title,
+                                              const SizedBox(
+                                                width: 3,
                                               ),
-                                              strutStyle:
-                                              const StrutStyle(
-                                                height: 1.4,
+                                              Text(
+                                                _user.showAge
+                                                    ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
+                                                    : getAgeRangeString(
+                                                    calculateAge(
+                                                        DateTime.parse(_user
+                                                            .dob!)),
+                                                    context),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColor
+                                                      .title,
+                                                ),
+                                                strutStyle:
+                                                const StrutStyle(
+                                                  height: 1.4,
+                                                ),
                                               ),
-                                            ),
+                                            ],
                                           ],
                                         ),
                                       Row(
@@ -3506,5 +3301,297 @@ class UserProfileScreenState extends State<UserProfileScreen>
       }
     }
 
+  }
+}
+
+/// 「激活接B奖励」横幅：将每秒倒计时刷新收敛在组件内，避免整页每秒重建。
+class _QualifiedMissionBanner extends StatefulWidget {
+  const _QualifiedMissionBanner({
+    required this.user,
+    required this.onOpenGuide,
+    this.onUserRefetched,
+  });
+
+  final User user;
+  final VoidCallback onOpenGuide;
+  /// 限时窗口到期后拉取用户资料完成时调用，用于同步父级依赖 `_user` 的 UI（与旧版父级 `setState` 行为一致）。
+  final VoidCallback? onUserRefetched;
+
+  @override
+  State<_QualifiedMissionBanner> createState() => _QualifiedMissionBannerState();
+}
+
+class _QualifiedMissionBannerState extends State<_QualifiedMissionBanner> {
+  Timer? _ticker;
+  bool _refetchingQualifiedWindow = false;
+
+  bool _shouldShowPreOpenHint(User user) {
+    if (user.qualifiedWindowStartedAt == null) return false;
+    final raw = Global.settings['order_acceptance_opened_at']?.toString();
+    if (raw == null) return true;
+    var value = raw.trim();
+    if (value.isEmpty || value.toLowerCase() == 'null') return true;
+    if (!value.contains('T') && RegExp(r'^\d{4}-\d{2}-\d{2}\s+\d').hasMatch(value)) {
+      value = value.replaceFirst(RegExp(r'\s+'), 'T');
+    }
+    final openedAt = DateTime.tryParse(value);
+    if (openedAt == null) return true;
+    return DateTime.now().isBefore(openedAt);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final endsAt = widget.user.qualifiedWindowEndsAt;
+      if (widget.user.jiebActivatedAt != null ||
+          endsAt == null ||
+          _shouldShowPreOpenHint(widget.user)) {
+        return;
+      }
+      final left = endsAt.difference(DateTime.now());
+      if (left.inSeconds <= 0 && !_refetchingQualifiedWindow) {
+        _refetchingQualifiedWindow = true;
+        widget.user.fetchUserData(context).then((_) {
+          _refetchingQualifiedWindow = false;
+          if (!mounted) return;
+          setState(() {});
+          widget.onUserRefetched?.call();
+        }).catchError((_) {
+          _refetchingQualifiedWindow = false;
+        });
+      }
+      setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  String _qualifiedMissionCountdownText(BuildContext context, DateTime endsAt) {
+    final diff = endsAt.difference(DateTime.now());
+    if (diff.inSeconds <= 0) {
+      return L10n.of(context)!.qualifiedMissionRemainingCountdownEmpty;
+    }
+    return durationFormat(diff, TimeFormat.units);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = widget.user;
+    final guideRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          L10n.of(context)!.qualifiedMissionActivateGuide,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF8A5A00),
+          ),
+        ),
+        const SizedBox(width: 2),
+        const Icon(
+          Icons.chevron_right,
+          size: 16,
+          color: Color(0xFF8A5A00),
+        ),
+      ],
+    );
+
+    // App 内 jieb_activated 已完成，本库 jieb_qualified 尚未同步为 true。
+    if (user.jiebActivatedAt != null) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8DD),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFFFE082)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              L10n.of(context)!.qualifiedMissionPostAppJiebPendingLine1,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF5D4037),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              L10n.of(context)!.qualifiedMissionPostAppJiebPendingLine2,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF6D4C41),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_shouldShowPreOpenHint(user)) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8DD),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFFFE082)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    L10n.of(context)!.qualifiedMissionActivateTitle,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF5D4037),
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: widget.onOpenGuide,
+                  child: guideRow,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              L10n.of(context)!.qualifiedMissionPreOpenHint,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF6D4C41),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // 未开表：仅一行，左标题、右「激活说明」。
+    if (user.qualifiedWindowEndsAt == null) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8DD),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFFFE082)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    L10n.of(context)!.qualifiedMissionActivateTitle,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF5D4037),
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: widget.onOpenGuide,
+                  child: guideRow,
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(15, 8, 15, 0),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8DD),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFFE082)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  L10n.of(context)!.qualifiedMissionActivateTitle,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF5D4037),
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                _qualifiedMissionCountdownText(
+                  context,
+                  user.qualifiedWindowEndsAt!,
+                ),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF5D4037),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  L10n.of(context)!.qualifiedMissionPeriodBuySellLine(
+                    user.qualifiedBuyCompleted,
+                    user.qualifiedBuyRequired,
+                    user.qualifiedSellCompleted,
+                    user.qualifiedSellRequired,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF6D4C41),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: widget.onOpenGuide,
+                child: guideRow,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

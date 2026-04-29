@@ -1899,7 +1899,7 @@ abstract class L10n {
   /// No description provided for @cantComplete.
   ///
   /// In en, this message translates to:
-  /// **'Cannot Complete'**
+  /// **'To be completed'**
   String get cantComplete;
 
   /// No description provided for @waitForDealerConfirm.
@@ -2901,7 +2901,7 @@ abstract class L10n {
   /// No description provided for @cannotCreate.
   ///
   /// In en, this message translates to:
-  /// **'Cannot Create'**
+  /// **'Cannot create order'**
   String get cannotCreate;
 
   /// No description provided for @cannotPublish.
@@ -3549,7 +3549,7 @@ abstract class L10n {
   /// No description provided for @purchaseItems.
   ///
   /// In en, this message translates to:
-  /// **'Purchase Items'**
+  /// **'Purchase orders'**
   String get purchaseItems;
 
   /// No description provided for @purchaseAmount.
@@ -3585,7 +3585,7 @@ abstract class L10n {
   /// No description provided for @itemDetail.
   ///
   /// In en, this message translates to:
-  /// **'Item Detail'**
+  /// **'Order details'**
   String get itemDetail;
 
   /// No description provided for @acceptCooperation.
@@ -3681,7 +3681,7 @@ abstract class L10n {
   /// No description provided for @itemHourlyWage.
   ///
   /// In en, this message translates to:
-  /// **'Item Hourly Wage'**
+  /// **'Order hourly rate'**
   String get itemHourlyWage;
 
   /// No description provided for @baseInfo.
@@ -3921,7 +3921,7 @@ abstract class L10n {
   /// No description provided for @itemFinished.
   ///
   /// In en, this message translates to:
-  /// **'Item Finished'**
+  /// **'Order completed'**
   String get itemFinished;
 
   /// No description provided for @rating.
@@ -3945,7 +3945,7 @@ abstract class L10n {
   /// No description provided for @itemRemoved.
   ///
   /// In en, this message translates to:
-  /// **'The project has been taken off the shelves'**
+  /// **'This order has been closed'**
   String get itemRemoved;
 
   /// No description provided for @loadFailed.
@@ -4005,13 +4005,13 @@ abstract class L10n {
   /// No description provided for @deleteItem.
   ///
   /// In en, this message translates to:
-  /// **'Delete Item'**
+  /// **'Delete order'**
   String get deleteItem;
 
   /// No description provided for @sureDeleteItem.
   ///
   /// In en, this message translates to:
-  /// **'Sure to delete an item? This action cannot be reversed.'**
+  /// **'Are you sure you want to delete this order? This action cannot be reversed.'**
   String get sureDeleteItem;
 
   /// No description provided for @dealerNoRespondTip2.
@@ -4167,7 +4167,7 @@ abstract class L10n {
   /// No description provided for @mysteryPostTip.
   ///
   /// In en, this message translates to:
-  /// **'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple projects, etc.), please go to [Service (Sell Time)] to create an exclusive service order. '**
+  /// **'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple orders, etc.), please go to [Service (Sell Time)] to create an exclusive service order. '**
   String get mysteryPostTip;
 
   /// No description provided for @favoriteSuccess.
@@ -4491,19 +4491,19 @@ abstract class L10n {
   /// No description provided for @closeItem.
   ///
   /// In en, this message translates to:
-  /// **'Close Item'**
+  /// **'Close order'**
   String get closeItem;
 
   /// No description provided for @closeItemTip.
   ///
   /// In en, this message translates to:
-  /// **'Once the Item is closed it can no longer be applied. \nThis action cannot be undone.'**
+  /// **'Once the order is closed it can no longer be applied. \nThis action cannot be undone.'**
   String get closeItemTip;
 
   /// No description provided for @itemInactive.
   ///
   /// In en, this message translates to:
-  /// **'This item is inactive or has been deleted.'**
+  /// **'This order is inactive or has been removed.'**
   String get itemInactive;
 
   /// No description provided for @auditingTip.
@@ -4539,13 +4539,13 @@ abstract class L10n {
   /// No description provided for @itemFinishedChatTip.
   ///
   /// In en, this message translates to:
-  /// **'The item is finished and the message cannot be sent'**
+  /// **'The order is completed and messages cannot be sent'**
   String get itemFinishedChatTip;
 
   /// No description provided for @csProcessing2.
   ///
   /// In en, this message translates to:
-  /// **'Customer service is reviewing the dispute over this project'**
+  /// **'Customer service is reviewing the dispute for this order'**
   String get csProcessing2;
 
   /// No description provided for @contactCs2Tip.
@@ -4872,6 +4872,102 @@ abstract class L10n {
   /// **'Request jury ruling'**
   String get juryEscalationActionLabel;
 
+  /// No description provided for @juryPartyConsentActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jury involvement confirmation'**
+  String get juryPartyConsentActionTitle;
+
+  /// No description provided for @juryPartyConsentBadNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot load request data. Try again from notifications.'**
+  String get juryPartyConsentBadNotice;
+
+  /// No description provided for @juryPartyConsentAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get juryPartyConsentAccept;
+
+  /// No description provided for @juryPartyConsentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get juryPartyConsentDecline;
+
+  /// No description provided for @juryPartyConsentRequestedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party will be asked to confirm whether they accept jury involvement. '**
+  String get juryPartyConsentRequestedToast;
+
+  /// No description provided for @juryPartyConsentAcceptedNavigateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The jury process has started. '**
+  String get juryPartyConsentAcceptedNavigateHint;
+
+  /// No description provided for @juryPartyConsentDeclinedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get juryPartyConsentDeclinedDone;
+
+  /// No description provided for @juryPartyConsentOrderTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Order title'**
+  String get juryPartyConsentOrderTitleLabel;
+
+  /// Jury party consent screen body (long);
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.'**
+  String get juryPartyConsentScreenBody;
+
+  /// Tappable suffix on jury party consent notice; opens app intro Q&A jury section
+  ///
+  /// In en, this message translates to:
+  /// **'Jury FAQ >'**
+  String get juryPartyConsentJuryFaqLink;
+
+  /// No description provided for @juryPartyConsentDeclineDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline jury involvement?'**
+  String get juryPartyConsentDeclineDialogTitle;
+
+  /// No description provided for @juryPartyConsentDeclineMsgDoer.
+  ///
+  /// In en, this message translates to:
+  /// **'by declining jury involvement you treat this order as not completed and you will not receive payment.'**
+  String get juryPartyConsentDeclineMsgDoer;
+
+  /// No description provided for @juryPartyConsentDeclineMsgBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.'**
+  String get juryPartyConsentDeclineMsgBuyer;
+
+  /// Prefix before the countdown on the jury party consent (confirm) screen; same deadline as the dispute reply screen
+  ///
+  /// In en, this message translates to:
+  /// **'Time to respond: '**
+  String get juryPartyConsentTimeRemaining;
+
+  /// Shown on jury party consent screen when the response window has passed; accept/decline are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'No response before the deadline. The case was closed automatically.'**
+  String get juryPartyConsentTimeoutSettled;
+
+  /// No description provided for @juryPartyConsentAlreadyResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'This confirmation was already completed. You do not need to respond again.'**
+  String get juryPartyConsentAlreadyResolved;
+
   /// No description provided for @juryStatusRecruiting.
   ///
   /// In en, this message translates to:
@@ -5070,6 +5166,36 @@ abstract class L10n {
   /// **'Jury progress'**
   String get juryPartyCaseAppBarTitle;
 
+  /// No description provided for @juryPartyCasePendingCounterpartyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the other party'**
+  String get juryPartyCasePendingCounterpartyTitle;
+
+  /// No description provided for @juryPartyCasePendingCounterpartyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have applied for platform jury adjudication. We are now waiting for the other party to confirm acceptance within the time limit. If they do not accept, it will be treated as their withdrawal from the dispute.'**
+  String get juryPartyCasePendingCounterpartyBody;
+
+  /// No description provided for @juryPartyCasePendingYourConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your jury confirmation is needed'**
+  String get juryPartyCasePendingYourConsentTitle;
+
+  /// No description provided for @juryPartyCasePendingYourConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has requested jury intervention. Open the system notification or message center to accept or decline within the time limit. Pull down to refresh this page.'**
+  String get juryPartyCasePendingYourConsentBody;
+
+  /// No description provided for @juryPartyCaseEmptyProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No jury progress to show yet.'**
+  String get juryPartyCaseEmptyProgressBody;
+
   /// No description provided for @juryPartyOpenProgressButton.
   ///
   /// In en, this message translates to:
@@ -5199,7 +5325,7 @@ abstract class L10n {
   /// No description provided for @juryPartyCaseDisputedItemsCaption.
   ///
   /// In en, this message translates to:
-  /// **'Disputed items'**
+  /// **'Disputed orders'**
   String get juryPartyCaseDisputedItemsCaption;
 
   /// No description provided for @juryPartyCaseTaskTitleCaption.
@@ -5550,11 +5676,11 @@ abstract class L10n {
   /// **'JieB Rewards'**
   String get qualifiedMissionActivateTitle;
 
-  /// No description provided for @qualifiedMissionRemainingTimePrefix.
+  /// No description provided for @qualifiedMissionRemainingCountdownEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Left '**
-  String get qualifiedMissionRemainingTimePrefix;
+  /// **'0 seconds left'**
+  String get qualifiedMissionRemainingCountdownEmpty;
 
   /// No description provided for @qualifiedMissionPostAppJiebPendingLine1.
   ///
@@ -5567,6 +5693,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Pending doubt-life plan qualification'**
   String get qualifiedMissionPostAppJiebPendingLine2;
+
+  /// No description provided for @qualifiedMissionPreOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB activation countdown will start immediately for 7 days once test launch begins.'**
+  String get qualifiedMissionPreOpenHint;
 
   /// No description provided for @myCV.
   ///
@@ -5585,6 +5717,66 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'balance'**
   String get balance2;
+
+  /// No description provided for @toKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'To Known'**
+  String get toKnown;
+
+  /// No description provided for @invalidRefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Referrer'**
+  String get invalidRefer;
+
+  /// No description provided for @invalidReferTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The referrer is invalid, whether to continue the registration'**
+  String get invalidReferTip;
+
+  /// No description provided for @postTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The time trading beta version is about to start, familiarize yourself with the gameplay, and rush the excitement to catch B! Watch out for activation at any time! '**
+  String get postTip2;
+
+  /// No description provided for @afterAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'After Add To'**
+  String get afterAddTo;
+
+  /// No description provided for @gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get gift;
+
+  /// Home announcement bar countdown when days > 0; hours/minutes/seconds are zero-padded.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d {hours}:{minutes}:{seconds}'**
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds);
+
+  /// Countdown same calendar day, hours > 0.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}:{minutes}:{seconds}'**
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds);
+
+  /// Countdown under one hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String homeAnnouncementCountdownMs(String minutes, String seconds);
+
+  /// Countdown under one minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String homeAnnouncementCountdownS(String seconds);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

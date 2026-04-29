@@ -40,6 +40,7 @@ import 'styles/scroll_behavior.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'utils/package.dart';
+import 'utils/server_clock.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 import 'widgets/simple_version_checker.dart';
@@ -92,7 +93,7 @@ Future<void> main() async {
       res[0] as User
   );
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
-  await initDeepLinks(); // 等待初始化完成
+  // await initDeepLinks(); // 等待初始化完成
 
   final startTime = DateTime.now().millisecondsSinceEpoch;
 
@@ -375,10 +376,12 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   // 加载部分短协议
   Future<void> fetchShortPages()async{
     final res = await Api().post(path: '/api/settings/getMultiplePages', payload: {
-      'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules']
+      'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules', 'Home Announcement',]
     });
     if(res?.success ?? false){
-      _processShortPages(res!.data!['pages']);
+      final data = res!.data!;
+      ServerClock.syncFromIso(data['server_time']?.toString());
+      _processShortPages(data['pages'] as List);
     }
   }
 
@@ -407,6 +410,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };
+      } else if (remark == 'Home Announcement') {
+        Global.settings['home_announcement'] = Translation.fromFieldName('details', pageData);
       }
     }
   }
@@ -415,7 +420,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   /// Initialization for Deep Linking
   Future<void> initDeepLinks() async {
     _appLinks = AppLinks();
-    // 冷启动
+    /*// 冷启动
     try {
       final initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
@@ -426,7 +431,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
       }
     } catch (e) {
       print('Failed to get initial uri: $e');
-    }
+    }*/
 
     // Handle link when app is in warm state (front or background)
     _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
@@ -443,12 +448,12 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     _connectivity.networkStream.listen(null);
     initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_)async {
+    /*WidgetsBinding.instance.addPostFrameCallback((_)async {
       if (_initUri != null) {
         handleDeepLink(_initUri!);
         _initUri = null; // 避免重复处理
       }
-    });
+    });*/
     super.initState();
   }
 

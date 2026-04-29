@@ -28,7 +28,7 @@ import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
 /// 接任務、買服務、玩盲盒
-enum SearchType{deal, service, mystery}
+enum SearchType { deal, service, mystery }
 
 class SearchScreen extends StatefulWidget {
   // Initial values
@@ -38,15 +38,14 @@ class SearchScreen extends StatefulWidget {
   final dynamic keyword;
   final Map<SortingOption, SortingOrder>? sortingOptions;
   final SearchType? type;
-  const SearchScreen({
-    super.key,
-    this.tags,
-    this.address,
-    this.radius,
-    this.keyword,
-    this.sortingOptions,
-    this.type
-  });
+  const SearchScreen(
+      {super.key,
+        this.tags,
+        this.address,
+        this.radius,
+        this.keyword,
+        this.sortingOptions,
+        this.type});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -55,10 +54,13 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   /// 各大表单项之间的统一留白（较宽松）
   static const double _blockGap = 28;
+
   /// 区块标题与其下方控件之间的统一留白
   static const double _labelGap = 12;
+
   /// 范围滑块：标题行与轨道之间
   static const double _sliderTitleGap = 6;
+
   /// [RangeSlider] 自带底部触控留白，其后衔接下一区用较小间隙，避免「上窄下宽」
   static const double _afterSliderGap = 16;
 
@@ -75,9 +77,9 @@ class _SearchScreenState extends State<SearchScreen> {
 
     // 服务和盲盒模式：排除距离，只保留“价格”和“最新”
     return Map.fromEntries(
-        baseOptions.entries.where((e) => e.key != SortingOption.distance)
-    );
+        baseOptions.entries.where((e) => e.key != SortingOption.distance));
   }
+
   final List<Tag> _tags = [];
   bool covered = false;
   final bodyKey = GlobalKey();
@@ -87,17 +89,19 @@ class _SearchScreenState extends State<SearchScreen> {
   RangeValues _publisherAgeRange = const RangeValues(0, 100);
 
   bool get _isDefaultPublisherAgeRange =>
-      _publisherAgeRange.start.round() == 0 && _publisherAgeRange.end.round() == 100;
+      _publisherAgeRange.start.round() == 0 &&
+          _publisherAgeRange.end.round() == 100;
 
   void _updateSortingOption(SortingOption option, SortingOrder ordering) {
     for (SortingOption key in _query.sortingOptions!.keys) {
-      _query.sortingOptions![key] = option == key ? ordering : SortingOrder.none;
+      _query.sortingOptions![key] =
+      option == key ? ordering : SortingOrder.none;
     }
   }
 
   @override
   void initState() {
-    if(widget.type != null) _selectedType = widget.type!;
+    if (widget.type != null) _selectedType = widget.type!;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future.delayed(Duration.zero, () {
         setState(() {
@@ -107,7 +111,8 @@ class _SearchScreenState extends State<SearchScreen> {
     });
     _query = SearchQuery(
       radius: 0,
-      sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
+      sortingOptions: Map.fromIterable(SortingOption.values,
+          value: (e) => SortingOrder.none),
     );
     super.initState();
   }
@@ -120,291 +125,330 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        SizedBox(
-          key: bodyKey,
-          height: MediaQuery.of(context).size.height,
-          child: ScrollConfiguration(
-            behavior: DisableScrollGlow(),
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(15, 15, 15, covered ? 100 : 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildSectionTitle(L10n.of(context)!.searchType),
-                  SizedBox(height: _labelGap),
-                  _buildTypeSelector(),
-                  SizedBox(height: _blockGap),
-                  const Divider(thickness: 1.1, height: 1),
-                  SizedBox(height: _blockGap),
-                  _buildSectionTitle(L10n.of(context)!.sorting),
-                  SizedBox(height: _labelGap),
-                  SortingToggleButton(
-                    values: _filteredSortingOptions,
-                    onChanged: (option, ordering) async {
-                      if (option == SortingOption.distance) {
-                        if (Platform.isIOS) {
-                          if (!(await Geolocator.isLocationServiceEnabled())) {
-                            if (!context.mounted) return;
-                            locationServiceDisabledDialog(context);
-                          }
-                          if (!context.mounted) return;
-                          switch (await Geolocator.requestPermission()) {
-                            case LocationPermission.denied:
-                              AppToast.alert(L10n.of(context)!.locationDenied);
-                              return;
-                            case LocationPermission.deniedForever:
-                              AppToast.alert(L10n.of(context)!.locationDenied);
-                              return;
-                            default:
-                              setState(() {
-                                _updateSortingOption(option, ordering);
-                              });
-                          }
-                        } else {
-                          switch (await Geolocator.requestPermission()) {
-                            case LocationPermission.denied:
-                              AppToast.alert(L10n.of(context)!.locationDenied);
-                              return;
-                            case LocationPermission.deniedForever:
-                              AppToast.alert(L10n.of(context)!.locationDenied);
-                              return;
-                            default:
-                              if (!(await Geolocator.isLocationServiceEnabled())) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        elevation: 2,
+        backgroundColor: AppColor.primary,
+        foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, size: 20),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        title: Text(
+          L10n.of(context)!.search,
+          style: const TextStyle(color: Colors.white, fontSize: 18),
+        ),
+        centerTitle: true,
+      ),
+      body:SafeArea(child:  Material(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              key: bodyKey,
+              child: ScrollConfiguration(
+                behavior: DisableScrollGlow(),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(15, 15, 15, covered ? 100 : 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildSectionTitle(L10n.of(context)!.searchType),
+                      SizedBox(height: _labelGap),
+                      _buildTypeSelector(),
+                      SizedBox(height: _blockGap),
+                      const Divider(thickness: 1.1, height: 1),
+                      SizedBox(height: _blockGap),
+                      _buildSectionTitle(L10n.of(context)!.sorting),
+                      SizedBox(height: _labelGap),
+                      SortingToggleButton(
+                        values: _filteredSortingOptions,
+                        onChanged: (option, ordering) async {
+                          if (option == SortingOption.distance) {
+                            if (Platform.isIOS) {
+                              if (!(await Geolocator
+                                  .isLocationServiceEnabled())) {
                                 if (!context.mounted) return;
                                 locationServiceDisabledDialog(context);
-                              } else {
-                                setState(() {
-                                  _updateSortingOption(option, ordering);
-                                });
                               }
+                              if (!context.mounted) return;
+                              switch (await Geolocator.requestPermission()) {
+                                case LocationPermission.denied:
+                                  AppToast.alert(
+                                      L10n.of(context)!.locationDenied);
+                                  return;
+                                case LocationPermission.deniedForever:
+                                  AppToast.alert(
+                                      L10n.of(context)!.locationDenied);
+                                  return;
+                                default:
+                                  setState(() {
+                                    _updateSortingOption(option, ordering);
+                                  });
+                              }
+                            } else {
+                              switch (await Geolocator.requestPermission()) {
+                                case LocationPermission.denied:
+                                  AppToast.alert(
+                                      L10n.of(context)!.locationDenied);
+                                  return;
+                                case LocationPermission.deniedForever:
+                                  AppToast.alert(
+                                      L10n.of(context)!.locationDenied);
+                                  return;
+                                default:
+                                  if (!(await Geolocator
+                                      .isLocationServiceEnabled())) {
+                                    if (!context.mounted) return;
+                                    locationServiceDisabledDialog(context);
+                                  } else {
+                                    setState(() {
+                                      _updateSortingOption(option, ordering);
+                                    });
+                                  }
+                              }
+                            }
+                          } else {
+                            setState(() {
+                              _updateSortingOption(option, ordering);
+                            });
                           }
-                        }
-                      } else {
-                        setState(() {
-                          _updateSortingOption(option, ordering);
-                        });
-                      }
-                    },
-                  ),
-                  SizedBox(height: _blockGap),
-                  TitledTextFormField.nopad(
-                    spacing: _labelGap,
-                    title: Text(
-                      L10n.of(context)!.keyword,
-                      style: _sectionTitleStyle,
-                    ),
-                    field: SizedBox(
-                      height: 40.0,
-                      width: MediaQuery.of(context).size.width,
-                      child: KeywordBox(
-                        canClear: true,
-                        initialValue: widget.keyword,
-                        minListHeight: 40.0,
-                        maxListHeight: 160,
-                        focusNode: FocusNode(),
-                        textEditingController: _keywordContoller,
-                        onSelected: (tag) => _keywordContoller.text = tag.text,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: _blockGap),
-                  if(!(_selectedType == SearchType.mystery))...[
-                    TitledTextFormField.nopad(
-                      spacing: _labelGap,
-                      title: Text(
-                        L10n.of(context)!.category,
-                        style: _sectionTitleStyle,
-                      ),
-                      field: TagFormField(
-                        initialValues: widget.tags,
-                        canCreate: false,
-                        capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
-                        boxHeight: 30,
-                        onChanged: (value) {
-                          _tags.addAll(value);
-                        },
-                        onDeleted: (value) {
-                          setState(() {
-                            _tags.removeWhere((e) => e == value);
-                          });
                         },
                       ),
-                    ),
-                    SizedBox(height: _blockGap),
-                  ],
-                  TitledRangeSlider(
-                    const RangeValues(0.0, 1000.0),
-                    title: _selectedType == SearchType.deal
-                        ? L10n.of(context)!.taskFee
-                        : L10n.of(context)!.price,
-                    upperCap: 1000.0,
-                    gapAfterTitle: _sliderTitleGap,
-                    onChanged: (range) => _query = _query.copyWith(priceRange: Optional(range)),
-                  ),
-                  SizedBox(height: _afterSliderGap),
-                  _buildSectionTitle(L10n.of(context)!.gender),
-                  SizedBox(height: _labelGap),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _publisherGenderButton(
-                        label: L10n.of(context)!.male,
-                        selected: _publisherTitleId == 1,
-                        onTap: () => setState(() {
-                          _publisherTitleId =
-                          _publisherTitleId == 1 ? null : 1;
-                        }),
-                      ),
-                      _publisherGenderButton(
-                        label: L10n.of(context)!.female,
-                        selected: _publisherTitleId == 2,
-                        onTap: () => setState(() {
-                          _publisherTitleId =
-                          _publisherTitleId == 2 ? null : 2;
-                        }),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: _blockGap),
-                  TitledRangeSlider(
-                    const RangeValues(0, 100),
-                    title: L10n.of(context)!.ageTitle,
-                    upperCap: 100,
-                    division: 100,
-                    gapAfterTitle: _sliderTitleGap,
-                    onChanged: (range) {
-                      setState(() => _publisherAgeRange = range);
-                    },
-                  ),
-                  if(_selectedType == SearchType.deal)...[
-                    SizedBox(height: _afterSliderGap),
-                    TitledTextFormField.nopad(
-                      spacing: _labelGap,
-                      title: Text(
-                        L10n.of(context)!.area,
-                        style: _sectionTitleStyle,
-                      ),
-                      field: SizedBox(
-                        height: 40.0,
-                        width: MediaQuery.of(context).size.width,
-                        child: PlaceSearchBox(
-                          minListHeight: 40.0,
-                          maxListHeight: 160,
-                          initialValue: widget.address,
-                          type: PresetAddress,
-                          onSelected: (address) {
-                            _query = _query.copyWith(
-                              address: Optional(
-                                (address as PresetAddress).toJson()..removeWhere((k, v) => v == null),
-                              ),
-                            );
-                          },
-                          onCleared: () {
-                            _query = _query.copyWith(address: Optional(null));
-                          },
+                      SizedBox(height: _blockGap),
+                      TitledTextFormField.nopad(
+                        spacing: _labelGap,
+                        title: Text(
+                          L10n.of(context)!.keyword,
+                          style: _sectionTitleStyle,
+                        ),
+                        field: SizedBox(
+                          height: 40.0,
+                          width: MediaQuery.of(context).size.width,
+                          child: KeywordBox(
+                            canClear: true,
+                            initialValue: widget.keyword,
+                            minListHeight: 40.0,
+                            maxListHeight: 160,
+                            focusNode: FocusNode(),
+                            textEditingController: _keywordContoller,
+                            onSelected: (tag) =>
+                            _keywordContoller.text = tag.text,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(height: _blockGap),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ToggleFormField(
-                          title: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: L10n.of(context)!.specifyRange,
-                                  style: _sectionTitleStyle,
-                                ),
-                                TextSpan(
-                                  text: '\n${L10n.of(context)!.mapRangeSearch}',
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 13,
+                      SizedBox(height: _blockGap),
+                      if (!(_selectedType == SearchType.mystery)) ...[
+                        TitledTextFormField.nopad(
+                          spacing: _labelGap,
+                          title: Text(
+                            L10n.of(context)!.category,
+                            style: _sectionTitleStyle,
+                          ),
+                          field: TagFormField(
+                            initialValues: widget.tags,
+                            canCreate: false,
+                            capacity:
+                            int.tryParse(Global.settings['tag_capacity']) ??
+                                10,
+                            boxHeight: 30,
+                            onChanged: (value) {
+                              _tags.addAll(value);
+                            },
+                            onDeleted: (value) {
+                              setState(() {
+                                _tags.removeWhere((e) => e == value);
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: _blockGap),
+                      ],
+                      TitledRangeSlider(
+                        const RangeValues(0.0, 1000.0),
+                        title: _selectedType == SearchType.deal
+                            ? L10n.of(context)!.taskFee
+                            : L10n.of(context)!.price,
+                        upperCap: 1000.0,
+                        gapAfterTitle: _sliderTitleGap,
+                        onChanged: (range) => _query =
+                            _query.copyWith(priceRange: Optional(range)),
+                      ),
+                      SizedBox(height: _afterSliderGap),
+                      _buildSectionTitle(L10n.of(context)!.gender),
+                      SizedBox(height: _labelGap),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _publisherGenderButton(
+                            label: L10n.of(context)!.male,
+                            selected: _publisherTitleId == 1,
+                            onTap: () => setState(() {
+                              _publisherTitleId =
+                              _publisherTitleId == 1 ? null : 1;
+                            }),
+                          ),
+                          _publisherGenderButton(
+                            label: L10n.of(context)!.female,
+                            selected: _publisherTitleId == 2,
+                            onTap: () => setState(() {
+                              _publisherTitleId =
+                              _publisherTitleId == 2 ? null : 2;
+                            }),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: _blockGap),
+                      TitledRangeSlider(
+                        const RangeValues(0, 100),
+                        title: L10n.of(context)!.ageTitle,
+                        upperCap: 100,
+                        division: 100,
+                        gapAfterTitle: _sliderTitleGap,
+                        onChanged: (range) {
+                          setState(() => _publisherAgeRange = range);
+                        },
+                      ),
+                      if (_selectedType == SearchType.deal) ...[
+                        SizedBox(height: _afterSliderGap),
+                        TitledTextFormField.nopad(
+                          spacing: _labelGap,
+                          title: Text(
+                            L10n.of(context)!.area,
+                            style: _sectionTitleStyle,
+                          ),
+                          field: SizedBox(
+                            height: 40.0,
+                            width: MediaQuery.of(context).size.width,
+                            child: PlaceSearchBox(
+                              minListHeight: 40.0,
+                              maxListHeight: 160,
+                              initialValue: widget.address,
+                              type: PresetAddress,
+                              onSelected: (address) {
+                                _query = _query.copyWith(
+                                  address: Optional(
+                                    (address as PresetAddress).toJson()
+                                      ..removeWhere((k, v) => v == null),
                                   ),
-                                ),
-                              ],
+                                );
+                              },
+                              onCleared: () {
+                                _query =
+                                    _query.copyWith(address: Optional(null));
+                              },
                             ),
                           ),
-                          initialValue: _query.radius! > 0 || (widget.radius ?? 0) > 0,
-                          onChanged: (value) {
-                            _query = _query.copyWith(radius: Optional(value! ? 800.0 : 0.0));
-                          },
+                        ),
+                        SizedBox(height: _blockGap),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ToggleFormField(
+                              title: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: L10n.of(context)!.specifyRange,
+                                      style: _sectionTitleStyle,
+                                    ),
+                                    TextSpan(
+                                      text:
+                                      '\n${L10n.of(context)!.mapRangeSearch}',
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              initialValue: _query.radius! > 0 ||
+                                  (widget.radius ?? 0) > 0,
+                              onChanged: (value) {
+                                _query = _query.copyWith(
+                                    radius: Optional(value! ? 800.0 : 0.0));
+                              },
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          key: floatingButtonKey,
-          bottom: 35,
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width * 0.9,
-            child: FloatingActionButton.extended(
-              heroTag: null,
-              elevation: 0,
-              highlightElevation: 0,
-              backgroundColor: AppColor.primary.withOpacity(0.7),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-              onPressed: () async {
-                if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none &&
-                    !(await Geolocator.isLocationServiceEnabled())) {
-                  if (!context.mounted) return;
-                  locationServiceDisabledDialog(context);
-                  return;
-                }
-                if (!context.mounted) return;
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) {
-                      _query = _query.copyWith(
-                        tags: Optional(_tags),
-                        keyword: Optional(_keywordContoller.text),
-                        status: Optional(OrderStatus.dealerApply),
-                        publisherTitleId: Optional(_publisherTitleId),
-                        publisherAgeRange: Optional(
-                          _isDefaultPublisherAgeRange ? null : _publisherAgeRange,
-                        ),
-                      );
-
-                      return SearchResultScreen(
-                        type: _selectedType,
-                        query: _query,
-                        onQueryChanged: (option, ordering) {
-                          setState(() {
-                            _updateSortingOption(option, ordering);
-                          });
-                        },
-                        onTypeChanged: (newType){
-                          setState(() {
-                            _selectedType = newType;
-                          });
-                        },
-                      );
-                    },
+                    ],
                   ),
-                );
-              },
-              label: Text(
-                L10n.of(context)!.search,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
                 ),
               ),
             ),
-          ),
+            Positioned(
+              key: floatingButtonKey,
+              bottom: 35,
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width * 0.9,
+                child: FloatingActionButton.extended(
+                  heroTag: null,
+                  elevation: 0,
+                  highlightElevation: 0,
+                  backgroundColor: AppColor.primary.withOpacity(0.7),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5)),
+                  onPressed: () async {
+                    if (_query.sortingOptions![SortingOption.distance] !=
+                        SortingOrder.none &&
+                        !(await Geolocator.isLocationServiceEnabled())) {
+                      if (!context.mounted) return;
+                      locationServiceDisabledDialog(context);
+                      return;
+                    }
+                    if (!context.mounted) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) {
+                          _query = _query.copyWith(
+                            tags: Optional(_tags),
+                            keyword: Optional(_keywordContoller.text),
+                            status: Optional(OrderStatus.dealerApply),
+                            publisherTitleId: Optional(_publisherTitleId),
+                            publisherAgeRange: Optional(
+                              _isDefaultPublisherAgeRange
+                                  ? null
+                                  : _publisherAgeRange,
+                            ),
+                          );
+
+                          return SearchResultScreen(
+                            type: _selectedType,
+                            query: _query,
+                            onQueryChanged: (option, ordering) {
+                              setState(() {
+                                _updateSortingOption(option, ordering);
+                              });
+                            },
+                            onTypeChanged: (newType) {
+                              setState(() {
+                                _selectedType = newType;
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    );
+                  },
+                  label: Text(
+                    L10n.of(context)!.search,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      )),
     );
   }
 
@@ -424,26 +468,29 @@ class _SearchScreenState extends State<SearchScreen> {
     bool isSelected = _selectedType == type;
     return Expanded(
       child: InkWell(
-        onTap: (){
-          if(isSelected) return;
+        onTap: () {
+          if (isSelected) return;
           setState(() {
             _selectedType = type;
 
             // 如果切换到了不支持“距离”的类型（服务或盲盒）
             if (_selectedType != SearchType.deal) {
               // 检查当前是否选中了距离排序
-              if (_query.sortingOptions?[SortingOption.distance] != SortingOrder.none) {
-                _query.sortingOptions?.updateAll((key, value) => SortingOrder.none);
+              if (_query.sortingOptions?[SortingOption.distance] !=
+                  SortingOrder.none) {
+                _query.sortingOptions
+                    ?.updateAll((key, value) => SortingOrder.none);
               }
             }
           });
-
         },
         child: Container(
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? AppColor.primary :AppColor.paragraph.withValues(alpha: 0.1),
+            color: isSelected
+                ? AppColor.primary
+                : AppColor.paragraph.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(5),
             border: Border.all(
               color: isSelected ? AppColor.primary : AppColor.paragraph,
@@ -471,7 +518,8 @@ class _SearchScreenState extends State<SearchScreen> {
       onPressed: onTap,
       style: ButtonStyle(
         side: WidgetStatePropertyAll(
-          BorderSide(color: AppColor.primary, width: 1, style: BorderStyle.solid),
+          BorderSide(
+              color: AppColor.primary, width: 1, style: BorderStyle.solid),
         ),
         backgroundColor: selected
             ? WidgetStatePropertyAll(AppColor.primary)
@@ -487,7 +535,6 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  /// 各筛选项区块标题（参考「進階搜尋」类：略大、半粗）
   TextStyle get _sectionTitleStyle => TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
@@ -495,5 +542,6 @@ class _SearchScreenState extends State<SearchScreen> {
     height: 1.25,
   );
 
-  Widget _buildSectionTitle(String text) => Text(text, style: _sectionTitleStyle);
+  Widget _buildSectionTitle(String text) =>
+      Text(text, style: _sectionTitleStyle);
 }

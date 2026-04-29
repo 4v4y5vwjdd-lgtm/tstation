@@ -25,7 +25,7 @@ import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_payment_screen.dart';
-import '../mystery_deal_record/mystery_reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import 'universal_order_detail_page.dart';
@@ -33,7 +33,14 @@ import 'universal_order_detail_page.dart';
 /// 接盲盒通用tab页面(用于接盲盒页面)
 class MysteryListTab extends StatefulWidget {
   final MysteryOrderStatus status;
-  const MysteryListTab({super.key, required this.status});
+  /// 若設為毫秒數，在首次 [requestRefresh] 之後再延遲觸發一次完整下拉刷新（如從爭議頁返回需列表落後服務端）。
+  final int? extraListRefreshAfterMs;
+
+  const MysteryListTab({
+    super.key,
+    required this.status,
+    this.extraListRefreshAfterMs,
+  });
 
   @override
   State<MysteryListTab> createState() => _MysteryListTabState();
@@ -57,6 +64,16 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           _refreshController.requestRefresh();
         }
       });
+      if (widget.extraListRefreshAfterMs != null) {
+        Future<void>.delayed(
+          Duration(milliseconds: widget.extraListRefreshAfterMs!),
+              () {
+            if (mounted) {
+              _onRefresh();
+            }
+          },
+        );
+      }
     });
   }
 
@@ -113,7 +130,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return SmartRefresher(
+    return SafeArea(child:  SmartRefresher(
       enablePullDown: true,
       enablePullUp: true,
       controller: _refreshController,
@@ -138,7 +155,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           );
         },
       ),
-    );
+    ));
   }
 
   List<Widget> _buildActionButtons(BuildContext context, MysteryOrder item, int index) {
@@ -207,16 +224,18 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           final deal = await dealFuture;
           final payment = await paymentFuture;
           if(context.mounted && payment != null) {
+            final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+              order: order,
+              partner: deal.owner!,
+              notCompleted: notComplete,
+              isOwner: false,
+              deal: deal,
+              payment: payment,
+            );
+            if (!context.mounted) return;
             context.loaderOverlay.hide();
             Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) =>
-                    MysteryReplyScreen(order: order,
-                      partner: deal.owner!,
-                      notCompleted: notComplete,
-                      isOwner: false,
-                      deal: deal,
-                      payment: payment,
-                    ))
+              MaterialPageRoute(builder: (_) => page),
             );
           }
         }finally{

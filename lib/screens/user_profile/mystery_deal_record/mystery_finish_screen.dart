@@ -174,17 +174,18 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                         final order = await MysteryOrderApi.getOrderById(orderId: widget.id);
                         if(order.orderStatus == MysteryOrderStatus.executing.id){
                           await MysteryOrderApi.finished(
-                            orderId: widget.id,
-                            completedRemark: _controller.text,
-                            image: image != null ? base64Encode(image.readAsBytesSync()) : null
+                              orderId: widget.id,
+                              completedRemark: _controller.text,
+                              image: image != null ? base64Encode(image.readAsBytesSync()) : null
                           );
-                          if(context.mounted){
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (context) => PostMysteryScreen(tabIndex: 2),
-                              ),
-                            );
-                          }
+                          if (!context.mounted) return;
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                              const PostMysteryScreen(tabIndex: 2),
+                            ),
+                                (route) => route.isFirst,
+                          );
                         }else if(order.orderStatus == MysteryOrderStatus.rate.id){
                           if(!context.mounted)return ;
                           genericDialog(
@@ -193,10 +194,13 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                             msg: L10n.of(context)!.doerFinished,
                             buttonText: L10n.of(context)!.confirm,
                             onDismissed: () async {
-                              Navigator.of(context).pushReplacement(
+                              if (!context.mounted) return;
+                              Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) => PostMysteryScreen(tabIndex: 3),
+                                  builder: (context) =>
+                                  const PostMysteryScreen(tabIndex: 3),
                                 ),
+                                    (route) => route.isFirst,
                               );
                             },
                           );

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../config/definition.dart';
 import '../../enums/network_status.dart';
+import '../../models/translation.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
@@ -21,9 +22,11 @@ import '../../widgets/network_aware.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
+import '../search/search_screen.dart';
 
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
+import 'widgets/home_announcement_bar.dart';
 import 'widgets/mystery_deal_page_view.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -58,14 +61,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ElevatedButton(
                 onPressed: () async {
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
-                  Navigator.of(context).pushAndRemoveUntil(
+                  Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const DealAppLayout(
-                        index: 1,
-                        lastIndex: 0,
-                      ),
+                      builder: (context) => const SearchScreen(),
                     ),
-                        (route) => false,
                   );
                 },
                 style: ElevatedButton.styleFrom(
@@ -116,16 +115,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               builder: (context) => SearchResultScreen(
                                 query: query,
                                 onFilter: (type) {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) => DealAppLayout(
-                                        index: 1,
-                                        lastIndex: 0,
-                                        tags: selectedOptions,
-                                        type: type,
-                                      ),
-                                    ),
-                                        (route) => false,
+                                  replaceWithHomeAndOpenSearch(
+                                    context,
+                                    tags: selectedOptions,
+                                    type: type,
                                   );
                                 },
                               ),
@@ -196,6 +189,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ],
           ),
+        ),
+        HomeAnnouncementBar(
+          translation: Global.settings['home_announcement'] as Translation?,
         ),
 
         /// Deals display
@@ -268,7 +264,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
                   Expanded(
                     child: StreamProvider<NetworkStatus>(
                       create: (context) =>

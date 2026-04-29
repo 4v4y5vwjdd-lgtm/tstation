@@ -22,7 +22,6 @@ import '../../../utils/location.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/screen/view_order_screen.dart';
-import '../../authentication/authentication_screen.dart';
 import '../../search/enums/sorting_option.dart';
 import 'component/deal_grid.dart';
 
@@ -42,88 +41,66 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
   bool get wantKeepAlive => true;
 
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
-  bool _isFetching = false; // to avoid duplicate attemps at fetching from api
+  bool _isFetching = false;
   final User _user = GetIt.instance.get<User>();
 
   int _page = 1;
   final List<Order> _orders = [];
   PaginatedData<List<Order>>? _response;
   final ScrollController _scrollController = ScrollController();
-  bool canScroll = true;
 
-  Future<void> _refresh() async {
+  Future<void> _onRefresh() async {
     setState(() {
-      _orders.clear();
       _isFetching = false;
       _page = 1;
     });
-    await _search();
-    _refreshController.refreshCompleted(resetFooterState: true);
+    final ok = await _fetchNewData();
+    if (!mounted) return;
+    if (ok) {
+      _refreshController.refreshCompleted(resetFooterState: true);
+    } else {
+      _refreshController.refreshFailed();
+    }
   }
 
-  Future<void> _search() async {
-    if (_isFetching) return;
+  Future<bool> _fetchNewData() async {
+    if (_isFetching) return false;
     _isFetching = true;
-    PaginatedData<List<Order>>? response;
     try {
-      Map<String, String> query = {
-        'page': _page.toString(),
-        'country_code': AppLocalization.currentCountryCode!,
-        'filter_post': '0',
-        'show_any': '1',
-      };
-      if (AppLocalization.locationMap != null) {
-        Map<String, String> query_ = {
-          'province_code': AppLocalization.locationMap!['province_code'].toString(),
-        };
-        if (AppLocalization.locationMap?['city_code'] != null) {
-          query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
-        }
-        if (AppLocalization.locationMap?['area_code'] != null) {
-          query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
-        }
-        if (AppLocalization.locationMap?['street_code'] != null) {
-          query_['street_code'] = AppLocalization.locationMap!['street_code'].toString();
-        }
-        query['address'] = jsonEncode(query_);
+      final query = await _buildSearchQuery(1);
+      if (!mounted) return false;
+      if (query == null) {
+        setState(() => _isFetching = false);
+        return false;
       }
-      if (_user.isLoggedIn) {
-        query['user_id'] = _user.id.toString();
+      final response = await Order.search(query: query);
+      if (!mounted) {
+        _isFetching = false;
+        return false;
       }
-      if (widget.option == SortingOption.distance) {
-        query['sort_distance'] = 'ASC';
-        Position? currentPosition = await getCurrentPosition().onError(
-          (error, stackTrace) {
-            context.loaderOverlay.hide();
-            AppToast.info(error.toString());
-            return;
-          },
-        );
-        query['pos_lat'] = currentPosition!.latitude.toString();
-        query['pos_lng'] = currentPosition.longitude.toString();
-      } else if (widget.option == SortingOption.time) {
-        query['sort_time'] = 'DESC';
-      }
-      response = await Order.search(query: query);
-      _response = response;
-      if(!mounted) return;
-      if (_response != null) _orders.addAll(_response!.data);
       setState(() {
-        _page++;
+        _orders.clear();
+        if (response != null) {
+          _orders.addAll(response.data);
+        }
+        _page = 2;
         _isFetching = false;
       });
-      if (!_response!.hasNextPage()) {
-        _refreshController.loadNoData();
-      } else {
-        _refreshController.loadComplete();
-      }
-      // Wait for scroll controller to get the max extent of the page
+      _response = response;
       await Future.delayed(const Duration(milliseconds: 50));
-      _scrollListener();
+      return true;
     } on InternetConnectionException catch (_) {
+      if (mounted) {
+        setState(() => _isFetching = false);
+      }
+      return false;
     } catch (e, s) {
       GetIt.instance.get<Logger>().e(e.toString());
       GetIt.instance.get<Logger>().e(s.toString());
+      if (mounted) {
+        setState(() => _isFetching = false);
+      }
+      return false;
     } finally {
       if (mounted) {
         context.loaderOverlay.hide();
@@ -131,28 +108,122 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
     }
   }
 
+  /// 上拉加载下一页：与 MysteryDealPageView._onLoading 对应
+  Future<void> _onLoading() async {
+    if (_isFetching) return;
+    _isFetching = true;
+    try {
+      final query = await _buildSearchQuery(_page);
+      if (!mounted) return;
+      if (query == null) {
+        setState(() => _isFetching = false);
+        _refreshController.loadFailed();
+        return;
+      }
+      final response = await Order.search(query: query);
+      _response = response;
+      if (!mounted) {
+        _isFetching = false;
+        return;
+      }
+      if (response != null) {
+        setState(() {
+          _orders.addAll(response.data);
+          _page++;
+          _isFetching = false;
+        });
+      } else {
+        setState(() => _isFetching = false);
+      }
+      if (response == null || !response.hasNextPage()) {
+        _refreshController.loadNoData();
+      } else {
+        _refreshController.loadComplete();
+      }
+      await Future.delayed(const Duration(milliseconds: 50));
+    } on InternetConnectionException catch (_) {
+      if (mounted) {
+        _refreshController.loadFailed();
+        setState(() => _isFetching = false);
+      }
+    } catch (e, s) {
+      GetIt.instance.get<Logger>().e(e.toString());
+      GetIt.instance.get<Logger>().e(s.toString());
+      if (mounted) {
+        _refreshController.loadFailed();
+        setState(() => _isFetching = false);
+      }
+    } finally {
+      if (mounted) {
+        context.loaderOverlay.hide();
+      }
+    }
+  }
+
+  Future<Map<String, String>?> _buildSearchQuery(int page) async {
+    final Map<String, String> query = {
+      'page': page.toString(),
+      'country_code': AppLocalization.currentCountryCode!,
+      'filter_post': '0',
+      'show_any': '1',
+    };
+    if (AppLocalization.locationMap != null) {
+      final Map<String, String> query_ = {
+        'province_code': AppLocalization.locationMap!['province_code'].toString(),
+      };
+      if (AppLocalization.locationMap?['city_code'] != null) {
+        query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
+      }
+      if (AppLocalization.locationMap?['area_code'] != null) {
+        query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
+      }
+      if (AppLocalization.locationMap?['street_code'] != null) {
+        query_['street_code'] = AppLocalization.locationMap!['street_code'].toString();
+      }
+      query['address'] = jsonEncode(query_);
+    }
+    if (_user.isLoggedIn) {
+      query['user_id'] = _user.id.toString();
+    }
+    if (widget.option == SortingOption.distance) {
+      query['sort_distance'] = 'ASC';
+      try {
+        final Position? currentPosition = await getCurrentPosition();
+        if (currentPosition == null) {
+          if (mounted) {
+            context.loaderOverlay.hide();
+          }
+          return null;
+        }
+        query['pos_lat'] = currentPosition.latitude.toString();
+        query['pos_lng'] = currentPosition.longitude.toString();
+      } catch (e) {
+        if (mounted) {
+          context.loaderOverlay.hide();
+          AppToast.info(e.toString());
+        }
+        return null;
+      }
+    } else if (widget.option == SortingOption.time) {
+      query['sort_time'] = 'DESC';
+    }
+    return query;
+  }
+
   @override
   void initState() {
+    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await _search();
+      await _onLoading();
     });
-
-    super.initState();
   }
 
   @override
   void dispose() {
+    _refreshController.dispose();
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _scrollListener() {
-    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
-      canScroll = true;
-    } else {
-      canScroll = false;
-    }
   }
 
   @override
@@ -162,19 +233,26 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
       controller: _refreshController,
       enablePullDown: true,
       enablePullUp: true,
-      onRefresh: _refresh,
-      onLoading: _search,
-      footer: customFooter(
-        hide: !canScroll,
-      ),
-      child: _isFetching
-          ? Container()
-          : MasonryGridView.builder(
-              controller: _scrollController,
-              gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-              ),
-              itemCount: _orders.length,
+      onRefresh: _onRefresh,
+      onLoading: _onLoading,
+      footer: customFooter(),
+      // MasonryGridView 不是 pull_to_refresh 识别的 ScrollView 子类，会导致 Header/Footer 不联动；
+      // 使用 CustomScrollView + SliverMasonryGrid 才能正常显示下拉/上拉指示器。
+      child: CustomScrollView(
+        controller: _scrollController,
+        primary: false,
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: kHomeMasonryHorizontalPadding,
+              vertical: 10,
+            ),
+            sliver: SliverMasonryGrid.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 0,
+              crossAxisSpacing: 0,
+              childCount: _orders.length,
               itemBuilder: (context, index) {
                 Order order = _orders[index];
                 bool isOwner = order.owner?.id == _user.id;
@@ -192,77 +270,80 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
                   order: order,
                   onTap: isOwner
                       ? () async {
-                          await pagePresetByStatus(
-                            context: context,
-                            order: order,
-                            user: _user,
-                          ).then((page) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => page,
-                              ),
-                            );
-                          });
-                        }
+                    await pagePresetByStatus(
+                      context: context,
+                      order: order,
+                      user: _user,
+                    ).then((page) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => page,
+                        ),
+                      );
+                    });
+                  }
                       : () async {
-                          context.loaderOverlay.show();
-                          await Order.viewDeal(
-                            order: order,
-                            context: context,
-                          ).then((deal) {
-                            if (deal != null) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => ViewOrderScreen(
-                                    enableShare: true,
-                                    order: deal,
-                                    floatingButtonColor:
-                                        apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
-                                    reportable: true,
-                                    floatingButtonText: apply
-                                        ? Text(
-                                            L10n.of(context)!.applied,
-                                            style: TextStyle(
-                                              color: AppColor.paragraph.withOpacity(0.5),
-                                              fontSize: 14,
-                                            ),
-                                          )
-                                        : cancelledDeal
-                                            ? Text(
-                                                L10n.of(context)!.cannotApply,
-                                                style: TextStyle(
-                                                  color: AppColor.paragraph.withOpacity(0.5),
-                                                  fontSize: 14,
-                                                ),
-                                              )
-                                            : Text(
-                                                L10n.of(context)!.apply,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                    floatingButtonAction: apply || cancelledDeal
-                                        ? () {}
-                                        : () async {
-                                            guardApply(context, () async {
-                                              applyConfirmationDialog(
-                                                context: context,
-                                                order: order,
-                                              );
-                                            });
-                                          },
-                                    btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
-                                  ),
+                    context.loaderOverlay.show();
+                    await Order.viewDeal(
+                      order: order,
+                      context: context,
+                    ).then((deal) {
+                      if (deal != null) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => ViewOrderScreen(
+                              enableShare: true,
+                              order: deal,
+                              floatingButtonColor:
+                              apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+                              reportable: true,
+                              floatingButtonText: apply
+                                  ? Text(
+                                L10n.of(context)!.applied,
+                                style: TextStyle(
+                                  color: AppColor.paragraph.withOpacity(0.5),
+                                  fontSize: 14,
                                 ),
-                              );
-                            }
-                            context.loaderOverlay.hide();
-                          });
-                        },
+                              )
+                                  : cancelledDeal
+                                  ? Text(
+                                L10n.of(context)!.cannotApply,
+                                style: TextStyle(
+                                  color: AppColor.paragraph.withOpacity(0.5),
+                                  fontSize: 14,
+                                ),
+                              )
+                                  : Text(
+                                L10n.of(context)!.apply,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              floatingButtonAction: apply || cancelledDeal
+                                  ? () {}
+                                  : () async {
+                                guardApply(context, () async {
+                                  applyConfirmationDialog(
+                                    context: context,
+                                    order: order,
+                                  );
+                                });
+                              },
+                              btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+                            ),
+                          ),
+                        );
+                      }
+                      context.loaderOverlay.hide();
+                    });
+                  },
                 );
               },
             ),
+          ),
+        ],
+      ),
     );
   }
 }

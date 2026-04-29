@@ -1,36 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 
-import 'package:loader_overlay/loader_overlay.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
-
-import '../../enums/order_type.dart';
-import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
-import '../../models/app_notification.dart';
-import '../../models/chat_conversation.dart';
-import '../../models/deal_notification.dart';
-import '../../models/message_notification.dart';
-import '../../models/mystery_deal.dart';
-import '../../models/mystery_order.dart';
-import '../../models/order.dart';
-import '../../models/paginated_data.dart';
-import '../../models/partner.dart';
-import '../../models/user.dart';
 import '../../styles/color.dart';
-import '../../styles/scroll_behavior.dart';
-import '../../utils/common.dart';
-import '../../utils/misc.dart';
-import '../../utils/package.dart';
-import '../../utils/toast.dart';
-
-import '../../widgets/layout_box.dart';
-import '../../widgets/screen/order_chat_screen.dart';
-import '../order/apis/mystery_order_api.dart';
 import 'widget/message_notification_tab.dart';
-import 'widget/notification_tile.dart';
 import 'widget/order_notification_tab.dart';
 import 'widget/system_notification_tab.dart';
 

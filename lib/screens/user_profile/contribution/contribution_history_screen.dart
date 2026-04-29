@@ -273,7 +273,7 @@ class _ContributionHistoryScreenState
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: _initLoad
             ? const Center(child: CircularProgressIndicator())
@@ -298,7 +298,7 @@ class _ContributionHistoryScreenState
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 

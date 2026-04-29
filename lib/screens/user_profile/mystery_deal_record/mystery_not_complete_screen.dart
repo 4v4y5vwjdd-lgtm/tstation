@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
@@ -10,6 +11,7 @@ import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
 import '../../../models/order.dart';
+import '../../../models/user.dart';
 import '../../../models/translation.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
@@ -17,8 +19,8 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../../order/apis/mystery_order_api.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../widgets/mystery_deal_record.dart';
-import 'mystery_reply_screen.dart';
 
 
 class MysteryNotCompleteScreen extends StatefulWidget {
@@ -369,21 +371,35 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                           comment: _controller.text == '' ? null : _controller.text,
                           reasonId: json.encode(selectedReasonIds),
                         ).then((notCompleted) async {
+                          if (!context.mounted || widget.payment == null) {
+                            return;
+                          }
+                          if (notCompleted == null) {
+                            return;
+                          }
+                          if (!context.mounted) {
+                            return;
+                          }
+                          final user = GetIt.instance.get<User>();
+                          final isPublisher = user.id == widget.order.owner?.id ||
+                              (widget.order.owner?.id == null &&
+                                  user.id != widget.order.applicantId);
+                          final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+                            order: widget.order,
+                            partner: widget.deal.owner!,
+                            notCompleted: notCompleted,
+                            isOwner: isPublisher,
+                            deal: widget.deal,
+                            payment: widget.payment!,
+                            exitToDisputeRecordsTabOnBack: true,
+                          );
+                          if (!context.mounted) {
+                            return;
+                          }
                           context.loaderOverlay.hide();
-                          if (!context.mounted || widget.payment == null) return;
-                          Navigator.of(context).pop();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              //  回复界面
-                              builder: (context) => MysteryReplyScreen(
-                                order: widget.order,
-                                partner: widget.deal.owner!,
-                                notCompleted: notCompleted!,
-                                isOwner: false,
-                                deal: widget.deal,
-                                payment: widget.payment!,
-                              ),
-                            ),
+                          await Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute<void>(builder: (_) => page),
+                                (route) => route.isFirst,
                           );
                         });
                       },

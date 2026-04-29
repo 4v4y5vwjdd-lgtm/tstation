@@ -5,22 +5,13 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/mystery_deal_status.dart';
-import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
-import '../../../styles/color.dart';
-import '../../../utils/dialog.dart';
-import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../../../widgets/colored_corner.dart';
 import '../../../widgets/mystery_grid_card.dart';
-import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../order/apis/mystery_api.dart';
-import '../../order/apis/mystery_favorites_api.dart';
-import '../../user_profile/deal_record/post_mystery_screen.dart';
+import 'component/deal_grid.dart' show kHomeMasonryHorizontalPadding;
 
 
 final _logger = GetIt.instance.get<Logger>();
@@ -35,7 +26,7 @@ class MysteryDealPageView extends StatefulWidget {
 class _MysteryDealPageViewState extends State<MysteryDealPageView> with AutomaticKeepAliveClientMixin{
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
   bool _isFetching = false;
-  final ScrollController _scrollController = ScrollController();
+  // final ScrollController _scrollController = ScrollController();
   bool canScroll = true;
   final User _user = GetIt.instance.get<User>();
   int _pageSize = 1;
@@ -45,23 +36,48 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
   @override
   bool get wantKeepAlive => true;
 
-  void _scrollListener() {
+  /*void _scrollListener() {
     if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
       canScroll = true;
     } else {
       canScroll = false;
     }
-  }
+  }*/
 
   // 下拉刷新逻辑
   Future<void> _onRefresh() async{
     setState(() {
-      _orders.clear();
+      // _orders.clear();
       _isFetching = false;
       _pageSize = 1;
     });
-    await _onLoading();
+    await _fetchNewData();
     _refreshController.refreshCompleted(resetFooterState: true);
+  }
+  Future<void> _fetchNewData() async {
+    if (_isFetching) return;
+    _isFetching = true;
+
+    try {
+      // 假设我们刷新永远拿第一页
+      var response = await MysteryApi.getAllPublished(page: 1);
+
+      if (!mounted) return;
+
+      setState(() {
+        // 拿到数据后再统一更新，这样列表不会经历“从有到无再到有”的瞬间消失
+        _orders.clear();
+        if (response != null) {
+          _orders.addAll(response.data);
+        }
+        _pageSize = 2; // 下一次加载从第二页开始
+        _isFetching = false;
+      });
+    } catch (e, s) {
+      _logger.e(e.toString());
+      _refreshController.refreshFailed();
+      setState(() => _isFetching = false);
+    }
   }
   // 上拉加载逻辑
   Future<void> _onLoading() async{
@@ -83,7 +99,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
         _refreshController.loadComplete();
       }
       await Future.delayed(const Duration(milliseconds: 50));
-      _scrollListener();
+      // _scrollListener();
     }catch(e, s){
       _logger.e(e.toString());
       _logger.e(s.toString());
@@ -115,23 +131,34 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
     super.build(context);
     // 使用 GridView 展示商品卡片
     return SmartRefresher(
-        controller: _refreshController,
-        enablePullDown: true,
-        enablePullUp: true,
-        onRefresh: _onRefresh,
-        onLoading: _onLoading,
-        footer: customFooter(
-        ),
-      child: _isFetching ? Container()
-      : MasonryGridView.builder(
-          controller: _scrollController,
-          gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+      controller: _refreshController,
+      enablePullDown: true,
+      enablePullUp: true,
+      onRefresh: _onRefresh,
+      onLoading: _onLoading,
+      footer: customFooter(
+      ),
+      // 与 DealGridView 相同：须用 CustomScrollView，SmartRefresher 才能识别 ScrollView 并联动下拉/上拉
+      child: CustomScrollView(
+        primary: false,
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: kHomeMasonryHorizontalPadding,
+              vertical: 10,
+            ),
+            sliver: SliverMasonryGrid.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 0,
+              crossAxisSpacing: 0,
+              childCount: _orders.length,
+              itemBuilder: (context, index) {
+                return MysteryGridCard(deal: _orders[index]);
+              },
+            ),
           ),
-          itemCount: _orders.length,
-          itemBuilder: (context, index){
-            return MysteryGridCard(deal: _orders[index]);
-          },
+        ],
       ),
     );
   }

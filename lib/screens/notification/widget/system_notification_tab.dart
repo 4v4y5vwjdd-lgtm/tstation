@@ -1,21 +1,15 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../exceptions/no_internet_exception.dart';
-import '../../../models/refund_detail.dart';
-import '../../../models/system_notification.dart';
 import '../../../models/paginated_data.dart';
+import '../../../models/system_notification.dart';
 import '../../../models/user.dart';
-import '../../../models/user_verify_data.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/notification_click_handler.dart';
 import '../../../utils/package.dart';
-import '../../../widgets/screen/refund_failed_screen.dart';
-import '../../user_profile/transaction_record/user_verify_screen.dart';
-import '../../user_profile/transaction_record/verify_confirm_screen.dart';
 import 'notification_layout.dart';
 
 

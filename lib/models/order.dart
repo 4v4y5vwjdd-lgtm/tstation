@@ -310,7 +310,7 @@ class Order {
               MaterialPageRoute(
                 builder: (context) => DealAppLayout(
                   lastIndex: Global.lastIndex,
-                  index: query != null ? 1 : 0,
+                  index: 0,
                   sortingOptions: query?.sortingOptions,
                 ),
               ),
@@ -441,7 +441,7 @@ class Order {
               MaterialPageRoute(
                 builder: (context) => DealAppLayout(
                   lastIndex: Global.lastIndex,
-                  index: query != null ? 1 : 0,
+                  index: 0,
                   sortingOptions: query?.sortingOptions,
                 ),
               ),

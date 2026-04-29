@@ -954,7 +954,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get cantComplete => 'Cannot Complete';
+  String get cantComplete => 'To be completed';
 
   @override
   String get waitForDealerConfirm => 'Waiting for dealer to confirm...';
@@ -1487,7 +1487,7 @@ class L10nEn extends L10n {
   String get cannotApply2 => 'Cannot Apply';
 
   @override
-  String get cannotCreate => 'Cannot Create';
+  String get cannotCreate => 'Cannot create order';
 
   @override
   String get cannotPublish => 'Cannot Publish';
@@ -1831,7 +1831,7 @@ class L10nEn extends L10n {
   String get quote => 'Quote';
 
   @override
-  String get purchaseItems => 'Purchase Items';
+  String get purchaseItems => 'Purchase orders';
 
   @override
   String get purchaseAmount => 'Purchase Amount';
@@ -1849,7 +1849,7 @@ class L10nEn extends L10n {
   String get chosePartner => 'Chose Partner';
 
   @override
-  String get itemDetail => 'Item Detail';
+  String get itemDetail => 'Order details';
 
   @override
   String get acceptCooperation => 'Accept cooperation';
@@ -1899,7 +1899,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get itemHourlyWage => 'Item Hourly Wage';
+  String get itemHourlyWage => 'Order hourly rate';
 
   @override
   String get baseInfo => 'Base Info';
@@ -2039,7 +2039,7 @@ class L10nEn extends L10n {
   String get changeToPending => 'The task status has changed to Pending Evaluation';
 
   @override
-  String get itemFinished => 'Item Finished';
+  String get itemFinished => 'Order completed';
 
   @override
   String get rating => 'Rating';
@@ -2051,7 +2051,7 @@ class L10nEn extends L10n {
   String get applyFailedTip => 'Application failed! Unknown error';
 
   @override
-  String get itemRemoved => 'The project has been taken off the shelves';
+  String get itemRemoved => 'This order has been closed';
 
   @override
   String get loadFailed => 'Load Failed';
@@ -2081,10 +2081,10 @@ class L10nEn extends L10n {
   String get cancellationSuccess => 'Successful cancellation';
 
   @override
-  String get deleteItem => 'Delete Item';
+  String get deleteItem => 'Delete order';
 
   @override
-  String get sureDeleteItem => 'Sure to delete an item? This action cannot be reversed.';
+  String get sureDeleteItem => 'Are you sure you want to delete this order? This action cannot be reversed.';
 
   @override
   String get dealerNoRespondTip2 => 'If you do not respond after the timeout, the system will automatically confirm the completion of the order.';
@@ -2166,7 +2166,7 @@ class L10nEn extends L10n {
   String get systemNotification => 'Notification';
 
   @override
-  String get mysteryPostTip => 'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple projects, etc.), please go to [Service (Sell Time)] to create an exclusive service order. ';
+  String get mysteryPostTip => 'Only one blind box can be published per user. Please fill in your self-introduction carefully so that the other person can get to know you better! If you have other needs (such as providing services, publishing multiple orders, etc.), please go to [Service (Sell Time)] to create an exclusive service order. ';
 
   @override
   String get favoriteSuccess => 'Favorite Success';
@@ -2334,13 +2334,13 @@ class L10nEn extends L10n {
   String get settingReceive => 'setting receive';
 
   @override
-  String get closeItem => 'Close Item';
+  String get closeItem => 'Close order';
 
   @override
-  String get closeItemTip => 'Once the Item is closed it can no longer be applied. \nThis action cannot be undone.';
+  String get closeItemTip => 'Once the order is closed it can no longer be applied. \nThis action cannot be undone.';
 
   @override
-  String get itemInactive => 'This item is inactive or has been deleted.';
+  String get itemInactive => 'This order is inactive or has been removed.';
 
   @override
   String get auditingTip => 'During the data review, please wait patiently...';
@@ -2358,10 +2358,10 @@ class L10nEn extends L10n {
   String get chatHistory => 'Chat history';
 
   @override
-  String get itemFinishedChatTip => 'The item is finished and the message cannot be sent';
+  String get itemFinishedChatTip => 'The order is completed and messages cannot be sent';
 
   @override
-  String get csProcessing2 => 'Customer service is reviewing the dispute over this project';
+  String get csProcessing2 => 'Customer service is reviewing the dispute for this order';
 
   @override
   String get contactCs2Tip => 'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. ';
@@ -2528,6 +2528,54 @@ class L10nEn extends L10n {
   String get juryEscalationActionLabel => 'Request jury ruling';
 
   @override
+  String get juryPartyConsentActionTitle => 'Jury involvement confirmation';
+
+  @override
+  String get juryPartyConsentBadNotice => 'Cannot load request data. Try again from notifications.';
+
+  @override
+  String get juryPartyConsentAccept => 'Accept';
+
+  @override
+  String get juryPartyConsentDecline => 'Decline';
+
+  @override
+  String get juryPartyConsentRequestedToast => 'The other party will be asked to confirm whether they accept jury involvement. ';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => 'The jury process has started. ';
+
+  @override
+  String get juryPartyConsentDeclinedDone => 'Confirmed';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => 'Order title';
+
+  @override
+  String get juryPartyConsentScreenBody => 'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => 'Jury FAQ >';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => 'Decline jury involvement?';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => 'by declining jury involvement you treat this order as not completed and you will not receive payment.';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => 'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.';
+
+  @override
+  String get juryPartyConsentTimeRemaining => 'Time to respond: ';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => 'No response before the deadline. The case was closed automatically.';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => 'This confirmation was already completed. You do not need to respond again.';
+
+  @override
   String get juryStatusRecruiting => 'Recruiting jurors';
 
   @override
@@ -2633,6 +2681,21 @@ class L10nEn extends L10n {
   String get juryPartyCaseAppBarTitle => 'Jury progress';
 
   @override
+  String get juryPartyCasePendingCounterpartyTitle => 'Waiting for the other party';
+
+  @override
+  String get juryPartyCasePendingCounterpartyBody => 'You have applied for platform jury adjudication. We are now waiting for the other party to confirm acceptance within the time limit. If they do not accept, it will be treated as their withdrawal from the dispute.';
+
+  @override
+  String get juryPartyCasePendingYourConsentTitle => 'Your jury confirmation is needed';
+
+  @override
+  String get juryPartyCasePendingYourConsentBody => 'The other party has requested jury intervention. Open the system notification or message center to accept or decline within the time limit. Pull down to refresh this page.';
+
+  @override
+  String get juryPartyCaseEmptyProgressBody => 'No jury progress to show yet.';
+
+  @override
   String get juryPartyOpenProgressButton => 'View jury result';
 
   @override
@@ -2704,7 +2767,7 @@ class L10nEn extends L10n {
   String get juryPartyCaseIntro => 'Jurors vote fairly and impartially. Both parties\' identities are hidden and all information is kept strictly confidential.';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => 'Disputed items';
+  String get juryPartyCaseDisputedItemsCaption => 'Disputed orders';
 
   @override
   String get juryPartyCaseTaskTitleCaption => 'Task title:';
@@ -2919,13 +2982,16 @@ class L10nEn extends L10n {
   String get qualifiedMissionActivateTitle => 'JieB Rewards';
 
   @override
-  String get qualifiedMissionRemainingTimePrefix => 'Left ';
+  String get qualifiedMissionRemainingCountdownEmpty => '0 seconds left';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine1 => 'JieB Rewards completed';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine2 => 'Pending doubt-life plan qualification';
+
+  @override
+  String get qualifiedMissionPreOpenHint => 'JieB activation countdown will start immediately for 7 days once test launch begins.';
 
   @override
   String get myCV => 'My contribution value';
@@ -2935,4 +3001,42 @@ class L10nEn extends L10n {
 
   @override
   String get balance2 => 'balance';
+
+  @override
+  String get toKnown => 'To Known';
+
+  @override
+  String get invalidRefer => 'Invalid Referrer';
+
+  @override
+  String get invalidReferTip => 'The referrer is invalid, whether to continue the registration';
+
+  @override
+  String get postTip2 => 'The time trading beta version is about to start, familiarize yourself with the gameplay, and rush the excitement to catch B! Watch out for activation at any time! ';
+
+  @override
+  String get afterAddTo => 'After Add To';
+
+  @override
+  String get gift => 'Gift';
+
+  @override
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
+    return '${days}d $hours:$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds) {
+    return '$hours:$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownMs(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownS(String seconds) {
+    return '${seconds}s';
+  }
 }

@@ -947,7 +947,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get cantComplete => '尚未能完成';
+  String get cantComplete => '待完成';
 
   @override
   String get waitForDealerConfirm => '等待发者确认...';
@@ -1034,7 +1034,7 @@ class L10nZh extends L10n {
   String get sureToUnfavorite => '确定取消收藏?';
 
   @override
-  String get sureUnpublish => '项目将转为草稿，状态为待发布。';
+  String get sureUnpublish => '订单将转为草稿，状态为待发布。';
 
   @override
   String get selectAll => '全选';
@@ -1468,7 +1468,7 @@ class L10nZh extends L10n {
   String get cannotApply2 => '无法提出申请';
 
   @override
-  String get cannotCreate => '无法创建项目';
+  String get cannotCreate => '无法创建订单';
 
   @override
   String get cannotPublish => '无法发布任务';
@@ -1590,7 +1590,7 @@ class L10nZh extends L10n {
   String get vipPlan => '尊享计划';
 
   @override
-  String get introducerPhone => '介绍人手机号码(选填)';
+  String get introducerPhone => '邀请人手机号码(选填)';
 
   @override
   String get selectPayment => '选择付款方式';
@@ -1812,7 +1812,7 @@ class L10nZh extends L10n {
   String get quote => '开价';
 
   @override
-  String get purchaseItems => '购买项目';
+  String get purchaseItems => '购买订单';
 
   @override
   String get purchaseAmount => '购买金额';
@@ -1830,7 +1830,7 @@ class L10nZh extends L10n {
   String get chosePartner => '选择合作者';
 
   @override
-  String get itemDetail => '项目资料';
+  String get itemDetail => '订单资料';
 
   @override
   String get acceptCooperation => '接收合作';
@@ -1880,7 +1880,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get itemHourlyWage => '项目时薪';
+  String get itemHourlyWage => '订单时薪';
 
   @override
   String get baseInfo => '基本信息';
@@ -2020,7 +2020,7 @@ class L10nZh extends L10n {
   String get changeToPending => '任务状态已转为待评价';
 
   @override
-  String get itemFinished => '项目完成';
+  String get itemFinished => '订单完成';
 
   @override
   String get rating => '评级';
@@ -2032,7 +2032,7 @@ class L10nZh extends L10n {
   String get applyFailedTip => '申请失败! 未知错误';
 
   @override
-  String get itemRemoved => '该项目已关闭';
+  String get itemRemoved => '该订单已关闭';
 
   @override
   String get loadFailed => '加载失败';
@@ -2062,10 +2062,10 @@ class L10nZh extends L10n {
   String get cancellationSuccess => '注销成功';
 
   @override
-  String get deleteItem => '删除项目';
+  String get deleteItem => '删除订单';
 
   @override
-  String get sureDeleteItem => '确定删除项目? 此操作不可被撤销。';
+  String get sureDeleteItem => '确定删除订单? 此操作不可被撤销。';
 
   @override
   String get dealerNoRespondTip2 => '若您超时未回应，系统将自动确认订单完成。';
@@ -2147,7 +2147,7 @@ class L10nZh extends L10n {
   String get systemNotification => '通知';
 
   @override
-  String get mysteryPostTip => '每位用户仅可发布一个盲盒。请认真填写您的自我介绍，让对方更好地了解您！如有其他需求（如提供服务、发布多个项目等），欢迎前往【服务(卖时间)】创建专属服务订单。';
+  String get mysteryPostTip => '每位用户仅可发布一个盲盒。请认真填写您的自我介绍，让对方更好地了解您！如有其他需求（如提供服务、发布多个订单等），欢迎前往【服务(卖时间)】创建专属服务订单。';
 
   @override
   String get favoriteSuccess => '收藏成功';
@@ -2315,13 +2315,13 @@ class L10nZh extends L10n {
   String get settingReceive => '设置收款资料';
 
   @override
-  String get closeItem => '关闭项目';
+  String get closeItem => '关闭订单';
 
   @override
-  String get closeItemTip => '关闭后该项目将不能再被申请，此操作不能被撤销。';
+  String get closeItemTip => '关闭后该订单将不能再被申请，此操作不能被撤销。';
 
   @override
-  String get itemInactive => '项目已关闭或下架';
+  String get itemInactive => '订单已关闭或下架';
 
   @override
   String get auditingTip => '资料审核中,请耐心等待...';
@@ -2339,10 +2339,10 @@ class L10nZh extends L10n {
   String get chatHistory => '聊天记录';
 
   @override
-  String get itemFinishedChatTip => '项目已完成,无法继续发送消息';
+  String get itemFinishedChatTip => '订单已完成,无法继续发送消息';
 
   @override
-  String get csProcessing2 => '客服正在进行审核此项目的争议';
+  String get csProcessing2 => '客服正在进行审核此订单的争议';
 
   @override
   String get contactCs2Tip => '申请客服重新审核此账户。请注意，在过程中客服会与您联系。';
@@ -2509,6 +2509,54 @@ class L10nZh extends L10n {
   String get juryEscalationActionLabel => '申请陪审裁决';
 
   @override
+  String get juryPartyConsentActionTitle => '陪审团介入确认';
+
+  @override
+  String get juryPartyConsentBadNotice => '无法载入请求资料，请返回通知列表重试。';
+
+  @override
+  String get juryPartyConsentAccept => '接受';
+
+  @override
+  String get juryPartyConsentDecline => '不接受';
+
+  @override
+  String get juryPartyConsentRequestedToast => '已向对方发起确认';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => '陪审已开始';
+
+  @override
+  String get juryPartyConsentDeclinedDone => '已确认';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => '订单标题';
+
+  @override
+  String get juryPartyConsentScreenBody => '对方已申请由平台陪审团介入本订单争议之裁决，若接受将进入陪审裁决程序，本争议将交由陪审员投票判定，结果一经产生即为最终裁定，不得异议或撤销。';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => '陪审团说明>';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => '确认不接受陪审？';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => '您不接受陪审团介入，视为该订单未完成，您将得不到报酬。';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => '您不接受陪审团介入，视为该订单已完成，您将会支付对应金额。';
+
+  @override
+  String get juryPartyConsentTimeRemaining => '回应期限：';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => '超时未回应，已自动结案';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => '此确认已处理，无需再次回应。';
+
+  @override
   String get juryStatusRecruiting => '招募陪审员中';
 
   @override
@@ -2518,7 +2566,7 @@ class L10nZh extends L10n {
   String get juryStatusClosed => '已结案';
 
   @override
-  String get juryResultDealerWins => '多数裁定：发布方胜';
+  String get juryResultDealerWins => '多数裁定：发单方胜';
 
   @override
   String get juryResultApplicantWins => '多数裁定：接单方胜';
@@ -2532,7 +2580,7 @@ class L10nZh extends L10n {
   String get juryCvRewardVoteMismatch => '投票结果与胜诉方未能一致，此次无法获得贡献值。';
 
   @override
-  String get juryVoteDealer => '裁定发布方胜';
+  String get juryVoteDealer => '裁定发单方胜';
 
   @override
   String get juryVoteApplicant => '裁定接单方胜';
@@ -2614,6 +2662,21 @@ class L10nZh extends L10n {
   String get juryPartyCaseAppBarTitle => '陪审进度';
 
   @override
+  String get juryPartyCasePendingCounterpartyTitle => '等待对方确认';
+
+  @override
+  String get juryPartyCasePendingCounterpartyBody => '您已申请平台陪审团介入判决，现在等待对方在限时内确认接受。若对方不接受，即视为他放弃争议。';
+
+  @override
+  String get juryPartyCasePendingYourConsentTitle => '请您确认陪审';
+
+  @override
+  String get juryPartyCasePendingYourConsentBody => '对方已发起陪审介入确认，请您通过系统通知或「消息」打开相关提醒，在期限内选择「接受」或「不接受」。您可下拉刷新本页状态。';
+
+  @override
+  String get juryPartyCaseEmptyProgressBody => '暂无陪审进度';
+
+  @override
   String get juryPartyOpenProgressButton => '查看陪审结果';
 
   @override
@@ -2685,7 +2748,7 @@ class L10nZh extends L10n {
   String get juryPartyCaseIntro => '陪审员将秉持公平公正原则进行投票，双方身份均会隐藏，所有资料严格保密。';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => '争议项目';
+  String get juryPartyCaseDisputedItemsCaption => '争议订单';
 
   @override
   String get juryPartyCaseTaskTitleCaption => '任务标题：';
@@ -2888,13 +2951,16 @@ class L10nZh extends L10n {
   String get qualifiedMissionActivateTitle => '激活接B奖励';
 
   @override
-  String get qualifiedMissionRemainingTimePrefix => '剩余 ';
+  String get qualifiedMissionRemainingCountdownEmpty => '还剩0秒';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine1 => '激活接B奖励 已完成';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine2 => '待怀疑人生计划达标';
+
+  @override
+  String get qualifiedMissionPreOpenHint => '激活接B将在测试版启动后立即开始倒计时7日';
 
   @override
   String get myCV => '我的贡献值';
@@ -2904,6 +2970,44 @@ class L10nZh extends L10n {
 
   @override
   String get balance2 => '余额';
+
+  @override
+  String get toKnown => '去了解';
+
+  @override
+  String get invalidRefer => '无效邀请人';
+
+  @override
+  String get invalidReferTip => '该邀请人的手机号码无效，是否继续注册';
+
+  @override
+  String get postTip2 => '时间交易测试版即将开始，睇熟玩法，冲刺激活接B！留意随时启动！';
+
+  @override
+  String get afterAddTo => '后加至';
+
+  @override
+  String get gift => '驿站礼物';
+
+  @override
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
+    return '$days天$hours时$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds) {
+    return '$hours时$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownMs(String minutes, String seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownS(String seconds) {
+    return '$seconds秒';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3849,7 +3953,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get cantComplete => '尚未能完成';
+  String get cantComplete => '待完成';
 
   @override
   String get waitForDealerConfirm => '等待發者確認...';
@@ -3936,7 +4040,7 @@ class L10nZhHk extends L10nZh {
   String get sureToUnfavorite => '確定取消收藏?';
 
   @override
-  String get sureUnpublish => '項目將轉為草稿，狀態為待發佈。';
+  String get sureUnpublish => '訂單將轉為草稿，狀態為待發佈。';
 
   @override
   String get selectAll => '全選';
@@ -4370,7 +4474,7 @@ class L10nZhHk extends L10nZh {
   String get cannotApply2 => '無法提出申請';
 
   @override
-  String get cannotCreate => '無法創建項目';
+  String get cannotCreate => '無法創建訂單';
 
   @override
   String get cannotPublish => '無法發佈任務';
@@ -4492,7 +4596,7 @@ class L10nZhHk extends L10nZh {
   String get vipPlan => '尊享計劃';
 
   @override
-  String get introducerPhone => '介紹人手機號碼(選填)';
+  String get introducerPhone => '邀請人手機號碼(選填)';
 
   @override
   String get selectPayment => '選擇付款方式';
@@ -4714,7 +4818,7 @@ class L10nZhHk extends L10nZh {
   String get quote => '開價';
 
   @override
-  String get purchaseItems => '購買項目';
+  String get purchaseItems => '購買訂單';
 
   @override
   String get purchaseAmount => '購買金額';
@@ -4732,7 +4836,7 @@ class L10nZhHk extends L10nZh {
   String get chosePartner => '選擇合作者';
 
   @override
-  String get itemDetail => '項目資料';
+  String get itemDetail => '訂單資料';
 
   @override
   String get acceptCooperation => '接受合作';
@@ -4782,7 +4886,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get itemHourlyWage => '項目時薪';
+  String get itemHourlyWage => '訂單時薪';
 
   @override
   String get baseInfo => '基本訊息';
@@ -4922,7 +5026,7 @@ class L10nZhHk extends L10nZh {
   String get changeToPending => '任務狀態已轉爲待評價';
 
   @override
-  String get itemFinished => '項目完成';
+  String get itemFinished => '訂單完成';
 
   @override
   String get rating => '評級';
@@ -4934,7 +5038,7 @@ class L10nZhHk extends L10nZh {
   String get applyFailedTip => '申請失敗! 未知錯誤';
 
   @override
-  String get itemRemoved => '該項目已關閉';
+  String get itemRemoved => '該訂單已關閉';
 
   @override
   String get loadFailed => '加載失敗';
@@ -4964,10 +5068,10 @@ class L10nZhHk extends L10nZh {
   String get cancellationSuccess => '註銷成功';
 
   @override
-  String get deleteItem => '刪除項目';
+  String get deleteItem => '刪除訂單';
 
   @override
-  String get sureDeleteItem => '確定刪除項目? 此操作不可被撤銷。';
+  String get sureDeleteItem => '確定刪除訂單? 此操作不可被撤銷。';
 
   @override
   String get dealerNoRespondTip2 => '若您超時未回應，系統將自動確認訂單完成。';
@@ -5049,7 +5153,7 @@ class L10nZhHk extends L10nZh {
   String get systemNotification => '通知';
 
   @override
-  String get mysteryPostTip => '每位用户僅可發佈一個盲盒。請認真填寫您的自我介紹，讓對方更好地瞭解您！ 如有其他需求（如提供服務、發佈多個項目等），歡迎前往【服務(賣時間)】創建專屬服務訂單。';
+  String get mysteryPostTip => '每位用户僅可發佈一個盲盒。請認真填寫您的自我介紹，讓對方更好地瞭解您！ 如有其他需求（如提供服務、發佈多個訂單等），歡迎前往【服務(賣時間)】創建專屬服務訂單。';
 
   @override
   String get favoriteSuccess => '收藏成功';
@@ -5217,13 +5321,13 @@ class L10nZhHk extends L10nZh {
   String get settingReceive => '設置收款資料';
 
   @override
-  String get closeItem => '關閉項目';
+  String get closeItem => '關閉訂單';
 
   @override
-  String get closeItemTip => '關閉後該項目將不能再被申請，此操作不能被撤銷。';
+  String get closeItemTip => '關閉後該訂單將不能再被申請，此操作不能被撤銷。';
 
   @override
-  String get itemInactive => '項目已關閉或下架';
+  String get itemInactive => '訂單已關閉或下架';
 
   @override
   String get auditingTip => '資料審核中,請耐心等待...';
@@ -5241,10 +5345,10 @@ class L10nZhHk extends L10nZh {
   String get chatHistory => '聊天記錄';
 
   @override
-  String get itemFinishedChatTip => '項目已完成，無法繼續發送消息';
+  String get itemFinishedChatTip => '訂單已完成，無法繼續發送消息';
 
   @override
-  String get csProcessing2 => '客服正在進行審核此項目的爭議';
+  String get csProcessing2 => '客服正在進行審核此訂單的爭議';
 
   @override
   String get contactCs2Tip => '申請客服重新審核此賬戶。請注意，在過程中客服會與您聯繫。';
@@ -5411,6 +5515,54 @@ class L10nZhHk extends L10nZh {
   String get juryEscalationActionLabel => '申請陪審裁決';
 
   @override
+  String get juryPartyConsentActionTitle => '陪審團介入確認';
+
+  @override
+  String get juryPartyConsentBadNotice => '無法載入請求資料，請返回通知列表重試。';
+
+  @override
+  String get juryPartyConsentAccept => '接受';
+
+  @override
+  String get juryPartyConsentDecline => '不接受';
+
+  @override
+  String get juryPartyConsentRequestedToast => '已向對方發起確認';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => '陪審已開始';
+
+  @override
+  String get juryPartyConsentDeclinedDone => '已確認';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => '訂單標題';
+
+  @override
+  String get juryPartyConsentScreenBody => '對方已申請由平台陪審團介入本訂單爭議之裁決，若接受將進入陪審裁決程序，本爭議將交由陪審員投票判定，結果一經產生即為最終裁定，不得異議或撤銷。';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => '陪審團說明>';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => '確認不接受陪審？';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => '您不接受陪審團介入，視為該訂單未完成，您將得不到報酬。';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => '您不接受陪審團介入，視為該訂單已完成，您將會支付對應金額。';
+
+  @override
+  String get juryPartyConsentTimeRemaining => '回應期限：';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => '超時未回應，已自動結案';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => '此確認已處理，無需再次回應。';
+
+  @override
   String get juryStatusRecruiting => '招募陪審員中';
 
   @override
@@ -5516,6 +5668,21 @@ class L10nZhHk extends L10nZh {
   String get juryPartyCaseAppBarTitle => '陪審進度';
 
   @override
+  String get juryPartyCasePendingCounterpartyTitle => '等待對方確認';
+
+  @override
+  String get juryPartyCasePendingCounterpartyBody => '您已申請平台陪審團介入判決，現在等待對方在限時內確認接受。若對方不接受，即視為他放棄爭議。';
+
+  @override
+  String get juryPartyCasePendingYourConsentTitle => '請您確認陪審';
+
+  @override
+  String get juryPartyCasePendingYourConsentBody => '對方已發起陪審介入確認，請您透過系統通知或「消息」打開相關提醒，在期限內選擇「接受」或「不接受」。您可下拉重新整理本頁狀態。';
+
+  @override
+  String get juryPartyCaseEmptyProgressBody => '暫無陪審進度';
+
+  @override
   String get juryPartyOpenProgressButton => '查看陪審結果';
 
   @override
@@ -5587,7 +5754,7 @@ class L10nZhHk extends L10nZh {
   String get juryPartyCaseIntro => '陪審員將秉持公平公正原則進行投票，雙方身份均會隱藏，所有資料嚴格保密。';
 
   @override
-  String get juryPartyCaseDisputedItemsCaption => '爭議項目';
+  String get juryPartyCaseDisputedItemsCaption => '爭議訂單';
 
   @override
   String get juryPartyCaseTaskTitleCaption => '任務標題：';
@@ -5790,13 +5957,16 @@ class L10nZhHk extends L10nZh {
   String get qualifiedMissionActivateTitle => '激活接B獎勵';
 
   @override
-  String get qualifiedMissionRemainingTimePrefix => '剩餘 ';
+  String get qualifiedMissionRemainingCountdownEmpty => '還剩0秒';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine1 => '激活接B獎勵 已完成';
 
   @override
   String get qualifiedMissionPostAppJiebPendingLine2 => '待懷疑人生計劃達標';
+
+  @override
+  String get qualifiedMissionPreOpenHint => '激活接B將會在測試版啟動立即開始倒數7日';
 
   @override
   String get myCV => '我的貢獻值';
@@ -5806,4 +5976,42 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get balance2 => '餘額';
+
+  @override
+  String get toKnown => '去了解';
+
+  @override
+  String get invalidRefer => '無效邀請人';
+
+  @override
+  String get invalidReferTip => '該邀請人的手機號碼無效，是否繼續注冊';
+
+  @override
+  String get postTip2 => '時間交易測試版即將開始，睇熟玩法，衝刺激活接B！留意隨時啟動！';
+
+  @override
+  String get afterAddTo => '後加至';
+
+  @override
+  String get gift => '驿站礼物';
+
+  @override
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
+    return '$days天$hours時$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds) {
+    return '$hours時$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownMs(String minutes, String seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
+  String homeAnnouncementCountdownS(String seconds) {
+    return '$seconds秒';
+  }
 }

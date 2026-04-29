@@ -29,7 +29,7 @@ import '../widgets/no_record.dart';
 import '../widgets/universal_order_detail_page.dart';
 import 'mystery_order_detail_screen.dart';
 import 'mystery_payment_screen.dart';
-import 'mystery_reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import 'mystery_review_screen.dart';
 import 'waiting_mystery_screen.dart';
 
@@ -185,20 +185,19 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
                                 final deal = await dealFuture;
                                 final payment = await paymentFuture;
                                 if (context.mounted && payment != null) {
+                                  final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+                                    order: newOrder,
+                                    partner: deal.owner!,
+                                    notCompleted: notComplete,
+                                    isOwner: false,
+                                    deal: deal,
+                                    payment: payment,
+                                  );
+                                  if (!context.mounted) return;
                                   context.loaderOverlay.hide();
                                   Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                              MysteryReplyScreen(
-                                                order: newOrder,
-                                                partner:
-                                                deal.owner!,
-                                                notCompleted:
-                                                notComplete,
-                                                isOwner: false,
-                                                deal: deal,
-                                                payment: payment,
-                                              )));
+                                    MaterialPageRoute(builder: (_) => page),
+                                  );
                                 }
                               } finally {
                                 if (context.mounted) {

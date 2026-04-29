@@ -1,18 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:email_validator/email_validator.dart';
-import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
-import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/account_settings.dart';
@@ -27,7 +21,6 @@ import '../../../utils/image_picker_util.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../setting_screen.dart';
-
 import 'title_change_screen.dart';
 import 'widget/text_field_edit_screen.dart';
 
