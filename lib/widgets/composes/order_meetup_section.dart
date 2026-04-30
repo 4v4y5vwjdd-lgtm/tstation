@@ -281,7 +281,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
             _meetingSchedule!.verifyCode = '$myPart $input';
           } else {
-            final myPart = _meetingSchedule!.verifyCode.substring(5, 8);
+            final myPart = _meetingSchedule!.verifyCode.substring(5, 9);
 
 
             _meetingSchedule!.verifyCode = '$input $myPart';

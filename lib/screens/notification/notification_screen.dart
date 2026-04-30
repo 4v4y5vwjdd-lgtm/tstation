@@ -57,7 +57,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return SafeArea(child: Column(
       children: [
         TabBar(
             tabAlignment: TabAlignment.fill,
@@ -68,26 +68,26 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
             labelColor: AppColor.secondary,
             unselectedLabelColor: AppColor.paragraph,
             tabs:  [
-          Tab(
-            child: Text(
-              L10n.of(context)!.orderNotification,
-              style: TextStyle(
-                fontSize: 14,
+              Tab(
+                child: Text(
+                  L10n.of(context)!.orderNotification,
+                  style: TextStyle(
+                    fontSize: 14,
+                  ),
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                ),
               ),
-              softWrap: false,
-              overflow: TextOverflow.fade,
-            ),
-          ),
-          Tab(
-            child: Text(
-              L10n.of(context)!.chatMessage,
-              style: TextStyle(
-                fontSize: 14,
+              Tab(
+                child: Text(
+                  L10n.of(context)!.chatMessage,
+                  style: TextStyle(
+                    fontSize: 14,
+                  ),
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                ),
               ),
-              softWrap: false,
-              overflow: TextOverflow.fade,
-            ),
-          ),
               Tab(
                 child: Text(
                   L10n.of(context)!.systemNotification,
@@ -98,7 +98,7 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                   overflow: TextOverflow.fade,
                 ),
               ),
-        ]),
+            ]),
         Expanded(
 
             child: TabBarView(
@@ -107,8 +107,8 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                   OrderNotificationTab(key: orderKey, onRead: widget.onRead,),
                   MessageNotificationTab(key: chatKey,onRead: widget.onRead,),
                   SystemNotificationTab(key: systemKey,onRead: widget.onRead,)
-        ]))
+                ]))
       ],
-    );
+    ));
   }
 }
