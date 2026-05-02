@@ -5993,7 +5993,7 @@ class L10nZhHk extends L10nZh {
   String get afterAddTo => '後加至';
 
   @override
-  String get gift => '驿站礼物';
+  String get gift => '驛站禮物';
 
   @override
   String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
