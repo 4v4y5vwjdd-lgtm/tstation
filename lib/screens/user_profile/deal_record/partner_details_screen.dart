@@ -1493,9 +1493,9 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _tabButton(title: L10n.of(context)!.serviceList, index: 0),
+          _tabButton(title: L10n.of(context)!.partnerTaPassiveOrders, index: 0),
           const SizedBox(width: 12),
-          _tabButton(title:L10n.of(context)!.dealList, index: 1),
+          _tabButton(title:L10n.of(context)!.partnerTaPostedTasks, index: 1),
         ],
       ),
     );

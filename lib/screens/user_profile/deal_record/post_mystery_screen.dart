@@ -311,7 +311,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               },
             ),
             title: Text(
-              L10n.of(context)!.postService,
+              L10n.of(context)!.profileMineCardPassiveOrders,
               style: const TextStyle(fontSize: 18.0, color: Colors.white),
             ),
             centerTitle: true,

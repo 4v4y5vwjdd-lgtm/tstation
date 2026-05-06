@@ -65,9 +65,9 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
       },
       child: Scaffold(
         appBar: AppBar(
-          title:  Text(
-            L10n.of(context)!.buyService2,
-            style: TextStyle(fontSize: 18.0, color: Colors.white),
+          title: Text(
+            L10n.of(context)!.profileMineCardInvitedExperts,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
           backgroundColor: AppColor.primary,
@@ -178,7 +178,8 @@ class _DoMysteryScreenState extends State<DoMysteryScreen> with SingleTickerProv
     // 重新加载页面
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (context) => DoMysteryScreen(tabIndex: _tabController.index),
+        builder: (context) =>
+            DoMysteryScreen(tabIndex: _tabController.index),
       ),
     );
   }

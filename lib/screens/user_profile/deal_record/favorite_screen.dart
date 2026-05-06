@@ -321,7 +321,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
             },
           ),
           title: Text(
-            L10n.of(context)!.favorite,
+            L10n.of(context)!.favoriteScreenTitle,
             style: const TextStyle(
               fontSize: 18.0,
               color: Colors.white,
@@ -347,7 +347,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                     //  tab文本
                     Tab(
                       child: Text(
-                        L10n.of(context)!.serviceList,
+                        L10n.of(context)!.favoriteTabPassive,
                         style: TextStyle(
                           fontSize: 14,
 

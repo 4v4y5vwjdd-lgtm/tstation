@@ -3,13 +3,19 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
 import '../../models/order.dart';
 import '../../models/search_query.dart';
+import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../utils/action_guard_mixin.dart';
+import '../../utils/deal.dart';
+import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/misc.dart';
 import '../../widgets/screen/view_order_screen.dart';
@@ -28,7 +34,9 @@ class SearchResultMapScreen extends StatefulWidget {
   State<SearchResultMapScreen> createState() => _SearchResultMapScreenState();
 }
 
-class _SearchResultMapScreenState extends State<SearchResultMapScreen> {
+class _SearchResultMapScreenState extends State<SearchResultMapScreen>
+    with ActionGuardMixin {
+  final User _user = GetIt.instance.get<User>();
   final Map<String, Marker> _markers = {};
   GoogleMapController? _mapController;
   BitmapDescriptor? _markerIcon;
@@ -232,16 +240,93 @@ class _SearchResultMapScreenState extends State<SearchResultMapScreen> {
     });
   }
 
-  void _openOrderDetail(Order order) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => ViewOrderScreen(
-          order: order,
-          enableShare: true,
-          reportable: true,
+  /// 与 [SearchResultScreen._itemAction] 对齐：先拉最新订单，再带底部「申请」等按钮进入详情。
+  Future<void> _openOrderDetail(Order order) async {
+    context.loaderOverlay.show();
+    try {
+      final deal = await Order.viewDeal(
+        context: context,
+        order: order,
+        query: widget.query,
+      );
+      if (!mounted) return;
+      if (deal == null) return;
+
+      final isOwner = deal.owner?.id == _user.id;
+      if (isOwner) {
+        final page = await pagePresetByStatus(
+          context: context,
+          order: deal,
+          user: _user,
+        );
+        if (!mounted) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (context) => page),
+        );
+        return;
+      }
+
+      final apply = applied(deal.applicantsId, _user.id);
+      final cancelledDeal = cannotApply(
+        deal.cancelRecord,
+        deal.cancelApplicantsId,
+        _user.id,
+      );
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => ViewOrderScreen(
+            order: deal,
+            enableShare: true,
+            reportable: true,
+            floatingButtonColor: apply || cancelledDeal
+                ? AppColor.paragraph.withOpacity(0.2)
+                : AppColor.primary,
+            floatingButtonText: apply
+                ? Text(
+              L10n.of(context)!.applied,
+              style: TextStyle(
+                color: AppColor.paragraph.withOpacity(0.5),
+                fontSize: 14,
+              ),
+            )
+                : cancelledDeal
+                ? Text(
+              L10n.of(context)!.cannotApply,
+              style: TextStyle(
+                color: AppColor.paragraph.withOpacity(0.5),
+                fontSize: 14,
+              ),
+            )
+                : Text(
+              L10n.of(context)!.apply,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+              ),
+            ),
+            floatingButtonAction: apply || cancelledDeal
+                ? () {}
+                : () async {
+              guardApply(context, () async {
+                applyConfirmationDialog(
+                  context: context,
+                  order: deal,
+                  query: widget.query,
+                );
+              });
+            },
+            btnDescription: cancelledDeal
+                ? '*${L10n.of(context)!.cannotApplyTip}'
+                : null,
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      if (mounted) {
+        context.loaderOverlay.hide();
+      }
+    }
   }
 
   @override
@@ -363,26 +448,26 @@ class _SearchResultMapScreenState extends State<SearchResultMapScreen> {
                                             Expanded(
                                               child: hasAddr
                                                   ? Row(
-                                                      children: [
-                                                        Icon(
-                                                          Icons.location_on,
-                                                          size: 16,
-                                                          color: Colors.grey[600],
-                                                        ),
-                                                        const SizedBox(width: 4),
-                                                        Expanded(
-                                                          child: Text(
-                                                            regionOrAddress,
-                                                            maxLines: 1,
-                                                            overflow: TextOverflow.ellipsis,
-                                                            style: TextStyle(
-                                                              fontSize: 12,
-                                                              color: Colors.grey[600],
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    )
+                                                children: [
+                                                  Icon(
+                                                    Icons.location_on,
+                                                    size: 16,
+                                                    color: Colors.grey[600],
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  Expanded(
+                                                    child: Text(
+                                                      regionOrAddress,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.grey[600],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
                                                   : const SizedBox.shrink(),
                                             ),
                                             const SizedBox(width: 8),
@@ -459,29 +544,29 @@ class _SearchResultMapScreenState extends State<SearchResultMapScreen> {
       body: _loadingLocation || _initialCenter == null
           ? const Center(child: CircularProgressIndicator())
           : Stack(
-              children: [
-                GoogleMap(
-                  onMapCreated: (GoogleMapController controller) {
-                    _mapController = controller;
-                    _updateVisibleBounds();
-                  },
-                  onCameraIdle: _updateVisibleBounds,
-                  initialCameraPosition: CameraPosition(
-                    target: _initialCenter!,
-                    zoom: 14.0,
-                  ),
-                  myLocationEnabled: true,
-                  myLocationButtonEnabled: true,
-                  zoomControlsEnabled: true,
-                  markers: _markers.values.toSet(),
-                  rotateGesturesEnabled: true,
-                  scrollGesturesEnabled: true,
-                  zoomGesturesEnabled: true,
-                  tiltGesturesEnabled: true,
-                ),
-                if (_selectedOrder != null) _buildInfoCard(context, _selectedOrder!),
-              ],
+        children: [
+          GoogleMap(
+            onMapCreated: (GoogleMapController controller) {
+              _mapController = controller;
+              _updateVisibleBounds();
+            },
+            onCameraIdle: _updateVisibleBounds,
+            initialCameraPosition: CameraPosition(
+              target: _initialCenter!,
+              zoom: 14.0,
             ),
+            myLocationEnabled: true,
+            myLocationButtonEnabled: true,
+            zoomControlsEnabled: true,
+            markers: _markers.values.toSet(),
+            rotateGesturesEnabled: true,
+            scrollGesturesEnabled: true,
+            zoomGesturesEnabled: true,
+            tiltGesturesEnabled: true,
+          ),
+          if (_selectedOrder != null) _buildInfoCard(context, _selectedOrder!),
+        ],
+      ),
       bottomNavigationBar: SizedBox(
         height: 56 + MediaQuery.of(context).padding.bottom,
         child: Container(
