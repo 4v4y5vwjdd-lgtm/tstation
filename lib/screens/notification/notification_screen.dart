@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
+import '../../main.dart';
 import '../../styles/color.dart';
 import 'widget/message_notification_tab.dart';
 import 'widget/order_notification_tab.dart';
@@ -59,46 +61,23 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
   Widget build(BuildContext context) {
     return SafeArea(child: Column(
       children: [
-        TabBar(
-            tabAlignment: TabAlignment.fill,
-            indicatorSize: TabBarIndicatorSize.tab,
-            labelPadding: EdgeInsets.zero,
-            controller: _tabController,
-            indicatorColor: AppColor.secondary,
-            labelColor: AppColor.secondary,
-            unselectedLabelColor: AppColor.paragraph,
-            tabs:  [
-              Tab(
-                child: Text(
-                  L10n.of(context)!.orderNotification,
-                  style: TextStyle(
-                    fontSize: 14,
-                  ),
-                  softWrap: false,
-                  overflow: TextOverflow.fade,
+        ValueListenableBuilder(valueListenable: Global.unreadCountsNotifier, builder: (context, counts, child){
+          return TabBar(
+              tabAlignment: TabAlignment.fill,
+              indicatorSize: TabBarIndicatorSize.tab,
+              labelPadding: EdgeInsets.zero,
+              controller: _tabController,
+              indicatorColor: AppColor.secondary,
+              labelColor: AppColor.secondary,
+              unselectedLabelColor: AppColor.paragraph,
+              tabs:  [
+                Tab(
+                  child: _buildTabText(L10n.of(context)!.orderNotification, counts.order)
                 ),
-              ),
-              Tab(
-                child: Text(
-                  L10n.of(context)!.chatMessage,
-                  style: TextStyle(
-                    fontSize: 14,
-                  ),
-                  softWrap: false,
-                  overflow: TextOverflow.fade,
-                ),
-              ),
-              Tab(
-                child: Text(
-                  L10n.of(context)!.systemNotification,
-                  style: TextStyle(
-                    fontSize: 14,
-                  ),
-                  softWrap: false,
-                  overflow: TextOverflow.fade,
-                ),
-              ),
-            ]),
+                Tab(child: _buildTabText(L10n.of(context)!.chatMessage, counts.chat)),
+                Tab(child: _buildTabText(L10n.of(context)!.systemNotification, counts.system)),
+              ]);
+        }),
         Expanded(
 
             child: TabBarView(
@@ -110,5 +89,19 @@ class _NotificationScreenState extends State<NotificationScreen> with SingleTick
                 ]))
       ],
     ));
+  }
+  Widget _buildTabText(String label, int count) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: label, style: const TextStyle(fontSize: 14)),
+          if (count > 0)
+            TextSpan(
+              text: ' ($count)',
+              style: const TextStyle(fontSize: 12),
+            ),
+        ],
+      ),
+    );
   }
 }

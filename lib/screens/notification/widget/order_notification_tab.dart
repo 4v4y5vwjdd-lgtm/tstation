@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
@@ -26,7 +24,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
-import '../../authentication/authentication_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../user_profile/deal_record/do_mystery_screen.dart';
@@ -34,7 +32,6 @@ import '../../user_profile/deal_record/post_mystery_screen.dart';
 import '../../user_profile/deal_record/review_screen.dart';
 import '../../user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../../user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
-import '../../jury/jury_dispute_entry.dart';
 import '../../user_profile/user_inactive_screen.dart';
 import 'notification_layout.dart';
 

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../utils/share_util.dart';
 import '../navigation.dart';
 
 final _logger = GetIt.instance.get<Logger>();
@@ -95,6 +97,10 @@ WebViewController createAppIntroWebViewController(
         },
       ),
     )
+    ..addJavaScriptChannel('FlutterShare', onMessageReceived: (JavaScriptMessage message) {
+      // 接收來自網頁的 JSON 字符串
+      _handleAppShare(context, message.message);
+    })
     ..loadRequest(Uri.parse(approvalUrl));
 
   if (Platform.isAndroid) {
@@ -116,6 +122,14 @@ WebViewController createAppIntroWebViewController(
   }
 
   return controller;
+}
+void _handleAppShare(BuildContext context, String jsonString) {
+  try {
+    final Map<String, dynamic> data = jsonDecode(jsonString);
+    ShareUtil.shareRegister(context, json: data);
+  } catch (e) {
+    debugPrint('解析分享數據失敗: $e');
+  }
 }
 
 class WebScreen extends StatefulWidget {
@@ -207,4 +221,6 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
       ),
     );
   }
+
+
 }

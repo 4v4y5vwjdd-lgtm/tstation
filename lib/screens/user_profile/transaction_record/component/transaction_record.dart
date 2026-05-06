@@ -1,25 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:path/path.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../enums/mystery_order_status.dart';
+import '../../../../enums/order_type.dart';
 import '../../../../enums/transaction_type.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/cancellation.dart';
 import '../../../../models/mystery_payment.dart';
 import '../../../../models/order.dart';
+import '../../../../models/partner.dart';
 import '../../../../models/refund.dart';
+import '../../../../models/review.dart';
 import '../../../../models/transaction.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../utils/biz_type_id.dart';
+import '../../../../utils/common.dart';
 import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/composes/app_tag.dart';
 import '../../../order/apis/mystery_order_api.dart';
+import '../../deal_record/partner_do_deal_screen.dart';
 import '../../mystery_deal_record/cancelled_mystery_screen.dart';
+import '../../mystery_deal_record/completed_mystery_screen.dart';
+import '../../mystery_deal_record/mystery_review_screen.dart';
+import '../../mystery_deal_record/waiting_mystery_screen.dart';
 
 class TransactionRecord extends StatelessWidget {
   final Transaction tran;
@@ -60,6 +69,7 @@ class TransactionRecord extends StatelessWidget {
           context.loaderOverlay.show();
           final order = await MysteryOrderApi.getOrderById(orderId: tran.dealId!);
           final status = MysteryOrderStatus.fromId(order.orderStatus!);
+          if(!context.mounted)return;
           if(status == MysteryOrderStatus.cancel){
             final res = await Future.wait([
               MysteryPayment.fetchPaymentDetails(
@@ -85,6 +95,63 @@ class TransactionRecord extends StatelessWidget {
               ),
             );
             context.loaderOverlay.hide();
+          }
+          else if(status == MysteryOrderStatus.executing){
+            final payment = await MysteryPayment.fetchPaymentDetails(
+              orderId: order.id,
+            );
+            bool isOwner = !(user.id == order.applicantId);
+            if(!context.mounted) return;
+            if(isOwner){
+              pushScreen(context, WaitingMysteryScreen(order: order, partner: order.applicant!, isApplicant: false, payment: payment));
+            }else{
+              pushScreen(context, WaitingMysteryScreen(order: order, partner: order.owner!, isApplicant: true, payment: payment));
+            }
+          }else if(status == MysteryOrderStatus.complete){
+            bool isOwner = !(user.id == order.applicantId);
+            var res = await Future.wait([
+              Order.getReview(recipientId: user.id!, dealId: order.id, type: OrderType.mystery.name),
+              MysteryPayment.fetchPaymentDetails(orderId: order.id)
+            ]);
+            Review? review = res[0] as Review?;
+            MysteryPayment? payment = res[1] as MysteryPayment?;
+            if(!context.mounted)return;
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => CompletedMysteryScreen(
+                  order: order,
+                  review: review,
+                  doRecord: isOwner,
+                  payment: payment,
+                ),
+              ),
+            );
+          }else if(status == MysteryOrderStatus.rate){
+            final isReview = await Order.reviewed(order.id, OrderType.mystery.name);
+            final status = MysteryOrderStatus.fromId(order.orderStatus!);
+            final futures = <Future<dynamic>>[];
+            bool isOwner = order.owner!.id == user.id;
+            futures.add(MysteryPayment.fetchPaymentDetails(orderId: order.id));
+            // 查看是否已评价对方
+            if(isReview){
+              futures.add(Order.getReview(recipientId: user.id!, dealId: order.id, type: OrderType.mystery.name));
+            }
+            final results = await Future.wait(futures);
+            final payment = results[0] as MysteryPayment;
+
+            final partner = isOwner ? order.applicant! : order.owner!;
+            if(!context.mounted)return;
+            if(status == MysteryOrderStatus.rate){
+              if(!isReview){
+                pushScreen(context, MysteryReviewScreen(order: order, partner: partner, payment: payment, isOwner: isOwner));
+              }else{
+                final review = results[1] as Review?;
+                pushScreen(context, CompletedMysteryScreen(order: order, review: review, doRecord: isOwner, payment: payment));
+              }
+            }else if(status == MysteryOrderStatus.complete){
+              final review = results[1] as Review?;
+              pushScreen(context, CompletedMysteryScreen(order: order, review: review, doRecord: isOwner, payment: payment));
+            }
           }
         }
       },

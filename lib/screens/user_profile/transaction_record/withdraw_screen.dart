@@ -9,14 +9,22 @@ import 'package:logger/logger.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/page_component.dart';
+import '../../../enums/user_verify_status.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/bank_verify_model.dart';
+import '../../../models/identity_verify_model.dart';
 import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../models/wallet_info.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
+import '../../../utils/common.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
+import '../../authentication/authentication_screen.dart';
+import '../../settings/verify/bank_verify_screen.dart';
+import '../../settings/verify/identity_verify_screen.dart';
 
 class WithdrawScreen extends StatefulWidget {
   const WithdrawScreen({super.key});
@@ -61,7 +69,6 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     if (walletInfo == null) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
@@ -132,7 +139,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                       if (amount > walletInfo!.balance) {
                         return L10n.of(context)!.noBalanceTip;
                       }
-                      double result = amount - walletInfo!.withdrawFee;
+                      double result = amount;
                       if(result < minWithdraw){
                         return L10n.of(context)!.minBalanceTip(minWithdraw);
                       }
@@ -143,6 +150,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -171,6 +179,44 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                Align(
+                  alignment: Alignment.center,
+                  child: Center(
+                    child: TextButton(
+                      onPressed: _navigateToAccountPage,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColor.paragraph,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        visualDensity: VisualDensity.compact,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.account_balance_wallet_outlined,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            L10n.of(context)!.myWalletInfo,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 10,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 /*Text(
                 L10n.of(context)!.bankAndAccount(walletInfo!.bankTail, walletInfo!.bankName),
                 style: const TextStyle(fontSize: 16),
@@ -306,5 +352,78 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
       };
     }
     return null;
+  }
+
+  Future<void> _navigateToAccountPage()async{
+    final User user = getIt.get<User>();
+    bool isConfirmed = user.kyc == UserVerifyStatus.confirmed;
+    bool withdrawPending = user.withdrawStatus == UserVerifyStatus.pending;
+    //  银行信息界面
+    if(!isConfirmed){
+      twoBtnDialog(context: context, title:L10n.of(context)!.cannotVerifyBank, msg: L10n.of(context)!.cannotVerifyBankTip, submitText: L10n.of(context)!.gotoVerify, onSubmit: ()async{
+        // 关闭弹窗
+        Navigator.of(context).pop();
+        await _navigateToIdentity(context);
+        setState(() {
+
+        });
+      });
+      return;
+    }
+    if(withdrawPending){
+      context.loaderOverlay.show();
+      try{
+        final model  = await IdentityVerifyModel.getLasterModel();
+        if(!mounted)return;
+        context.loaderOverlay.hide();
+        if(model == null)return;
+        pushScreen(context, BankVerifyScreen(accountHolderName: model.idName,));
+      }finally{
+
+      }
+
+    }else{
+      context.loaderOverlay.show();
+      try{
+        final res = await Future.wait([
+          BankVerifyModel.getModel(),
+          IdentityVerifyModel.getLasterModel()
+        ]);
+        final bank = res[0] as BankVerifyModel?;
+        final identity = res[1] as IdentityVerifyModel;
+
+        if(!mounted)return;
+        if(bank != null){
+          pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
+        }
+      }catch(e,s){
+        getIt.get<Logger>().d(e);
+        getIt.get<Logger>().d(s);
+      }finally{
+        context.loaderOverlay.hide();
+      }
+    }
+    setState(() {});
+  }
+  Future<void> _navigateToIdentity(BuildContext context)async{
+    final User user = getIt.get<User>();
+    bool isPending  = user.kyc == UserVerifyStatus.pending;
+    if(isPending){
+      await pushScreen(context, IdentityVerifyScreen());
+    }else{
+      // 审核中 或 已认证
+      context.loaderOverlay.show();
+      try{
+        final model  = await IdentityVerifyModel.getLasterModel();
+        if(!context.mounted)return;
+        context.loaderOverlay.hide();
+        if(model == null)return;
+        await pushScreen(context, IdentityVerifyScreen(initialStatus: user.kyc, model: model,));
+      }catch (e){
+        if(!context.mounted)return;
+        context.loaderOverlay.hide();
+      }
+    }
+    setState(() {});
   }
 }

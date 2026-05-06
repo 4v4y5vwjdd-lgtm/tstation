@@ -3008,6 +3008,9 @@ class L10nZh extends L10n {
   String homeAnnouncementCountdownS(String seconds) {
     return '$seconds秒';
   }
+
+  @override
+  String get myWalletInfo => '我的收款户口';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6014,4 +6017,7 @@ class L10nZhHk extends L10nZh {
   String homeAnnouncementCountdownS(String seconds) {
     return '$seconds秒';
   }
+
+  @override
+  String get myWalletInfo => '我的收款戶口';
 }

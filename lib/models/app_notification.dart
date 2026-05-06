@@ -1,9 +1,11 @@
 import 'package:logger/logger.dart';
+import '../config/definition.dart';
 import '../services/api.dart';
 import '../utils/toast.dart';
 import 'deal_notification.dart';
 import 'system_notification.dart';
 import 'paginated_data.dart';
+import 'unread_counts.dart';
 
 class AppNotification {
   
@@ -50,6 +52,8 @@ class AppNotification {
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);
     } else {
+      var unreadCounts = UnreadCounts.fromJson(res!.data!);
+      Global.updateCounts(unreadCounts);
       return res!.data!['counts'];
     }
     return null;

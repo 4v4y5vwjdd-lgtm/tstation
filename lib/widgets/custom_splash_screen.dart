@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../config/definition.dart';
 import '../main.dart';
+import '../services/notification_handler.dart';
 
 /// The page that is shown when the app's initialization is in progress
 class CustomSplashScreen extends StatefulWidget {
@@ -71,6 +72,11 @@ class _CustomSplashScreenState extends State<CustomSplashScreen> {
         // For google font to correctly identify the initial app language
         DealApp.setLocale(navigatorKey.currentContext!, widget.locale);
         Global.initialized = true;
+
+        Future.delayed(const Duration(milliseconds: 100), () {
+          NotificationHandler.releasePendingNotifications();
+        });
+
       });
     });
     super.initState();

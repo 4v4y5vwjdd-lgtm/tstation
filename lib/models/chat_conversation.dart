@@ -132,4 +132,38 @@ class ChatConversation{
       return null;
     }
   }
+
+  ChatConversation copyWith({
+    int? id,
+    String? uuid,
+    String? type,
+    int? dealId,
+    int? orderId,
+    int? applicantId,
+    int? ownerId,
+    int? status,
+    String? last_message,
+    DateTime? last_time,
+    int? applicant_unread,
+    int? owner_unread,
+    DateTime? createdAt,
+    dynamic deal,
+  }) {
+    return ChatConversation(
+      type ?? this.type,
+      dealId ?? this.dealId,
+      orderId ?? this.orderId,
+      applicantId ?? this.applicantId,
+      ownerId ?? this.ownerId,
+      status ?? this.status,
+      last_message ?? this.last_message,
+      last_time ?? this.last_time,
+      applicant_unread ?? this.applicant_unread,
+      owner_unread ?? this.owner_unread,
+      createdAt ?? this.createdAt,
+      id ?? this.id,
+      uuid ?? this.uuid,
+      deal ?? this.deal,
+    );
+  }
 }

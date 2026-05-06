@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -7,6 +6,7 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../models/chat_conversation.dart';
+import '../../../models/deal_notification.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
@@ -45,13 +45,18 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
   // 信息消息逻辑
   // -------------------------
   Future<void> _refreshMessages() async {
-    setState(() {
-      _messageNotifs.clear();
-      _isFetchingMessages = false;
-      _messagePage = 1;
-    });
-    await _fetchMessages();
-    _messageRefreshController.refreshCompleted(resetFooterState: true);
+    try {
+      setState(() {
+        _messageNotifs.clear();
+        _isFetchingMessages = false;
+        _messagePage = 1;
+      });
+      await _fetchMessages();
+    } catch (e) {
+      _messageRefreshController.refreshFailed(); // 失败
+    } finally {
+      _messageRefreshController.refreshCompleted(resetFooterState: true); // 无论成功失败都停止转圈
+    }
   }
   Future<void> _fetchMessages() async {
     if (_isFetchingMessages) return;
@@ -139,6 +144,11 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
                       : null,
                   unread: unread > 0,
                   onTap: () async {
+                    setState(() {
+                      _makeRead(conversation, index);
+                    });
+                    await DealNotification.count();
+                    if(!context.mounted) return;
                     await _handMysteryChat(context, conversation);
                   });
             }else{
@@ -155,8 +165,12 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
                       ? deal.imageUrls[0].toString()
                       : deal.thumbUrls[0].toString()) : null,
                   onTap: ()async{
-                await _handleDealChat(context, conversation);
-
+                    setState(() {
+                      _makeRead(conversation, index);
+                    });
+                    await DealNotification.count();
+                    if(!context.mounted) return;
+                  await _handleDealChat(context, conversation);
               });
             }
           },
@@ -237,6 +251,14 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
     }
   }
 
+  void _makeRead(ChatConversation conversation, int index){
+    bool isOwner = user.id == conversation.ownerId;
+    if(isOwner) {
+     _messageNotifs[index] =  _messageNotifs[index].copyWith(owner_unread: 0);
+    } else {
+      _messageNotifs[index] = _messageNotifs[index].copyWith(applicant_unread: 0);
+    }
+  }
   @override
   bool get wantKeepAlive => true;
 }

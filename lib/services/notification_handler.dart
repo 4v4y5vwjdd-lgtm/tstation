@@ -10,6 +10,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
+import '../config/definition.dart';
 import '../enums/order_type.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
@@ -55,6 +56,34 @@ class NotificationHandler{
   static User get _user => GetIt.instance.get<User>();
   static Logger get _logger => GetIt.instance.get<Logger>();
   static BuildContext? get _context => navigatorKey.currentContext;
+
+  // 暂存冷启动期间点击的通知数据
+  static final List<Map<String, dynamic>> _pendingPayloads = [];
+
+  /// 点击通知的统一入口
+  static void onNotificationClicked(Map<String, dynamic> data) {
+    // 检查全局变量：是否已经加载完成
+    if (Global.initialized) {
+      handle(data);
+    } else {
+      _pendingPayloads.add(data);
+    }
+  }
+
+  /// 由 SplashScreen 调用的释放函数
+  static void releasePendingNotifications() {
+    if (_pendingPayloads.isNotEmpty) {
+      // 循环处理积压的所有通知
+      for (var data in _pendingPayloads) {
+        _logger.d(data);
+        handle(data);
+      }
+      // 处理完清空，防止重复跳转
+      _pendingPayloads.clear();
+    }
+  }
+
+
   static Future<void> handle(Map<String, dynamic> data) async{
     final String type = data['type'];
 

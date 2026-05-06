@@ -99,27 +99,7 @@ Future<void> main() async {
 
   // 2. 初始化 Flutter Local Notifications
   if(!kIsWeb){
-    const AndroidInitializationSettings initializationSettingsAndroid =
-    AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    const InitializationSettings initializationSettings = InitializationSettings(
-      android: initializationSettingsAndroid,
-      iOS: DarwinInitializationSettings(), // iOS 初始化
-    );
-
-    await flutterLocalNotificationsPlugin.initialize(
-      initializationSettings,
-      onDidReceiveNotificationResponse: (NotificationResponse response) {
-        if(response.payload != null){
-          try{
-            final Map<String, dynamic> data = jsonDecode(response.payload!);
-            NotificationHandler.handle(data);
-          }catch(e){
-            _getIt.get<Logger>().e(e.toString());
-          }
-        }
-      },
-    );
 
     // 3. 在 Android 上创建通道（高版本必须手动创建）
     final androidImplementation = flutterLocalNotificationsPlugin
@@ -132,19 +112,11 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-    if (initialMessage != null) {
-      NotificationHandler.handle(initialMessage.data);
-    }
 
-    // await FirebaseAppCheck.instance.activate();
-    if(!kIsWeb){
-      await FirebaseAppCheck.instance.activate(
-        androidProvider: AndroidProvider.playIntegrity, // Android security
-        appleProvider: AppleProvider.appAttest, // iOS security
-      );
-    }
-
+    await FirebaseAppCheck.instance.activate(
+      androidProvider: AndroidProvider.playIntegrity, // Android security
+      appleProvider: AppleProvider.appAttest, // iOS security
+    );
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
     await PushNotificationService.initialize();
   }

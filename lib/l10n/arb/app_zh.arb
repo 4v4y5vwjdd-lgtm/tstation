@@ -1111,5 +1111,6 @@
   "homeAnnouncementCountdownDhms": "{days}天{hours}时{minutes}分{seconds}秒",
   "homeAnnouncementCountdownHms": "{hours}时{minutes}分{seconds}秒",
   "homeAnnouncementCountdownMs": "{minutes}分{seconds}秒",
-  "homeAnnouncementCountdownS": "{seconds}秒"
+  "homeAnnouncementCountdownS": "{seconds}秒",
+  "myWalletInfo": "我的收款户口"
 }

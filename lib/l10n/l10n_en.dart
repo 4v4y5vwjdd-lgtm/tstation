@@ -3039,4 +3039,7 @@ class L10nEn extends L10n {
   String homeAnnouncementCountdownS(String seconds) {
     return '${seconds}s';
   }
+
+  @override
+  String get myWalletInfo => 'My Wallet Info';
 }

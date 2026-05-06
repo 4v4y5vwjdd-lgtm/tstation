@@ -3,13 +3,12 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+
 import '../enums/order_type.dart';
-import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/user.dart';
 import 'api.dart';
@@ -22,6 +21,28 @@ class PushNotificationService {
 
   // 1. 初始化入口
   static Future<void> initialize() async {
+    const AndroidInitializationSettings initializationSettingsAndroid =
+    AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    const InitializationSettings initializationSettings = InitializationSettings(
+      android: initializationSettingsAndroid,
+      iOS: DarwinInitializationSettings(), // iOS 初始化
+    );
+
+    await flutterLocalNotificationsPlugin.initialize(
+      initializationSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        if(response.payload != null){
+          try{
+            final Map<String, dynamic> data = jsonDecode(response.payload!);
+            // NotificationHandler.handle(data);
+            NotificationHandler.onNotificationClicked(data);
+          }catch(e){
+            _logger.e(e.toString());
+          }
+        }
+      },
+    );
     NotificationSettings settings = await _fcm.requestPermission(
       alert: true,
       badge: true,
@@ -42,7 +63,8 @@ class PushNotificationService {
 
     RemoteMessage? initialMessage = await _fcm.getInitialMessage();
     if (initialMessage != null) {
-      NotificationHandler.handle(initialMessage.data);
+      // NotificationHandler.handle(initialMessage.data);
+      NotificationHandler.onNotificationClicked(initialMessage.data);
     }
   }
 
@@ -78,6 +100,7 @@ class PushNotificationService {
     // 【后台点击】用户点击通知栏消息进入 App
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       final notification = message.data;
+
       if (dotenv.env['FIREBASE']! == 'true') {
         NotificationHandler.handle(notification);
         NotificationHandler.clearBadge();

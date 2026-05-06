@@ -2,6 +2,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../config/definition.dart';
+import '../screens/authentication/authentication_screen.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../utils/toast.dart';
@@ -9,6 +11,7 @@ import 'mystery_order.dart';
 import 'order.dart';
 import 'paginated_data.dart';
 import 'translation.dart';
+import 'unread_counts.dart';
 
 class DealNotification {
   final int id;
@@ -102,6 +105,8 @@ class DealNotification {
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);
     } else {
+      var unreadCounts = UnreadCounts.fromJson(res!.data!);
+      Global.updateCounts(unreadCounts);
       return res!.data!['counts'];
     }
     return null;
@@ -112,6 +117,9 @@ class DealNotification {
       path: '/api/notification/count',
     );
     if (res?.success ?? false) {
+      var unreadCounts = UnreadCounts.fromJson(res!.data!);
+      Global.updateCounts(unreadCounts);
+      getIt.get<Logger>().d(res!.data!);
       return res!.data!['counts'];
     }
     return 0;

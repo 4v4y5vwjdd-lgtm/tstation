@@ -5777,6 +5777,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{seconds}s'**
   String homeAnnouncementCountdownS(String seconds);
+
+  /// No description provided for @myWalletInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'My Wallet Info'**
+  String get myWalletInfo;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

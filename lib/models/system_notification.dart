@@ -1,11 +1,13 @@
 
 import 'package:logger/logger.dart';
 
+import '../config/definition.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../utils/toast.dart';
 import 'paginated_data.dart';
+import 'unread_counts.dart';
 
 const NOTIFIABLE_TYPE_USER_VERIFY = 'user_verify';
 const NOTIFIABLE_TYPE_REFUND = 'refund';
@@ -75,6 +77,8 @@ class SystemNotification {
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);
     } else {
+      var unreadCounts = UnreadCounts.fromJson(res!.data!);
+      Global.updateCounts(unreadCounts);
       return res!.data!['counts'];
     }
     return null;
