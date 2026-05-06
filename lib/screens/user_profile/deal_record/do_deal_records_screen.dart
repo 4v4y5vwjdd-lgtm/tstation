@@ -221,17 +221,35 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
     }
   }
 
+  void _leave(BuildContext context) {
+    final nav = Navigator.of(context);
+    if (nav.canPop()) {
+      nav.pop();
+      return;
+    }
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const DealAppLayout(index: 4),
+      ),
+          (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
+        if (!context.mounted) return false;
+        if (Navigator.of(context).canPop()) {
+          return true;
+        }
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => const DealAppLayout(index: 4),
           ),
               (route) => false,
         );
-        return true;
+        return false;
       },
       child: Scaffold(
           appBar: AppBar(
@@ -239,17 +257,10 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
             elevation: 0.0,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-              onPressed: () {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => const DealAppLayout(index: 4),
-                  ),
-                      (route) => false,
-                );
-              },
+              onPressed: () => _leave(context),
             ),
             title: Text(
-              L10n.of(context)!.doDeal,
+              L10n.of(context)!.profileMineCardActiveOrders,
               style: const TextStyle(fontSize: 18.0, color: Colors.white),
             ),
             centerTitle: true,

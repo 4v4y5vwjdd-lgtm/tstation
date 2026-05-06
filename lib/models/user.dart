@@ -92,6 +92,11 @@ class User {
   /// 對應本庫 users.jieb_qualified（與 Web membership 同步）。
   bool jiebQualified = false;
 
+  /// 對應本庫 `users.user_type`（`member_types.id`，1 基本、2 尊享）。
+  int? userType;
+
+  bool get isBasicMember => userType == 1;
+
   bool get jiebRedCheckVerified =>
       jiebActivatedAt != null && jiebQualified;
 
@@ -120,6 +125,7 @@ class User {
     _token = null;
     id = null;
     _loggedIn = false;
+    userType = null;
     jiebActivatedAt = null;
     qualifiedWindowEndsAt = null;
     qualifiedWindowStartedAt = null;
@@ -150,6 +156,7 @@ class User {
       _token = null;
       id = null;
       _loggedIn = false;
+      userType = null;
       jiebActivatedAt = null;
       qualifiedWindowEndsAt = null;
       qualifiedWindowStartedAt = null;
@@ -227,6 +234,7 @@ class User {
         _token = null;
         id = null;
         _loggedIn = false;
+        userType = null;
         jiebActivatedAt = null;
         qualifiedWindowEndsAt = null;
         qualifiedWindowStartedAt = null;
@@ -301,6 +309,7 @@ class User {
       final jq = userData['jieb_qualified'];
       jiebQualified =
           jq == 1 || jq == true || jq == '1' || jq?.toString() == '1';
+      userType = int.tryParse(userData['user_type']?.toString() ?? '');
       try{
         if(!kIsWeb){
           final currentDeviceToken = await PushNotificationService.fetchUserToken();
@@ -341,7 +350,7 @@ class User {
   }
 
   static Future<void> updateLocale(String locale)async{
-    var res = await Api().post(
+    await Api().post(
       path: '/api/user/locale',
       payload: {'lang': locale},
     );

@@ -281,7 +281,7 @@ class L10nEn extends L10n {
   String get callNow => 'Call Now';
 
   @override
-  String get dealDetail => 'Deal Details';
+  String get dealDetail => 'Order details';
 
   @override
   String get doer => 'Doer';
@@ -314,7 +314,7 @@ class L10nEn extends L10n {
   String get doerFinishOrderTip2 => 'If you\'ve completed the order press <Complete Order>';
 
   @override
-  String get doerFinishTip2 => 'If you\'ve completed the deal press <Complete deal>';
+  String get doerFinishTip2 => 'When the order is done, tap <Complete order>';
 
   @override
   String get doerFinishOrderTip => 'If doer completed the Order press <Done>';
@@ -430,7 +430,7 @@ class L10nEn extends L10n {
   String get doDeal => 'Do Deal';
 
   @override
-  String get marketTabAcceptTime => 'Accept time';
+  String get marketTabAcceptTime => 'Sell time';
 
   @override
   String get marketTabBuyTime => 'Buy time';
@@ -493,7 +493,7 @@ class L10nEn extends L10n {
   String get failedReason => 'Failed Reason';
 
   @override
-  String get completedDeal => 'Completed deal';
+  String get completedDeal => 'Order completed';
 
   @override
   String get receivedRatings => 'Received Ratings';
@@ -611,6 +611,12 @@ class L10nEn extends L10n {
 
   @override
   String get ageTitle => 'Age';
+
+  @override
+  String get profileMemberBasicUser => 'Basic';
+
+  @override
+  String get profileMemberUpgradeChevron => '[Upgrade]';
 
   @override
   String get showAge => 'Display Age';
@@ -824,7 +830,7 @@ class L10nEn extends L10n {
   String get enterPwd => 'Enter your password';
 
   @override
-  String get completeDeal => 'Complete deal';
+  String get completeDeal => 'Complete order';
 
   @override
   String get canAddPhoto => 'You can add photo';
@@ -902,7 +908,7 @@ class L10nEn extends L10n {
   String get proposeTime => 'Propose Time';
 
   @override
-  String get dealerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has been completed.';
+  String get dealerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the order has been completed.';
 
   @override
   String get doerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.';
@@ -911,7 +917,7 @@ class L10nEn extends L10n {
   String get dealerWaitingRespondTip => 'Please wait patiently for the doer\'s response. If the doer does not respond, the system will automatically confirm that the deal has failed.';
 
   @override
-  String get doerWaitingRespondTip => 'Please wait patiently for the dealer\'s response. If the dealer does not respond, the system will automatically confirm that the deal is completed.';
+  String get doerWaitingRespondTip => 'Please wait patiently for the dealer\'s response. If the dealer does not respond, the system will automatically confirm that the order is completed.';
 
   @override
   String waitingRespond(Object partner) {
@@ -922,7 +928,7 @@ class L10nEn extends L10n {
   String get doerAgreeNotCompleteTip => 'Accepting means that the deal has not been completed and therefore no task fee will be paid.';
 
   @override
-  String get dealerAgreeNotCompleteTip => 'Accepting means that the deal has been completed.';
+  String get dealerAgreeNotCompleteTip => 'Accepting means that the order has been completed.';
 
   @override
   String get selectRatingException => 'Please select ratings';
@@ -960,7 +966,7 @@ class L10nEn extends L10n {
   String get waitForDealerConfirm => 'Waiting for dealer to confirm...';
 
   @override
-  String get dealerNotConfirmTip => 'If dealer does not confirm within 3 days, the system will automatically confirm that the deal has been completed.';
+  String get dealerNotConfirmTip => 'If dealer does not confirm within 3 days, the system will automatically confirm that the order has been completed.';
 
   @override
   String get waitingReply => 'Waiting for reply...';
@@ -982,6 +988,12 @@ class L10nEn extends L10n {
 
   @override
   String get favorited => 'Favorited';
+
+  @override
+  String get favoriteScreenTitle => 'My favorites';
+
+  @override
+  String get favoriteTabPassive => 'Passive orders';
 
   @override
   String get refreshed => 'Refreshed';
@@ -1241,7 +1253,7 @@ class L10nEn extends L10n {
   String get newVersionDeal => 'This deal has a newer version';
 
   @override
-  String get dealerEdited => 'The dealer has edited the deal.';
+  String get dealerEdited => 'The buyer has updated the order details.';
 
   @override
   String get cantEdit => 'Cannot Edit';
@@ -1499,10 +1511,10 @@ class L10nEn extends L10n {
   String get popularTags => 'Popular Tags';
 
   @override
-  String get buyTime => 'Buy Time';
+  String get buyTime => 'Buy-time order';
 
   @override
-  String get sellMystery => 'Publish Mystery Boxes';
+  String get sellMystery => 'Sell-time order';
 
   @override
   String get sellMystery2 => 'Publish Mystery Boxes';
@@ -1527,6 +1539,30 @@ class L10nEn extends L10n {
 
   @override
   String get dealList => 'Deal List';
+
+  @override
+  String get profileMineTabTimeSeller => 'Time Seller';
+
+  @override
+  String get profileMineTabTimeBuyer => 'Time Buyer';
+
+  @override
+  String get profileMineCardActiveOrders => 'My task orders';
+
+  @override
+  String get profileMineCardPassiveOrders => 'My Passive Orders';
+
+  @override
+  String get profileMineCardPostedTasks => 'My Posted Tasks';
+
+  @override
+  String get profileMineCardInvitedExperts => 'My Invited Experts';
+
+  @override
+  String get partnerTaPassiveOrders => 'TA\'s passive orders';
+
+  @override
+  String get partnerTaPostedTasks => 'TA\'s posted tasks';
 
   @override
   String get takeMystery => 'Take Mystery';
@@ -1708,7 +1744,7 @@ class L10nEn extends L10n {
   String get mysteryFee => 'Mystery Fee';
 
   @override
-  String get mysteryDetail => 'Mystery Detail';
+  String get mysteryDetail => 'Order details';
 
   @override
   String get pendingPayment => 'Pending Payment';
@@ -1723,7 +1759,7 @@ class L10nEn extends L10n {
   String get buyTime2 => 'Buy Time';
 
   @override
-  String get takeTime => 'Take Time';
+  String get takeTime => 'Sell Time';
 
   @override
   String get buyService => 'Buy service';
@@ -1738,7 +1774,7 @@ class L10nEn extends L10n {
   String get postService => 'Post Service/Mystery';
 
   @override
-  String get giveMystery => 'give me Mystery(Limited to one)';
+  String get giveMystery => 'Sell-time mystery box (limit: one)';
 
   @override
   String get establishService => 'Establish Service';
@@ -1822,7 +1858,7 @@ class L10nEn extends L10n {
   String get buyService2 => 'Buy Service/Mystery';
 
   @override
-  String get serviceDetail => 'Service Detail';
+  String get serviceDetail => 'Order details';
 
   @override
   String get reward => 'Reward';
@@ -1994,13 +2030,13 @@ class L10nEn extends L10n {
   String get playExplain => 'Play Explain';
 
   @override
-  String get serviceTran => 'Service transactions';
+  String get serviceTran => 'Passive order';
 
   @override
-  String get mysteryTran => 'Mystery transactions';
+  String get mysteryTran => 'Passive order';
 
   @override
-  String get dealTran => 'Deal transactions';
+  String get dealTran => 'Task order';
 
   @override
   String get membershipReg => 'Membership registration';
@@ -2033,7 +2069,7 @@ class L10nEn extends L10n {
   String get payFailedTip => 'Payment confirmation failed, please contact customer service';
 
   @override
-  String get acceptCompleteTip => 'The other party has accepted the completion of the task';
+  String get acceptCompleteTip => 'The other party has accepted order completion.';
 
   @override
   String get changeToPending => 'The task status has changed to Pending Evaluation';
@@ -2391,7 +2427,7 @@ class L10nEn extends L10n {
   String get cannotModifyTip => 'You have passed real-name authentication and cannot modify this information.';
 
   @override
-  String get settingBank => 'Set up a beneficiary bank account';
+  String get settingBank => 'Receiving account';
 
   @override
   String get verifyUser => 'authenticate identity';
@@ -2614,7 +2650,7 @@ class L10nEn extends L10n {
   String get juryWaitingVoteResult => 'Waiting for voting results';
 
   @override
-  String get jurySectionTaskData => 'Task details';
+  String get jurySectionTaskData => 'Order details';
 
   @override
   String get juryTaskTitleLabel => 'Title:';
