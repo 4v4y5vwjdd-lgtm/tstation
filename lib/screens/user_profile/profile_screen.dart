@@ -688,7 +688,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                                       color: AppColor
                                                                           .error,
                                                                       fontWeight:
-                                                                      FontWeight.w400,
+                                                                      FontWeight.w800,
                                                                     ),
                                                                     textHeightBehavior:
                                                                     const TextHeightBehavior(
