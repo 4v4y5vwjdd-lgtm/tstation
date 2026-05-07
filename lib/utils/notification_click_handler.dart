@@ -155,7 +155,8 @@ class NotificationClickHandler{
       final type = res!.data!['meeting']['schedule_type'];
       final orderId = res.data!['meeting']['schedule_id'];
       if(type == OrderType.mystery.name){
-        await OrderRouteHelper.navigatorByStatus(ctx, orderId: orderId);
+        await OrderRouteHelper.navigatorByStatus(orderId: orderId);
+
       }else{
         // Deal
         ctx.loaderOverlay.show();

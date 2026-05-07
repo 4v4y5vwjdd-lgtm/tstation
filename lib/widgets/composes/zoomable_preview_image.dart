@@ -70,8 +70,8 @@ class ZoomablePreviewImage extends StatelessWidget {
 
                 // 2. 右上角关闭按钮
                 Positioned(
-                  top: 10,
-                  right: 10,
+                  top: 50,
+                  right: 50,
                   child: IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(

@@ -229,6 +229,8 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   }
 
   void _handleVerify(String input) async {
+    // 1. 立即收起键盘
+    closeKeyboard();
     context.loaderOverlay.show();
 
     try {
@@ -263,12 +265,13 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
             _meetingSchedule!.verifyCode = '$input $myPart';
           }
+          if (_meetingSchedule?.partnerSelfie != null) {
+            _preventScreenshotOn();
+          }
+          _initMeetingTimer();
+          widget.onStatusChanged?.call(_meetingSchedule);
         });
-        if (_meetingSchedule?.partnerSelfie != null) {
-          _preventScreenshotOn();
-        }
-        _initMeetingTimer();
-        widget.onStatusChanged?.call(_meetingSchedule);
+
       } else {
         AppToast.alert(L10n.of(context)!.verifyCodeFailed);
       }

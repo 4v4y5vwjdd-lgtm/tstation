@@ -9,18 +9,33 @@ import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_ui/flutter_chat_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../enums/order_type.dart';
 import '../../l10n/l10n.dart';
+import '../../main.dart';
+import '../../models/chat_conversation.dart';
+import '../../models/order.dart';
 import '../../models/partner.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../screens/order/apis/mystery_api.dart';
+import '../../screens/order/apis/mystery_favorites_api.dart';
+import '../../screens/order/order_screen.dart';
+import '../../screens/user_profile/mystery_deal_record/mystery_application_selection_screen.dart';
 import '../../services/api.dart';
 import '../../services/chat_status_service.dart';
 import '../../services/notification_handler.dart';
 import '../../styles/color.dart';
+import '../../utils/action_guard_mixin.dart';
+import '../../utils/common.dart';
+import '../../utils/deal.dart';
+import '../../utils/dialog.dart';
 import '../../utils/order_route_helper.dart';
+import '../../utils/toast.dart';
+import 'view_mystery_screen.dart';
+import 'view_order_screen.dart';
 
 class OrderChatScreen extends StatefulWidget{
 
@@ -45,7 +60,7 @@ class OrderChatScreen extends StatefulWidget{
 
 }
 
-class _OrderChatScreenState extends State<OrderChatScreen>{
+class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin{
   int _page = 1;
   bool _hasMore = true;
   bool _isLoadingMore = false;
@@ -103,13 +118,13 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
         style: const TextStyle(fontSize: 18.0, color: Colors.white),
       ),
       centerTitle: true,
-        /*actions: [
+        actions: [
           IconButton(
             icon: const Icon(Icons.assignment_outlined, color: Colors.white),
             tooltip: L10n.of(context)!.dealDetail,
-            onPressed: () => OrderRouteHelper.navByStatus(context, widget.type.name, widget.dealId),
+            onPressed: ()async=>_navigatorToDetails(),
           ),
-        ],*/),
+        ],),
 
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -281,5 +296,182 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
 
     }
     logger.d(res?.data);
+  }
+  Future<void> _navigatorToDetails()async{
+
+    try{
+      final orderId = await hadOrder();
+      if(!mounted) return;
+      if(orderId == null){
+        if(widget.type == OrderType.deal){
+          Order deal = await Order.getDealById(context: context, ids: widget.dealId);
+          if(!mounted) return;
+          bool apply = applied(
+            deal.applicantsId,
+            _user.id,
+          );
+          bool cancelledDeal = cannotApply(
+            deal.cancelRecord,
+            deal.cancelApplicantsId,
+            _user.id,
+          );
+          if(_user.id == deal.owner!.id){
+            pushScreen(context, ViewOrderScreen(
+              order: deal,
+              deletable: true,
+              floatingButtonText: Text(
+                L10n.of(context)!.edit2,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+              floatingButtonColor: AppColor.secondary,
+              floatingButtonAction: () async {
+                final r = await Navigator.of(context).push<int>(
+                  MaterialPageRoute(
+                    builder: (context) => OrderScreen(
+                      order: deal,
+                    ),
+                  ),
+                );
+                if (mounted && r != null) {
+                  Navigator.of(context).pop(r);
+                }
+              },
+              secondaryButtonText: Text(
+                L10n.of(context)!.publish,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+              secondaryButtonColor: AppColor.primary,
+              secondaryButtonAction: () async {
+                await _user.updateUserStatus();
+                if (!mounted) return;
+                if (!_user.active) {
+                  genericDialog(
+                    context: context,
+                    title: L10n.of(context)!.cannotPublish,
+                    msg: L10n.of(context)!.inactiveUser,
+                  );
+                  return;
+                }
+                await Order.publishDeal(
+                  context,
+                  id: deal.id,
+                  fromCreate: false,
+                );
+                if (mounted) {
+                  Navigator.of(context).pop(1);
+                }
+              },
+            ));
+          }
+          else {
+            pushScreen(context, ViewOrderScreen(
+              enableShare: true,
+              order: deal,
+              floatingButtonColor:
+              apply || cancelledDeal ? AppColor.paragraph.withOpacity(0.2) : AppColor.primary,
+              reportable: true,
+              floatingButtonText: apply
+                  ? Text(
+                L10n.of(context)!.applied,
+                style: TextStyle(
+                  color: AppColor.paragraph.withOpacity(0.5),
+                  fontSize: 14,
+                ),
+              )
+                  : cancelledDeal
+                  ? Text(
+                L10n.of(context)!.cannotApply,
+                style: TextStyle(
+                  color: AppColor.paragraph.withOpacity(0.5),
+                  fontSize: 14,
+                ),
+              )
+                  : Text(
+                L10n.of(context)!.apply,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+              floatingButtonAction: apply || cancelledDeal
+                  ? () {}
+                  : () async {
+                guardApply(context, () async {
+                  applyConfirmationDialog(
+                    context: context,
+                    order: deal,
+                  );
+                });
+              },
+              btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
+            ));
+            if(mounted)context.loaderOverlay.hide();
+          }
+        }
+        else{
+          final newDealFuture = MysteryApi.getMysteryDetails(id: widget.dealId);
+          final favoriteFuture =  MysteryFavoritesApi.checkFavorites(mysteryId: widget.dealId);
+          final favorite = await favoriteFuture;
+          final deal = await newDealFuture;
+          if(deal == null) return;
+          final bool hasDoing = (deal.doingCount ?? 0) > 0;
+          final bool hasApplied = deal.applicationsCount > 0;
+          if(mounted){
+            if(_user.id == deal.owner!.id){
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => ViewMysteryScreen(
+                    deal: deal,
+                    initFavorite: favorite,
+                    customButtonText: hasApplied
+                        ? L10n.of(context)!
+                        .application(deal.applicationsCount)
+                        : L10n.of(context)!.unpublish,
+                    customButtonColor: Colors.red,
+                    customOnPressed: hasApplied
+                        ? () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) =>
+                              MysteryApplicationSelectionScreen(
+                                deal: deal,
+                              )));
+                    }
+                        : () {
+                      showUnpublishDealDialog(
+                          deal: deal, context: context);
+                    },
+                  )));
+            }else{
+              pushScreen(context, ViewMysteryScreen(deal: deal, initFavorite: favorite, reportable: true,));
+            }
+            context.loaderOverlay.hide();
+          }
+        }
+      }else {
+        await OrderRouteHelper.navByStatus( widget.type.name, orderId);
+
+      }
+    }catch(e){
+      if(mounted)AppToast.alert(L10n.of(context)!.unknownError);
+    }
+  }
+  Future<int?> hadOrder()async{
+    var applicantId = widget.isOwner ? widget.partner.id : _user.id!;
+    final queries = {
+      'deal_id': widget.dealId.toString(),
+      'applicant_id': applicantId.toString(),
+      'type': widget.type.name
+    };
+    var res = await Api().get(path: 'api/user/had-order', queries: queries);
+    if(res?.success ?? false){
+      return res!.data!['deal_id'];
+    }else{
+      return null;
+    }
   }
 }

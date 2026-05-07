@@ -528,7 +528,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             : null;
       } else {
         rightBtnText = L10n.of(context)!.cancelMeeting;
-        rightBtnAction = _isLocked
+        rightBtnAction = _isLocked || _meetingSchedule?.status == MeetingStatus.cancelled
             ? null
             : () async=> await _meetupKey.currentState?.handleCancel(false);
       }
@@ -578,19 +578,21 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           ),
           child: Row(
             children: [
-              Expanded(
-                flex: 2,
-                child: CustomDealButton(
-                  text: leftBtnText,
-                  onPressed: leftBtnAction,
-                  color:
-                  leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
-                  isOutlined: false,
-                  height: 40,
-                  fontSize: 14,
+              if(widget.isApplicant ||!doerFinish)...[
+                Expanded(
+                  flex: 2,
+                  child: CustomDealButton(
+                    text: leftBtnText,
+                    onPressed: leftBtnAction,
+                    color:
+                    leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
+                    isOutlined: false,
+                    height: 40,
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                   flex: 2,
                   child: CustomDealButton(

@@ -66,7 +66,7 @@ class TransactionRecord extends StatelessWidget {
           context.loaderOverlay.hide();
         }
         else if(tran.category == BizTypeID.transMystery || BizTypeID.transService == tran.category){
-          await OrderRouteHelper.navigatorByStatus(context, orderId: tran.dealId!);
+          await OrderRouteHelper.navigatorByStatus( orderId: tran.dealId!);
         }
       },
       child: Container(

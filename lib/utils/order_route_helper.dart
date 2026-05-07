@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../enums/mystery_order_status.dart';
 import '../enums/order_type.dart';
+import '../main.dart';
 import '../models/cancellation.dart';
 import '../models/mystery_order.dart';
 import '../models/mystery_payment.dart';
@@ -23,23 +24,26 @@ import 'deal.dart';
 class OrderRouteHelper{
   OrderRouteHelper._();
 
-  static Future<String?> navigatorByStatus(BuildContext context,
+  static Future<String?> navigatorByStatus(
       {required int orderId})async{
-
-    context.loaderOverlay.show();
+    final context = navigatorKey.currentContext;
+    if(context == null) return null;
     String? res;
     try{
+      context.loaderOverlay.show();
       final order = await MysteryOrderApi.getOrderById(orderId: orderId);
       if(!context.mounted)return null;
-      res = await _navByStatus(context, order);
-    }finally{
-      if(context.mounted) context.loaderOverlay.hide();
+      res = await _navByStatus(order);
+    }catch(e){
+      getIt.get<Logger>().e(e);
+      return null;
     }
     return res;
   }
-  static Future<String?> navWithLoader(BuildContext context,
+  static Future<String?> navWithLoader(
       {required Future<int?> Function() fetchIdAction})async{
-
+    final context = navigatorKey.currentContext;
+    if(context == null) return null;
     context.loaderOverlay.show();
     String? res;
     try{
@@ -47,17 +51,20 @@ class OrderRouteHelper{
       if(orderId == null) return null;
       final order = await MysteryOrderApi.getOrderById(orderId: orderId);
       if(!context.mounted)return null;
-      res = await _navByStatus(context, order);
+      res = await _navByStatus(order);
     }finally{
       if(context.mounted) context.loaderOverlay.hide();
     }
     return res;
   }
 
-  static Future<String?> navByStatus(BuildContext ctx, String type, int orderId)async{
+  static Future<String?> navByStatus( String type, int orderId)async{
+    final ctx = navigatorKey.currentContext;
+    if(ctx == null) return null;
     var res;
+    ctx.loaderOverlay.show();
     if(type == OrderType.mystery.name){
-      res = await OrderRouteHelper.navigatorByStatus(ctx, orderId: orderId);
+      res = await OrderRouteHelper.navigatorByStatus(orderId: orderId);
     }else{
       // Deal
       ctx.loaderOverlay.show();
@@ -66,12 +73,14 @@ class OrderRouteHelper{
       if(!ctx.mounted)return null;
       final page = await pagePresetByStatus(order: order, user: user, context: ctx, cancelId: order.cancelId);
       if(!ctx.mounted)return null;
-      res = pushScreen(ctx, page);
       ctx.loaderOverlay.hide();
+      res = pushScreen(ctx, page);
     }
     return res;
   }
-  static Future<String?> _navByStatus(BuildContext context, MysteryOrder order)async{
+  static Future<String?> _navByStatus(MysteryOrder order)async{
+    final context = navigatorKey.currentContext;
+    if(context == null) return null;
     final user = getIt.get<User>();
     final status = MysteryOrderStatus.fromId(order.orderStatus!);
     bool isConfirm = order.orderStatus == MysteryOrderStatus.confirm.id;
@@ -89,6 +98,7 @@ class OrderRouteHelper{
         refund = await Refund.fetchRefund(id: payment.refundedId!);
       }
       if (!context.mounted) return null;
+      context.loaderOverlay.hide();
       return Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => CancelledMysteryScreen(
@@ -106,6 +116,7 @@ class OrderRouteHelper{
       );
       bool isOwner = !(user.id == order.applicantId);
       if(!context.mounted) return null;
+      context.loaderOverlay.hide();
       if(isOwner){
         return pushScreen(context, WaitingMysteryScreen(order: order, partner: order.applicant!, isApplicant: false, payment: payment, enableReminder: isConfirm,));
       }else{
@@ -121,6 +132,7 @@ class OrderRouteHelper{
       Review? review = res[0] as Review?;
       MysteryPayment? payment = res[1] as MysteryPayment?;
       if(!context.mounted)return null;
+      context.loaderOverlay.hide();
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => CompletedMysteryScreen(
@@ -147,6 +159,7 @@ class OrderRouteHelper{
 
       final partner = isOwner ? order.applicant! : order.owner!;
       if(!context.mounted)return null;
+      context.loaderOverlay.hide();
       if(status == MysteryOrderStatus.rate){
         if(!isReview){
           pushScreen(context, MysteryReviewScreen(order: order, partner: partner, payment: payment, isOwner: isOwner));
@@ -156,6 +169,7 @@ class OrderRouteHelper{
         }
       }else if(status == MysteryOrderStatus.complete){
         final review = results[1] as Review?;
+        context.loaderOverlay.hide();
         pushScreen(context, CompletedMysteryScreen(order: order, review: review, doRecord: isOwner, payment: payment));
       }
     }

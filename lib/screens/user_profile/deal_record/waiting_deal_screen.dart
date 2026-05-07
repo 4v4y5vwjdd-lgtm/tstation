@@ -648,19 +648,21 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
           ),
           child: Row(
             children: [
-              Expanded(
-                flex: 2,
-                child: CustomDealButton(
-                  text: leftBtnText,
-                  onPressed: leftBtnAction,
-                  color:
-                  leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
-                  isOutlined: false,
-                  height: 40,
-                  fontSize: 14,
+              if(widget.isOwner || !doerFinish)...[
+                Expanded(
+                  flex: 2,
+                  child: CustomDealButton(
+                    text: leftBtnText,
+                    onPressed: leftBtnAction,
+                    color:
+                    leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
+                    isOutlined: false,
+                    height: 40,
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                   flex: 2,
                   child: CustomDealButton(
