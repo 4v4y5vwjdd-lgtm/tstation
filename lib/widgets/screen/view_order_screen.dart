@@ -10,7 +10,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view_gallery.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../config/definition.dart';
 import '../../enums/order_type.dart';
@@ -725,7 +724,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   children: priceHistoryLength > 1 && widget.order.priceHistory[priceHistoryLength - 2]['price']! < widget.order.price
                                       ? [
                                     Text(
-                                      L10n.of(context)!.taskFee,
+                                      L10n.of(context)!.orderAmount,
                                       style: TextStyle(color: AppColor.title),
                                       strutStyle: const StrutStyle(
                                         height: 1,
@@ -767,7 +766,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ]
                                       : [
                                     Text(
-                                      L10n.of(context)!.taskFee,
+                                      L10n.of(context)!.orderAmount,
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 16,

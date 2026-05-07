@@ -84,7 +84,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
           },
         ),
         title: Text(
-          widget.doRecord ? L10n.of(context)!.doRatings : L10n.of(context)!.postRatings,
+          widget.doRecord ? L10n.of(context)!.doDeal : L10n.of(context)!.postDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

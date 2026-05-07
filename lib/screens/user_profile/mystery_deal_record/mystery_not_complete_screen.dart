@@ -84,6 +84,8 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final User user = GetIt.instance.get<User>();
+    final bool isOwner = widget.order.owner?.id == user.id;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -95,7 +97,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
           },
         ),
         title: Text(
-          L10n.of(context)!.notComplete,
+          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

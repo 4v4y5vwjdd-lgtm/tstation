@@ -270,7 +270,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       TitledRangeSlider(
                         const RangeValues(0.0, 1000.0),
                         title: _selectedType == SearchType.deal
-                            ? L10n.of(context)!.taskFee
+                            ? L10n.of(context)!.orderAmount
                             : L10n.of(context)!.price,
                         upperCap: 1000.0,
                         gapAfterTitle: _sliderTitleGap,

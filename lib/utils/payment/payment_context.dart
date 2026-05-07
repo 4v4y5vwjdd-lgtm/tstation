@@ -12,6 +12,7 @@ import 'payment_handler.dart';
 
 const String STATUS_CANCEL = 'cancel';
 const String STATUS_SUCCESS = 'success';
+const String STATUS_FAIL = 'FAIL';
 class PaymentContext {
   final PaymentStrategy strategy;
   final PaymentHandler handler;
@@ -45,8 +46,12 @@ class PaymentContext {
           handler.onPaymentError('状态未同步');
           _logger.w('支付状态未确认');
         }
-      } else if (result == STATUS_CANCEL && context.mounted) {
-        handler.onPaymentCancel();
+      } else if (result == STATUS_CANCEL) {
+        if (context.mounted) handler.onPaymentCancel();
+      } else if (result == STATUS_FAIL) {
+        if (context.mounted) {
+          handler.onPaymentError(L10n.of(context)!.paymentFailed);
+        }
       }
 
     } catch (e, s) {

@@ -42,6 +42,8 @@ class CancelledDealScreen extends StatelessWidget {
     final Partner partner = cancellation.partner;
     final bool isCancelUser = userId == cancelUser.id;
     final User user = _getIt.get<User>();
+    final bool isOwner =
+        order != null && order!.owner?.id == user.id;
     return CustomWillPopScope(
       onWillPop: () async {
         onWillPop?.call();
@@ -58,7 +60,7 @@ class CancelledDealScreen extends StatelessWidget {
             },
           ),
           title: Text(
-            L10n.of(context)!.cancelDeal,
+            isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -445,9 +447,9 @@ class CancelledDealScreen extends StatelessWidget {
                     title: L10n.of(context)!.dealDetail,
                     child: order != null
                         ? DealRecord(
-                            order: order!,
-                            disableDate: true,
-                          )
+                      order: order!,
+                      disableDate: true,
+                    )
                         : Container(),
                   ),
                 ],

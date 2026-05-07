@@ -314,20 +314,20 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
         _buildGenderToggle(),
         const SizedBox(height: 16),
         if(!(webIdFront != null && webIdFront!.isNotEmpty && (_idFrontImage == null || _idFrontImage!.isEmpty)))
-        TitledTextFormField(
-          spacing: 0,
-          title: Text(L10n.of(context)!.idFrontImage, style:  TextStyle(
-            fontSize: 15,
-            color: AppColor.title,
-          )),
-          field: PhotoFormField(
-            keyboardController: _keyboardController,
-            initialValues: widget.model != null ? {'imageUrls': [widget.model?.idFrontUrl], 'imageNames': [widget.model?.idFrontFileName]} : null,
-            boxWidth: 120, boxHeight: 120, capacity: 1, autoValidateMode: _autoValidateMode,
-            onChanged: (images) => _idFrontImage = images,
-            onLoaded: (loading) => setState(() => _isImageLoading = loading),
-          ), padding: EdgeInsets.zero,
-        ),
+          TitledTextFormField(
+            spacing: 0,
+            title: Text(L10n.of(context)!.idFrontImage, style:  TextStyle(
+              fontSize: 15,
+              color: AppColor.title,
+            )),
+            field: PhotoFormField(
+              keyboardController: _keyboardController,
+              initialValues: widget.model != null ? {'imageUrls': [widget.model?.idFrontUrl], 'imageNames': [widget.model?.idFrontFileName]} : null,
+              boxWidth: 120, boxHeight: 120, capacity: 1, autoValidateMode: _autoValidateMode,
+              onChanged: (images) => _idFrontImage = images,
+              onLoaded: (loading) => setState(() => _isImageLoading = loading),
+            ), padding: EdgeInsets.zero,
+          ),
         const SizedBox(height: 20),
         TitledTextFormField(
           spacing: 0,
@@ -448,12 +448,54 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   }
 
   Widget _buildSelfieNotice() {
-    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColor.warning.withValues(alpha: 0.1), border: Border.all(color:AppColor.warning.withValues(alpha: 0.4)), borderRadius: BorderRadius.circular(10)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Icon(Icons.info_outline, size: 16, color: AppColor.warning), const SizedBox(width: 6), Text(L10n.of(context)!.selfieTip, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColor.warning))]),
-      const SizedBox(height: 8),
-      Text('• ${L10n.of(context)!.selfieTip2}', style: TextStyle(fontSize: 12, color: AppColor.warning)),
-      Text('• ${L10n.of(context)!.selfieTip3}', style: TextStyle(fontSize: 12, color: AppColor.warning)),
-    ]));
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8DD),
+        border: Border.all(color: const Color(0xFFFFE082)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.info_outline,
+                size: 16,
+                color: Color(0xFF8A5A00),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                L10n.of(context)!.selfieTip,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF8A5A00),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '• ${L10n.of(context)!.selfieTip2}',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF8A5A00),
+            ),
+          ),
+          Text(
+            '• ${L10n.of(context)!.selfieTip3}',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF8A5A00),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildTextField({

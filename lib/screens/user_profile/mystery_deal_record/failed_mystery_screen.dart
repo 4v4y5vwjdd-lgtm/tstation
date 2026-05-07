@@ -43,7 +43,7 @@ class FailedMysteryScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          isOwner ? L10n.of(context)!.postService : L10n.of(context)!.buyService2,
+          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

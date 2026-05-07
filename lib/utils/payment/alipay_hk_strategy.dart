@@ -28,6 +28,7 @@ class AliPayHKStrategy implements PaymentStrategy {
         requestPath = method.mysteryPath;
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         requestPath = method.path;
         break;
     }
@@ -50,7 +51,7 @@ class AliPayHKStrategy implements PaymentStrategy {
     if(context == null) return null;
     final html = payData['html'];
     if (html == null) return null;
-    final res = await Navigator.of(context).pushReplacement(
+    final res = await Navigator.of(context).push<String?>(
       MaterialPageRoute(
         builder: (context) =>
             FPayOfficialWebView(htmlContent: html,),
@@ -103,6 +104,7 @@ class AliPayHKStrategy implements PaymentStrategy {
         checkPath =  '/api/mystery_payment/check-status';
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         checkPath = '/api/user_payment/check-status';
         break;
       case PaymentBusinessType.mission:

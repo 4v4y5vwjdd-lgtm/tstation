@@ -13,6 +13,7 @@ import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/partner.dart';
 import '../../../models/tag.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
@@ -250,7 +251,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                         children: [
                           _buildInfoRow(
                             icon: Icons.group,
-                            label: L10n.of(context)!.servicePeoples,
+                            label: L10n.of(context)!.maxPeople,
                             value: L10n.of(context)!.personUnit(widget.order.applicantCount),
                             highlight: true,
                           ),
@@ -260,7 +261,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                           ),
                           _buildInfoRow(
                             icon: Icons.access_time_filled,
-                            label: L10n.of(context)!.serviceDuration,
+                            label: L10n.of(context)!.purchaseDuration,
                             value: L10n.of(context)!.hourUnit(widget.order.applicantTime),
                           ),
                           // _buildInfoRow(
@@ -274,7 +275,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                           ),
                           _buildInfoRow(
                               icon: Icons.account_circle,
-                              label: L10n.of(context)!.serviceForm,
+                              label: L10n.of(context)!.executionForm,
                               value: ServiceType.fromId( widget.order.serviceType).getLocalizedLabel(context)
                           ),
                         ],
@@ -370,35 +371,75 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
               ),
               child: Row(
                 children: [
-                  // --- 左侧固定小按钮组 ---
-                  SmallIconTextButton(
-                    onTap: () {
-                      if (_user.isLoggedIn) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => PartnerDetailsScreen(
-                              partner: !widget.isPublisher
-                                  ? widget.deal.owner!
-                                  : widget.order.applicant!,
-                              isUser: widget.deal.owner?.id == _user.id,
+                  Expanded(
+                    child: Builder(
+                      builder: (context) {
+                        final l10n = L10n.of(context)!;
+                        final order = widget.order;
+                        Partner? target;
+                        String label;
+                        if (_user.id == order.applicantId) {
+                          target = order.owner ?? widget.deal.owner;
+                          label = l10n.sellerInformationShort;
+                        } else if ((order.owner ?? widget.deal.owner) != null &&
+                            _user.id ==
+                                (order.owner ?? widget.deal.owner)!.id) {
+                          target = order.applicant;
+                          label = l10n.buyerInformationShort;
+                        } else {
+                          target = widget.isPublisher
+                              ? order.applicant
+                              : (order.owner ?? widget.deal.owner);
+                          label = target != null &&
+                              target.id == order.applicantId
+                              ? l10n.buyerInformationShort
+                              : l10n.sellerInformationShort;
+                        }
+                        return OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 10),
+                            foregroundColor: AppColor.primary,
+                            side: BorderSide(
+                              color:
+                              AppColor.primary.withValues(alpha: 0.45),
                             ),
                           ),
+                          onPressed: target == null
+                              ? null
+                              : () => _openPartnerProfile(
+                            target!,
+                            target.id == _user.id,
+                          ),
+                          child: Text(
+                            label,
+                            style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                          ),
                         );
-                      } else {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
-                        );
-                      }
-                    },
-                    text: !widget.isPublisher
-                        ? L10n.of(context)!.doer2
-                        : L10n.of(context)!.dealer2,
-                    child: Icon(
-                      Icons.person_outline,
-                      color: AppColor.primary,
+                      },
                     ),
                   ),
-                  const SizedBox(width: 20),
+                  const SizedBox(width: 8),
+                  if (widget.order.orderStatus ==
+                      MysteryOrderStatus.pending.id) ...[
+                    Expanded(
+                      child: CustomDealButton(
+                        text: L10n.of(context)!.proposeCancelDeal,
+                        onPressed: () {},
+                        color: const Color(0xff555555),
+                        isOutlined: false,
+                        fontSize: 14,
+                        height: 48,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   /*SmallIconTextButton(
                     onTap: () => ShareUtil.shareService(context, deal: widget.deal),
                     text: L10n.of(context)!.share,
@@ -477,6 +518,23 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
     );
   }
 
+  void _openPartnerProfile(Partner partner, bool isSelf) {
+    if (!_user.isLoggedIn) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => PartnerDetailsScreen(
+          partner: partner,
+          isUser: isSelf,
+        ),
+      ),
+    );
+  }
+
   Widget _buildFullContentSection(MysteryOrder order) {
     final hasContent = (order.applicantContent?.isNotEmpty ?? false);
     final hasRequire = (order.applicantRequire?.isNotEmpty ?? false);
@@ -486,56 +544,56 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child:  Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // --- 申请内容部分 ---
-          if (hasContent) ...[
-            Text(
-              L10n.of(context)!.content, // "内容"
-              style:  TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColor.primary
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child:  Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // --- 申请内容部分 ---
+            if (hasContent) ...[
+              Text(
+                L10n.of(context)!.executionContent,
+                style:  TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColor.primary
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              order.applicantContent!,
-              style:  TextStyle(
-                fontSize: 14,
-                height: 1.6,
-                color: AppColor.primary,
-              ),
-            ),
-            if (hasRequire) const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-            ),
-          ],
-
-          // --- 特殊要求部分 ---
-          if (hasRequire) ...[
-            Text(
-              L10n.of(context)!.require, // "要求"
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColor.error
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              order.applicantRequire!,
-              style: TextStyle(
+              const SizedBox(height: 8),
+              Text(
+                order.applicantContent!,
+                style:  TextStyle(
                   fontSize: 14,
                   height: 1.6,
-                  color: AppColor.error.withValues(alpha: 0.9)
+                  color: AppColor.primary,
+                ),
               ),
-            ),
+              if (hasRequire) const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+              ),
+            ],
+
+            // --- 特殊要求部分 ---
+            if (hasRequire) ...[
+              Text(
+                L10n.of(context)!.require, // "要求"
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColor.error
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                order.applicantRequire!,
+                style: TextStyle(
+                    fontSize: 14,
+                    height: 1.6,
+                    color: AppColor.error.withValues(alpha: 0.9)
+                ),
+              ),
+            ],
           ],
-        ],
-      )
+        )
     );
   }
   Widget _buildInfoRow({

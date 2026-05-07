@@ -31,6 +31,7 @@ class WechatFPayStrategy implements PaymentStrategy {
         requestPath = method.mysteryPath;
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         requestPath = method.path;
         break;
     }
@@ -62,7 +63,7 @@ class WechatFPayStrategy implements PaymentStrategy {
     final redirectUrl = dotenv.env['ENV'] == 'development' ? Uri.encodeComponent('https://apphk.tstation.hk/payment/result?status=success') : Uri.encodeComponent('https://${AppConnectivity.appHost}/payment/result?status=success');
     final finalUrl = '$url&redirect_url=$redirectUrl';
     if (url == null) return null;
-    final res = await Navigator.of(context).pushReplacement(
+    final res = await Navigator.of(context).push<String?>(
       MaterialPageRoute(
         builder: (context) =>
             FPayOfficialWebView(url: finalUrl,),
@@ -117,6 +118,7 @@ class WechatFPayStrategy implements PaymentStrategy {
         checkPath =  '/api/mystery_payment/check-status';
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         checkPath = '/api/user_payment/check-status';
         break;
       case PaymentBusinessType.mission:

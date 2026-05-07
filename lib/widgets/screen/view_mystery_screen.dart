@@ -891,7 +891,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                             );
                           }
                         },
-                        text: L10n.of(context)!.dealer2,
+                        text: L10n.of(context)!.doer2,
                         child: Icon(
                           Icons.person_outline,
                           color: AppColor.primary,

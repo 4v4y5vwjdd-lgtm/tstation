@@ -25,6 +25,7 @@ class CreditCardStrategy implements PaymentStrategy{
         requestPath = method.mysteryPath;
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         requestPath = method.path;
         break;
     }
@@ -49,7 +50,7 @@ class CreditCardStrategy implements PaymentStrategy{
       if (!context.mounted) {
         return null;
       }
-      return await Navigator.of(context).pushReplacement(
+      return await Navigator.of(context).push<String?>(
         MaterialPageRoute(
           builder: (context) =>
               FPayCashierScreen(payUrl: payUrl, successUrl: successUrl!,),
@@ -104,17 +105,18 @@ class CreditCardStrategy implements PaymentStrategy{
         checkPath =  '/api/mystery_payment/check-status';
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         checkPath = '/api/user_payment/check-status';
         break;
       case PaymentBusinessType.mission:
         checkPath = '/api/deal_payment/check-status';
     }
     final res = await Api().post(path: checkPath, payload: {'order_id': orderId});
-     if(res?.success ?? false){
-       return res!.data ?? {};
-     }else{
-       return null;
-     }
+    if(res?.success ?? false){
+      return res!.data ?? {};
+    }else{
+      return null;
+    }
   }
 
 }

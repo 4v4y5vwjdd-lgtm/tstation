@@ -12,13 +12,15 @@ class OrderExpandableInfo extends StatefulWidget {
   final Order order;
   final Payment? payment;
   final bool isOwner;
+  /// 展開後附加行（如評價頁的完成時間、確認時間）。
+  final List<Widget>? expandedTrailingChildren;
 
   const OrderExpandableInfo({
     super.key,
     required this.order,
     required this.isOwner,
     this.payment,
-
+    this.expandedTrailingChildren,
   });
 
   @override
@@ -119,6 +121,8 @@ class _OrderExpandableInfoState extends State<OrderExpandableInfo> {
                     style: TextStyle(fontSize: 14, color: AppColor.secondary),
                   ),
                 ),
+              if (widget.expandedTrailingChildren != null)
+                ...widget.expandedTrailingChildren!,
             ],
           ),
         ),

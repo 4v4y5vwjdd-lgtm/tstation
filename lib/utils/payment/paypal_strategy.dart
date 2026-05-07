@@ -27,6 +27,7 @@ class PayPalStrategy implements PaymentStrategy{
         requestPath = method.mysteryPath;
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         requestPath = method.path;
         break;
     }
@@ -54,7 +55,7 @@ class PayPalStrategy implements PaymentStrategy{
       if(kIsWeb) {
         await launchUrl(toUri(approvalUrl));
       } else{
-        return await Navigator.of(context).pushReplacement(
+        return await Navigator.of(context).push<String?>(
           MaterialPageRoute(
             builder: (context) =>
                 PayPalPaymentScreen(approvalUrl: approvalUrl),
@@ -107,6 +108,7 @@ class PayPalStrategy implements PaymentStrategy{
         checkPath =  '/api/mystery_payment/check-status';
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         checkPath = '/api/user_payment/check-status';
         break;
       case PaymentBusinessType.mission:
