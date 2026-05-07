@@ -22,6 +22,7 @@ import '../../../../utils/biz_type_id.dart';
 import '../../../../utils/common.dart';
 import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/order_route_helper.dart';
 import '../../../../widgets/composes/app_tag.dart';
 import '../../../order/apis/mystery_order_api.dart';
 import '../../deal_record/partner_do_deal_screen.dart';
@@ -65,94 +66,7 @@ class TransactionRecord extends StatelessWidget {
           context.loaderOverlay.hide();
         }
         else if(tran.category == BizTypeID.transMystery || BizTypeID.transService == tran.category){
-          final user = GetIt.instance.get<User>();
-          context.loaderOverlay.show();
-          final order = await MysteryOrderApi.getOrderById(orderId: tran.dealId!);
-          final status = MysteryOrderStatus.fromId(order.orderStatus!);
-          if(!context.mounted)return;
-          if(status == MysteryOrderStatus.cancel){
-            final res = await Future.wait([
-              MysteryPayment.fetchPaymentDetails(
-                orderId: order.id,
-              ),
-              Cancellation.fetchByOrderId(orderId: order.id)
-            ]);
-            MysteryPayment? payment =  res[0] as MysteryPayment?;
-            Cancellation? cancellation = res[1] as Cancellation?;
-            Refund? refund;
-            if(payment != null && payment.refundedId != null){
-              refund = await Refund.fetchRefund(id: payment.refundedId!);
-            }
-            if (!context.mounted) return;
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => CancelledMysteryScreen(
-                  order: order,
-                  payment: payment,
-                  cancellation: cancellation!,
-                  userId: user.id!,
-                  refund: refund,),
-              ),
-            );
-            context.loaderOverlay.hide();
-          }
-          else if(status == MysteryOrderStatus.executing){
-            final payment = await MysteryPayment.fetchPaymentDetails(
-              orderId: order.id,
-            );
-            bool isOwner = !(user.id == order.applicantId);
-            if(!context.mounted) return;
-            if(isOwner){
-              pushScreen(context, WaitingMysteryScreen(order: order, partner: order.applicant!, isApplicant: false, payment: payment));
-            }else{
-              pushScreen(context, WaitingMysteryScreen(order: order, partner: order.owner!, isApplicant: true, payment: payment));
-            }
-          }else if(status == MysteryOrderStatus.complete){
-            bool isOwner = !(user.id == order.applicantId);
-            var res = await Future.wait([
-              Order.getReview(recipientId: user.id!, dealId: order.id, type: OrderType.mystery.name),
-              MysteryPayment.fetchPaymentDetails(orderId: order.id)
-            ]);
-            Review? review = res[0] as Review?;
-            MysteryPayment? payment = res[1] as MysteryPayment?;
-            if(!context.mounted)return;
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => CompletedMysteryScreen(
-                  order: order,
-                  review: review,
-                  doRecord: isOwner,
-                  payment: payment,
-                ),
-              ),
-            );
-          }else if(status == MysteryOrderStatus.rate){
-            final isReview = await Order.reviewed(order.id, OrderType.mystery.name);
-            final status = MysteryOrderStatus.fromId(order.orderStatus!);
-            final futures = <Future<dynamic>>[];
-            bool isOwner = order.owner!.id == user.id;
-            futures.add(MysteryPayment.fetchPaymentDetails(orderId: order.id));
-            // 查看是否已评价对方
-            if(isReview){
-              futures.add(Order.getReview(recipientId: user.id!, dealId: order.id, type: OrderType.mystery.name));
-            }
-            final results = await Future.wait(futures);
-            final payment = results[0] as MysteryPayment;
-
-            final partner = isOwner ? order.applicant! : order.owner!;
-            if(!context.mounted)return;
-            if(status == MysteryOrderStatus.rate){
-              if(!isReview){
-                pushScreen(context, MysteryReviewScreen(order: order, partner: partner, payment: payment, isOwner: isOwner));
-              }else{
-                final review = results[1] as Review?;
-                pushScreen(context, CompletedMysteryScreen(order: order, review: review, doRecord: isOwner, payment: payment));
-              }
-            }else if(status == MysteryOrderStatus.complete){
-              final review = results[1] as Review?;
-              pushScreen(context, CompletedMysteryScreen(order: order, review: review, doRecord: isOwner, payment: payment));
-            }
-          }
+          await OrderRouteHelper.navigatorByStatus(context, orderId: tran.dealId!);
         }
       },
       child: Container(

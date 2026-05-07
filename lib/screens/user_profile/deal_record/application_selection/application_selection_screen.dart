@@ -170,7 +170,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                             height: MediaQuery.of(context).size.height * 0.2,
                             child: Center(
                               child: Text(
-                                '未有申請者',
+                                L10n.of(context)!.noApplicants,
                                 style: TextStyle(
                                   color: AppColor.paragraph,
                                   fontSize: 14,

@@ -598,7 +598,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
             : null;
       } else {
         rightBtnText = L10n.of(context)!.cancelMeeting;
-        rightBtnAction = _isLocked
+        rightBtnAction = (_isLocked || _meetingSchedule?.status == MeetingStatus.cancelled)
             ? null
             : () async=> await _meetupKey.currentState?.handleCancel(false);
       }
@@ -620,7 +620,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
     return Column(mainAxisSize: MainAxisSize.min,
       children: [
-        if(_isTimeArrived)
+        if(_isTimeArrived && _meetingSchedule?.confirmAt == null)
           Container(
             width: double.infinity,
             color: Colors.white,

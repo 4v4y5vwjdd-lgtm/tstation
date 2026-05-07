@@ -20,6 +20,7 @@ import '../../services/api.dart';
 import '../../services/chat_status_service.dart';
 import '../../services/notification_handler.dart';
 import '../../styles/color.dart';
+import '../../utils/order_route_helper.dart';
 
 class OrderChatScreen extends StatefulWidget{
 
@@ -101,7 +102,15 @@ class _OrderChatScreenState extends State<OrderChatScreen>{
         widget.partner.username,
         style: const TextStyle(fontSize: 18.0, color: Colors.white),
       ),
-      centerTitle: true,),
+      centerTitle: true,
+        /*actions: [
+          IconButton(
+            icon: const Icon(Icons.assignment_outlined, color: Colors.white),
+            tooltip: L10n.of(context)!.dealDetail,
+            onPressed: () => OrderRouteHelper.navByStatus(context, widget.type.name, widget.dealId),
+          ),
+        ],*/),
+
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Chat(

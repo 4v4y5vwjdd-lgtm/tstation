@@ -16,3 +16,17 @@ enum SortOption {
     return map[this] ?? 'invalid type';
   }
 }
+
+enum ExecutionType{
+  online,
+  offline,
+  all;
+  String localizedName() {
+  Map<ExecutionType, String> map = {
+    online: L10n.of(navigatorKey.currentContext!)!.online,
+    offline: L10n.of(navigatorKey.currentContext!)!.offline,
+    all: L10n.of(navigatorKey.currentContext!)!.noLimit2,
+  };
+  return map[this] ?? 'invalid type';
+}
+}

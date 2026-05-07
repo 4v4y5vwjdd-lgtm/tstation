@@ -567,14 +567,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                           });
                         });
                       }*/
-              final query = SearchQuery(
-                sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
-              );
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => SearchResultScreen(query: query),
-                ),
-              );
+              _navigatorToSearchResult();
             },
             backgroundColor: Colors.transparent,
             elevation: 0,
@@ -815,14 +808,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               AppToast.info(res.message);
             }
           });*/
-          final query = SearchQuery(
-            sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
-          );
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => SearchResultScreen(query: query),
-            ),
-          );
+          _navigatorToSearchResult();
           return;
       }
 
@@ -857,5 +843,22 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     }
     return null;
   }
-
+  void _navigatorToSearchResult(){
+    final query = SearchQuery(
+      sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => SearchResultScreen(
+          query: query,
+          onFilter: (type) {
+            replaceWithHomeAndOpenSearch(
+              navigatorKey.currentContext!,
+              type: type,
+            );
+          },
+        ),
+      ),
+    );
+  }
 }

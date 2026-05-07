@@ -277,12 +277,13 @@ class MysteryOrderApi{
   }
 
   static Future<PaginatedData<List<MysteryApplicant>>?> getApplicantsData(
-      {required int page, required int dealId, SortOption? option}) async{
+      {required int page, required int dealId, SortOption? option, ExecutionType? type}) async{
 
     final request = {
       'page':page.toString(),
       'country_code': AppLocalization.currentCountryCode,
-      if(option != null) 'sort':option.name
+      if(option != null) 'sort':option.name,
+      if(type != null) 'type': type.name
     };
     var res = await Api().get(
       path:'/api/mystery_order/getApplicantsData/$dealId',

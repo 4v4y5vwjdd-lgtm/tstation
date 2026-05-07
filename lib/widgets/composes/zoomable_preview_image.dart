@@ -44,27 +44,51 @@ class ZoomablePreviewImage extends StatelessWidget {
     try {
       await showDialog(
         context: context,
-        barrierColor: Colors.black.withOpacity(0.75),
-        builder: (_) => GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => Navigator.of(context).pop(),
+        barrierColor: Colors.black.withValues(alpha: 0.9),
+        builder: (_) => Material(
+          type: MaterialType.transparency,
           child: SafeArea(
-            child: Center(
-              child: GestureDetector(
-                onTap: () {},
-                onLongPress: () {},
-                child: InteractiveViewer(
-                  minScale: 0.8,
-                  maxScale: 4,
-                  child: appImage(
-                    imageUrl,
-                    fit: BoxFit.contain,
+            child: Stack(
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () {},
+                      child: InteractiveViewer(
+                        minScale: 0.8,
+                        maxScale: 4,
+                        child: appImage(
+                          imageUrl,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+
+                // 2. 右上角关闭按钮
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black26, // 给按钮加一点半透明背景，防止在白图下看不见
+                      shape: const CircleBorder(),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
+        )
       );
     } finally {
       if (protectScreenOnPreview) {

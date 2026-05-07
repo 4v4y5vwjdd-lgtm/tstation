@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_chat_types/flutter_chat_types.dart';
 import 'package:logger/logger.dart';
 
 import '../../main.dart';
@@ -9,6 +10,7 @@ import '../../screens/authentication/authentication_screen.dart';
 import '../../services/api.dart';
 import '../../widgets/screen/FPayOfficialWebView.dart';
 import 'PaymentStrategy.dart';
+import 'payment_context.dart';
 
 class AliPayHKStrategy implements PaymentStrategy {
   final PaymentBusinessType businessType;

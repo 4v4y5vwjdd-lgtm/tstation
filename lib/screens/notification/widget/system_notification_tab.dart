@@ -109,35 +109,30 @@ class SystemNotificationTabState extends State<SystemNotificationTab> with Autom
     super.build(context);
     return ScrollConfiguration(
       behavior: DisableScrollGlow(),
-      child: SingleChildScrollView(
-        child: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.9 - 60,
-          child: SmartRefresher(
-            controller: _refreshController,
-            enablePullDown: true,
-            enablePullUp: true,
-            onRefresh: _refresh,
-            onLoading: _search,
-            footer: customFooter(
-              hide: !canScroll,
-            ),
-            child: _isFetching
-                ? Container()
-                : ListView.builder(
-              padding: const EdgeInsets.only(top: 5),
-              controller: _scrollController,
-              itemCount: _notifs.length,
-              itemBuilder: (context, index) {
-                final notification = _notifs[index];
+      child: SmartRefresher(
+        controller: _refreshController,
+        enablePullDown: true,
+        enablePullUp: true,
+        onRefresh: _refresh,
+        onLoading: _search,
+        footer: customFooter(
+          hide: !canScroll,
+        ),
+        child: _isFetching
+            ? Container()
+            : ListView.builder(
+          padding: const EdgeInsets.only(top: 5),
+          controller: _scrollController,
+          itemCount: _notifs.length,
+          itemBuilder: (context, index) {
+            final notification = _notifs[index];
 
-                return NotificationLayout(title: notification.title,
-                    subtitle: notification.notice,
-                    time: timeAgoDisplay(notification.createdAt),
-                    unread: notification.readAt == null,
-                    onTap: ()async{await _handleSystemNotification(context, notification);});
-              },
-            ),
-          ),
+            return NotificationLayout(title: notification.title,
+                subtitle: notification.notice,
+                time: timeAgoDisplay(notification.createdAt),
+                unread: notification.readAt == null,
+                onTap: ()async{await _handleSystemNotification(context, notification);});
+          },
         ),
       ),
     );

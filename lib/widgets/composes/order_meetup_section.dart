@@ -224,28 +224,6 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
               AppToast.success(L10n.of(context)!.cancelledMeeting);
             }
             await loadMeetingSchedule();
-
-            if (mounted && !isOwner) {
-              twoBtnDialog(
-                  context: context,
-                  title: L10n.of(context)!.confirmOrderStatus,
-                  msg: L10n.of(context)!.confirmOrderStatusTip,
-                  submitText: L10n.of(context)!.completedOrder,
-                  buttonText: L10n.of(context)!.cantCompletedOrder,
-                  onSubmit: () async {
-                    Navigator.pop(context);
-                    if (widget.onOrderCompleted != null) {
-                      context.loaderOverlay.show();
-                      try {
-                        await widget.onOrderCompleted!.call();
-                      } catch (e, s) {
-                        _logger.e(e, stackTrace: s);
-                      } finally {
-                        if (mounted) context.loaderOverlay.hide();
-                      }
-                    }
-                  });
-            }
           }
         });
   }
@@ -256,6 +234,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     try {
       final action = await canAction();
       if (!action) {
+        if(!mounted) return;
         AppToast.alert(L10n.of(context)!.orderUpdatedTip);
         return;
       }
@@ -264,16 +243,14 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
           scheduleType: widget.scheduleType,
           scheduleId: widget.orderId,
           input: input);
-
-      if (response) {
-        final updatedSchedule = await MeetingScheduleData.getMeetingSchedule(
-            scheduleType: widget.scheduleType, scheduleId: widget.orderId);
-
+      if(!mounted) return;
+      if (response != null) {
+        final updatedSchedule = response;
         AppToast.success(L10n.of(context)!.completeVerify);
 
         setState(() {
           _isVerified = true;
-
+          _isMeetingLoading = false;
           _meetingSchedule = updatedSchedule;
 
           if (widget.isOwner) {
@@ -287,16 +264,18 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
             _meetingSchedule!.verifyCode = '$input $myPart';
           }
         });
-        await MeetingScheduleData.markSelfieViewed(
-            scheduleType: widget.scheduleType, scheduleId: widget.orderId);
         if (_meetingSchedule?.partnerSelfie != null) {
           _preventScreenshotOn();
         }
+        _initMeetingTimer();
         widget.onStatusChanged?.call(_meetingSchedule);
       } else {
         AppToast.alert(L10n.of(context)!.verifyCodeFailed);
       }
-    } finally {
+    } catch(e){
+      AppToast.alert(L10n.of(context)!.unknownError);
+      _logger.e(e);
+    }finally {
       if (mounted) {
         context.loaderOverlay.hide();
       }

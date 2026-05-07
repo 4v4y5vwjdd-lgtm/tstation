@@ -63,17 +63,22 @@ class MeetingScheduleData {
     );
   }
 
-  static Future<bool> confirmed({required String scheduleType, required int scheduleId,required String input})async{
+  static Future<MeetingScheduleData?> confirmed({required String scheduleType, required int scheduleId,required String input})async{
     final queries = {
       'schedule_type': scheduleType,
       'schedule_id': scheduleId.toString(),
       'input_code': input,
     };
-    final res = await Api().get(path: 'api/meeting/confirmed', queries: queries);
-    if(res?.success ?? false){
-      return res!.data!['verify'];
+    try{
+      final res = await Api().get(path: 'api/meeting/confirmed', queries: queries);
+      if(res?.success ?? false){
+        if(res?.data == null || res!.data!.isEmpty) return null;
+        return MeetingScheduleData.fromJson(res.data!);
+      }
+    }catch(e){
+      rethrow;
     }
-    return false;
+    return null;
   }
 
   static Future<bool> cancel({required String scheduleType, required int scheduleId}) async {

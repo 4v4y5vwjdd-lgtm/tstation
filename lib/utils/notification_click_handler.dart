@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import '../enums/order_type.dart';
+import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/deal_report.dart';
 import '../models/mystery_report.dart';
@@ -13,8 +15,13 @@ import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/jury/jury_invitation_action_screen.dart';
 import '../screens/jury/jury_party_consent_action_screen.dart';
+import '../services/api.dart';
 import '../widgets/screen/refund_failed_screen.dart';
 import '../widgets/screen/report_result_screen.dart';
+import 'common.dart';
+import 'deal.dart';
+import 'order_route_helper.dart';
+import 'toast.dart';
 
 class NotificationClickHandler{
   // 单例，方便全局调用
@@ -136,7 +143,33 @@ class NotificationClickHandler{
 
   /// 面交通知点击事件
   Future<void> _handleMeeting(SystemNotification notification) async{
-
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) {
+      return;
+    }
+    ctx.loaderOverlay.show();
+    final res = await Api().get(path: 'api/meeting/info/${notification.notifiableId}');
+    if(!ctx.mounted)return;
+    ctx.loaderOverlay.hide();
+    if(res?.success ?? false){
+      final type = res!.data!['meeting']['schedule_type'];
+      final orderId = res.data!['meeting']['schedule_id'];
+      if(type == OrderType.mystery.name){
+        await OrderRouteHelper.navigatorByStatus(ctx, orderId: orderId);
+      }else{
+        // Deal
+        ctx.loaderOverlay.show();
+        final user = getIt.get<User>();
+        final Order order  = await Order.getDealById(context: ctx, ids: orderId);
+        if(!ctx.mounted)return;
+        final page = await pagePresetByStatus(order: order, user: user, context: ctx, cancelId: order.cancelId);
+        if(!ctx.mounted)return;
+        pushScreen(ctx, page);
+        ctx.loaderOverlay.hide();
+      }
+    }else{
+      AppToast.alert(L10n.of(ctx)!.unknownError);
+    }
   }
   void _pushPage(Widget page){
     if(navigatorKey.currentContext == null)return;
