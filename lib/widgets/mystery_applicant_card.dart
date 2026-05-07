@@ -91,6 +91,11 @@ class MysteryApplicantCard extends StatelessWidget{
                             fontWeight: FontWeight.w500,
                           ),
                         ),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: AppColor.error,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 2),
