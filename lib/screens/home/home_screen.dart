@@ -38,7 +38,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin{
 
-  late final TabController _tabController = TabController(length: 2, vsync: this);
+  /// 預設顯示「賣自己時間」分頁（index 1）；index 0 為「買別人時間」。
+  late final TabController _tabController =
+  TabController(length: 2, vsync: this, initialIndex: 1);
 
   @override
   void dispose() {

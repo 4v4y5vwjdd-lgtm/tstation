@@ -1,19 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:get_it/get_it.dart';
 
-import 'package:info_popup/info_popup.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:photo_view/photo_view.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../enums/page_component.dart';
 import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
@@ -22,7 +16,6 @@ import '../../../../utils/misc.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../enums/mystery_order_status.dart';
-import '../../../enums/service_type.dart';
 import '../../../models/mystery_order.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/payment/PaymentStrategy.dart';
@@ -30,11 +23,9 @@ import '../../../utils/payment/alipay_hk_strategy.dart';
 import '../../../utils/payment/mystery_handler.dart';
 import '../../../utils/payment/payment_context.dart';
 import '../../../utils/payment/wechat_fpay_strategy.dart';
-import '../../../widgets/mystery_details_box.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';
-import '../widgets/mystery_deal_record.dart';
 import '../widgets/mystery_order_detail_card.dart';
 
 
@@ -57,7 +48,6 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   final GlobalKey<FormFieldState> _formFieldKey = GlobalKey();
   final ScrollController _scrollController = ScrollController();
-  late final InfoPopupController _controller;
   List<PaymentMethod> methods = [];
 
   @override
@@ -133,7 +123,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                   height: 10,
                 ),
                 /* LayoutBox(
-                  title: '你选的发布者',
+                  title: '您选的发布者',
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12.0),
                     child: Row(
@@ -388,7 +378,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              widget.order.isMystery ?  L10n.of(context)!.mysteryFee :  L10n.of(context)!.serviceFee2,
+                              L10n.of(context)!.orderAmount,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,

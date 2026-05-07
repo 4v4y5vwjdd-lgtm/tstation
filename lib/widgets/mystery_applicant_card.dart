@@ -1,10 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../enums/service_type.dart';
 import '../l10n/l10n.dart';
 import '../models/mystery_applicant.dart';
-import '../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../styles/color.dart';
 import '../utils/misc.dart';
 import '../utils/package.dart';
@@ -14,14 +12,12 @@ class MysteryApplicantCard extends StatelessWidget{
   final MysteryApplicant applicant;
   final bool isMystery;
   final VoidCallback? onTap;
-  final VoidCallback? onUserTap;
   final List<Widget>? actions;
 
   const MysteryApplicantCard({
     super.key,
     required this.applicant,
     this.onTap,
-    this.onUserTap,
     this.actions,
     this.isMystery = false,
   });
@@ -35,60 +31,78 @@ class MysteryApplicantCard extends StatelessWidget{
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withOpacity(0.1)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 2)),
+            BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 8, offset: const Offset(0, 2)),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GestureDetector(
-              onTap: onUserTap ?? (){
-                Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_)=>PartnerDetailsScreen(partner: applicant.partner))
-                );
-              },
-              behavior: HitTestBehavior.opaque,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 头部：用户与时间
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
                           Icon(Icons.person, size: 20, color: AppColor.primary),
                           const SizedBox(width: 8),
-                          Text(applicant.partner.username, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                          Expanded(
+                            child: Text(
+                              applicant.partner.username,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
+                          ),
                         ],
                       ),
-                      Text(
-                        timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
-                        style: TextStyle(color: AppColor.paragraph, fontSize: 11),
+                      Row(
+                        children: [
+                          _buildScoreItem(L10n.of(context)!.good, countEstimate(applicant.partner.scores?['accept']['good'])),
+                          const SizedBox(width: 12),
+                          _buildScoreItem(L10n.of(context)!.mid, countEstimate(applicant.partner.scores?['accept']['mid'])),
+                          const SizedBox(width: 12),
+                          _buildScoreItem(L10n.of(context)!.bad, countEstimate(applicant.partner.scores?['accept']['bad'])),
+                        ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  // 评价分
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(children: [
-                        _buildScoreItem(L10n.of(context)!.good, countEstimate(applicant.partner.scores?['accept']['good'])),
-                        const SizedBox(width: 12),
-                        _buildScoreItem(L10n.of(context)!.mid, countEstimate(applicant.partner.scores?['accept']['mid'])),
-                        const SizedBox(width: 12),
-                        _buildScoreItem(L10n.of(context)!.bad, countEstimate(applicant.partner.scores?['accept']['bad'])),
-                      ],),
-                      _buildDataVerticalItem(L10n.of(context)!.price,
-                          formatPrice2(price: applicant.order.price), color: AppColor.secondary, fontSize: 16)
-                    ],
-                  ),
-
-                ],
-              ),
+                ),
+                const SizedBox(width: 6),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
+                          style: TextStyle(color: AppColor.paragraph, fontSize: 11),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          L10n.of(context)!.details,
+                          style: TextStyle(
+                            color: AppColor.error,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    _buildDataVerticalItem(
+                      L10n.of(context)!.price,
+                      formatPrice2(price: applicant.order.price),
+                      color: AppColor.secondary,
+                      fontSize: 16,
+                    ),
+                  ],
+                ),
+              ],
             ),
             if(!isMystery)...[
               const Divider(height: 30),
@@ -97,7 +111,7 @@ class MysteryApplicantCard extends StatelessWidget{
                 children: [
                   _buildDataVerticalItem(L10n.of(context)!.servicePeoples, L10n.of(context)!.personUnit(applicant.order.applicantCount)),
                   _buildDataVerticalItem(L10n.of(context)!.serviceDuration, L10n.of(context)!.hourUnit(applicant.order.applicantTime)),
-                  _buildDataVerticalItem(L10n.of(context)!.form,
+                  _buildDataVerticalItem(L10n.of(context)!.serviceForm,
                       ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context)),
                 ],
               ),
@@ -129,6 +143,7 @@ class MysteryApplicantCard extends StatelessWidget{
       ),
     );
   }
+
   Widget _buildDataVerticalItem(String title, String value, {Color? color, double? fontSize,}) {
     return Row(
       children: [
@@ -136,7 +151,7 @@ class MysteryApplicantCard extends StatelessWidget{
         Text(
           title,
           style: TextStyle(
-            color: AppColor.paragraph.withOpacity(0.6),
+            color: AppColor.paragraph.withValues(alpha: 0.6),
             fontSize: 11,
           ),
         ),

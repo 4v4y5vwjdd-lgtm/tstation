@@ -127,15 +127,15 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-              title: _titleController.text,
-              price: double.tryParse(_priceController.text),
-              maxParticipants: int.tryParse(_limitController.text),
-              // 改为无限制,可空
-              minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
-              isMystery: widget.isMystery,
-              images: await _getImagesBase64(),
-              details: _contentController.text,
-              tags: _selectedTags)
+          title: _titleController.text,
+          price: double.tryParse(_priceController.text),
+          maxParticipants: int.tryParse(_limitController.text),
+          // 改为无限制,可空
+          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+          isMystery: widget.isMystery,
+          images: await _getImagesBase64(),
+          details: _contentController.text,
+          tags: _selectedTags)
           .toJson()
         ..removeWhere((k, v) => v == null);
       if (widget.deal == null) {
@@ -179,15 +179,15 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-              title: _titleController.text,
-              price: double.tryParse(_priceController.text),
-              maxParticipants: int.tryParse(_limitController.text),
-              // 改为无限制,可空
-              minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
-              isMystery: widget.isMystery,
-              images: await _getImagesBase64(),
-              details: _contentController.text,
-              tags: _selectedTags)
+          title: _titleController.text,
+          price: double.tryParse(_priceController.text),
+          maxParticipants: int.tryParse(_limitController.text),
+          // 改为无限制,可空
+          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+          isMystery: widget.isMystery,
+          images: await _getImagesBase64(),
+          details: _contentController.text,
+          tags: _selectedTags)
           .toJson()
         ..removeWhere((k, v) => v == null);
       if(widget.deal == null){
@@ -201,7 +201,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       }
       if(context.mounted) {
         ScaffoldMessenger.of(context)
-          .showSnackBar( SnackBar(content: Text(L10n.of(context)!.postSuccess)));
+            .showSnackBar( SnackBar(content: Text(L10n.of(context)!.postSuccess)));
       }
     }catch(e){
       if(e is InternetConnectionException){
@@ -302,10 +302,6 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                 margin: const EdgeInsets.only(bottom: 20),
                                 decoration: BoxDecoration(
                                   color: Colors.blue.withOpacity(0.05),
-                                  border: Border.all(
-                                    width: 4,
-                                    color: Theme.of(context).colorScheme.primary,
-                                  ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Row(
@@ -314,8 +310,14 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                     const Icon(Icons.info_outline, size: 18, color: Colors.blue),
                                     const SizedBox(width: 12),
                                     Expanded(
-                                      child: Text(L10n.of(context)!.mysteryPostTip),
-
+                                      child: Text(
+                                        L10n.of(context)!.mysteryPostTip,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          height: 1.45,
+                                          color: Colors.blue.shade900,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),

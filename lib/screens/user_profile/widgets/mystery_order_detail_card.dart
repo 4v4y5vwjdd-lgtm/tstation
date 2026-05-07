@@ -31,7 +31,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
   const MysteryOrderDetailCard({
     super.key,
     required this.order,
-     this.isPublisher = true,
+    this.isPublisher = true,
     this.onTap,
     this.statusName,
     this.showContent = true,
@@ -41,7 +41,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final targetUser = isPublisher ? order.applicant : order.owner;
-    final userLabel = isPublisher ? L10n.of(context)!.dealer : L10n.of(context)!.doer;
 
     return GestureDetector(
       onTap: onTap,
@@ -63,7 +62,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. 头部用户信息
-            _buildUserInfoHeader(targetUser, userLabel),
+            _buildUserInfoHeader(targetUser),
             const SizedBox(height: 12),
 
             // 2. 盲盒关联信息
@@ -93,7 +92,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
   }
 
   // 构建用户信息头部
-  Widget _buildUserInfoHeader(Partner? user, String label) {
+  Widget _buildUserInfoHeader(Partner? user) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -111,14 +110,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
             Text(
               user?.username ?? 'Unknown',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-              decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
-                  borderRadius: BorderRadius.circular(3)),
-              child: Text(label, style: const TextStyle(fontSize: 9, color: Colors.grey)),
             ),
           ],
         ),

@@ -6,9 +6,8 @@ import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
+import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
-
 import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../enums/mystery_deal_status.dart';
@@ -28,6 +27,7 @@ import '../../models/translation.dart';
 import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
+import '../../styles/material_icon_assets.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/common.dart';
 import '../../utils/misc.dart';
@@ -36,6 +36,7 @@ import '../../utils/toast.dart';
 import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
 import '../../widgets/navigation.dart' show DealAppLayout;
+import '../../widgets/screen/membership_upgrade_page.dart';
 import '../order/apis/mystery_api.dart';
 import '../order/mystery_order_screen.dart';
 import '../order/order_screen.dart';
@@ -58,6 +59,20 @@ import 'transaction_record/transactions_history_screen.dart';
 import 'transaction_record/withdraw_screen.dart';
 
 GetIt _getIt = GetIt.instance;
+
+/// Primary-tinted monochrome glyph from [MaterialIconAssets].
+Widget _profilePrimaryAssetIcon(String assetPath, {double size = 30}) {
+  return ColorFiltered(
+    colorFilter: ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+    child: Image.asset(
+      assetPath,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+    ),
+  );
+}
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -477,12 +492,11 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                 const EdgeInsets
                                                     .only(
                                                     left: 4),
-                                                child: Icon(
-                                                  Symbols.verified,
-                                                  fill: 1,
-                                                  color: const Color(
-                                                      0xFFE53935),
-                                                  size: 22,
+                                                child: Image.asset(
+                                                  MaterialIconAssets.verified,
+                                                  width: 22,
+                                                  height: 22,
+                                                  fit: BoxFit.contain,
                                                 ),
                                               ),
                                             ),
@@ -514,10 +528,11 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                           _user.title?.id == 2) ||
                                           _user.dob != null ||
                                           _user.isBasicMember)
-                                        Row(
+                                        Wrap(
                                           crossAxisAlignment:
-                                          CrossAxisAlignment
-                                              .center,
+                                          WrapCrossAlignment.center,
+                                          spacing: 2,
+                                          runSpacing: 2,
                                           children: [
                                             if (_user.title?.id == 1 ||
                                                 _user.title?.id == 2) ...[
@@ -535,180 +550,170 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                     .shade400,
                                                 size: 20,
                                               ),
-                                              const SizedBox(
-                                                  width: 6),
+                                              const SizedBox(width: 3),
                                             ],
-                                            if (_user.dob !=
-                                                null) ...[
-                                              Text(
-                                                L10n.of(context)!
-                                                    .ageTitle,
-                                                style: TextStyle(
-                                                  color: AppColor
-                                                      .paragraph,
-                                                  fontSize: 12,
-                                                ),
-                                                strutStyle: AppLocalization
-                                                    .currentLocale ==
-                                                    SupportedLocale
-                                                        .en
-                                                    ? const StrutStyle(
-                                                  height:
-                                                  1.4,
-                                                )
-                                                    : null,
+                                            if (_user.dob != null)
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    L10n.of(context)!
+                                                        .ageTitle,
+                                                    style: TextStyle(
+                                                      color: AppColor
+                                                          .paragraph,
+                                                      fontSize: 12,
+                                                    ),
+                                                    strutStyle: AppLocalization
+                                                        .currentLocale ==
+                                                        SupportedLocale.en
+                                                        ? const StrutStyle(
+                                                      height: 1.4,
+                                                    )
+                                                        : null,
+                                                  ),
+                                                  const SizedBox(width: 2),
+                                                  Text(
+                                                    _user.showAge
+                                                        ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
+                                                        : getAgeRangeString(
+                                                        calculateAge(
+                                                            DateTime.parse(
+                                                                _user.dob!)),
+                                                        context),
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      color: AppColor.title,
+                                                    ),
+                                                    strutStyle: const StrutStyle(
+                                                      height: 1.4,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              const SizedBox(
-                                                width: 3,
-                                              ),
-                                              Text(
-                                                _user.showAge
-                                                    ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                                    : getAgeRangeString(
-                                                    calculateAge(
-                                                        DateTime.parse(_user
-                                                            .dob!)),
-                                                    context),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: AppColor
-                                                      .title,
-                                                ),
-                                                strutStyle:
-                                                const StrutStyle(
-                                                  height: 1.4,
-                                                ),
-                                              ),
-                                            ],
-                                            if (_user.isBasicMember) ...[
-                                              if ((_user.title?.id == 1 ||
-                                                  _user.title?.id ==
-                                                      2) ||
-                                                  _user.dob != null)
-                                                const SizedBox(width: 8),
-                                              Flexible(
-                                                child: LayoutBuilder(
-                                                  builder:
-                                                      (context, constraints) {
-                                                    return Align(
-                                                      alignment:
-                                                      Alignment.centerLeft,
-                                                      child: ConstrainedBox(
-                                                        constraints:
-                                                        BoxConstraints(
-                                                          maxWidth: constraints
-                                                              .maxWidth,
+                                            if (_user.dob != null &&
+                                                _user.isBasicMember)
+                                              const SizedBox(width: 1),
+                                            if (_user.isBasicMember)
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                                children: [
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 6,
+                                                      vertical: 3,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: Colors
+                                                          .grey.shade200,
+                                                      borderRadius:
+                                                      BorderRadius.circular(
+                                                          10),
+                                                    ),
+                                                    child: Text(
+                                                      L10n.of(context)!
+                                                          .profileMemberBasicUser,
+                                                      style: TextStyle(
+                                                        color: AppColor
+                                                            .paragraph,
+                                                        fontSize: 12,
+                                                      ),
+                                                      strutStyle: AppLocalization
+                                                          .currentLocale ==
+                                                          SupportedLocale.en
+                                                          ? const StrutStyle(
+                                                        height: 1.4,
+                                                      )
+                                                          : null,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                      TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 2),
+                                                  Material(
+                                                    color: Colors.transparent,
+                                                    child: InkWell(
+                                                      onTap: () {
+                                                        final iso =
+                                                            AppLocalization
+                                                                .currentCountryCode ??
+                                                                AppLocalization
+                                                                    .defaultCountry
+                                                                    .code;
+                                                        final rawIsd = _user
+                                                            .phoneCountryCode
+                                                            .replaceAll(
+                                                            RegExp(r'\D'),
+                                                            '');
+                                                        final dial = rawIsd
+                                                            .isEmpty
+                                                            ? AppLocalization
+                                                            .defaultCountry
+                                                            .dialCode
+                                                            : rawIsd;
+                                                        Navigator.of(context)
+                                                            .push(
+                                                          MaterialPageRoute(
+                                                            builder: (ctx) =>
+                                                                MembershipUpgradePage(
+                                                                  phone:
+                                                                  PhoneNumber(
+                                                                    countryISOCode:
+                                                                    iso,
+                                                                    countryCode:
+                                                                    '+$dial',
+                                                                    number: _user
+                                                                        .phoneNumber,
+                                                                  ),
+                                                                ),
+                                                          ),
+                                                        );
+                                                      },
+                                                      borderRadius:
+                                                      BorderRadius.circular(
+                                                          8),
+                                                      child: Padding(
+                                                        padding:
+                                                        const EdgeInsets
+                                                            .symmetric(
+                                                          horizontal: 0,
+                                                          vertical: 2,
                                                         ),
-                                                        child: Material(
-                                                          color: Colors
-                                                              .transparent,
-                                                          child: InkWell(
-                                                            onTap: () {},
-                                                            borderRadius:
-                                                            BorderRadius
-                                                                .circular(
-                                                                12),
-                                                            child: Container(
-                                                              padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                horizontal: 6,
-                                                                vertical: 3,
-                                                              ),
-                                                              decoration:
-                                                              BoxDecoration(
-                                                                color: Colors
-                                                                    .grey
-                                                                    .shade200,
-                                                                borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                    12),
-                                                              ),
-                                                              child: Row(
-                                                                mainAxisSize:
-                                                                MainAxisSize
-                                                                    .min,
-                                                                crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .center,
-                                                                children: [
-                                                                  ConstrainedBox(
-                                                                    constraints:
-                                                                    BoxConstraints(
-                                                                      maxWidth: (constraints.maxWidth -
-                                                                          12 -
-                                                                          52)
-                                                                          .clamp(
-                                                                        0.0,
-                                                                        double
-                                                                            .infinity,
-                                                                      ),
-                                                                    ),
-                                                                    child: Text(
-                                                                      L10n.of(context)!
-                                                                          .profileMemberBasicUser,
-                                                                      style:
-                                                                      TextStyle(
-                                                                        fontSize:
-                                                                        10,
-                                                                        height:
-                                                                        1.2,
-                                                                        color: AppColor
-                                                                            .paragraph,
-                                                                        fontWeight:
-                                                                        FontWeight.w400,
-                                                                      ),
-                                                                      textHeightBehavior:
-                                                                      const TextHeightBehavior(
-                                                                        applyHeightToFirstAscent:
-                                                                        false,
-                                                                        applyHeightToLastDescent:
-                                                                        false,
-                                                                      ),
-                                                                      maxLines:
-                                                                      1,
-                                                                      overflow:
-                                                                      TextOverflow
-                                                                          .ellipsis,
-                                                                    ),
-                                                                  ),
-                                                                  const SizedBox(
-                                                                    width: 2,
-                                                                  ),
-                                                                  Text(
-                                                                    L10n.of(context)!
-                                                                        .profileMemberUpgradeChevron,
-                                                                    style:
-                                                                    TextStyle(
-                                                                      fontSize:
-                                                                      10,
-                                                                      height:
-                                                                      1.2,
-                                                                      color: AppColor
-                                                                          .error,
-                                                                      fontWeight:
-                                                                      FontWeight.w800,
-                                                                    ),
-                                                                    textHeightBehavior:
-                                                                    const TextHeightBehavior(
-                                                                      applyHeightToFirstAscent:
-                                                                      false,
-                                                                      applyHeightToLastDescent:
-                                                                      false,
-                                                                    ),
-                                                                  ),
-                                                                ],
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                          MainAxisSize.min,
+                                                          children: [
+                                                            Text(
+                                                              L10n.of(context)!
+                                                                  .profileMemberUpgradeChevron,
+                                                              style: TextStyle(
+                                                                fontSize: 11,
+                                                                height: 1.15,
+                                                                color: AppColor
+                                                                    .error,
+                                                                fontWeight:
+                                                                FontWeight
+                                                                    .w600,
                                                               ),
                                                             ),
-                                                          ),
+                                                            Icon(
+                                                              Icons
+                                                                  .chevron_right,
+                                                              size: 14,
+                                                              color: AppColor
+                                                                  .error,
+                                                            ),
+                                                          ],
                                                         ),
                                                       ),
-                                                    );
-                                                  },
-                                                ),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                            ],
                                           ],
                                         ),
                                       Row(
@@ -1207,12 +1212,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols
-                                                      .integration_instructions,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets
+                                                      .integrationInstructions,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1254,11 +1256,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.note_alt,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.noteAlt,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1300,12 +1299,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols
-                                                      .assignment_turned_in,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets
+                                                      .assignmentTurnedIn,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1347,11 +1343,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.reviews,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.reviews,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!.pRate,
@@ -1392,11 +1385,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.sms,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.sms,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1523,11 +1513,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                     updateMysteryCount();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.draft,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.draft,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!.pPost,
@@ -1568,18 +1555,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: IconTheme(
-                                                  data:
-                                                  const IconThemeData(
-                                                    weight: 1000,
-                                                  ),
-                                                  child: Icon(
-                                                    Symbols.plagiarism,
-                                                    color:
-                                                    AppColor.primary,
-                                                    size: 30,
-                                                    weight: 300,
-                                                  ),
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.plagiarism,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1621,11 +1598,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.task,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.task,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1667,11 +1641,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.reviews,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.reviews,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!.pRate,
@@ -1712,11 +1683,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.sms,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.sms,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1851,11 +1819,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.draft,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.draft,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!.pPost,
@@ -1897,18 +1862,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: IconTheme(
-                                                  data:
-                                                  const IconThemeData(
-                                                    weight: 1000,
-                                                  ),
-                                                  child: Icon(
-                                                    Symbols.plagiarism,
-                                                    color:
-                                                    AppColor.primary,
-                                                    size: 30,
-                                                    weight: 300,
-                                                  ),
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.plagiarism,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1951,11 +1906,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.task,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.task,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -1998,11 +1950,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.reviews,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.reviews,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!.pRate,
@@ -2044,11 +1993,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.sms,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.sms,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -2161,12 +2107,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols
-                                                      .integration_instructions,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets
+                                                      .integrationInstructions,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -2208,11 +2151,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.note_alt,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.noteAlt,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!
@@ -2254,13 +2194,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                           ?.dismissInfoPopup();
                                                     });
                                                   },
-                                                  icon: Icon(
-                                                    Symbols
-                                                        .assignment_turned_in,
-                                                    color:
-                                                    AppColor.primary,
-                                                    size: 30,
-                                                    weight: 300,
+                                                  icon: _profilePrimaryAssetIcon(
+                                                    MaterialIconAssets
+                                                        .assignmentTurnedIn,
                                                   ),
                                                   text: Text(
                                                     L10n.of(context)!
@@ -2300,12 +2236,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                           ?.dismissInfoPopup();
                                                     });
                                                   },
-                                                  icon: Icon(
-                                                    Symbols.reviews,
-                                                    color:
-                                                    AppColor.primary,
-                                                    size: 30,
-                                                    weight: 300,
+                                                  icon: _profilePrimaryAssetIcon(
+                                                    MaterialIconAssets.reviews,
                                                   ),
                                                   text: Text(
                                                     L10n.of(context)!
@@ -2345,11 +2277,8 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                                         ?.dismissInfoPopup();
                                                   });
                                                 },
-                                                icon: Icon(
-                                                  Symbols.sms,
-                                                  color: AppColor.primary,
-                                                  size: 30,
-                                                  weight: 300,
+                                                icon: _profilePrimaryAssetIcon(
+                                                  MaterialIconAssets.sms,
                                                 ),
                                                 text: Text(
                                                   L10n.of(context)!

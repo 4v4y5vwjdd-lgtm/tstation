@@ -51,7 +51,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
   List<dynamic> _ids = [];
   PaginatedData<List<Order>>? _response;
   final ptr.RefreshController _refreshController =
-      ptr.RefreshController(initialRefresh: false);
+  ptr.RefreshController(initialRefresh: false);
   bool _isFetching = false;
   int _page = 1;
   final User user = GetIt.instance.get<User>();
@@ -72,7 +72,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
   List<dynamic> _idsMystery = [];
   final ScrollController _mysteryScrollController = ScrollController();
   final ptr.RefreshController _mysteryRefreshController =
-      ptr.RefreshController(initialRefresh: false);
+  ptr.RefreshController(initialRefresh: false);
 
   late final TabController _tabController;
 
@@ -141,7 +141,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
       }
       if (_mysteryOrders.isNotEmpty) {
         _mysteryOrders.removeWhere((order) =>
-            order.statusId != MysteryDealStatus.post.id ||
+        order.statusId != MysteryDealStatus.post.id ||
             (order.verify != VerifyStatus.pending &&
                 order.verify != VerifyStatus.verified));
       }
@@ -192,7 +192,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
       }
       if (_orders.isNotEmpty) {
         _orders.removeWhere((order) =>
-            order.statusId != 12 ||
+        order.statusId != 12 ||
             (order.verify != VerifyStatus.pending &&
                 order.verify != VerifyStatus.verified));
       }
@@ -294,7 +294,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
           MaterialPageRoute(
             builder: (context) => const DealAppLayout(index: 4),
           ),
-          (route) => false,
+              (route) => false,
         );
         return true;
       },
@@ -316,7 +316,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                 MaterialPageRoute(
                   builder: (context) => const DealAppLayout(index: 4),
                 ),
-                (route) => false,
+                    (route) => false,
               );
             },
           ),
@@ -358,7 +358,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                     ),
                     Tab(
                       child: Text(
-                        L10n.of(context)!.missionList,
+                        L10n.of(context)!.favoriteTabActive,
                         style: TextStyle(
                           fontSize: 14,
                         ),
@@ -370,9 +370,9 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                 ),
                 Expanded(
                     child: TabBarView(controller: _tabController, children: [
-                  _buildMysteryFavoriteList(),
-                  _buildOrderFavoriteList(),
-                ]))
+                      _buildMysteryFavoriteList(),
+                      _buildOrderFavoriteList(),
+                    ]))
               ],
             ),
             offlineChild: RefreshIndicator(
@@ -406,332 +406,332 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                 ? const Center(child: CircularProgressIndicator())
                 : !_orderInitialized ? const Center(child: CircularProgressIndicator()):
             _orders.isEmpty && _inactiveOrders.isEmpty
-                    ? NoRecord(
-                        customText: L10n.of(context)!.noFavorite,
-                      )
-                    : ListView(
-                        key: const PageStorageKey('order_list'), // 保持滚动位置
-                        controller: _scrollController,
+                ? NoRecord(
+              customText: L10n.of(context)!.noFavorite,
+            )
+                : ListView(
+              key: const PageStorageKey('order_list'), // 保持滚动位置
+              controller: _scrollController,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _inactiveOrders.isNotEmpty
+                        ? Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColor.paragraph
+                              .withOpacity(0.5),
+                          width: 3,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
                         children: [
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _inactiveOrders.isNotEmpty
-                                  ? Container(
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          color: AppColor.paragraph
-                                              .withOpacity(0.5),
-                                          width: 3,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            color: AppColor.paragraph
-                                                .withOpacity(0.5),
-                                            padding: const EdgeInsets.all(5),
-                                            child: Text(
-                                              L10n.of(context)!
-                                                  .inactiveFavorites,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ),
-                                          for (var order in _inactiveOrders)
-                                            Stack(
-                                              children: [
-                                                GestureDetector(
-                                                  onTap: selectMode
-                                                      ? () {
-                                                          String id = order.id
-                                                              .toString();
-                                                          setState(() {
-                                                            selected.contains(
-                                                                    id)
-                                                                ? selected
-                                                                    .remove(id)
-                                                                : selected
-                                                                    .add(id);
-                                                          });
-                                                        }
-                                                      : null,
-                                                  child: DealRecord(
-                                                    order: order,
-                                                    showBorder: true,
-                                                    inactive: true,
-                                                    onLongPress: () {
-                                                      _scrollListener();
-                                                      setState(() {
-                                                        selectMode =
-                                                            !selectMode;
-                                                        selected.clear();
-                                                      });
-                                                    },
-                                                  ),
-                                                ),
-                                                if (selectMode)
-                                                  Positioned(
-                                                    top: 0,
-                                                    left: 0,
-                                                    child: OutlinedButton(
-                                                      onPressed: () {
-                                                        String id =
-                                                            order.id.toString();
-                                                        setState(() {
-                                                          selected.contains(id)
-                                                              ? selected
-                                                                  .remove(id)
-                                                              : selected
-                                                                  .add(id);
-                                                          if (selected.length ==
-                                                              _orders.length +
-                                                                  _inactiveOrders
-                                                                      .length) {
-                                                            selectedAll = true;
-                                                          } else {
-                                                            selectedAll = false;
-                                                          }
-                                                        });
-                                                      },
-                                                      style: OutlinedButton
-                                                          .styleFrom(
-                                                        shape:
-                                                            const CircleBorder(),
-                                                        side: BorderSide(
-                                                          color:
-                                                              AppColor.primary,
-                                                        ),
-                                                        minimumSize:
-                                                            const Size(0, 0),
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .all(3),
-                                                        backgroundColor: selected
-                                                                .contains(order
-                                                                    .id
-                                                                    .toString())
-                                                            ? AppColor.primary
-                                                            : Colors.white,
-                                                      ),
-                                                      child: Icon(
-                                                        Icons.check,
-                                                        size: 12,
-                                                        color: selected
-                                                                .contains(order
-                                                                    .id
-                                                                    .toString())
-                                                            ? Colors.white
-                                                            : AppColor.primary,
-                                                      ),
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                        ],
-                                      ),
-                                    )
-                                  : Container(),
-                              for (var order in _orders)
-                                Stack(
-                                  children: [
-                                    DealRecord(
-                                      onLongPress: () {
-                                        _scrollListener();
+                          Container(
+                            color: AppColor.paragraph
+                                .withOpacity(0.5),
+                            padding: const EdgeInsets.all(5),
+                            child: Text(
+                              L10n.of(context)!
+                                  .inactiveFavorites,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          for (var order in _inactiveOrders)
+                            Stack(
+                              children: [
+                                GestureDetector(
+                                  onTap: selectMode
+                                      ? () {
+                                    String id = order.id
+                                        .toString();
+                                    setState(() {
+                                      selected.contains(
+                                          id)
+                                          ? selected
+                                          .remove(id)
+                                          : selected
+                                          .add(id);
+                                    });
+                                  }
+                                      : null,
+                                  child: DealRecord(
+                                    order: order,
+                                    showBorder: true,
+                                    inactive: true,
+                                    onLongPress: () {
+                                      _scrollListener();
+                                      setState(() {
+                                        selectMode =
+                                        !selectMode;
+                                        selected.clear();
+                                      });
+                                    },
+                                  ),
+                                ),
+                                if (selectMode)
+                                  Positioned(
+                                    top: 0,
+                                    left: 0,
+                                    child: OutlinedButton(
+                                      onPressed: () {
+                                        String id =
+                                        order.id.toString();
                                         setState(() {
-                                          selectMode = !selectMode;
-                                          selected.clear();
+                                          selected.contains(id)
+                                              ? selected
+                                              .remove(id)
+                                              : selected
+                                              .add(id);
+                                          if (selected.length ==
+                                              _orders.length +
+                                                  _inactiveOrders
+                                                      .length) {
+                                            selectedAll = true;
+                                          } else {
+                                            selectedAll = false;
+                                          }
                                         });
                                       },
-                                      order: order,
-                                      showBorder: true,
-                                      onTap: () async {
-                                        if (user.id == order.owner?.id) {
-                                          await pagePresetByStatus(
-                                            order: order,
-                                            user: user,
-                                            context: context,
-                                          ).then((page) {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (context) => page,
-                                              ),
-                                            );
-                                          });
-                                        } else {
-                                          context.loaderOverlay.show();
-                                          bool apply = applied(
-                                            order.applicantsId,
-                                            user.id,
-                                          );
-                                          bool cancelledDeal = cannotApply(
-                                            order.cancelRecord,
-                                            order.cancelApplicantsId,
-                                            user.id,
-                                          );
-                                          await Order.viewDeal(
-                                            order: order,
-                                            context: context,
-                                          ).then((deal) {
-                                            if (deal != null) {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) =>
-                                                      ViewOrderScreen(
-                                                    enableShare: true,
-                                                    order: deal,
-                                                    floatingButtonColor:
-                                                        apply || cancelledDeal
-                                                            ? AppColor.paragraph
-                                                                .withOpacity(
-                                                                    0.2)
-                                                            : AppColor.primary,
-                                                    reportable: true,
-                                                    floatingButtonText: apply
-                                                        ? Text(
-                                                            L10n.of(context)!
-                                                                .applied,
-                                                            style: TextStyle(
-                                                              color: AppColor
-                                                                  .paragraph
-                                                                  .withOpacity(
-                                                                      0.5),
-                                                              fontSize: 14,
-                                                            ),
-                                                          )
-                                                        : cancelledDeal
-                                                            ? Text(
-                                                                L10n.of(context)!
-                                                                    .cannotApply,
-                                                                style:
-                                                                    TextStyle(
-                                                                  color: AppColor
-                                                                      .paragraph
-                                                                      .withOpacity(
-                                                                          0.5),
-                                                                  fontSize: 14,
-                                                                ),
-                                                              )
-                                                            : Text(
-                                                                L10n.of(context)!
-                                                                    .apply,
-                                                                style:
-                                                                    const TextStyle(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  fontSize: 14,
-                                                                ),
-                                                              ),
-                                                    floatingButtonAction:
-                                                        apply || cancelledDeal
-                                                            ? () {}
-                                                            : () async {
-                                                                await user
-                                                                    .updateUserStatus();
-                                                                if (!context
-                                                                    .mounted)
-                                                                  return;
-                                                                if (!user
-                                                                    .active) {
-                                                                  genericDialog(
-                                                                    context:
-                                                                        context,
-                                                                    title: L10n.of(
-                                                                            context)!
-                                                                        .cannotApply2,
-                                                                    msg: L10n.of(
-                                                                            context)!
-                                                                        .inactiveUser,
-                                                                  );
-                                                                  return;
-                                                                }
-                                                                if (!user
-                                                                    .isLoggedIn) {
-                                                                  Navigator.of(
-                                                                          context)
-                                                                      .push(
-                                                                    MaterialPageRoute(
-                                                                      builder:
-                                                                          (context) =>
-                                                                              const AuthenticationScreen(),
-                                                                    ),
-                                                                  );
-                                                                  return;
-                                                                }
-                                                                applyConfirmationDialog(
-                                                                  context:
-                                                                      context,
-                                                                  order: order,
-                                                                );
-                                                              },
-                                                    btnDescription: cancelledDeal
-                                                        ? '*${L10n.of(context)!.cannotApplyTip}'
-                                                        : null,
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                            context.loaderOverlay.hide();
-                                          });
-                                        }
-                                      },
-                                    ),
-                                    if (selectMode)
-                                      Positioned(
-                                        top: 0,
-                                        left: 0,
-                                        child: OutlinedButton(
-                                          onPressed: () {
-                                            String id = order.id.toString();
-                                            setState(() {
-                                              selected.contains(id)
-                                                  ? selected.remove(id)
-                                                  : selected.add(id);
-                                              if (selected.length ==
-                                                  _orders.length +
-                                                      _inactiveOrders.length) {
-                                                selectedAll = true;
-                                              } else {
-                                                selectedAll = false;
-                                              }
-                                            });
-                                          },
-                                          style: OutlinedButton.styleFrom(
-                                            shape: const CircleBorder(),
-                                            side: BorderSide(
-                                              color: AppColor.primary,
-                                            ),
-                                            minimumSize: const Size(0, 0),
-                                            padding: const EdgeInsets.all(3),
-                                            backgroundColor: selected.contains(
-                                                    order.id.toString())
-                                                ? AppColor.primary
-                                                : Colors.white,
-                                          ),
-                                          child: Icon(
-                                            Icons.check,
-                                            size: 12,
-                                            color: selected.contains(
-                                                    order.id.toString())
-                                                ? Colors.white
-                                                : AppColor.primary,
-                                          ),
+                                      style: OutlinedButton
+                                          .styleFrom(
+                                        shape:
+                                        const CircleBorder(),
+                                        side: BorderSide(
+                                          color:
+                                          AppColor.primary,
                                         ),
+                                        minimumSize:
+                                        const Size(0, 0),
+                                        padding:
+                                        const EdgeInsets
+                                            .all(3),
+                                        backgroundColor: selected
+                                            .contains(order
+                                            .id
+                                            .toString())
+                                            ? AppColor.primary
+                                            : Colors.white,
                                       ),
-                                  ],
-                                ),
-                              if (selectMode)
-                                const SizedBox(
-                                  height: 70,
-                                ),
-                            ],
-                          ),
+                                      child: Icon(
+                                        Icons.check,
+                                        size: 12,
+                                        color: selected
+                                            .contains(order
+                                            .id
+                                            .toString())
+                                            ? Colors.white
+                                            : AppColor.primary,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                         ],
                       ),
+                    )
+                        : Container(),
+                    for (var order in _orders)
+                      Stack(
+                        children: [
+                          DealRecord(
+                            onLongPress: () {
+                              _scrollListener();
+                              setState(() {
+                                selectMode = !selectMode;
+                                selected.clear();
+                              });
+                            },
+                            order: order,
+                            showBorder: true,
+                            onTap: () async {
+                              if (user.id == order.owner?.id) {
+                                await pagePresetByStatus(
+                                  order: order,
+                                  user: user,
+                                  context: context,
+                                ).then((page) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => page,
+                                    ),
+                                  );
+                                });
+                              } else {
+                                context.loaderOverlay.show();
+                                bool apply = applied(
+                                  order.applicantsId,
+                                  user.id,
+                                );
+                                bool cancelledDeal = cannotApply(
+                                  order.cancelRecord,
+                                  order.cancelApplicantsId,
+                                  user.id,
+                                );
+                                await Order.viewDeal(
+                                  order: order,
+                                  context: context,
+                                ).then((deal) {
+                                  if (deal != null) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            ViewOrderScreen(
+                                              enableShare: true,
+                                              order: deal,
+                                              floatingButtonColor:
+                                              apply || cancelledDeal
+                                                  ? AppColor.paragraph
+                                                  .withOpacity(
+                                                  0.2)
+                                                  : AppColor.primary,
+                                              reportable: true,
+                                              floatingButtonText: apply
+                                                  ? Text(
+                                                L10n.of(context)!
+                                                    .applied,
+                                                style: TextStyle(
+                                                  color: AppColor
+                                                      .paragraph
+                                                      .withOpacity(
+                                                      0.5),
+                                                  fontSize: 14,
+                                                ),
+                                              )
+                                                  : cancelledDeal
+                                                  ? Text(
+                                                L10n.of(context)!
+                                                    .cannotApply,
+                                                style:
+                                                TextStyle(
+                                                  color: AppColor
+                                                      .paragraph
+                                                      .withOpacity(
+                                                      0.5),
+                                                  fontSize: 14,
+                                                ),
+                                              )
+                                                  : Text(
+                                                L10n.of(context)!
+                                                    .apply,
+                                                style:
+                                                const TextStyle(
+                                                  color: Colors
+                                                      .white,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                              floatingButtonAction:
+                                              apply || cancelledDeal
+                                                  ? () {}
+                                                  : () async {
+                                                await user
+                                                    .updateUserStatus();
+                                                if (!context
+                                                    .mounted)
+                                                  return;
+                                                if (!user
+                                                    .active) {
+                                                  genericDialog(
+                                                    context:
+                                                    context,
+                                                    title: L10n.of(
+                                                        context)!
+                                                        .cannotApply2,
+                                                    msg: L10n.of(
+                                                        context)!
+                                                        .inactiveUser,
+                                                  );
+                                                  return;
+                                                }
+                                                if (!user
+                                                    .isLoggedIn) {
+                                                  Navigator.of(
+                                                      context)
+                                                      .push(
+                                                    MaterialPageRoute(
+                                                      builder:
+                                                          (context) =>
+                                                      const AuthenticationScreen(),
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+                                                applyConfirmationDialog(
+                                                  context:
+                                                  context,
+                                                  order: order,
+                                                );
+                                              },
+                                              btnDescription: cancelledDeal
+                                                  ? '*${L10n.of(context)!.cannotApplyTip}'
+                                                  : null,
+                                            ),
+                                      ),
+                                    );
+                                  }
+                                  context.loaderOverlay.hide();
+                                });
+                              }
+                            },
+                          ),
+                          if (selectMode)
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: OutlinedButton(
+                                onPressed: () {
+                                  String id = order.id.toString();
+                                  setState(() {
+                                    selected.contains(id)
+                                        ? selected.remove(id)
+                                        : selected.add(id);
+                                    if (selected.length ==
+                                        _orders.length +
+                                            _inactiveOrders.length) {
+                                      selectedAll = true;
+                                    } else {
+                                      selectedAll = false;
+                                    }
+                                  });
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  shape: const CircleBorder(),
+                                  side: BorderSide(
+                                    color: AppColor.primary,
+                                  ),
+                                  minimumSize: const Size(0, 0),
+                                  padding: const EdgeInsets.all(3),
+                                  backgroundColor: selected.contains(
+                                      order.id.toString())
+                                      ? AppColor.primary
+                                      : Colors.white,
+                                ),
+                                child: Icon(
+                                  Icons.check,
+                                  size: 12,
+                                  color: selected.contains(
+                                      order.id.toString())
+                                      ? Colors.white
+                                      : AppColor.primary,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    if (selectMode)
+                      const SizedBox(
+                        height: 70,
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         if (selectMode)
@@ -780,16 +780,16 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                             shape: BoxShape.circle,
                             border: Border.all(
                               color:
-                                  selectedAll ? Colors.white : AppColor.primary,
+                              selectedAll ? Colors.white : AppColor.primary,
                             ),
                             color:
-                                selectedAll ? AppColor.primary : Colors.white,
+                            selectedAll ? AppColor.primary : Colors.white,
                           ),
                           child: Icon(
                             Icons.check,
                             size: 14,
                             color:
-                                selectedAll ? Colors.white : AppColor.primary,
+                            selectedAll ? Colors.white : AppColor.primary,
                           ),
                         ),
                         const SizedBox(
@@ -841,7 +841,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                             actions: [
                               Row(
                                 mainAxisAlignment:
-                                    MainAxisAlignment.spaceAround,
+                                MainAxisAlignment.spaceAround,
                                 children: [
                                   SizedBox(
                                     width: MediaQuery.of(context).size.width *
@@ -868,8 +868,8 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                                     builder: (context, setState) {
                                       return SizedBox(
                                         width:
-                                            MediaQuery.of(context).size.width *
-                                                0.32,
+                                        MediaQuery.of(context).size.width *
+                                            0.32,
                                         height: 35,
                                         child: ElevatedButton(
                                           style: ElevatedButton.styleFrom(
@@ -886,7 +886,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                                                   .pushReplacement(
                                                 MaterialPageRoute(
                                                   builder: (context) =>
-                                                      const FavoriteScreen(),
+                                                  const FavoriteScreen(),
                                                 ),
                                               );
                                             });
@@ -935,52 +935,52 @@ class _FavoriteScreenState extends State<FavoriteScreen>
             child: _isFetchingMystery && _mysteryOrders.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : !_mysteryInitialized
-                    ? const Center(child: CircularProgressIndicator())
-                    : _mysteryOrders.isEmpty
-                        ? NoRecord(customText: L10n.of(context)!.noFavorite)
-                        : ListView(
-                            key: const PageStorageKey('mystery_list'),
-                            controller: _mysteryScrollController,
-                            children: [
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  for (var deal in _mysteryOrders)
-                                    Stack(
-                                      children: [
-                                        // --- 盲盒列表项 ---
-                                        GestureDetector(
-                                          onTap: selectMode
-                                              ? () => _toggleSelection(
-                                                  deal.id.toString())
-                                              : () => _navigateToMysteryDetail(
-                                                  deal),
-                                          child: MysteryDealRecord(
-                                            deal: deal,
-                                            showBorder: true,
-                                            onLongPress: () {
-                                              setState(() {
-                                                selectMode = !selectMode;
-                                                selected.clear();
-                                              });
-                                            },
-                                          ),
-                                        ),
-                                        // --- 选择勾选框 ---
-                                        if (selectMode)
-                                          Positioned(
-                                            top: 5,
-                                            left: 5,
-                                            child: _buildSelectionCheck(
-                                                deal.id.toString()),
-                                          ),
-                                      ],
-                                    ),
-                                  if (selectMode) const SizedBox(height: 80),
-                                ],
-                              ),
-                            ],
+                ? const Center(child: CircularProgressIndicator())
+                : _mysteryOrders.isEmpty
+                ? NoRecord(customText: L10n.of(context)!.noFavorite)
+                : ListView(
+              key: const PageStorageKey('mystery_list'),
+              controller: _mysteryScrollController,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var deal in _mysteryOrders)
+                      Stack(
+                        children: [
+                          // --- 盲盒列表项 ---
+                          GestureDetector(
+                            onTap: selectMode
+                                ? () => _toggleSelection(
+                                deal.id.toString())
+                                : () => _navigateToMysteryDetail(
+                                deal),
+                            child: MysteryDealRecord(
+                              deal: deal,
+                              showBorder: true,
+                              onLongPress: () {
+                                setState(() {
+                                  selectMode = !selectMode;
+                                  selected.clear();
+                                });
+                              },
+                            ),
                           ),
+                          // --- 选择勾选框 ---
+                          if (selectMode)
+                            Positioned(
+                              top: 5,
+                              left: 5,
+                              child: _buildSelectionCheck(
+                                  deal.id.toString()),
+                            ),
+                        ],
+                      ),
+                    if (selectMode) const SizedBox(height: 80),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         // --- 底部批量操作栏 ---
@@ -992,7 +992,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
   void _navigateToMysteryDetail(MysteryDeal deal) {
     if(deal.owner?.id == user.id){
       Navigator.of(context).push(MaterialPageRoute(builder: (_)=>
-      PostMysteryScreen(tabIndex: 1)
+          PostMysteryScreen(tabIndex: 1)
       ));
     }else{
       Navigator.of(context).push(

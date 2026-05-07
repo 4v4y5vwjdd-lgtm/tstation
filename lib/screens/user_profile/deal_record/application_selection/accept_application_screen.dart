@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:get_it/get_it.dart';
 
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:photo_view/photo_view.dart';
 
@@ -382,7 +380,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              L10n.of(context)!.taskFee,
+                              L10n.of(context)!.orderAmount,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,

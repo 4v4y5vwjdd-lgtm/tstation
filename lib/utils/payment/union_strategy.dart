@@ -25,6 +25,7 @@ class UnionStrategy implements PaymentStrategy{
         requestPath = method.mysteryPath;
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         requestPath = method.path;
         break;
     }
@@ -49,13 +50,13 @@ class UnionStrategy implements PaymentStrategy{
       if (!context.mounted) {
         return null;
       }
-        return await Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) =>
-                UnionPayScreen(approvalUrl: approvalUrl,
-                  successUrl: 'jbjhk://payment/success',),
-          ),
-        );
+      return await Navigator.of(context).push<String?>(
+        MaterialPageRoute(
+          builder: (context) =>
+              UnionPayScreen(approvalUrl: approvalUrl,
+                successUrl: 'jbjhk://payment/success',),
+        ),
+      );
 
     }
     return null;
@@ -103,6 +104,7 @@ class UnionStrategy implements PaymentStrategy{
         checkPath =  '/api/mystery_payment/check-status';
         break;
       case PaymentBusinessType.register:
+      case PaymentBusinessType.membershipUpgrade:
         checkPath = '/api/user_payment/check-status';
         break;
       case PaymentBusinessType.mission:

@@ -42,6 +42,8 @@ class CancelledMysteryScreen extends StatelessWidget {
     final Partner partner = cancellation.partner;
     final bool isCancelUser = userId == cancelUser.id;
     final User user = _getIt.get<User>();
+    final bool isOwner =
+        order != null && order!.owner?.id == user.id;
     return CustomWillPopScope(
       onWillPop: () async {
         onWillPop?.call();
@@ -58,7 +60,7 @@ class CancelledMysteryScreen extends StatelessWidget {
             },
           ),
           title: Text(
-            L10n.of(context)!.cancel,
+            isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,

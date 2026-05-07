@@ -85,7 +85,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
           },
         ),
         title: Text(
-          L10n.of(context)!.rating,
+          widget.doRecord ? L10n.of(context)!.doDeal : L10n.of(context)!.postDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

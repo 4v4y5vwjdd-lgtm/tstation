@@ -10,7 +10,6 @@ import '../enums/sorting_order.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/app_notification.dart';
-import '../models/deal_notification.dart';
 import '../models/optional.dart';
 import '../models/search_query.dart';
 import '../screens/search/enums/sorting_option.dart';
@@ -18,6 +17,7 @@ import '../screens/search/search_result_screen.dart';
 import '../screens/settings/setting_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
+import '../styles/material_icon_assets.dart';
 import '../utils/deal.dart';
 
 import 'keyword_box.dart';
@@ -151,9 +151,15 @@ AppBar buildAppBar(
       actions: [
         index == 4
             ? IconButton(
-          icon: Icon(
-            Icons.settings,
-            color: AppColor.primary,
+          icon: ColorFiltered(
+            colorFilter:
+            ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+            child: Image.asset(
+              MaterialIconAssets.settingsMenu,
+              width: 24,
+              height: 24,
+              fit: BoxFit.contain,
+            ),
           ),
           onPressed: () => Navigator.of(navigatorKey.currentContext!).push(
             MaterialPageRoute(

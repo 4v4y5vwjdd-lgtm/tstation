@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
@@ -7,6 +8,7 @@ import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
+import '../../../models/user.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/translation.dart';
@@ -79,6 +81,8 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final User user = GetIt.instance.get<User>();
+    final bool isOwner = widget.order.owner?.id == user.id;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -90,7 +94,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
           },
         ),
         title: Text(
-          L10n.of(context)!.notComplete,
+          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,

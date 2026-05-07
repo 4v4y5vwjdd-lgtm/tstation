@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:logger/logger.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -22,6 +21,7 @@ import '../../screens/search/search_result_screen.dart';
 import '../../screens/user_profile/profile_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
+import '../../styles/material_icon_assets.dart';
 import '../fixed_center_docked.dart';
 import '../navigation.dart';
 import 'platform_guide_tab.dart'; // 导入插件
@@ -125,7 +125,7 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-       SnackBar(content: Text(L10n.of(context)!.unknownError), duration: Duration(seconds: 2)),
+      SnackBar(content: Text(L10n.of(context)!.unknownError), duration: Duration(seconds: 2)),
     );
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) Navigator.of(context).pop();
@@ -216,13 +216,21 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
                 label: L10n.of(context)!.home,
               ),
               BottomNavigationBarItem(
-                icon: const Icon(
-                  Icons.lightbulb_outline,
-                  size: 20,
+                icon: Image.asset(
+                  MaterialIconAssets.lightbulbInactive,
+                  width: 20,
+                  height: 20,
+                  fit: BoxFit.contain,
                 ),
-                activeIcon: const Icon(
-                  Icons.lightbulb,
-                  size: 20,
+                activeIcon: ColorFiltered(
+                  colorFilter:
+                  ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+                  child: Image.asset(
+                    MaterialIconAssets.lightbulbActive,
+                    width: 20,
+                    height: 20,
+                    fit: BoxFit.contain,
+                  ),
                 ),
                 label: L10n.of(context)!.playHow,
               ),
@@ -235,13 +243,11 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
                   children: [
                     Transform.translate(
                       offset: const Offset(0, -2),
-                      child: SizedBox(
-                        height: 18,
-                        child: Icon(
-                          Symbols.notifications,
-                          color: AppColor.paragraph,
-                          size: 22,
-                        ),
+                      child: Image.asset(
+                        MaterialIconAssets.notificationsInactive,
+                        width: 24,
+                        height: 24,
+                        fit: BoxFit.contain,
                       ),
                     ),
                     if (Global.notificationCount != null && Global.notificationCount! > 0)
@@ -270,12 +276,16 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
                   children: [
                     Transform.translate(
                       offset: const Offset(0, -2),
-                      child: SizedBox(
-                        height: 18,
-                        child: Icon(
-                          Symbols.notifications,
-                          color: AppColor.primary,
-                          size: 22,
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          AppColor.primary,
+                          BlendMode.srcIn,
+                        ),
+                        child: Image.asset(
+                          MaterialIconAssets.notificationsActive,
+                          width: 24,
+                          height: 24,
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),

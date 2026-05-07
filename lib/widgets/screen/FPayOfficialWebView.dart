@@ -32,7 +32,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
 
     // 1. 初始化控制器
     _controller = WebViewController()
-    ..setUserAgent(getUA())
+      ..setUserAgent(getUA())
       ..setJavaScriptMode(JavaScriptMode.unrestricted) // 必须开启 JS 以便自动提交表单
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -64,7 +64,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
             if (url.startsWith('alipayhk') || url.startsWith('alipay')) {
               try {
                 final Uri uri = Uri.parse(url);
-                
+
                 if (await canLaunchUrl(uri)) {
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
                 }else{
@@ -103,7 +103,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                 getIt.get<Logger>().d('success2: $url');
                 Navigator.pop(context, STATUS_SUCCESS);
               } else {
-                Navigator.pop(context, 'FAIL');
+                Navigator.pop(context, STATUS_FAIL);
               }
               return NavigationDecision.prevent; // 阻止 WebView 继续跳转
             }
@@ -113,12 +113,12 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
             // final url = change.url ?? '';
             // getIt.get<Logger>().d('onUrlChange: $url');
           },
-            // https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=wx2910060580788794799bec4017ad370000&ct=1777428365&sign=BgAAng-f1lj3VZnVRBHqrzoB9RKtDjL0QegEeiUCWYuIMV4&package=2366021835
-            // https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=wx2910060580788794799bec4017ad370000&ct=1777428365&sign=BgAAng-f1lj3VZnVRBHqrzoB9RKtDjL0QegEeiUCWYuIMV4&package=2366021835#
+          // https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=wx2910060580788794799bec4017ad370000&ct=1777428365&sign=BgAAng-f1lj3VZnVRBHqrzoB9RKtDjL0QegEeiUCWYuIMV4&package=2366021835
+          // https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=wx2910060580788794799bec4017ad370000&ct=1777428365&sign=BgAAng-f1lj3VZnVRBHqrzoB9RKtDjL0QegEeiUCWYuIMV4&package=2366021835#
         ),
       );
     if(widget.htmlContent != null){
-    _controller.loadHtmlString(widget.htmlContent!);
+      _controller.loadHtmlString(widget.htmlContent!);
     }
     if(widget.url != null){
       final refer = dotenv.env['ENV'] == 'development' ? 'https://apphk.tstation.hk' : 'https://${AppConnectivity.appHost}';
@@ -134,7 +134,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        if (context.mounted) Navigator.pop(context, 'CANCEL');
+        if (context.mounted) Navigator.pop(context, STATUS_CANCEL);
       },
       child: SafeArea(
         child: WebViewWidget(controller: _controller),

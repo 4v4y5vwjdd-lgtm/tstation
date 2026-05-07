@@ -5,8 +5,6 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
-
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/sorting_order.dart';
@@ -22,7 +20,6 @@ import '../screens/authentication/authentication_screen.dart';
 import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/notification/notification_screen.dart';
-import '../screens/order/order_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
 import '../screens/search/search_screen.dart';
@@ -33,15 +30,13 @@ import '../screens/user_profile/user_inactive_screen.dart';
 import '../widgets/screen/platform_guide_tab.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
-import '../utils/action_guard_mixin.dart';
-import '../utils/compliance_dialog.dart';
+import '../styles/material_icon_assets.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
 import 'appbar.dart';
 import 'composes/dialog/notice_dialog.dart';
 import 'fixed_center_docked.dart';
-import 'screen/gift_web_screen.dart';
 import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -261,10 +256,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         },
         child: Row(
           children: [
-            Icon(
-              Icons.lightbulb_outline,
-              color: AppColor.paragraph,
-              size: 15,
+            Image.asset(
+              MaterialIconAssets.lightbulbInactive,
+              width: 15,
+              height: 15,
+              fit: BoxFit.contain,
             ),
             const SizedBox(
               width: 5,
@@ -296,10 +292,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           },
           child: Row(
             children: [
-              Icon(
-                Icons.settings,
-                color: AppColor.paragraph,
-                size: 15,
+              Image.asset(
+                MaterialIconAssets.settingsMenu,
+                width: 15,
+                height: 15,
+                fit: BoxFit.contain,
               ),
               const SizedBox(
                 width: 5,
@@ -327,10 +324,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         },
         child: Row(
           children: [
-            Icon(
-              Icons.language,
-              color: AppColor.paragraph,
-              size: 15,
+            Image.asset(
+              MaterialIconAssets.languageMenu,
+              width: 15,
+              height: 15,
+              fit: BoxFit.contain,
             ),
             const SizedBox(
               width: 5,
@@ -367,10 +365,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           },
           child: Row(
             children: [
-              Icon(
-                Icons.logout,
-                color: AppColor.paragraph,
-                size: 15,
+              Image.asset(
+                MaterialIconAssets.logoutMenu,
+                width: 15,
+                height: 15,
+                fit: BoxFit.contain,
               ),
               const SizedBox(
                 width: 5,
@@ -625,13 +624,21 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 label: L10n.of(context)!.home,
               ),
               BottomNavigationBarItem(
-                icon: const Icon(
-                  Icons.lightbulb_outline,
-                  size: 20,
+                icon: Image.asset(
+                  MaterialIconAssets.lightbulbInactive,
+                  width: 20,
+                  height: 20,
+                  fit: BoxFit.contain,
                 ),
-                activeIcon: const Icon(
-                  Icons.lightbulb,
-                  size: 20,
+                activeIcon: ColorFiltered(
+                  colorFilter:
+                  ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+                  child: Image.asset(
+                    MaterialIconAssets.lightbulbActive,
+                    width: 20,
+                    height: 20,
+                    fit: BoxFit.contain,
+                  ),
                 ),
                 label: L10n.of(context)!.playHow,
               ),
@@ -644,13 +651,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   children: [
                     Transform.translate(
                       offset: const Offset(0, -2),
-                      child: SizedBox(
-                        height: 18,
-                        child: Icon(
-                          Symbols.notifications,
-                          color: AppColor.paragraph,
-                          size: 22,
-                        ),
+                      child: Image.asset(
+                        MaterialIconAssets.notificationsInactive,
+                        width: 24,
+                        height: 24,
+                        fit: BoxFit.contain,
                       ),
                     ),
                     if (Global.notificationCount != null && Global.notificationCount! > 0)
@@ -679,12 +684,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   children: [
                     Transform.translate(
                       offset: const Offset(0, -2),
-                      child: SizedBox(
-                        height: 18,
-                        child: Icon(
-                          Symbols.notifications,
-                          color: AppColor.primary,
-                          size: 22,
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          AppColor.primary,
+                          BlendMode.srcIn,
+                        ),
+                        child: Image.asset(
+                          MaterialIconAssets.notificationsActive,
+                          width: 24,
+                          height: 24,
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),

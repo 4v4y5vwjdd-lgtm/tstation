@@ -13,13 +13,15 @@ class MysteryExpandableInfo extends StatefulWidget {
   final MysteryOrder order;
   final MysteryPayment? payment;
   final bool isApplicant;
+  /// 展開後附加在訂單元數據下方的行（如評價頁的完成時間、確認時間）。
+  final List<Widget>? expandedTrailingChildren;
 
   const MysteryExpandableInfo({
     super.key,
     required this.order,
     required this.isApplicant,
     this.payment,
-
+    this.expandedTrailingChildren,
   });
 
   @override
@@ -139,6 +141,8 @@ class _MysteryExpandableInfoState extends State<MysteryExpandableInfo> {
                 )
                     : Container()
               ],
+              if (widget.expandedTrailingChildren != null)
+                ...widget.expandedTrailingChildren!,
             ],
           ),
         ),

@@ -38,87 +38,86 @@ class UniversalOrderDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final targetUser = isPublisher ? order.applicant : order.owner;
-    final userLabel = isPublisher ? L10n.of(context)!.dealer : L10n.of(context)!.doer;
 
     return GestureDetector(
       onTap: onTap,
       child: ColoredCorner(
         // Minimize size to make it appears that it is not rendered
-          size: order.isMystery ? 45 : 0,
-          content: Text.rich(
-            TextSpan(
-              text: order.isMystery ? L10n.of(context)!.mystery : '',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
+        size: order.isMystery ? 45 : 0,
+        content: Text.rich(
+          TextSpan(
+            text: order.isMystery ? L10n.of(context)!.mystery : '',
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
           ),
-          color: AppColor.secondary,
-          child:Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 5,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+        ),
+        color: AppColor.secondary,
+        child:Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 5,
+                offset: const Offset(0, 2),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. 头部用户信息
-                  _buildUserInfoHeader(targetUser, userLabel),
-                  const SizedBox(height: 12),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. 头部用户信息
+              _buildUserInfoHeader(targetUser),
+              const SizedBox(height: 12),
 
-                  // 2. 盲盒关联信息
-                  _buildMysteryContext(context),
-                  const SizedBox(height: 12),
+              // 2. 盲盒关联信息
+              _buildMysteryContext(context),
+              const SizedBox(height: 12),
 
-                  // 3. 核心参数
-                  if(!order.isMystery)...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
-                        _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
-                        // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
-                        _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
+              // 3. 核心参数
+              if(!order.isMystery)...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
+                    _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
+                    // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
+                    _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
                   ],
+                ),
+                const SizedBox(height: 12),
+              ],
 
-                  // 文本摘要区域
-                  _buildTextPreview(context),
-                  const SizedBox(height: 12),
+              // 文本摘要区域
+              _buildTextPreview(context),
+              const SizedBox(height: 12),
 
-                  // 5. 底部价格与按钮
+              // 5. 底部价格与按钮
+              Row(
+                children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text( L10n.of(context)!.price, style: TextStyle(fontSize: 12, color: AppColor.primary)),
-                          SizedBox(width: 2,),
-                          Text(
-                            formatPrice2(price: order.price),
-                            style:  TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColor.secondary),
-                          ),
-                        ],
+                      Text( L10n.of(context)!.price, style: TextStyle(fontSize: 12, color: AppColor.primary)),
+                      SizedBox(width: 2,),
+                      Text(
+                        formatPrice2(price: order.price),
+                        style:  TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColor.secondary),
                       ),
-                      const Spacer(),
-                      Wrap(spacing: 8, children: actionButtons),
                     ],
-                  )
+                  ),
+                  const Spacer(),
+                  Wrap(spacing: 8, children: actionButtons),
                 ],
-              ),),
+              )
+            ],
+          ),),
       ),
     );
   }
@@ -173,7 +172,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                 Padding(
+                Padding(
                   padding: const EdgeInsets.only(top: 2.0),
                   child: Icon(Icons.warning_amber_rounded, size: 14, color: AppColor.secondary),
                 ),
@@ -194,7 +193,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
   }
 
   // 构建用户信息头部
-  Widget _buildUserInfoHeader(Partner? user, String label) {
+  Widget _buildUserInfoHeader(Partner? user) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -212,14 +211,6 @@ class UniversalOrderDetailPage extends StatelessWidget {
             Text(
               user?.username ?? 'Unknown',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-              decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
-                  borderRadius: BorderRadius.circular(3)),
-              child: Text(label, style: const TextStyle(fontSize: 9, color: Colors.grey)),
             ),
           ],
         ),

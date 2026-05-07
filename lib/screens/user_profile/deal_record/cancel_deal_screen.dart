@@ -100,7 +100,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
           },
         ),
         title: Text(
-          L10n.of(context)!.cancelDeal,
+          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
