@@ -128,7 +128,7 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
       padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
-          _detailRow(t.transactionNumber, data.tranNo),
+          _detailRow(t.orderNumber, data.tranNo),
           _detailRow(t.withdrawNo, data.withdrawNo),
           _detailRow(t.transType, t.withdraw),
 
