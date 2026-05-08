@@ -11,30 +11,30 @@ import 'review.dart';
 class MysteryOrder {
   const MysteryOrder(
       {required this.id,
-      required this.mysteryId,
-      required this.applicantId,
-      required this.orderStatus,
-      required this.createdAt,
-      required this.updatedAt,
-      required this.startAt,
-      required this.price,
-      required this.serviceType,
-      required this.applicantType,
-      required this.applicantContent,
-      required this.applicantRequire,
-      required this.applicantCount,
-      required this.applicantTime,
-      required this.mysteryTitle,
-      required this.applicant,
-      required this.owner,
-      required this.disputeContent,
-      required this.completedAt,
-      required this.reviews,
-      required this.completedRemark,
-      required this.isMystery,
-      this.evident,
-      required this.imageUrls,
-      required this.thumbUrls});
+        required this.mysteryId,
+        required this.applicantId,
+        required this.orderStatus,
+        required this.createdAt,
+        required this.updatedAt,
+        required this.startAt,
+        required this.price,
+        required this.serviceType,
+        required this.applicantType,
+        required this.applicantContent,
+        required this.applicantRequire,
+        required this.applicantCount,
+        required this.applicantTime,
+        required this.mysteryTitle,
+        required this.applicant,
+        required this.owner,
+        required this.disputeContent,
+        required this.completedAt,
+        required this.reviews,
+        required this.completedRemark,
+        required this.isMystery,
+        this.evident,
+        required this.imageUrls,
+        required this.thumbUrls});
 
   final int id;
   final int mysteryId;
@@ -70,9 +70,9 @@ class MysteryOrder {
         applicantId: json['applicant_id'],
         orderStatus: json['order_status'],
         createdAt:
-            json['created_at'] == null ? null : toLocale(json['created_at']),
+        json['created_at'] == null ? null : toLocale(json['created_at']),
         updatedAt:
-            json['updated_at'] == null ? null : toLocale(json['updated_at']),
+        json['updated_at'] == null ? null : toLocale(json['updated_at']),
         completedAt: json['completed_at'] == null
             ? null
             : toLocale(json['completed_at']),
@@ -94,12 +94,14 @@ class MysteryOrder {
             ? null
             : Partner.fromJson(getOwnerJson(json)!),
         completedRemark: json['completed_remark'],
-        isMystery: json['mystery']['mystery'] == 1,
+        isMystery: json['mystery'] == null
+            ? true
+            : json['mystery']['mystery'] == 1,
         reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
             ? [
-                for (var review in json['reviews'] as List)
-                  Review.fromJson(review)
-              ]
+          for (var review in json['reviews'] as List)
+            Review.fromJson(review)
+        ]
             : [],
         evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
             ? (json['evident'] as List)[0]['url'].toString()
@@ -116,6 +118,9 @@ class MysteryOrder {
   }
 
   static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key){
+    if (json['mystery'] == null) {
+      return [];
+    }
     final images = json['mystery'][key];
 
     if (images == null || images is! List) {

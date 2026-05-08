@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../enums/mystery_order_status.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/mystery_payment.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
@@ -19,6 +20,7 @@ import '../../order/apis/mystery_order_api.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../order/widgets/titled_form_field.dart';
 import '../deal_record/post_mystery_screen.dart';
+import 'mystery_review_screen.dart';
 
 class MysteryFinishScreen extends StatefulWidget {
   final int id;
@@ -173,19 +175,38 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                         if (!(_formKey.currentState as FormState).validate()) return;
                         final order = await MysteryOrderApi.getOrderById(orderId: widget.id);
                         if(order.orderStatus == MysteryOrderStatus.executing.id){
-                          await MysteryOrderApi.finished(
+                          final updated = await MysteryOrderApi.finished(
                               orderId: widget.id,
                               completedRemark: _controller.text,
                               image: image != null ? base64Encode(image.readAsBytesSync()) : null
                           );
                           if (!context.mounted) return;
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                              const PostMysteryScreen(tabIndex: 2),
-                            ),
-                                (route) => route.isFirst,
-                          );
+                          final orderAfter = updated ?? await MysteryOrderApi.getOrderById(orderId: widget.id);
+                          if (!context.mounted) return;
+                          if (orderAfter.orderStatus == MysteryOrderStatus.rate.id) {
+                            final MysteryPayment? payment =
+                            await MysteryPayment.fetchPaymentDetails(orderId: orderAfter.id);
+                            if (!context.mounted) return;
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) => MysteryReviewScreen(
+                                  order: orderAfter,
+                                  partner: orderAfter.applicant!,
+                                  payment: payment,
+                                  isOwner: true,
+                                ),
+                              ),
+                                  (route) => route.isFirst,
+                            );
+                          } else {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                const PostMysteryScreen(tabIndex: 2),
+                              ),
+                                  (route) => route.isFirst,
+                            );
+                          }
                         }else if(order.orderStatus == MysteryOrderStatus.rate.id){
                           if(!context.mounted)return ;
                           genericDialog(
@@ -195,10 +216,18 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                             buttonText: L10n.of(context)!.confirm,
                             onDismissed: () async {
                               if (!context.mounted) return;
+                              final fresh = await MysteryOrderApi.getOrderById(orderId: widget.id);
+                              final MysteryPayment? payment =
+                              await MysteryPayment.fetchPaymentDetails(orderId: fresh.id);
+                              if (!context.mounted) return;
                               Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                  const PostMysteryScreen(tabIndex: 3),
+                                  builder: (context) => MysteryReviewScreen(
+                                    order: fresh,
+                                    partner: fresh.applicant!,
+                                    payment: payment,
+                                    isOwner: true,
+                                  ),
                                 ),
                                     (route) => route.isFirst,
                               );

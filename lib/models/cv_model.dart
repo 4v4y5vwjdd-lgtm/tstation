@@ -17,6 +17,7 @@ class CVModel{
   /// 後端依 biz_types 與 Accept-Language 解析的展示標題（有則優先於本地 L10n）。
   String? bizTypeLabel;
   String? title; // bizType为 1 或 2 时为订单的title。
+  String? orderTitle;
   String? remark;
   DateTime createdAt;
   String status;
@@ -31,6 +32,7 @@ class CVModel{
     required this.booter,
     this.bizTypeLabel,
     this.title,
+    this.orderTitle,
     this.remark,
     required this.createdAt,
     required this.status,
@@ -66,6 +68,12 @@ class CVModel{
           return s.isEmpty ? null : s;
         }(),
         title: json['title'],
+        orderTitle: () {
+          final raw = json['order_title'];
+          if (raw == null) return null;
+          final s = raw.toString().trim();
+          return s.isEmpty ? null : s;
+        }(),
         remark: json['remark'],
         createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
         status: json['status'],

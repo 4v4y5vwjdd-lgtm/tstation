@@ -45,7 +45,6 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
   bool _isFetching = false;
   late int applicantListLength = 0;
   SortOption? _currentSort;
-  ExecutionType? _currentExecutionType;
 
   PaginatedData<List<MysteryApplicant>>? _response;
 
@@ -60,10 +59,9 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
     try {
       if (context.mounted) {
         response = await MysteryOrderApi.getApplicantsData(
-          dealId: widget.deal.id,
-          page: _page,
-          option: _currentSort,
-          type: _currentExecutionType
+            dealId: widget.deal.id,
+            page: _page,
+            option: _currentSort
         );
       }
       _response = response;
@@ -112,7 +110,6 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       await _fetch();
-      print(_applicants);
 
       if (mounted) context.loaderOverlay.hide();
     });
@@ -140,28 +137,18 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
       body: Column(
         children: [
           LayoutBox(
-            title: widget.deal.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
-            child:Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+            title: L10n.of(context)!.dealDetail,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+              child: SizedBox(
+                width: double.infinity,
+                child: Text(
+                  widget.deal.title,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColor.primary,
                   ),
-                ],
-              ),
-              child: Text(
-                widget.deal.title,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColor.primary,
                 ),
               ),
             ),
@@ -210,25 +197,35 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                     itemBuilder: (context, index) {
                       final applicant = _applicants[index];
                       if(widget.deal.isMystery){
-                        return MysteryApplicantCard(applicant:applicant, onTap:() async {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => PartnerDetailsScreen(partner: applicant.partner)),
-                          );
-                        } , isMystery: true, actions: [
-                          CustomDealButton(
-                            text: L10n.of(context)!.confirmAccept,
-                            onPressed: () => _showAssignConfirm(applicant),
-                            color: AppColor.secondary,
-                            isOutlined: false,
-                          )
-                        ],);
+                        return MysteryApplicantCard(
+                          applicant: applicant,
+                          isMystery: true,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => PartnerDetailsScreen(
+                                  partner: applicant.partner,
+                                ),
+                              ),
+                            );
+                          },
+                          actions: [
+                            CustomDealButton(
+                              text: L10n.of(context)!.confirmAccept,
+                              onPressed: () => _showAssignConfirm(applicant),
+                              color: AppColor.secondary,
+                              isOutlined: false,
+                            ),
+                          ],
+                        );
                       }
                       return MysteryApplicantCard(applicant: applicant, onTap: ()async{
                         context.loaderOverlay.show();
                         final deal = await MysteryApi.getDealById(id: applicant.order.mysteryId);
                         if(!context.mounted)return;
                         context.loaderOverlay.hide();
-                        Navigator.of(context).push(MaterialPageRoute(
+                        final refreshed = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute<bool>(
                             builder: (_) => MysteryOrderDetailScreen(
                               order: applicant.order,
                               isPublisher: true,
@@ -243,7 +240,15 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                                   height: 50,
                                 )
                               ],
-                            )));
+                            ),
+                          ),
+                        );
+                        if (mounted && refreshed == true) {
+                          await _refresh();
+                          if (mounted) {
+                            Navigator.of(context).pop();
+                          }
+                        }
                       },);
                     },
                   ),
@@ -264,46 +269,28 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(L10n.of(context)!.totalApplication(applicantListLength), style: const TextStyle(fontWeight: FontWeight.w600)),
-          Row(children: [
-            PopupMenuButton<SortOption>(
-              onSelected: _handleSortChange, // 触发后端重新抓取
-              initialValue: _currentSort,
-              itemBuilder: (context) => [
+          PopupMenuButton<SortOption>(
+            onSelected: _handleSortChange, // 触发后端重新抓取
+            initialValue: _currentSort,
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                  value: SortOption.priceDesc, child: Text(L10n.of(context)!.priceDesc)),
+              PopupMenuItem(
+                  value: SortOption.priceASC, child: Text(L10n.of(context)!.priceAsc)),
+              if (!widget.deal.isMystery)
                 PopupMenuItem(
-                    value: SortOption.priceDesc, child: Text(L10n.of(context)!.priceDesc)),
+                    value: SortOption.durationDesc, child: Text(L10n.of(context)!.durationDesc)),
+              if (!widget.deal.isMystery)
                 PopupMenuItem(
-                    value: SortOption.priceASC, child: Text(L10n.of(context)!.priceAsc)),
-                if (!widget.deal.isMystery)
-                  PopupMenuItem(
-                      value: SortOption.durationDesc, child: Text(L10n.of(context)!.durationDesc)),
-                if (!widget.deal.isMystery)
-                  PopupMenuItem(
-                      value: SortOption.durationASC, child: Text(L10n.of(context)!.durationAsc)),
+                    value: SortOption.durationASC, child: Text(L10n.of(context)!.durationAsc)),
+            ],
+            child: Row(
+              children: [
+                Text(_currentSort?.localizedName() ?? L10n.of(context)!.sorting, style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
+                Icon(Icons.swap_vert, size: 18, color: AppColor.paragraph),
               ],
-              child: Row(
-                children: [
-                  Text(_currentSort?.localizedName() ?? L10n.of(context)!.sorting, style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
-                  Icon(Icons.swap_vert, size: 18, color: AppColor.paragraph),
-                ],
-              ),
             ),
-            SizedBox(width: 10,),
-            PopupMenuButton<ExecutionType>(
-              onSelected: _handleExecutionTypeChange, // 你需要定义这个回调
-              initialValue: _currentExecutionType,     // 你需要定义这个变量
-              itemBuilder: (context) => [
-                PopupMenuItem(value: ExecutionType.all, child: Text(L10n.of(context)!.all)),
-                PopupMenuItem(value: ExecutionType.online, child: Text(L10n.of(context)!.online)),
-                PopupMenuItem(value: ExecutionType.offline, child: Text(L10n.of(context)!.offline)),
-              ],
-              child: Row(
-                children: [
-                  Text(_currentExecutionType?.localizedName() ?? L10n.of(context)!.form, style: TextStyle(color: AppColor.paragraph, fontSize: 13)),
-                  Icon(Icons.filter_list, size: 18, color: AppColor.paragraph),
-                ],
-              ),
-            ),
-          ],)
+          ),
         ],
       ),
     );
@@ -324,29 +311,19 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
 
     _refreshController.refreshCompleted(resetFooterState: true);
   }
-  Future<void> _handleExecutionTypeChange(ExecutionType newType) async {
-    if (_currentExecutionType == newType) return;
-
-    setState(() {
-      _currentExecutionType = newType;
-      _page = 1;
-      _applicants.clear();
-    });
-
-    context.loaderOverlay.show();
-    await _fetch();
-    if (mounted) context.loaderOverlay.hide();
-
-    _refreshController.refreshCompleted(resetFooterState: true);
-  }
 
   void _showAssignConfirm(MysteryApplicant applicant) {
     if (applicant.partner.applyStatus == ApplyStatus.applying) {
       // GetIt.instance.get<Logger>().d('click');
       showConfirmDialog(context: context, title:  L10n.of(context)!.acceptCooperation, msg:  L10n.of(context)!.confirmCooperation, onConfirm: ()async{
-        final res = await MysteryOrderApi.acceptById(applicant.order.id);
-        if(mounted){
-          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=>PostMysteryScreen(tabIndex: 2)));
+        await MysteryOrderApi.acceptById(applicant.order.id);
+        if (mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (_) => PostMysteryScreen(tabIndex: 2),
+            ),
+                (route) => route.isFirst,
+          );
         }
       });
     }

@@ -44,7 +44,7 @@
   "processing": "进行中",
   "waitingPayment": "待收款",
   "orderTitleAlert": "最少5个字",
-  "createDeal": "建立任务",
+  "createDeal": "买别人时间",
   "required": "必填",
   "mapRange800": "用户要在您选的地点800米范围内才可申请",
   "addressNotFound": "找不到地址",
@@ -105,7 +105,6 @@
   "doer": "卖家",
   "name": "姓氏称谓",
   "phoneNumber": "电话号码",
-  "transactionNumber": "订单编号",
   "createdAt": "创建时间",
   "paymentNumber": "付款编号",
   "paymentMethod": "付款方式",
@@ -145,8 +144,6 @@
   "bad": "差评",
   "cancelApply": "取消申请",
   "currentlyNoRecord": "暂时没有任何记录",
-  "postDeal": "订单内容",
-  "doDeal": "订单内容",
   "marketTabAcceptTime": "卖自己时间",
   "marketTabBuyTime": "买别人时间",
   "personalInformation": "个人资料",
@@ -293,8 +290,7 @@
   "response": "回应",
   "waitFor": "等待",
   "noDetailResponse": "没有详细回应",
-  "postRatings": "发任务评级",
-  "doRatings": "接任务评级",
+  "orderRatings": "订单评级",
   "startTime": "开始时间",
   "dealerReview": "买家评价",
   "doerReview": "卖家评价",
@@ -335,8 +331,6 @@
   "favorite": "收藏",
   "favorited": "已收藏",
   "favoriteScreenTitle": "我的收藏",
-  "favoriteTabPassive": "买别人时间",
-  "favoriteTabActive": "卖自己时间",
   "refreshed": "已重新整理",
   "profile2": "我的",
   "mapRangeSearch": "任务起点800米范围内才能申请的任务",
@@ -369,6 +363,8 @@
   "keywordEmpty": "请输入关键字",
   "post": "发布",
   "paymentRecord": "交易记录",
+  "sellTimeOrder": "卖时间单",
+  "buyTimeOrder": "买时间单",
   "jieBAccountPartner": "接B户: {name}",
   "@jieBAccountPartner": {
     "placeholders": {
@@ -398,10 +394,7 @@
   "dealDeleted": "此任务已被删除",
   "publishedDeal": "发布中",
   "waitForRespond2": "等待回应...",
-  "dealStatus": "订单内容",
   "totalApplication": "申请者共有: {count}",
-  "dealer2": "买家",
-  "doer2": "卖家",
   "buyerInformationShort": "买家信息",
   "sellerInformationShort": "卖家信息",
   "paymentDetails": "款项资料",
@@ -464,6 +457,7 @@
   "phoneAuth": "手机号码验证",
   "pwdAuth": "原密码验证",
   "noReview": "尚未有评价",
+  "orderNotReviewedYet": "该订单未评价",
   "cancelSuccess": "成功取消合作",
   "contPublishOrClose": "请选择继续发布任务或关闭任务",
   "contPublish": "继续发布",
@@ -515,16 +509,14 @@
   "person": "人",
   "enterPrise": "企业",
   "welfare": "公益",
-  "mysteryList": "订单内容",
-  "dealList": "订单内容",
   "profileMineTabTimeSeller": "时间卖家",
   "profileMineTabTimeBuyer": "时间买家",
   "profileMineCardActiveOrders": "我的主动订单",
   "profileMineCardPassiveOrders": "我的被动订单",
   "profileMineCardPostedTasks": "我发布的任务",
   "profileMineCardInvitedExperts": "我邀请的达人",
-  "partnerTaPassiveOrders": "Ta的被动单",
-  "partnerTaPostedTasks": "Ta的主动单",
+  "partnerTaPassiveOrders": "Ta卖时间单",
+  "partnerTaPostedTasks": "Ta的买时间单",
   "takeMystery": "接盲盒",
   "hourlyWage": "时薪",
   "miniDuration": "最低时长",
@@ -611,18 +603,14 @@
     }
   },
   "participants": "参与人数",
-  "mysteryDetail": "订单资料",
   "pendingPayment": "待支付",
-  "mysteryNumber": "订单编号",
   "cvCenter": "邀请中心",
-  "buyTime2" : "买时间",
+  "buyTime2": "买时间",
   "takeTime": "卖时间",
   "buyService": "买服务",
-  "missionList": "订单内容",
-  "serviceList": "订单内容",
   "postService": "发服务/盲盒",
   "giveMystery": "出售时间盲盒(限发一个)",
-  "establishService": "建立服务",
+  "establishService": "卖自己时间",
   "establishMystery": "出售时间盲盒",
   "mystery": "盲盒",
   "artistVerify": "名人/艺人认证",
@@ -666,9 +654,8 @@
   "photoWithNumber": "照片 (最多{count}张)",
   "editMystery": "编辑盲盒",
   "buyService2": "买服务/盲盒",
-  "serviceDetail": "订单资料",
   "reward": "报酬",
-  "quote" : "开价",
+  "quote": "开价",
   "purchaseItems": "购买订单",
   "purchaseAmount": "购买金额",
   "purchaseDuration": "购买时长",
@@ -676,13 +663,11 @@
   "executionContent": "执行内容",
   "executionContentTip": "请简述您的需求",
   "chosePartner": "选择合作者",
-  "itemDetail": "订单资料",
   "acceptCooperation": "接收合作",
   "confirmCooperation": "确认合作开始",
   "toBePaid": "待买家支付",
   "form": "形式",
   "orderNumber": "订单编号",
-  "orderInfo": "订单内容",
   "serviceDuration": "时长",
   "serviceForm": "形式",
   "requireTip": "特殊要求 (选填)",
@@ -716,7 +701,6 @@
   "noApplicants": "未有申请者",
   "confirmAccept": "确认接受",
   "playExplain": "玩法说明",
-  "serviceTran": "被动订单",
   "mysteryTran": "被动订单",
   "dealTran": "任务订单",
   "membershipReg": "会员注册",
@@ -732,11 +716,10 @@
   "payFailedTip": "支付确认失败，请联系客服",
   "acceptCompleteTip": "对方已接受订单完成",
   "changeToPending": "任务状态已转为待评价",
-  "itemFinished": "订单完成",
   "rating": "评级",
   "applySuccessTip": "申请提交成功！等待审核",
   "applyFailedTip": "申请失败! 未知错误",
-  "itemRemoved" : "该订单已关闭",
+  "itemRemoved": "该订单已关闭",
   "loadFailed": "加载失败",
   "withdrawal": "提现",
   "reviewAccount": "审核账户",
@@ -807,7 +790,6 @@
   "bankCodeValid": "必须为3位数字",
   "branchCode": "分行代码",
   "branchCodeTip": "请输入3位分行代码",
-  "branchCodeValid": "必须为3位数字",
   "bankAccount": "银行户口号码",
   "bankAccountTip": "请输入银行户口号码",
   "bankAccountValid": "必须为7-12位数字",
@@ -816,8 +798,8 @@
   "submitData": "提交资料",
   "bankSelectTip": "请选择银行",
   "buildWithdraw": "建立提现",
-  "reviewYourData":"请在提交前仔细查看您的资料。",
-  "bankInfo":"银行信息",
+  "reviewYourData": "请在提交前仔细查看您的资料。",
+  "bankInfo": "银行信息",
   "settingReceive": "设置收款资料",
   "closeItem": "关闭订单",
   "closeItemTip": "关闭后该订单将不能再被申请，此操作不能被撤销。",
@@ -885,7 +867,6 @@
   "juryEscalationActionLabel": "申请陪审裁决",
   "juryPartyConsentActionTitle": "陪审团介入确认",
   "juryPartyConsentBadNotice": "无法载入请求资料，请返回通知列表重试。",
-  "juryPartyConsentAccept": "接受",
   "juryPartyConsentDecline": "不接受",
   "juryPartyConsentRequestedToast": "已向对方发起确认",
   "juryPartyConsentAcceptedNavigateHint": "陪审已开始",
@@ -924,7 +905,6 @@
   "juryVoteSubmit": "提交投票",
   "juryVoted": "您已投票",
   "juryWaitingVoteResult": "等待投票结果中",
-  "jurySectionTaskData": "订单资料",
   "juryTaskTitleLabel": "任务标题：",
   "juryTaskDescLabel": "任务描述：",
   "jurySectionCompletionHeading": "完成凭证",
@@ -1005,7 +985,6 @@
       }
     }
   },
-  "juryInviteAccept": "接受",
   "juryInviteDecline": "拒绝",
   "juryInviteBadNotice": "无法解析邀请信息",
   "juryInviteAlreadyResponded": "您已回复过此陪审邀请，无需再次操作。",
@@ -1020,16 +999,26 @@
   "juryPartyProgressRecruiting": "已接受陪审员：{accepted} / {target} · 待回复邀请：{pending}",
   "@juryPartyProgressRecruiting": {
     "placeholders": {
-      "accepted": {"type": "int"},
-      "target": {"type": "int"},
-      "pending": {"type": "int"}
+      "accepted": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
     }
   },
   "juryPartyProgressVoting": "已收投票：{votes} / {target}",
   "@juryPartyProgressVoting": {
     "placeholders": {
-      "votes": {"type": "int"},
-      "target": {"type": "int"}
+      "votes": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
     }
   },
   "juryRoleDealerShort": "发单方",
@@ -1038,8 +1027,12 @@
   "juryEvidenceTimelineLine": "{role} · {time}",
   "@juryEvidenceTimelineLine": {
     "placeholders": {
-      "role": {"type": "String"},
-      "time": {"type": "String"}
+      "role": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "juryEvidenceNoTimeline": "暂无协商记录。",
@@ -1089,24 +1082,40 @@
   "qualifiedMissionProgress": "{completed}/{requiredCount} 笔买卖时间订单 · 本周期剩余 {remaining}",
   "@qualifiedMissionProgress": {
     "placeholders": {
-      "completed": {"type": "int"},
-      "requiredCount": {"type": "int"},
-      "remaining": {"type": "String"}
+      "completed": {
+        "type": "int"
+      },
+      "requiredCount": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "qualifiedMissionCountdown": "剩余时间：{remaining}",
   "@qualifiedMissionCountdown": {
     "placeholders": {
-      "remaining": {"type": "String"}
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "qualifiedMissionPeriodBuySellLine": "倒数期内：买时间 {buyCompleted}/{buyRequired} | 卖时间 {sellCompleted}/{sellRequired}",
   "@qualifiedMissionPeriodBuySellLine": {
     "placeholders": {
-      "buyCompleted": {"type": "int"},
-      "buyRequired": {"type": "int"},
-      "sellCompleted": {"type": "int"},
-      "sellRequired": {"type": "int"}
+      "buyCompleted": {
+        "type": "int"
+      },
+      "buyRequired": {
+        "type": "int"
+      },
+      "sellCompleted": {
+        "type": "int"
+      },
+      "sellRequired": {
+        "type": "int"
+      }
     }
   },
   "qualifiedMissionActivateGuide": "激活说明",
@@ -1141,5 +1150,6 @@
   "selfiePrivacyTipHighlight": "睇一次",
   "selfiePrivacyTipPart2": "。用以核实订单本人身份，保障交易安全。",
   "toViewSelfie": "去看近照",
-  "withdrawNo": "提现编号"
+  "withdrawNo": "提现编号",
+  "orderContent": "订单内容"
 }

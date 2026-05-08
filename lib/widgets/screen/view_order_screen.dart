@@ -1252,7 +1252,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   );
                                 }
                               },
-                              text: L10n.of(context)!.dealer2,
+                              text: L10n.of(context)!.dealer,
                               child: Icon(
                                 Icons.person_outline,
                                 color: AppColor.primary,

@@ -40,7 +40,7 @@
   "processing": "Processing",
   "waitingPayment": "Payment",
   "orderTitleAlert": "At least 5 characters",
-  "createDeal": "Create Deal",
+  "createDeal": "Buy Others' Time",
   "required": "Required",
   "mapRange800": "Users must be within 800 meters of the location",
   "addressNotFound": "Address not found",
@@ -101,7 +101,6 @@
   "doer": "Seller",
   "name": "Name",
   "phoneNumber": "Phone Number",
-  "transactionNumber": "Order Number",
   "createdAt": "Created At",
   "paymentNumber": "Payment Number",
   "paymentMethod": "Payment Method",
@@ -141,8 +140,6 @@
   "bad": "Bad",
   "cancelApply": "Cancel Application",
   "currentlyNoRecord": "Currently No Record",
-  "postDeal": "Order content",
-  "doDeal": "Order content",
   "marketTabAcceptTime": "Sell your own time",
   "marketTabBuyTime": "Buy others' time",
   "personalInformation": "Personal Information",
@@ -292,8 +289,7 @@
   "response": "Response",
   "waitFor": "Wait for ",
   "noDetailResponse": "No Detail Response",
-  "postRatings": "Post Deal Ratings",
-  "doRatings": "Do Deal Ratings",
+  "orderRatings": "Order Ratings",
   "startTime": "Start Time",
   "dealerReview": "Buyer review",
   "doerReview": "Seller review",
@@ -328,8 +324,6 @@
   "favorite": "Favorite",
   "favorited": "Favorited",
   "favoriteScreenTitle": "My favorites",
-  "favoriteTabPassive": "Buy others' time",
-  "favoriteTabActive": "Sell your own time",
   "refreshed": "Refreshed",
   "profile2": "Profile",
   "mapRangeSearch": "You will have to be within the 800 meters of the location",
@@ -362,6 +356,8 @@
   "keywordEmpty": "Please enter a keyword",
   "post": "Post",
   "paymentRecord": "Payment Record",
+  "sellTimeOrder": "Sell time order",
+  "buyTimeOrder": "Buy time order",
   "jieBAccountPartner": "Jie-B account: {name}",
   "@jieBAccountPartner": {
     "placeholders": {
@@ -391,10 +387,7 @@
   "dealDeleted": "This deal is deleted",
   "publishedDeal": "Published",
   "waitForRespond2": "Waiting for response...",
-  "dealStatus": "Order content",
   "totalApplication": "{count, plural, =1 {Total: 1 application} other {Total: {count} applications}}",
-  "dealer2": "Buyer",
-  "doer2": "Seller",
   "buyerInformationShort": "Buyer info",
   "sellerInformationShort": "Seller info",
   "paymentDetails": "Payment Details",
@@ -457,6 +450,7 @@
   "phoneAuth": "Phone Number Authentication",
   "pwdAuth": "Password Authentication",
   "noReview": "No Review Yet",
+  "orderNotReviewedYet": "This order has not been reviewed yet",
   "cancelSuccess": "Sucessfully cancelled deal",
   "contPublishOrClose": "Please select to continue publishing or close the deal",
   "contPublish": "Continue Publishing",
@@ -508,8 +502,6 @@
   "person": "Person",
   "enterPrise": "EnterPrise",
   "welfare": "Public Welfare",
-  "mysteryList": "Order content",
-  "dealList": "Order content",
   "profileMineTabTimeSeller": "Time Seller",
   "profileMineTabTimeBuyer": "Time Buyer",
   "profileMineCardActiveOrders": "My active orders",
@@ -603,18 +595,14 @@
     }
   },
   "participants": "participants",
-  "mysteryDetail": "Order details",
   "pendingPayment": "Pending Payment",
-  "mysteryNumber": "Order Number",
   "cvCenter": "Invite Center",
-  "buyTime2" : "Buy Time",
+  "buyTime2": "Buy Time",
   "takeTime": "Sell Time",
   "buyService": "Buy service",
-  "missionList": "Order content",
-  "serviceList": "Order content",
   "postService": "Post Service/Mystery",
   "giveMystery": "Sell-time mystery box (limit: one)",
-  "establishService": "Establish Service",
+  "establishService": "Sell My Time",
   "establishMystery": "Sell time blind box",
   "mystery": "Mystery",
   "artistVerify": "Celebrity/Artist Verify",
@@ -658,9 +646,8 @@
   "photoWithNumber": "Photos (up to {count})",
   "editMystery": "Edit Mystery",
   "buyService2": "Buy Service/Mystery",
-  "serviceDetail": "Order details",
   "reward": "Reward",
-  "quote" : "Quote",
+  "quote": "Quote",
   "purchaseItems": "Purchase orders",
   "purchaseAmount": "Purchase Amount",
   "purchaseDuration": "Purchase duration",
@@ -668,13 +655,11 @@
   "executionContent": "Execution Content",
   "executionContentTip": "Please briefly describe your needs",
   "chosePartner": "Chose Partner",
-  "itemDetail": "Order details",
   "acceptCooperation": "Accept cooperation",
   "confirmCooperation": "Confirm Cooperation",
   "toBePaid": "To Be Paid",
   "form": "From",
   "orderNumber": "Order Number",
-  "orderInfo": "Order content",
   "serviceDuration": "Service Duration",
   "serviceForm": "Form",
   "requireTip": "Special Requirements (Optional)",
@@ -700,7 +685,7 @@
   "minParticipantsTip": "At least {count} people participated",
   "maxParticipantsTip": "Up to {count} people participated",
   "limitParticipantsHelper": "Limit: 1-{count} people",
-  "limitDurationHelper":  "Limit: minimum {count} hours",
+  "limitDurationHelper": "Limit: minimum {count} hours",
   "priceDesc": "Price (high to low)",
   "priceAsc": "Price (low to high)",
   "durationDesc": "Duration (high to low)",
@@ -708,7 +693,6 @@
   "noApplicants": "No Applicants",
   "confirmAccept": "Confirm Accept",
   "playExplain": "Play Explain",
-  "serviceTran": "Passive order",
   "mysteryTran": "Passive order",
   "dealTran": "Task order",
   "membershipReg": "Membership registration",
@@ -723,11 +707,10 @@
   "payFailedTip": "Payment confirmation failed, please contact customer service",
   "acceptCompleteTip": "The other party has accepted order completion.",
   "changeToPending": "The task status has changed to Pending Evaluation",
-  "itemFinished": "Order completed",
   "rating": "Rating",
   "applySuccessTip": "Application submitted successfully! Waiting for review",
   "applyFailedTip": "Application failed! Unknown error",
-  "itemRemoved" : "This order has been closed",
+  "itemRemoved": "This order has been closed",
   "loadFailed": "Load Failed",
   "withdrawal": "Withdrawal",
   "completedOrder": "Order Finished",
@@ -736,10 +719,10 @@
   "accountBannedTip": "Your account has been blocked, details below. If you have any questions, please contact customer service. ",
   "accountBannedTip2": "Your account has been disabled, details are as follows:",
   "known": "Known",
-  "cancellationSuccess":  "Successful cancellation",
+  "cancellationSuccess": "Successful cancellation",
   "deleteItem": "Delete order",
   "sureDeleteItem": "Are you sure you want to delete this order? This action cannot be reversed.",
-  "dealerNoRespondTip2": "If you do not respond after the timeout, the system will automatically confirm the completion of the order." ,
+  "dealerNoRespondTip2": "If you do not respond after the timeout, the system will automatically confirm the completion of the order.",
   "doerNoRespondTip2": "If you do not respond after the timeout, the system will automatically confirm that the order failed.",
   "dealerWaitingRespondTip2": "Please wait patiently for the seller to respond; if the seller does not respond after the timeout, the system will automatically confirm the order failure.",
   "doerWaitingRespondTip2": "Please wait patiently for the buyer to respond, if the buyer does not respond after the timeout, the system will automatically confirm the order completion.",
@@ -806,7 +789,6 @@
   "bankCodeValid": "must be 3 digits",
   "branchCode": "branch code",
   "branchCodeTip": "Please enter the 3-digit branch code",
-  "branchCodeValid": "must be 3 digits",
   "bankAccount": "bank account number",
   "bankAccountTip": "Please enter your bank account number",
   "bankAccountValid": "must be 7-12 digits",
@@ -821,7 +803,7 @@
   "closeItem": "Close order",
   "closeItemTip": "Once the order is closed it can no longer be applied. \nThis action cannot be undone.",
   "itemInactive": "This order is inactive or has been removed.",
-  "auditingTip":  "During the data review, please wait patiently...",
+  "auditingTip": "During the data review, please wait patiently...",
   "returnEdit": "return Edit",
   "aboutJBJ": "About JBJ",
   "asked": "Asked",
@@ -836,7 +818,7 @@
   "pendingVerification": "Pending Audit",
   "showActualAge": "show actual age",
   "showRangeAge": "Show age range",
-  "cannotModifyTip": "You have passed real-name authentication and cannot modify this information." ,
+  "cannotModifyTip": "You have passed real-name authentication and cannot modify this information.",
   "settingBank": "Receiving account",
   "verifyUser": "authenticate identity",
   "cannotVerifyBank": "Unable to verify bank information",
@@ -850,7 +832,7 @@
   "rejectedTip": "The review failed, please fill it in",
   "rejectedTip2": "Failed: {rejectReason}",
   "selfieTip": "Personal Recent Photos Usage Description",
-  "selfieTip2": "The photo is only used for transactions that require offline meetings, and will not be made public for both parties to verify their identities when meeting." ,
+  "selfieTip2": "The photo is only used for transactions that require offline meetings, and will not be made public for both parties to verify their identities when meeting.",
   "selfieTip3": "Ensure the safety of both parties: such as face-to-face transactions, door-to-door service, etc., if the appearance does not match, please be vigilant or terminate the transaction.",
   "selectDob": "select date of birth",
   "dateOfBirth": "date of birth",
@@ -884,7 +866,6 @@
   "juryEscalationActionLabel": "Request jury ruling",
   "juryPartyConsentActionTitle": "Jury involvement confirmation",
   "juryPartyConsentBadNotice": "Cannot load request data. Try again from notifications.",
-  "juryPartyConsentAccept": "Accept",
   "juryPartyConsentDecline": "Decline",
   "juryPartyConsentRequestedToast": "The other party will be asked to confirm whether they accept jury involvement. ",
   "juryPartyConsentAcceptedNavigateHint": "The jury process has started. ",
@@ -929,7 +910,6 @@
   "juryVoteSubmit": "Submit vote",
   "juryVoted": "You have voted",
   "juryWaitingVoteResult": "Waiting for voting results",
-  "jurySectionTaskData": "Order details",
   "juryTaskTitleLabel": "Title:",
   "juryTaskDescLabel": "Description:",
   "jurySectionCompletionHeading": "Completion proof",
@@ -1010,7 +990,6 @@
       }
     }
   },
-  "juryInviteAccept": "Accept",
   "juryInviteDecline": "Decline",
   "juryInviteBadNotice": "Invalid invitation data",
   "juryInviteAlreadyResponded": "You have already responded to this jury invitation.",
@@ -1025,16 +1004,26 @@
   "juryPartyProgressRecruiting": "Jurors on board: {accepted} / {target} · Pending invitations: {pending}",
   "@juryPartyProgressRecruiting": {
     "placeholders": {
-      "accepted": {"type": "int"},
-      "target": {"type": "int"},
-      "pending": {"type": "int"}
+      "accepted": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
     }
   },
   "juryPartyProgressVoting": "Votes received: {votes} / {target}",
   "@juryPartyProgressVoting": {
     "placeholders": {
-      "votes": {"type": "int"},
-      "target": {"type": "int"}
+      "votes": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
     }
   },
   "juryRoleDealerShort": "Publisher",
@@ -1043,20 +1032,24 @@
   "juryEvidenceTimelineLine": "{role} · {time}",
   "@juryEvidenceTimelineLine": {
     "placeholders": {
-      "role": {"type": "String"},
-      "time": {"type": "String"}
+      "role": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "juryEvidenceNoTimeline": "No negotiation entries on file.",
   "juryEvidenceNoCompletionExtras": "No completion photos or remarks on file.",
   "meetingTip": "If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party's recent photos and verification code for both parties to verify their identities. ",
-  "meetingCancelTip": "There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed." ,
+  "meetingCancelTip": "There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.",
   "setMeetingTime": "Set meeting time",
   "waitMeeting": "wait for the buyer to set the meeting time",
   "completeVerify": "complete verification",
   "completedVerify": "Completed certification",
   "cancelMeeting": "cancel appointment",
-  "cancelMeetingTip": "Are you sure you want to cancel this meeting?" ,
+  "cancelMeetingTip": "Are you sure you want to cancel this meeting?",
   "cancelledMeeting": "This appointment has been canceled",
   "leftTime": "{time} time left",
   "leftModify": "{time} modifications left after committing",
@@ -1094,24 +1087,40 @@
   "qualifiedMissionProgress": "{completed}/{requiredCount} buy/sell time orders · {remaining} left this cycle",
   "@qualifiedMissionProgress": {
     "placeholders": {
-      "completed": {"type": "int"},
-      "requiredCount": {"type": "int"},
-      "remaining": {"type": "String"}
+      "completed": {
+        "type": "int"
+      },
+      "requiredCount": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "qualifiedMissionCountdown": "Remaining time: {remaining}",
   "@qualifiedMissionCountdown": {
     "placeholders": {
-      "remaining": {"type": "String"}
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "qualifiedMissionPeriodBuySellLine": "Within period: Buy time {buyCompleted}/{buyRequired} | Sell time {sellCompleted}/{sellRequired}",
   "@qualifiedMissionPeriodBuySellLine": {
     "placeholders": {
-      "buyCompleted": {"type": "int"},
-      "buyRequired": {"type": "int"},
-      "sellCompleted": {"type": "int"},
-      "sellRequired": {"type": "int"}
+      "buyCompleted": {
+        "type": "int"
+      },
+      "buyRequired": {
+        "type": "int"
+      },
+      "sellCompleted": {
+        "type": "int"
+      },
+      "sellRequired": {
+        "type": "int"
+      }
     }
   },
   "qualifiedMissionActivateGuide": "Activation guide",
@@ -1133,34 +1142,54 @@
   "@homeAnnouncementCountdownDhms": {
     "description": "Home announcement bar countdown when days > 0; hours/minutes/seconds are zero-padded.",
     "placeholders": {
-      "days": {"type": "String"},
-      "hours": {"type": "String"},
-      "minutes": {"type": "String"},
-      "seconds": {"type": "String"}
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
   "homeAnnouncementCountdownHms": "{hours}:{minutes}:{seconds}",
   "@homeAnnouncementCountdownHms": {
     "description": "Countdown same calendar day, hours > 0.",
     "placeholders": {
-      "hours": {"type": "String"},
-      "minutes": {"type": "String"},
-      "seconds": {"type": "String"}
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
   "homeAnnouncementCountdownMs": "{minutes}:{seconds}",
   "@homeAnnouncementCountdownMs": {
     "description": "Countdown under one hour.",
     "placeholders": {
-      "minutes": {"type": "String"},
-      "seconds": {"type": "String"}
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
   "homeAnnouncementCountdownS": "{seconds}s",
   "@homeAnnouncementCountdownS": {
     "description": "Countdown under one minute.",
     "placeholders": {
-      "seconds": {"type": "String"}
+      "seconds": {
+        "type": "String"
+      }
     }
   },
   "myWalletInfo": "My Wallet Info",
@@ -1176,5 +1205,6 @@
   "selfiePrivacyTipHighlight": "is only allowed once",
   "selfiePrivacyTipPart2": ". It is used to verify the identity of the order holder and ensure transaction security.",
   "toViewSelfie": "To View Selfie",
-  "withdrawNo": "Withdraw No"
+  "withdrawNo": "Withdraw No",
+  "orderContent": "Order content"
 }

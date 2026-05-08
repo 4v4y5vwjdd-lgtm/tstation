@@ -100,7 +100,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
           },
         ),
         title: Text(
-          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -124,7 +124,7 @@ class _CancelDealScreenState extends State<CancelDealScreen> {
                             Row(
                               children: [
                                 Text(
-                                  '${L10n.of(context)!.transactionNumber}: ',
+                                  '${L10n.of(context)!.orderNumber}: ',
                                   style: TextStyle(
                                     color: AppColor.title,
                                     fontSize: 14,

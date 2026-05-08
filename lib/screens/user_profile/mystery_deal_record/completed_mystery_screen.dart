@@ -85,12 +85,12 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
           },
         ),
         title: Text(
-          widget.doRecord ? L10n.of(context)!.doDeal : L10n.of(context)!.postDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
         actions: [
-          if(_conversation != null)
+          if (_conversation != null)
             IconButton(
               icon: const Icon(Icons.chat_bubble_outline),
               onPressed: () async{
@@ -107,7 +107,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
             child: Column(
               children: [
                 LayoutBox(
-                  title: L10n.of(context)!.itemFinished,
+                  title: L10n.of(context)!.completedDeal,
                   subtitle: localTimezone(widget.review?.createTime) ?? '',
                   child: widget.review?.rating == null || !(widget.review?.published ?? false)
                       ? Padding(
@@ -342,7 +342,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                  title: L10n.of(context)!.dealDetail,
                   child: Column(
                     children: [
                       if (user.id == widget.order.owner?.id || user.id == widget.order.applicant?.id)
@@ -485,7 +485,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                           ),
                         ),
                       MysteryOrderDetailCard(order: widget.order, isPublisher: widget.order.owner?.id == user.id),
-                      if(_conversation != null)...[
+                      if (_conversation != null)...[
                         const SizedBox(height: 10),
 
                         Padding(padding: EdgeInsets.symmetric(horizontal: 20),

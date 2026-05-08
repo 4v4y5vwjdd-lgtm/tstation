@@ -273,7 +273,7 @@ class _ReportScreenState extends State<ReportScreen> {
                           disableDate: true,
                         ),
                       ) : LayoutBox(
-                  title: widget.mystery!.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                  title: L10n.of(context)!.dealDetail,
                   child: MysteryDealRecord(
                     deal: widget.mystery!,
                     showBorder: false,

@@ -126,7 +126,7 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
           },
         ),
         title: Text(
-          widget.isPost ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
