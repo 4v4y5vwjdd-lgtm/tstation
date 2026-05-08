@@ -1163,5 +1163,13 @@
       "seconds": {"type": "String"}
     }
   },
-  "myWalletInfo": "My Wallet Info"
+  "myWalletInfo": "My Wallet Info",
+  "transTime": "transaction time",
+  "transType": "transaction type",
+  "transDetail": "transaction details",
+  "taxFee": "tax",
+  "withdrawAmount": "Withdrawal Amount",
+  "finalReceivedAmount": "Estimated Amount",
+  "withdrawSummary": "Withdraw Summary",
+  "transStatus": "Transaction Status"
 }

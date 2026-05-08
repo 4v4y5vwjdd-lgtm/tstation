@@ -1128,5 +1128,13 @@
   "homeAnnouncementCountdownHms": "{hours}时{minutes}分{seconds}秒",
   "homeAnnouncementCountdownMs": "{minutes}分{seconds}秒",
   "homeAnnouncementCountdownS": "{seconds}秒",
-  "myWalletInfo": "我的收款户口"
+  "myWalletInfo": "我的收款户口",
+  "transTime": "交易时间",
+  "transType": "交易类型",
+  "transDetail": "交易详情",
+  "taxFee": "税费",
+  "withdrawAmount": "交易金额",
+  "finalReceivedAmount": "预计到账金额",
+  "withdrawSummary": "交易总结",
+  "transStatus": "交易状态"
 }

@@ -14,6 +14,7 @@ import '../../models/meeting_schedule_data.dart';
 import '../../models/order.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/order/apis/mystery_order_api.dart';
+import '../../services/api.dart';
 import '../../styles/color.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
@@ -53,8 +54,8 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   bool _isVerified = false;
   Timer? _meetingTimer;
   Timer? _lockCheckTimer;
-  bool _isProtectionReady = false; // 默认为 false，保护未生效前不展示图片
-
+  Future<String?>? _selfieFuture;
+  bool _isSelfieLoading = false; // 按钮加载状态
   @override
   void initState() {
     super.initState();
@@ -80,17 +81,13 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
   // --- 逻辑处理 ---
 
-  void _preventScreenshotOn() async {
-    if (_isProtectionReady) return;
+  Future<void> _preventScreenshotOn() async {
     if (Platform.isAndroid) {
-      await ScreenProtector.protectDataLeakageOn();
-    } else if (Platform.isIOS) {
       await ScreenProtector.preventScreenshotOn();
-    }
-    if (mounted) {
-      setState(() {
-        _isProtectionReady = true;
-      });
+      // await ScreenProtector.protectDataLeakageOn();
+    } else if (Platform.isIOS) {
+      await ScreenProtector.protectDataLeakageWithBlur();
+      await ScreenProtector.preventScreenshotOn();
     }
   }
 
@@ -99,11 +96,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
       await ScreenProtector.protectDataLeakageOff();
     } else if (Platform.isIOS) {
       await ScreenProtector.preventScreenshotOff();
-    }
-    if (mounted) {
-      setState(() {
-        _isProtectionReady = false;
-      });
+      await ScreenProtector.protectDataLeakageWithBlurOff();
     }
   }
 
@@ -130,11 +123,6 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
         }
       });
       _initMeetingTimer();
-      if (_meetingSchedule?.partnerSelfie != null) {
-        _preventScreenshotOn();
-      } else {
-        _preventScreenshotOff();
-      }
       widget.onStatusChanged?.call(_meetingSchedule);
     }
   }
@@ -261,12 +249,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
             _meetingSchedule!.verifyCode = '$myPart $input';
           } else {
             final myPart = _meetingSchedule!.verifyCode.substring(5, 9);
-
-
             _meetingSchedule!.verifyCode = '$input $myPart';
-          }
-          if (_meetingSchedule?.partnerSelfie != null) {
-            _preventScreenshotOn();
           }
           _initMeetingTimer();
           widget.onStatusChanged?.call(_meetingSchedule);
@@ -285,11 +268,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     }
   }
 
-  bool get isShowConfirmed {
-    if (_meetingSchedule == null) return false;
-    return (_meetingSchedule!.confirmAt != null &&
-        _meetingSchedule!.partnerSelfie != null);
-  }
+
 
   // --- UI 构建 ---
 
@@ -518,7 +497,7 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
             ],
           ),
         ),
-        if (_meetingSchedule!.partnerSelfie != null) ...[
+        if (_shouldShowViewButton) ...[
           const SizedBox(height: 12),
           // 添加提示文字
           Row(
@@ -533,31 +512,58 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
             ],
           ),
           const SizedBox(height: 8),
-          _isProtectionReady
-              ? ZoomablePreviewImage(
-                  imageUrl: _meetingSchedule!.partnerSelfie!,
-                  height: 180,
-                  width: double.infinity)
-              : Container(
-                  // 保护开启前的占位，此时即使截屏也只能截到这个 Loading
-                  height: 180,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _isSelfieLoading ? null : _handleLoadSelfie,
+              icon: _isSelfieLoading
+                  ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColor.url))
+                  : const Icon(Icons.face_retouching_natural),
+              label: Text(_isSelfieLoading ? 'Loading...' : L10n.of(context)!.selfie),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColor.url,
+                side: BorderSide(color: AppColor.url),
+              ),
+            ),
+          )
+        ],
+        if (_selfieFuture != null) ...[
+          const SizedBox(height: 12),
+          // 添加提示文字
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.info_outline, size: 14, color: AppColor.paragraph),
+              const SizedBox(width: 4),
+              Text(
+                L10n.of(context)!.partnerSelfieTip,
+                style: TextStyle(fontSize: 12, color: AppColor.paragraph),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FutureBuilder<String?>(
+            future: _selfieFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return _buildPhotoPlaceholder(const CircularProgressIndicator(strokeWidth: 2));
+              }
+              if (snapshot.hasError || snapshot.data == null) {
+                return _buildPhotoPlaceholder(const Icon(Icons.broken_image, color: Colors.grey));
+              }
+
+              return Column(
+                children: [
+                  ZoomablePreviewImage(
+                    imageUrl: snapshot.data!,
+                    height: 180,
+                    width: double.infinity,
+                    onDisplayed: (){MeetingScheduleData.markSelfieViewed(scheduleType: widget.scheduleType, scheduleId: widget.orderId);},
                   ),
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CircularProgressIndicator(strokeWidth: 2),
-                    ],
-                  ),
-                ),
-          /* ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: appImage(_meetingSchedule!.partnerSelfie!,
-                height: 180, width: double.infinity, fit: BoxFit.cover),
-          ),*/
+                ],
+              );
+            },
+          ),
         ]
       ],
     );
@@ -572,6 +578,17 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
       child: Text(text,
           style: TextStyle(
               color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+    );
+  }
+  Widget _buildPhotoPlaceholder(Widget child) {
+    return Container(
+      height: 180,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColor.paragraph,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Center(child: child),
     );
   }
 
@@ -778,6 +795,28 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     );
   }
 
+  Future<void> _handleLoadSelfie() async {
+    setState(() => _isSelfieLoading = true);
+
+    try {
+      await _preventScreenshotOn();
+      final String? url = await _fetchPartnerSelfieApi();
+      _logger.e(url);
+      if (url != null && url.isNotEmpty) {
+        setState(() {
+          _selfieFuture = Future.value(url);
+        });
+
+
+      } else {
+      }
+    } catch (e) {
+      if(mounted) AppToast.alert(L10n.of(context)!.unknownError);
+    } finally {
+      if (mounted) setState(() => _isSelfieLoading = false);
+    }
+  }
+
   Future<void> _submitMeetingTime(DateTime selectedTime) async {
     context.loaderOverlay.show();
     try {
@@ -823,6 +862,23 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
     }
   }
 
+  Future<String?> _fetchPartnerSelfieApi()async{
+    var queries = {
+      'schedule_type': widget.scheduleType,
+      'schedule_id': widget.orderId.toString(),
+    };
+    try{
+      final res = await Api().get(path: 'api/meeting/selfie', queries: queries);
+      if(res?.success ?? false){
+        _logger.e(res);
+        return res!.data!['partner_selfie'];
+      }
+    }catch(e){
+      _logger.e(e);
+    }
+    return null;
+  }
+
   int get _maxModifyCount =>
       int.tryParse(
           Global.settings['meeting_max_modify_count']?.toString() ?? '') ??
@@ -831,4 +887,12 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   int get _lockMins =>
       int.tryParse(Global.settings['meetup_lock_time']?.toString() ?? '') ??
       180;
+
+  bool get _shouldShowViewButton {
+    if (_meetingSchedule == null) return false;
+
+    return _meetingSchedule!.confirmAt != null &&
+        _meetingSchedule!.viewedPartnerSelfie == null &&
+        _selfieFuture == null;
+  }
 }

@@ -3317,7 +3317,16 @@ class UserProfileScreenState extends State<UserProfileScreen>
       return;
     }else if(_user.kyc != UserVerifyStatus.confirmed){
       if(_user.kyc == UserVerifyStatus.pending){
-        pushScreen(context, IdentityVerifyScreen());
+        context.loaderOverlay.show();
+        try{
+          final model  = await IdentityVerifyModel.getLasterModel();
+          if(!mounted)return;
+          context.loaderOverlay.hide();
+          if(model == null)return;
+          pushScreen(context, BankVerifyScreen(accountHolderName: model.idName,));
+        }finally{
+
+        }
         return;
       }else{
         context.loaderOverlay.show();

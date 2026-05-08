@@ -7,7 +7,6 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:screen_protector/screen_protector.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/meeting_status.dart';
@@ -572,7 +571,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
 
   Widget _buildBottomStickyBar() {
     bool needsSchedule =  _isVerify || _isTimeout;
-
+    getIt.get<Logger>().d('needSchedule: $needsSchedule, verify: $_isVerify');
     String leftBtnText = ((_isTimeout && widget.isOwner) || (doerFinish && widget.isOwner)) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
     // 锁定但未超时
     VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout) || (!widget.isOwner&&doerFinish)) ? null : _handleCancelOrder;
@@ -602,7 +601,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
             ? null
             : () async=> await _meetupKey.currentState?.handleCancel(false);
       }
-    } else {
+    }
+    else {
       // 已验证
       rightBtnText = widget.isOwner ? L10n.of(context)!.done : doerFinish ? L10n.of(context)!.remindConfirm :L10n.of(context)!.completeDeal;
 
@@ -648,7 +648,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
           ),
           child: Row(
             children: [
-              if(widget.isOwner || !doerFinish)...[
+              if((widget.isOwner || !doerFinish) && _meetingSchedule?.confirmAt == null)...[
                 Expanded(
                   flex: 2,
                   child: CustomDealButton(

@@ -10,6 +10,7 @@ class ZoomablePreviewImage extends StatelessWidget {
   final double borderRadius;
   final BoxFit fit;
   final bool protectScreenOnPreview;
+  final VoidCallback? onDisplayed;
 
   const ZoomablePreviewImage({
     super.key,
@@ -19,6 +20,7 @@ class ZoomablePreviewImage extends StatelessWidget {
     this.borderRadius = 8,
     this.fit = BoxFit.cover,
     this.protectScreenOnPreview = true,
+    this.onDisplayed
   });
 
   @override
@@ -32,6 +34,12 @@ class ZoomablePreviewImage extends StatelessWidget {
           height: height,
           width: width,
           fit: fit,
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+            if (frame != null) {
+              onDisplayed?.call();
+            }
+            return child;
+          }
         ),
       ),
     );

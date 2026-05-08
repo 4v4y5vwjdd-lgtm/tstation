@@ -5879,6 +5879,54 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'My Wallet Info'**
   String get myWalletInfo;
+
+  /// No description provided for @transTime.
+  ///
+  /// In en, this message translates to:
+  /// **'transaction time'**
+  String get transTime;
+
+  /// No description provided for @transType.
+  ///
+  /// In en, this message translates to:
+  /// **'transaction type'**
+  String get transType;
+
+  /// No description provided for @transDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'transaction details'**
+  String get transDetail;
+
+  /// No description provided for @taxFee.
+  ///
+  /// In en, this message translates to:
+  /// **'tax'**
+  String get taxFee;
+
+  /// No description provided for @withdrawAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal Amount'**
+  String get withdrawAmount;
+
+  /// No description provided for @finalReceivedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Amount'**
+  String get finalReceivedAmount;
+
+  /// No description provided for @withdrawSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw Summary'**
+  String get withdrawSummary;
+
+  /// No description provided for @transStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Status'**
+  String get transStatus;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

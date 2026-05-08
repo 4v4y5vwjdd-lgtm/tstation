@@ -3090,4 +3090,28 @@ class L10nEn extends L10n {
 
   @override
   String get myWalletInfo => 'My Wallet Info';
+
+  @override
+  String get transTime => 'transaction time';
+
+  @override
+  String get transType => 'transaction type';
+
+  @override
+  String get transDetail => 'transaction details';
+
+  @override
+  String get taxFee => 'tax';
+
+  @override
+  String get withdrawAmount => 'Withdrawal Amount';
+
+  @override
+  String get finalReceivedAmount => 'Estimated Amount';
+
+  @override
+  String get withdrawSummary => 'Withdraw Summary';
+
+  @override
+  String get transStatus => 'Transaction Status';
 }

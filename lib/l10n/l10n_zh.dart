@@ -3059,6 +3059,30 @@ class L10nZh extends L10n {
 
   @override
   String get myWalletInfo => '我的收款户口';
+
+  @override
+  String get transTime => '交易时间';
+
+  @override
+  String get transType => '交易类型';
+
+  @override
+  String get transDetail => '交易详情';
+
+  @override
+  String get taxFee => '税费';
+
+  @override
+  String get withdrawAmount => '交易金额';
+
+  @override
+  String get finalReceivedAmount => '预计到账金额';
+
+  @override
+  String get withdrawSummary => '交易总结';
+
+  @override
+  String get transStatus => '交易状态';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6092,7 +6116,7 @@ class L10nZhHk extends L10nZh {
   String get afterAddTo => '後加至';
 
   @override
-  String get gift => '驿站礼物';
+  String get gift => '驛站禮物';
 
   @override
   String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
@@ -6116,4 +6140,28 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get myWalletInfo => '我的收款戶口';
+
+  @override
+  String get transTime => '交易時間';
+
+  @override
+  String get transType => '交易類型';
+
+  @override
+  String get transDetail => '交易詳情';
+
+  @override
+  String get taxFee => '税費';
+
+  @override
+  String get withdrawAmount => '交易金額';
+
+  @override
+  String get finalReceivedAmount => '預計到賬金額';
+
+  @override
+  String get withdrawSummary => '交易總結';
+
+  @override
+  String get transStatus => '交易狀態';
 }

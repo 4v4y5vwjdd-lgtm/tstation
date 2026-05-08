@@ -75,17 +75,11 @@ String? localTimezone(DateTime? time) {
 
 /// Make it so that the `timeago` package can correctly recognize the current timestamp as a UTC time
 DateTime toUtc(String time) {
-  // DateTime dateTime = DateTime.parse(time);
-  //
-  // DateTime utcDateTime = DateTime.utc(
-  //   dateTime.year,
-  //   dateTime.month,
-  //   dateTime.day,
-  //   dateTime.hour,
-  //   dateTime.minute,
-  //   dateTime.second,
-  // );
-  // return utcDateTime;
+  return toLocale(time);
+}
+
+DateTime? tryToUtc(String? time){
+  if(time == null) return null;
   return toLocale(time);
 }
 

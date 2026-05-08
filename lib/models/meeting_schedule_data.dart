@@ -1,4 +1,5 @@
 import 'package:logger/logger.dart';
+import 'package:path/path.dart';
 
 import '../enums/meeting_status.dart';
 import '../screens/authentication/authentication_screen.dart';
@@ -13,7 +14,7 @@ class MeetingScheduleData {
   final int modificationCount;
   final DateTime meetingTime;
   String verifyCode;
-  final String? partnerSelfie;
+  final DateTime? viewedPartnerSelfie; // 是否已看过个人近照
   final DateTime? confirmAt;
   final MeetingStatus status;
   final bool isLocked;
@@ -37,10 +38,9 @@ class MeetingScheduleData {
     required this.doerCancelMax,
     required this.userId,
     required this.doerId,
-    this.partnerSelfie,
     this.confirmAt,
     this.cancelBy,
-
+    this.viewedPartnerSelfie,
   });
 
   factory MeetingScheduleData.fromJson(Map<String, dynamic> json) {
@@ -50,7 +50,6 @@ class MeetingScheduleData {
       modificationCount: json['modification_count'],
       meetingTime: toUtc(json['meeting_time']),
       verifyCode: json['verify_code'],
-      partnerSelfie: json['partner_selfie'],
       confirmAt: json['confirmed_at'] != null ? toUtc(json['confirmed_at']) : null,
       status: MeetingStatusX.fromString(json['status']),
       isLocked: json['is_locked'] ?? false,
@@ -59,7 +58,8 @@ class MeetingScheduleData {
       doerCancelMax: json['doer_cancel_max'],
       cancelBy: json['cancel_by'],
       userId: json['user_id'],
-      doerId: json['doer_id']
+      doerId: json['doer_id'],
+      viewedPartnerSelfie: tryToUtc(json['viewed_partner_selfie'])
     );
   }
 

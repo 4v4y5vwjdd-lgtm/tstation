@@ -502,7 +502,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   }
   Widget _buildBottomStickyBar() {
     bool needsSchedule =  _isVerify || _isTimeout;
-
     String leftBtnText = (_isTimeout && widget.isApplicant) || (doerFinish && widget.isApplicant) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
     // 锁定但未超时
     VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout)|| (doerFinish && !widget.isApplicant)) ? null : _handleCancelOrder;
@@ -578,7 +577,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           ),
           child: Row(
             children: [
-              if(widget.isApplicant ||!doerFinish)...[
+              if((widget.isApplicant ||!doerFinish) && _meetingSchedule?.confirmAt == null)...[
                 Expanded(
                   flex: 2,
                   child: CustomDealButton(
@@ -721,6 +720,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   bool get _isVerify {
     if(_meetingSchedule == null) return true;
+    if (_meetingSchedule!.status == MeetingStatus.cancelled) return true;
     return _meetingSchedule!.confirmAt != null;
   }
 
