@@ -1171,5 +1171,10 @@
   "withdrawAmount": "Withdrawal Amount",
   "finalReceivedAmount": "Estimated Amount",
   "withdrawSummary": "Withdraw Summary",
-  "transStatus": "Transaction Status"
+  "transStatus": "Transaction Status",
+  "selfiePrivacyTipPart1": "Based on privacy protection, viewing the partner's selfie ",
+  "selfiePrivacyTipHighlight": "is only allowed once",
+  "selfiePrivacyTipPart2": ". It is used to verify the identity of the order holder and ensure transaction security.",
+  "toViewSelfie": "To View Selfie",
+  "withdrawNo": "Withdraw No"
 }

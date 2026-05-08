@@ -21,6 +21,7 @@ import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/order_route_helper.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
@@ -205,18 +206,18 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
       // 有新的接单者
         _pushPage(PostMysteryScreen(tabIndex: 1));
         break;
-      case 2:
+      /*case 2:
       // 选中待支付
-        _pushPage(DoMysteryScreen(tabIndex: 1));
+        _pushPage(DoMysteryScreen(tabIndex: 1));*/
         break;
-      case 3:
+      /*case 3:
       // 任务完成待确认
         _pushPage(DoMysteryScreen(tabIndex: 2));
         break;
       case 4:
       // 任务完成待评价
         _pushPage(PostMysteryScreen(tabIndex: 3));
-        break;
+        break;*/
       case 5:
         final isOwner = order!.applicantId == user.id;
         final page = isOwner ? PostMysteryScreen(tabIndex: 3) : DoMysteryScreen(tabIndex: 3);
@@ -270,7 +271,9 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
 
       case 16:
         break;
-
+      default:
+        OrderRouteHelper.navigatorByStatus(orderId: order.id);
+        break;
     }
     widget.onRead?.call(
       order != null

@@ -3114,4 +3114,19 @@ class L10nEn extends L10n {
 
   @override
   String get transStatus => 'Transaction Status';
+
+  @override
+  String get selfiePrivacyTipPart1 => 'Based on privacy protection, viewing the partner\'s selfie ';
+
+  @override
+  String get selfiePrivacyTipHighlight => 'is only allowed once';
+
+  @override
+  String get selfiePrivacyTipPart2 => '. It is used to verify the identity of the order holder and ensure transaction security.';
+
+  @override
+  String get toViewSelfie => 'To View Selfie';
+
+  @override
+  String get withdrawNo => 'Withdraw No';
 }

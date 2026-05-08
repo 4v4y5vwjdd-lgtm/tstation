@@ -847,7 +847,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     }
     else if(status == MysteryOrderStatus.debatable){
       try{
-
         final res = await Future.wait([
           MysteryDebateApi.getDebate(orderId: newOrder.id),
           MysteryApi.getDealById(id: newOrder.mysteryId),

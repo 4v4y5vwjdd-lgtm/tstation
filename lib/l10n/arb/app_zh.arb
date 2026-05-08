@@ -1129,12 +1129,17 @@
   "homeAnnouncementCountdownMs": "{minutes}分{seconds}秒",
   "homeAnnouncementCountdownS": "{seconds}秒",
   "myWalletInfo": "我的收款户口",
-  "transTime": "交易时间",
+  "transTime": "提现申请",
   "transType": "交易类型",
-  "transDetail": "交易详情",
+  "transDetail": "提现详情",
   "taxFee": "税费",
-  "withdrawAmount": "交易金额",
-  "finalReceivedAmount": "预计到账金额",
+  "withdrawAmount": "提现金额",
+  "finalReceivedAmount": "最终到账金额",
   "withdrawSummary": "交易总结",
-  "transStatus": "交易状态"
+  "transStatus": "提现状态",
+  "selfiePrivacyTipPart1": "基于私隐保护，查看对方近照只可",
+  "selfiePrivacyTipHighlight": "睇一次",
+  "selfiePrivacyTipPart2": "。用以核实订单本人身份，保障交易安全。",
+  "toViewSelfie": "去看近照",
+  "withdrawNo": "提现编号"
 }

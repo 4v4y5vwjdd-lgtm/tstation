@@ -3061,28 +3061,43 @@ class L10nZh extends L10n {
   String get myWalletInfo => '我的收款户口';
 
   @override
-  String get transTime => '交易时间';
+  String get transTime => '提现申请';
 
   @override
   String get transType => '交易类型';
 
   @override
-  String get transDetail => '交易详情';
+  String get transDetail => '提现详情';
 
   @override
   String get taxFee => '税费';
 
   @override
-  String get withdrawAmount => '交易金额';
+  String get withdrawAmount => '提现金额';
 
   @override
-  String get finalReceivedAmount => '预计到账金额';
+  String get finalReceivedAmount => '最终到账金额';
 
   @override
   String get withdrawSummary => '交易总结';
 
   @override
-  String get transStatus => '交易状态';
+  String get transStatus => '提现状态';
+
+  @override
+  String get selfiePrivacyTipPart1 => '基于私隐保护，查看对方近照只可';
+
+  @override
+  String get selfiePrivacyTipHighlight => '睇一次';
+
+  @override
+  String get selfiePrivacyTipPart2 => '。用以核实订单本人身份，保障交易安全。';
+
+  @override
+  String get toViewSelfie => '去看近照';
+
+  @override
+  String get withdrawNo => '提现编号';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6142,26 +6157,41 @@ class L10nZhHk extends L10nZh {
   String get myWalletInfo => '我的收款戶口';
 
   @override
-  String get transTime => '交易時間';
+  String get transTime => '提現申請';
 
   @override
   String get transType => '交易類型';
 
   @override
-  String get transDetail => '交易詳情';
+  String get transDetail => '提現詳情';
 
   @override
   String get taxFee => '税費';
 
   @override
-  String get withdrawAmount => '交易金額';
+  String get withdrawAmount => '提現金額';
 
   @override
-  String get finalReceivedAmount => '預計到賬金額';
+  String get finalReceivedAmount => '最終到賬金額';
 
   @override
   String get withdrawSummary => '交易總結';
 
   @override
-  String get transStatus => '交易狀態';
+  String get transStatus => '提現狀態';
+
+  @override
+  String get selfiePrivacyTipPart1 => '基於私隱保護，查看對方近照只可';
+
+  @override
+  String get selfiePrivacyTipHighlight => '睇一次';
+
+  @override
+  String get selfiePrivacyTipPart2 => '。用以核實訂單本人身份，保障交易安全。';
+
+  @override
+  String get toViewSelfie => '去看近照';
+
+  @override
+  String get withdrawNo => '提現編號';
 }

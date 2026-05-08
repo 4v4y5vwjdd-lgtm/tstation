@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:io';
 
@@ -39,22 +38,23 @@ import '../screens/user_profile/user_inactive_screen.dart';
 import '../utils/deal.dart';
 import '../utils/dialog.dart';
 import '../utils/notification_click_handler.dart';
+import '../utils/order_route_helper.dart';
 import '../utils/toast.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/order_chat_screen.dart';
 import 'api.dart';
 
-
-
-
-class NotificationHandler{
-  static const  TYPE_LOGOUT = 'force_logout';
+class NotificationHandler {
+  static const TYPE_LOGOUT = 'force_logout';
   static const TYPE_DEAL = 'deal';
   static const TYPE_MYSTERY = 'mystery';
   static const TYPE_CHAT_MESSAGE = 'chatMessage';
   static const TYPE_SYSTEM = 'system';
+
   static User get _user => GetIt.instance.get<User>();
+
   static Logger get _logger => GetIt.instance.get<Logger>();
+
   static BuildContext? get _context => navigatorKey.currentContext;
 
   // 暂存冷启动期间点击的通知数据
@@ -83,28 +83,27 @@ class NotificationHandler{
     }
   }
 
-
-  static Future<void> handle(Map<String, dynamic> data) async{
+  static Future<void> handle(Map<String, dynamic> data) async {
     final String type = data['type'];
 
-    if(type == TYPE_LOGOUT){
-      if(_user.isLoggedIn){
+    if (type == TYPE_LOGOUT) {
+      if (_user.isLoggedIn) {
         _pushAndRemoveUntil(const DealAppLayout(index: 0));
         await _user.logout();
       }
     }
 
-    if(type == TYPE_DEAL){
+    if (type == TYPE_DEAL) {
       final int noticeId = int.parse(data['notice_id']);
       final notice = await DealNotification.getNotification(noticeId: noticeId);
-      if(notice != null){
+      if (notice != null) {
         _handlerDeal(notice);
-      }else{
+      } else {
         _logger.e('Notification is NULL');
       }
     }
 
-    if(type == TYPE_MYSTERY){
+    if (type == TYPE_MYSTERY) {
       final int noticeId = int.parse(data['notice_id']);
       final notice = await DealNotification.getNotification(noticeId: noticeId);
       _logger.i(notice);
@@ -114,12 +113,12 @@ class NotificationHandler{
       MysteryOrder order = notice!.order as MysteryOrder;
       final noticeId2 = notice.noticeId;
 
-      switch(noticeId2){
+      switch (noticeId2) {
         case 1:
-        // 有新的接单者
+          // 有新的接单者
           _pushPage(PostMysteryScreen(tabIndex: 1));
           break;
-        case 2:
+        /*case 2:
         // 选中待支付
           _pushPage(DoMysteryScreen(tabIndex: 1));
           break;
@@ -130,14 +129,16 @@ class NotificationHandler{
         case 4:
         // 任务完成待评价
           _pushPage(PostMysteryScreen(tabIndex: 3));
-          break;
+          break;*/
         case 5:
           final isOwner = order.applicantId == _user.id;
-          final page = isOwner ? PostMysteryScreen(tabIndex: 3) : DoMysteryScreen(tabIndex: 3);
+          final page = isOwner
+              ? PostMysteryScreen(tabIndex: 3)
+              : DoMysteryScreen(tabIndex: 3);
           _pushPage(page);
         case 7:
         case 8:
-        // 接单者取消任务
+          // 接单者取消任务
           final res = await Future.wait([
             MysteryPayment.fetchPaymentDetails(orderId: order!.id),
             Cancellation.fetchByOrderId(orderId: order.id)
@@ -154,10 +155,10 @@ class NotificationHandler{
           // 发单者取消任务
           break;
         case 11:
-        // 任务提醒
+          // 任务提醒
           _pushPage(DoMysteryScreen(tabIndex: 2));
           break;
-      //未完成待回应
+        //未完成待回应
         case 10:
         case 12:
           final res = await Future.wait([
@@ -168,8 +169,9 @@ class NotificationHandler{
           final notCompleted = res[0] as MysteryNotComplete;
           final deal = res[1] as MysteryDeal;
           final payment = res[2] as MysteryPayment?;
-          if(payment == null) break;
-          final replyPage = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+          if (payment == null) break;
+          final replyPage =
+              await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
             order: order,
             partner: order.applicant!,
             notCompleted: notCompleted,
@@ -182,12 +184,14 @@ class NotificationHandler{
 
         case 16:
           break;
-
+        default:
+          OrderRouteHelper.navigatorByStatus(orderId: order.id);
+          break;
       }
       _markAsRead(notice, mystery: true);
     }
 
-    if(type == TYPE_CHAT_MESSAGE){
+    if (type == TYPE_CHAT_MESSAGE) {
       final id = int.parse(data['sender_id']);
       final type = OrderType.fromString(data['order_type']);
       final uuid = data['conversation_uuid'];
@@ -206,15 +210,15 @@ class NotificationHandler{
       ));
     }
 
-    if(type == TYPE_SYSTEM){
+    if (type == TYPE_SYSTEM) {
       final int notificationId = int.parse(data['notice_id']);
-      NotificationClickHandler().handleSystemClick(notificationId: notificationId, onRead: (notification){
-        _markSystemAsRead(notification);
-      });
+      NotificationClickHandler().handleSystemClick(
+          notificationId: notificationId,
+          onRead: (notification) {
+            _markSystemAsRead(notification);
+          });
     }
-
   }
-
 
   static void _pushPage(Widget page) {
     navigatorKey.currentState?.push(MaterialPageRoute(builder: (_) => page));
@@ -222,19 +226,23 @@ class NotificationHandler{
 
   static void _pushAndRemoveUntil(Widget page) {
     navigatorKey.currentState?.pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => page), (route) => false,
+      MaterialPageRoute(builder: (_) => page),
+      (route) => false,
     );
   }
 
-  static void _handlerDeal(DealNotification notification) async{
+  static void _handlerDeal(DealNotification notification) async {
     final context = _context;
     if (context == null) return;
     if (!(notification.noticeId == 9 || notification.noticeId == 13)) {
       if (notification.order != null) {
         context.loaderOverlay.show();
         // check for unpublished review
-        Review? review = await Order.getReview(recipientId: _user.id!, dealId: notification.order!.id);
-        if ((notification.order?.acceptStatusId == 29 || notification.order?.statusId == 18) && !(review?.published ?? true)) {
+        Review? review = await Order.getReview(
+            recipientId: _user.id!, dealId: notification.order!.id);
+        if ((notification.order?.acceptStatusId == 29 ||
+                notification.order?.statusId == 18) &&
+            !(review?.published ?? true)) {
           Partner doer = notification.order!.finalApplicant!;
           Partner dealer = notification.order!.owner!;
           bool isOwner = _user.id == dealer.id;
@@ -260,12 +268,15 @@ class NotificationHandler{
           );
         } else {
           // non-review case
-          if (notification.noticeId == 6 && !applied(notification.order?.applicantsId, _user.id)) {
+          if (notification.noticeId == 6 &&
+              !applied(notification.order?.applicantsId, _user.id)) {
             AppToast.alert(L10n.of(context)!.canceledApply);
           }
           if (!context.mounted) return;
-          if (notification.order?.verify == VerifyStatus.warning || notification.order?.verify == VerifyStatus.checking) {
-            await Order.getDeclinedDetails(id: notification.order!.id).then((details) {
+          if (notification.order?.verify == VerifyStatus.warning ||
+              notification.order?.verify == VerifyStatus.checking) {
+            await Order.getDeclinedDetails(id: notification.order!.id)
+                .then((details) {
               context.loaderOverlay.hide();
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -314,7 +325,7 @@ class NotificationHandler{
         MaterialPageRoute(
           builder: (context) => const DealAppLayout(index: 0),
         ),
-            (route) => false,
+        (route) => false,
       );
     }
 
@@ -323,28 +334,34 @@ class NotificationHandler{
   }
 
   static void readMessage({required String? conversationUuid}) {
-    if(conversationUuid == null)return;
-    final queries = {
-      'conversation_uuid': conversationUuid
-    };
-    unawaited(Api().get(path: 'api/chat/read', queries: queries)?.catchError((error){
-      _logger.e(error.toString(), error: error, );
+    if (conversationUuid == null) return;
+    final queries = {'conversation_uuid': conversationUuid};
+    unawaited(
+        Api().get(path: 'api/chat/read', queries: queries)?.catchError((error) {
+      _logger.e(
+        error.toString(),
+        error: error,
+      );
     }));
   }
 
-  static Future<void> _markAsRead(DealNotification notification, {bool mystery =false}) async {
+  static Future<void> _markAsRead(DealNotification notification,
+      {bool mystery = false}) async {
     if (notification.order != null) {
-      await DealNotification.read(dealId: notification.order!.id, noticeId: notification.noticeId, mystery: mystery);
+      await DealNotification.read(
+          dealId: notification.order!.id,
+          noticeId: notification.noticeId,
+          mystery: mystery);
     } else {
       await DealNotification.read(id: notification.id, mystery: mystery);
     }
     notification.readAt = DateTime.now();
   }
+
   static Future<void> _markSystemAsRead(SystemNotification notification) async {
     SystemNotification.read(id: notification.id);
     notification.readAt = DateTime.now();
   }
-
 
   static Future<void> clearBadge() async {
     if (Platform.isIOS) {

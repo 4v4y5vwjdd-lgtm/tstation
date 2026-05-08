@@ -12,16 +12,16 @@ class ZoomablePreviewImage extends StatelessWidget {
   final bool protectScreenOnPreview;
   final VoidCallback? onDisplayed;
 
-  const ZoomablePreviewImage({
-    super.key,
-    required this.imageUrl,
-    required this.height,
-    required this.width,
-    this.borderRadius = 8,
-    this.fit = BoxFit.cover,
-    this.protectScreenOnPreview = true,
-    this.onDisplayed
-  });
+  const ZoomablePreviewImage(
+      {super.key,
+      required this.imageUrl,
+      required this.height,
+      required this.width,
+      this.borderRadius = 8,
+      this.fit = BoxFit.cover,
+      this.protectScreenOnPreview = true,
+      this.onDisplayed});
+
 
   @override
   Widget build(BuildContext context) {
@@ -29,17 +29,45 @@ class ZoomablePreviewImage extends StatelessWidget {
       onTap: () => _openPreview(context),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
-        child: appImage(
-          imageUrl,
+        child: SizedBox(
           height: height,
           width: width,
-          fit: fit,
-          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-            if (frame != null) {
-              onDisplayed?.call();
-            }
-            return child;
-          }
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: appImage(
+                  imageUrl,
+                  fit: fit,
+                  frameBuilder:
+                      (context, child, frame, wasSynchronouslyLoaded) {
+                    if (frame != null) {
+                      onDisplayed?.call();
+                    }
+                    return child;
+                  },
+                ),
+              ),
+
+              // 2. 顶层放大的图标
+              IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.black38,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset(
+                    'assets/images/btn/zoom_in.png', // 替换为你实际的资源路径
+                    width: 40, // 对应之前的 size: 40
+                    height: 40,
+                    color: Colors.white70, // 如果你的图片是单色位图，可以用 color 属性直接着色
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -49,59 +77,54 @@ class ZoomablePreviewImage extends StatelessWidget {
     if (protectScreenOnPreview) {
       await ScreenProtector.preventScreenshotOn();
     }
-    try {
-      await showDialog(
+
+    await showDialog(
         context: context,
         barrierColor: Colors.black.withValues(alpha: 0.9),
         builder: (_) => Material(
-          type: MaterialType.transparency,
-          child: SafeArea(
-            child: Stack(
-              children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Center(
-                    child: GestureDetector(
-                      onTap: () {},
-                      child: InteractiveViewer(
-                        minScale: 0.8,
-                        maxScale: 4,
-                        child: appImage(
-                          imageUrl,
-                          fit: BoxFit.contain,
+              type: MaterialType.transparency,
+              child: SafeArea(
+                child: Stack(
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Center(
+                        child: GestureDetector(
+                          onTap: () {},
+                          child: InteractiveViewer(
+                            minScale: 0.8,
+                            maxScale: 4,
+                            child: appImage(
+                              imageUrl,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
 
-                // 2. 右上角关闭按钮
-                Positioned(
-                  top: 30,
-                  right: 30,
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 30,
+                    // 2. 右上角关闭按钮
+                    Positioned(
+                      top: 30,
+                      right: 30,
+                      child: IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 30,
+                        ),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black26,
+                          // 给按钮加一点半透明背景，防止在白图下看不见
+                          shape: const CircleBorder(),
+                        ),
+                      ),
                     ),
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.black26, // 给按钮加一点半透明背景，防止在白图下看不见
-                      shape: const CircleBorder(),
-                    ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        )
-      );
-    } finally {
-      if (protectScreenOnPreview) {
-        await ScreenProtector.preventScreenshotOff();
-      }
-    }
+              ),
+            ));
   }
 }

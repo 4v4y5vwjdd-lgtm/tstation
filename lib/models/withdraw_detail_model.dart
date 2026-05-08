@@ -12,9 +12,8 @@ class WithdrawDetailModel {
   final num? tax;
   final num withdrawFee;
   final String status;
-  final String? bankName;
   final String fps;
-  final String? bankAccount;
+  final String withdrawNo;
 
   WithdrawDetailModel(
       {required this.tranNo,
@@ -25,8 +24,8 @@ class WithdrawDetailModel {
       required this.withdrawFee,
       required this.status,
       required this.fps,
-      this.bankName,
-      this.bankAccount});
+      required this.withdrawNo,
+     });
 
   factory WithdrawDetailModel.fromJson(Map<String, dynamic> json) {
     return WithdrawDetailModel(
@@ -38,18 +37,18 @@ class WithdrawDetailModel {
         withdrawFee: json['withdraw_fee'],
         status: json['status'],
         fps: json['fps'],
-        bankName: json['bank_name'],
-        bankAccount: json['bank_account']);
+        withdrawNo: json['withdraw_no']);
   }
 
-  static Future<WithdrawDetailModel?> fetch(int id)async{
+  static Future<WithdrawDetailModel?> fetch(int id) async {
     // user_withdraw ID
-    try{
+    try {
       final res = await Api().get(path: 'api/user/withdraw/$id');
-      if(res?.success ?? false){
-        return WithdrawDetailModel.fromJson(res!.data!);
+      if (res?.success ?? false) {
+        getIt.get<Logger>().e(res!.data!);
+        return WithdrawDetailModel.fromJson(res.data!);
       }
-    }catch(e){
+    } catch (e) {
       getIt.get<Logger>().e(e);
     }
     return null;

@@ -6,6 +6,8 @@ import '../enums/mystery_order_status.dart';
 import '../enums/order_type.dart';
 import '../main.dart';
 import '../models/cancellation.dart';
+import '../models/mystery_deal.dart';
+import '../models/mystery_not_complete.dart';
 import '../models/mystery_order.dart';
 import '../models/mystery_payment.dart';
 import '../models/order.dart';
@@ -13,9 +15,15 @@ import '../models/refund.dart';
 import '../models/review.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/jury/jury_dispute_entry.dart';
+import '../screens/order/apis/mystery_api.dart';
+import '../screens/order/apis/mystery_debate_api.dart';
 import '../screens/order/apis/mystery_order_api.dart';
+import '../screens/user_profile/deal_record/do_mystery_screen.dart';
+import '../screens/user_profile/deal_record/post_mystery_screen.dart';
 import '../screens/user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
 import '../screens/user_profile/mystery_deal_record/completed_mystery_screen.dart';
+import '../screens/user_profile/mystery_deal_record/failed_mystery_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_review_screen.dart';
 import '../screens/user_profile/mystery_deal_record/waiting_mystery_screen.dart';
 import 'common.dart';
@@ -33,6 +41,7 @@ class OrderRouteHelper{
       context.loaderOverlay.show();
       final order = await MysteryOrderApi.getOrderById(orderId: orderId);
       if(!context.mounted)return null;
+
       res = await _navByStatus(order);
     }catch(e){
       getIt.get<Logger>().e(e);
@@ -171,6 +180,59 @@ class OrderRouteHelper{
         final review = results[1] as Review?;
         context.loaderOverlay.hide();
         pushScreen(context, CompletedMysteryScreen(order: order, review: review, doRecord: isOwner, payment: payment));
+      }
+    }
+    else if(status == MysteryOrderStatus.debatable){
+      final res = await Future.wait([
+        MysteryDebateApi.getDebate(orderId: order.id),
+        MysteryApi.getDealById(id: order.mysteryId),
+        MysteryPayment.fetchPaymentDetails(orderId: order.id),
+      ]);
+      final notComplete = res[0] as MysteryNotComplete;
+      final deal = res[1] as MysteryDeal;
+      final payment = res[2] as MysteryPayment?;
+      bool isOwner = deal.owner!.id == user.id;
+      if(context.mounted && payment != null) {
+        final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+          order: order,
+          partner: isOwner ? order.applicant! : deal.owner!,
+          notCompleted: notComplete,
+          isOwner: isOwner,
+          deal: deal,
+          payment: payment,
+        );
+        if (!context.mounted) return null;
+        return await Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => page),
+        );
+      }
+    }
+    else if(status == MysteryOrderStatus.failed){
+      final res = await Future.wait([
+        MysteryPayment.fetchPaymentDetails(
+          orderId: order.id,
+        ),
+        MysteryDebateApi.getDebate(orderId: order.id)
+      ]);
+      MysteryOrder newOrder = order;
+      bool isOwner = order.owner?.id == user.id;
+      MysteryPayment? payment =  res[0] as MysteryPayment?;
+      MysteryNotComplete notComplete = res[1] as MysteryNotComplete;
+      if (!context.mounted) return null;
+      context.loaderOverlay.hide();
+      return Navigator.of(context).push(
+        MaterialPageRoute(
+            builder: (context) => FailedMysteryScreen(isOwner: isOwner, payment: payment, notCompleted: notComplete, order: newOrder,)
+        ),
+      );
+    }
+    else if(status == MysteryOrderStatus.pending){
+      context.loaderOverlay.hide();
+      bool isOwner = order.owner?.id == user.id;
+      if(!isOwner){
+        return pushScreen(context, DoMysteryScreen(tabIndex: 1));
+      }else{
+        return pushScreen(context, PostMysteryScreen(tabIndex: 1));
       }
     }
     return null;

@@ -5,6 +5,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../models/withdraw_detail_model.dart';
 import '../../../../styles/color.dart';
 import '../../../../utils/misc.dart';
+import '../../../../widgets/composes/app_tag.dart';
 
 class WithdrawDetailScreen extends StatefulWidget {
   final int transactionId;
@@ -89,8 +90,6 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
                   _buildInfoSection(context, data),
                   Divider(height: 1, color: AppColor.paragraph.withValues(alpha: 0.1), indent: 16, endIndent: 16),
                   _buildSettlementSection(context, data),
-                  Divider(height: 1, color: AppColor.paragraph.withValues(alpha: 0.1), indent: 16, endIndent: 16),
-                  _buildBankSection(context, data),
                   const SizedBox(height: 16),
                 ],
               ),
@@ -114,8 +113,8 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColor.title),
           ),
           Text(
-            '+ ${formatPrice2(price: data.amount)}',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColor.url),
+            '- ${formatPrice2(price: data.amount)}',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColor.title),
           ),
         ],
       ),
@@ -130,19 +129,11 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
       child: Column(
         children: [
           _detailRow(t.transactionNumber, data.tranNo),
-
+          _detailRow(t.withdrawNo, data.withdrawNo),
           _detailRow(t.transType, t.withdraw),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(t.transStatus, style: TextStyle(color: AppColor.paragraph, fontSize: 14)),
-                _buildStatusBadge(context, data.status),
-              ],
-            ),
-          ),
+
           _detailRow(t.proposeTime, _formatDate(data.createTime)),
+          _detailRow(L10n.of(context)!.fpsAccount, '${L10n.of(context)!.receivingAccount}(${data.fps})', valueColor: AppColor.title),
         ],
       ),
     );
@@ -156,45 +147,36 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(t.withdrawSummary, style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.title, fontSize: 16)),
-          const SizedBox(height: 12),
-          _detailRow(t.withdrawAmount, formatPrice2(price: data.amount), isSmall: true),
-          _detailRow(t.withdrawFee, '-${formatPrice2(price: data.withdrawFee)}', isSmall: true, valueColor: AppColor.secondary),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(t.transStatus, style: TextStyle(color: AppColor.paragraph, fontSize: 16)),
+                _buildStatusBadge(context, data.status),
+              ],
+            ),
+          ),
+          _detailRow(t.withdrawAmount, formatPrice2(price: data.amount)),
+          _detailRow(t.withdrawFee, '-${formatPrice2(price: data.withdrawFee)}'),
           if (data.tax != null && data.tax! > 0)
-            _detailRow(t.taxFee, '-${formatPrice2(price: data.tax!)}', isSmall: true, valueColor: AppColor.secondary),
-          _detailRow(t.finalReceivedAmount, formatPrice2(price: data.finalAmount)),
+            _detailRow(t.taxFee, '-${formatPrice2(price: data.tax!)}'),
+          _detailRow(t.finalReceivedAmount, formatPrice2(price: data.finalAmount), valueColor: AppColor.url, fontSize: 20),
         ],
       ),
     );
   }
 
-  Widget _buildBankSection(BuildContext context, WithdrawDetailModel data) {
-    final t = L10n.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t.receivingAccount, style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.title, fontSize: 16)),
-          const SizedBox(height: 12),
-          if (data.bankName != null) _detailRow(t.bankName2, data.bankName),
-          if (data.bankAccount != null) _detailRow(t.bankAccount, _maskAccount(data.bankAccount)),
-          if (data.fps.isNotEmpty)
-            _detailRow('FPS', data.fps, valueColor: AppColor.url),
-        ],
-      ),
-    );
-  }
 
   // 辅助方法：详情行
-  Widget _detailRow(String label, String? value, {bool isSmall = false, Color? valueColor}) {
+  Widget _detailRow(String label, String? value, {bool isSmall = false, Color? valueColor, double? fontSize}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: AppColor.paragraph, fontSize: isSmall ? 13 : 14)),
+          Text(label, style: TextStyle(color: AppColor.paragraph, fontSize: isSmall ? 14 : 15)),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
@@ -202,7 +184,7 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
               textAlign: TextAlign.right,
               style: TextStyle(
                 color: valueColor ?? AppColor.primary,
-                fontSize: isSmall ? 13 : 14,
+                fontSize: fontSize ?? (isSmall ? 14 : 15),
                 fontWeight: isSmall ? FontWeight.normal : FontWeight.w600,
               ),
             ),
@@ -233,21 +215,10 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
         break;
       default:
         bgColor = AppColor.warning;
-        label = t.processing;
+        label = t.paying;
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
-        color: bgColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: bgColor.withValues(alpha: 0.5)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(color: bgColor, fontSize: 12, fontWeight: FontWeight.bold),
-      ),
-    );
+    return AppTag(text: label, fontSize: 14,);
   }
 
   BoxDecoration _cardDecoration() {
@@ -265,8 +236,8 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
   }
 
   String _maskAccount(String? account) {
-    if (account == null || account.length < 8) return account ?? '-';
-    return '${account.substring(0, 4)} **** ${account.substring(account.length - 4)}';
+    if (account == null || account.length < 4) return account ?? '-';
+    return account.substring(account.length - 4);
   }
 
   String _formatDate(dynamic date) {

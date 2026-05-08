@@ -5927,6 +5927,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Transaction Status'**
   String get transStatus;
+
+  /// No description provided for @selfiePrivacyTipPart1.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on privacy protection, viewing the partner\'s selfie '**
+  String get selfiePrivacyTipPart1;
+
+  /// No description provided for @selfiePrivacyTipHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'is only allowed once'**
+  String get selfiePrivacyTipHighlight;
+
+  /// No description provided for @selfiePrivacyTipPart2.
+  ///
+  /// In en, this message translates to:
+  /// **'. It is used to verify the identity of the order holder and ensure transaction security.'**
+  String get selfiePrivacyTipPart2;
+
+  /// No description provided for @toViewSelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'To View Selfie'**
+  String get toViewSelfie;
+
+  /// No description provided for @withdrawNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw No'**
+  String get withdrawNo;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

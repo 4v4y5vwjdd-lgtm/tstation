@@ -82,22 +82,11 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
   // --- 逻辑处理 ---
 
   Future<void> _preventScreenshotOn() async {
-    if (Platform.isAndroid) {
-      await ScreenProtector.preventScreenshotOn();
-      // await ScreenProtector.protectDataLeakageOn();
-    } else if (Platform.isIOS) {
-      await ScreenProtector.protectDataLeakageWithBlur();
-      await ScreenProtector.preventScreenshotOn();
-    }
+    await ScreenProtector.preventScreenshotOn();
   }
 
   void _preventScreenshotOff() async {
-    if (Platform.isAndroid) {
-      await ScreenProtector.protectDataLeakageOff();
-    } else if (Platform.isIOS) {
-      await ScreenProtector.preventScreenshotOff();
-      await ScreenProtector.protectDataLeakageWithBlurOff();
-    }
+    await ScreenProtector.preventScreenshotOff();
   }
 
   Future<void> loadMeetingSchedule() async {
@@ -500,47 +489,54 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
         if (_shouldShowViewButton) ...[
           const SizedBox(height: 12),
           // 添加提示文字
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.info_outline, size: 14, color: AppColor.paragraph),
-              const SizedBox(width: 4),
-              Text(
-                L10n.of(context)!.partnerSelfieTip,
-                style: TextStyle(fontSize: 12, color: AppColor.paragraph),
-              ),
-            ],
-          ),
+          _buildTip(),
           const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
+          Center(
+            child: ElevatedButton.icon(
               onPressed: _isSelfieLoading ? null : _handleLoadSelfie,
               icon: _isSelfieLoading
-                  ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColor.url))
-                  : const Icon(Icons.face_retouching_natural),
-              label: Text(_isSelfieLoading ? 'Loading...' : L10n.of(context)!.selfie),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColor.url,
-                side: BorderSide(color: AppColor.url),
+                  ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white, // 加载时转圈也用白色
+                ),
+              )
+                  : const Icon(Icons.face_retouching_natural, size: 20, color: Colors.white),
+              label: Text(
+                _isSelfieLoading ? 'Loading...' : L10n.of(context)!.toViewSelfie,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white, // 白字
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColor.secondary, // 红底 (使用你的红色变量)
+                foregroundColor: Colors.white,       // 点击时的水波纹颜色
+                elevation: 0,                        // 如果不需要阴影可以设为 0
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                minimumSize: const Size(120, 48),    // 保持厚实感
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8), // 方圆效果 (8-10 比较合适)
+                ),
+              ).copyWith(
+                // 处理禁用状态（Loading时）的颜色，防止变灰太难看
+                backgroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.disabled)) {
+                    return AppColor.secondary.withOpacity(0.6); // 禁用时稍微浅一点的红色
+                  }
+                  return AppColor.secondary;
+                }),
               ),
             ),
-          )
+          ),
+          SizedBox(height: 150,)
         ],
         if (_selfieFuture != null) ...[
           const SizedBox(height: 12),
           // 添加提示文字
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.info_outline, size: 14, color: AppColor.paragraph),
-              const SizedBox(width: 4),
-              Text(
-                L10n.of(context)!.partnerSelfieTip,
-                style: TextStyle(fontSize: 12, color: AppColor.paragraph),
-              ),
-            ],
-          ),
+          _buildTip(),
           const SizedBox(height: 8),
           FutureBuilder<String?>(
             future: _selfieFuture,
@@ -564,11 +560,37 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
               );
             },
           ),
+          SizedBox(height: 150,),
         ]
       ],
     );
   }
+  Widget _buildTip(){
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
 
+        Expanded(child: RichText(
+          textAlign: TextAlign.center,
+          text: TextSpan(
+            style: TextStyle(fontSize: 14, color: AppColor.paragraph, height: 1.5),
+            children: [
+              TextSpan(text: L10n.of(context)!.selfiePrivacyTipPart1),
+              TextSpan(
+                text: L10n.of(context)!.selfiePrivacyTipHighlight,
+                style: TextStyle(
+                  color: AppColor.secondary, // 红色
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              TextSpan(text: L10n.of(context)!.selfiePrivacyTipPart2),
+            ],
+          ),
+        ))
+      ],
+    );
+  }
   Widget _buildTag(String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -797,17 +819,14 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
   Future<void> _handleLoadSelfie() async {
     setState(() => _isSelfieLoading = true);
-
+    await _preventScreenshotOn();
     try {
-      await _preventScreenshotOn();
       final String? url = await _fetchPartnerSelfieApi();
       _logger.e(url);
       if (url != null && url.isNotEmpty) {
         setState(() {
           _selfieFuture = Future.value(url);
         });
-
-
       } else {
       }
     } catch (e) {
