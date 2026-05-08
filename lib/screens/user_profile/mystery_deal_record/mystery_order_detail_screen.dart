@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -19,21 +17,19 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/common.dart';
-import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/share_util.dart';
-import '../../../utils/toast.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/small_icon_text_button.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_favorites_api.dart';
-import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
 import 'mystery_finish_screen.dart';
 import 'mystery_not_complete_screen.dart';
+import 'mystery_pending_cancel_flow.dart';
 GetIt _getIt = GetIt.instance;
 class MysteryOrderDetailScreen extends StatefulWidget {
   final MysteryOrder order;
@@ -63,51 +59,12 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
   }
 
   Future<void> _onProposeCancelPendingPayment() async {
-    context.loaderOverlay.show();
-    try {
-      final fresh =
-      await MysteryOrderApi.getOrderById(orderId: widget.order.id);
-      if (!mounted) return;
-      if (MysteryOrderStatus.fromId(fresh.orderStatus!) !=
-          MysteryOrderStatus.pending) {
-        AppToast.alert(L10n.of(context)!.orderUpdatedTip);
-        return;
-      }
-    } catch (e, s) {
-      _getIt.get<Logger>().e(e, stackTrace: s);
-      if (mounted) AppToast.alert(L10n.of(context)!.unknownError);
-      return;
-    } finally {
-      if (mounted) context.loaderOverlay.hide();
-    }
-
-    if (!mounted) return;
-
-    await showConfirmDialog(
+    await runProposeCancelPendingMysteryPaymentFlow(
       context: context,
-      title: L10n.of(context)!.cancelApply,
-      msg: L10n.of(context)!.sureCancelApply2,
-      onConfirm: () async {
-        context.loaderOverlay.show();
-        try {
-          final again =
-          await MysteryOrderApi.getOrderById(orderId: widget.order.id);
-          if (!mounted) return;
-          if (MysteryOrderStatus.fromId(again.orderStatus!) !=
-              MysteryOrderStatus.pending) {
-            AppToast.alert(L10n.of(context)!.orderUpdatedTip);
-            return;
-          }
-          await MysteryOrderApi.cancelApply(orderId: widget.order.id);
-          if (!mounted) return;
-          AppToast.success(L10n.of(context)!.cancelApply);
-          Navigator.of(context).pop(true);
-        } catch (e, s) {
-          _getIt.get<Logger>().e(e, stackTrace: s);
-          if (mounted) AppToast.alert(L10n.of(context)!.unknownError);
-        } finally {
-          if (mounted) context.loaderOverlay.hide();
-        }
+      orderId: widget.order.id,
+      onCancelSuccess: () async {
+        if (!mounted) return;
+        Navigator.of(context).pop(true);
       },
     );
   }

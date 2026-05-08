@@ -40,6 +40,7 @@ import '../../order/models/mystery_order_request.dart';
 import '../../order/mystery_order_screen.dart';
 import '../mystery_deal_record/mystery_application_selection_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
+import '../mystery_deal_record/mystery_pending_cancel_flow.dart';
 import '../../jury/jury_dispute_entry.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
@@ -226,7 +227,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      // await User.checkFailedOrCompleted(context);
+      await User.checkFailedOrCompleted(context);
       /*for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
       }*/
@@ -757,6 +758,24 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         }
       },
       actionButtons: [
+        if (isPending && order.isMystery)
+          CustomDealButton(
+            text: L10n.of(context)!.proposeCancelDeal,
+            onPressed: () async {
+              await runProposeCancelPendingMysteryPaymentFlow(
+                context: context,
+                orderId: order.id,
+                onCancelSuccess: () async {
+                  if (!mounted) return;
+                  await _refresh();
+                },
+              );
+            },
+            color: const Color(0xff555555),
+            isOutlined: false,
+            fontSize: 13,
+            height: 30,
+          ),
         isExecuting || isConfirm
             ? CustomDealButton(
           text: L10n.of(context)!.contact,

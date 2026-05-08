@@ -225,30 +225,46 @@ class _DealCompletedReviewPublicScreenState
                       )
                     else
                       const SizedBox(height: 35),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text:
-                            '${L10n.of(context)!.rComment}: ',
-                            style: TextStyle(
-                              color: AppColor.primary,
-                              fontSize: 14,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text:
+                                  '${L10n.of(context)!.rComment}: ',
+                                  style: TextStyle(
+                                    color: AppColor.primary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const WidgetSpan(
+                                  child: SizedBox(width: 5),
+                                ),
+                                TextSpan(
+                                  text: widget.review!.description ??
+                                      L10n.of(context)!.noRComment,
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const WidgetSpan(
-                            child: SizedBox(width: 5),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
+                          style: TextStyle(
+                            color: AppColor.secondary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
-                          TextSpan(
-                            text: widget.review!.description ??
-                                L10n.of(context)!.noRComment,
-                            style: TextStyle(
-                              color: AppColor.paragraph,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

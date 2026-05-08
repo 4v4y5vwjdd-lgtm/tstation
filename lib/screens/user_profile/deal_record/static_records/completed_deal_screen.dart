@@ -340,9 +340,51 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
+                  title: null,
                   child: Column(
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                L10n.of(context)!.dealDetail,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: AppColor.title,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text:
+                                    '${L10n.of(context)!.price} ',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColor.secondary,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: formatPrice2(
+                                        price: widget.order.price),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColor.secondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       if (user.id == widget.order.owner?.id || user.id == widget.order.finalApplicant?.id)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
