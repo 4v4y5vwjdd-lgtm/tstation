@@ -205,7 +205,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await User.checkFailedOrCompleted(context);
+      // await User.checkFailedOrCompleted(context);
       for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
       }

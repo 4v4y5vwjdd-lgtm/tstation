@@ -12,6 +12,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../utils/image_picker_util.dart';
 import '../../utils/share_util.dart';
 import '../navigation.dart';
 
@@ -108,16 +109,31 @@ WebViewController createAppIntroWebViewController(
     if (platform is AndroidWebViewController) {
       platform.setOnPlatformPermissionRequest(
               (PlatformWebViewPermissionRequest request) async {
-            var status = await Permission.camera.status;
-            if (status.isDenied || status.isLimited) {
-              status = await Permission.camera.request();
-            }
-            if (status.isGranted) {
-              request.grant();
-            } else {
-              request.deny();
-            }
+                final statuses = await [
+                  Permission.camera,
+                  Permission.photos, // 针对相册
+                ].request();
+                if (statuses[Permission.camera]!.isGranted || statuses[Permission.photos]!.isGranted) {
+                  request.grant();
+                } else {
+                  request.deny();
+                }
           });
+      platform.setOnShowFileSelector((params) async {
+        int limit = params.mode == FileSelectorMode.openMultiple ? 4 : 1;
+        final List<File>? pickedFiles = await ImagePickerUtil.pickImage(
+            context,
+            capacity: limit
+        );
+
+
+        if (pickedFiles == null || pickedFiles.isEmpty) {
+          return <String>[];
+        }
+
+        // 将 File 路径转换为 WebView 需要的字符串格式 (file:// 协议)
+        return pickedFiles.map((file) => Uri.file(file.path).toString()).toList();
+      });
     }
   }
 

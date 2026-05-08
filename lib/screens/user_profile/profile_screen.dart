@@ -270,6 +270,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
   Future<void> fetchData() async {
     if (_user.isLoggedIn) {
       // 先拉用户资料（含库里 qualified），仅有时间后再 refreshQualifiedIfNeeded，避免多余 POST
+      User.checkFailedOrCompleted(context);
       await updateMysteryCount();
       await _user.refreshQualifiedIfNeeded();
       if (mounted) {
