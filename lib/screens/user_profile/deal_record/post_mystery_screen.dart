@@ -702,8 +702,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             final deal = res[1] as MysteryDeal;
             final favorite = res[2] as bool;
             if (!context.mounted) return;
-            Navigator.of(context).push(
-              MaterialPageRoute(
+            context.loaderOverlay.hide();
+            final refreshed = await Navigator.of(context).push<bool>(
+              MaterialPageRoute<bool>(
                 builder: (context) => MysteryOrderDetailScreen(
                   order: newOrder,
                   deal: deal,
@@ -722,6 +723,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                 ),
               ),
             );
+            if (context.mounted && refreshed == true) {
+              await _refresh();
+            }
           } finally {
             if (context.mounted) context.loaderOverlay.hide();
           }

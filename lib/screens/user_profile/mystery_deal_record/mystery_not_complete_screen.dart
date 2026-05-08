@@ -97,7 +97,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
           },
         ),
         title: Text(
-          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -195,7 +195,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: widget.deal.isMystery ? L10n.of(context)!.mysteryDetail: L10n.of(context)!.serviceDetail,
+                  title: L10n.of(context)!.dealDetail,
                   // 加载盲盒详情
                   child: MysteryDealRecord(
                     deal: widget.deal,

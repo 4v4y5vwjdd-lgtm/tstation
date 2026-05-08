@@ -20,6 +20,7 @@ import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
 import '../../../widgets/layout_box.dart';
 import '../../../widgets/mystery_details_box.dart';
 import '../../authentication/authentication_screen.dart';
@@ -103,7 +104,7 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
           },
         ),
         title: Text(
-          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -169,13 +170,17 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                   height: 10,
                 ),
                 /*LayoutBox(
-                  title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail :L10n.of(context)!.serviceDetail ,
+                  title: L10n.of(context)!.dealDetail,
                   child: MysteryOrderDetailCard(
                     order: widget.order,
                     isPublisher: widget.order.owner?.id == _user.id,
                   ),
                 ),*/
-                MysteryDetailsBox(order: widget.order, isOwner: isOwner),
+                MysteryDetailsBox(
+                  order: widget.order,
+                  isOwner: isOwner,
+                  counterparty: widget.partner,
+                ),
                 const SizedBox(
                   height: 10,
                 ),
@@ -337,21 +342,12 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                       ),
                       onPressed: () async {
                         closeKeyboard();
-                        setState(() {
-                          validateReason = selectedReason.contains(true);
-                        });
-                        if (!((_formKey.currentState as FormState).validate())) {
-                          return;
-                        }
-                        if (!validateReason) {
-                          return;
-                        }
-                        final order = await MysteryOrderApi.getOrderById(orderId: widget.order.id);
-                        if(!context.mounted) return;
-                        // 待确认或已完成 无法取消
-                        if(order.orderStatus == MysteryOrderStatus.confirm.id ||
-                            order.orderStatus == MysteryOrderStatus.rate.id){
+                        final order =
+                        await MysteryOrderApi.getOrderById(orderId: widget.order.id);
+                        if (!context.mounted) return;
 
+                        if (order.orderStatus == MysteryOrderStatus.confirm.id ||
+                            order.orderStatus == MysteryOrderStatus.rate.id) {
                           genericDialog(
                             context: context,
                             title: L10n.of(context)!.cannotCancel,
@@ -372,52 +368,25 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                               );
                             },
                           );
+                          return;
+                        }
 
-                        }else if(order.orderStatus == MysteryOrderStatus.cancel.id){
-                          // 对方已取消
+                        if (order.orderStatus == MysteryOrderStatus.cancel.id) {
                           genericDialog(
-                              context: context,
-                              title: L10n.of(context)!.cannotCancel,
-                              msg: L10n.of(context)!.partnerCancelled,
-                              buttonText: L10n.of(context)!.checkNow,
-                              onDismissed: () async {
-                                // TODO 对方取消后
-                                /*await Order.getDealById(context: context, ids: deal.id).then((newOrder) async {
-                                  Cancellation? cancellation = await Cancellation.fetchById(id: (newOrder as Order).cancelRecord!.last['id']);
-                                  Payment? payment = await Payment.fetchPaymentDetails(
-                                    dealId: newOrder.id,
-                                    doerId: _user.id == newOrder.owner?.id ? cancellation!.cancelUser.id : cancellation!.partner.id,
-                                  );
-                                  if (!context.mounted) return;
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => CancelledDealScreen(
-                                        order: newOrder,
-                                        payment: payment,
-                                        cancellation: cancellation,
-                                        userId: _user.id!,
-                                        onWillPop: () {
-                                          Navigator.of(context).pushAndRemoveUntil(
-                                            MaterialPageRoute(
-                                              builder: (context) => const DealAppLayout(index: 4),
-                                            ),
-                                                (route) => false,
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  );
-                                });*/
-                              });
-                        }else{
-                          //  取消订单
-                          String? comment = _controller.text == '' ? null : _controller.text;
-                          String reasons = json.encode(selectedReasonIds);
-                          try{
+                            context: context,
+                            title: L10n.of(context)!.cannotCancel,
+                            msg: L10n.of(context)!.partnerCancelled,
+                            buttonText: L10n.of(context)!.checkNow,
+                            onDismissed: () async {},
+                          );
+                          return;
+                        }
+
+                        // 待支付未付款：cancelApply（不写 DealCancellation）；其余状态仍 cancelOrder
+                        if (order.orderStatus == MysteryOrderStatus.pending.id) {
+                          try {
                             context.loaderOverlay.show();
-                            await MysteryOrderApi.cancelOrder(orderId: widget.order.id,
-                                comment: comment,
-                                reasonId: reasons);
+                            await MysteryOrderApi.cancelApply(orderId: widget.order.id);
                             if (context.mounted) {
                               Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
                                 MaterialPageRoute(
@@ -434,11 +403,59 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                                     (route) => route.isFirst,
                               );
                             }
-                          }catch(e, s){
-                            getIt.get<Logger>().e(e, stackTrace: s);
-                          }finally{
-                            if(context.mounted)context.loaderOverlay.hide();
+                          } catch (e, s) {
+                            _getIt.get<Logger>().e(e, stackTrace: s);
+                            if (context.mounted) {
+                              AppToast.alert(L10n.of(context)!.unknownError);
+                            }
+                          } finally {
+                            if (context.mounted) {
+                              context.loaderOverlay.hide();
+                            }
                           }
+                          return;
+                        }
+
+                        setState(() {
+                          validateReason = selectedReason.contains(true);
+                        });
+                        if (!((_formKey.currentState as FormState).validate())) {
+                          return;
+                        }
+                        if (!validateReason) {
+                          return;
+                        }
+
+                        final String? comment =
+                        _controller.text == '' ? null : _controller.text;
+                        final String reasons = json.encode(selectedReasonIds);
+                        try {
+                          context.loaderOverlay.show();
+                          await MysteryOrderApi.cancelOrder(
+                            orderId: widget.order.id,
+                            comment: comment,
+                            reasonId: reasons,
+                          );
+                          if (context.mounted) {
+                            Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) => isOwner
+                                    ? PartnerDoDealScreen(
+                                  tabIndex: 2,
+                                  partnerId: _user.id!,
+                                )
+                                    : PartnerPostDealScreen(
+                                  tabIndex: 1,
+                                  partnerId: _user.id!,
+                                ),
+                              ),
+                                  (route) => route.isFirst,
+                            );
+                          }
+                        } catch (e, s) {
+                          _getIt.get<Logger>().e(e, stackTrace: s);
+                        } finally {
+                          if (context.mounted) context.loaderOverlay.hide();
                         }
                       },
                     ),

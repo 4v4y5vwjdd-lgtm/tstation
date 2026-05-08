@@ -83,7 +83,7 @@ class TransactionRecord extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          tran.typeName.get(AppLocalization.currentLocale!),
+                          _transactionTitle(context),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 2,
                         ),
@@ -147,6 +147,22 @@ class TransactionRecord extends StatelessWidget {
 
   bool isIncome(){
     return !(tran.type == TransactionType.accept || tran.type == TransactionType.withdrawn);
+  }
+
+  /// 任務 / 服務 / 盲盒訂單流水：標題依列表金額正負。
+  String _transactionTitle(BuildContext context) {
+    final int c = tran.category;
+    if (c != BizTypeID.transDeal &&
+        c != BizTypeID.transService &&
+        c != BizTypeID.transMystery) {
+      return tran.typeName.get(AppLocalization.currentLocale!);
+    }
+    final bool displayNegative =
+        tran.type == TransactionType.accept ||
+            tran.type == TransactionType.withdrawn;
+    return displayNegative
+        ? L10n.of(context)!.buyTimeOrder
+        : L10n.of(context)!.sellTimeOrder;
   }
 
   String buildAmount(num amount) {

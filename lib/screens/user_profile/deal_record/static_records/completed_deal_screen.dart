@@ -14,9 +14,7 @@ import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
-import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
-import '../../../../widgets/custom_deal_button.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/screen/order_chat_screen.dart';
 import '../../widgets/deal_record.dart';
@@ -28,6 +26,7 @@ class CompletedDealScreen extends StatefulWidget {
   final Order order;
   final Review? review;
   final bool doRecord;
+
   const CompletedDealScreen({
     super.key,
     required this.order,
@@ -84,12 +83,12 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
           },
         ),
         title: Text(
-          widget.doRecord ? L10n.of(context)!.doDeal : L10n.of(context)!.postDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
         actions: [
-          if(_conversation != null)
+          if (_conversation != null)
             IconButton(
               icon: const Icon(Icons.chat_bubble_outline),
               onPressed: () async{
@@ -353,7 +352,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.transactionNumber}: ',
+                                    '${L10n.of(context)!.orderNumber}: ',
                                     style: TextStyle(
                                       color: AppColor.title,
                                       fontSize: 14,
@@ -490,7 +489,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                     ],
                   ),
                 ),
-                if(_conversation != null)...[
+                if (_conversation != null)...[
                   const SizedBox(height: 10),
 
                   Padding(padding: EdgeInsets.symmetric(horizontal: 20),

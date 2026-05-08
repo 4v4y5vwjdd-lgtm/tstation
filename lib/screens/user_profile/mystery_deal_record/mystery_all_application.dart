@@ -338,19 +338,24 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
                                 final favorite =
                                 await favoriteFuture;
                                 final deal = await dealFuture;
-                                if (context.mounted) {
-                                  Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                              MysteryOrderDetailScreen(
-                                                order: order,
-                                                isPublisher:
-                                                false,
-                                                isFavorite:
-                                                favorite,
-                                                deal: deal,
-                                                actions: actions,
-                                              )));
+                                if (!context.mounted) return;
+                                context.loaderOverlay.hide();
+                                final refreshed =
+                                await Navigator.of(context).push<bool>(
+                                  MaterialPageRoute<bool>(
+                                    builder: (context) =>
+                                        MysteryOrderDetailScreen(
+                                          order: order,
+                                          isPublisher: false,
+                                          isFavorite: favorite,
+                                          deal: deal,
+                                          actions: actions,
+                                        ),
+                                  ),
+                                );
+                                if (context.mounted &&
+                                    refreshed == true) {
+                                  await _refresh();
                                 }
                               } finally {
                                 if (context.mounted) {

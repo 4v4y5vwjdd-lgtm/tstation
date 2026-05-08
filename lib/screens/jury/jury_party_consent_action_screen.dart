@@ -706,7 +706,7 @@ class _JuryPartyConsentActionScreenState extends State<JuryPartyConsentActionScr
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                         onPressed: () => _respond(true),
-                        child: Text(l.juryPartyConsentAccept),
+                        child: Text(l.accept),
                       ),
                     ),
                   ],

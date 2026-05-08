@@ -315,7 +315,7 @@ class _MysteryReplyScreenState extends State<MysteryReplyScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: widget.deal.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                  title: L10n.of(context)!.dealDetail,
                   child: MysteryDealRecord(
                     deal: widget.deal,
                     disableDate: true,

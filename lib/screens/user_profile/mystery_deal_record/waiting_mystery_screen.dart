@@ -272,7 +272,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             },
           ),
           title: Text(
-            L10n.of(context)!.orderInfo,
+            L10n.of(context)!.orderContent,
             style: const TextStyle(
               fontSize: 18.0,
               color: Colors.white,
@@ -459,7 +459,9 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           ),
                         ],
                         MysteryDetailsBox(
-                          order: widget.order, isOwner: !widget.isApplicant,
+                          order: widget.order,
+                          isOwner: !widget.isApplicant,
+                          counterparty: widget.partner,
                           showBackground: false,
                         ),
                         const SizedBox(
@@ -528,7 +530,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             : null;
       } else {
         rightBtnText = L10n.of(context)!.cancelMeeting;
-        rightBtnAction = _isLocked || _meetingSchedule?.status == MeetingStatus.cancelled
+        rightBtnAction = _isLocked
             ? null
             : () async=> await _meetupKey.currentState?.handleCancel(false);
       }
@@ -550,7 +552,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
     return Column(mainAxisSize: MainAxisSize.min,
       children: [
-        if(_isTimeArrived && _meetingSchedule?.confirmAt == null)
+        if(_isTimeArrived)
           Container(
             width: double.infinity,
             color: Colors.white,
@@ -578,21 +580,19 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           ),
           child: Row(
             children: [
-              if(widget.isApplicant ||!doerFinish)...[
-                Expanded(
-                  flex: 2,
-                  child: CustomDealButton(
-                    text: leftBtnText,
-                    onPressed: leftBtnAction,
-                    color:
-                    leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
-                    isOutlined: false,
-                    height: 40,
-                    fontSize: 14,
-                  ),
+              Expanded(
+                flex: 2,
+                child: CustomDealButton(
+                  text: leftBtnText,
+                  onPressed: leftBtnAction,
+                  color:
+                  leftBtnAction != null ? AppColor.primary : AppColor.paragraph,
+                  isOutlined: false,
+                  height: 40,
+                  fontSize: 14,
                 ),
-                const SizedBox(width: 8),
-              ],
+              ),
+              const SizedBox(width: 8),
               Expanded(
                   flex: 2,
                   child: CustomDealButton(
@@ -754,7 +754,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             MaterialPageRoute(
               builder: (context) => MysteryReviewScreen(
                 order: newOrder,
-                partner: newOrder.applicant!,
+                partner: newOrder.applicant ?? widget.partner,
                 payment: payment,
                 isOwner: true,
               ),
@@ -779,7 +779,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         onDismissed: () async {
           final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
             order: newOrder,
-            partner: newOrder.applicant!,
+            partner: newOrder.applicant ?? widget.partner,
             notCompleted: notComplete,
             isOwner: true,
             deal: deal,
@@ -903,12 +903,34 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           context: context,
           title: L10n.of(context)!.completeOrder,
           onVerified: (password) async {
-            await MysteryOrderApi.settled(orderId: widget.order.id)
-                .then((order) {
-              if (mounted) {
-                final navigator = Navigator.of(context);
-                navigator.pop();
-                navigator.pushReplacement(
+            if (!context.mounted) return;
+            context.loaderOverlay.show();
+            try {
+              final updated =
+              await MysteryOrderApi.settled(orderId: widget.order.id);
+              if (!mounted) return;
+              if (updated == null) return;
+              final payment =
+              await MysteryPayment.fetchPaymentDetails(orderId: updated.id);
+              if (!mounted) return;
+
+              if (context.mounted) context.loaderOverlay.hide();
+
+              if (!mounted) return;
+              if (updated.orderStatus == MysteryOrderStatus.rate.id) {
+                final partner = updated.owner ?? widget.partner;
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => MysteryReviewScreen(
+                      order: updated,
+                      partner: partner,
+                      payment: payment,
+                      isOwner: false,
+                    ),
+                  ),
+                );
+              } else {
+                Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (context) => const DoMysteryScreen(
                       tabIndex: 3,
@@ -916,7 +938,9 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                   ),
                 );
               }
-            });
+            } finally {
+              if (context.mounted) context.loaderOverlay.hide();
+            }
           });
     } else {
       genericDialog(

@@ -1,15 +1,9 @@
 
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-import 'package:path/path.dart';
-import 'package:permission_handler/permission_handler.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/applicant_type.dart';
+import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
-import '../../../main.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
@@ -18,7 +12,8 @@ import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/colored_corner.dart';
 
-/// 盲盒订单通用卡片
+/// 订单列表卡片：**盲盒与普通服务共用**，数据均为 [MysteryOrder]，通过 [MysteryOrder.isMystery] 区分 UI
+/// （角标、人数/时长/形式等）。涉及「盲盒发单方支付前隐私」的逻辑必须同时判断 `isMystery`，避免误伤普通服务。
 class UniversalOrderDetailPage extends StatelessWidget {
   final MysteryOrder order;
   final bool isPublisher; // true, 表示用户是发布者,显示申请者的个人信息
@@ -38,9 +33,14 @@ class UniversalOrderDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final targetUser = isPublisher ? order.applicant : order.owner;
+    /// 仅盲盒（`isMystery`）：发单方在「待买家支付」前不可见申请者文案、不可点进详情；普通服务不适用；申请方不变。
+    final blindBoxPublisherPendingPrivacy =
+        isPublisher &&
+            order.isMystery &&
+            order.orderStatus == MysteryOrderStatus.pending.id;
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: blindBoxPublisherPendingPrivacy ? null : onTap,
       child: ColoredCorner(
         // Minimize size to make it appears that it is not rendered
         size: order.isMystery ? 45 : 0,
@@ -63,7 +63,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 5,
                 offset: const Offset(0, 2),
               ),
@@ -94,9 +94,11 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 const SizedBox(height: 12),
               ],
 
-              // 文本摘要区域
-              _buildTextPreview(context),
-              const SizedBox(height: 12),
+              // 文本摘要（仅盲盒发单方待支付时整段隐藏；普通服务始终按原样展示）
+              if (!blindBoxPublisherPendingPrivacy) ...[
+                _buildTextPreview(context),
+                const SizedBox(height: 12),
+              ],
 
               // 5. 底部价格与按钮
               Row(

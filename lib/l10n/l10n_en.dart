@@ -129,7 +129,7 @@ class L10nEn extends L10n {
   String get orderTitleAlert => 'At least 5 characters';
 
   @override
-  String get createDeal => 'Create Deal';
+  String get createDeal => 'Buy Others\' Time';
 
   @override
   String get required => 'Required';
@@ -293,9 +293,6 @@ class L10nEn extends L10n {
   String get phoneNumber => 'Phone Number';
 
   @override
-  String get transactionNumber => 'Order Number';
-
-  @override
   String get createdAt => 'Created At';
 
   @override
@@ -422,12 +419,6 @@ class L10nEn extends L10n {
 
   @override
   String get currentlyNoRecord => 'Currently No Record';
-
-  @override
-  String get postDeal => 'Order content';
-
-  @override
-  String get doDeal => 'Order content';
 
   @override
   String get marketTabAcceptTime => 'Sell your own time';
@@ -884,10 +875,7 @@ class L10nEn extends L10n {
   String get noDetailResponse => 'No Detail Response';
 
   @override
-  String get postRatings => 'Post Deal Ratings';
-
-  @override
-  String get doRatings => 'Do Deal Ratings';
+  String get orderRatings => 'Order Ratings';
 
   @override
   String get startTime => 'Start Time';
@@ -996,12 +984,6 @@ class L10nEn extends L10n {
   String get favoriteScreenTitle => 'My favorites';
 
   @override
-  String get favoriteTabPassive => 'Buy others\' time';
-
-  @override
-  String get favoriteTabActive => 'Sell your own time';
-
-  @override
   String get refreshed => 'Refreshed';
 
   @override
@@ -1102,6 +1084,12 @@ class L10nEn extends L10n {
   String get paymentRecord => 'Payment Record';
 
   @override
+  String get sellTimeOrder => 'Sell time order';
+
+  @override
+  String get buyTimeOrder => 'Buy time order';
+
+  @override
   String jieBAccountPartner(String name) {
     return 'Jie-B account: $name';
   }
@@ -1174,9 +1162,6 @@ class L10nEn extends L10n {
   String get waitForRespond2 => 'Waiting for response...';
 
   @override
-  String get dealStatus => 'Order content';
-
-  @override
   String totalApplication(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1186,12 +1171,6 @@ class L10nEn extends L10n {
     );
     return '$_temp0';
   }
-
-  @override
-  String get dealer2 => 'Buyer';
-
-  @override
-  String get doer2 => 'Seller';
 
   @override
   String get buyerInformationShort => 'Buyer info';
@@ -1390,6 +1369,9 @@ class L10nEn extends L10n {
   String get noReview => 'No Review Yet';
 
   @override
+  String get orderNotReviewedYet => 'This order has not been reviewed yet';
+
+  @override
   String get cancelSuccess => 'Sucessfully cancelled deal';
 
   @override
@@ -1545,12 +1527,6 @@ class L10nEn extends L10n {
 
   @override
   String get welfare => 'Public Welfare';
-
-  @override
-  String get mysteryList => 'Order content';
-
-  @override
-  String get dealList => 'Order content';
 
   @override
   String get profileMineTabTimeSeller => 'Time Seller';
@@ -1756,13 +1732,7 @@ class L10nEn extends L10n {
   String get participants => 'participants';
 
   @override
-  String get mysteryDetail => 'Order details';
-
-  @override
   String get pendingPayment => 'Pending Payment';
-
-  @override
-  String get mysteryNumber => 'Order Number';
 
   @override
   String get cvCenter => 'Invite Center';
@@ -1777,19 +1747,13 @@ class L10nEn extends L10n {
   String get buyService => 'Buy service';
 
   @override
-  String get missionList => 'Order content';
-
-  @override
-  String get serviceList => 'Order content';
-
-  @override
   String get postService => 'Post Service/Mystery';
 
   @override
   String get giveMystery => 'Sell-time mystery box (limit: one)';
 
   @override
-  String get establishService => 'Establish Service';
+  String get establishService => 'Sell My Time';
 
   @override
   String get establishMystery => 'Sell time blind box';
@@ -1870,9 +1834,6 @@ class L10nEn extends L10n {
   String get buyService2 => 'Buy Service/Mystery';
 
   @override
-  String get serviceDetail => 'Order details';
-
-  @override
   String get reward => 'Reward';
 
   @override
@@ -1900,9 +1861,6 @@ class L10nEn extends L10n {
   String get chosePartner => 'Chose Partner';
 
   @override
-  String get itemDetail => 'Order details';
-
-  @override
   String get acceptCooperation => 'Accept cooperation';
 
   @override
@@ -1916,9 +1874,6 @@ class L10nEn extends L10n {
 
   @override
   String get orderNumber => 'Order Number';
-
-  @override
-  String get orderInfo => 'Order content';
 
   @override
   String get serviceDuration => 'Service Duration';
@@ -2042,9 +1997,6 @@ class L10nEn extends L10n {
   String get playExplain => 'Play Explain';
 
   @override
-  String get serviceTran => 'Passive order';
-
-  @override
   String get mysteryTran => 'Passive order';
 
   @override
@@ -2085,9 +2037,6 @@ class L10nEn extends L10n {
 
   @override
   String get changeToPending => 'The task status has changed to Pending Evaluation';
-
-  @override
-  String get itemFinished => 'Order completed';
 
   @override
   String get rating => 'Rating';
@@ -2346,9 +2295,6 @@ class L10nEn extends L10n {
   String get branchCodeTip => 'Please enter the 3-digit branch code';
 
   @override
-  String get branchCodeValid => 'must be 3 digits';
-
-  @override
   String get bankAccount => 'bank account number';
 
   @override
@@ -2582,9 +2528,6 @@ class L10nEn extends L10n {
   String get juryPartyConsentBadNotice => 'Cannot load request data. Try again from notifications.';
 
   @override
-  String get juryPartyConsentAccept => 'Accept';
-
-  @override
   String get juryPartyConsentDecline => 'Decline';
 
   @override
@@ -2660,9 +2603,6 @@ class L10nEn extends L10n {
 
   @override
   String get juryWaitingVoteResult => 'Waiting for voting results';
-
-  @override
-  String get jurySectionTaskData => 'Order details';
 
   @override
   String get juryTaskTitleLabel => 'Title:';
@@ -2789,9 +2729,6 @@ class L10nEn extends L10n {
   String juryInviteCountdown(String time) {
     return 'Countdown: $time';
   }
-
-  @override
-  String get juryInviteAccept => 'Accept';
 
   @override
   String get juryInviteDecline => 'Decline';
@@ -3090,4 +3027,7 @@ class L10nEn extends L10n {
 
   @override
   String get myWalletInfo => 'My Wallet Info';
+
+  @override
+  String get orderContent => 'Order content';
 }

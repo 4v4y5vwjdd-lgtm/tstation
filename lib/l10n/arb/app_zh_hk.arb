@@ -45,7 +45,7 @@
   "processing": "進行中",
   "waitingPayment": "待收款",
   "orderTitleAlert": "最少5個字",
-  "createDeal": "建立任務",
+  "createDeal": "買別人時間",
   "required": "必填",
   "mapRange800": "用戶要在您選的地點800米範圍內才可申請",
   "addressNotFound": "找不到地址",
@@ -106,7 +106,6 @@
   "doer": "賣家",
   "name": "姓氏稱謂",
   "phoneNumber": "電話號碼",
-  "transactionNumber": "訂單編號",
   "createdAt": "創建時間",
   "paymentNumber": "付款編號",
   "paymentMethod": "付款方式",
@@ -146,8 +145,6 @@
   "bad": "差評",
   "cancelApply": "取消申請",
   "currentlyNoRecord": "暫時沒有任何記錄",
-  "postDeal": "訂單內容",
-  "doDeal": "訂單內容",
   "marketTabAcceptTime": "賣自己時間",
   "marketTabBuyTime": "買別人時間",
   "personalInformation": "個人資料",
@@ -293,8 +290,7 @@
   "response": "回應",
   "waitFor": "等待",
   "noDetailResponse": "沒有詳細回應",
-  "postRatings": "發任務評級",
-  "doRatings": "接任務評級",
+  "orderRatings": "訂單評級",
   "startTime": "開始時間",
   "dealerReview": "買家評價",
   "doerReview": "賣家評價",
@@ -329,8 +325,6 @@
   "favorite": "收藏",
   "favorited": "已收藏",
   "favoriteScreenTitle": "我的收藏",
-  "favoriteTabPassive": "買別人時間",
-  "favoriteTabActive": "賣自己時間",
   "refreshed": "已重新整理",
   "profile2": "我的",
   "mapRangeSearch": "任務起點800米範圍內才能申請的任務",
@@ -363,6 +357,8 @@
   "keywordEmpty": "請輸入關鍵字",
   "post": "發佈",
   "paymentRecord": "交易記錄",
+  "sellTimeOrder": "賣時間單",
+  "buyTimeOrder": "買時間單",
   "jieBAccountPartner": "接B戶: {name}",
   "@jieBAccountPartner": {
     "placeholders": {
@@ -392,10 +388,7 @@
   "dealDeleted": "此任務已被刪除",
   "publishedDeal": "發佈中",
   "waitForRespond2": "等待回應...",
-  "dealStatus": "訂單內容",
   "totalApplication": "申請者共有: {count}",
-  "dealer2": "買家",
-  "doer2": "賣家",
   "buyerInformationShort": "買家信息",
   "sellerInformationShort": "賣家信息",
   "paymentDetails": "款項資料",
@@ -458,6 +451,7 @@
   "phoneAuth": "手機號碼驗證",
   "pwdAuth": "原密碼驗證",
   "noReview": "尚未有評價",
+  "orderNotReviewedYet": "該訂單未評價",
   "cancelSuccess": "成功取消合作",
   "contPublishOrClose": "請選擇繼續發佈任務或關閉任務",
   "contPublish": "繼續發佈",
@@ -509,16 +503,14 @@
   "person": "人",
   "enterPrise": "企業",
   "welfare": "公益",
-  "mysteryList": "訂單內容",
-  "dealList": "訂單內容",
   "profileMineTabTimeSeller": "時間賣家",
   "profileMineTabTimeBuyer": "時間買家",
   "profileMineCardActiveOrders": "我的主動訂單",
   "profileMineCardPassiveOrders": "我的被動訂單",
   "profileMineCardPostedTasks": "我發佈的任務",
   "profileMineCardInvitedExperts": "我邀請的達人",
-  "partnerTaPassiveOrders": "Ta的被動單",
-  "partnerTaPostedTasks": "Ta的主動單",
+  "partnerTaPassiveOrders": "Ta賣時間單",
+  "partnerTaPostedTasks": "Ta買時間單",
   "takeMystery": "接盲盒",
   "hourlyWage": "時薪",
   "miniDuration": "最低時長",
@@ -604,18 +596,14 @@
     }
   },
   "participants": "參與人數",
-  "mysteryDetail": "訂單資料",
   "pendingPayment": "待支付",
-  "mysteryNumber": "訂單編號",
   "cvCenter": "邀請中心",
-  "buyTime2" : "買時間",
+  "buyTime2": "買時間",
   "takeTime": "賣時間",
   "buyService": "買服務",
-  "missionList": "訂單內容",
-  "serviceList": "訂單內容",
   "postService": "發服務/盲盒",
   "giveMystery": "出售時間盲盒(限發一個)",
-  "establishService": "建立服務",
+  "establishService": "賣自己時間",
   "establishMystery": "出售時間盲盒",
   "mystery": "盲盒",
   "artistVerify": "名人/藝人認證",
@@ -659,9 +647,8 @@
   "photoWithNumber": "照片 (最多{count}張)",
   "editMystery": "編輯盲盒",
   "buyService2": "買服務/盲盒",
-  "serviceDetail": "訂單資料",
   "reward": "報酬",
-  "quote" : "開價",
+  "quote": "開價",
   "purchaseItems": "購買訂單",
   "purchaseAmount": "購買金額",
   "purchaseDuration": "購買時長",
@@ -669,13 +656,11 @@
   "executionContent": "執行內容",
   "executionContentTip": "請簡述您的需求",
   "chosePartner": "選擇合作者",
-  "itemDetail": "訂單資料",
   "acceptCooperation": "接受合作",
   "confirmCooperation": "確認合作開始",
   "toBePaid": "待買家支付",
   "form": "形式",
   "orderNumber": "訂單編號",
-  "orderInfo": "訂單內容",
   "serviceDuration": "時長",
   "serviceForm": "形式",
   "requireTip": "特殊要求 (選填)",
@@ -709,7 +694,6 @@
   "noApplicants": "未有申請者",
   "confirmAccept": "確認接受",
   "playExplain": "玩法説明",
-  "serviceTran": "被動訂單",
   "mysteryTran": "被動訂單",
   "dealTran": "任務訂單",
   "membershipReg": "會員註冊",
@@ -724,11 +708,10 @@
   "payFailedTip": "支付確認失敗，請聯繫客服",
   "acceptCompleteTip": "對方已接受訂單完成",
   "changeToPending": "任務狀態已轉爲待評價",
-  "itemFinished": "訂單完成",
   "rating": "評級",
   "applySuccessTip": "申請提交成功！等待審核",
   "applyFailedTip": "申請失敗! 未知錯誤",
-  "itemRemoved" : "該訂單已關閉",
+  "itemRemoved": "該訂單已關閉",
   "loadFailed": "加載失敗",
   "withdrawal": "提現",
   "completedOrder": "訂單完成",
@@ -807,7 +790,6 @@
   "bankCodeValid": "必須為3位數字",
   "branchCode": "分行代碼",
   "branchCodeTip": "請輸入3位分行代碼",
-  "branchCodeValid": "必須為3位數字",
   "bankAccount": "銀行戶口號碼",
   "bankAccountTip": "請輸入銀行戶口號碼",
   "bankAccountValid": "必須為7-12位數字",
@@ -816,8 +798,8 @@
   "submitData": "提交資料",
   "bankSelectTip": "請選擇銀行",
   "buildWithdraw": "建立提現",
-  "reviewYourData":"請在提交前仔細查看您的資料。",
-  "bankInfo":"銀行信息",
+  "reviewYourData": "請在提交前仔細查看您的資料。",
+  "bankInfo": "銀行信息",
   "settingReceive": "設置收款資料",
   "closeItem": "關閉訂單",
   "closeItemTip": "關閉後該訂單將不能再被申請，此操作不能被撤銷。",
@@ -885,7 +867,6 @@
   "juryEscalationActionLabel": "申請陪審裁決",
   "juryPartyConsentActionTitle": "陪審團介入確認",
   "juryPartyConsentBadNotice": "無法載入請求資料，請返回通知列表重試。",
-  "juryPartyConsentAccept": "接受",
   "juryPartyConsentDecline": "不接受",
   "juryPartyConsentRequestedToast": "已向對方發起確認",
   "juryPartyConsentAcceptedNavigateHint": "陪審已開始",
@@ -924,7 +905,6 @@
   "juryVoteSubmit": "提交投票",
   "juryVoted": "您已投票",
   "juryWaitingVoteResult": "等待投票結果中",
-  "jurySectionTaskData": "訂單資料",
   "juryTaskTitleLabel": "任務標題：",
   "juryTaskDescLabel": "任務描述：",
   "jurySectionCompletionHeading": "完成憑證",
@@ -1005,7 +985,6 @@
       }
     }
   },
-  "juryInviteAccept": "接受",
   "juryInviteDecline": "拒絕",
   "juryInviteBadNotice": "無法解析邀請資訊",
   "juryInviteAlreadyResponded": "您已回覆過此陪審邀請，無需再次操作。",
@@ -1020,16 +999,26 @@
   "juryPartyProgressRecruiting": "已接受陪審員：{accepted} / {target} · 待回覆邀請：{pending}",
   "@juryPartyProgressRecruiting": {
     "placeholders": {
-      "accepted": {"type": "int"},
-      "target": {"type": "int"},
-      "pending": {"type": "int"}
+      "accepted": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
     }
   },
   "juryPartyProgressVoting": "已收投票：{votes} / {target}",
   "@juryPartyProgressVoting": {
     "placeholders": {
-      "votes": {"type": "int"},
-      "target": {"type": "int"}
+      "votes": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
     }
   },
   "juryRoleDealerShort": "發單方",
@@ -1038,8 +1027,12 @@
   "juryEvidenceTimelineLine": "{role} · {time}",
   "@juryEvidenceTimelineLine": {
     "placeholders": {
-      "role": {"type": "String"},
-      "time": {"type": "String"}
+      "role": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "juryEvidenceNoTimeline": "暫無協商記錄。",
@@ -1089,24 +1082,40 @@
   "qualifiedMissionProgress": "{completed}/{requiredCount} 筆買賣時間訂單 · 本週期剩餘 {remaining}",
   "@qualifiedMissionProgress": {
     "placeholders": {
-      "completed": {"type": "int"},
-      "requiredCount": {"type": "int"},
-      "remaining": {"type": "String"}
+      "completed": {
+        "type": "int"
+      },
+      "requiredCount": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "qualifiedMissionCountdown": "剩餘時間：{remaining}",
   "@qualifiedMissionCountdown": {
     "placeholders": {
-      "remaining": {"type": "String"}
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "qualifiedMissionPeriodBuySellLine": "倒數期內：買時間 {buyCompleted}/{buyRequired} | 賣時間 {sellCompleted}/{sellRequired}",
   "@qualifiedMissionPeriodBuySellLine": {
     "placeholders": {
-      "buyCompleted": {"type": "int"},
-      "buyRequired": {"type": "int"},
-      "sellCompleted": {"type": "int"},
-      "sellRequired": {"type": "int"}
+      "buyCompleted": {
+        "type": "int"
+      },
+      "buyRequired": {
+        "type": "int"
+      },
+      "sellCompleted": {
+        "type": "int"
+      },
+      "sellRequired": {
+        "type": "int"
+      }
     }
   },
   "qualifiedMissionActivateGuide": "激活說明",
@@ -1128,5 +1137,6 @@
   "homeAnnouncementCountdownHms": "{hours}時{minutes}分{seconds}秒",
   "homeAnnouncementCountdownMs": "{minutes}分{seconds}秒",
   "homeAnnouncementCountdownS": "{seconds}秒",
-  "myWalletInfo": "我的收款戶口"
+  "myWalletInfo": "我的收款戶口",
+  "orderContent": "訂單內容"
 }

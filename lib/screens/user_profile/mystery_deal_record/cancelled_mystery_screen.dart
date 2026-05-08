@@ -60,7 +60,7 @@ class CancelledMysteryScreen extends StatelessWidget {
             },
           ),
           title: Text(
-            isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+            L10n.of(context)!.orderContent,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -456,11 +456,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                     height: 10,
                   ),
                   LayoutBox(
-                    title: order == null
-                        ? L10n.of(context)!.itemDetail
-                        : order!.isMystery
-                        ? L10n.of(context)!.mysteryDetail
-                        : L10n.of(context)!.serviceDetail,
+                    title: L10n.of(context)!.dealDetail,
                     child: order != null
                         ? MysteryOrderDetailCard(
                         order: order!,

@@ -123,7 +123,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
             },
           ),
           title: Text(
-            L10n.of(context)!.orderInfo,
+            L10n.of(context)!.orderContent,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -190,14 +190,17 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                     height: 10,
                   ),
                   /*LayoutBox(
-                    title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail :
-                    L10n.of(context)!.serviceDetail,
+                    title: L10n.of(context)!.dealDetail,
                     child: MysteryOrderDetailCard(
                       order: widget.order,
                       isPublisher: widget.order.owner?.id == _user.id,
                     ),
                   ),*/
-                  MysteryDetailsBox(order: widget.order, isOwner: widget.isOwner),
+                  MysteryDetailsBox(
+                    order: widget.order,
+                    isOwner: widget.isOwner,
+                    counterparty: widget.partner,
+                  ),
                   const SizedBox(
                     height: 10,
                   ),

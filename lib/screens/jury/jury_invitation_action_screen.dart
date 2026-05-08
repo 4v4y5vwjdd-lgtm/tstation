@@ -447,7 +447,7 @@ class _JuryInvitationActionScreenState extends State<JuryInvitationActionScreen>
                 disabledBackgroundColor: AppColor.paragraph.withOpacity(0.35),
               ),
               onPressed: (_locked || _checkingJuror) ? null : () => _respond(true),
-              child: Text(l.juryInviteAccept),
+              child: Text(l.accept),
             ),
           ),
         ],

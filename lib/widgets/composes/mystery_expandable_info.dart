@@ -63,7 +63,7 @@ class _MysteryExpandableInfoState extends State<MysteryExpandableInfo> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                L10n.of(context)!.orderInfo2,
+                L10n.of(context)!.orderContent,
                 style: TextStyle(
                   fontSize: 16,
                   color: AppColor.title,
@@ -89,7 +89,7 @@ class _MysteryExpandableInfoState extends State<MysteryExpandableInfo> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildRow(L10n.of(context)!.transactionNumber, widget.payment?.orderId),
+              _buildRow(L10n.of(context)!.orderNumber, widget.payment?.orderId),
               if (widget.isApplicant) ...[
                 _buildRow(L10n.of(context)!.paymentNumber, widget.payment?.paymentId),
                 _buildRow(L10n.of(context)!.paymentMethod, widget.payment?.paymentMethod),

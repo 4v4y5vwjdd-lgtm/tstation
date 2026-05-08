@@ -88,7 +88,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
       setState(() {
         _page.update(
           level,
-          (value) => ++value,
+              (value) => ++value,
           ifAbsent: () => 1,
         );
         _isFetching[level] = false;
@@ -114,7 +114,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
       _isFetching[_currentPageRatingLevel] = false;
       _page.update(
         _currentPageRatingLevel,
-        (value) => 1,
+            (value) => 1,
         ifAbsent: () => 1,
       );
     });
@@ -182,7 +182,7 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
           },
         ),
         title: Text(
-          widget.isPost ? L10n.of(context)!.postRatings : L10n.of(context)!.doRatings,
+          L10n.of(context)!.orderRatings,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -294,18 +294,19 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                       child: _isFetching[RatingLevel.good]!
                           ? Container()
                           : _reviews[RatingLevel.good]!.isEmpty
-                              ? const NoRecord()
-                              : ListView.builder(
-                                  controller: _scrollController[0],
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  itemCount: _reviews[RatingLevel.good]!.length,
-                                  itemBuilder: (context, index) {
-                                    return RatingRecord(
-                                      review: _reviews[RatingLevel.good]![index],
-                                      isPost: widget.isPost,
-                                    );
-                                  },
-                                ),
+                          ? const NoRecord()
+                          : ListView.builder(
+                        controller: _scrollController[0],
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        itemCount: _reviews[RatingLevel.good]!.length,
+                        itemBuilder: (context, index) {
+                          return RatingRecord(
+                            review: _reviews[RatingLevel.good]![index],
+                            isPost: widget.isPost,
+                            viewedUserId: widget.userId,
+                          );
+                        },
+                      ),
                     ),
                   ),
                   SizedBox(
@@ -325,18 +326,19 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                       child: _isFetching[RatingLevel.mid]!
                           ? Container()
                           : _reviews[RatingLevel.mid]!.isEmpty
-                              ? const NoRecord()
-                              : ListView.builder(
-                                  controller: _scrollController[1],
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  itemCount: _reviews[RatingLevel.mid]!.length,
-                                  itemBuilder: (context, index) {
-                                    return RatingRecord(
-                                      review: _reviews[RatingLevel.mid]![index],
-                                      isPost: widget.isPost,
-                                    );
-                                  },
-                                ),
+                          ? const NoRecord()
+                          : ListView.builder(
+                        controller: _scrollController[1],
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        itemCount: _reviews[RatingLevel.mid]!.length,
+                        itemBuilder: (context, index) {
+                          return RatingRecord(
+                            review: _reviews[RatingLevel.mid]![index],
+                            isPost: widget.isPost,
+                            viewedUserId: widget.userId,
+                          );
+                        },
+                      ),
                     ),
                   ),
                   SizedBox(
@@ -356,18 +358,19 @@ class _RatingRecordsScreenState extends State<RatingRecordsScreen> with SingleTi
                       child: _isFetching[RatingLevel.bad]!
                           ? Container()
                           : _reviews[RatingLevel.bad]!.isEmpty
-                              ? const NoRecord()
-                              : ListView.builder(
-                                  controller: _scrollController[2],
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  itemCount: _reviews[RatingLevel.bad]!.length,
-                                  itemBuilder: (context, index) {
-                                    return RatingRecord(
-                                      review: _reviews[RatingLevel.bad]![index],
-                                      isPost: widget.isPost,
-                                    );
-                                  },
-                                ),
+                          ? const NoRecord()
+                          : ListView.builder(
+                        controller: _scrollController[2],
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        itemCount: _reviews[RatingLevel.bad]!.length,
+                        itemBuilder: (context, index) {
+                          return RatingRecord(
+                            review: _reviews[RatingLevel.bad]![index],
+                            isPost: widget.isPost,
+                            viewedUserId: widget.userId,
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ],
