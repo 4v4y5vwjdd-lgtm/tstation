@@ -6032,4 +6032,46 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get myWalletInfo => '我的收款戶口';
+
+  @override
+  String get transTime => '提現申請';
+
+  @override
+  String get transType => '交易類型';
+
+  @override
+  String get transDetail => '提現詳情';
+
+  @override
+  String get taxFee => '税費';
+
+  @override
+  String get withdrawAmount => '提現金額';
+
+  @override
+  String get finalReceivedAmount => '最終到賬金額';
+
+  @override
+  String get withdrawSummary => '交易總結';
+
+  @override
+  String get transStatus => '提現狀態';
+
+  @override
+  String get selfiePrivacyTipPart1 => '基於私隱保護，查看對方近照只可';
+
+  @override
+  String get selfiePrivacyTipHighlight => '睇一次';
+
+  @override
+  String get selfiePrivacyTipPart2 => '。用以核實訂單本人身份，保障交易安全。';
+
+  @override
+  String get toViewSelfie => '去看近照';
+
+  @override
+  String get withdrawNo => '提現編號';
+
+  @override
+  String get orderContent => '訂單內容';
 }
