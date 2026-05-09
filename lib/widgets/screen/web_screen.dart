@@ -12,6 +12,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
+import '../../utils/file_pick_util.dart';
 import '../../utils/image_picker_util.dart';
 import '../../utils/share_util.dart';
 import '../navigation.dart';
@@ -120,19 +121,31 @@ WebViewController createAppIntroWebViewController(
                 }
           });
       platform.setOnShowFileSelector((params) async {
-        int limit = params.mode == FileSelectorMode.openMultiple ? 4 : 1;
-        final List<File>? pickedFiles = await ImagePickerUtil.pickImage(
+        final acceptTypes = params.acceptTypes.join(',').toLowerCase();
+        final maxUploadCount = 4;
+        int limit = params.mode == FileSelectorMode.openMultiple ? maxUploadCount : 1;
+        bool isMultiple = params.mode == FileSelectorMode.openMultiple;
+        List<String> finalPaths = [];
+        if (acceptTypes.contains('pdf')) {
+          finalPaths = await FilePickerUtil.pickFiles(
             context,
-            capacity: limit
-        );
-
-
-        if (pickedFiles == null || pickedFiles.isEmpty) {
-          return <String>[];
+            allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+            allowMultiple: isMultiple,
+            maxCount: isMultiple ? maxUploadCount : 1,
+            maxSizeInMB: 5.0,
+          );
+        }else{
+          final List<File>? pickedFiles = await ImagePickerUtil.pickImage(
+              context,
+              capacity: limit
+          );
+          if (pickedFiles != null) {
+            finalPaths = pickedFiles.map((file) => file.path).toList();
+          }
         }
 
-        // 将 File 路径转换为 WebView 需要的字符串格式 (file:// 协议)
-        return pickedFiles.map((file) => Uri.file(file.path).toString()).toList();
+        if (finalPaths.isEmpty) return <String>[];
+        return finalPaths.map((path) => Uri.file(path).toString()).toList();
       });
     }
   }
