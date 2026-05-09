@@ -27,6 +27,7 @@ import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
+import '../../../styles/material_icon_assets.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/action_guard_mixin.dart';
 import '../../../utils/common.dart';
@@ -370,15 +371,15 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                       ),
                                       if (showGender)
                                         widget.partner.title.id == 1
-                                            ? const Icon(
-                                          Icons.male,
-                                          color: Color(0xff00affa),
-                                          size: 20,
+                                            ? Image.asset(
+                                          MaterialIconAssets.genderMale,
+                                          width: 20,
+                                          height: 20,
                                         )
-                                            : Icon(
-                                          Icons.female,
-                                          color: Colors.pinkAccent.shade400,
-                                          size: 20,
+                                            : Image.asset(
+                                          MaterialIconAssets.genderFemale,
+                                          width: 20,
+                                          height: 20,
                                         ),
                                     ],
                                   );

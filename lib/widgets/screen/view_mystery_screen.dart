@@ -29,6 +29,7 @@ import '../../screens/search/search_screen.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../styles/color.dart';
+import '../../styles/material_icon_assets.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/action_guard_mixin.dart';
 import '../../utils/common.dart';
@@ -552,7 +553,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                             child: Column(
                               children: [
                                 _buildInfoRow(
-                                  icon: Icons.group,
+                                  assetPath: MaterialIconAssets.viewMysteryInfoGroup,
                                   label: L10n.of(context)!.maxPeople,
                                   value: widget.deal.maxParticipants == null
                                       ? L10n.of(context)!.noLimit
@@ -565,7 +566,8 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                                   child: Divider(height: 1),
                                 ),
                                 _buildInfoRow(
-                                  icon: Icons.payment,
+                                  assetPath:
+                                  MaterialIconAssets.viewMysteryInfoCreditCard,
                                   label: L10n.of(context)!.mysteryHourlyWage,
                                   value: formatPrice(widget.deal.price),
                                 ),
@@ -574,7 +576,8 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                                   child: Divider(height: 1),
                                 ),
                                 _buildInfoRow(
-                                  icon: Icons.access_time_filled,
+                                  assetPath:
+                                  MaterialIconAssets.viewMysteryInfoAccessTime,
                                   label: L10n.of(context)!.miniDuration,
                                   value: L10n.of(context)!
                                       .hourUnit(widget.deal.minServiceDuration),
@@ -892,9 +895,12 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                           }
                         },
                         text: L10n.of(context)!.doer,
-                        child: Icon(
-                          Icons.person_outline,
+                        child: Image.asset(
+                          MaterialIconAssets.viewMysteryActionPerson,
+                          width: 22,
+                          height: 22,
                           color: AppColor.primary,
+                          colorBlendMode: BlendMode.srcIn,
                         ),
                       ),
                       const SizedBox(width: 10), // 固定间距
@@ -937,12 +943,18 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                         text: _isFavorite
                             ? L10n.of(context)!.favorited
                             : L10n.of(context)!.favorite,
-                        child: Icon(
-                          _isFavorite
-                              ? Icons.bookmark
-                              : Icons.bookmark_add_outlined,
+                        child: _isFavorite
+                            ? Icon(
+                          Icons.bookmark,
                           color: AppColor.primary,
                           size: 20,
+                        )
+                            : Image.asset(
+                          MaterialIconAssets.viewMysteryActionBookmarkAdd,
+                          width: 20,
+                          height: 20,
+                          color: AppColor.primary,
+                          colorBlendMode: BlendMode.srcIn,
                         ),
                       ),
                       const SizedBox(width: 10), // 固定间距
@@ -955,10 +967,18 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
                         text: !isOwner
                             ? L10n.of(context)!.asked
                             : L10n.of(context)!.share,
-                        child: Icon(
-                          isOwner ? Icons.share : Icons.message,
+                        child: isOwner
+                            ? Icon(
+                          Icons.share,
                           color: AppColor.primary,
                           size: 20,
+                        )
+                            : Image.asset(
+                          MaterialIconAssets.viewMysteryActionMessage,
+                          width: 20,
+                          height: 20,
+                          color: AppColor.primary,
+                          colorBlendMode: BlendMode.srcIn,
                         ),
                       ),
 
@@ -1074,14 +1094,19 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
 
   // --- 辅助组件 ---
   Widget _buildInfoRow({
-    required IconData icon,
+    required String assetPath,
     required String label,
     required String value,
     bool highlight = false,
   }) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: Colors.grey[600]),
+        Image.asset(
+          assetPath,
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+        ),
         const SizedBox(width: 8),
         Text(
           label,

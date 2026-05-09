@@ -543,18 +543,15 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                               if (_user.title?.id == 1 ||
                                                   _user.title?.id == 2) ...[
                                                 _user.title?.id == 1
-                                                    ? const Icon(
-                                                  Icons.male,
-                                                  color: Color(
-                                                      0xff00affa),
-                                                  size: 20,
+                                                    ? Image.asset(
+                                                  MaterialIconAssets.genderMale,
+                                                  width: 20,
+                                                  height: 20,
                                                 )
-                                                    : Icon(
-                                                  Icons.female,
-                                                  color: Colors
-                                                      .pinkAccent
-                                                      .shade400,
-                                                  size: 20,
+                                                    : Image.asset(
+                                                  MaterialIconAssets.genderFemale,
+                                                  width: 20,
+                                                  height: 20,
                                                 ),
                                                 const SizedBox(width: 3),
                                               ],
@@ -902,10 +899,11 @@ class UserProfileScreenState extends State<UserProfileScreen>
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
-                                  Icons.add,
-                                  color: Colors.white,
-                                  size: 16,
+                                Image.asset(
+                                  MaterialIconAssets.profileBarAddWhite,
+                                  width: 16,
+                                  height: 16,
+                                  fit: BoxFit.contain,
                                 ),
                                 const SizedBox(
                                   width: 3,
@@ -927,7 +925,12 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                   value: mode,
                                   child: Row(
                                     children: [
-                                      Icon(mode.icon, size: 18),
+                                      Image.asset(
+                                        mode.menuIconAsset,
+                                        width: 18,
+                                        height: 18,
+                                        fit: BoxFit.contain,
+                                      ),
                                       const SizedBox(width: 8),
                                       Text(mode.getLocalizedLabel(context)),
                                     ],
@@ -956,10 +959,11 @@ class UserProfileScreenState extends State<UserProfileScreen>
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
-                                Icons.attach_money,
-                                color: Colors.white,
-                                size: 16,
+                              Image.asset(
+                                MaterialIconAssets.profileBarAttachMoneyWhite,
+                                width: 16,
+                                height: 16,
+                                fit: BoxFit.contain,
                               ),
                               const SizedBox(
                                 width: 3,
@@ -998,10 +1002,11 @@ class UserProfileScreenState extends State<UserProfileScreen>
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
-                                Icons.bookmark,
-                                color: Colors.white,
-                                size: 16,
+                              Image.asset(
+                                MaterialIconAssets.profileBarBookmarkWhite,
+                                width: 16,
+                                height: 16,
+                                fit: BoxFit.contain,
                               ),
                               const SizedBox(
                                 width: 3,

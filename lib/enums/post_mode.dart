@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 import '../l10n/l10n.dart';
+import '../styles/material_icon_assets.dart';
 
 ///   发布任务模式枚举
 ///   Post patterns are enumerated
@@ -33,6 +35,17 @@ extension PostModeIcon on PostMode {
         return Icons.help_center;
       default:
         return Icons.help_outline;
+    }
+  }
+
+  String get menuIconAsset {
+    switch (this) {
+      case PostMode.buyTime:
+        return MaterialIconAssets.postMenuTipsAndUpdates;
+      case PostMode.sellMystery:
+        return MaterialIconAssets.postMenuVolunteerActivism;
+      case PostMode.giveMystery:
+        return MaterialIconAssets.postMenuHelpCenter;
     }
   }
 }

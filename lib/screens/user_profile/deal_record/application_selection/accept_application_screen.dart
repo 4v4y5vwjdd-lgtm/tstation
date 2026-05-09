@@ -15,6 +15,7 @@ import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
+import '../../../../styles/material_icon_assets.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/common.dart';
 import '../../../../utils/dialog.dart';
@@ -201,12 +202,12 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 4),
-                                  Icon(
-                                    widget.partner.title.gender.isMale ? Icons.male : Icons.female,
-                                    color: widget.partner.title.gender.isMale
-                                        ? const Color(0xff00affa)
-                                        : Colors.pinkAccent.shade400,
-                                    size: 20,
+                                  Image.asset(
+                                    widget.partner.title.gender.isMale
+                                        ? MaterialIconAssets.genderMale
+                                        : MaterialIconAssets.genderFemale,
+                                    width: 20,
+                                    height: 20,
                                   ),
                                 ],
                               ),
