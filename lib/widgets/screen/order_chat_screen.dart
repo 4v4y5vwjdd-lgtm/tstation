@@ -147,7 +147,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
                 inputBorderRadius: BorderRadius.all(Radius.circular(30)),
               ),
               l10n:
-                  ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
+              ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
             ),
     );
   }

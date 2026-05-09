@@ -21,12 +21,16 @@ class FailedMysteryScreen extends StatelessWidget {
   final bool isOwner;
   final MysteryPayment? payment;
   final MysteryNotComplete notCompleted;
+
+  /// 浏览他人资料进入：不展示底部订单详情复述。
+  final bool externalProfileVisit;
   const FailedMysteryScreen({
     super.key,
     this.order,
     required this.isOwner,
     required this.payment,
     required this.notCompleted,
+    this.externalProfileVisit = false,
   });
 
   @override
@@ -43,7 +47,7 @@ class FailedMysteryScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -405,7 +409,8 @@ class FailedMysteryScreen extends StatelessWidget {
                       ? MysteryOrderDetailCard(order: order!, isPublisher: order!.owner?.id == user.id,)
                       : Container(),
                 ),*/
-                MysteryDetailsBox(order: order!, isOwner: isOwner),
+                if (!externalProfileVisit)
+                  MysteryDetailsBox(order: order!, isOwner: isOwner),
               ],
             ),
           ),

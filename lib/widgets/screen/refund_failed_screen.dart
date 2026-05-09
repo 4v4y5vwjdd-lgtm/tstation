@@ -97,7 +97,7 @@ class RefundFailedScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildRow(L10n.of(context)!.transactionNumber, payment?.orderId),
+                      _buildRow(L10n.of(context)!.orderNumber, payment?.orderId),
                       const SizedBox(height: 5),
                       _buildRow(L10n.of(context)!.paymentNumber, payment?.paymentId),
                       const SizedBox(height: 5),
@@ -128,9 +128,7 @@ class RefundFailedScreen extends StatelessWidget {
               const SizedBox(height: 10),
               // 订单信息
               LayoutBox(
-                title: dealOrder is MysteryOrder
-                    ? L10n.of(context)!.mysteryDetail
-                    : L10n.of(context)!.dealDetail,
+                title: L10n.of(context)!.dealDetail,
                 child: dealOrder != null
                     ? dealOrder is MysteryOrder
                     ? MysteryOrderDetailCard(

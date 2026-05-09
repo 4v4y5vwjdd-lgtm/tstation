@@ -25,6 +25,7 @@ class MysteryApplicantCard extends StatelessWidget{
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
@@ -58,6 +59,7 @@ class MysteryApplicantCard extends StatelessWidget{
                           ),
                         ],
                       ),
+                      const SizedBox(height: 6),
                       Row(
                         children: [
                           _buildScoreItem(L10n.of(context)!.good, countEstimate(applicant.partner.scores?['accept']['good'])),
@@ -75,70 +77,106 @@ class MysteryApplicantCard extends StatelessWidget{
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
-                          style: TextStyle(color: AppColor.paragraph, fontSize: 11),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          L10n.of(context)!.details,
-                          style: TextStyle(
-                            color: AppColor.error,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
+                    Text(
+                      timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
+                      style: TextStyle(color: AppColor.paragraph, fontSize: 11),
+                    ),
+                    if (!isMystery) ...[
+                      const SizedBox(height: 4),
+                      FilledButton(
+                        onPressed: onTap,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColor.error,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
                           ),
                         ),
-                        Icon(
-                          Icons.chevron_right,
-                          size: 18,
-                          color: AppColor.error,
+                        child: Text(
+                          L10n.of(context)!.details,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    _buildDataVerticalItem(
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+            if (isMystery) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: _buildDataVerticalItem(
                       L10n.of(context)!.price,
                       formatPrice2(price: applicant.order.price),
                       color: AppColor.secondary,
                       fontSize: 16,
                     ),
-                  ],
-                ),
-              ],
-            ),
-            if(!isMystery)...[
-              const Divider(height: 30),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildDataVerticalItem(L10n.of(context)!.servicePeoples, L10n.of(context)!.personUnit(applicant.order.applicantCount)),
-                  _buildDataVerticalItem(L10n.of(context)!.serviceDuration, L10n.of(context)!.hourUnit(applicant.order.applicantTime)),
-                  _buildDataVerticalItem(L10n.of(context)!.serviceForm,
-                      ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context)),
+                  ),
+                  if (actions != null && actions!.isNotEmpty) actions!.first,
                 ],
               ),
-              const SizedBox(height: 16),
+            ],
+            if(!isMystery)...[
+              const Divider(height: 22),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        _buildDataVerticalItem(L10n.of(context)!.servicePeoples, L10n.of(context)!.personUnit(applicant.order.applicantCount)),
+                        const SizedBox(width: 10),
+                        _buildDataVerticalItem(L10n.of(context)!.serviceDuration, L10n.of(context)!.hourUnit(applicant.order.applicantTime)),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: _buildDataVerticalItem(
+                            L10n.of(context)!.serviceForm,
+                            ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _buildDataVerticalItem(
+                    L10n.of(context)!.price,
+                    formatPrice2(price: applicant.order.price),
+                    color: AppColor.secondary,
+                    fontSize: 16,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
               if (applicant.order.applicantContent != null)
                 _buildLongTextItem(L10n.of(context)!.content, applicant.order.applicantContent!),
               if (applicant.order.applicantRequire != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                  padding: const EdgeInsets.only(top: 6),
                   child: _buildLongTextItem(L10n.of(context)!.require, applicant.order.applicantRequire!),
                 ),
             ],
             const SizedBox(height: 16),
-            // 操作按钮
-            if(actions != null)...[
+            if (actions != null &&
+                (!isMystery || actions!.length > 1)) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Wrap(
-                    spacing: 10, // 水平间距
+                    spacing: 10,
                     runSpacing: 0,
-                    children: actions!,
+                    children: [
+                      if (!isMystery) ...actions!,
+                      if (isMystery) ...actions!.skip(1),
+                    ],
                   ),
                 ],
               )
@@ -174,10 +212,10 @@ class MysteryApplicantCard extends StatelessWidget{
     );
   }
 
-  // 内容/要求
   Widget _buildLongTextItem(String label, String content) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
         Text('$label: ', style: TextStyle(color: AppColor.paragraph, fontSize: 13, fontWeight: FontWeight.w500)),
         Expanded(

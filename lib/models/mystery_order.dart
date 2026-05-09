@@ -1,7 +1,10 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../enums/mystery_order_status.dart';
+import '../l10n/l10n.dart';
 import '../utils/misc.dart';
 import 'partner.dart';
 import 'review.dart';
@@ -11,30 +14,31 @@ import 'review.dart';
 class MysteryOrder {
   const MysteryOrder(
       {required this.id,
-      required this.mysteryId,
-      required this.applicantId,
-      required this.orderStatus,
-      required this.createdAt,
-      required this.updatedAt,
-      required this.startAt,
-      required this.price,
-      required this.serviceType,
-      required this.applicantType,
-      required this.applicantContent,
-      required this.applicantRequire,
-      required this.applicantCount,
-      required this.applicantTime,
-      required this.mysteryTitle,
-      required this.applicant,
-      required this.owner,
-      required this.disputeContent,
-      required this.completedAt,
-      required this.reviews,
-      required this.completedRemark,
-      required this.isMystery,
-      this.evident,
-      required this.imageUrls,
-      required this.thumbUrls});
+        required this.mysteryId,
+        required this.applicantId,
+        required this.orderStatus,
+        required this.createdAt,
+        required this.updatedAt,
+        required this.startAt,
+        required this.price,
+        required this.serviceType,
+        required this.applicantType,
+        required this.applicantContent,
+        required this.applicantRequire,
+        required this.applicantCount,
+        required this.applicantTime,
+        required this.mysteryTitle,
+        required this.applicant,
+        required this.owner,
+        required this.disputeContent,
+        required this.completedAt,
+        required this.reviews,
+        required this.completedRemark,
+        required this.isMystery,
+        this.evident,
+        required this.imageUrls,
+        required this.thumbUrls,
+        this.reviewedByMe = false});
 
   final int id;
   final int mysteryId;
@@ -62,6 +66,8 @@ class MysteryOrder {
   final List<Uri?> imageUrls;
   final List<Uri?> thumbUrls;
 
+  final bool reviewedByMe;
+
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     // GetIt.I.get<Logger>().i(json);
     return MysteryOrder(
@@ -70,9 +76,9 @@ class MysteryOrder {
         applicantId: json['applicant_id'],
         orderStatus: json['order_status'],
         createdAt:
-            json['created_at'] == null ? null : toLocale(json['created_at']),
+        json['created_at'] == null ? null : toLocale(json['created_at']),
         updatedAt:
-            json['updated_at'] == null ? null : toLocale(json['updated_at']),
+        json['updated_at'] == null ? null : toLocale(json['updated_at']),
         completedAt: json['completed_at'] == null
             ? null
             : toLocale(json['completed_at']),
@@ -94,19 +100,22 @@ class MysteryOrder {
             ? null
             : Partner.fromJson(getOwnerJson(json)!),
         completedRemark: json['completed_remark'],
-        isMystery: json['mystery']['mystery'] == 1,
+        isMystery: json['mystery'] == null
+            ? true
+            : json['mystery']['mystery'] == 1,
         reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
             ? [
-                for (var review in json['reviews'] as List)
-                  Review.fromJson(review)
-              ]
+          for (var review in json['reviews'] as List)
+            Review.fromJson(review)
+        ]
             : [],
         evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
             ? (json['evident'] as List)[0]['url'].toString()
             : null,
         imageUrls: getImagesUrl(json, 'images'),
         thumbUrls: getImagesUrl(json, 'thumb'),
-        disputeContent: json['dispute_content']);
+        disputeContent: json['dispute_content'],
+        reviewedByMe: json['reviewed_by_me'] == true);
   }
 
   static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json) {
@@ -116,6 +125,9 @@ class MysteryOrder {
   }
 
   static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key){
+    if (json['mystery'] == null) {
+      return [];
+    }
     final images = json['mystery'][key];
 
     if (images == null || images is! List) {
@@ -136,5 +148,17 @@ class MysteryOrder {
         return null; // 或记录日志
       }
     }).toList();
+  }
+}
+
+extension MysteryOrderApplicantAllRecordStatus on MysteryOrder {
+  String applicantAllRecordStatusLabel(BuildContext context) {
+    final s = orderStatus;
+    if (s == null) return '';
+    final status = MysteryOrderStatus.fromId(s);
+    if (status == MysteryOrderStatus.rate && reviewedByMe) {
+      return L10n.of(context)!.mysteryAwaitPartnerReviewStatus;
+    }
+    return status.getLocalizedLabel(context);
   }
 }

@@ -347,7 +347,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                     //  tab文本
                     Tab(
                       child: Text(
-                        L10n.of(context)!.favoriteTabPassive,
+                        L10n.of(context)!.marketTabBuyTime,
                         style: TextStyle(
                           fontSize: 14,
 
@@ -358,7 +358,7 @@ class _FavoriteScreenState extends State<FavoriteScreen>
                     ),
                     Tab(
                       child: Text(
-                        L10n.of(context)!.favoriteTabActive,
+                        L10n.of(context)!.marketTabAcceptTime,
                         style: TextStyle(
                           fontSize: 14,
                         ),

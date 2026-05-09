@@ -100,10 +100,10 @@ class PlatformGuideTabState extends State<PlatformGuideTab> {
         RegExp(r'^[a-z]+$').hasMatch(pendingTab);
     final String? categoryToClick = revealJury
         ? 'qa'
-        : (hasPendingTab ? pendingTab! : null);
+        : (hasPendingTab ? pendingTab : null);
     final needsIntroScript = categoryToClick != null || revealJury;
 
-    final controller = createAppIntroWebViewController(
+    final controller = await createAppIntroWebViewController(
       context,
       fullUrl,
       onPageFinished: needsIntroScript

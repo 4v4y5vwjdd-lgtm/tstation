@@ -1,46 +1,49 @@
 
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-import 'package:path/path.dart';
-import 'package:permission_handler/permission_handler.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/applicant_type.dart';
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
-import '../../../main.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../../../widgets/colored_corner.dart';
 import '../../../widgets/order_content_preview.dart';
 
 /// 盲盒订单通用卡片
 class MysteryOrderDetailCard extends StatelessWidget {
   final MysteryOrder order;
   final bool isPublisher; // true, 表示用户是发布者,显示申请者的个人信息
+  final Partner? counterparty;
   final Function()? onTap;
   final String? statusName;
   final bool showContent;
   final bool showBackground;
 
+  /// 他人资料页列表：仅发布标题、发布者、时间、价格，不展示申请/要求等。
+  final bool visitorSummaryMode;
+
   const MysteryOrderDetailCard({
     super.key,
     required this.order,
     this.isPublisher = true,
+    this.counterparty,
     this.onTap,
     this.statusName,
     this.showContent = true,
     this.showBackground = true,
+    this.visitorSummaryMode = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final targetUser = isPublisher ? order.applicant : order.owner;
+    if (visitorSummaryMode) {
+      return _buildVisitorSummary(context);
+    }
+    final Partner? targetUser = isPublisher
+        ? (order.applicant ?? counterparty)
+        : (order.owner ?? counterparty);
 
     return GestureDetector(
       onTap: onTap,
@@ -52,7 +55,7 @@ class MysteryOrderDetailCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 5,
               offset: const Offset(0, 2),
             ),
@@ -88,6 +91,89 @@ class MysteryOrderDetailCard extends StatelessWidget {
             const SizedBox(height: 12),
           ],
         ),),
+    );
+  }
+
+  /// 他人资料页：精简列表项（仅发布标题、发布者、时间、成交价；无申请人侧信息）。
+  Widget _buildVisitorSummary(BuildContext context) {
+    final Partner? publisher = order.owner;
+    final DateTime when = order.updatedAt ?? order.createdAt ?? DateTime.now();
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        // 与 [DealRecord.partnerProfileVisitorMinimal] 一致：圆角 12、浅阴影、圆形头像 + 粗体昵称。
+        margin: showBackground ? const EdgeInsets.all(8) : null,
+        padding: const EdgeInsets.all(16),
+        decoration: showBackground
+            ? BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        )
+            : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundImage:
+                  appNetworkImage(publisher?.avatar ?? ''),
+                  onBackgroundImageError: (_, __) {},
+                  backgroundColor: Colors.grey.shade200,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    publisher?.username ?? '',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Text(
+                  timeAgoDisplay(when),
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              order.mysteryTitle ?? '',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColor.title,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                formatPrice2(price: order.price),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.secondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

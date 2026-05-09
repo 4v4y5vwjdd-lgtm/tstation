@@ -1,29 +1,36 @@
 import 'package:flutter/material.dart';
 
+import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
 import '../../../l10n/l10n.dart';
-import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
 import '../../../models/order.dart';
 import '../../../models/partner.dart';
 import '../../../models/review.dart';
+import '../../../models/user.dart';
 import '../../../models/translation.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/static_records/completed_deal_screen.dart';
+import '../deal_record/static_records/deal_completed_review_public_screen.dart';
 import '../mystery_deal_record/completed_mystery_screen.dart';
+import '../mystery_deal_record/mystery_completed_review_public_screen.dart';
 
 class RatingRecord extends StatefulWidget {
   final Review review;
   final bool isPost;
+
+  /// 正在查看的用户资料 id（用于判断是否为他人资料页的评价列表）。
+  final int? viewedUserId;
   const RatingRecord({
     super.key,
     required this.review,
     required this.isPost,
+    this.viewedUserId,
   });
 
   @override
@@ -59,43 +66,76 @@ class _RatingRecordState extends State<RatingRecord> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        if(widget.review.type == 'deal'){
+        final int? myUserId = GetIt.instance.get<User>().id;
+        final bool externalVisit = widget.viewedUserId != null &&
+            myUserId != null &&
+            widget.viewedUserId != myUserId;
+        final bool showPublicSnapshot = externalVisit &&
+            widget.review.published &&
+            widget.review.rating != null;
+        if (widget.review.type == 'deal') {
           context.loaderOverlay.show();
-          await Order.getDealById(
+          final deal = await Order.getDealById(
             context: context,
             ids: widget.review.dealId,
-          ).then((deal) {
+          );
+          if (!context.mounted) return;
+          context.loaderOverlay.hide();
+          final Order order = deal as Order;
+          if (showPublicSnapshot) {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (context) => CompletedDealScreen(
-                  order: deal,
+                builder: (context) => DealCompletedReviewPublicScreen(
+                  order: order,
                   review: widget.review,
                   doRecord: !widget.isPost,
                 ),
               ),
             );
-            context.loaderOverlay.hide();
-          });
-        }else{
-          context.loaderOverlay.show();
-          final res = await Future.wait([
-            MysteryOrderApi.getOrderById(orderId: widget.review.dealId),
-            MysteryPayment.fetchPaymentDetails(orderId: widget.review.dealId)
-          ]);
-          var order = res[0] as MysteryOrder;
-          var payment = res[1] as MysteryPayment;
-          if(!context.mounted)return ;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => CompletedMysteryScreen(
-                order: order,
-                review: widget.review,
-                doRecord: widget.isPost,
-                payment: payment,
+          } else {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => CompletedDealScreen(
+                  order: order,
+                  review: widget.review,
+                  doRecord: !widget.isPost,
+                ),
               ),
-            ),
-          );
+            );
+          }
+        } else {
+          context.loaderOverlay.show();
+          final order = await MysteryOrderApi.getOrderById(
+              orderId: widget.review.dealId);
+          if (!context.mounted) return;
           context.loaderOverlay.hide();
+          if (showPublicSnapshot) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => MysteryCompletedReviewPublicScreen(
+                  order: order,
+                  review: widget.review,
+                  doRecord: widget.isPost,
+                ),
+              ),
+            );
+          } else {
+            context.loaderOverlay.show();
+            final payment = await MysteryPayment.fetchPaymentDetails(
+                orderId: widget.review.dealId);
+            if (!context.mounted) return;
+            context.loaderOverlay.hide();
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => CompletedMysteryScreen(
+                  order: order,
+                  review: widget.review,
+                  doRecord: widget.isPost,
+                  payment: payment,
+                ),
+              ),
+            );
+          }
         }
       },
       child: Container(

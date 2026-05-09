@@ -50,7 +50,7 @@ class ReportResultScreen extends StatelessWidget{
               // 订单信息
               LayoutBox(
                 title: order is MysteryDeal
-                    ?  L10n.of(context)!.itemDetail
+                    ?  L10n.of(context)!.dealDetail
                     : L10n.of(context)!.dealDetail,
                 child: order != null
                     ? order is MysteryDeal

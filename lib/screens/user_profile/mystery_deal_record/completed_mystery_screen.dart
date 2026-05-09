@@ -6,6 +6,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../models/partner.dart';
 import '../../../../models/review.dart';
 import '../../../../models/translation.dart';
 import '../../../../models/user.dart';
@@ -45,6 +46,33 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
   List<String> ratingTexts = [];
   final User user = _getIt.get<User>();
   ChatConversation? _conversation;
+
+  /// 维度名称 key：已有评价内容时按评价者（发单方 do / 申请方 post），否则按 [doRecord]。
+  String _criteriaNamesKey() {
+    final r = widget.review;
+    final o = widget.order;
+    if (r != null &&
+        r.rating != null &&
+        o.owner?.id != null &&
+        o.applicant?.id != null) {
+      return r.reviewerId == o.owner!.id ? 'do' : 'post';
+    }
+    return widget.doRecord ? 'do' : 'post';
+  }
+
+  /// 等待对方评价时，将要给出评价的一方（与 [doRecord]、文案「等买家/等卖家」一致）。
+  Partner _pendingReviewerPartner() {
+    return widget.doRecord ? widget.order.applicant! : widget.order.owner!;
+  }
+
+  /// 已展示的评价记录者（[widget.review] 须已有 [Review.rating]）。
+  Partner _publishedReviewerPartner() {
+    final r = widget.review!;
+    final o = widget.order;
+    if (r.reviewerId == o.owner?.id && o.owner != null) return o.owner!;
+    return o.applicant!;
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -56,11 +84,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
           dealId: widget.order.mysteryId,
           orderId: widget.order.id,
           type: OrderType.mystery.name);
-      if (widget.doRecord) {
-        criteria = Review.criteriaNames!['do']!;
-      } else {
-        criteria = Review.criteriaNames!['post']!;
-      }
+      criteria = Review.criteriaNames![_criteriaNamesKey()]!;
       for (var c in criteria) {
         ratingTexts.add(
           Translation.fromFieldName('name', c).get(AppLocalization.currentLocale!),
@@ -85,12 +109,12 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
           },
         ),
         title: Text(
-          widget.doRecord ? L10n.of(context)!.doDeal : L10n.of(context)!.postDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
         actions: [
-          if(_conversation != null)
+          if (_conversation != null)
             IconButton(
               icon: const Icon(Icons.chat_bubble_outline),
               onPressed: () async{
@@ -107,7 +131,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
             child: Column(
               children: [
                 LayoutBox(
-                  title: L10n.of(context)!.itemFinished,
+                  title: L10n.of(context)!.completedDeal,
                   subtitle: localTimezone(widget.review?.createTime) ?? '',
                   child: widget.review?.rating == null || !(widget.review?.published ?? false)
                       ? Padding(
@@ -134,7 +158,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) => PartnerDetailsScreen(
-                                        partner: (widget.doRecord ? widget.order.owner : widget.order.applicant)!,
+                                        partner: _pendingReviewerPartner(),
                                       ),
                                     ),
                                   );
@@ -153,7 +177,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                                       size: 18,
                                     ),
                                     Text(
-                                      (widget.doRecord ? widget.order.owner?.username : widget.order.applicant?.username)!,
+                                      _pendingReviewerPartner().username,
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -214,7 +238,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) => PartnerDetailsScreen(
-                                              partner: (widget.doRecord ? widget.order.owner : widget.order.applicant)!,
+                                              partner: _publishedReviewerPartner(),
                                             ),
                                           ),
                                         );
@@ -233,7 +257,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                                             size: 18,
                                           ),
                                           Text(
-                                            (widget.doRecord ? widget.order.owner?.username : widget.order.applicant?.username)!,
+                                            widget.review!.reviewerName,
                                             style: TextStyle(
                                               color: AppColor.paragraph,
                                               fontSize: 14,
@@ -306,32 +330,36 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                             ),
                           ],
                         )
-                            : const SizedBox(
-                          height: 35,
+                            : const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              L10n.of(context)!.rComment,
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
+                              style: TextStyle(
+                                color: AppColor.secondary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${L10n.of(context)!.rComment}: ',
-                                style: TextStyle(
-                                  color: AppColor.primary,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              const WidgetSpan(
-                                child: SizedBox(
-                                  width: 5,
-                                ),
-                              ),
-                              TextSpan(
-                                text: widget.review?.description ?? L10n.of(context)!.noRComment,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
+                        const SizedBox(height: 6),
+                        Text(
+                          widget.review?.description ?? L10n.of(context)!.noRComment,
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                            height: 1.45,
                           ),
                         ),
                       ],
@@ -342,9 +370,40 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                  title: null,
                   child: Column(
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                L10n.of(context)!.dealDetail,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: AppColor.title,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (widget.review?.rating == null ||
+                                !(widget.review?.published ?? false))
+                              Text(
+                                '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
+                                style: TextStyle(
+                                  color: AppColor.secondary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                       if (user.id == widget.order.owner?.id || user.id == widget.order.applicant?.id)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
@@ -485,7 +544,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                           ),
                         ),
                       MysteryOrderDetailCard(order: widget.order, isPublisher: widget.order.owner?.id == user.id),
-                      if(_conversation != null)...[
+                      if (_conversation != null)...[
                         const SizedBox(height: 10),
 
                         Padding(padding: EdgeInsets.symmetric(horizontal: 20),

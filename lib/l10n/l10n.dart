@@ -339,7 +339,7 @@ abstract class L10n {
   /// No description provided for @createDeal.
   ///
   /// In en, this message translates to:
-  /// **'Create Deal'**
+  /// **'Buy Others\' Time'**
   String get createDeal;
 
   /// No description provided for @required.
@@ -660,12 +660,6 @@ abstract class L10n {
   /// **'Phone Number'**
   String get phoneNumber;
 
-  /// No description provided for @transactionNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Order Number'**
-  String get transactionNumber;
-
   /// No description provided for @createdAt.
   ///
   /// In en, this message translates to:
@@ -899,18 +893,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Currently No Record'**
   String get currentlyNoRecord;
-
-  /// No description provided for @postDeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Order content'**
-  String get postDeal;
-
-  /// No description provided for @doDeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Order content'**
-  String get doDeal;
 
   /// No description provided for @marketTabAcceptTime.
   ///
@@ -1764,17 +1746,11 @@ abstract class L10n {
   /// **'No Detail Response'**
   String get noDetailResponse;
 
-  /// No description provided for @postRatings.
+  /// No description provided for @orderRatings.
   ///
   /// In en, this message translates to:
-  /// **'Post Deal Ratings'**
-  String get postRatings;
-
-  /// No description provided for @doRatings.
-  ///
-  /// In en, this message translates to:
-  /// **'Do Deal Ratings'**
-  String get doRatings;
+  /// **'Order Ratings'**
+  String get orderRatings;
 
   /// No description provided for @startTime.
   ///
@@ -1980,18 +1956,6 @@ abstract class L10n {
   /// **'My favorites'**
   String get favoriteScreenTitle;
 
-  /// No description provided for @favoriteTabPassive.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy others\' time'**
-  String get favoriteTabPassive;
-
-  /// No description provided for @favoriteTabActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Sell your own time'**
-  String get favoriteTabActive;
-
   /// No description provided for @refreshed.
   ///
   /// In en, this message translates to:
@@ -2184,6 +2148,18 @@ abstract class L10n {
   /// **'Payment Record'**
   String get paymentRecord;
 
+  /// No description provided for @sellTimeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell time order'**
+  String get sellTimeOrder;
+
+  /// No description provided for @buyTimeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy time order'**
+  String get buyTimeOrder;
+
   /// No description provided for @jieBAccountPartner.
   ///
   /// In en, this message translates to:
@@ -2316,29 +2292,11 @@ abstract class L10n {
   /// **'Waiting for response...'**
   String get waitForRespond2;
 
-  /// No description provided for @dealStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Order content'**
-  String get dealStatus;
-
   /// No description provided for @totalApplication.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1 {Total: 1 application} other {Total: {count} applications}}'**
   String totalApplication(num count);
-
-  /// No description provided for @dealer2.
-  ///
-  /// In en, this message translates to:
-  /// **'Buyer'**
-  String get dealer2;
-
-  /// No description provided for @doer2.
-  ///
-  /// In en, this message translates to:
-  /// **'Seller'**
-  String get doer2;
 
   /// No description provided for @buyerInformationShort.
   ///
@@ -2423,6 +2381,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Confirm Payment'**
   String get confirmPayment;
+
+  /// No description provided for @mysteryBuyerGoToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get mysteryBuyerGoToStart;
+
+  /// No description provided for @mysteryAwaitPartnerReviewStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Order completed'**
+  String get mysteryAwaitPartnerReviewStatus;
 
   /// No description provided for @paymentDetails2.
   ///
@@ -2711,6 +2681,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No Review Yet'**
   String get noReview;
+
+  /// No description provided for @orderNotReviewedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has not been reviewed yet'**
+  String get orderNotReviewedYet;
 
   /// No description provided for @cancelSuccess.
   ///
@@ -3017,18 +2993,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Public Welfare'**
   String get welfare;
-
-  /// No description provided for @mysteryList.
-  ///
-  /// In en, this message translates to:
-  /// **'Order content'**
-  String get mysteryList;
-
-  /// No description provided for @dealList.
-  ///
-  /// In en, this message translates to:
-  /// **'Order content'**
-  String get dealList;
 
   /// No description provided for @profileMineTabTimeSeller.
   ///
@@ -3420,23 +3384,11 @@ abstract class L10n {
   /// **'participants'**
   String get participants;
 
-  /// No description provided for @mysteryDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Order details'**
-  String get mysteryDetail;
-
   /// No description provided for @pendingPayment.
   ///
   /// In en, this message translates to:
   /// **'Pending Payment'**
   String get pendingPayment;
-
-  /// No description provided for @mysteryNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Order Number'**
-  String get mysteryNumber;
 
   /// No description provided for @cvCenter.
   ///
@@ -3462,24 +3414,6 @@ abstract class L10n {
   /// **'Buy service'**
   String get buyService;
 
-  /// No description provided for @missionList.
-  ///
-  /// In en, this message translates to:
-  /// **'Order content'**
-  String get missionList;
-
-  /// No description provided for @serviceList.
-  ///
-  /// In en, this message translates to:
-  /// **'Order content'**
-  String get serviceList;
-
-  /// No description provided for @postService.
-  ///
-  /// In en, this message translates to:
-  /// **'Post Service/Mystery'**
-  String get postService;
-
   /// No description provided for @giveMystery.
   ///
   /// In en, this message translates to:
@@ -3489,7 +3423,7 @@ abstract class L10n {
   /// No description provided for @establishService.
   ///
   /// In en, this message translates to:
-  /// **'Establish Service'**
+  /// **'Sell My Time'**
   String get establishService;
 
   /// No description provided for @establishMystery.
@@ -3618,18 +3552,6 @@ abstract class L10n {
   /// **'Edit Mystery'**
   String get editMystery;
 
-  /// No description provided for @buyService2.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Service/Mystery'**
-  String get buyService2;
-
-  /// No description provided for @serviceDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Order details'**
-  String get serviceDetail;
-
   /// No description provided for @reward.
   ///
   /// In en, this message translates to:
@@ -3684,12 +3606,6 @@ abstract class L10n {
   /// **'Chose Partner'**
   String get chosePartner;
 
-  /// No description provided for @itemDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Order details'**
-  String get itemDetail;
-
   /// No description provided for @acceptCooperation.
   ///
   /// In en, this message translates to:
@@ -3702,11 +3618,11 @@ abstract class L10n {
   /// **'Confirm Cooperation'**
   String get confirmCooperation;
 
-  /// No description provided for @toBePaid.
+  /// No description provided for @toBePaidPrepay.
   ///
   /// In en, this message translates to:
-  /// **'To Be Paid'**
-  String get toBePaid;
+  /// **'Awaiting buyer prepayment'**
+  String get toBePaidPrepay;
 
   /// No description provided for @form.
   ///
@@ -3719,12 +3635,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Order Number'**
   String get orderNumber;
-
-  /// No description provided for @orderInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Order content'**
-  String get orderInfo;
 
   /// No description provided for @serviceDuration.
   ///
@@ -3924,12 +3834,6 @@ abstract class L10n {
   /// **'Play Explain'**
   String get playExplain;
 
-  /// No description provided for @serviceTran.
-  ///
-  /// In en, this message translates to:
-  /// **'Passive order'**
-  String get serviceTran;
-
   /// No description provided for @mysteryTran.
   ///
   /// In en, this message translates to:
@@ -4013,12 +3917,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The task status has changed to Pending Evaluation'**
   String get changeToPending;
-
-  /// No description provided for @itemFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'Order completed'**
-  String get itemFinished;
 
   /// No description provided for @rating.
   ///
@@ -4512,12 +4410,6 @@ abstract class L10n {
   /// **'Please enter the 3-digit branch code'**
   String get branchCodeTip;
 
-  /// No description provided for @branchCodeValid.
-  ///
-  /// In en, this message translates to:
-  /// **'must be 3 digits'**
-  String get branchCodeValid;
-
   /// No description provided for @bankAccount.
   ///
   /// In en, this message translates to:
@@ -4980,12 +4872,6 @@ abstract class L10n {
   /// **'Cannot load request data. Try again from notifications.'**
   String get juryPartyConsentBadNotice;
 
-  /// No description provided for @juryPartyConsentAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept'**
-  String get juryPartyConsentAccept;
-
   /// No description provided for @juryPartyConsentDecline.
   ///
   /// In en, this message translates to:
@@ -5135,12 +5021,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Waiting for voting results'**
   String get juryWaitingVoteResult;
-
-  /// No description provided for @jurySectionTaskData.
-  ///
-  /// In en, this message translates to:
-  /// **'Order details'**
-  String get jurySectionTaskData;
 
   /// No description provided for @juryTaskTitleLabel.
   ///
@@ -5369,12 +5249,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Countdown: {time}'**
   String juryInviteCountdown(String time);
-
-  /// No description provided for @juryInviteAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept'**
-  String get juryInviteAccept;
 
   /// No description provided for @juryInviteDecline.
   ///
@@ -5957,6 +5831,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Withdraw No'**
   String get withdrawNo;
+
+  /// No description provided for @orderContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Order content'**
+  String get orderContent;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

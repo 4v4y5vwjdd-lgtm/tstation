@@ -24,6 +24,9 @@ class FailedDealScreen extends StatelessWidget {
   final Payment? payment;
   final Refund? refund;
   final NotCompleted notCompleted;
+
+  /// 浏览他人资料进入：不展示底部订单复述卡片。
+  final bool externalProfileVisit;
   const FailedDealScreen({
     super.key,
     this.order,
@@ -31,6 +34,7 @@ class FailedDealScreen extends StatelessWidget {
     required this.payment,
     required this.notCompleted,
     this.refund,
+    this.externalProfileVisit = false,
   });
 
   @override
@@ -47,7 +51,7 @@ class FailedDealScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          isOwner ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -227,7 +231,7 @@ class FailedDealScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.transactionNumber}: ',
+                                    '${L10n.of(context)!.orderNumber}: ',
                                     style: TextStyle(
                                       color: AppColor.title,
                                       fontSize: 14,
@@ -403,15 +407,16 @@ class FailedDealScreen extends StatelessWidget {
                 const SizedBox(
                   height: 10,
                 ),
-                LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
-                  child: order != null
-                      ? DealRecord(
-                    order: order!,
-                    disableDate: true,
-                  )
-                      : Container(),
-                ),
+                if (!externalProfileVisit)
+                  LayoutBox(
+                    title: L10n.of(context)!.dealDetail,
+                    child: order != null
+                        ? DealRecord(
+                      order: order!,
+                      disableDate: true,
+                    )
+                        : Container(),
+                  ),
               ],
             ),
           ),

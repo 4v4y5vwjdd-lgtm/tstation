@@ -198,7 +198,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     else if(widget.status == MysteryOrderStatus.pending){
       return [
         CustomDealButton(
-          text: L10n.of(context)!.confirmPayment,
+          text: L10n.of(context)!.mysteryBuyerGoToStart,
           onPressed: () {
             Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) =>
@@ -300,7 +300,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       }else if(widget.status == MysteryOrderStatus.pending){
         actions = [
           CustomDealButton(
-            text: L10n.of(context)!.confirmPayment,
+            text: L10n.of(context)!.mysteryBuyerGoToStart,
             onPressed: () {
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) =>
@@ -319,15 +319,21 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           final favoriteFuture = MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId);
           final favorite = await favoriteFuture;
           final deal = await dealFuture;
-          if (context.mounted) {
-            Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) =>
-                    MysteryOrderDetailScreen(order: order,
-                      isPublisher: false,
-                      isFavorite: favorite,
-                      deal: deal,
-                      actions: actions,))
-            );
+          if (!context.mounted) return;
+          context.loaderOverlay.hide();
+          final refreshed = await Navigator.of(context).push<bool>(
+            MaterialPageRoute<bool>(
+              builder: (context) => MysteryOrderDetailScreen(
+                order: order,
+                isPublisher: false,
+                isFavorite: favorite,
+                deal: deal,
+                actions: actions,
+              ),
+            ),
+          );
+          if (context.mounted && refreshed == true) {
+            _onRefresh();
           }
         }finally{
           if(context.mounted)context.loaderOverlay.hide();

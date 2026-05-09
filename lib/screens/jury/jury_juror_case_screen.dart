@@ -455,7 +455,7 @@ class _JuryJurorCaseScreenState extends State<JuryJurorCaseScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionHeading(l, icon: Icons.folder_outlined, title: l.jurySectionTaskData),
+          _sectionHeading(l, icon: Icons.folder_outlined, title: l.dealDetail),
           const SizedBox(height: 14),
           Text(l.juryTaskTitleLabel, style: captionStyle),
           const SizedBox(height: 6),

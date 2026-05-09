@@ -3318,16 +3318,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
       return;
     }else if(_user.kyc != UserVerifyStatus.confirmed){
       if(_user.kyc == UserVerifyStatus.pending){
-        context.loaderOverlay.show();
-        try{
-          final model  = await IdentityVerifyModel.getLasterModel();
-          if(!mounted)return;
-          context.loaderOverlay.hide();
-          if(model == null)return;
-          pushScreen(context, BankVerifyScreen(accountHolderName: model.idName,));
-        }finally{
-
-        }
+        pushScreen(context, IdentityVerifyScreen());
         return;
       }else{
         context.loaderOverlay.show();
@@ -3344,7 +3335,16 @@ class UserProfileScreenState extends State<UserProfileScreen>
       }
     }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
       if(_user.withdrawStatus == UserVerifyStatus.pending){
-        pushScreen(context, BankVerifyScreen());
+        context.loaderOverlay.show();
+        try{
+          final model  = await IdentityVerifyModel.getLasterModel();
+          if(!context.mounted)return;
+          context.loaderOverlay.hide();
+          if(model == null)return;
+          pushScreen(context, BankVerifyScreen(accountHolderName: model.idName,));
+        }finally{
+
+        }
       }else{
         context.loaderOverlay.show();
         try{

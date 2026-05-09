@@ -7,7 +7,6 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:screen_protector/screen_protector.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/meeting_status.dart';
@@ -272,7 +271,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             },
           ),
           title: Text(
-            L10n.of(context)!.orderInfo,
+            L10n.of(context)!.orderContent,
             style: const TextStyle(
               fontSize: 18.0,
               color: Colors.white,
@@ -902,20 +901,46 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           context: context,
           title: L10n.of(context)!.completeOrder,
           onVerified: (password) async {
-            await MysteryOrderApi.settled(orderId: widget.order.id)
-                .then((order) {
-              if (mounted) {
-                final navigator = Navigator.of(context);
-                navigator.pop();
-                navigator.pushReplacement(
+            if (!context.mounted) return;
+            context.loaderOverlay.show();
+            try {
+              final updated =
+              await MysteryOrderApi.settled(orderId: widget.order.id);
+              if (!mounted) return;
+              if (updated == null) return;
+              final payment =
+              await MysteryPayment.fetchPaymentDetails(orderId: updated.id);
+              if (!mounted) return;
+
+              if (context.mounted) context.loaderOverlay.hide();
+
+              if (!mounted) return;
+              if (updated.orderStatus == MysteryOrderStatus.rate.id) {
+                final partner = updated.owner ?? widget.partner;
+                Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => const DoMysteryScreen(
+                    builder: (context) =>
+                        MysteryReviewScreen(
+                          order: updated,
+                          partner: partner,
+                          payment: payment,
+                          isOwner: false,
+                        ),
+                  ),
+                );
+              } else {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) =>
+                    const DoMysteryScreen(
                       tabIndex: 3,
                     ),
                   ),
                 );
               }
-            });
+            } finally {
+              if (context.mounted) context.loaderOverlay.hide();
+            }
           });
     } else {
       genericDialog(
