@@ -133,7 +133,7 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
           _detailRow(t.transType, t.withdraw),
 
           _detailRow(t.proposeTime, _formatDate(data.createTime)),
-          _detailRow(L10n.of(context)!.fpsAccount, '${L10n.of(context)!.receivingAccount}(${data.fps})', valueColor: AppColor.title),
+          _detailRow(L10n.of(context)!.fpsAccount, data.fps, valueColor: AppColor.title),
         ],
       ),
     );
@@ -161,7 +161,7 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
           _detailRow(t.withdrawFee, '-${formatPrice2(price: data.withdrawFee)}'),
           if (data.tax != null && data.tax! > 0)
             _detailRow(t.taxFee, '-${formatPrice2(price: data.tax!)}'),
-          _detailRow(t.finalReceivedAmount, formatPrice2(price: data.finalAmount), valueColor: AppColor.url, fontSize: 20),
+          _detailRow(t.finalReceivedAmount, formatPrice2(price: data.finalAmount), valueColor: AppColor.secondary, fontSize: 20),
         ],
       ),
     );

@@ -1,24 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
-import 'package:path/path.dart';
 
 import '../../../../config/definition.dart';
-import '../../../../enums/mystery_order_status.dart';
-import '../../../../enums/order_type.dart';
 import '../../../../enums/transaction_type.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../models/cancellation.dart';
-import '../../../../models/mystery_payment.dart';
 import '../../../../models/order.dart';
-import '../../../../models/partner.dart';
-import '../../../../models/refund.dart';
-import '../../../../models/review.dart';
 import '../../../../models/transaction.dart';
 import '../../../../models/user.dart';
-import '../../../../models/withdraw_detail_model.dart';
 import '../../../../styles/color.dart';
 import '../../../../utils/biz_type_id.dart';
 import '../../../../utils/common.dart';
@@ -26,13 +15,6 @@ import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/order_route_helper.dart';
 import '../../../../widgets/composes/app_tag.dart';
-import '../../../authentication/authentication_screen.dart';
-import '../../../order/apis/mystery_order_api.dart';
-import '../../deal_record/partner_do_deal_screen.dart';
-import '../../mystery_deal_record/cancelled_mystery_screen.dart';
-import '../../mystery_deal_record/completed_mystery_screen.dart';
-import '../../mystery_deal_record/mystery_review_screen.dart';
-import '../../mystery_deal_record/waiting_mystery_screen.dart';
 import 'withdraw_detail_screen.dart';
 
 class TransactionRecord extends StatelessWidget {
@@ -98,7 +80,7 @@ class TransactionRecord extends StatelessWidget {
                       Text(
                         buildAmount(tran.amount),
                         style: TextStyle(
-                          color: !isIncome()  ? AppColor.primary : AppColor.url,
+                          color: !isIncome()  ? AppColor.primary : AppColor.secondary,
                           fontWeight: FontWeight.w600,
                         ),
                         textAlign: TextAlign.end,

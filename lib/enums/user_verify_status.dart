@@ -6,6 +6,7 @@ enum UserVerifyStatus {
   pending,           // 草稿填写中（初始 / 重新填写）
   pendingConfirm,   // 用户已填完，等待确认
   verify,           // 用户确认后，等待管理员审核
+  reverify,
   confirmed,        // 审核通过
   rejected,        // 审核拒绝
   unknown
@@ -31,6 +32,8 @@ extension VerifyStatusX on UserVerifyStatus {
         return UserVerifyStatus.confirmed;
       case 'rejected':
         return UserVerifyStatus.rejected;
+      case 'reverify':
+        return UserVerifyStatus.reverify;
       default:
         return UserVerifyStatus.unknown;
     }
@@ -46,6 +49,8 @@ extension VerifyStatusX on UserVerifyStatus {
       case UserVerifyStatus.confirmed:
         return  L10n.of(context)!.confirmed;
       case UserVerifyStatus.rejected:
+        return  L10n.of(context)!.rejected;
+      case UserVerifyStatus.reverify:
         return  L10n.of(context)!.rejected;
       case UserVerifyStatus.unknown:
         return 'Unknow';

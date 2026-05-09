@@ -118,7 +118,6 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     // 1. 基础字段校验 (姓名、身份证号、邮箱等)
     if (!_formKey.currentState!.validate() || _isImageLoading) return;
 
-    // 2. 核心修正：图片存在性校验
     // 满足以下任一条件即视为“有图”：
     //   - _idFrontImage 有值 (用户新选了图)
     //   - widget.model?.idFrontUrl 不为空 (进入页面时带入的旧图)
@@ -238,9 +237,9 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
       ),
       padding: const EdgeInsets.all(20),
       child: switch (_status) {
-        UserVerifyStatus.pending || UserVerifyStatus.rejected || UserVerifyStatus.confirmed => _buildEditableForm(),
+        UserVerifyStatus.pending || UserVerifyStatus.reverify || UserVerifyStatus.confirmed => _buildEditableForm(),
         UserVerifyStatus.pendingConfirm => _buildConfirmView(),
-        UserVerifyStatus.verify => _buildReadOnlyView(),
+        UserVerifyStatus.verify ||  UserVerifyStatus.rejected => _buildReadOnlyView(),
         _ => const SizedBox.shrink(),
       },
     );
@@ -255,39 +254,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
       key: _formKey,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-        if (_status == UserVerifyStatus.rejected && widget.model?.rejectedReason != null)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColor.error.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColor.error.withValues(alpha: 0.2)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.error_outline, color: AppColor.error, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        L10n.of(context)!.rejectedTip,
-                        style: TextStyle(color: AppColor.error, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        L10n.of(context)!.rejectedTip2(widget.model?.rejectedReason ?? ''), // 后端返回的理由
-                        style: TextStyle(color: AppColor.error, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        _buildRejectedBox(),
 
         _buildTextField(
           controller: _idNameCtrl,
@@ -392,6 +359,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
     final dob = _currentDob;
     final dobText = dob != null ? '${dob.year}年${dob.month.toString().padLeft(2, '0')}月${dob.day.toString().padLeft(2, '0')}日' : '-';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildRejectedBox(),
       _buildReadOnlyRow(L10n.of(context)!.idFullNameTip, _currentName),
       _buildReadOnlyRow(L10n.of(context)!.idNumberTip, _idNumberCtrl.text.isNotEmpty ? _idNumberCtrl.text : (widget.model?.idNumber ?? '')),
       _buildReadOnlyRow(L10n.of(context)!.dateOfBirth, dobText),
@@ -399,10 +367,12 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
       _buildReadOnlyRow(L10n.of(context)!.emailTip, _currentEmail),
       _buildSmartPhotoPreview(label: L10n.of(context)!.idFrontImage, localFile: _idFrontImage?.firstOrNull ?? _confirmedImages?.firstOrNull, remoteUrl: widget.model?.idFrontUrl ?? webIdFront),
       _buildSmartPhotoPreview(label: L10n.of(context)!.selfie, localFile: _selfieImage?.firstOrNull ?? _confirmedSelfie, remoteUrl: widget.model?.selfieUrl, isSelfie: true),
-      Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)), child: Row(children: [
-        const Icon(Icons.info_outline, size: 16, color: Colors.blueGrey), const SizedBox(width: 8),
-        Text(L10n.of(context)!.auditingTip, style: const TextStyle(fontSize: 13, color: Colors.blueGrey)),
-      ])),
+      if(_status ==UserVerifyStatus.verify)...[
+        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)), child: Row(children: [
+          const Icon(Icons.info_outline, size: 16, color: Colors.blueGrey), const SizedBox(width: 8),
+          Text(L10n.of(context)!.auditingTip, style: const TextStyle(fontSize: 13, color: Colors.blueGrey)),
+        ])),
+      ]
     ]);
   }
 
@@ -567,4 +537,59 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
       color: AppColor.title,
     ),
   );
+
+  Widget _buildRejectedBox() {
+    if ((_status != UserVerifyStatus.rejected &&
+        _status != UserVerifyStatus.reverify) ||
+        widget.model?.rejectedReason == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(padding: EdgeInsets.only(bottom: 10), child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColor.error.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: AppColor.error.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.error_outline,
+            color: AppColor.error,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  L10n.of(context)!.rejectedTip,
+                  style: TextStyle(
+                    color: AppColor.error,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  L10n.of(context)!.rejectedTip2(
+                    widget.model?.rejectedReason ?? '',
+                  ),
+                  style: TextStyle(
+                    color: AppColor.error,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ));
+  }
 }
