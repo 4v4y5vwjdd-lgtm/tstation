@@ -21,6 +21,10 @@ class UniversalOrderDetailPage extends StatelessWidget {
   final Function()? onTap;
   final String? statusName;
 
+  final Widget? bottomLeading;
+
+  final String? priceStatusLabel;
+
   const UniversalOrderDetailPage({
     super.key,
     required this.order,
@@ -28,6 +32,8 @@ class UniversalOrderDetailPage extends StatelessWidget {
     required this.actionButtons,
     this.onTap,
     this.statusName,
+    this.bottomLeading,
+    this.priceStatusLabel,
   });
 
   @override
@@ -101,26 +107,70 @@ class UniversalOrderDetailPage extends StatelessWidget {
               ],
 
               // 5. 底部价格与按钮
-              Row(
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text( L10n.of(context)!.price, style: TextStyle(fontSize: 12, color: AppColor.primary)),
-                      SizedBox(width: 2,),
-                      Text(
-                        formatPrice2(price: order.price),
-                        style:  TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColor.secondary),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Wrap(spacing: 8, children: actionButtons),
-                ],
-              )
+              _buildBottomBar(context),
             ],
           ),),
       ),
+    );
+  }
+
+  Widget _priceStatusLabelText(String text) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 13,
+        color: AppColor.error,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+  }
+
+  Widget _buildBottomBar(BuildContext context) {
+    final usePublisherPendingBar = (priceStatusLabel ?? '').trim().isNotEmpty;
+
+    final priceCluster = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          L10n.of(context)!.price,
+          style: TextStyle(fontSize: 12, color: AppColor.primary),
+        ),
+        const SizedBox(width: 2),
+        Text(
+          formatPrice2(price: order.price),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColor.secondary,
+          ),
+        ),
+      ],
+    );
+
+    if (usePublisherPendingBar) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (bottomLeading != null) ...[
+            bottomLeading!,
+            const Spacer(),
+          ] else
+            const Spacer(),
+          _priceStatusLabelText(priceStatusLabel!.trim()),
+          const SizedBox(width: 8),
+          priceCluster,
+        ],
+      );
+    }
+
+    // 默認底欄：[按鈕][Spacer][價格]
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Wrap(spacing: 8, children: actionButtons),
+        const Spacer(),
+        priceCluster,
+      ],
     );
   }
 

@@ -35,11 +35,23 @@ class _MysteryCompletedReviewPublicScreenState
     extends State<MysteryCompletedReviewPublicScreen> {
   List<String> ratingTexts = [];
 
-  Partner? get _reviewerPartner =>
-      widget.doRecord ? widget.order.owner : widget.order.applicant;
+  Partner? get _reviewerPartner {
+    final r = widget.review;
+    final o = widget.order;
+    if (r != null &&
+        r.rating != null &&
+        o.owner?.id != null &&
+        o.applicant?.id != null) {
+      if (r.reviewerId == o.owner!.id) return o.owner;
+      return o.applicant;
+    }
+    return widget.doRecord ? o.owner : o.applicant;
+  }
 
   String get _reviewerDisplayName =>
-      _reviewerPartner?.username ?? (widget.review?.reviewerName ?? '');
+      widget.review?.reviewerName ??
+          _reviewerPartner?.username ??
+          '';
 
   @override
   void initState() {
@@ -47,9 +59,18 @@ class _MysteryCompletedReviewPublicScreenState
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Review.getCriteria();
       if (!mounted) return;
-      final criteria = widget.doRecord
-          ? Review.criteriaNames!['do']!
-          : Review.criteriaNames!['post']!;
+      final r = widget.review;
+      final o = widget.order;
+      final String key;
+      if (r != null &&
+          r.rating != null &&
+          o.owner?.id != null &&
+          o.applicant?.id != null) {
+        key = r.reviewerId == o.owner!.id ? 'do' : 'post';
+      } else {
+        key = widget.doRecord ? 'do' : 'post';
+      }
+      final criteria = Review.criteriaNames![key]!;
       ratingTexts = [
         for (final c in criteria)
           Translation.fromFieldName('name', c)
@@ -222,38 +243,19 @@ class _MysteryCompletedReviewPublicScreenState
                         ],
                       )
                     else
-                      const SizedBox(height: 35),
+                      const SizedBox(height: 8),
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Expanded(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text:
-                                  '${L10n.of(context)!.rComment}: ',
-                                  style: TextStyle(
-                                    color: AppColor.primary,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                const WidgetSpan(
-                                  child: SizedBox(width: 5),
-                                ),
-                                TextSpan(
-                                  text: widget.review!.description ??
-                                      L10n.of(context)!.noRComment,
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        Text(
+                          L10n.of(context)!.rComment,
+                          style: TextStyle(
+                            color: AppColor.primary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(width: 8),
                         Text(
                           '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
                           style: TextStyle(
@@ -263,6 +265,16 @@ class _MysteryCompletedReviewPublicScreenState
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.review!.description ??
+                          L10n.of(context)!.noRComment,
+                      style: TextStyle(
+                        color: AppColor.paragraph,
+                        fontSize: 14,
+                        height: 1.45,
+                      ),
                     ),
                   ],
                 ),

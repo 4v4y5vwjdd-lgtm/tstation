@@ -7,6 +7,7 @@ import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/translation.dart';
 import '../../../styles/color.dart';
+import '../../../styles/material_icon_assets.dart';
 import '../../../utils/server_clock.dart';
 
 const double _kMarqueeGap = 48;
@@ -43,10 +44,12 @@ class HomeAnnouncementBar extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 10, end: 6),
-              child: Icon(
-                Icons.notifications_outlined,
-                size: 22,
+              child: Image.asset(
+                MaterialIconAssets.notificationsActive,
+                width: 22,
+                height: 22,
                 color: AppColor.title,
+                colorBlendMode: BlendMode.srcIn,
               ),
             ),
             Expanded(

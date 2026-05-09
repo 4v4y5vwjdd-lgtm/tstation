@@ -1,11 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:logger/logger.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../config/definition.dart';
 import '../../enums/sorting_order.dart';
@@ -24,6 +20,7 @@ import '../../styles/color.dart';
 import '../../styles/material_icon_assets.dart';
 import '../fixed_center_docked.dart';
 import '../navigation.dart';
+import 'jbj_webview.dart';
 import 'platform_guide_tab.dart'; // 导入插件
 
 class GiftWebScreen extends StatefulWidget {
@@ -67,57 +64,30 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
 
   // 核心逻辑：异步初始化
   Future<void> _initWebView() async {
-
-    final tempController = WebViewController();
-
-
-    await tempController.loadHtmlString('<html></html>');
-    final String rawUA = await tempController.runJavaScriptReturningResult('navigator.userAgent') as String;
-    final String platformUserAgent = rawUA.replaceAll('"', '');
-
-
-    try{
+    try {
       final res = await Api().get(path: 'api/user/gift');
-      String targetUrl = res!.data!['url'];
-
-      String customUA = '$platformUserAgent JBJApp/1.0.0';
-
+      final targetUrl = res!.data!['url'] as String;
+      final customUA = await webViewUserAgentWithJbjAppSuffix();
 
       _controller = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
         ..setUserAgent(customUA)
         ..setNavigationDelegate(
-          NavigationDelegate(
-          ),
+          NavigationDelegate(),
         )
         ..loadRequest(Uri.parse(targetUrl));
 
-      if (Platform.isAndroid) {
-        final platform = _controller.platform;
-        if (platform is AndroidWebViewController) {
-          platform.setOnPlatformPermissionRequest(
-                  (PlatformWebViewPermissionRequest request) async {
-                var status = await Permission.camera.status;
-                if (status.isDenied || status.isLimited) {
-                  status = await Permission.camera.request();
-                }
-                if (status.isGranted) {
-                  request.grant();
-                } else {
-                  request.deny();
-                }
-              });
-        }
-      }
+      attachAndroidWebViewCameraPermissions(_controller);
 
-    }catch(e, s){
+      if (mounted) {
+        setState(() {
+          _isControllerInitialized = true;
+        });
+      }
+    } catch (e, s) {
       getIt.get<Logger>().e(e, stackTrace: s);
       _handleFailure();
     }
-
-    setState(() {
-      _isControllerInitialized = true;
-    });
   }
 
 // 统一的失败处理函数

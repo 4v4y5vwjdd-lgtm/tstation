@@ -304,32 +304,36 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                             ),
                           ],
                         )
-                            : const SizedBox(
-                          height: 35,
+                            : const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              L10n.of(context)!.rComment,
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
+                              style: TextStyle(
+                                color: AppColor.secondary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${L10n.of(context)!.rComment}: ',
-                                style: TextStyle(
-                                  color: AppColor.primary,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              const WidgetSpan(
-                                child: SizedBox(
-                                  width: 5,
-                                ),
-                              ),
-                              TextSpan(
-                                text: widget.review?.description ?? L10n.of(context)!.noRComment,
-                                style: TextStyle(
-                                  color: AppColor.paragraph,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
+                        const SizedBox(height: 6),
+                        Text(
+                          widget.review?.description ?? L10n.of(context)!.noRComment,
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                            height: 1.45,
                           ),
                         ),
                       ],
@@ -346,6 +350,8 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                         child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Expanded(
                               child: Text(
@@ -359,29 +365,16 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text:
-                                    '${L10n.of(context)!.price} ',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColor.secondary,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: formatPrice2(
-                                        price: widget.order.price),
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColor.secondary,
-                                    ),
-                                  ),
-                                ],
+                            if (widget.review?.rating == null ||
+                                !(widget.review?.published ?? false))
+                              Text(
+                                '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
+                                style: TextStyle(
+                                  color: AppColor.secondary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),

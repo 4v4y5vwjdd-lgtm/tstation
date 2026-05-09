@@ -75,6 +75,7 @@ class Transaction{
   final Translation typeName;
   final String status;
   final String? targetName;
+  final String? listingTitle;
 
   Transaction( {
     required this.amount,
@@ -85,7 +86,8 @@ class Transaction{
     required this.dealId,
     required this.typeName,
     required this.status,
-    this.targetName
+    this.targetName,
+    this.listingTitle,
   });
 
   static Transaction fromJson(Map<String, dynamic> json) {
@@ -98,7 +100,8 @@ class Transaction{
       dealId: json['deal_id'],
       typeName: Translation.fromFieldName('type_name', json),
       status: json['status'],
-      targetName: json['target_user_name']
+      targetName: json['target_user_name'],
+      listingTitle: json['listing_title']?.toString(),
     );
   }
 

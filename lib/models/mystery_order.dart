@@ -1,7 +1,10 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../enums/mystery_order_status.dart';
+import '../l10n/l10n.dart';
 import '../utils/misc.dart';
 import 'partner.dart';
 import 'review.dart';
@@ -34,7 +37,8 @@ class MysteryOrder {
         required this.isMystery,
         this.evident,
         required this.imageUrls,
-        required this.thumbUrls});
+        required this.thumbUrls,
+        this.reviewedByMe = false});
 
   final int id;
   final int mysteryId;
@@ -61,6 +65,8 @@ class MysteryOrder {
   final String? evident;
   final List<Uri?> imageUrls;
   final List<Uri?> thumbUrls;
+
+  final bool reviewedByMe;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     // GetIt.I.get<Logger>().i(json);
@@ -108,7 +114,8 @@ class MysteryOrder {
             : null,
         imageUrls: getImagesUrl(json, 'images'),
         thumbUrls: getImagesUrl(json, 'thumb'),
-        disputeContent: json['dispute_content']);
+        disputeContent: json['dispute_content'],
+        reviewedByMe: json['reviewed_by_me'] == true);
   }
 
   static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json) {
@@ -141,5 +148,17 @@ class MysteryOrder {
         return null; // 或记录日志
       }
     }).toList();
+  }
+}
+
+extension MysteryOrderApplicantAllRecordStatus on MysteryOrder {
+  String applicantAllRecordStatusLabel(BuildContext context) {
+    final s = orderStatus;
+    if (s == null) return '';
+    final status = MysteryOrderStatus.fromId(s);
+    if (status == MysteryOrderStatus.rate && reviewedByMe) {
+      return L10n.of(context)!.mysteryAwaitPartnerReviewStatus;
+    }
+    return status.getLocalizedLabel(context);
   }
 }

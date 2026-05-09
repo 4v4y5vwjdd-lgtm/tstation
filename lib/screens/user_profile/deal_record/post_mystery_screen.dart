@@ -689,6 +689,27 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     bool isConfirm = order.orderStatus == MysteryOrderStatus.confirm.id;
     return UniversalOrderDetailPage(
       order: order,
+      bottomLeading: isPending && order.isMystery
+          ? CustomDealButton(
+        text: L10n.of(context)!.proposeCancelDeal,
+        onPressed: () async {
+          await runProposeCancelPendingMysteryPaymentFlow(
+            context: context,
+            orderId: order.id,
+            onCancelSuccess: () async {
+              if (!mounted) return;
+              await _refresh();
+            },
+          );
+        },
+        color: AppColor.paragraph,
+        isOutlined: true,
+        fontSize: 13,
+        height: 30,
+      )
+          : null,
+      priceStatusLabel:
+      isPending ? L10n.of(context)!.toBePaidPrepay : null,
       onTap: () async {
         //  跳转订单详情
         if(isPending){
@@ -712,14 +733,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   isPublisher: true,
                   isFavorite: favorite,
                   actions: [
-                    CustomDealButton(
-                      text: L10n.of(context)!.toBePaid,
-                      onPressed: null,
-                      color: AppColor.paragraph,
-                      isOutlined: false,
-                      fontSize: 15,
-                      height: 50,
-                    ),
+                    Center(child: _pendingPrepayStatusLabel(context)),
                   ],
                 ),
               ),
@@ -758,140 +772,127 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         }
       },
       actionButtons: [
-        if (isPending && order.isMystery)
+        if (isExecuting || isConfirm)
           CustomDealButton(
-            text: L10n.of(context)!.proposeCancelDeal,
+            text: L10n.of(context)!.contact,
             onPressed: () async {
-              await runProposeCancelPendingMysteryPaymentFlow(
-                context: context,
-                orderId: order.id,
-                onCancelSuccess: () async {
-                  if (!mounted) return;
-                  await _refresh();
-                },
-              );
-            },
-            color: const Color(0xff555555),
-            isOutlined: false,
-            fontSize: 13,
-            height: 30,
-          ),
-        isExecuting || isConfirm
-            ? CustomDealButton(
-          text: L10n.of(context)!.contact,
-          onPressed: () async {
-            context.loaderOverlay.show();
-            final conversation =
-            await ChatConversation.getChatConversation(
-                ownerId: user.id!,
-                applicantId: order.applicantId,
-                dealId: order.mysteryId,
-                type: OrderType.mystery.name);
-            if (!context.mounted) return;
-            context.loaderOverlay.hide();
-            Navigator.of(context).push(
-                MaterialPageRoute(
-                    builder: (_) => OrderChatScreen(
-                      conversationUuid: conversation?.uuid,
-                      type: OrderType.mystery,
-                      dealId: order.mysteryId,
-                      partner: order.applicant!,
-                      isOwner: true,
-                    )));
-          },
-          color: AppColor.primary,
-          isOutlined: false,
-        )
-            : CustomDealButton(
-          text: isPending
-              ? L10n.of(context)!.toBePaid
-              : L10n.of(context)!.remindConfirm,
-          onPressed: isPending
-              ? null
-              : () async {
-            final newOrder = await MysteryOrderApi.getOrderById(
-                orderId: order.id);
-            final orderStatus = newOrder.orderStatus != null
-                ? MysteryOrderStatus.fromId(newOrder.orderStatus!)
-                : null;
-            if (orderStatus == MysteryOrderStatus.confirm) {
-              final res = await MysteryOrderApi.doReminder(
-                  orderId: newOrder.id);
+              context.loaderOverlay.show();
+              final conversation = await ChatConversation.getChatConversation(
+                  ownerId: user.id!,
+                  applicantId: order.applicantId,
+                  dealId: order.mysteryId,
+                  type: OrderType.mystery.name);
               if (!context.mounted) return;
-              genericDialog(
-                context: context,
-                title: L10n.of(context)!.reminded,
-                msg: res,
-              );
-            } else if (orderStatus ==
-                MysteryOrderStatus.complete) {
-              if (!context.mounted) return;
-              genericDialog(
-                context: context,
-                title: L10n.of(context)!.cannotRemind,
-                msg: L10n.of(context)!.dealerConfirmed,
-                buttonText: L10n.of(context)!.goToReview,
-                onDismissed: () async {
-                  final payment =
-                  await MysteryPayment.fetchPaymentDetails(
-                      orderId: newOrder.id);
-                  if (!context.mounted) return;
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (context) => MysteryReviewScreen(
-                        order: newOrder,
-                        partner: newOrder.applicant!,
-                        payment: payment,
+              context.loaderOverlay.hide();
+              Navigator.of(context).push(
+                  MaterialPageRoute(
+                      builder: (_) => OrderChatScreen(
+                        conversationUuid: conversation?.uuid,
+                        type: OrderType.mystery,
+                        dealId: order.mysteryId,
+                        partner: order.applicant!,
                         isOwner: true,
+                      )));
+            },
+            color: AppColor.primary,
+            isOutlined: false,
+          )
+        else if (!isPending)
+          CustomDealButton(
+            text: L10n.of(context)!.remindConfirm,
+            onPressed: () async {
+              final newOrder =
+              await MysteryOrderApi.getOrderById(orderId: order.id);
+              final orderStatus = newOrder.orderStatus != null
+                  ? MysteryOrderStatus.fromId(newOrder.orderStatus!)
+                  : null;
+              if (orderStatus == MysteryOrderStatus.confirm) {
+                final res =
+                await MysteryOrderApi.doReminder(orderId: newOrder.id);
+                if (!context.mounted) return;
+                genericDialog(
+                  context: context,
+                  title: L10n.of(context)!.reminded,
+                  msg: res,
+                );
+              } else if (orderStatus ==
+                  MysteryOrderStatus.complete) {
+                if (!context.mounted) return;
+                genericDialog(
+                  context: context,
+                  title: L10n.of(context)!.cannotRemind,
+                  msg: L10n.of(context)!.dealerConfirmed,
+                  buttonText: L10n.of(context)!.goToReview,
+                  onDismissed: () async {
+                    final payment =
+                    await MysteryPayment.fetchPaymentDetails(
+                        orderId: newOrder.id);
+                    if (!context.mounted) return;
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (context) => MysteryReviewScreen(
+                          order: newOrder,
+                          partner: newOrder.applicant!,
+                          payment: payment,
+                          isOwner: true,
+                        ),
                       ),
-                    ),
-                  );
-                },
-              );
-            } else if (orderStatus ==
-                MysteryOrderStatus.debatable) {
-              final notCompleteFuture =
-              MysteryDebateApi.getDebate(
-                  orderId: newOrder.id);
-              final dealFuture = MysteryApi.getDealById(
-                  id: newOrder.mysteryId);
-              final paymentFuture =
-              MysteryPayment.fetchPaymentDetails(
-                  orderId: order.id);
-              final notComplete = await notCompleteFuture;
-              final deal = await dealFuture;
-              final payment = await paymentFuture;
-              if (!context.mounted || payment == null) return;
-              genericDialog(
-                context: context,
-                title: L10n.of(context)!.cannotRemind,
-                msg: L10n.of(context)!.dealerNotComplete,
-                buttonText: L10n.of(context)!.goToReply,
-                onDismissed: () async {
-                  final page = await JuryDisputeEntry
-                      .buildMysteryReplyOrJuryProgress(
-                    order: newOrder,
-                    partner: newOrder.applicant!,
-                    notCompleted: notComplete,
-                    isOwner: true,
-                    deal: deal,
-                    payment: payment,
-                  );
-                  if (!context.mounted) return;
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => page),
-                  );
-                },
-              );
-            }
-          },
-          color: (isPending || isConfirm)
-              ? AppColor.paragraph
-              : AppColor.primary,
-          isOutlined: false,
-        ),
+                    );
+                  },
+                );
+              } else if (orderStatus ==
+                  MysteryOrderStatus.debatable) {
+                final notCompleteFuture =
+                MysteryDebateApi.getDebate(orderId: newOrder.id);
+                final dealFuture =
+                MysteryApi.getDealById(id: newOrder.mysteryId);
+                final paymentFuture =
+                MysteryPayment.fetchPaymentDetails(
+                    orderId: order.id);
+                final notComplete = await notCompleteFuture;
+                final deal = await dealFuture;
+                final payment = await paymentFuture;
+                if (!context.mounted || payment == null) return;
+                genericDialog(
+                  context: context,
+                  title: L10n.of(context)!.cannotRemind,
+                  msg: L10n.of(context)!.dealerNotComplete,
+                  buttonText: L10n.of(context)!.goToReply,
+                  onDismissed: () async {
+                    final page = await JuryDisputeEntry
+                        .buildMysteryReplyOrJuryProgress(
+                      order: newOrder,
+                      partner: newOrder.applicant!,
+                      notCompleted: notComplete,
+                      isOwner: true,
+                      deal: deal,
+                      payment: payment,
+                    );
+                    if (!context.mounted) return;
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(builder: (_) => page),
+                    );
+                  },
+                );
+              }
+            },
+            color: AppColor.primary,
+            isOutlined: false,
+          ),
       ],
       isPublisher: true,
+    );
+  }
+
+  Widget _pendingPrepayStatusLabel(BuildContext context) {
+    return Text(
+      L10n.of(context)!.toBePaidPrepay,
+      style: TextStyle(
+        fontSize: 13,
+        color: AppColor.error,
+        fontWeight: FontWeight.w500,
+      ),
+      textAlign: TextAlign.center,
     );
   }
 

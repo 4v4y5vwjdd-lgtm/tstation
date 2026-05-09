@@ -198,7 +198,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
     else if(widget.status == MysteryOrderStatus.pending){
       return [
         CustomDealButton(
-          text: L10n.of(context)!.confirmPayment,
+          text: L10n.of(context)!.mysteryBuyerGoToStart,
           onPressed: () {
             Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) =>
@@ -300,7 +300,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       }else if(widget.status == MysteryOrderStatus.pending){
         actions = [
           CustomDealButton(
-            text: L10n.of(context)!.confirmPayment,
+            text: L10n.of(context)!.mysteryBuyerGoToStart,
             onPressed: () {
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) =>

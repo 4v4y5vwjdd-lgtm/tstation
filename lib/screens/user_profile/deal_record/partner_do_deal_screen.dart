@@ -10,13 +10,14 @@ import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
-// import '../../../models/mystery_not_complete.dart'; // 失败盲盒详情 tap 恢复时启用
+import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
-// import '../../../models/not_completed.dart'; // 失败 deal 详情 tap 恢复时启用
+import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/partner.dart';
@@ -30,11 +31,12 @@ import '../../../utils/network.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
-// import '../../order/apis/mystery_debate_api.dart'; // 取消注释失败列表 tap 恢复时需一并启用
+import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../mystery_deal_record/cancelled_mystery_screen.dart';
-// import '../mystery_deal_record/failed_mystery_screen.dart'; // 失败盲盒详情 tap 恢复时启用
 import '../mystery_deal_record/completed_mystery_screen.dart';
+import '../mystery_deal_record/failed_mystery_screen.dart';
+import '../mystery_deal_record/mystery_failed_review_public_screen.dart';
 import '../mystery_deal_record/mystery_completed_review_public_screen.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../widgets/cancel_record.dart';
@@ -45,7 +47,8 @@ import '../widgets/no_record.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'static_records/completed_deal_screen.dart';
 import 'static_records/deal_completed_review_public_screen.dart';
-// import 'static_records/failed_deal_screen.dart'; // 失败 deal 详情 tap 恢复时启用
+import 'static_records/deal_failed_review_public_screen.dart';
+import 'static_records/failed_deal_screen.dart';
 
 class PartnerDoDealScreen extends StatefulWidget {
   final int tabIndex;
@@ -395,58 +398,75 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
                       itemCount: _records[OrderStatus.doerFail]!.length,
                       itemBuilder: (context, index) {
                         dynamic order = _records[OrderStatus.doerFail]![index];
-                        /*
-                        if(order is Order){
+                        if (order is Order) {
                           return DealRecord(
                             order: order,
                             showBorder: true,
                             partnerProfileVisitorMinimal: !_canViewOrderDetails,
                             hideListingDetails: !_canViewOrderDetails,
-                            onTap: _canViewOrderDetails
-                                ? () async {
+                            onTap: () async {
                               context.loaderOverlay.show();
-                              Payment? payment = await Payment.fetchPaymentDetails(
-                                dealId: order.id,
-                                doerId: order.finalApplicant!.id,
-                              );
-                              NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
-                              if (!context.mounted) return;
-                              await Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => FailedDealScreen(
-                                    order: order,
-                                    payment: payment,
-                                    notCompleted: notCompleted!,
-                                    isOwner: false,
+                              NotCompleted? notCompleted;
+                              Payment? payment;
+                              var loadOk = false;
+                              try {
+                                notCompleted =
+                                await Order.fetchNotCompleted(id: order.id);
+                                if (!context.mounted) return;
+                                if (notCompleted == null) {
+                                  AppToast.warn(L10n.of(context)!.noResult);
+                                  return;
+                                }
+                                if (_canViewOrderDetails) {
+                                  payment = await Payment.fetchPaymentDetails(
+                                    dealId: order.id,
+                                    doerId: order.finalApplicant!.id,
+                                  );
+                                  if (!context.mounted) return;
+                                }
+                                loadOk = true;
+                              } catch (e, st) {
+                                debugPrintStack(stackTrace: st);
+                                if (context.mounted) {
+                                  AppToast.warn(L10n.of(context)!.noResult);
+                                }
+                              } finally {
+                                // 必须在 push 之前 hide，否则转圈会盖在新页面直到返回。
+                                if (context.mounted) {
+                                  context.loaderOverlay.hide();
+                                }
+                              }
+                              if (!loadOk || !context.mounted) return;
+                              if (_canViewOrderDetails) {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => FailedDealScreen(
+                                      order: order,
+                                      payment: payment,
+                                      notCompleted: notCompleted!,
+                                      isOwner: false,
+                                      externalProfileVisit: false,
+                                    ),
                                   ),
-                                ),
-                              );
-                              if (!context.mounted) return;
-                              context.loaderOverlay.hide();
-                            }
-                                : null,
+                                );
+                              } else {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        DealFailedReviewPublicScreen(
+                                          order: order,
+                                          notCompleted: notCompleted!,
+                                        ),
+                                  ),
+                                );
+                              }
+                            },
                           );
-                        }else if(order is MysteryOrder){
+                        } else if (order is MysteryOrder) {
                           return MysteryOrderDetailCard(
                             order: order,
-                            onTap: () => handleFailedMysteryOnTap(context, order),
-                            isPublisher: order.owner?.id == user.id,
-                            visitorSummaryMode: !_canViewOrderDetails,
-                          );
-                        }
-                        */
-                        if(order is Order){
-                          return DealRecord(
-                            order: order,
-                            showBorder: true,
-                            partnerProfileVisitorMinimal: !_canViewOrderDetails,
-                            hideListingDetails: !_canViewOrderDetails,
-                            onTap: null,
-                          );
-                        }else if(order is MysteryOrder){
-                          return MysteryOrderDetailCard(
-                            order: order,
-                            onTap: null,
+                            onTap: () =>
+                                handleFailedMysteryOnTap(context, order),
                             isPublisher: order.owner?.id == user.id,
                             visitorSummaryMode: !_canViewOrderDetails,
                           );
@@ -690,11 +710,21 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     context.loaderOverlay.show();
     try {
       final res = await Future.wait([
-        Order.getReview(recipientId: order.owner!.id, dealId: order.id),
+        Order.getReview(
+          recipientId: order.applicant!.id,
+          dealId: order.id,
+          type: OrderType.mystery.name,
+        ),
+        Order.getReview(
+          recipientId: widget.partnerId,
+          dealId: order.id,
+          type: OrderType.mystery.name,
+        ),
         MysteryPayment.fetchPaymentDetails(orderId: order.id),
       ]);
-      final Review? review = res[0] as Review?;
-      final MysteryPayment? payment = res[1] as MysteryPayment?;
+      final Review? reviewOutgoing = res[0] as Review?;
+      final Review? reviewIncoming = res[1] as Review?;
+      final MysteryPayment? payment = res[2] as MysteryPayment?;
       if (!mounted) return;
       context.loaderOverlay.hide();
 
@@ -703,7 +733,7 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
           MaterialPageRoute(
             builder: (context) => MysteryCompletedReviewPublicScreen(
               order: order,
-              review: review,
+              review: reviewIncoming,
               doRecord: true,
             ),
           ),
@@ -711,12 +741,17 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
         return;
       }
 
-      if (order.orderStatus == MysteryOrderStatus.complete.id) {
+      final bool alreadyRatedOutgoing =
+          reviewOutgoing != null && reviewOutgoing.rating != null;
+      final bool orderFullyDone =
+          order.orderStatus == MysteryOrderStatus.complete.id;
+
+      if (orderFullyDone || alreadyRatedOutgoing) {
         await Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => CompletedMysteryScreen(
               order: order,
-              review: review,
+              review: reviewIncoming,
               doRecord: true,
               payment: payment,
             ),
@@ -801,33 +836,57 @@ class _PartnerDoDealScreenState extends State<PartnerDoDealScreen> with SingleTi
     context.loaderOverlay.hide();
   }
 
-/*
-  Future<void> handleFailedMysteryOnTap(BuildContext context, MysteryOrder order) async{
+  Future<void> handleFailedMysteryOnTap(
+      BuildContext context, MysteryOrder order) async {
     context.loaderOverlay.show();
-    final res = await Future.wait([
-      MysteryOrderApi.getOrderById(
-          orderId: order.id
-      ),
-      MysteryPayment.fetchPaymentDetails(
-        orderId: order.id,
-      ),
-      MysteryDebateApi.getDebate(orderId: order.id)
-    ]);
-    MysteryOrder? newOrder = res[0] as MysteryOrder?;
-    MysteryPayment? payment =  res[1] as MysteryPayment?;
-    MysteryNotComplete notComplete = res[2] as MysteryNotComplete;
-    if (!context.mounted) return;
-    Navigator.of(context).push(
+    MysteryOrder? newOrder;
+    MysteryPayment? payment;
+    MysteryNotComplete? notComplete;
+    var loadOk = false;
+    try {
+      final res = await Future.wait([
+        MysteryOrderApi.getOrderById(orderId: order.id),
+        MysteryPayment.fetchPaymentDetails(orderId: order.id),
+        MysteryDebateApi.getDebate(orderId: order.id),
+      ]);
+      if (!context.mounted) return;
+      newOrder = res[0] as MysteryOrder;
+      payment = res[1] as MysteryPayment?;
+      notComplete = res[2] as MysteryNotComplete;
+      loadOk = true;
+    } catch (e, st) {
+      debugPrintStack(stackTrace: st);
+      if (context.mounted) {
+        AppToast.warn(L10n.of(context)!.noResult);
+      }
+    } finally {
+      // 必须在 push 之前 hide：push 会阻塞到用户返回，否则转圈会盖在新页面上。
+      if (context.mounted) context.loaderOverlay.hide();
+    }
+    if (!loadOk || !context.mounted) return;
+    if (!_canViewOrderDetails) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => MysteryFailedReviewPublicScreen(
+            order: newOrder!,
+            notCompleted: notComplete!,
+          ),
+        ),
+      );
+      return;
+    }
+    final bool isOwner = newOrder!.owner?.id == user.id;
+    await Navigator.of(context).push(
       MaterialPageRoute(
-          builder: (context) => FailedMysteryScreen(
-            isOwner: true,
-            payment: payment,
-            notCompleted: notComplete,
-            order: newOrder,
-            externalProfileVisit: !_canViewOrderDetails,
-          )),
+        builder: (context) => FailedMysteryScreen(
+          isOwner: isOwner,
+          payment: payment,
+          notCompleted: notComplete!,
+          order: newOrder,
+          externalProfileVisit: false,
+        ),
+      ),
     );
-    context.loaderOverlay.hide();
   }
-  */
+
 }

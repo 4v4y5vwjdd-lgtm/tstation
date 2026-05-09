@@ -39,6 +39,8 @@ extension MysteryOrderStatusLocalized on MysteryOrderStatus{
         return L10n.of(context)!.pReply;
       case MysteryOrderStatus.pending:
         return L10n.of(context)!.pendingPayment;
+      case MysteryOrderStatus.complete:
+        return L10n.of(context)!.mysteryAwaitPartnerReviewStatus;
       default:
         return '';
     }

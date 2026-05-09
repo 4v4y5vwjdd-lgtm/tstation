@@ -483,7 +483,7 @@ class L10nZh extends L10n {
   String get receivedRatings => '获得评价';
 
   @override
-  String get failedDeal => '任务失败';
+  String get failedDeal => '订单失败';
 
   @override
   String get refundTime => '退款时间';
@@ -1204,6 +1204,12 @@ class L10nZh extends L10n {
   String get confirmPayment => '确认付款';
 
   @override
+  String get mysteryBuyerGoToStart => '去开始';
+
+  @override
+  String get mysteryAwaitPartnerReviewStatus => '订单完成';
+
+  @override
   String get paymentDetails2 => '预付款资料';
 
   @override
@@ -1728,9 +1734,6 @@ class L10nZh extends L10n {
   String get buyService => '买服务';
 
   @override
-  String get postService => '发服务/盲盒';
-
-  @override
   String get giveMystery => '出售时间盲盒(限发一个)';
 
   @override
@@ -1812,9 +1815,6 @@ class L10nZh extends L10n {
   String get editMystery => '编辑盲盒';
 
   @override
-  String get buyService2 => '买服务/盲盒';
-
-  @override
   String get reward => '报酬';
 
   @override
@@ -1848,7 +1848,7 @@ class L10nZh extends L10n {
   String get confirmCooperation => '确认合作开始';
 
   @override
-  String get toBePaid => '待买家支付';
+  String get toBePaidPrepay => '待买家预付';
 
   @override
   String get form => '形式';
@@ -3519,7 +3519,7 @@ class L10nZhHk extends L10nZh {
   String get receivedRatings => '獲得評價';
 
   @override
-  String get failedDeal => '任務失敗';
+  String get failedDeal => '訂單失敗';
 
   @override
   String get refundTime => '退款時間';
@@ -4240,6 +4240,12 @@ class L10nZhHk extends L10nZh {
   String get confirmPayment => '確認付款';
 
   @override
+  String get mysteryBuyerGoToStart => '去開始';
+
+  @override
+  String get mysteryAwaitPartnerReviewStatus => '訂單完成';
+
+  @override
   String get paymentDetails2 => '預付款資料';
 
   @override
@@ -4764,9 +4770,6 @@ class L10nZhHk extends L10nZh {
   String get buyService => '買服務';
 
   @override
-  String get postService => '發服務/盲盒';
-
-  @override
   String get giveMystery => '出售時間盲盒(限發一個)';
 
   @override
@@ -4848,9 +4851,6 @@ class L10nZhHk extends L10nZh {
   String get editMystery => '編輯盲盒';
 
   @override
-  String get buyService2 => '買服務/盲盒';
-
-  @override
   String get reward => '報酬';
 
   @override
@@ -4884,7 +4884,7 @@ class L10nZhHk extends L10nZh {
   String get confirmCooperation => '確認合作開始';
 
   @override
-  String get toBePaid => '待買家支付';
+  String get toBePaidPrepay => '待買家預付';
 
   @override
   String get form => '形式';

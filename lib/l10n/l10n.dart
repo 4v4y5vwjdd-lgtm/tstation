@@ -2382,6 +2382,18 @@ abstract class L10n {
   /// **'Confirm Payment'**
   String get confirmPayment;
 
+  /// No description provided for @mysteryBuyerGoToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get mysteryBuyerGoToStart;
+
+  /// No description provided for @mysteryAwaitPartnerReviewStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Order completed'**
+  String get mysteryAwaitPartnerReviewStatus;
+
   /// No description provided for @paymentDetails2.
   ///
   /// In en, this message translates to:
@@ -3402,12 +3414,6 @@ abstract class L10n {
   /// **'Buy service'**
   String get buyService;
 
-  /// No description provided for @postService.
-  ///
-  /// In en, this message translates to:
-  /// **'Post Service/Mystery'**
-  String get postService;
-
   /// No description provided for @giveMystery.
   ///
   /// In en, this message translates to:
@@ -3546,12 +3552,6 @@ abstract class L10n {
   /// **'Edit Mystery'**
   String get editMystery;
 
-  /// No description provided for @buyService2.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Service/Mystery'**
-  String get buyService2;
-
   /// No description provided for @reward.
   ///
   /// In en, this message translates to:
@@ -3618,11 +3618,11 @@ abstract class L10n {
   /// **'Confirm Cooperation'**
   String get confirmCooperation;
 
-  /// No description provided for @toBePaid.
+  /// No description provided for @toBePaidPrepay.
   ///
   /// In en, this message translates to:
-  /// **'To Be Paid'**
-  String get toBePaid;
+  /// **'Awaiting buyer prepayment'**
+  String get toBePaidPrepay;
 
   /// No description provided for @form.
   ///

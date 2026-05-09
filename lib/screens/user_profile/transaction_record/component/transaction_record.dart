@@ -105,8 +105,24 @@ class TransactionRecord extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(
-                    height: 10,
+                  if (_isOrderPaymentListing(tran) &&
+                      (tran.listingTitle ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        tran.listingTitle!.trim(),
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 12,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                  SizedBox(
+                    height: _hasOrderListingSubtitle(tran) ? 6 : 10,
                   ),
                   if(tran.category == BizTypeID.transJieB)...[
                     Row(children: [Text(
@@ -154,6 +170,18 @@ class TransactionRecord extends StatelessWidget {
 
   bool isIncome(){
     return !(tran.type == TransactionType.accept || tran.type == TransactionType.withdrawn);
+  }
+
+  bool _isOrderPaymentListing(Transaction tran) {
+    final c = tran.category;
+    return c == BizTypeID.transDeal ||
+        c == BizTypeID.transService ||
+        c == BizTypeID.transMystery;
+  }
+
+  bool _hasOrderListingSubtitle(Transaction tran) {
+    return _isOrderPaymentListing(tran) &&
+        (tran.listingTitle ?? '').trim().isNotEmpty;
   }
 
   /// 任務 / 服務 / 盲盒訂單流水：標題依列表金額正負。

@@ -147,35 +147,32 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                     ),
 
 
-                    // 4. 核心参数 (人数/时长)
+                    // 4. 核心参数：服務單顯示人數/時長；盲盒無此兩項
                     Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
                         children: [
-                          _buildInfoRow(
-                            icon: Icons.group,
-                            label: L10n.of(context)!.maxPeople,
-                            value: L10n.of(context)!.personUnit(widget.order.applicantCount),
-                            highlight: true,
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(height: 1),
-                          ),
-                          _buildInfoRow(
-                            icon: Icons.access_time_filled,
-                            label: L10n.of(context)!.purchaseDuration,
-                            value: L10n.of(context)!.hourUnit(widget.order.applicantTime),
-                          ),
-                          // _buildInfoRow(
-                          //   icon: Icons.account_circle,
-                          //   label: '申请类型',
-                          //   value: ApplicantType.fromId(widget.order.applicantType).getLocalizedLabel(context),
-                          // ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(height: 1),
-                          ),
+                          if (!widget.order.isMystery) ...[
+                            _buildInfoRow(
+                              icon: Icons.group,
+                              label: L10n.of(context)!.maxPeople,
+                              value: L10n.of(context)!.personUnit(widget.order.applicantCount),
+                              highlight: true,
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Divider(height: 1),
+                            ),
+                            _buildInfoRow(
+                              icon: Icons.access_time_filled,
+                              label: L10n.of(context)!.purchaseDuration,
+                              value: L10n.of(context)!.hourUnit(widget.order.applicantTime),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Divider(height: 1),
+                            ),
+                          ],
                           _buildInfoRow(
                               icon: Icons.account_circle,
                               label: L10n.of(context)!.executionForm,

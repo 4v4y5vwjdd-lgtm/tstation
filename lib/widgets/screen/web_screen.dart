@@ -1,20 +1,17 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../screens/authentication/authentication_screen.dart';
-import '../../utils/image_picker_util.dart';
 import '../../utils/share_util.dart';
 import '../navigation.dart';
+import 'jbj_webview.dart';
 
 final _logger = GetIt.instance.get<Logger>();
 
@@ -44,13 +41,15 @@ bool isAppIntroRegisterNavigationUrl(String url) {
   return false;
 }
 
-WebViewController createAppIntroWebViewController(
+Future<WebViewController> createAppIntroWebViewController(
     BuildContext context,
     String approvalUrl, {
       void Function(String url)? onPageFinished,
-    }) {
+    }) async {
+  final customUa = await webViewUserAgentWithJbjAppSuffix();
   final controller = WebViewController()
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..setUserAgent(customUa)
     ..setNavigationDelegate(
       NavigationDelegate(
         onPageFinished: onPageFinished,
@@ -104,38 +103,7 @@ WebViewController createAppIntroWebViewController(
     })
     ..loadRequest(Uri.parse(approvalUrl));
 
-  if (Platform.isAndroid) {
-    final platform = controller.platform;
-    if (platform is AndroidWebViewController) {
-      platform.setOnPlatformPermissionRequest(
-              (PlatformWebViewPermissionRequest request) async {
-                final statuses = await [
-                  Permission.camera,
-                  Permission.photos, // 针对相册
-                ].request();
-                if (statuses[Permission.camera]!.isGranted || statuses[Permission.photos]!.isGranted) {
-                  request.grant();
-                } else {
-                  request.deny();
-                }
-          });
-      platform.setOnShowFileSelector((params) async {
-        int limit = params.mode == FileSelectorMode.openMultiple ? 4 : 1;
-        final List<File>? pickedFiles = await ImagePickerUtil.pickImage(
-            context,
-            capacity: limit
-        );
-
-
-        if (pickedFiles == null || pickedFiles.isEmpty) {
-          return <String>[];
-        }
-
-        // 将 File 路径转换为 WebView 需要的字符串格式 (file:// 协议)
-        return pickedFiles.map((file) => Uri.file(file.path).toString()).toList();
-      });
-    }
-  }
+  attachAndroidWebViewCameraPermissions(controller);
 
   return controller;
 }
@@ -163,18 +131,30 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
   @override
   void initState() {
     super.initState();
+    _initController();
+  }
 
-    _controller = createAppIntroWebViewController(context, widget.approvalUrl);
+  Future<void> _initController() async {
+    final c =
+    await createAppIntroWebViewController(context, widget.approvalUrl);
+    if (mounted) setState(() => _controller = c);
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
+    if (controller == null) {
+      return const Scaffold(
+        body: SafeArea(child: Center(child: CircularProgressIndicator())),
+      );
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        if (await _controller.canGoBack()) {
-          await _controller.goBack();
+        if (await controller.canGoBack()) {
+          await controller.goBack();
         } else {
           if (context.mounted) {
             Navigator.of(context).pushReplacement(
@@ -232,11 +212,9 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
               ),
             ),
           ),
-          body: WebViewWidget(controller: _controller),
+          body: WebViewWidget(controller: controller),
         ),
       ),
     );
   }
-
-
 }

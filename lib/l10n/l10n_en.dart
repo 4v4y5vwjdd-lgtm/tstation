@@ -1223,6 +1223,12 @@ class L10nEn extends L10n {
   String get confirmPayment => 'Confirm Payment';
 
   @override
+  String get mysteryBuyerGoToStart => 'Get started';
+
+  @override
+  String get mysteryAwaitPartnerReviewStatus => 'Order completed';
+
+  @override
   String get paymentDetails2 => 'Payment Details';
 
   @override
@@ -1747,9 +1753,6 @@ class L10nEn extends L10n {
   String get buyService => 'Buy service';
 
   @override
-  String get postService => 'Post Service/Mystery';
-
-  @override
   String get giveMystery => 'Sell-time mystery box (limit: one)';
 
   @override
@@ -1831,9 +1834,6 @@ class L10nEn extends L10n {
   String get editMystery => 'Edit Mystery';
 
   @override
-  String get buyService2 => 'Buy Service/Mystery';
-
-  @override
   String get reward => 'Reward';
 
   @override
@@ -1867,7 +1867,7 @@ class L10nEn extends L10n {
   String get confirmCooperation => 'Confirm Cooperation';
 
   @override
-  String get toBePaid => 'To Be Paid';
+  String get toBePaidPrepay => 'Awaiting buyer prepayment';
 
   @override
   String get form => 'From';

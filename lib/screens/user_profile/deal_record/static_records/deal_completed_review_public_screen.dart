@@ -224,38 +224,19 @@ class _DealCompletedReviewPublicScreenState
                         ],
                       )
                     else
-                      const SizedBox(height: 35),
+                      const SizedBox(height: 8),
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Expanded(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text:
-                                  '${L10n.of(context)!.rComment}: ',
-                                  style: TextStyle(
-                                    color: AppColor.primary,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                const WidgetSpan(
-                                  child: SizedBox(width: 5),
-                                ),
-                                TextSpan(
-                                  text: widget.review!.description ??
-                                      L10n.of(context)!.noRComment,
-                                  style: TextStyle(
-                                    color: AppColor.paragraph,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        Text(
+                          L10n.of(context)!.rComment,
+                          style: TextStyle(
+                            color: AppColor.primary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(width: 8),
                         Text(
                           '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
                           style: TextStyle(
@@ -265,6 +246,16 @@ class _DealCompletedReviewPublicScreenState
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.review!.description ??
+                          L10n.of(context)!.noRComment,
+                      style: TextStyle(
+                        color: AppColor.paragraph,
+                        fontSize: 14,
+                        height: 1.45,
+                      ),
                     ),
                   ],
                 ),

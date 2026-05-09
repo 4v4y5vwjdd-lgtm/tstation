@@ -12,6 +12,7 @@ import '../../../config/definition.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
@@ -604,11 +605,21 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
     context.loaderOverlay.show();
     try {
       final res = await Future.wait([
-        Order.getReview(recipientId: order.owner!.id, dealId: order.id),
+        Order.getReview(
+          recipientId: order.owner!.id,
+          dealId: order.id,
+          type: OrderType.mystery.name,
+        ),
+        Order.getReview(
+          recipientId: widget.partnerId,
+          dealId: order.id,
+          type: OrderType.mystery.name,
+        ),
         MysteryPayment.fetchPaymentDetails(orderId: order.id),
       ]);
-      final Review? review = res[0] as Review?;
-      final MysteryPayment? payment = res[1] as MysteryPayment?;
+      final Review? reviewOutgoing = res[0] as Review?;
+      final Review? reviewIncoming = res[1] as Review?;
+      final MysteryPayment? payment = res[2] as MysteryPayment?;
       if (!mounted) return;
       context.loaderOverlay.hide();
 
@@ -617,7 +628,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
           MaterialPageRoute(
             builder: (context) => MysteryCompletedReviewPublicScreen(
               order: order,
-              review: review,
+              review: reviewIncoming,
               doRecord: false,
             ),
           ),
@@ -625,12 +636,17 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
         return;
       }
 
-      if (order.orderStatus == MysteryOrderStatus.complete.id) {
+      final bool alreadyRatedOutgoing =
+          reviewOutgoing != null && reviewOutgoing.rating != null;
+      final bool orderFullyDone =
+          order.orderStatus == MysteryOrderStatus.complete.id;
+
+      if (orderFullyDone || alreadyRatedOutgoing) {
         await Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => CompletedMysteryScreen(
               order: order,
-              review: review,
+              review: reviewIncoming,
               doRecord: false,
               payment: payment,
             ),
@@ -643,7 +659,7 @@ class _PartnerPostDealScreenState extends State<PartnerPostDealScreen> with Sing
         MaterialPageRoute(
           builder: (context) => MysteryReviewScreen(
             order: order,
-            partner: order.applicant!,
+            partner: order.owner!,
             payment: payment,
             isOwner: false,
           ),
