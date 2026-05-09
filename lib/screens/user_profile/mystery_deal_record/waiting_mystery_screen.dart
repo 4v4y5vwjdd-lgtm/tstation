@@ -7,7 +7,6 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:screen_protector/screen_protector.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/meeting_status.dart';
@@ -459,9 +458,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                           ),
                         ],
                         MysteryDetailsBox(
-                          order: widget.order,
-                          isOwner: !widget.isApplicant,
-                          counterparty: widget.partner,
+                          order: widget.order, isOwner: !widget.isApplicant,
                           showBackground: false,
                         ),
                         const SizedBox(
@@ -504,7 +501,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   }
   Widget _buildBottomStickyBar() {
     bool needsSchedule =  _isVerify || _isTimeout;
-
     String leftBtnText = (_isTimeout && widget.isApplicant) || (doerFinish && widget.isApplicant) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
     // 锁定但未超时
     VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout)|| (doerFinish && !widget.isApplicant)) ? null : _handleCancelOrder;
@@ -530,7 +526,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             : null;
       } else {
         rightBtnText = L10n.of(context)!.cancelMeeting;
-        rightBtnAction = _isLocked
+        rightBtnAction = _isLocked || _meetingSchedule?.status == MeetingStatus.cancelled
             ? null
             : () async=> await _meetupKey.currentState?.handleCancel(false);
       }
@@ -552,7 +548,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
     return Column(mainAxisSize: MainAxisSize.min,
       children: [
-        if(_isTimeArrived)
+        if(_isTimeArrived && _meetingSchedule?.confirmAt == null)
           Container(
             width: double.infinity,
             color: Colors.white,
@@ -723,6 +719,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   bool get _isVerify {
     if(_meetingSchedule == null) return true;
+    if (_meetingSchedule!.status == MeetingStatus.cancelled) return true;
     return _meetingSchedule!.confirmAt != null;
   }
 
@@ -756,7 +753,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             MaterialPageRoute(
               builder: (context) => MysteryReviewScreen(
                 order: newOrder,
-                partner: newOrder.applicant ?? widget.partner,
+                partner: newOrder.applicant!,
                 payment: payment,
                 isOwner: true,
               ),
@@ -781,7 +778,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         onDismissed: () async {
           final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
             order: newOrder,
-            partner: newOrder.applicant ?? widget.partner,
+            partner: newOrder.applicant!,
             notCompleted: notComplete,
             isOwner: true,
             deal: deal,
@@ -849,7 +846,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     }
     else if(status == MysteryOrderStatus.debatable){
       try{
-
         final res = await Future.wait([
           MysteryDebateApi.getDebate(orderId: newOrder.id),
           MysteryApi.getDealById(id: newOrder.mysteryId),
@@ -923,18 +919,20 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
                 final partner = updated.owner ?? widget.partner;
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => MysteryReviewScreen(
-                      order: updated,
-                      partner: partner,
-                      payment: payment,
-                      isOwner: false,
-                    ),
+                    builder: (context) =>
+                        MysteryReviewScreen(
+                          order: updated,
+                          partner: partner,
+                          payment: payment,
+                          isOwner: false,
+                        ),
                   ),
                 );
               } else {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => const DoMysteryScreen(
+                    builder: (context) =>
+                    const DoMysteryScreen(
                       tabIndex: 3,
                     ),
                   ),
