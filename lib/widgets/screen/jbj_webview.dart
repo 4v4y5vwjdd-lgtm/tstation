@@ -5,16 +5,16 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
-Future<String> webViewUserAgentWithJbjAppSuffix() async {
+String webViewUserAgentWithJbjAppSuffix()  {
   if (kIsWeb) {
     return 'JBJApp/1.0.0';
   }
-  final tempController = WebViewController();
+  /*final tempController = WebViewController();
   await tempController.loadHtmlString('<html></html>');
   final raw =
       await tempController.runJavaScriptReturningResult('navigator.userAgent');
-  final platformUserAgent = (raw as String).replaceAll('"', '');
-  return '$platformUserAgent JBJApp/1.0.0';
+  final platformUserAgent = (raw as String).replaceAll('"', '');*/
+  return 'JBJApp/1.0.0';
 }
 
 void attachAndroidWebViewCameraPermissions(WebViewController controller) {

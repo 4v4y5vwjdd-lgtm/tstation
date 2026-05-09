@@ -237,8 +237,10 @@ class OrderMeetupSectionState extends State<OrderMeetupSection>
 
             _meetingSchedule!.verifyCode = '$myPart $input';
           } else {
-            final myPart = _meetingSchedule!.verifyCode.substring(5, 9);
+
+            final myPart = _meetingSchedule!.verifyCode.substring(4, _meetingSchedule!.verifyCode.length);
             _meetingSchedule!.verifyCode = '$input $myPart';
+            // _logger.d('${_meetingSchedule!.verifyCode}  mypart: $myPart, input: $input');
           }
           _initMeetingTimer();
           widget.onStatusChanged?.call(_meetingSchedule);

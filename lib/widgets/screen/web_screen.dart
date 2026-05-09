@@ -46,12 +46,12 @@ bool isAppIntroRegisterNavigationUrl(String url) {
   return false;
 }
 
-Future<WebViewController> createAppIntroWebViewController(
+WebViewController createAppIntroWebViewController(
     BuildContext context,
     String approvalUrl, {
       void Function(String url)? onPageFinished,
-    }) async {
-  final customUa = await webViewUserAgentWithJbjAppSuffix();
+    })  {
+  final customUa =  webViewUserAgentWithJbjAppSuffix();
   final controller = WebViewController()
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
     ..setUserAgent(customUa)
@@ -179,14 +179,9 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
   @override
   void initState() {
     super.initState();
-    _initController();
+    _controller = createAppIntroWebViewController(context, widget.approvalUrl);
   }
 
-  Future<void> _initController() async {
-    final c =
-    await createAppIntroWebViewController(context, widget.approvalUrl);
-    if (mounted) setState(() => _controller = c);
-  }
 
   @override
   Widget build(BuildContext context) {
