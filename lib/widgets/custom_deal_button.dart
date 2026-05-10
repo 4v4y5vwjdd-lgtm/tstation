@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 
 class CustomDealButton extends StatelessWidget {
-  final String text;
+  final String? text;
   final VoidCallback? onPressed;
   final Color color;
   final bool isOutlined;
   final double fontSize;
   final double height;
+  final Widget? child;
 
   const CustomDealButton({
     super.key,
-    required this.text,
+     this.text,
     required this.onPressed,
     required this.color,
     this.isOutlined = true,
     this.fontSize = 13,
     this.height = 30,
+    this.child
   });
 
   @override
@@ -37,8 +39,8 @@ class CustomDealButton extends StatelessWidget {
 
         minimumSize: WidgetStateProperty.all(Size(0, height)),
       ),
-      child: Text(
-        text.toUpperCase(),
+      child: child ?? Text(
+        text?.toUpperCase() ?? '',
         style: TextStyle(
           color: isOutlined ? color : Colors.white,
           fontSize: fontSize,

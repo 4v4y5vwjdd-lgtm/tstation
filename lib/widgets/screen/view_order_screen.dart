@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
@@ -8,14 +10,15 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:photo_view/photo_view_gallery.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../config/definition.dart';
+import '../../enums/order_type.dart';
 import '../../enums/page_component.dart';
 import '../../enums/sorting_order.dart';
 import '../../enums/supported_locale.dart';
 import '../../enums/verify_status.dart';
 import '../../l10n/l10n.dart';
+import '../../models/chat_conversation.dart';
 import '../../models/order.dart';
 import '../../models/partner.dart';
 import '../../models/search_query.dart';
@@ -28,9 +31,11 @@ import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
+import '../../styles/material_icon_assets.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/common.dart';
 import '../../utils/dialog.dart';
+import '../../utils/location.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/share_util.dart';
@@ -40,6 +45,7 @@ import '../popup_menu.dart';
 import '../rule_detail_screen.dart';
 import '../small_icon_text_button.dart';
 import '../view_order_map.dart';
+import 'order_chat_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -89,9 +95,136 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   bool isFavorite = false;
   late bool applied = widget.order.applicantsId != null && widget.order.applicantsId!.isNotEmpty;
 
+  bool _showLiveKmHint = false;
+  String _kmToEnter = '0.000';
+  Timer? _kmTimer;
+
+  bool _inRangeHintShown = false;
+
+  bool _acceptButtonDisabled = false;
+
+  static double _distanceKm(double lat1, double lon1, double lat2, double lon2) {
+    final m = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
+    return double.parse((m / 1000).toStringAsFixed(3));
+  }
+
+  Future<void> _updateKmToEnter() async {
+    if (!mounted || widget.order.address?.latitude == null || widget.order.address?.longitude == null) return;
+    try {
+      final position = await getCurrentPosition();
+      if (position == null || !mounted) return;
+      final d = _distanceKm(
+        position.latitude,
+        position.longitude,
+        widget.order.address!.latitude!,
+        widget.order.address!.longitude!,
+      );
+      if (!mounted) return;
+      if (d <= 0.08) {
+        // 已走进范围内：切换为「已进入范围」提示，停止定时器，恢复按钮可点
+        _kmTimer?.cancel();
+        setState(() {
+          _showLiveKmHint = false;
+          _inRangeHintShown = true;
+          _acceptButtonDisabled = false;
+        });
+      } else {
+        final remaining = (d - 0.8).abs().toStringAsFixed(3);
+        setState(() => _kmToEnter = remaining);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _onFloatingButtonPressed() async {
+    if (hasMainFloatingButton && !_user.isLoggedIn) {
+      AppToast.warn(L10n.of(context)!.notLoggedIn);
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const AuthenticationScreen(),
+        ),
+      );
+      return;
+    }
+
+    final order = widget.order;
+    final hasRange = order.address != null && order.address!.radius != 0;
+    final needRangeCheck = hasMainFloatingButton &&
+        hasRange &&
+        order.address!.latitude != null &&
+        order.address!.longitude != null;
+
+    if (!needRangeCheck) {
+      if (hasMainFloatingButton && mounted) setState(() => _acceptButtonDisabled = true);
+      widget.floatingButtonAction?.call();
+      return;
+    }
+
+    context.loaderOverlay.show();
+    try {
+      final position = await getCurrentPosition();
+      if (!mounted) return;
+      context.loaderOverlay.hide();
+
+      if (position == null) {
+        setState(() => _acceptButtonDisabled = true);
+        widget.floatingButtonAction?.call();
+        return;
+      }
+
+      final distance = _distanceKm(
+        position.latitude,
+        position.longitude,
+        order.address!.latitude!,
+        order.address!.longitude!,
+      );
+
+      if (distance > 0.08) {
+        // 超出范围：弹窗 + 页面提示实时公里数
+        final initialKm = (distance - 0.8).abs().toStringAsFixed(3);
+        setState(() {
+          _showLiveKmHint = true;
+          _kmToEnter = initialKm;
+          _acceptButtonDisabled = true;
+        });
+        _kmTimer?.cancel();
+        _kmTimer = Timer.periodic(const Duration(seconds: 2), (_) => _updateKmToEnter());
+        showKmToEnterRangeStaticDialog(
+          context,
+          initialKm,
+          onDismissed: () {
+            if (mounted) setState(() => _acceptButtonDisabled = false);
+          },
+        );
+      } else {
+        // 在范围内：改提示并同时发起申请
+        setState(() {
+          _inRangeHintShown = true;
+          _acceptButtonDisabled = true;
+        });
+        widget.floatingButtonAction?.call();
+      }
+    } catch (_) {
+      if (mounted) context.loaderOverlay.hide();
+      if (mounted) {
+        setState(() => _acceptButtonDisabled = true);
+        widget.floatingButtonAction?.call();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _kmTimer?.cancel();
+    registerApplyFlowDialogDismissed(null);
+    super.dispose();
+  }
 
   @override
   void initState() {
+    super.initState();
+    registerApplyFlowDialogDismissed(() {
+      if (mounted) setState(() => _acceptButtonDisabled = false);
+    });
     Global.dealUpdateTime = widget.order.updateTime;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       List<Map<String, dynamic>> favorites = (await User.fetchFavorites(context));
@@ -117,7 +250,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           PopupMenuItem(
             value: 0,
             onTap: () {
-              widget.floatingButtonAction?.call();
+              if (_acceptButtonDisabled) return;
+              if (hasMainFloatingButton) {
+                _onFloatingButtonPressed();
+              } else {
+                widget.floatingButtonAction?.call();
+              }
             },
             child: Row(
               children: [
@@ -316,6 +454,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     final details = Global.settings['deal_rules']?[PageComponent.details]
         ?.get(AppLocalization.currentLocale!) ??'';
     final rules = jsonDecode(details);
+    final isOwner = _user.id == widget.order.owner!.id;
     return CustomWillPopScope(
       onWillPop: () async {
         setState(() {
@@ -329,11 +468,32 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           backgroundColor: AppColor.primary,
           actions: popupMenuButtons.isNotEmpty
               ? <Widget>[
-                  PopupMenu(
-                    items: popupMenuButtons,
-                  ),
-                ]
-              : null,
+            // 分享按钮
+            if(!isOwner)
+              IconButton(
+                onPressed: () =>
+                    ShareUtil.shareOrder(context, order: widget.order),
+                icon: Icon(
+                  Icons.share,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            PopupMenu(
+              items: popupMenuButtons,
+            ),
+          ]
+              : [
+            IconButton(
+              onPressed: () =>
+                  ShareUtil.shareOrder(context, order: widget.order),
+              icon: Icon(
+                Icons.share,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          ],
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
@@ -399,7 +559,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                                         child: Container(color: Colors.transparent),
                                                       ),
                                                       Center(
-                                                        child: Image.network(
+                                                        child: appImage(
                                                           widget.order.imageUrls[index].toString(),
                                                         ),
                                                       )
@@ -434,6 +594,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     }
                                   },
                                   child: CachedNetworkImage(
+                                    httpHeaders: getImageHeaders(),
                                     imageUrl: widget.order.imageUrls[0].toString(),
                                     fit: BoxFit.cover,
                                     placeholder: (context, url) => const Center(
@@ -564,7 +725,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   children: priceHistoryLength > 1 && widget.order.priceHistory[priceHistoryLength - 2]['price']! < widget.order.price
                                       ? [
                                     Text(
-                                      L10n.of(context)!.taskFee,
+                                      L10n.of(context)!.orderAmount,
                                       style: TextStyle(color: AppColor.title),
                                       strutStyle: const StrutStyle(
                                         height: 1,
@@ -574,7 +735,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     Text(
-                                      '\$${currency.format(widget.order.priceHistory[priceHistoryLength - 2]['price']!)}',
+                                      '${getCurrencySymbol()}${currency.format(widget.order.priceHistory[priceHistoryLength - 2]['price']!)}',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 12,
@@ -586,16 +747,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     Text(
-                                      ('\$${currency.format(widget.order.price)}').split('.')[0],
+                                      ('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[0],
                                       style: TextStyle(
                                         fontSize: 20,
                                         color: AppColor.secondary,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    if (('\$${currency.format(widget.order.price)}').split('.').length > 1)
+                                    if (('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.').length > 1)
                                       Text(
-                                        '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
+                                        '.${('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[1]}',
                                         style: TextStyle(
                                           fontSize: 14,
                                           color: AppColor.secondary,
@@ -606,7 +767,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   ]
                                       : [
                                     Text(
-                                      L10n.of(context)!.taskFee,
+                                      L10n.of(context)!.orderAmount,
                                       style: TextStyle(
                                         color: AppColor.title,
                                         fontSize: 16,
@@ -619,16 +780,16 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                       width: 4,
                                     ),
                                     Text(
-                                      ('\$${currency.format(widget.order.price)}').split('.')[0],
+                                      ('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[0],
                                       style: TextStyle(
                                         fontSize: 20,
                                         color: AppColor.secondary,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    if (('\$${currency.format(widget.order.price)}').split('.').length > 1)
+                                    if (('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.').length > 1)
                                       Text(
-                                        '.${('\$${currency.format(widget.order.price)}').split('.')[1]}',
+                                        '.${('${getCurrencySymbol()}${currency.format(widget.order.price)}').split('.')[1]}',
                                         style: TextStyle(
                                           fontSize: 14,
                                           color: AppColor.secondary,
@@ -744,15 +905,11 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
                                               builder: (context) => SearchResultScreen(
-                                                onFilter: () {
-                                                  Navigator.of(context).pushAndRemoveUntil(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => DealAppLayout(
-                                                        index: 1,
-                                                        tags: [tag],
-                                                      ),
-                                                    ),
-                                                        (route) => false,
+                                                onFilter: (type) {
+                                                  replaceWithHomeAndOpenSearch(
+                                                    context,
+                                                    tags: [tag],
+                                                    type: type,
                                                   );
                                                 },
                                                 query: SearchQuery(
@@ -844,21 +1001,21 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             itemCount: widget.order.imageUrls.length,
                                             scrollPhysics: const BouncingScrollPhysics(),
                                             builder: (context, index) => PhotoViewGalleryPageOptions.customChild(
-                                              minScale: 0.7,
-                                              maxScale: 3.5,
-                                              child: Stack(
-                                                children: [
-                                                  GestureDetector(
-                                                    onTap: () => Navigator.of(context).pop(),
-                                                    child: Container(color: Colors.transparent),
-                                                  ),
-                                                  Center(
-                                                    child: Image.network(
-                                                      widget.order.imageUrls[index].toString(),
+                                                minScale: 0.7,
+                                                maxScale: 3.5,
+                                                child: Stack(
+                                                  children: [
+                                                    GestureDetector(
+                                                      onTap: () => Navigator.of(context).pop(),
+                                                      child: Container(color: Colors.transparent),
                                                     ),
-                                                  ),
-                                                ],
-                                              )
+                                                    Center(
+                                                      child: appImage(
+                                                        widget.order.imageUrls[index].toString(),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
 
                                             ),
                                             loadingBuilder: (context, event) => const Center(
@@ -866,21 +1023,21 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                             ),
                                           ),
                                           Positioned(
-                                            top: 20,
-                                            right: 10,
-                                            child: SafeArea(child: TextButton(
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
-                                              },
-                                              style: TextButton.styleFrom(
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                minimumSize: const Size(0, 0),
-                                              ),
-                                              child: const Icon(
-                                                Icons.close,
-                                                color: Colors.white,
-                                              ),
-                                            ),)
+                                              top: 20,
+                                              right: 10,
+                                              child: SafeArea(child: TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                },
+                                                style: TextButton.styleFrom(
+                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  minimumSize: const Size(0, 0),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  color: Colors.white,
+                                                ),
+                                              ),)
                                           )
                                         ],
                                       ),
@@ -894,7 +1051,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                     child: SizedBox(
                                       height: 100,
                                       width: 100,
-                                      child: Image.network(
+                                      child: appImage(
                                         widget.order.thumbUrls.isEmpty || widget.order.thumbUrls == []
                                             ? img.value.toString()
                                             : widget.order.thumbUrls[img.key].toString(),
@@ -953,7 +1110,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                           children: [
                             ColorFiltered(
                               colorFilter: ColorFilter.mode(
-                                AppColor.secondary,
+                                _inRangeHintShown ? const Color(0xFFE53935) : AppColor.secondary,
                                 BlendMode.srcIn,
                               ),
                               child: Image.asset(
@@ -966,8 +1123,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             ),
                             Expanded(
                               child: Text(
-                                L10n.of(context)!.withinCircle,
-                                style: TextStyle(color: AppColor.title),
+                                _inRangeHintShown
+                                    ? L10n.of(context)!.inRangeClickToApply
+                                    : _showLiveKmHint
+                                    ? L10n.of(context)!.kmToEnterRange(_kmToEnter)
+                                    : L10n.of(context)!.withinCircle,
+                                style: TextStyle(
+                                  color: _inRangeHintShown ? const Color(0xFF43A047) : AppColor.title,
+                                ),
                               ),
                             ),
                           ],
@@ -991,34 +1154,34 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         ),
                       ],
                       // if(dotenv.env['APP_MODE'] == 'CN')
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Expanded(child:  Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    ruleTitle,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: AppColor.title,
-                                    ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Expanded(child:  Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ruleTitle,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: AppColor.title,
                                   ),
-                                  const SizedBox(
-                                    height: 5,
-                                  ),
-                                  Column(
-                                    children: rules.map<Widget>((rule){
-                                      return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
-                                    }).toList(),
-                                  ),
-                                ],
-                              ),)
-                            ],
-                          ),
+                                ),
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Column(
+                                  children: rules.map<Widget>((rule){
+                                    return buildRuleItem(rule['index'] ?? '', rule['title'] ?? '', rule['content'] ?? '');
+                                  }).toList(),
+                                ),
+                              ],
+                            ),)
+                          ],
                         ),
+                      ),
                       if (hasMainFloatingButton || hasSecondaryButton)
                         SizedBox(
                           height: widget.btnDescription != null ? 100 : 65,
@@ -1090,27 +1253,19 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                   );
                                 }
                               },
-                              text: L10n.of(context)!.dealer2,
-                              child: Icon(
-                                Icons.person_outline,
+                              text: L10n.of(context)!.dealer,
+                              child: Image.asset(
+                                MaterialIconAssets.viewMysteryActionPerson,
+                                width: 22,
+                                height: 22,
                                 color: AppColor.primary,
+                                colorBlendMode: BlendMode.srcIn,
                               ),
                             ),
                             const SizedBox(
                               width: 10,
                             ),
-                            SmallIconTextButton(
-                              onTap: () => ShareUtil.shareOrder(context, order: widget.order),
-                              text: L10n.of(context)!.share,
-                              child: Icon(
-                                Icons.share,
-                                color: AppColor.primary,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(
-                              width: 10,
-                            ),
+
                             SmallIconTextButton(
                               onTap: () async {
                                 if (_user.isLoggedIn) {
@@ -1132,10 +1287,39 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 }
                               },
                               text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
-                              child: Icon(
-                                isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
+                              child: isFavorite
+                                  ? Icon(
+                                Icons.bookmark,
                                 color: AppColor.primary,
                                 size: 20,
+                              )
+                                  : Image.asset(
+                                MaterialIconAssets.viewMysteryActionBookmarkAdd,
+                                width: 20,
+                                height: 20,
+                                color: AppColor.primary,
+                                colorBlendMode: BlendMode.srcIn,
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            // TODO 修改为询问
+                            SmallIconTextButton(
+                              onTap: !isOwner ? () async => await openChatScreen(context) : ()=>ShareUtil.shareOrder(context, order:widget.order),
+                              text: isOwner ? L10n.of(context)!.share: L10n.of(context)!.asked,
+                              child: isOwner
+                                  ? Icon(
+                                Icons.share,
+                                color: AppColor.primary,
+                                size: 20,
+                              )
+                                  : Image.asset(
+                                MaterialIconAssets.viewMysteryActionMessage,
+                                width: 20,
+                                height: 20,
+                                color: AppColor.primary,
+                                colorBlendMode: BlendMode.srcIn,
                               ),
                             ),
                           ],
@@ -1165,10 +1349,14 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                           heroTag: null,
                                           elevation: 0,
                                           highlightElevation: 0,
-                                          backgroundColor: widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7),
+                                          backgroundColor: _acceptButtonDisabled
+                                              ? AppColor.paragraph.withOpacity(0.3)
+                                              : (widget.floatingButtonColor ?? AppColor.primary.withOpacity(0.7)),
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                           label: widget.floatingButtonText ?? Container(),
-                                          onPressed: widget.floatingButtonAction,
+                                          onPressed: _acceptButtonDisabled
+                                              ? null
+                                              : (hasMainFloatingButton ? _onFloatingButtonPressed : widget.floatingButtonAction),
                                         ),
                                       ),
                                     )
@@ -1213,5 +1401,35 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         )),
       ),
     );
+  }
+
+  Future<void> openChatScreen(BuildContext context) async{
+
+    if(!_user.isLoggedIn){
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const AuthenticationScreen(),
+        ),
+      );
+      return;
+    }
+
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: widget.order.owner!.id,
+        applicantId: _user.id!,
+        dealId: widget.order.id,
+        type: OrderType.deal.name);
+    if (context.mounted) {
+      context.loaderOverlay.hide();
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: conversation?.uuid,
+            type: OrderType.deal,
+            dealId: widget.order.id,
+            partner: widget.order.owner!,
+            isOwner: _user.id == widget.order.id,
+          )));
+    }
   }
 }

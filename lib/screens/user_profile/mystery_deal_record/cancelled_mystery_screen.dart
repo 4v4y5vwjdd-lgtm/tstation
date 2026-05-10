@@ -13,6 +13,7 @@ import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../models/refund.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_order_detail_card.dart';
 
@@ -24,6 +25,7 @@ class CancelledMysteryScreen extends StatelessWidget {
   final MysteryPayment? payment;
   final Cancellation cancellation;
   final Function()? onWillPop;
+  final Refund? refund;
   const CancelledMysteryScreen({
     super.key,
     required this.order,
@@ -31,6 +33,7 @@ class CancelledMysteryScreen extends StatelessWidget {
     required this.cancellation,
     this.onWillPop,
     required this.userId,
+    this.refund,
   });
 
   @override
@@ -39,6 +42,8 @@ class CancelledMysteryScreen extends StatelessWidget {
     final Partner partner = cancellation.partner;
     final bool isCancelUser = userId == cancelUser.id;
     final User user = _getIt.get<User>();
+    final bool isOwner =
+        order != null && order!.owner?.id == user.id;
     return CustomWillPopScope(
       onWillPop: () async {
         onWillPop?.call();
@@ -55,7 +60,7 @@ class CancelledMysteryScreen extends StatelessWidget {
             },
           ),
           title: Text(
-            L10n.of(context)!.cancel,
+            L10n.of(context)!.orderContent,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -227,7 +232,7 @@ class CancelledMysteryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (user.id == order?.owner?.id) ...[
+                  if (user.id != order?.owner?.id) ...[
                     const SizedBox(
                       height: 10,
                     ),
@@ -235,183 +240,214 @@ class CancelledMysteryScreen extends StatelessWidget {
                       title: L10n.of(context)!.paymentDetails,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                        child: Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.orderNumber}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width - 16,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.orderNumber}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
                                     ),
-                                    Text(
+                                  ),
+                                  Expanded(
+                                    child: Text(
                                       payment?.orderId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
                                         height: 1.4,
                                       ),
+                                      softWrap: true,
                                     ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.paymentNumber}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.paymentNumber}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
                                     ),
-                                    Text(
+                                  ),
+                                  Expanded(
+                                    child: Text(
                                       payment?.paymentId ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
                                         height: 1.4,
                                       ),
+                                      softWrap: true,
                                     ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.paymentMethod}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.paymentMethod}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
                                     ),
-                                    Text(
+                                  ),
+                                  Expanded(
+                                    child: Text(
                                       payment?.paymentMethod ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
                                       ),
+                                      softWrap: true,
                                     ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.paymentTime}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 5,
+                              ),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${L10n.of(context)!.paymentTime}: ',
+                                    style: TextStyle(
+                                      color: AppColor.title,
+                                      fontSize: 14,
                                     ),
-                                    Text(
+                                  ),
+                                  Expanded(
+                                    child: Text(
                                       localTimezone(payment?.paidAt) ??  payment?.paymentTime ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
                                         height: 1.4,
                                       ),
+                                      softWrap: true,
                                     ),
-                                  ],
-                                ),
-                                if (payment?.refundAmount != null) ...[
-                                  const SizedBox(
-                                    height: 5,
                                   ),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '${L10n.of(context)!.refundAmount}: ',
-                                        style: TextStyle(
-                                          color: AppColor.title,
-                                          fontSize: 14,
-                                        ),
+                                ],
+                              ),
+                              if (refund != null) ...[
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${L10n.of(context)!.refundAmount}: ',
+                                      style: TextStyle(
+                                        color: AppColor.title,
+                                        fontSize: 14,
                                       ),
-                                      Text(
-                                        formatPrice2(price: payment?.refundAmount??0),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        formatPrice2(price: refund?.refundAmount??0),
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
                                           height: 1.4,
                                         ),
+                                        softWrap: true,
                                       ),
-                                    ],
-                                  ),
-                                  if (payment?.refundTxid == null || payment?.refundTime == null) ...[
-                                    const SizedBox(
-                                      height: 5,
                                     ),
-                                    Row(
-                                      children: [
-                                        Text(
+                                  ],
+                                ),
+                                if (refund?.refundStatus != 'succeeded') ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
                                           L10n.of(context)!.refundTip,
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
                                           ),
+                                          softWrap: true,
                                         ),
-                                      ],
-                                    ),
-                                  ] else ...[
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.refundId}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
+                                      ),
+                                    ],
+                                  ),
+                                ] else ...[
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.refundId}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
                                         ),
-                                        Text(
-                                          payment?.refundTxid ?? '',
-                                          style: TextStyle(
-                                            color: AppColor.paragraph,
-                                            fontSize: 14,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(
-                                      height: 5,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.refundTime}: ',
-                                          style: TextStyle(
-                                            color: AppColor.title,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          localTimezone(payment?.refundTime) ?? '',
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          refund?.refundNo ?? '',
                                           style: TextStyle(
                                             color: AppColor.paragraph,
                                             fontSize: 14,
                                             height: 1.4,
                                           ),
+                                          softWrap: true,
                                         ),
-                                      ],
-                                    ),
-                                  ]
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 5,
+                                  ),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${L10n.of(context)!.refundTime}: ',
+                                        style: TextStyle(
+                                          color: AppColor.title,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          localTimezone(refund?.createdTime) ?? '',
+                                          style: TextStyle(
+                                            color: AppColor.paragraph,
+                                            fontSize: 14,
+                                            height: 1.4,
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ]
-                              ],
-                            ),
-                          ],
+                              ]
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -420,13 +456,11 @@ class CancelledMysteryScreen extends StatelessWidget {
                     height: 10,
                   ),
                   LayoutBox(
-                    title: order == null
-                        ? L10n.of(context)!.itemDetail
-                        : order!.isMystery
-                            ? L10n.of(context)!.mysteryDetail
-                            : L10n.of(context)!.serviceDetail,
+                    title: L10n.of(context)!.dealDetail,
                     child: order != null
-                        ? MysteryOrderDetailCard(order: order!)
+                        ? MysteryOrderDetailCard(
+                        order: order!,
+                        isPublisher: order!.owner?.id == user.id)
                         : Container(),
                   ),
                 ],

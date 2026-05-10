@@ -1,30 +1,37 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
-import '../../enums/page_component.dart';
+import '../../enums/user_verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../models/bank_verify_model.dart';
+import '../../models/identity_verify_model.dart';
 import '../../models/user.dart';
 import '../../services/api.dart';
 import '../../styles/box_decoration.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
+import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
+import '../../widgets/screen/gift_web_screen.dart';
 import '../../widgets/screen/web_screen.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
-
+import '../user_profile/contribution/contribution_history_screen.dart';
 import '../user_profile/deal_record/legal_document_page.dart';
+import '../user_profile/transaction_record/withdraw_screen.dart';
 import 'info_edit/user_info_screen.dart';
 import 'language_screen.dart';
 import 'security_screen.dart';
 import 'termination_setting_screen.dart';
+import 'verify/bank_verify_screen.dart';
+import 'verify/identity_verify_screen.dart';
+import 'widget/common_setting_tile.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -39,21 +46,6 @@ class _SettingScreenState extends State<SettingScreen> {
   final User _user = _getIt.get<User>();
   @override
   Widget build(BuildContext context) {
-    /*final userAgreementTitle = Global.settings['user_agreement_page']
-    [PageComponent.title]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';
-    final userAgreementDetails = Global.settings['user_agreement_page']
-    [PageComponent.details]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';
-    final privacyTitle = Global.settings['privacy_page'][PageComponent.title]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';
-    final privacyDetails = Global.settings['privacy_page']
-    [PageComponent.details]
-        ?.get(AppLocalization.currentLocale!) ??
-        '';*/
 
     final userAgreementTitle =Global.settings['terms_conditions_title'].get(AppLocalization.currentLocale!) ?? '';
     final privacyTitle = Global.settings['privacy_policy_title'].get(AppLocalization.currentLocale!) ??'';
@@ -72,7 +64,7 @@ class _SettingScreenState extends State<SettingScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           child: Column(
@@ -80,45 +72,121 @@ class _SettingScreenState extends State<SettingScreen> {
               // 貢獻值/推廣中心
               if(_user.isLoggedIn)
                 Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: roundedBoxWithShadow,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: const Size(0, 0),
-                      splashFactory: NoSplash.splashFactory,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () async {
-                      final res = await Api().get(path: '/api/user/cvcenter');
-                      final url = res!.data!['url'];
-                      if(!context.mounted)return;
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => WebScreen(approvalUrl: url),
-                        ),
-                      );
-                    },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    margin: const EdgeInsets.all(8),
+                    decoration: roundedBoxWithShadow,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          L10n.of(context)!.cvCenter,
-                          style: TextStyle(
-                            color: AppColor.title,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            minimumSize: const Size(0, 0),
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            final res = await Api().get(path: '/api/user/cvcenter');
+                            final url = res!.data!['url'];
+                            if(!context.mounted)return;
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => WebScreen(approvalUrl: url, title: L10n.of(context)!.cvCenter,),
+                              ),
+                            );
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(context)!.cvCenter,
+                                style: TextStyle(
+                                  color: AppColor.title,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColor.paragraph,
+                                size: 16,
+                              )
+                            ],
                           ),
                         ),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
+                        // 驿站礼物
+                        Divider(
+                          height: 0,
                           color: AppColor.paragraph,
-                          size: 16,
-                        )
+                        ),
+                        CommonSettingTile(title: L10n.of(context)!.gift, onTap:(){
+                          pushScreen(context, GiftWebScreen());
+                        }),
+                        // 我的贡献值
+                        Divider(
+                          height: 0,
+                          color: AppColor.paragraph,
+                        ),
+                        CommonSettingTile(title: L10n.of(context)!.myCV, onTap:(){
+                          pushScreen(context, ContributionHistoryScreen());
+                        }),
+                        // 我的余额
+                        Divider(
+                          height: 0,
+                          color: AppColor.paragraph,
+                        ),
+                        CommonSettingTile(title: L10n.of(context)!.myWallet, onTap:() async {
+                          if(_user.kyc == UserVerifyStatus.confirmed &&
+                              _user.withdrawStatus == UserVerifyStatus.confirmed){
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                  builder: (context) => WithdrawScreen()
+                              ),
+                            );
+                            return;
+                          }else if(_user.kyc != UserVerifyStatus.confirmed){
+                            if(_user.kyc == UserVerifyStatus.pending){
+                              pushScreen(context, IdentityVerifyScreen());
+                              return;
+                            }else{
+                              context.loaderOverlay.show();
+                              try{
+                                final model = await IdentityVerifyModel.getLasterModel();
+                                if(!context.mounted)return;
+                                if(model != null){
+                                  pushScreen(context, IdentityVerifyScreen(initialStatus: _user.kyc,model: model,));
+                                }
+                              }finally{
+                                context.loaderOverlay.hide();
+                              }
+                              return;
+                            }
+                          }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
+                            if(_user.withdrawStatus == UserVerifyStatus.pending){
+                              pushScreen(context, BankVerifyScreen());
+                            }else{
+                              context.loaderOverlay.show();
+                              try{
+                                final res = await Future.wait([
+                                  BankVerifyModel.getModel(),
+                                  IdentityVerifyModel.getLasterModel()
+                                ]);
+                                final bank = res[0] as BankVerifyModel?;
+                                final identity = res[1] as IdentityVerifyModel;
+                                if(!context.mounted)return;
+                                if(bank != null){
+                                  pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
+                                }
+                              }finally{
+                                context.loaderOverlay.hide();
+                              }
+                            }
+                          }
+
+                        }),
+
                       ],
-                    ),
-                  ),
+                    )
                 ),
               if (_user.isLoggedIn)
                 Container(
@@ -158,7 +226,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                     MaterialPageRoute(
                                       builder: (context) => const DealAppLayout(index: 4),
                                     ),
-                                    (route) => false,
+                                        (route) => false,
                                   );
                                 },
                               );
@@ -188,6 +256,13 @@ class _SettingScreenState extends State<SettingScreen> {
                         height: 0,
                         color: AppColor.paragraph,
                       ),
+                      // CommonSettingTile(title: L10n.of(context)!.verifyNCollection, onTap: (){
+                      //   pushScreen(context, VerifyScreen());
+                      // },),
+                      // Divider(
+                      //   height: 0,
+                      //   color: AppColor.paragraph,
+                      // ),
                       TextButton(
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
@@ -222,48 +297,6 @@ class _SettingScreenState extends State<SettingScreen> {
                           ],
                         ),
                       ),
-                      /*Divider(
-                        height: 0,
-                        color: AppColor.paragraph,
-                      ),
-                      // 艺人认证
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: const Size(0, 0),
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () async {
-                          final res = await Api().get(path: '/api/user/artistVerify');
-                          final url = res!.data!['url'];
-                          if(!context.mounted)return;
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => WebScreen(approvalUrl: url),
-                            ),
-                          );
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.artistVerify,
-                              style: TextStyle(
-                                color: AppColor.title,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColor.paragraph,
-                              size: 16,
-                            )
-                          ],
-                        ),
-                      ),*/
                       Divider(
                         height: 0,
                         color: AppColor.paragraph,
@@ -335,47 +368,90 @@ class _SettingScreenState extends State<SettingScreen> {
               Container(
                 margin: const EdgeInsets.all(8),
                 decoration: roundedBoxWithShadow,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    minimumSize: const Size(0, 0),
-                    splashFactory: NoSplash.splashFactory,
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const LanguageScreen(),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
                       ),
-                    );
-                    // 切换语言后触发一下刷新
-                    // 这里的延迟是为了给全局 Locale 切换留出渲染帧时间
-                    Future.delayed(const Duration(milliseconds: 100), () {
-                      if (mounted) {
-                        setState(() {
+                      onPressed: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const LanguageScreen(),
+                          ),
+                        );
+                        Future.delayed(const Duration(milliseconds: 100), () {
+                          if (mounted) {
+                            setState(() {});
+                          }
                         });
-                      }
-                    });
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        L10n.of(context)!.language,
-                        style: TextStyle(
-                          color: AppColor.title,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            L10n.of(context)!.language,
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
                       ),
-                      Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        color: AppColor.paragraph,
-                        size: 16,
-                      )
-                    ],
-                  ),
+                    ),
+                    Divider(
+                      height: 0,
+                      color: AppColor.paragraph,
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(0, 0),
+                        splashFactory: NoSplash.splashFactory,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () {
+                        if (!context.mounted) return;
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                            const DealAppLayout(index: 1),
+                          ),
+                              (route) => false,
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            L10n.of(context)!.platformGuide,
+                            style: TextStyle(
+                              color: AppColor.title,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.paragraph,
+                            size: 16,
+                          )
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               // 条款与细则
@@ -519,7 +595,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               MaterialPageRoute(
                                 builder: (context) => const DealAppLayout(index: 0),
                               ),
-                              (route) => false,
+                                  (route) => false,
                             );
                             context.loaderOverlay.hide();
                           });
@@ -549,7 +625,7 @@ class _SettingScreenState extends State<SettingScreen> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

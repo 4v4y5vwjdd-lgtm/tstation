@@ -10,11 +10,13 @@ import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
+import '../../../../widgets/expandable_label_body_text.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../models/refund.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_deal_record.dart';
 
@@ -24,6 +26,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
   final MysteryPayment? payment;
   final MysteryDeal deal;
   final MysteryNotComplete notCompleted;
+  final Refund? refund;
   const MysteryFailedOrderScreen({
     super.key,
     this.order,
@@ -31,6 +34,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
     required this.payment,
     required this.notCompleted,
     required this.deal,
+    this.refund,
   });
 
   @override
@@ -47,7 +51,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          isOwner ? L10n.of(context)!.postService : L10n.of(context)!.buyService2,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -194,65 +198,19 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                         const SizedBox(
                           height: 5,
                         ),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${L10n.of(context)!.detailComment}: ',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                              TextSpan(
-                                text: notCompleted.comment ?? L10n.of(context)!.noDetailComment,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColor.paragraph,
-                                ),
-                              ),
-                            ],
+                        ExpandableLabelBodyText(
+                          label: '${L10n.of(context)!.detailComment}: ',
+                          body: notCompleted.comment ??
+                              L10n.of(context)!.noDetailComment,
+                          labelStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.primary,
+                          ),
+                          bodyStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColor.paragraph,
                           ),
                         ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        if (notCompleted.responses != null && (user.id == order?.owner?.id || user.id == order?.applicant?.id)) ...[
-                          for (int i = 0; i < (notCompleted.responses ?? []).length; i++) ...[
-                            if (i.isEven) ...[
-                              Divider(
-                                color: AppColor.paragraph,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                            ],
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text:
-                                    notCompleted.responses?[i]['id'] != user.id ? '${L10n.of(context)!.partner}: ' : '${L10n.of(context)!.you}: ',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.primary,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: notCompleted.responses?[i]['text'].toString(),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.paragraph,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(
-                              height: 8,
-                            )
-                          ]
-                        ],
                       ],
                     ),
                   ),
@@ -273,7 +231,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.transactionNumber}: ',
+                                    '${L10n.of(context)!.orderNumber}: ',
                                     style: TextStyle(
                                       color: AppColor.title,
                                       fontSize: 14,
@@ -354,7 +312,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              if (payment?.refundAmount != null) ...[
+                              if (payment?.refundedId != null) ...[
                                 const SizedBox(
                                   height: 5,
                                 ),
@@ -368,7 +326,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      formatPrice2(price: payment?.refundAmount??0),
+                                      formatPrice2(price: refund?.refundAmount??0),
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -377,7 +335,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (payment?.refundTxid == null || payment?.refundTime == null) ...[
+                                if (refund == null || refund?.refundStatus != 'succeeded') ...[
                                   const SizedBox(
                                     height: 5,
                                   ),
@@ -406,7 +364,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        payment?.refundTxid ?? '',
+                                        refund?.refundNo ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,
@@ -428,7 +386,7 @@ class MysteryFailedOrderScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        localTimezone(payment?.refundTime) ?? '',
+                                        localTimezone(refund?.createdTime) ?? '',
                                         style: TextStyle(
                                           color: AppColor.paragraph,
                                           fontSize: 14,

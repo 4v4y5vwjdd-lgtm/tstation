@@ -108,11 +108,11 @@ abstract class L10n {
   /// **'Price'**
   String get price;
 
-  /// No description provided for @taskFee.
+  /// No description provided for @orderAmount.
   ///
   /// In en, this message translates to:
-  /// **'Task Fee'**
-  String get taskFee;
+  /// **'Order amount'**
+  String get orderAmount;
 
   /// No description provided for @withinCircle.
   ///
@@ -258,6 +258,12 @@ abstract class L10n {
   /// **'Map Search'**
   String get mapSearch;
 
+  /// No description provided for @mapView.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapView;
+
   /// No description provided for @photo.
   ///
   /// In en, this message translates to:
@@ -333,7 +339,7 @@ abstract class L10n {
   /// No description provided for @createDeal.
   ///
   /// In en, this message translates to:
-  /// **'Create Deal'**
+  /// **'Buy Others\' Time'**
   String get createDeal;
 
   /// No description provided for @required.
@@ -504,6 +510,24 @@ abstract class L10n {
   /// **'Enter the area'**
   String get enter800Area;
 
+  /// No description provided for @kmToEnterRange.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {km} Km to enter the range'**
+  String kmToEnterRange(String km);
+
+  /// No description provided for @kmToEnterRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance is updated in real time. When you enter the range, the \'Accept Task\' button will light up automatically.'**
+  String get kmToEnterRangeHint;
+
+  /// No description provided for @inRangeClickToApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in range, please click the button below to apply'**
+  String get inRangeClickToApply;
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:
@@ -515,6 +539,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
+
+  /// No description provided for @platformGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform guide'**
+  String get platformGuide;
+
+  /// No description provided for @playHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How to play'**
+  String get playHow;
 
   /// No description provided for @logout.
   ///
@@ -603,13 +639,13 @@ abstract class L10n {
   /// No description provided for @dealDetail.
   ///
   /// In en, this message translates to:
-  /// **'Deal Details'**
+  /// **'Order details'**
   String get dealDetail;
 
   /// No description provided for @doer.
   ///
   /// In en, this message translates to:
-  /// **'Doer'**
+  /// **'Seller'**
   String get doer;
 
   /// No description provided for @name.
@@ -623,12 +659,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Phone Number'**
   String get phoneNumber;
-
-  /// No description provided for @transactionNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Deal ID'**
-  String get transactionNumber;
 
   /// No description provided for @createdAt.
   ///
@@ -657,7 +687,7 @@ abstract class L10n {
   /// No description provided for @doerFinishTip.
   ///
   /// In en, this message translates to:
-  /// **'If doer completed the deal press <Done>'**
+  /// **'If the seller completed the deal press <Done>'**
   String get doerFinishTip;
 
   /// No description provided for @doerFinishOrderTip2.
@@ -669,19 +699,19 @@ abstract class L10n {
   /// No description provided for @doerFinishTip2.
   ///
   /// In en, this message translates to:
-  /// **'If you\'ve completed the deal press <Complete deal>'**
+  /// **'When the order is done, tap <Complete order>'**
   String get doerFinishTip2;
 
   /// No description provided for @doerFinishOrderTip.
   ///
   /// In en, this message translates to:
-  /// **'If doer completed the Order press <Done>'**
+  /// **'If the seller completed the Order press <Done>'**
   String get doerFinishOrderTip;
 
   /// No description provided for @finishTimeLimit.
   ///
   /// In en, this message translates to:
-  /// **'The <Complete deal> button will only be available after {mins} minutes. If you\'ve completed the deal within {mins} minutes please contact the dealer to confirm.'**
+  /// **'The <Complete deal> button will only be available after {mins} minutes. If you\'ve completed the deal within {mins} minutes please contact the buyer to confirm.'**
   String finishTimeLimit(Object mins);
 
   /// No description provided for @proposeCancelDeal.
@@ -801,7 +831,7 @@ abstract class L10n {
   /// No description provided for @complainTwiceTip.
   ///
   /// In en, this message translates to:
-  /// **'You have already filed 2 complaints about doer not completing, please contact customer support to handle this time.'**
+  /// **'You have already filed 2 complaints about the seller not completing, please contact customer support to handle this time.'**
   String get complainTwiceTip;
 
   /// No description provided for @rate.
@@ -864,17 +894,17 @@ abstract class L10n {
   /// **'Currently No Record'**
   String get currentlyNoRecord;
 
-  /// No description provided for @postDeal.
+  /// No description provided for @marketTabAcceptTime.
   ///
   /// In en, this message translates to:
-  /// **'Post Deal'**
-  String get postDeal;
+  /// **'Sell your own time'**
+  String get marketTabAcceptTime;
 
-  /// No description provided for @doDeal.
+  /// No description provided for @marketTabBuyTime.
   ///
   /// In en, this message translates to:
-  /// **'Do Deal'**
-  String get doDeal;
+  /// **'Buy others\' time'**
+  String get marketTabBuyTime;
 
   /// No description provided for @personalInformation.
   ///
@@ -939,7 +969,7 @@ abstract class L10n {
   /// No description provided for @notCompleteSubmitTip.
   ///
   /// In en, this message translates to:
-  /// **'Please communicate with doer before submitting'**
+  /// **'Please communicate with the seller before submitting'**
   String get notCompleteSubmitTip;
 
   /// No description provided for @receiveNumber.
@@ -993,7 +1023,7 @@ abstract class L10n {
   /// No description provided for @completedDeal.
   ///
   /// In en, this message translates to:
-  /// **'Completed deal'**
+  /// **'Order completed'**
   String get completedDeal;
 
   /// No description provided for @receivedRatings.
@@ -1230,6 +1260,24 @@ abstract class L10n {
   /// **'Age'**
   String get ageTitle;
 
+  /// No description provided for @profileMemberBasicUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get profileMemberBasicUser;
+
+  /// No description provided for @profileMemberUpgradeChevron.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get profileMemberUpgradeChevron;
+
+  /// No description provided for @memberUpgradePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade membership'**
+  String get memberUpgradePageTitle;
+
   /// No description provided for @showAge.
   ///
   /// In en, this message translates to:
@@ -1308,6 +1356,18 @@ abstract class L10n {
   /// **'View '**
   String get view;
 
+  /// No description provided for @viewCurrentAreaOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'View current area orders'**
+  String get viewCurrentAreaOrders;
+
+  /// No description provided for @currentAreaOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Current area orders'**
+  String get currentAreaOrders;
+
   /// No description provided for @total.
   ///
   /// In en, this message translates to:
@@ -1323,7 +1383,7 @@ abstract class L10n {
   /// No description provided for @chosenDoer.
   ///
   /// In en, this message translates to:
-  /// **'Chosen doer'**
+  /// **'Chosen seller'**
   String get chosenDoer;
 
   /// No description provided for @finishForYou.
@@ -1473,8 +1533,14 @@ abstract class L10n {
   /// No description provided for @priceLimit.
   ///
   /// In en, this message translates to:
-  /// **'Price must be at least \$1'**
-  String get priceLimit;
+  /// **'Price must be at least \${price}'**
+  String priceLimit(Object price);
+
+  /// No description provided for @dealPriceTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount must not exceed {max}'**
+  String dealPriceTooHigh(String max);
 
   /// No description provided for @timeout.
   ///
@@ -1581,7 +1647,7 @@ abstract class L10n {
   /// No description provided for @completeDeal.
   ///
   /// In en, this message translates to:
-  /// **'Complete deal'**
+  /// **'Complete order'**
   String get completeDeal;
 
   /// No description provided for @canAddPhoto.
@@ -1599,7 +1665,7 @@ abstract class L10n {
   /// No description provided for @cannotComplainNotComplete.
   ///
   /// In en, this message translates to:
-  /// **'You have already complaint about doer not completing twice.\nPlease contact our customer support to handle it this time.'**
+  /// **'You have already complaint about the seller not completing twice.\nPlease contact our customer support to handle it this time.'**
   String get cannotComplainNotComplete;
 
   /// No description provided for @contactCs.
@@ -1617,7 +1683,7 @@ abstract class L10n {
   /// No description provided for @remindedDealer.
   ///
   /// In en, this message translates to:
-  /// **'We\'ve reminded the dealer that your\'ve completed the deal.'**
+  /// **'We\'ve reminded the buyer that you\'ve completed the deal.'**
   String get remindedDealer;
 
   /// No description provided for @connectToInternet.
@@ -1653,7 +1719,7 @@ abstract class L10n {
   /// No description provided for @dealer.
   ///
   /// In en, this message translates to:
-  /// **'Dealer'**
+  /// **'Buyer'**
   String get dealer;
 
   /// No description provided for @noDetailComment.
@@ -1680,17 +1746,11 @@ abstract class L10n {
   /// **'No Detail Response'**
   String get noDetailResponse;
 
-  /// No description provided for @postRatings.
+  /// No description provided for @orderRatings.
   ///
   /// In en, this message translates to:
-  /// **'Post Deal Ratings'**
-  String get postRatings;
-
-  /// No description provided for @doRatings.
-  ///
-  /// In en, this message translates to:
-  /// **'Do Deal Ratings'**
-  String get doRatings;
+  /// **'Order Ratings'**
+  String get orderRatings;
 
   /// No description provided for @startTime.
   ///
@@ -1701,13 +1761,13 @@ abstract class L10n {
   /// No description provided for @dealerReview.
   ///
   /// In en, this message translates to:
-  /// **'Dealer Review'**
+  /// **'Buyer review'**
   String get dealerReview;
 
   /// No description provided for @doerReview.
   ///
   /// In en, this message translates to:
-  /// **'Doer Review'**
+  /// **'Seller review'**
   String get doerReview;
 
   /// No description provided for @rComment.
@@ -1737,7 +1797,7 @@ abstract class L10n {
   /// No description provided for @dealerNoRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'If you failed to respond within the timeframe, the system will automatically confirm that the deal has been completed.'**
+  /// **'If you failed to respond within the timeframe, the system will automatically confirm that the order has been completed.'**
   String get dealerNoRespondTip;
 
   /// No description provided for @doerNoRespondTip.
@@ -1749,13 +1809,13 @@ abstract class L10n {
   /// No description provided for @dealerWaitingRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'Please wait patiently for the doer\'s response. If the doer does not respond, the system will automatically confirm that the deal has failed.'**
+  /// **'Please wait patiently for the seller\'s response. If the seller does not respond, the system will automatically confirm that the deal has failed.'**
   String get dealerWaitingRespondTip;
 
   /// No description provided for @doerWaitingRespondTip.
   ///
   /// In en, this message translates to:
-  /// **'Please wait patiently for the dealer\'s response. If the dealer does not respond, the system will automatically confirm that the deal is completed.'**
+  /// **'Please wait patiently for the buyer\'s response. If the buyer does not respond, the system will automatically confirm that the order is completed.'**
   String get doerWaitingRespondTip;
 
   /// No description provided for @waitingRespond.
@@ -1773,7 +1833,7 @@ abstract class L10n {
   /// No description provided for @dealerAgreeNotCompleteTip.
   ///
   /// In en, this message translates to:
-  /// **'Accepting means that the deal has been completed.'**
+  /// **'Accepting means that the order has been completed.'**
   String get dealerAgreeNotCompleteTip;
 
   /// No description provided for @selectRatingException.
@@ -1809,7 +1869,7 @@ abstract class L10n {
   /// No description provided for @doerComplete.
   ///
   /// In en, this message translates to:
-  /// **'Doer has completed'**
+  /// **'Seller has completed'**
   String get doerComplete;
 
   /// No description provided for @toBeAccepted.
@@ -1821,7 +1881,7 @@ abstract class L10n {
   /// No description provided for @remindConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Remind Dealer'**
+  /// **'Remind buyer'**
   String get remindConfirm;
 
   /// No description provided for @waitForRespond.
@@ -1833,19 +1893,19 @@ abstract class L10n {
   /// No description provided for @cantComplete.
   ///
   /// In en, this message translates to:
-  /// **'Cannot Complete'**
+  /// **'To be completed'**
   String get cantComplete;
 
   /// No description provided for @waitForDealerConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for dealer to confirm...'**
+  /// **'Waiting for buyer to confirm...'**
   String get waitForDealerConfirm;
 
   /// No description provided for @dealerNotConfirmTip.
   ///
   /// In en, this message translates to:
-  /// **'If dealer does not confirm within 3 days, the system will automatically confirm that the deal has been completed.'**
+  /// **'If the buyer does not confirm within 3 days, the system will automatically confirm that the order has been completed.'**
   String get dealerNotConfirmTip;
 
   /// No description provided for @waitingReply.
@@ -1889,6 +1949,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Favorited'**
   String get favorited;
+
+  /// No description provided for @favoriteScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My favorites'**
+  String get favoriteScreenTitle;
 
   /// No description provided for @refreshed.
   ///
@@ -2082,6 +2148,24 @@ abstract class L10n {
   /// **'Payment Record'**
   String get paymentRecord;
 
+  /// No description provided for @sellTimeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell time order'**
+  String get sellTimeOrder;
+
+  /// No description provided for @buyTimeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy time order'**
+  String get buyTimeOrder;
+
+  /// No description provided for @jieBAccountPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Jie-B account: {name}'**
+  String jieBAccountPartner(String name);
+
   /// No description provided for @pay.
   ///
   /// In en, this message translates to:
@@ -2208,29 +2292,23 @@ abstract class L10n {
   /// **'Waiting for response...'**
   String get waitForRespond2;
 
-  /// No description provided for @dealStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Deal Status'**
-  String get dealStatus;
-
   /// No description provided for @totalApplication.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1 {Total: 1 application} other {Total: {count} applications}}'**
   String totalApplication(num count);
 
-  /// No description provided for @dealer2.
+  /// No description provided for @buyerInformationShort.
   ///
   /// In en, this message translates to:
-  /// **'Dealer'**
-  String get dealer2;
+  /// **'Buyer info'**
+  String get buyerInformationShort;
 
-  /// No description provided for @doer2.
+  /// No description provided for @sellerInformationShort.
   ///
   /// In en, this message translates to:
-  /// **'Doer'**
-  String get doer2;
+  /// **'Seller info'**
+  String get sellerInformationShort;
 
   /// No description provided for @paymentDetails.
   ///
@@ -2241,7 +2319,7 @@ abstract class L10n {
   /// No description provided for @selectDoer.
   ///
   /// In en, this message translates to:
-  /// **'Select Doer'**
+  /// **'Select seller'**
   String get selectDoer;
 
   /// No description provided for @createNewTag.
@@ -2304,6 +2382,18 @@ abstract class L10n {
   /// **'Confirm Payment'**
   String get confirmPayment;
 
+  /// No description provided for @mysteryBuyerGoToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get mysteryBuyerGoToStart;
+
+  /// No description provided for @mysteryAwaitPartnerReviewStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Order completed'**
+  String get mysteryAwaitPartnerReviewStatus;
+
   /// No description provided for @paymentDetails2.
   ///
   /// In en, this message translates to:
@@ -2349,7 +2439,7 @@ abstract class L10n {
   /// No description provided for @dealerEdited.
   ///
   /// In en, this message translates to:
-  /// **'The dealer has edited the deal.'**
+  /// **'The buyer has updated the order details.'**
   String get dealerEdited;
 
   /// No description provided for @cantEdit.
@@ -2415,7 +2505,7 @@ abstract class L10n {
   /// No description provided for @selectedAsDoer.
   ///
   /// In en, this message translates to:
-  /// **'You have been selected as the doer.'**
+  /// **'You have been selected as the seller.'**
   String get selectedAsDoer;
 
   /// No description provided for @cannotFinishDeal.
@@ -2427,7 +2517,7 @@ abstract class L10n {
   /// No description provided for @doerCancelled.
   ///
   /// In en, this message translates to:
-  /// **'The doer has cancelled the deal.'**
+  /// **'The seller has cancelled the deal.'**
   String get doerCancelled;
 
   /// No description provided for @entire.
@@ -2535,13 +2625,13 @@ abstract class L10n {
   /// No description provided for @doerFinished.
   ///
   /// In en, this message translates to:
-  /// **'Doer has finished'**
+  /// **'Seller has finished'**
   String get doerFinished;
 
   /// No description provided for @dealerConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Dealer has confirmed'**
+  /// **'Buyer has confirmed'**
   String get dealerConfirmed;
 
   /// No description provided for @partnerCancelled.
@@ -2559,7 +2649,7 @@ abstract class L10n {
   /// No description provided for @dealerNotComplete.
   ///
   /// In en, this message translates to:
-  /// **'Dealer has complained not completed'**
+  /// **'Buyer has complained not completed'**
   String get dealerNotComplete;
 
   /// No description provided for @goToReply.
@@ -2591,6 +2681,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No Review Yet'**
   String get noReview;
+
+  /// No description provided for @orderNotReviewedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has not been reviewed yet'**
+  String get orderNotReviewedYet;
 
   /// No description provided for @cancelSuccess.
   ///
@@ -2829,7 +2925,7 @@ abstract class L10n {
   /// No description provided for @cannotCreate.
   ///
   /// In en, this message translates to:
-  /// **'Cannot Create'**
+  /// **'Cannot create order'**
   String get cannotCreate;
 
   /// No description provided for @cannotPublish.
@@ -2853,13 +2949,13 @@ abstract class L10n {
   /// No description provided for @buyTime.
   ///
   /// In en, this message translates to:
-  /// **'Buy Time'**
+  /// **'I want to buy others\' time'**
   String get buyTime;
 
   /// No description provided for @sellMystery.
   ///
   /// In en, this message translates to:
-  /// **'Publish Mystery Boxes'**
+  /// **'I want to sell my own time'**
   String get sellMystery;
 
   /// No description provided for @sellMystery2.
@@ -2898,17 +2994,53 @@ abstract class L10n {
   /// **'Public Welfare'**
   String get welfare;
 
-  /// No description provided for @mysteryList.
+  /// No description provided for @profileMineTabTimeSeller.
   ///
   /// In en, this message translates to:
-  /// **'Mystery List'**
-  String get mysteryList;
+  /// **'Time Seller'**
+  String get profileMineTabTimeSeller;
 
-  /// No description provided for @dealList.
+  /// No description provided for @profileMineTabTimeBuyer.
   ///
   /// In en, this message translates to:
-  /// **'Deal List'**
-  String get dealList;
+  /// **'Time Buyer'**
+  String get profileMineTabTimeBuyer;
+
+  /// No description provided for @profileMineCardActiveOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My active orders'**
+  String get profileMineCardActiveOrders;
+
+  /// No description provided for @profileMineCardPassiveOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My Passive Orders'**
+  String get profileMineCardPassiveOrders;
+
+  /// No description provided for @profileMineCardPostedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My Posted Tasks'**
+  String get profileMineCardPostedTasks;
+
+  /// No description provided for @profileMineCardInvitedExperts.
+  ///
+  /// In en, this message translates to:
+  /// **'My Invited Experts'**
+  String get profileMineCardInvitedExperts;
+
+  /// No description provided for @partnerTaPassiveOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'TA\'s passive orders'**
+  String get partnerTaPassiveOrders;
+
+  /// No description provided for @partnerTaPostedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'TA\'s active orders'**
+  String get partnerTaPostedTasks;
 
   /// No description provided for @takeMystery.
   ///
@@ -3047,6 +3179,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Register User'**
   String get registerUser;
+
+  /// No description provided for @viewUserPlanDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'>>> View plan comparison • Pick wrong, regret for life! <<<'**
+  String get viewUserPlanDetails;
+
+  /// No description provided for @planPricePerYearSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' /yr'**
+  String get planPricePerYearSuffix;
 
   /// No description provided for @normalPlan.
   ///
@@ -3240,34 +3384,16 @@ abstract class L10n {
   /// **'participants'**
   String get participants;
 
-  /// No description provided for @mysteryFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Mystery Fee'**
-  String get mysteryFee;
-
-  /// No description provided for @mysteryDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Mystery Detail'**
-  String get mysteryDetail;
-
   /// No description provided for @pendingPayment.
   ///
   /// In en, this message translates to:
   /// **'Pending Payment'**
   String get pendingPayment;
 
-  /// No description provided for @mysteryNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Mystery Number'**
-  String get mysteryNumber;
-
   /// No description provided for @cvCenter.
   ///
   /// In en, this message translates to:
-  /// **'Contribution Value/Promotion Center'**
+  /// **'Invite Center'**
   String get cvCenter;
 
   /// No description provided for @buyTime2.
@@ -3279,7 +3405,7 @@ abstract class L10n {
   /// No description provided for @takeTime.
   ///
   /// In en, this message translates to:
-  /// **'Take Time'**
+  /// **'Sell Time'**
   String get takeTime;
 
   /// No description provided for @buyService.
@@ -3288,40 +3414,22 @@ abstract class L10n {
   /// **'Buy service'**
   String get buyService;
 
-  /// No description provided for @missionList.
-  ///
-  /// In en, this message translates to:
-  /// **'Mission List'**
-  String get missionList;
-
-  /// No description provided for @serviceList.
-  ///
-  /// In en, this message translates to:
-  /// **'Service List'**
-  String get serviceList;
-
-  /// No description provided for @postService.
-  ///
-  /// In en, this message translates to:
-  /// **'Post Service/Mystery'**
-  String get postService;
-
   /// No description provided for @giveMystery.
   ///
   /// In en, this message translates to:
-  /// **'give me Mystery'**
+  /// **'Sell-time mystery box (limit: one)'**
   String get giveMystery;
 
   /// No description provided for @establishService.
   ///
   /// In en, this message translates to:
-  /// **'Establish Service'**
+  /// **'Sell My Time'**
   String get establishService;
 
   /// No description provided for @establishMystery.
   ///
   /// In en, this message translates to:
-  /// **'Establish Mystery'**
+  /// **'Sell time blind box'**
   String get establishMystery;
 
   /// No description provided for @mystery.
@@ -3444,18 +3552,6 @@ abstract class L10n {
   /// **'Edit Mystery'**
   String get editMystery;
 
-  /// No description provided for @buyService2.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Service/Mystery'**
-  String get buyService2;
-
-  /// No description provided for @serviceDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Service Detail'**
-  String get serviceDetail;
-
   /// No description provided for @reward.
   ///
   /// In en, this message translates to:
@@ -3471,7 +3567,7 @@ abstract class L10n {
   /// No description provided for @purchaseItems.
   ///
   /// In en, this message translates to:
-  /// **'Purchase Items'**
+  /// **'Purchase orders'**
   String get purchaseItems;
 
   /// No description provided for @purchaseAmount.
@@ -3479,6 +3575,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Purchase Amount'**
   String get purchaseAmount;
+
+  /// No description provided for @purchaseDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase duration'**
+  String get purchaseDuration;
 
   /// No description provided for @executionForm.
   ///
@@ -3504,12 +3606,6 @@ abstract class L10n {
   /// **'Chose Partner'**
   String get chosePartner;
 
-  /// No description provided for @itemDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Item Detail'**
-  String get itemDetail;
-
   /// No description provided for @acceptCooperation.
   ///
   /// In en, this message translates to:
@@ -3522,17 +3618,11 @@ abstract class L10n {
   /// **'Confirm Cooperation'**
   String get confirmCooperation;
 
-  /// No description provided for @toBePaid.
+  /// No description provided for @toBePaidPrepay.
   ///
   /// In en, this message translates to:
-  /// **'To Be Paid'**
-  String get toBePaid;
-
-  /// No description provided for @serviceFee2.
-  ///
-  /// In en, this message translates to:
-  /// **'Service Fee'**
-  String get serviceFee2;
+  /// **'Awaiting buyer prepayment'**
+  String get toBePaidPrepay;
 
   /// No description provided for @form.
   ///
@@ -3545,12 +3635,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Order Number'**
   String get orderNumber;
-
-  /// No description provided for @orderInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Order Info'**
-  String get orderInfo;
 
   /// No description provided for @serviceDuration.
   ///
@@ -3603,7 +3687,7 @@ abstract class L10n {
   /// No description provided for @itemHourlyWage.
   ///
   /// In en, this message translates to:
-  /// **'Item Hourly Wage'**
+  /// **'Order hourly rate'**
   String get itemHourlyWage;
 
   /// No description provided for @baseInfo.
@@ -3750,22 +3834,16 @@ abstract class L10n {
   /// **'Play Explain'**
   String get playExplain;
 
-  /// No description provided for @serviceTran.
-  ///
-  /// In en, this message translates to:
-  /// **'Service transactions'**
-  String get serviceTran;
-
   /// No description provided for @mysteryTran.
   ///
   /// In en, this message translates to:
-  /// **'Mystery transactions'**
+  /// **'Passive order'**
   String get mysteryTran;
 
   /// No description provided for @dealTran.
   ///
   /// In en, this message translates to:
-  /// **'Deal transactions'**
+  /// **'Task order'**
   String get dealTran;
 
   /// No description provided for @membershipReg.
@@ -3773,6 +3851,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Membership registration'**
   String get membershipReg;
+
+  /// No description provided for @cvBizJuryReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Jury reward'**
+  String get cvBizJuryReward;
 
   /// No description provided for @postSuccess.
   ///
@@ -3825,7 +3909,7 @@ abstract class L10n {
   /// No description provided for @acceptCompleteTip.
   ///
   /// In en, this message translates to:
-  /// **'The other party has accepted the completion of the task'**
+  /// **'The other party has accepted order completion.'**
   String get acceptCompleteTip;
 
   /// No description provided for @changeToPending.
@@ -3833,12 +3917,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The task status has changed to Pending Evaluation'**
   String get changeToPending;
-
-  /// No description provided for @itemFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'Item Finished'**
-  String get itemFinished;
 
   /// No description provided for @rating.
   ///
@@ -3861,7 +3939,7 @@ abstract class L10n {
   /// No description provided for @itemRemoved.
   ///
   /// In en, this message translates to:
-  /// **'The project has been taken off the shelves'**
+  /// **'This order has been closed'**
   String get itemRemoved;
 
   /// No description provided for @loadFailed.
@@ -3921,13 +3999,13 @@ abstract class L10n {
   /// No description provided for @deleteItem.
   ///
   /// In en, this message translates to:
-  /// **'Delete Item'**
+  /// **'Delete order'**
   String get deleteItem;
 
   /// No description provided for @sureDeleteItem.
   ///
   /// In en, this message translates to:
-  /// **'Sure to delete an item? This action cannot be reversed.'**
+  /// **'Are you sure you want to delete this order? This action cannot be reversed.'**
   String get sureDeleteItem;
 
   /// No description provided for @dealerNoRespondTip2.
@@ -3945,7 +4023,7 @@ abstract class L10n {
   /// No description provided for @dealerWaitingRespondTip2.
   ///
   /// In en, this message translates to:
-  /// **'Please wait patiently for the taker to respond, if the taker does not respond after the timeout, the system will automatically confirm the order failure.'**
+  /// **'Please wait patiently for the seller to respond; if the seller does not respond after the timeout, the system will automatically confirm the order failure.'**
   String get dealerWaitingRespondTip2;
 
   /// No description provided for @doerWaitingRespondTip2.
@@ -3989,6 +4067,1776 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'new Message'**
   String get newMessage;
+
+  /// No description provided for @playMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Mystery'**
+  String get playMystery;
+
+  /// No description provided for @searchType.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Type'**
+  String get searchType;
+
+  /// No description provided for @failedOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed Order'**
+  String get failedOrder;
+
+  /// No description provided for @acceptNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has accepted but not completed'**
+  String get acceptNotCompleted;
+
+  /// No description provided for @changedToFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The task status has changed to Task Failed'**
+  String get changedToFailed;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Select from Album'**
+  String get gallery;
+
+  /// No description provided for @fileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The size of the image cannot exceed {size}MB'**
+  String fileTooLarge(Object size);
+
+  /// No description provided for @searchDealTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for deal sheets'**
+  String get searchDealTip;
+
+  /// No description provided for @sureUnpublish2.
+  ///
+  /// In en, this message translates to:
+  /// **'If there is an applicant, all will be invalid'**
+  String get sureUnpublish2;
+
+  /// No description provided for @fromHour.
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} Hour'**
+  String fromHour(Object count);
+
+  /// No description provided for @sendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'send Message'**
+  String get sendMessage;
+
+  /// No description provided for @orderNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get orderNotification;
+
+  /// No description provided for @chatMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatMessage;
+
+  /// No description provided for @systemNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get systemNotification;
+
+  /// No description provided for @mysteryPostTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Each user may publish only one blind box—write a clear self-introduction. For multiple orders or selling your time, go to [I want to sell my time] to create a passive order.'**
+  String get mysteryPostTip;
+
+  /// No description provided for @favoriteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Success'**
+  String get favoriteSuccess;
+
+  /// No description provided for @favoriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Failed'**
+  String get favoriteFailed;
+
+  /// No description provided for @unFavoriteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'unFavorite Success'**
+  String get unFavoriteSuccess;
+
+  /// No description provided for @unFavoriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'unFavorite Failed'**
+  String get unFavoriteFailed;
+
+  /// No description provided for @hadAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'You had accept'**
+  String get hadAccept;
+
+  /// No description provided for @sureCancelApply2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sure Cancel Apply?'**
+  String get sureCancelApply2;
+
+  /// No description provided for @myWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'My Balance'**
+  String get myWallet;
+
+  /// No description provided for @withdrawAmountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the withdrawal amount'**
+  String get withdrawAmountTip;
+
+  /// No description provided for @withdrawAmountTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the withdrawal amount'**
+  String get withdrawAmountTip2;
+
+  /// No description provided for @validAmountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid amount'**
+  String get validAmountTip;
+
+  /// No description provided for @minAmountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The withdrawal amount must be greater than 0'**
+  String get minAmountTip;
+
+  /// No description provided for @minBalanceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum successful withdrawal of {amount} yuan'**
+  String minBalanceTip(Object amount);
+
+  /// No description provided for @noBalanceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient balance'**
+  String get noBalanceTip;
+
+  /// No description provided for @withdrawFee.
+  ///
+  /// In en, this message translates to:
+  /// **'withdrawal fee'**
+  String get withdrawFee;
+
+  /// No description provided for @platformFee.
+  ///
+  /// In en, this message translates to:
+  /// **'platform technology fee 6%'**
+  String get platformFee;
+
+  /// No description provided for @finalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'final payment amount'**
+  String get finalAmount;
+
+  /// No description provided for @bankAndAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Beneficiary Bank: {bankName} (account suffix {account_num})'**
+  String bankAndAccount(Object account_num, Object bankName);
+
+  /// No description provided for @withdrawSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'withdraw successful'**
+  String get withdrawSuccess;
+
+  /// No description provided for @confirmWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'confirm withdrawal'**
+  String get confirmWithdraw;
+
+  /// No description provided for @idVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'authentication'**
+  String get idVerify;
+
+  /// No description provided for @idFullNameTip.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card full name in English'**
+  String get idFullNameTip;
+
+  /// No description provided for @idFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your full name in English, e.g., CHAN Siu Ming'**
+  String get idFullNameHint;
+
+  /// No description provided for @minCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'at least {count} characters'**
+  String minCharacters(Object count);
+
+  /// No description provided for @idNumberTip.
+  ///
+  /// In en, this message translates to:
+  /// **'ID number'**
+  String get idNumberTip;
+
+  /// No description provided for @idNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., A1234567'**
+  String get idNumberHint;
+
+  /// No description provided for @idNumberValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the correct Hong Kong Identity Card format (e.g. A1234567)'**
+  String get idNumberValid;
+
+  /// No description provided for @idFrontImage.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card front'**
+  String get idFrontImage;
+
+  /// No description provided for @idFrontImageValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add an image of the front of the ID card'**
+  String get idFrontImageValid;
+
+  /// No description provided for @idFrontImageTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload a photo of the front of your ID card (supported formats: JPG, PNG, max: 5MB)'**
+  String get idFrontImageTip;
+
+  /// No description provided for @emailTip.
+  ///
+  /// In en, this message translates to:
+  /// **'email address'**
+  String get emailTip;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address'**
+  String get emailHint;
+
+  /// No description provided for @emailValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email'**
+  String get emailValid;
+
+  /// No description provided for @bankName.
+  ///
+  /// In en, this message translates to:
+  /// **'bank name'**
+  String get bankName;
+
+  /// No description provided for @bankName2.
+  ///
+  /// In en, this message translates to:
+  /// **'bank name'**
+  String get bankName2;
+
+  /// No description provided for @otherBankNameTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Bank Name'**
+  String get otherBankNameTip;
+
+  /// No description provided for @otherBankNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the name of the bank'**
+  String get otherBankNameHint;
+
+  /// No description provided for @bankCode.
+  ///
+  /// In en, this message translates to:
+  /// **'bank code'**
+  String get bankCode;
+
+  /// No description provided for @bankCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 3-digit bank code'**
+  String get bankCodeHint;
+
+  /// No description provided for @bankCodeValid.
+  ///
+  /// In en, this message translates to:
+  /// **'must be 3 digits'**
+  String get bankCodeValid;
+
+  /// No description provided for @branchCode.
+  ///
+  /// In en, this message translates to:
+  /// **'branch code'**
+  String get branchCode;
+
+  /// No description provided for @branchCodeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 3-digit branch code'**
+  String get branchCodeTip;
+
+  /// No description provided for @bankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'bank account number'**
+  String get bankAccount;
+
+  /// No description provided for @bankAccountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your bank account number'**
+  String get bankAccountTip;
+
+  /// No description provided for @bankAccountValid.
+  ///
+  /// In en, this message translates to:
+  /// **'must be 7-12 digits'**
+  String get bankAccountValid;
+
+  /// No description provided for @fpsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'FPS Number (Phone Number)'**
+  String get fpsAccount;
+
+  /// No description provided for @fpsAccountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter FPS Identifier or Mobile Number'**
+  String get fpsAccountTip;
+
+  /// No description provided for @submitData.
+  ///
+  /// In en, this message translates to:
+  /// **'submitData'**
+  String get submitData;
+
+  /// No description provided for @bankSelectTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a bank'**
+  String get bankSelectTip;
+
+  /// No description provided for @buildWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Build Withdraw'**
+  String get buildWithdraw;
+
+  /// No description provided for @reviewYourData.
+  ///
+  /// In en, this message translates to:
+  /// **'Please review your information before submission.'**
+  String get reviewYourData;
+
+  /// No description provided for @bankInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Information'**
+  String get bankInfo;
+
+  /// No description provided for @settingReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'setting receive'**
+  String get settingReceive;
+
+  /// No description provided for @closeItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Close order'**
+  String get closeItem;
+
+  /// No description provided for @closeItemTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Once the order is closed it can no longer be applied. \nThis action cannot be undone.'**
+  String get closeItemTip;
+
+  /// No description provided for @itemInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is inactive or has been removed.'**
+  String get itemInactive;
+
+  /// No description provided for @auditingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'During the data review, please wait patiently...'**
+  String get auditingTip;
+
+  /// No description provided for @returnEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'return Edit'**
+  String get returnEdit;
+
+  /// No description provided for @aboutJBJ.
+  ///
+  /// In en, this message translates to:
+  /// **'About JBJ'**
+  String get aboutJBJ;
+
+  /// No description provided for @asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked'**
+  String get asked;
+
+  /// No description provided for @chatHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history'**
+  String get chatHistory;
+
+  /// No description provided for @itemFinishedChatTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The order is completed and messages cannot be sent'**
+  String get itemFinishedChatTip;
+
+  /// No description provided for @csProcessing2.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer service is reviewing the dispute for this order'**
+  String get csProcessing2;
+
+  /// No description provided for @contactCs2Tip.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. '**
+  String get contactCs2Tip;
+
+  /// No description provided for @receivingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving Account'**
+  String get receivingAccount;
+
+  /// No description provided for @reportResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Result'**
+  String get reportResult;
+
+  /// No description provided for @reportInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting Information'**
+  String get reportInfo;
+
+  /// No description provided for @verificationResult.
+  ///
+  /// In en, this message translates to:
+  /// **'audit result'**
+  String get verificationResult;
+
+  /// No description provided for @pendingVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Audit'**
+  String get pendingVerification;
+
+  /// No description provided for @showActualAge.
+  ///
+  /// In en, this message translates to:
+  /// **'show actual age'**
+  String get showActualAge;
+
+  /// No description provided for @showRangeAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Show age range'**
+  String get showRangeAge;
+
+  /// No description provided for @cannotModifyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have passed real-name authentication and cannot modify this information.'**
+  String get cannotModifyTip;
+
+  /// No description provided for @settingBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving account'**
+  String get settingBank;
+
+  /// No description provided for @verifyUser.
+  ///
+  /// In en, this message translates to:
+  /// **'authenticate identity'**
+  String get verifyUser;
+
+  /// No description provided for @cannotVerifyBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to verify bank information'**
+  String get cannotVerifyBank;
+
+  /// No description provided for @cannotVerifyBankTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Banking information cannot be done without authentication'**
+  String get cannotVerifyBankTip;
+
+  /// No description provided for @gotoVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'go to verify'**
+  String get gotoVerify;
+
+  /// No description provided for @ageShowModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age display method'**
+  String get ageShowModel;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'under review'**
+  String get verify;
+
+  /// No description provided for @confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'certified'**
+  String get confirmed;
+
+  /// No description provided for @rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'rejected'**
+  String get rejected;
+
+  /// No description provided for @selfie.
+  ///
+  /// In en, this message translates to:
+  /// **'personal recent photo'**
+  String get selfie;
+
+  /// No description provided for @rejectedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The review failed, please fill it in'**
+  String get rejectedTip;
+
+  /// No description provided for @rejectedTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {rejectReason}'**
+  String rejectedTip2(Object rejectReason);
+
+  /// No description provided for @selfieTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Recent Photos Usage Description'**
+  String get selfieTip;
+
+  /// No description provided for @selfieTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is only used for transactions that require offline meetings, and will not be made public for both parties to verify their identities when meeting.'**
+  String get selfieTip2;
+
+  /// No description provided for @selfieTip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Ensure the safety of both parties: such as face-to-face transactions, door-to-door service, etc., if the appearance does not match, please be vigilant or terminate the transaction.'**
+  String get selfieTip3;
+
+  /// No description provided for @selectDob.
+  ///
+  /// In en, this message translates to:
+  /// **'select date of birth'**
+  String get selectDob;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'date of birth'**
+  String get dateOfBirth;
+
+  /// No description provided for @selectDobTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select date of birth'**
+  String get selectDobTip;
+
+  /// No description provided for @male.
+  ///
+  /// In en, this message translates to:
+  /// **'male'**
+  String get male;
+
+  /// No description provided for @female.
+  ///
+  /// In en, this message translates to:
+  /// **'female'**
+  String get female;
+
+  /// No description provided for @gender.
+  ///
+  /// In en, this message translates to:
+  /// **'gender'**
+  String get gender;
+
+  /// No description provided for @userVerifyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication passed'**
+  String get userVerifyConfirmed;
+
+  /// No description provided for @writeYourID.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in your identity information'**
+  String get writeYourID;
+
+  /// No description provided for @selfiePostTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload a recent personal photo'**
+  String get selfiePostTip;
+
+  /// No description provided for @confirmedSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'confirm submission'**
+  String get confirmedSubmit;
+
+  /// No description provided for @returnSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit'**
+  String get returnSubmit;
+
+  /// No description provided for @bankVerifyConfirmedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been verified, please resubmit if you need to make changes'**
+  String get bankVerifyConfirmedTip;
+
+  /// No description provided for @bankVerifyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account verified'**
+  String get bankVerifyConfirmed;
+
+  /// No description provided for @bankInfoTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in your bank account information'**
+  String get bankInfoTip;
+
+  /// No description provided for @verifyNCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication & Collection'**
+  String get verifyNCollection;
+
+  /// No description provided for @cvCenter2.
+  ///
+  /// In en, this message translates to:
+  /// **'contribution value center'**
+  String get cvCenter2;
+
+  /// No description provided for @cv.
+  ///
+  /// In en, this message translates to:
+  /// **'contribution value'**
+  String get cv;
+
+  /// No description provided for @totalCv.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at total contributions'**
+  String get totalCv;
+
+  /// No description provided for @reviewBound.
+  ///
+  /// In en, this message translates to:
+  /// **'evaluation reward'**
+  String get reviewBound;
+
+  /// No description provided for @cvHistoryTabTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade'**
+  String get cvHistoryTabTrade;
+
+  /// No description provided for @cvHistoryTabReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get cvHistoryTabReview;
+
+  /// No description provided for @cvHistoryTabReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get cvHistoryTabReward;
+
+  /// No description provided for @goodReviewBound.
+  ///
+  /// In en, this message translates to:
+  /// **'Praise Reward'**
+  String get goodReviewBound;
+
+  /// No description provided for @verifyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'To ensure the security of the transaction, please complete identity verification first.'**
+  String get verifyTip;
+
+  /// No description provided for @disputeThisOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute this order (jury)'**
+  String get disputeThisOrder;
+
+  /// No description provided for @juryDisputeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start jury ruling'**
+  String get juryDisputeConfirmTitle;
+
+  /// No description provided for @juryDisputeConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'You are about to enter the jury ruling process. This dispute will be decided by juror vote. Once a result is issued, it is final and cannot be challenged or withdrawn.'**
+  String get juryDisputeConfirmMsg;
+
+  /// No description provided for @juryEscalationSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still deadlocked?'**
+  String get juryEscalationSectionTitle;
+
+  /// No description provided for @juryEscalationSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you cannot resolve the dispute yourselves, you may request a jury decision. The platform will randomly select five jurors to review the case and deliver a verdict, in a fair and impartial process. Your identities are not disclosed to jurors and related information is kept strictly confidential.'**
+  String get juryEscalationSectionHint;
+
+  /// No description provided for @juryEscalationActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request jury ruling'**
+  String get juryEscalationActionLabel;
+
+  /// No description provided for @juryPartyConsentActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jury involvement confirmation'**
+  String get juryPartyConsentActionTitle;
+
+  /// No description provided for @juryPartyConsentBadNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot load request data. Try again from notifications.'**
+  String get juryPartyConsentBadNotice;
+
+  /// No description provided for @juryPartyConsentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get juryPartyConsentDecline;
+
+  /// No description provided for @juryPartyConsentRequestedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party will be asked to confirm whether they accept jury involvement. '**
+  String get juryPartyConsentRequestedToast;
+
+  /// No description provided for @juryPartyConsentAcceptedNavigateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The jury process has started. '**
+  String get juryPartyConsentAcceptedNavigateHint;
+
+  /// No description provided for @juryPartyConsentDeclinedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get juryPartyConsentDeclinedDone;
+
+  /// No description provided for @juryPartyConsentOrderTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Order title'**
+  String get juryPartyConsentOrderTitleLabel;
+
+  /// Jury party consent screen body (long);
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.'**
+  String get juryPartyConsentScreenBody;
+
+  /// Tappable suffix on jury party consent notice; opens app intro Q&A jury section
+  ///
+  /// In en, this message translates to:
+  /// **'Jury FAQ >'**
+  String get juryPartyConsentJuryFaqLink;
+
+  /// No description provided for @juryPartyConsentDeclineDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline jury involvement?'**
+  String get juryPartyConsentDeclineDialogTitle;
+
+  /// No description provided for @juryPartyConsentDeclineMsgDoer.
+  ///
+  /// In en, this message translates to:
+  /// **'by declining jury involvement you treat this order as not completed and you will not receive payment.'**
+  String get juryPartyConsentDeclineMsgDoer;
+
+  /// No description provided for @juryPartyConsentDeclineMsgBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.'**
+  String get juryPartyConsentDeclineMsgBuyer;
+
+  /// Prefix before the countdown on the jury party consent (confirm) screen; same deadline as the dispute reply screen
+  ///
+  /// In en, this message translates to:
+  /// **'Time to respond: '**
+  String get juryPartyConsentTimeRemaining;
+
+  /// Shown on jury party consent screen when the response window has passed; accept/decline are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'No response before the deadline. The case was closed automatically.'**
+  String get juryPartyConsentTimeoutSettled;
+
+  /// No description provided for @juryPartyConsentAlreadyResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'This confirmation was already completed. You do not need to respond again.'**
+  String get juryPartyConsentAlreadyResolved;
+
+  /// No description provided for @juryStatusRecruiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Recruiting jurors'**
+  String get juryStatusRecruiting;
+
+  /// No description provided for @juryStatusVoting.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting in progress'**
+  String get juryStatusVoting;
+
+  /// No description provided for @juryStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get juryStatusClosed;
+
+  /// No description provided for @juryResultDealerWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Majority: publisher wins'**
+  String get juryResultDealerWins;
+
+  /// No description provided for @juryResultApplicantWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Majority: seller wins'**
+  String get juryResultApplicantWins;
+
+  /// No description provided for @juryCvRewardCongrats.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! Your vote matched the ruling. You earned {points} contribution points.'**
+  String juryCvRewardCongrats(int points);
+
+  /// No description provided for @juryCvRewardVoteMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote did not match the winning side. You will not receive contribution points for this case.'**
+  String get juryCvRewardVoteMismatch;
+
+  /// No description provided for @juryVoteDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Publisher should win'**
+  String get juryVoteDealer;
+
+  /// No description provided for @juryVoteApplicant.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller should win'**
+  String get juryVoteApplicant;
+
+  /// No description provided for @juryVoteSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit vote'**
+  String get juryVoteSubmit;
+
+  /// No description provided for @juryVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'You have voted'**
+  String get juryVoted;
+
+  /// No description provided for @juryWaitingVoteResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for voting results'**
+  String get juryWaitingVoteResult;
+
+  /// No description provided for @juryTaskTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title:'**
+  String get juryTaskTitleLabel;
+
+  /// No description provided for @juryTaskDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description:'**
+  String get juryTaskDescLabel;
+
+  /// No description provided for @jurySectionCompletionHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion proof'**
+  String get jurySectionCompletionHeading;
+
+  /// No description provided for @juryCompletionPhotosLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get juryCompletionPhotosLabel;
+
+  /// No description provided for @juryCompletionDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion notes'**
+  String get juryCompletionDescLabel;
+
+  /// No description provided for @jurySectionTimelineHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute timeline'**
+  String get jurySectionTimelineHeading;
+
+  /// No description provided for @juryVoteCountdownIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Please vote within the time limit. After it expires, this jury duty is treated as forfeited.'**
+  String get juryVoteCountdownIntro;
+
+  /// No description provided for @juryVoteCountdownLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown: {time}'**
+  String juryVoteCountdownLine(String time);
+
+  /// No description provided for @juryVoteDeadlinePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voting deadline has passed. You can no longer submit your vote.'**
+  String get juryVoteDeadlinePassed;
+
+  /// No description provided for @juryExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get juryExpand;
+
+  /// No description provided for @juryCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get juryCollapse;
+
+  /// No description provided for @juryVoteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm vote'**
+  String get juryVoteConfirmTitle;
+
+  /// No description provided for @juryVoteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose 【{party}】 to win. You cannot change this after submitting. Continue?'**
+  String juryVoteConfirmBody(String party);
+
+  /// No description provided for @juryVoteConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get juryVoteConfirmButton;
+
+  /// No description provided for @juryVoteReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for vote'**
+  String get juryVoteReasonLabel;
+
+  /// No description provided for @juryVoteReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Required: 20–100 characters'**
+  String get juryVoteReasonHint;
+
+  /// No description provided for @juryVoteReasonTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason must be at least 20 characters'**
+  String get juryVoteReasonTooShort;
+
+  /// No description provided for @juryVoteReasonTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason must be at most 100 characters'**
+  String get juryVoteReasonTooLong;
+
+  /// No description provided for @juryCaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jury case'**
+  String get juryCaseTitle;
+
+  /// No description provided for @juryPartyCaseAppBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jury progress'**
+  String get juryPartyCaseAppBarTitle;
+
+  /// No description provided for @juryPartyCasePendingCounterpartyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the other party'**
+  String get juryPartyCasePendingCounterpartyTitle;
+
+  /// No description provided for @juryPartyCasePendingCounterpartyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have applied for platform jury adjudication. We are now waiting for the other party to confirm acceptance within the time limit. If they do not accept, it will be treated as their withdrawal from the dispute.'**
+  String get juryPartyCasePendingCounterpartyBody;
+
+  /// No description provided for @juryPartyCasePendingYourConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your jury confirmation is needed'**
+  String get juryPartyCasePendingYourConsentTitle;
+
+  /// No description provided for @juryPartyCasePendingYourConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has requested jury intervention. Open the system notification or message center to accept or decline within the time limit. Pull down to refresh this page.'**
+  String get juryPartyCasePendingYourConsentBody;
+
+  /// No description provided for @juryPartyCaseEmptyProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No jury progress to show yet.'**
+  String get juryPartyCaseEmptyProgressBody;
+
+  /// No description provided for @juryPartyOpenProgressButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View jury result'**
+  String get juryPartyOpenProgressButton;
+
+  /// No description provided for @juryPartyCaseMetricJurorsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Juror recruitment'**
+  String get juryPartyCaseMetricJurorsCaption;
+
+  /// No description provided for @juryPartyCaseMetricVotesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting progress'**
+  String get juryPartyCaseMetricVotesCaption;
+
+  /// No description provided for @juryCaseCompletedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Case completed: {time}'**
+  String juryCaseCompletedAt(String time);
+
+  /// No description provided for @juryInviteActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Juror invitation'**
+  String get juryInviteActionTitle;
+
+  /// No description provided for @juryInviteCaseNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Case no.: {caseNo}'**
+  String juryInviteCaseNo(String caseNo);
+
+  /// No description provided for @juryInviteBodyLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'You must review the case fairly and objectively. If your vote matches the winning side, you will earn {points} contribution points.'**
+  String juryInviteBodyLine1(int points);
+
+  /// No description provided for @juryInviteRewardRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution point rules:'**
+  String get juryInviteRewardRulesTitle;
+
+  /// No description provided for @juryInviteRewardRulesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To discourage random voting, only jurors whose vote matches the final winning side receive contribution points.'**
+  String get juryInviteRewardRulesBody;
+
+  /// No description provided for @juryInviteBodyLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm whether you will take part in this jury before the countdown ends.'**
+  String get juryInviteBodyLine2;
+
+  /// No description provided for @juryInviteExampleCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Example:'**
+  String get juryInviteExampleCaption;
+
+  /// No description provided for @juryInviteExampleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Five jurors vote: 3 for Party A and 2 for Party B; Party A wins. Only the three jurors who voted for Party A receive contribution points.'**
+  String get juryInviteExampleBody;
+
+  /// No description provided for @juryInviteCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown: {time}'**
+  String juryInviteCountdown(String time);
+
+  /// No description provided for @juryInviteDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get juryInviteDecline;
+
+  /// No description provided for @juryInviteBadNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid invitation data'**
+  String get juryInviteBadNotice;
+
+  /// No description provided for @juryInviteAlreadyResponded.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already responded to this jury invitation.'**
+  String get juryInviteAlreadyResponded;
+
+  /// No description provided for @juryInviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This jury invitation has expired.'**
+  String get juryInviteExpired;
+
+  /// No description provided for @juryInviteDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get juryInviteDeclined;
+
+  /// No description provided for @juryCaseAlreadyOpenNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'A jury case is already in progress. Opening it for you.'**
+  String get juryCaseAlreadyOpenNavigate;
+
+  /// No description provided for @juryPartyCaseIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Jurors vote fairly and impartially. Both parties\' identities are hidden and all information is kept strictly confidential.'**
+  String get juryPartyCaseIntro;
+
+  /// No description provided for @juryPartyCaseDisputedItemsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Disputed orders'**
+  String get juryPartyCaseDisputedItemsCaption;
+
+  /// No description provided for @juryPartyCaseTaskTitleCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Task title:'**
+  String get juryPartyCaseTaskTitleCaption;
+
+  /// No description provided for @juryPartyCaseApplicationContentCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Application note (filled when accepting)'**
+  String get juryPartyCaseApplicationContentCaption;
+
+  /// No description provided for @juryPartyCaseApplicationRequireCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra requirements (when accepting)'**
+  String get juryPartyCaseApplicationRequireCaption;
+
+  /// No description provided for @juryPartyProgressRecruiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Jurors on board: {accepted} / {target} · Pending invitations: {pending}'**
+  String juryPartyProgressRecruiting(int accepted, int target, int pending);
+
+  /// No description provided for @juryPartyProgressVoting.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes received: {votes} / {target}'**
+  String juryPartyProgressVoting(int votes, int target);
+
+  /// No description provided for @juryRoleDealerShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Publisher'**
+  String get juryRoleDealerShort;
+
+  /// No description provided for @juryRoleApplicantShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get juryRoleApplicantShort;
+
+  /// No description provided for @juryRolePartyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Party'**
+  String get juryRolePartyShort;
+
+  /// No description provided for @juryEvidenceTimelineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} · {time}'**
+  String juryEvidenceTimelineLine(String role, String time);
+
+  /// No description provided for @juryEvidenceNoTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'No negotiation entries on file.'**
+  String get juryEvidenceNoTimeline;
+
+  /// No description provided for @juryEvidenceNoCompletionExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'No completion photos or remarks on file.'**
+  String get juryEvidenceNoCompletionExtras;
+
+  /// No description provided for @meetingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. '**
+  String get meetingTip;
+
+  /// No description provided for @meetingCancelTip.
+  ///
+  /// In en, this message translates to:
+  /// **'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.'**
+  String get meetingCancelTip;
+
+  /// No description provided for @setMeetingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set meeting time'**
+  String get setMeetingTime;
+
+  /// No description provided for @waitMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'wait for the buyer to set the meeting time'**
+  String get waitMeeting;
+
+  /// No description provided for @completeVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'complete verification'**
+  String get completeVerify;
+
+  /// No description provided for @completedVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed certification'**
+  String get completedVerify;
+
+  /// No description provided for @cancelMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'cancel appointment'**
+  String get cancelMeeting;
+
+  /// No description provided for @cancelMeetingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this meeting?'**
+  String get cancelMeetingTip;
+
+  /// No description provided for @cancelledMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment has been canceled'**
+  String get cancelledMeeting;
+
+  /// No description provided for @leftTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} time left'**
+  String leftTime(Object time);
+
+  /// No description provided for @leftModify.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} modifications left after committing'**
+  String leftModify(Object time);
+
+  /// No description provided for @modifyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Both parties have the right to change/cancel the appointment 2 times each'**
+  String get modifyTime;
+
+  /// No description provided for @confirmMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'confirm appointment'**
+  String get confirmMeeting;
+
+  /// No description provided for @meetingSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'appointment successful'**
+  String get meetingSuccess;
+
+  /// No description provided for @modifyMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify the meeting time'**
+  String get modifyMeeting;
+
+  /// No description provided for @setMeetingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Meeting Date'**
+  String get setMeetingDate;
+
+  /// No description provided for @setMeetingTime2.
+  ///
+  /// In en, this message translates to:
+  /// **'Set meeting time'**
+  String get setMeetingTime2;
+
+  /// No description provided for @yourVerifyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your verification code (provided to the other party)'**
+  String get yourVerifyCode;
+
+  /// No description provided for @inputPartnerCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 4-digit verification code displayed on the other person\'s phone'**
+  String get inputPartnerCode;
+
+  /// No description provided for @orderUpdatedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Order status updated, operation canceled'**
+  String get orderUpdatedTip;
+
+  /// No description provided for @canceledMeetingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The other party has canceled the previous appointment, please renegotiate the time'**
+  String get canceledMeetingTip;
+
+  /// No description provided for @resetMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Meeting Time'**
+  String get resetMeeting;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @verifyOther.
+  ///
+  /// In en, this message translates to:
+  /// **'verifyOther'**
+  String get verifyOther;
+
+  /// No description provided for @verifySuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'identity verification successful'**
+  String get verifySuccess;
+
+  /// No description provided for @cancelTimeExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'cancellations exhausted'**
+  String get cancelTimeExhausted;
+
+  /// No description provided for @meetingTimeLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {timeStr} before the agreement, cannot be modified or canceled.'**
+  String meetingTimeLock(Object timeStr);
+
+  /// No description provided for @confirmOrderStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Order status confirmation'**
+  String get confirmOrderStatus;
+
+  /// No description provided for @confirmOrderStatusTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have canceled your appointment to meet. Have you completed this order? '**
+  String get confirmOrderStatusTip;
+
+  /// No description provided for @cantCompletedOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'cant Completed Order'**
+  String get cantCompletedOrder;
+
+  /// No description provided for @verifyCodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code does not match, please recheck'**
+  String get verifyCodeFailed;
+
+  /// No description provided for @cantCompletedOrderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to complete the order, please complete the face-to-face verification first'**
+  String get cantCompletedOrderTip;
+
+  /// No description provided for @cantCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to cancel'**
+  String get cantCancel;
+
+  /// No description provided for @errorRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Error, please try again'**
+  String get errorRetry;
+
+  /// No description provided for @partnerSelfieTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent photos are displayed only once, and will no longer appear after leaving or confirming.'**
+  String get partnerSelfieTip;
+
+  /// No description provided for @modifyCancelMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify/cancel the appointment'**
+  String get modifyCancelMeeting;
+
+  /// No description provided for @orderInfo2.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Info'**
+  String get orderInfo2;
+
+  /// No description provided for @meetupAutoRestoreTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If the agreed time is {timeStr} and the other party does not show up, the button will automatically resume.'**
+  String meetupAutoRestoreTip(Object timeStr);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String durationMinutes(num count);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String durationHours(num count);
+
+  /// No description provided for @lockTimeWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The appointment in {timeStr} is locked and cannot be modified or canceled, and a password confirmation is required.'**
+  String lockTimeWarningTitle(Object timeStr);
+
+  /// No description provided for @distributing.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributing'**
+  String get distributing;
+
+  /// No description provided for @qualifiedMissionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{requiredCount} buy/sell time orders · {remaining} left this cycle'**
+  String qualifiedMissionProgress(int completed, int requiredCount, String remaining);
+
+  /// No description provided for @qualifiedMissionCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining time: {remaining}'**
+  String qualifiedMissionCountdown(String remaining);
+
+  /// No description provided for @qualifiedMissionPeriodBuySellLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Within period: Buy time {buyCompleted}/{buyRequired} | Sell time {sellCompleted}/{sellRequired}'**
+  String qualifiedMissionPeriodBuySellLine(int buyCompleted, int buyRequired, int sellCompleted, int sellRequired);
+
+  /// No description provided for @qualifiedMissionActivateGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation guide'**
+  String get qualifiedMissionActivateGuide;
+
+  /// No description provided for @qualifiedMissionActivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB Rewards'**
+  String get qualifiedMissionActivateTitle;
+
+  /// No description provided for @qualifiedMissionRemainingCountdownEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'0 seconds left'**
+  String get qualifiedMissionRemainingCountdownEmpty;
+
+  /// No description provided for @qualifiedMissionPostAppJiebPendingLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB Rewards completed'**
+  String get qualifiedMissionPostAppJiebPendingLine1;
+
+  /// No description provided for @qualifiedMissionPostAppJiebPendingLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending doubt-life plan qualification'**
+  String get qualifiedMissionPostAppJiebPendingLine2;
+
+  /// No description provided for @qualifiedMissionPreOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JieB activation countdown will start immediately for 7 days once test launch begins.'**
+  String get qualifiedMissionPreOpenHint;
+
+  /// No description provided for @myCV.
+  ///
+  /// In en, this message translates to:
+  /// **'My contribution value'**
+  String get myCV;
+
+  /// No description provided for @paying.
+  ///
+  /// In en, this message translates to:
+  /// **'paying'**
+  String get paying;
+
+  /// No description provided for @balance2.
+  ///
+  /// In en, this message translates to:
+  /// **'balance'**
+  String get balance2;
+
+  /// No description provided for @toKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'To Known'**
+  String get toKnown;
+
+  /// No description provided for @invalidRefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Referrer'**
+  String get invalidRefer;
+
+  /// No description provided for @invalidReferTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The referrer is invalid, whether to continue the registration'**
+  String get invalidReferTip;
+
+  /// No description provided for @postTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The time trading beta version is about to start, familiarize yourself with the gameplay, and rush the excitement to catch B! Watch out for activation at any time! '**
+  String get postTip2;
+
+  /// No description provided for @afterAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'After Add To'**
+  String get afterAddTo;
+
+  /// No description provided for @gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get gift;
+
+  /// Home announcement bar countdown when days > 0; hours/minutes/seconds are zero-padded.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d {hours}:{minutes}:{seconds}'**
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds);
+
+  /// Countdown same calendar day, hours > 0.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}:{minutes}:{seconds}'**
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds);
+
+  /// Countdown under one hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String homeAnnouncementCountdownMs(String minutes, String seconds);
+
+  /// Countdown under one minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String homeAnnouncementCountdownS(String seconds);
+
+  /// No description provided for @myWalletInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'My Wallet Info'**
+  String get myWalletInfo;
+
+  /// No description provided for @transTime.
+  ///
+  /// In en, this message translates to:
+  /// **'transaction time'**
+  String get transTime;
+
+  /// No description provided for @transType.
+  ///
+  /// In en, this message translates to:
+  /// **'transaction type'**
+  String get transType;
+
+  /// No description provided for @transDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'transaction details'**
+  String get transDetail;
+
+  /// No description provided for @taxFee.
+  ///
+  /// In en, this message translates to:
+  /// **'tax'**
+  String get taxFee;
+
+  /// No description provided for @withdrawAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal Amount'**
+  String get withdrawAmount;
+
+  /// No description provided for @finalReceivedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Amount'**
+  String get finalReceivedAmount;
+
+  /// No description provided for @withdrawSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw Summary'**
+  String get withdrawSummary;
+
+  /// No description provided for @transStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Status'**
+  String get transStatus;
+
+  /// No description provided for @selfiePrivacyTipPart1.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on privacy protection, viewing the partner\'s selfie '**
+  String get selfiePrivacyTipPart1;
+
+  /// No description provided for @selfiePrivacyTipHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'is only allowed once'**
+  String get selfiePrivacyTipHighlight;
+
+  /// No description provided for @selfiePrivacyTipPart2.
+  ///
+  /// In en, this message translates to:
+  /// **'. It is used to verify the identity of the order holder and ensure transaction security.'**
+  String get selfiePrivacyTipPart2;
+
+  /// No description provided for @toViewSelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'To View Selfie'**
+  String get toViewSelfie;
+
+  /// No description provided for @withdrawNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw No'**
+  String get withdrawNo;
+
+  /// No description provided for @orderContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Order content'**
+  String get orderContent;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

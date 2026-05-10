@@ -1,17 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:email_validator/email_validator.dart';
-import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart';
 
 import '../../../config/definition.dart';
 import '../../../enums/account_settings.dart';
@@ -22,10 +17,10 @@ import '../../../services/api.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/image_picker_util.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../setting_screen.dart';
-
 import 'title_change_screen.dart';
 import 'widget/text_field_edit_screen.dart';
 
@@ -44,25 +39,12 @@ class UserInfoScreen extends StatefulWidget {
 
 class _UserInfoScreenState extends State<UserInfoScreen> {
   File? _image;
-  final _picker = ImagePicker();
   Map<String, dynamic>? errorMsg;
 
   void _openPicker() async {
-    final pickedFile = await _picker.pickImage(
-      source: ImageSource.gallery
-    );
-
-    if(pickedFile == null){
-      return;
-    }
-
-    // Fix orientation
-    Directory tempDir = await getTemporaryDirectory();
-    String filename = DateTime.timestamp().toString();
-    String extension = path.extension(pickedFile.path).substring(1);
-    File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-    imageCopied.writeAsBytesSync(File(pickedFile.path).readAsBytesSync());
-    File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
+    List<File>? pickFiles = await ImagePickerUtil.pickImage(context);
+    final finalImg = pickFiles?.firstOrNull;
+    if(finalImg == null || pickFiles == null || pickFiles.isEmpty) return;
     if (mounted) context.loaderOverlay.show();
     try {
       if (context.mounted) {
@@ -81,13 +63,13 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
         } else {
           if (mounted) {
             await _user.fetchUserData(context);
-            setState(() {});
+            // setState(() {});
             if (mounted) {
               AppToast.success(L10n.of(context)!.userProfUpdated);
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
                   builder: (context) => UserInfoScreen(
-                    passedInAvatar: _user.avatarImage!,
+                    passedInAvatar: finalImg,
                   ),
                 ),
               );

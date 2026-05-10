@@ -1,13 +1,9 @@
-import 'dart:ffi';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:path/path.dart';
 
-import '../../config/definition.dart';
 import '../../enums/applicant_type.dart';
 import '../../enums/mystery_deal_status.dart';
 import '../../enums/service_type.dart';
@@ -17,6 +13,7 @@ import '../../models/user.dart';
 import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_order_api.dart';
 import '../../screens/user_profile/deal_record/do_mystery_screen.dart';
+import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -106,7 +103,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
     final newDeal = await MysteryApi.getDealById(id: widget.order.id);
     if(newDeal.statusId != MysteryDealStatus.post.id){
       if(!mounted)return;
-      genericDialog(context: this.context, title: L10n.of(this.context)!.failedDeal2, msg: L10n.of(this.context)!.itemRemoved, onDismissed: ()=>Navigator.of(this.context).pop());
+      genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.itemInactive, onDismissed: ()=>Navigator.of(context).pop());
     }
     final body = MysteryOrderApi.makeRequestForApply(
         widget.order.id,
@@ -124,13 +121,17 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
       if(res){
         if (mounted) {
           ScaffoldMessenger.of(this.context).showSnackBar(
-             SnackBar(content: Text(L10n.of(this.context)!.applySuccessTip)),
+            SnackBar(content: Text(L10n.of(this.context)!.applySuccessTip)),
           );
-          Navigator.of(this.context).pushReplacement(
+          // 仅 pushReplacement 会留下底下的 ViewMysteryScreen（服务详情），返回会回到详情。
+          // 先 pop 掉申请页，再 replace 详情页为「买服务」申请列表，返回不再回到详情。
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.pushReplacement(
             MaterialPageRoute(
-                builder: (context) => const DoMysteryScreen(tabIndex: 0,)
-            )
-          ); // 返回上一页
+              builder: (context) => const DoMysteryScreen(tabIndex: 0),
+            ),
+          );
         }
       }else{
         if(mounted) {
@@ -170,54 +171,57 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                     _buildSectionTitle(L10n.of(context)!.baseInfo),
                     const SizedBox(height: 16),
                     // 参与人数
-                    TextFormField(
-                      controller: _countController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(
-                        labelText: L10n.of(context)!.participants,
-                        helperText: widget.order.maxParticipants != null
-                            ? L10n.of(context)!.limitParticipantsHelper(widget.order.maxParticipants!)
-                            :  L10n.of(context)!.noLimit,
-                        suffixText: L10n.of(context)!.person,
-                        border: const OutlineInputBorder(),
+                    if(!widget.order.isMystery)...[
+                      TextFormField(
+                        controller: _countController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: InputDecoration(
+                          labelText: L10n.of(context)!.participants,
+                          helperText: widget.order.maxParticipants != null
+                              ? L10n.of(context)!.limitParticipantsHelper(widget.order.maxParticipants!)
+                              :  L10n.of(context)!.noLimit,
+                          suffixText: L10n.of(context)!.person,
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) return L10n.of(context)!.peopleTip;
+                          final int? val = int.tryParse(value);
+                          if (val == null) return L10n.of(context)!.formatError;
+                          if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
+                          if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
+                            return L10n.of(context)!.maxParticipantsTip(widget.order.maxParticipants!);
+                          }
+                          return null;
+                        },
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return L10n.of(context)!.peopleTip;
-                        final int? val = int.tryParse(value);
-                        if (val == null) return L10n.of(context)!.formatError;
-                        if (val < 1) return L10n.of(context)!.minParticipantsTip(1);
-                        if (widget.order.maxParticipants != null && val > widget.order.maxParticipants!) {
-                          return L10n.of(context)!.maxParticipantsTip(widget.order.maxParticipants!);
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 24),
+                      const SizedBox(height: 24),
+                      // 服务时长
+                      TextFormField(
+                        controller: _timeController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [ FilteringTextInputFormatter.digitsOnly],
+                        decoration: InputDecoration(
+                          labelText: L10n.of(context)!.serviceDuration,
+                          helperText: L10n.of(context)!.limitDurationHelper(widget.order.minServiceDuration),
+                          suffixText:  L10n.of(context)!.hour,
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) return L10n.of(context)!.durationTip;
+                          final int? val = int.tryParse(value);
+                          if (val == null) return L10n.of(context)!.formatError;
+                          if (val < widget.order.minServiceDuration) {
+                            return L10n.of(context)!
+                                .minDurationTip(widget.order.minServiceDuration);
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                    ],
 
-                    // 服务时长
-                    TextFormField(
-                      controller: _timeController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [ FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(
-                        labelText: L10n.of(context)!.serviceDuration,
-                        helperText: L10n.of(context)!.limitDurationHelper(widget.order.minServiceDuration),
-                        suffixText:  L10n.of(context)!.hour,
-                        border: const OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return L10n.of(context)!.durationTip;
-                        final int? val = int.tryParse(value);
-                        if (val == null) return L10n.of(context)!.formatError;
-                        if (val < widget.order.minServiceDuration) {
-                          return L10n.of(context)!
-                              .minDurationTip(widget.order.minServiceDuration);
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 24),
+
                     // 申请金额
                     TextFormField(
                       controller: _amountController,
@@ -239,16 +243,16 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                         if (value == null || value.isEmpty) return L10n.of(context)!.amountTip;
                         final double? val = double.tryParse(value);
                         if (val == null) return L10n.of(context)!.formatError;
-                        
+
                         if (val < amount && !widget.order.isMystery) {
                           return L10n.of(context)!.amountCantLess(formatPrice2(
-                              price: amount,
-                             ));
+                            price: amount,
+                          ));
                         }
                         if(widget.order.isMystery && val < widget.order.price){
                           return L10n.of(context)!.amountCantLess(formatPrice2(
-                              price: widget.order.price,
-                              ));
+                            price: widget.order.price,
+                          ));
                         }
                         return null;
                       },
@@ -402,6 +406,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
               borderRadius: BorderRadius.circular(8),
               child: CachedNetworkImage(
                 imageUrl: imageUrl,
+                httpHeaders: getImageHeaders(),
                 width: 60,
                 height: 60,
                 fit: BoxFit.cover,
@@ -424,6 +429,7 @@ class _ApplyMysteryScreenState extends State<ApplyMysteryScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
+                  widget.order.isMystery ? '${L10n.of(this.context)!.minPrice}: ${formatPrice2(price: widget.order.price)}':
                   '${L10n.of(this.context)!.itemHourlyWage}: ${formatPrice2(price: widget.order.price)}',
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),

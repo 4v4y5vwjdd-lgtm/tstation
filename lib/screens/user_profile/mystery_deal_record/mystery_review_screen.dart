@@ -20,11 +20,12 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/horizontal_icon_text_button.dart';
+import '../../../widgets/composes/mystery_expandable_info.dart';
 import '../../../widgets/layout_box.dart';
+import '../../../widgets/mystery_details_box.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../deal_record/post_mystery_screen.dart';
-import '../widgets/mystery_order_detail_card.dart';
 import '../widgets/rating_bar.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -69,6 +70,19 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
     });
   }
 
+  /// 清到根栈再打开待评价 Tab。
+  void _goToMysteryRecordsRateTab() {
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => widget.isOwner
+            ? const PostMysteryScreen(tabIndex: 3)
+            : const DoMysteryScreen(tabIndex: 3),
+      ),
+          (route) => route.isFirst,
+    );
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -95,12 +109,8 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3),
-          ),
-        );
-        return true;
+        _goToMysteryRecordsRateTab();
+        return false;
       },
       child: Scaffold(
         appBar: AppBar(
@@ -109,15 +119,11 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
             onPressed: () {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context) {
-                  return widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3);
-                }),
-              );
+              _goToMysteryRecordsRateTab();
             },
           ),
           title: Text(
-            L10n.of(context)!.orderInfo,
+            L10n.of(context)!.orderContent,
             style: const TextStyle(fontSize: 18.0, color: Colors.white),
           ),
           centerTitle: true,
@@ -129,181 +135,71 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
               padding: const EdgeInsets.all(8.0),
               child: Column(
                 children: [
-                  LayoutBox(
-                    title: L10n.of(context)!.pRate,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                      child: Row(
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.orderNumber}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    widget.payment?.orderId ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  )
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              if (!widget.isOwner) ...[
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.paymentNumber}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      widget.payment?.paymentId ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ],
+                  MysteryExpandableInfo(
+                    order: widget.order,
+                    isApplicant: !widget.isOwner,
+                    payment: widget.payment,
+                    expandedTrailingChildren: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.finishTime}: ',
+                              style: TextStyle(color: AppColor.title, fontSize: 14),
+                            ),
+                            Expanded(
+                              child: Text(
+                                localTimezone(widget.order.completedAt) ?? '',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                  height: 1.4,
                                 ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.paymentMethod}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      widget.payment?.paymentMethod ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${L10n.of(context)!.paymentTime}: ',
-                                      style: TextStyle(
-                                        color: AppColor.title,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      localTimezone(widget.payment?.paidAt) ?? widget.payment?.paymentTime ?? '',
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 5,
-                                ),
-                              ],
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.startTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.createdAt) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
                               ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.finishTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    localTimezone(widget.order.completedAt) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '${L10n.of(context)!.confirmTime}: ',
-                                    style: TextStyle(
-                                      color: AppColor.title,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  Text(
-                                    // TODO 待确认时间
-                                    localTimezone(widget.order.createdAt) ?? '',
-                                    style: TextStyle(
-                                      color: AppColor.paragraph,
-                                      fontSize: 14,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.confirmTime}: ',
+                              style: TextStyle(color: AppColor.title, fontSize: 14),
+                            ),
+                            Expanded(
+                              child: Text(
+                                localTimezone(widget.order.createdAt) ?? '',
+                                style: TextStyle(
+                                  color: AppColor.paragraph,
+                                  fontSize: 14,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(
                     height: 10,
                   ),
-                  LayoutBox(
-                    title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail :
-                    L10n.of(context)!.serviceDetail,
-                    child: MysteryOrderDetailCard(order: widget.order),
+                  /*LayoutBox(
+                    title: L10n.of(context)!.dealDetail,
+                    child: MysteryOrderDetailCard(
+                      order: widget.order,
+                      isPublisher: widget.order.owner?.id == _user.id,
+                    ),
+                  ),*/
+                  MysteryDetailsBox(
+                    order: widget.order,
+                    isOwner: widget.isOwner,
+                    counterparty: widget.partner,
                   ),
                   const SizedBox(
                     height: 10,
@@ -544,22 +440,12 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                                   msg: L10n.of(context)!.reviewPublish,
                                   buttonText: L10n.of(context)!.back,
                                   onDismissed: () {
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                        widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3),
-                                      ),
-                                    );
+                                    _goToMysteryRecordsRateTab();
                                   },
                                 );
                               } else {
                                 AppToast.success(L10n.of(context)!.reviewSubmitted);
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                    widget.isOwner ? const PostMysteryScreen(tabIndex: 3) : const DoMysteryScreen(tabIndex: 3),
-                                  ),
-                                );
+                                _goToMysteryRecordsRateTab();
                               }
                             } else {
                               if (context.mounted) {

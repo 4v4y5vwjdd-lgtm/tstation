@@ -18,6 +18,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
+import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
@@ -143,7 +144,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                 child: CircleAvatar(
                                   radius: 42.0,
                                   backgroundImage:
-                                      NetworkImage(widget.partner!.avatar),
+                                      appNetworkImage(widget.partner!.avatar),
                                   backgroundColor: Colors.transparent,
                                 ),
                               ),
@@ -272,7 +273,7 @@ class _ReportScreenState extends State<ReportScreen> {
                           disableDate: true,
                         ),
                       ) : LayoutBox(
-                  title: widget.mystery!.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                  title: L10n.of(context)!.dealDetail,
                   child: MysteryDealRecord(
                     deal: widget.mystery!,
                     showBorder: false,
@@ -498,7 +499,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                 id: widget.order!.id,
                                 userId: user.isLoggedIn ? user.id : null,
                                 comment: _controller.text,
-                                reasonId: json.encode(selectedReasonIds),
+                                reasons: selectedReasonIds,
                                 images: _selectedImages
                                     ?.map((e) =>
                                         base64Encode((e.readAsBytesSync())))
@@ -525,7 +526,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                 id: widget.mystery!.id,
                                 userId: user.isLoggedIn ? user.id : null,
                                 comment: _controller.text,
-                                reasonId: json.encode(selectedReasonIds),
+                                reasons: selectedReasonIds,
                                 images: _selectedImages
                                     ?.map((e) =>
                                     base64Encode((e.readAsBytesSync())))
@@ -554,7 +555,7 @@ class _ReportScreenState extends State<ReportScreen> {
                                 context,
                                 id: widget.partner!.id,
                                 comment: _controller.text,
-                                reasonId: json.encode(selectedReasonIds),
+                                reasons: selectedReasonIds,
                                 images: _selectedImages
                                     ?.map((e) =>
                                         base64Encode((e.readAsBytesSync())))

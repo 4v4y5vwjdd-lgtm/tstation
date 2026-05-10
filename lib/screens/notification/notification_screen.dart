@@ -1,19 +1,12 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
-import 'package:loader_overlay/loader_overlay.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
-
-import '../../exceptions/no_internet_exception.dart';
+import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
-import '../../models/deal_notification.dart';
-import '../../models/paginated_data.dart';
-import '../../styles/scroll_behavior.dart';
-import '../../utils/package.dart';
-import '../../utils/toast.dart';
-
-import 'widget/notification_tile.dart';
+import '../../main.dart';
+import '../../styles/color.dart';
+import 'widget/message_notification_tab.dart';
+import 'widget/order_notification_tab.dart';
+import 'widget/system_notification_tab.dart';
 
 class NotificationScreen extends StatefulWidget {
   final Function(int?)? onRead;
@@ -26,118 +19,88 @@ class NotificationScreen extends StatefulWidget {
   State<NotificationScreen> createState() => _NotificationScreenState();
 }
 
-class _NotificationScreenState extends State<NotificationScreen> {
-  final RefreshController _refreshController = RefreshController(initialRefresh: false);
-  bool _isFetching = false; // to avoid duplicate attemps at fetching from api
+class _NotificationScreenState extends State<NotificationScreen> with SingleTickerProviderStateMixin {
 
-  int _page = 1;
-  final List<DealNotification> _notifs = [];
-  PaginatedData<List<DealNotification>>? _response;
-  final ScrollController _scrollController = ScrollController();
-  bool canScroll = true;
+  late TabController _tabController;
 
-  Future<void> _refresh() async {
-    setState(() {
-      _notifs.clear();
-      _isFetching = false;
-      _page = 1;
-    });
-    await _search();
-    _refreshController.refreshCompleted(resetFooterState: true);
-  }
-
-  Future<void> _search() async {
-    if (_isFetching) return;
-    _isFetching = true;
-    PaginatedData<List<DealNotification>>? response;
-    try {
-      response = await DealNotification.fetch(page: _page);
-      _response = response;
-      if (_response != null) _notifs.addAll(_response!.data);
-      // Refresh notification count by calling setState in DealAppLayout's state
-      widget.onRead?.call(null);
-
-      setState(() {
-        _page++;
-        _isFetching = false;
-      });
-      if (!_response!.hasNextPage()) {
-        _refreshController.loadNoData();
-      } else {
-        _refreshController.loadComplete();
-      }
-      // Wait for scroll controller to get the max extent of the page
-      await Future.delayed(const Duration(milliseconds: 50));
-      _scrollListener();
-    } on InternetConnectionException catch (_) {
-    } catch (e) {
-      if (!mounted) return;
-      // AppToast.warn(L10n.of(context)!.noResult);
-    } finally {
-      if (mounted) {
-        context.loaderOverlay.hide();
-      }
+  final orderKey = GlobalKey<OrderNotificationTabState>();
+  final chatKey = GlobalKey<MessageNotificationTabState>();
+  final systemKey = GlobalKey<SystemNotificationTabState>();
+  void _handleTabChanged(int index) {
+    switch (index) {
+      case 0:
+        orderKey.currentState?.initIfNeeded();
+        break;
+      case 1:
+        chatKey.currentState?.initIfNeeded();
+        break;
+      case 2:
+        systemKey.currentState?.initIfNeeded();
+        break;
     }
   }
 
   @override
   void initState() {
+    _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+        _handleTabChanged(_tabController.index);
+      }
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      await _search();
+      _handleTabChanged(0);
     });
 
     super.initState();
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
 
-  void _scrollListener() {
-    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
-      canScroll = true;
-    } else {
-      canScroll = false;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    return ScrollConfiguration(
-      behavior: DisableScrollGlow(),
-      child: SingleChildScrollView(
-        child: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.9 - 60,
-          child: SmartRefresher(
-            controller: _refreshController,
-            enablePullDown: true,
-            enablePullUp: true,
-            onRefresh: _refresh,
-            onLoading: _search,
-            footer: customFooter(
-              hide: !canScroll,
+    return SafeArea(child: Column(
+      children: [
+        ValueListenableBuilder(valueListenable: Global.unreadCountsNotifier, builder: (context, counts, child){
+          return TabBar(
+              tabAlignment: TabAlignment.fill,
+              indicatorSize: TabBarIndicatorSize.tab,
+              labelPadding: EdgeInsets.zero,
+              controller: _tabController,
+              indicatorColor: AppColor.secondary,
+              labelColor: AppColor.secondary,
+              unselectedLabelColor: AppColor.paragraph,
+              tabs:  [
+                Tab(
+                  child: _buildTabText(L10n.of(context)!.orderNotification, counts.order)
+                ),
+                Tab(child: _buildTabText(L10n.of(context)!.chatMessage, counts.chat)),
+                Tab(child: _buildTabText(L10n.of(context)!.systemNotification, counts.system)),
+              ]);
+        }),
+        Expanded(
+
+            child: TabBarView(
+                controller: _tabController,
+                children: [
+                  OrderNotificationTab(key: orderKey, onRead: widget.onRead,),
+                  MessageNotificationTab(key: chatKey,onRead: widget.onRead,),
+                  SystemNotificationTab(key: systemKey,onRead: widget.onRead,)
+                ]))
+      ],
+    ));
+  }
+  Widget _buildTabText(String label, int count) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: label, style: const TextStyle(fontSize: 14)),
+          if (count > 0)
+            TextSpan(
+              text: ' ($count)',
+              style: const TextStyle(fontSize: 12),
             ),
-            child: _isFetching
-                ? Container()
-                : ListView.builder(
-                    padding: const EdgeInsets.only(top: 5),
-                    controller: _scrollController,
-                    itemCount: _notifs.length,
-                    itemBuilder: (context, index) {
-                      return NotificationTile(
-                        notification: _notifs[index],
-                        onRead: (count) {
-                          /// To pass the updated number of notifications to bottom nav and app bar
-                          widget.onRead?.call(count);
-                        },
-                      );
-                    },
-                  ),
-          ),
-        ),
+        ],
       ),
     );
   }

@@ -52,6 +52,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   final User user = GetIt.instance.get<User>();
   List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
   bool _isImageLoading = true;
+  bool _isSubmiting = false;
 
 
   int titleMinLen = 0;
@@ -126,15 +127,15 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-              title: _titleController.text,
-              price: double.tryParse(_priceController.text),
-              maxParticipants: int.tryParse(_limitController.text),
-              // 改为无限制,可空
-              minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
-              isMystery: widget.isMystery,
-              images: await _getImagesBase64(),
-              details: _contentController.text,
-              tags: _selectedTags)
+          title: _titleController.text,
+          price: double.tryParse(_priceController.text),
+          maxParticipants: int.tryParse(_limitController.text),
+          // 改为无限制,可空
+          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+          isMystery: widget.isMystery,
+          images: await _getImagesBase64(),
+          details: _contentController.text,
+          tags: _selectedTags)
           .toJson()
         ..removeWhere((k, v) => v == null);
       if (widget.deal == null) {
@@ -178,15 +179,15 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-              title: _titleController.text,
-              price: double.tryParse(_priceController.text),
-              maxParticipants: int.tryParse(_limitController.text),
-              // 改为无限制,可空
-              minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
-              isMystery: widget.isMystery,
-              images: await _getImagesBase64(),
-              details: _contentController.text,
-              tags: _selectedTags)
+          title: _titleController.text,
+          price: double.tryParse(_priceController.text),
+          maxParticipants: int.tryParse(_limitController.text),
+          // 改为无限制,可空
+          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+          isMystery: widget.isMystery,
+          images: await _getImagesBase64(),
+          details: _contentController.text,
+          tags: _selectedTags)
           .toJson()
         ..removeWhere((k, v) => v == null);
       if(widget.deal == null){
@@ -200,7 +201,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       }
       if(context.mounted) {
         ScaffoldMessenger.of(context)
-          .showSnackBar( SnackBar(content: Text(L10n.of(context)!.postSuccess)));
+            .showSnackBar( SnackBar(content: Text(L10n.of(context)!.postSuccess)));
       }
     }catch(e){
       if(e is InternetConnectionException){
@@ -222,6 +223,16 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     return completer.future;
   }
 
+  bool gtePrice(num minimumPrice){
+    final int price = int.tryParse(_priceController.text) ?? 0;
+
+    final int duration = widget.isMystery
+        ? 1
+        : (int.tryParse(_minServiceController.text) ?? 1);
+    final int totalPrice = price * duration;
+
+    return totalPrice >= minimumPrice ;
+  }
   @override
   void initState() {
     if (widget.deal != null) {
@@ -235,7 +246,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     }
     titleMinLen = widget.isMystery ? 10 : 5;
     titleMaxLen = widget.isMystery ? 50 : 30;
-    photoNumber = widget.isMystery ? 1 : 3;
+    photoNumber = widget.isMystery ? 3 : 3;
     super.initState();
   }
 
@@ -251,6 +262,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final minimumPrice = num.parse(Global.settings['minimum_price']);
     return KeyboardDetection(controller: _keyboardController,
         child: GestureDetector(
           onTap: (){closeKeyboard();},
@@ -283,12 +295,42 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+
+                            if(widget.isMystery)...[
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                margin: const EdgeInsets.only(bottom: 20),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.withOpacity(0.05),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Icon(Icons.info_outline, size: 18, color: Colors.blue),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        L10n.of(context)!.mysteryPostTip,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          height: 1.45,
+                                          color: Colors.blue.shade900,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            ],
+                            SizedBox(height: 10,),
                             // 1. 标题
                             _buildLabel(L10n.of(context)!.title),
                             TextFormField(
                               controller: _titleController,
                               maxLength: titleMaxLen,
                               maxLines: 3,
+                              // autovalidateMode: AutovalidateMode.onUserInteraction,
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
                                 hintText: widget.isMystery ? L10n.of(context)!.mysteryTitleTip : L10n.of(context)!.serviceTitleTip,
@@ -333,6 +375,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                         ),
                                         validator: (value) {
                                           if (value == null || value.isEmpty) return L10n.of(context)!.minPriceTip;
+                                          if((int.tryParse(value) ?? 0) <= 0) return L10n.of(context)!.minPriceTip;
                                           return null;
                                         },
                                       ),
@@ -454,8 +497,6 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               const SizedBox(height: 16),
                             TitledTextFormField(
                               title: Text(
-                                widget.isMystery ?
-                                L10n.of(context)!.photo:
                                 L10n.of(context)!.photoWithNumber(photoNumber),
                                 style: TextStyle(
                                   fontSize: 15,
@@ -508,8 +549,16 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         Expanded(
                           // 保存草稿
                           child: FloatingActionButton.extended(
-                            onPressed:(_isImageLoading) ? null :  () async {
+                            onPressed:(_isImageLoading || _isSubmiting) ? null :  () async {
                               if (!_canPost) return;
+                              if(_isSubmiting) return;
+                              _isSubmiting = true;
+                              if(!gtePrice(minimumPrice)){
+                                AppToast.alert(L10n.of(context)!.priceLimit(minimumPrice));
+                                _isSubmiting = false;
+                                return;
+                              }
+
                               if (!await _isActive(context)) return;
                               if (!context.mounted) return;
                               context.loaderOverlay.show();
@@ -526,6 +575,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   context.loaderOverlay.hide();
                                 });
                               }finally{
+                                _isSubmiting = false;
                                 if(context.mounted) context.loaderOverlay.hide();
                               }
                             }
@@ -547,10 +597,17 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                         Expanded(
                           // 确定发布
                           child: FloatingActionButton.extended(
-                            onPressed:(_isImageLoading) ? null : () async{
+                            onPressed:(_isImageLoading || _isImageLoading) ? null : () async{
+                              if (!_canPost) return;
+                              if(_isSubmiting) return;
+                              _isSubmiting = true;
+                              if(!gtePrice(minimumPrice)){
+                                AppToast.alert(L10n.of(context)!.priceLimit(minimumPrice));
+                                _isSubmiting = false;
+                                return;
+                              }
                               closeKeyboard();
                               //  发布任务
-                              if (!_canPost) return;
                               if (!await _isActive(context)) return;
                               if (!context.mounted) return;
                               context.loaderOverlay.show();
@@ -571,6 +628,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                 _logger.e(e.toString());
                               }
                               finally{
+                                _isSubmiting = false;
                                 if(context.mounted) context.loaderOverlay.hide();
                               }
                             },

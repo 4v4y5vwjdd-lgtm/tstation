@@ -16,7 +16,7 @@ publish_to: none # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 
-version: 1.0.7+7
+version: 1.0.10+10
 
 environment:
   sdk: ">=3.0.0 <3.10.0"
@@ -71,12 +71,14 @@ dependencies:
   material_symbols_icons: ^4.2719.1
   path: ^1.8.3
   path_provider: ^2.0.15
+  package_info_plus: ^9.0.0
   permission_handler: ^12.0.1
   photo_view: ^0.15.0
   pinput: ^6.0.1
   provider: ^6.0.5
   pull_to_refresh_flutter3: ^2.0.2
   requests: ^4.7.0
+  screen_protector: ^1.5.1
   share_plus: ^12.0.1
   slider_captcha: ^1.0.0
   sqflite: ^2.3.2
@@ -96,7 +98,9 @@ dependencies:
   flutter_local_notifications: ^18.0.1
   flutter_chat_ui: ^1.6.14 # 界面库
   flutter_chat_types: ^3.6.2 # 数据模型库
-
+  qr_flutter: ^4.1.0
+  webview_flutter_android: ^4.10.0
+  file_picker: ^11.0.2
 dev_dependencies:
   dependency_validator: ^5.0.3
   flutter_lints: ^5.0.0

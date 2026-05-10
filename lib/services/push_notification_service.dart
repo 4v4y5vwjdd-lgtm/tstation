@@ -7,8 +7,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+
 import '../enums/order_type.dart';
-import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/user.dart';
 import 'api.dart';
@@ -21,6 +21,28 @@ class PushNotificationService {
 
   // 1. 初始化入口
   static Future<void> initialize() async {
+    const AndroidInitializationSettings initializationSettingsAndroid =
+    AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    const InitializationSettings initializationSettings = InitializationSettings(
+      android: initializationSettingsAndroid,
+      iOS: DarwinInitializationSettings(), // iOS 初始化
+    );
+
+    await flutterLocalNotificationsPlugin.initialize(
+      initializationSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        if(response.payload != null){
+          try{
+            final Map<String, dynamic> data = jsonDecode(response.payload!);
+            // NotificationHandler.handle(data);
+            NotificationHandler.onNotificationClicked(data);
+          }catch(e){
+            _logger.e(e.toString());
+          }
+        }
+      },
+    );
     NotificationSettings settings = await _fcm.requestPermission(
       alert: true,
       badge: true,
@@ -38,6 +60,12 @@ class PushNotificationService {
       // 初始化消息监听
       _initMessageListeners();
     }
+
+    RemoteMessage? initialMessage = await _fcm.getInitialMessage();
+    if (initialMessage != null) {
+      // NotificationHandler.handle(initialMessage.data);
+      NotificationHandler.onNotificationClicked(initialMessage.data);
+    }
   }
 
   // 2. 监听消息（前台/后台/完全退出）
@@ -52,14 +80,18 @@ class PushNotificationService {
           NotificationHandler.handle(message.data);
         }
         if(type == NotificationHandler.TYPE_CHAT_MESSAGE){
-          int orderId = int.parse(message.data['order_id']);
+          String conversationUuid = message.data['conversation_uuid'];
           OrderType type = OrderType.fromString(message.data['order_type']);
-          String channelId = chatStatus.getChannelId(type, orderId);
+          String channelId = conversationUuid;
           if(!chatStatus.isCurrentChat(channelId)){
             showLocalNotification(message);
           }else{
             chatStatus.notifyNewMessage(message.data);
+            NotificationHandler.readMessage(conversationUuid: conversationUuid); // 将信息标为已读
+            NotificationHandler.clearBadge();
           }
+        }else{
+          showLocalNotification(message);
         }
       }
     });
@@ -68,8 +100,10 @@ class PushNotificationService {
     // 【后台点击】用户点击通知栏消息进入 App
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       final notification = message.data;
+
       if (dotenv.env['FIREBASE']! == 'true') {
         NotificationHandler.handle(notification);
+        NotificationHandler.clearBadge();
       }
     });
 
@@ -124,4 +158,12 @@ class PushNotificationService {
     String? token = await _fcm.getToken();
     return token;
   }
+
+
+  static Future<void> deleteToken()async{
+   await _fcm.deleteToken();
+  }
+
+
+
 }

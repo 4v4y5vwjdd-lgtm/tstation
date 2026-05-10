@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:get_it/get_it.dart';
 
 import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:photo_view/photo_view.dart';
 
@@ -17,13 +15,24 @@ import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
+import '../../../../styles/material_icon_assets.dart';
 import '../../../../styles/scroll_behavior.dart';
+import '../../../../utils/common.dart';
+import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/payment/PaymentStrategy.dart';
+import '../../../../utils/payment/alipay_hk_strategy.dart';
+import '../../../../utils/payment/credit_card_strategy.dart';
+import '../../../../utils/payment/deal_handler.dart';
+import '../../../../utils/payment/payment_context.dart';
+import '../../../../utils/payment/paypal_strategy.dart';
+import '../../../../utils/payment/union_strategy.dart';
+import '../../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
 import '../payment_process_detail_screen.dart';
-import '../waiting_deal_screen.dart';
+import '../post_deal_records_screen.dart';
 
 import 'application_selection_screen.dart';
 
@@ -66,6 +75,17 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
     super.dispose();
   }
 
+  /// 支付成功：清栈到根后再打开「发任务」待完成 Tab。
+  void _goToPostDealRecordsAfterPaymentSuccess() {
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const PostDealRecordsScreen(tabIndex: 2),
+      ),
+          (route) => route.isFirst,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,7 +110,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           controller: _scrollController,
@@ -131,7 +151,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                         minScale: 0.7,
                                         maxScale: 3.5,
                                         child: Center(
-                                          child: Image.network(
+                                          child: appImage(
                                             widget.partner.avatar,
                                           ),
                                         ),
@@ -160,7 +180,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             },
                             child: CircleAvatar(
                               radius: 42.0,
-                              backgroundImage: NetworkImage(widget.partner.avatar),
+                              backgroundImage: appNetworkImage(widget.partner.avatar),
                               backgroundColor: Colors.transparent,
                             ),
                           ),
@@ -181,21 +201,17 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       color: AppColor.primary,
                                     ),
                                   ),
-                                  if (widget.partner.showTitle)
-                                    widget.partner.title.id == 1
-                                        ? const Icon(
-                                            Icons.male,
-                                            color: Color(0xff00affa),
-                                            size: 20,
-                                          )
-                                        : Icon(
-                                            Icons.female,
-                                            color: Colors.pinkAccent.shade400,
-                                            size: 20,
-                                          ),
+                                  const SizedBox(width: 4),
+                                  Image.asset(
+                                    widget.partner.title.gender.isMale
+                                        ? MaterialIconAssets.genderMale
+                                        : MaterialIconAssets.genderFemale,
+                                    width: 20,
+                                    height: 20,
+                                  ),
                                 ],
                               ),
-                              if (widget.partner.showAge && widget.partner.dob != null)
+                              if (widget.partner.dob != null)
                                 Row(
                                   children: [
                                     Text(
@@ -206,8 +222,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                       ),
                                       strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                           ? const StrutStyle(
-                                              height: 1.4,
-                                            )
+                                        height: 1.4,
+                                      )
                                           : null,
                                     ),
                                     const SizedBox(
@@ -234,8 +250,8 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                     ),
                                     strutStyle: AppLocalization.currentLocale == SupportedLocale.en
                                         ? const StrutStyle(
-                                            height: 1.4,
-                                          )
+                                      height: 1.4,
+                                    )
                                         : null,
                                   ),
                                   const SizedBox(
@@ -255,65 +271,65 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               widget.partner.description == null || (widget.partner.description?.isEmpty ?? true)
                                   ? Container()
                                   : InfoPopupWidget(
-                                      onControllerCreated: (controller) {
-                                        setState(() {
-                                          _controller = controller;
-                                        });
-                                      },
-                                      contentOffset: Offset(
-                                        -MediaQuery.of(context).size.width * 0.1,
-                                        3,
-                                      ),
-                                      indicatorOffset: Offset(
-                                        -MediaQuery.of(context).size.width * 0.165,
-                                        3,
-                                      ),
-                                      dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
-                                      customContent: () => Container(
-                                        width: MediaQuery.of(context).size.width * 0.9,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                        padding: const EdgeInsets.all(8),
+                                onControllerCreated: (controller) {
+                                  setState(() {
+                                    _controller = controller;
+                                  });
+                                },
+                                contentOffset: Offset(
+                                  -MediaQuery.of(context).size.width * 0.1,
+                                  3,
+                                ),
+                                indicatorOffset: Offset(
+                                  -MediaQuery.of(context).size.width * 0.165,
+                                  3,
+                                ),
+                                dismissTriggerBehavior: PopupDismissTriggerBehavior.manuel,
+                                customContent: () => Container(
+                                  width: MediaQuery.of(context).size.width * 0.9,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(
+                                    widget.partner.description!,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                arrowTheme: InfoPopupArrowTheme(
+                                  color: AppColor.primary,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Expanded(
                                         child: Text(
                                           widget.partner.description!,
                                           style: const TextStyle(
                                             fontSize: 14,
                                           ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.fade,
+                                          softWrap: false,
                                         ),
                                       ),
-                                      arrowTheme: InfoPopupArrowTheme(
+                                      Icon(
+                                        Icons.arrow_drop_down,
                                         color: AppColor.primary,
                                       ),
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          _controller.isShowing ? _controller.dismissInfoPopup() : _controller.show();
-                                        },
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                widget.partner.description!,
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.fade,
-                                                softWrap: false,
-                                              ),
-                                            ),
-                                            Icon(
-                                              Icons.arrow_drop_down,
-                                              color: AppColor.primary,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -365,14 +381,14 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              L10n.of(context)!.taskFee,
+                              L10n.of(context)!.orderAmount,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,
                               ),
                             ),
                             Text(
-                             formatPrice(widget.order.price),
+                              formatPrice(widget.order.price),
                               style: TextStyle(
                                 fontSize: 16,
                                 color: AppColor.paragraph,
@@ -384,7 +400,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                             ),
                           ],
                         ),
-         /*               const SizedBox(
+                        /*               const SizedBox(
                           height: 10,
                         ),
                         Row(
@@ -469,18 +485,18 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                                 errorBorder: InputBorder.none,
                                 error: field.hasError
                                     ? Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            field.errorText ?? '',
-                                            style: const TextStyle(
-                                              color: Colors.red,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ],
-                                      )
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      field.errorText ?? '',
+                                      style: const TextStyle(
+                                        color: Colors.red,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                )
                                     : null,
                               ),
                               child: Column(
@@ -669,7 +685,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         //         prefixIcon: _selectedPaymentMethod != null
                         //             ? Padding(
                         //                 padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                        //                 child: Image.network(
+                        //                 child: appImage(
                         //                   _selectedPaymentMethod!.photoUrl ?? 'invalid url',
                         //                   width: 45,
                         //                   fit: BoxFit.contain,
@@ -714,43 +730,90 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
-                        debugPrint('paymentMethod: ${_selectedPaymentMethod!.id}');
+                        Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                        if(newOrder?.statusId == 14 && newOrder?.acceptStatusId == 21){
+                          if(!context.mounted)return;
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
+                          return;
+                        }
+                        final Map<String, dynamic> registerData = {
+                          'price': widget.order.price,
+                          'doer_id': widget.partner.id,
+                          'deal_id': widget.order.id,
+                          'user_id': widget.order.owner!.id
+                        };
+                        if(!context.mounted)return;
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
-                          PaymentHandler.handleDealOrder(context, order: widget.order, parent: widget.partner,
+                          final payCxt = PaymentContext(strategy: PayPalStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod!.id == 6){
+                          PaymentHandler.handleDealOrder6(context, order: widget.order,
+                              parent: widget.partner,
+                              payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
-                            await Order.acceptDeal(
-                              dealId: widget.order.id,
-                              applicantId: widget.partner.id,
-                              paymentMethod: _selectedPaymentMethod!.id,
-                            ).then((success) async {
-                              Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                              if (success) {
-                                if (context.mounted) {
-                                  // Navigator.of(context).pop();
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => WaitingDealScreen(
-                                        order: newOrder ?? widget.order,
-                                        partner: widget.partner,
-                                        isOwner: true,
-                                        payment: newOrder?.payment ?? widget.order.payment,
+                                await Order.acceptDeal(
+                                  dealId: widget.order.id,
+                                  applicantId: widget.partner.id,
+                                  paymentMethod: _selectedPaymentMethod!.id,
+                                ).then((success) async {
+                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                                  if (success) {
+                                    if (context.mounted) {
+                                      _goToPostDealRecordsAfterPaymentSuccess();
+                                    }
+                                  } else {
+                                    if (!context.mounted) return;
+                                    Navigator.of(context).pop();
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
                                       ),
-                                    ),
-                                  );
-                                }
-                              } else {
-                                if (!context.mounted) return;
-                                Navigator.of(context).pop();
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                                  ),
-                                );
-                              }
-                            });
-                          });
+                                    );
+                                  }
+                                });
+                              });
+                        }else if(_selectedPaymentMethod!.id == 1){
+                          PaymentHandler.handleDealOrder1(context, order: widget.order,
+                              parent: widget.partner,
+                              payment: _selectedPaymentMethod!,
+                              onSuccess: ()async{
+                                await Order.acceptDeal(
+                                  dealId: widget.order.id,
+                                  applicantId: widget.partner.id,
+                                  paymentMethod: _selectedPaymentMethod!.id,
+                                ).then((success) async {
+                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
+                                  if (success) {
+                                    if (context.mounted) {
+                                      _goToPostDealRecordsAfterPaymentSuccess();
+                                    }
+                                  } else {
+                                    if (!context.mounted) return;
+                                    Navigator.of(context).pop();
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
+                                      ),
+                                    );
+                                  }
+                                });
+                              });
+                        }else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
+                          // union
+                          final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod!.id == 7){
+                          // hk ALIPAY
+                          final payCxt = PaymentContext(strategy: AliPayHKStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod!.id == 8){
+                          final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod!.id == 9){
+                          final payCxt = PaymentContext(strategy: WechatFPayStrategy(PaymentBusinessType.mission), handler: DealHandler(order: widget.order, partner: widget.partner, method: _selectedPaymentMethod!));
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
                         }
 
                       },
@@ -767,7 +830,7 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
   Widget _buildPaymentMethodItem({

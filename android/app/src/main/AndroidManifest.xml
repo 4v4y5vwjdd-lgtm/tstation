@@ -48,11 +48,10 @@
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true"
         >
-
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleInstance"
+            android:launchMode="singleTask"
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
@@ -78,8 +77,7 @@
                 <data android:scheme="https" android:host="tstation.hk" android:pathPrefix="/app"/>
                 <data android:scheme="https" android:host="jbjhk.tstation.hk" android:pathPrefix="/app"/>
                 <!--<data android:scheme="https" android:host="jiebujie.cn" />
-                <data android:scheme="https" android:host="www.jiebujie.cn" />
-                <data android:scheme="https" android:host="deal5deal.com" android:pathPrefix="/member/news" />-->
+                <data android:scheme="https" android:host="www.jiebujie.cn" />-->
             </intent-filter>
 
             <intent-filter android:autoVerify="true">
@@ -103,19 +101,6 @@
             </intent-filter>
         </activity>
 
-        <!--銀聯商務支付 Alipay
-        <activity
-            android:name=".AlipayMiniProgramCallbackActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.jiebujie.app">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="qmfpppay" />
-            </intent-filter>
-        </activity>-->
        <!--銀聯商務支付AAR形式集成全民付移动支付-->
        <meta-data
            android:name="PPPaySDK"
@@ -151,5 +136,7 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@mipmap/ic_launcher" />
+
     </application>
+
 </manifest>

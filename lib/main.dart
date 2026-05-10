@@ -1,13 +1,13 @@
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'firebase_options.dart';
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-
 import 'package:app_links/app_links.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -40,6 +40,7 @@ import 'styles/scroll_behavior.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'utils/package.dart';
+import 'utils/server_clock.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 import 'widgets/simple_version_checker.dart';
@@ -47,12 +48,15 @@ import 'widgets/simple_version_checker.dart';
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+StreamSubscription<Uri>? _linkSubscription;
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  if (message.data['type'] == NotificationHandler.TYPE_CHAT_MESSAGE) {
-     PushNotificationService.showLocalNotification(message);
-     print('后台信息: ${message.data}');
+  final type = message.data['type'];
+  // NotificationHandler.handle(message.data);
+  if (type == NotificationHandler.TYPE_CHAT_MESSAGE) {
+    // PushNotificationService.showLocalNotification(message);
+    print('后台信息: ${message.data}');
   }
 }
 // 定义高优先级通道
@@ -63,62 +67,9 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
   importance: Importance.max, // 必须是 max 才能弹横幅
   playSound: true,
 );
+Uri? _initUri;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final startTime = DateTime.now().millisecondsSinceEpoch;
-
-
-  // 2. 初始化 Flutter Local Notifications
-  const AndroidInitializationSettings initializationSettingsAndroid =
-  AndroidInitializationSettings('@mipmap/ic_launcher');
-
-  const InitializationSettings initializationSettings = InitializationSettings(
-    android: initializationSettingsAndroid,
-    iOS: DarwinInitializationSettings(), // iOS 初始化
-  );
-
-  await flutterLocalNotificationsPlugin.initialize(
-    initializationSettings,
-    onDidReceiveNotificationResponse: (NotificationResponse response) {
-      if(response.payload != null){
-        try{
-          final Map<String, dynamic> data = jsonDecode(response.payload!);
-          NotificationHandler.handle(data);
-        }catch(e){
-          _getIt.get<Logger>().e(e.toString());
-        }
-      }
-    },
-  );
-
-  // 3. 在 Android 上创建通道（高版本必须手动创建）
-  final androidImplementation = flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-
-  await androidImplementation?.createNotificationChannel(channel);
-
-
-  // Initialize Firebase with auto-generated config
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
-  await FirebaseAppCheck.instance.activate();
-  await FirebaseAppCheck.instance.activate(
-    androidProvider: AndroidProvider.playIntegrity, // Android security
-    appleProvider: AppleProvider.appAttest, // iOS security
-  );
-
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  await PushNotificationService.initialize();
-
-  /// Init Google Map
-  /*final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
-  if (mapsImplementation is GoogleMapsFlutterAndroid) {
-    mapsImplementation.useAndroidViewSurface = true;
-    mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
-  }*/
-
 
   /// Singletons
   _getIt.registerLazySingleton<Logger>(()=>Logger(
@@ -128,20 +79,57 @@ Future<void> main() async {
     Logger(printer: PrettyPrinter(methodCount: 0, errorMethodCount: 0)),
     instanceName: 'msgLogger',
   );
-  // 初始化聊天状态
+// 初始化聊天状态
   _getIt.registerSingleton<ChatStatusService>(ChatStatusService());
   _getIt.registerSingleton<LocalStorage>(LocalStorage());
 
 
   final res = await Future.wait([
     User.fromLocal(lstorage: _getIt.get<LocalStorage>()),
-  /// Load .env
-   dotenv.load(fileName: '.env'),
+    /// Load .env
+    dotenv.load(fileName: '.env'),
   ]);
   _getIt.registerSingleton<User>(
-    res[0] as User
+      res[0] as User
   );
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
+  // await initDeepLinks(); // 等待初始化完成
+
+  final startTime = DateTime.now().millisecondsSinceEpoch;
+
+  // 2. 初始化 Flutter Local Notifications
+  if(!kIsWeb){
+
+
+    // 3. 在 Android 上创建通道（高版本必须手动创建）
+    final androidImplementation = flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+    await androidImplementation?.createNotificationChannel(channel);
+
+
+    // Initialize Firebase with auto-generated config
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+
+    await FirebaseAppCheck.instance.activate(
+      androidProvider: AndroidProvider.playIntegrity, // Android security
+      appleProvider: AppleProvider.appAttest, // iOS security
+    );
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    await PushNotificationService.initialize();
+  }
+
+  // /// Init Google Map
+  // final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
+  // if (mapsImplementation is GoogleMapsFlutterAndroid) {
+  //   mapsImplementation.useAndroidViewSurface = true;
+  //   mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
+  // }
+
+
+
 
   final results = await Future.wait([
     /// Get app main color from local
@@ -154,14 +142,7 @@ Future<void> main() async {
 
     GetIt.instance.get<LocalStorage>().read(key: 'lang'),
   ]);
-
-
-
-
-
-
   /// Get app locale from local
-
   final savedLang = results[1];
   Locale locale = localeFromLocal(savedLang) ??
       AppLocalization.defaultLocale.locale;
@@ -170,12 +151,27 @@ Future<void> main() async {
       locale: locale,
     ),
   );
-  WidgetsBinding.instance.addPostFrameCallback((_) {
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
     final endTime = DateTime.now().millisecondsSinceEpoch;
     debugPrint('启动耗时: ${endTime - startTime}ms');
   });
+
 }
 
+Future<void> initDeepLinks() async {
+  final _appLinks = AppLinks();
+  /*// 冷启动
+  try {
+     _initUri = await _appLinks.getInitialLink();
+  } catch (e) {
+    print('Failed to get initial uri: $e');
+  }*/
+
+  // Handle link when app is in warm state (front or background)
+  _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
+    handleDeepLink(uri);
+  });
+}
 class DealApp extends StatefulWidget {
   final Locale locale;
   const DealApp({
@@ -198,7 +194,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   bool initialized = false; // To avoid duplicate API call
   bool warmState = false; // App running in backgroud
   late AppLinks _appLinks;
-  StreamSubscription<Uri>? _linkSubscription;
+
   final NetworkStatusService _connectivity = NetworkStatusService.instance;
   TextTheme? _customTextTheme;
   void setLocale(Locale value) {
@@ -227,13 +223,13 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
         }),
 
 
-       updateLanguageLocale(),
+        updateLanguageLocale(),
 
 
-       fetchShortPages(),
+        fetchShortPages(),
 
         fetchPages(),
-            // 初始化用户
+        // 初始化用户
             () async {
           if (!mounted) return;
           await User.initialize(context);
@@ -325,7 +321,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
     // 设置最新版本号
     SimpleVersionChecker.setServerVersion(version: Global.settings['app_version']);
   }
-  
+
   // 获取长协议名称
   Future<void> fetchPages()async{
     final res = await Api().post(path: 'api/settings/getPages', payload: {
@@ -352,10 +348,12 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   // 加载部分短协议
   Future<void> fetchShortPages()async{
     final res = await Api().post(path: '/api/settings/getMultiplePages', payload: {
-      'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules']
+      'remarks': ['Price Info', 'Deal Rules', 'Mystery Rules', 'Service Rules', 'Home Announcement',]
     });
     if(res?.success ?? false){
-      _processShortPages(res!.data!['pages']);
+      final data = res!.data!;
+      ServerClock.syncFromIso(data['server_time']?.toString());
+      _processShortPages(data['pages'] as List);
     }
   }
 
@@ -384,6 +382,8 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           PageComponent.title: Translation.fromFieldName('page', pageData),
           PageComponent.details: Translation.fromFieldName('details', pageData),
         };
+      } else if (remark == 'Home Announcement') {
+        Global.settings['home_announcement'] = Translation.fromFieldName('details', pageData);
       }
     }
   }
@@ -392,19 +392,40 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
   /// Initialization for Deep Linking
   Future<void> initDeepLinks() async {
     _appLinks = AppLinks();
+    /*// 冷启动
+    try {
+      final initialUri = await _appLinks.getInitialLink();
+      if (initialUri != null) {
+        // 延迟到 Widget 树挂载完成再处理
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          handleDeepLink(initialUri);
+        });
+      }
+    } catch (e) {
+      print('Failed to get initial uri: $e');
+    }*/
 
     // Handle link when app is in warm state (front or background)
     _linkSubscription = _appLinks.uriLinkStream.listen((uri) async {
-      handleDeepLink(uri);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        handleDeepLink(uri);
+      });
     });
   }
 
   @override
   void initState() {
+    NotificationHandler.clearBadge();
     _connectivity.initialize();
     _connectivity.networkStream.listen(null);
     initDeepLinks();
     WidgetsBinding.instance.addObserver(this);
+    /*WidgetsBinding.instance.addPostFrameCallback((_)async {
+      if (_initUri != null) {
+        handleDeepLink(_initUri!);
+        _initUri = null; // 避免重复处理
+      }
+    });*/
     super.initState();
   }
 
@@ -470,6 +491,9 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
             done: const DealAppLayout(index: 0),
           ),
           scrollBehavior: const CustomScrollBehavior(),
+          routes: {
+            '/profile': (context) => const DealAppLayout(index: 4,),
+          },
         ),
       ),
     );

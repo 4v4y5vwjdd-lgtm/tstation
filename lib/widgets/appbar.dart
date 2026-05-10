@@ -9,7 +9,7 @@ import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
-import '../models/deal_notification.dart';
+import '../models/app_notification.dart';
 import '../models/optional.dart';
 import '../models/search_query.dart';
 import '../screens/search/enums/sorting_option.dart';
@@ -17,6 +17,7 @@ import '../screens/search/search_result_screen.dart';
 import '../screens/settings/setting_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
+import '../styles/material_icon_assets.dart';
 import '../utils/deal.dart';
 
 import 'keyword_box.dart';
@@ -26,11 +27,29 @@ import 'preset_address/preset_address_selection_screen.dart';
 
 /// TODO: refactor
 AppBar buildAppBar(
-  int index,
-  List<PopupMenuEntry<dynamic>> popupMenuItems,
-  Map<String, dynamic> currentCountry, {
-  int? lastIndex,
-}) {
+    int index,
+    List<PopupMenuEntry<dynamic>> popupMenuItems,
+    Map<String, dynamic> currentCountry, {
+      int? lastIndex,
+    }) {
+  final ctx = navigatorKey.currentContext!;
+  if (index == 1 && lastIndex == null) {
+    return AppBar(
+      backgroundColor: AppColor.primary,
+      titleSpacing: 0,
+      automaticallyImplyLeading: false,
+      title: Text(
+        L10n.of(ctx)!.platformGuide,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+        ),
+      ),
+      centerTitle: true,
+      elevation: 2,
+    );
+  }
+
   Map<int, AppBar> appbar = {
     0: AppBar(
       elevation: 2,
@@ -63,7 +82,7 @@ AppBar buildAppBar(
                     MaterialPageRoute(
                       builder: (context) => const DealAppLayout(index: 0),
                     ),
-                    (route) => false,
+                        (route) => false,
                   );
                 },
               ),
@@ -115,16 +134,11 @@ AppBar buildAppBar(
                   );
                   return SearchResultScreen(
                     query: query,
-                    onFilter: () {
-                      Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
-                        MaterialPageRoute(
-                          builder: (context) => DealAppLayout(
-                            index: 1,
-                            lastIndex: 0,
-                            keyword: value,
-                          ),
-                        ),
-                        (route) => false,
+                    onFilter: (type) {
+                      replaceWithHomeAndOpenSearch(
+                        navigatorKey.currentContext!,
+                        keyword: value,
+                        type: type,
                       );
                     },
                   );
@@ -137,20 +151,26 @@ AppBar buildAppBar(
       actions: [
         index == 4
             ? IconButton(
-                icon: Icon(
-                  Icons.settings,
-                  color: AppColor.primary,
-                ),
-                onPressed: () => Navigator.of(navigatorKey.currentContext!).push(
-                  MaterialPageRoute(
-                    builder: (context) => const SettingScreen(),
-                  ),
-                ),
-              )
+          icon: ColorFiltered(
+            colorFilter:
+            ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+            child: Image.asset(
+              MaterialIconAssets.settingsMenu,
+              width: 24,
+              height: 24,
+              fit: BoxFit.contain,
+            ),
+          ),
+          onPressed: () => Navigator.of(navigatorKey.currentContext!).push(
+            MaterialPageRoute(
+              builder: (context) => const SettingScreen(),
+            ),
+          ),
+        )
             : PopupMenu(
-                iconColor: AppColor.primary,
-                items: popupMenuItems,
-              ),
+          iconColor: AppColor.primary,
+          items: popupMenuItems,
+        ),
       ],
     ),
     1: AppBar(
@@ -177,13 +197,13 @@ AppBar buildAppBar(
                 transitionDuration: Duration.zero,
                 reverseTransitionDuration: Duration.zero,
               ),
-              (route) => false,
+                  (route) => false,
             );
           }
         },
       ),
       title: Text(
-        L10n.of(navigatorKey.currentContext!)!.searchDeal,
+        L10n.of(navigatorKey.currentContext!)!.search,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 18,
@@ -197,14 +217,14 @@ AppBar buildAppBar(
       actions: [
         TextButton(
           onPressed: () async {
-            await DealNotification.read().then((value) {
+            await AppNotification.readAll().then((value) {
               Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
                 PageRouteBuilder(
                   pageBuilder: (context, animation, secondaryAnimation) => const DealAppLayout(index: 3),
                   transitionDuration: Duration.zero,
                   reverseTransitionDuration: Duration.zero,
                 ),
-                (route) => false,
+                    (route) => false,
               );
             });
           },

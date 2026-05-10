@@ -20,6 +20,12 @@ int calculateAge(DateTime birthDate) {
   }
   return age;
 }
+String getAgeRangeString(int age, BuildContext context) {
+  if (age >= 65) return '65${L10n.of(context)!.age}+';
+  int start = (age ~/ 5) * 5;
+  int end = start + 4;
+  return '$start-$end${L10n.of(context)!.age}';
+}
 
 String capitalize(String input) {
   if (input.isEmpty) return input;
@@ -41,9 +47,9 @@ String priceFormat({
   if (locale == SupportedLocale.en) {
     if (price >= 10000) {
       int k = price ~/ 1000;
-      return '${L10n.of(context)!.around}\$$k${L10n.of(context)!.k}';
+      return '${L10n.of(context)!.around}${getCurrencySymbol()}$k${L10n.of(context)!.k}';
     } else {
-      return '\$${currency.format(price)}';
+      return '${getCurrencySymbol()}${currency.format(price)}';
     }
   } else {
     if (price >= 10000) {
@@ -69,17 +75,11 @@ String? localTimezone(DateTime? time) {
 
 /// Make it so that the `timeago` package can correctly recognize the current timestamp as a UTC time
 DateTime toUtc(String time) {
-  // DateTime dateTime = DateTime.parse(time);
-  //
-  // DateTime utcDateTime = DateTime.utc(
-  //   dateTime.year,
-  //   dateTime.month,
-  //   dateTime.day,
-  //   dateTime.hour,
-  //   dateTime.minute,
-  //   dateTime.second,
-  // );
-  // return utcDateTime;
+  return toLocale(time);
+}
+
+DateTime? tryToUtc(String? time){
+  if(time == null) return null;
   return toLocale(time);
 }
 
@@ -143,6 +143,26 @@ Locale? localeFromLocal(String? lang) {
   }
 }
 
+/// 與 deal_hkweb `appintro/{tab?}/{lang?}` 約定一致：`en`、`zh`、`zh-Hant`
+String webAppIntroLangCode(Locale locale) {
+  if (locale.languageCode == 'en') return 'en';
+  if (locale.languageCode == 'zh') {
+    if (locale.countryCode == 'HK') return 'zh-Hant';
+    return 'zh';
+  }
+  return 'zh-Hant';
+}
+
+/// 將 API 回傳的 `/appintro` 基底 URL 加上語種路徑段（如 `/appintro/zh-Hant`）
+String appendAppIntroWebLang(String baseUrl, String langCode) {
+  final u = Uri.parse(baseUrl);
+  var path = u.path;
+  if (path.endsWith('/')) {
+    path = path.substring(0, path.length - 1);
+  }
+  return u.replace(path: '$path/$langCode').toString();
+}
+
 String countEstimate(int? count) {
   if (count == null) return '';
   int k = count ~/ 1000;
@@ -197,4 +217,27 @@ String formatPrice(num price){
 String formatPrice2({required num price}){
   final currencySymbol = dotenv.env['CURRENCY_SYMBOL'] ?? '';
   return '$currencySymbol${currency.format(price)}';
+}
+
+
+String getCurrencySymbol() => dotenv.env['CURRENCY_SYMBOL']!;
+
+/// 将分钟转化为小时
+String formatDuration(BuildContext context, int totalMinutes){
+  final l10n = L10n.of(context)!;
+  if (totalMinutes < 60) {
+    // 小于 60 分钟，直接返回分钟
+    return l10n.durationMinutes(totalMinutes);
+  } else {
+    // 大于等于 60 分钟，转换为小时
+    double hours = totalMinutes / 60.0;
+
+    // 如果是整数（如 120min -> 2.0），去掉小数点
+    String formattedHour = hours % 1 == 0
+        ? hours.toInt().toString()
+        : hours.toStringAsFixed(1); // 保留一位小数
+
+    final hoursNum = num.tryParse(formattedHour) ?? 1;
+    return l10n.durationHours(hoursNum);
+  }
 }

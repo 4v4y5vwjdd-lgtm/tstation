@@ -9,6 +9,7 @@ import 'package:logger/logger.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../l10n/l10n.dart';
+import '../../../../styles/color.dart';
 import '../../../../utils/fileio.dart';
 
 import '../../../../utils/misc.dart';
@@ -29,6 +30,7 @@ class PhotoFormField extends StatefulWidget {
     this.onLoaded,
     this.thumbnails,
     this.keyboardController,
+    this.autoValidateMode
   });
 
   final double? boxWidth;
@@ -41,6 +43,7 @@ class PhotoFormField extends StatefulWidget {
   final void Function(List<File>? images)? onSaved;
   final void Function(bool isLoading)? onLoaded;
   final KeyboardDetectionController? keyboardController;
+  final AutovalidateMode? autoValidateMode;
 
   @override
   State<PhotoFormField> createState() => _PhotoFormFieldState();
@@ -52,69 +55,141 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   bool isLoading = true;
 
   void _openPicker(FormFieldState<List<File>> state) async {
-    final List<XFile>? pickedFiles;
-    if(widget.capacity - _selectedImages.length == 1){
-      final XFile? file = await _picker.pickImage(
-          source: ImageSource.gallery,
-          maxWidth: 1080,    // 强制缩放，触发系统重绘图片
-          maxHeight: 1080,); // 避免超大图撑爆 GPU 内存;
-      pickedFiles = file != null ? [file] : null;
-    }else{
-      pickedFiles = await _picker.pickMultiImage(
-        limit: widget.capacity - _selectedImages.length,
-        maxWidth: 1920,
-        maxHeight: 1920,
-        imageQuality: 90,
-      );
-    }
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickFromCamera(state);
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child:  Text(
+                    L10n.of(context)!.camera,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickFromGallery(state);
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child:  Text(
+                    L10n.of(context)!.gallery,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16),
+                  ),
+                ),
+              ),
+              Container(height: 8, color: Colors.white),
 
-    if (pickedFiles == null || pickedFiles.isEmpty) {
-      // 用户取消了选择
-      return;
-    }
-    if (_selectedImages.length + pickedFiles.length > widget.capacity) {
-      // 处理超过最大容量的情况
-      // 可以选择提示用户或只添加允许数量的图片
-      int remainingCapacity = widget.capacity - _selectedImages.length;
-      final List<XFile> filesToProcess = pickedFiles.take(remainingCapacity).toList();
-      for (final pickedFile in filesToProcess) {
-        await _processAndAddImage(pickedFile);
-      }
-    } else {
-      for (final XFile pickedFile in pickedFiles) {
-        await _processAndAddImage(pickedFile);
-      }
-    }
-    setState(() {
-      widget.onChanged?.call(_selectedImages);
-      state.didChange(_selectedImages);
-    });
+              InkWell(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child:  Text(
+                    L10n.of(context)!.cancel,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16, color: AppColor.primary),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
-  Future<void> _processAndAddImage(XFile pickedFile) async {
+  Future<void> _pickFromGallery(FormFieldState<List<File>> state) async{
+    final int remaining = widget.capacity - _selectedImages.length;
+    if (remaining <= 0) return;
+    List<XFile> filesToProcess = [];
+    if (remaining == 1) {
+      // 单选模式
+      final XFile? file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 85,
+      );
+      if (file != null) filesToProcess.add(file);
+    } else {
+      // 多选模式
+      final List<XFile> pickedFiles = await _picker.pickMultiImage(
+        limit: remaining,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 85,
+      );
+      if (pickedFiles.length > remaining) {
+        filesToProcess = pickedFiles.sublist(0, remaining);
+        // 可选：提示用户
+        // AppToast.alert(/*L10n.of(context)!.photoLimitTip(widget.capacity)*/);
+      } else {
+        filesToProcess = pickedFiles;
+      }
+    }
+    for (var file in filesToProcess) {
+      await _handleImage(file, state);
+
+    }
+  }
+
+  /// 拍照选择
+  Future<void> _pickFromCamera(FormFieldState<List<File>> state) async {
+    final XFile? photo = await _picker.pickImage(
+      source: ImageSource.camera,
+      maxWidth: 1920,
+      maxHeight: 1920,
+      imageQuality: 85,
+    );
+    if (photo != null) {
+      await _handleImage(photo, state);
+    }
+  }
+  /// 统一处理图片：大小检查、保存到临时目录
+  Future<void> _handleImage(XFile pickedFile, FormFieldState<List<File>> state) async {
     try {
-      // 1. 获取临时目录
-      Directory tempDir = await getTemporaryDirectory();
-      String filename = '${DateTime.now().millisecondsSinceEpoch}';
-      String extension = path.extension(pickedFile.path).replaceFirst('.', '');
-      if (extension.isEmpty) extension = 'jpg'; // 兜底方案
+      // 1. 检查大小 (5MB)
+      final int fileSize = await pickedFile.length();
+      const int maxSizeBytes = 5 * 1024 * 1024;
 
-      File imageCopied = File('${tempDir.path}/$filename.$extension');
-
-      // 2. 改用异步读取 (非常重要！防止读取云端图片或大图时崩掉)
-      final bytes = await pickedFile.readAsBytes();
-      await imageCopied.writeAsBytes(bytes);
+      if (fileSize > maxSizeBytes) {
+        if (mounted) {
+          AppToast.alert(L10n.of(context)!.fileTooLarge(5));
+        }
+        return;
+      }
 
       // 3. 处理旋转
-      // File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-      File finalImg = File(imageCopied.path);
+      File image = await FlutterExifRotation.rotateAndSaveImage(path: pickedFile.path);
+      Directory tempDir = await getTemporaryDirectory();
+      String filename = '${DateTime.now().millisecondsSinceEpoch}_${path.basename(pickedFile.path)}';
+      final outputPath = '${tempDir.path}/$filename';
+      final finalImg = File(outputPath);
+      await finalImg.writeAsBytes(await image.readAsBytes());
 
-      // 4. 立即更新状态，让用户看到“一张张加载中”的效果
+      await image.delete();
       setState(() {
         _selectedImages.add(finalImg);
+        state.didChange(_selectedImages);
+        widget.onChanged?.call(_selectedImages);
       });
     } catch (e) {
-      GetIt.instance.get<Logger>().d("图片处理失败: $e");
+      GetIt.instance.get<Logger>().e('图片处理失败: $e');
     }
   }
 
@@ -152,72 +227,99 @@ class _PhotoFormFieldState extends State<PhotoFormField> {
   @override
   Widget build(BuildContext context) {
     return FormField(
+      initialValue: _selectedImages,
+      autovalidateMode: widget.autoValidateMode,
       validator: widget.validator,
       onSaved: widget.onSaved,
       builder: (FormFieldState<List<File>> state) {
-        return SizedBox(
-          height: widget.boxHeight,
-          child: !isLoading
-              ? ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (var image in _selectedImages)
-                      Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: PhotoSelectionDisplay(
-                          width: widget.boxWidth,
-                          height: widget.boxHeight,
-                          image: image,
-                          thumbnail: _selectedImages.indexOf(image) >= thumbnails!.length
-                              ? null
-                              : thumbnails?[_selectedImages.indexOf(image)],
-                          onRemoved: (image) => setState(() {
-                            int index = _selectedImages.indexOf(image);
-                            _selectedImages.remove(image);
-                            if (thumbnails?.isNotEmpty ?? false) {
-                              thumbnails?.removeAt(index);
-                            }
+        return InputDecorator(
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Colors.transparent),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: AppColor.secondary),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Colors.red),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Colors.red),
+              ),
+              errorText: state.errorText,
+              contentPadding: const EdgeInsets.only(top: 8),
+            ),
+          child:  SizedBox(
+            height: widget.boxHeight,
+            child: !isLoading
+                ? ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (var image in _selectedImages)
+                  Padding(
+                    padding: const EdgeInsets.all(2.0),
+                    child: PhotoSelectionDisplay(
+                      width: widget.boxWidth,
+                      height: widget.boxHeight,
+                      image: image,
+                      thumbnail: _selectedImages.indexOf(image) >= thumbnails!.length
+                          ? null
+                          : thumbnails?[_selectedImages.indexOf(image)],
+                      onRemoved: (image) => setState(() {
+                        int index = _selectedImages.indexOf(image);
+                        _selectedImages.remove(image);
+                        if (thumbnails?.isNotEmpty ?? false) {
+                          thumbnails?.removeAt(index);
+                        }
 
-                            widget.onChanged?.call(_selectedImages);
-                            state.didChange(_selectedImages);
-                          }),
+                        widget.onChanged?.call(_selectedImages);
+                        state.didChange(_selectedImages);
+                      }),
+                    ),
+                  ),
+                if (_selectedImages.length < widget.capacity)
+                  Padding(
+                    padding: const EdgeInsets.all(2.0),
+                    child: Container(
+                      width: widget.boxWidth,
+                      height: widget.boxHeight,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.rectangle,
+                        border: Border.all(
+                          color: Colors.grey,
+                          width: 1.0,
                         ),
+                        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                       ),
-                    if (_selectedImages.length < widget.capacity)
-                      Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: Container(
-                          width: widget.boxWidth,
-                          height: widget.boxHeight,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.rectangle,
-                            border: Border.all(
-                              color: Colors.grey,
-                              width: 1.0,
-                            ),
-                            borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                          ),
-                          child: IconButton(
-                            icon: const Icon(Icons.add),
-                            onPressed: () async {
-                              // Fix IOS keyboard not closed when opened picker
-                              if (widget.keyboardController?.state != KeyboardState.hidden) {
-                                closeKeyboard();
-                                await Future.delayed(const Duration(milliseconds: 200), () {
-                                  _openPicker(state);
-                                });
-                              } else {
-                                _openPicker(state);
-                              }
-                            },
-                          ),
-                        ),
-                      )
-                  ],
-                )
-              : const Center(
-                  child: CircularProgressIndicator(),
-                ),
+                      child: IconButton(
+                        icon: const Icon(Icons.add),
+                        onPressed: () async {
+                          // Fix IOS keyboard not closed when opened picker
+                          if (widget.keyboardController?.state != KeyboardState.hidden) {
+                            closeKeyboard();
+                            await Future.delayed(const Duration(milliseconds: 200), () {
+                              _openPicker(state);
+                            });
+                          } else {
+                            _openPicker(state);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            )
+                : const Center(
+              child: CircularProgressIndicator(),
+            ),
+          ),
         );
       },
     );

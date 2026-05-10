@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:requests/requests.dart';
 
-Future<File> networkImageToTempFile(String file, String fileName) async {
+import 'common.dart';
+
+/*Future<File> networkImageToTempFile(String file, String fileName) async {
   final tempDir = await getTemporaryDirectory();
   final tempPath = '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch.toString()}$fileName';
   if (!File(tempPath).existsSync()) {
@@ -13,4 +16,33 @@ Future<File> networkImageToTempFile(String file, String fileName) async {
     return tempFile;
   }
   return File(tempPath);
+}*/
+Future<File> networkImageToTempFile(
+    String url,
+    String fileName,
+    ) async {
+  final tempDir = await getTemporaryDirectory();
+  final tempPath =
+      '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}$fileName';
+
+  final file = File(tempPath);
+
+  if (!await file.exists()) {
+    final response = await Requests.get(
+      url,
+      headers: getImageHeaders(),
+    );
+    if (response.statusCode != 200) {
+      throw Exception(
+          'Image download failed: ${response.statusCode}');
+    }
+
+    await file.writeAsBytes(response.bodyBytes);
+  }
+
+  return file;
+}
+Future<String> fileToBase64(File file) async {
+  final bytes = await file.readAsBytes();
+  return base64Encode(bytes);
 }

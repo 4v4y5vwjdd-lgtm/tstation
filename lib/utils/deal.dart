@@ -16,11 +16,9 @@ import '../models/payment.dart';
 import '../models/review.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
-import '../screens/authentication/authentication_screen.dart';
 import '../screens/order/order_screen.dart';
 import '../screens/user_profile/deal_record/application_selection/application_selection_screen.dart';
-import '../screens/user_profile/deal_record/post_deal_records_screen.dart';
-import '../screens/user_profile/deal_record/reply_screen.dart';
+import '../screens/jury/jury_dispute_entry.dart';
 import '../screens/user_profile/deal_record/review_screen.dart';
 import '../screens/user_profile/deal_record/static_records/cancelled_deal_screen.dart';
 import '../screens/user_profile/deal_record/static_records/closed_deal_screen.dart';
@@ -30,6 +28,7 @@ import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../styles/color.dart';
 import '../widgets/screen/view_order_screen.dart';
 
+import 'action_guard_mixin.dart';
 import 'dialog.dart';
 
 /// Get corresponding page according to the deal's status
@@ -116,14 +115,17 @@ Future<Widget> pagePresetByStatus({
           ),
         ),
         floatingButtonColor: AppColor.secondary,
-        floatingButtonAction: () {
-          Navigator.of(context).push(
+        floatingButtonAction: () async {
+          final r = await Navigator.of(context).push<int>(
             MaterialPageRoute(
               builder: (context) => OrderScreen(
                 order: order,
               ),
             ),
           );
+          if (context.mounted && r != null) {
+            Navigator.of(context).pop(r);
+          }
         },
         secondaryButtonText: Text(
           L10n.of(context)!.publish,
@@ -135,19 +137,15 @@ Future<Widget> pagePresetByStatus({
         secondaryButtonColor: AppColor.primary,
         secondaryButtonAction: !(order.verify == VerifyStatus.checking || order.verify == VerifyStatus.warning)
             ? () async {
-                await Order.publishDeal(
-                  context,
-                  id: order.id,
-                  fromCreate: false,
-                );
-                if (context.mounted) {
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                    ),
-                  );
-                }
-              }
+          await Order.publishDeal(
+            context,
+            id: order.id,
+            fromCreate: false,
+          );
+          if (context.mounted) {
+            Navigator.of(context).pop(1);
+          }
+        }
             : null,
       );
     case 12:
@@ -157,75 +155,78 @@ Future<Widget> pagePresetByStatus({
         floatingButtonText: applied
             ? null
             : Text(
-                L10n.of(context)!.editDeal,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                ),
-              ),
+          L10n.of(context)!.editDeal,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+          ),
+        ),
         floatingButtonColor: applied ? null : AppColor.paragraph,
         floatingButtonAction: applied
             ? null
             : () async {
-                await Order.getDealById(context: context, ids: order.id).then((deal) {
-                  if ((deal as Order).applicantsId != null && deal.applicantsId!.isNotEmpty) {
-                    genericDialog(
-                      context: context,
-                      title: L10n.of(context)!.cantEdit,
-                      msg: L10n.of(context)!.userApplying,
-                      buttonText: L10n.of(context)!.checkNow,
-                      onDismissed: () async {
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
-                            builder: (context) => ApplicationSelectionScreen(
-                              order: deal,
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  } else {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => OrderScreen(
-                          order: deal,
-                        ),
+          await Order.getDealById(context: context, ids: order.id).then((deal) async {
+            if ((deal as Order).applicantsId != null && deal.applicantsId!.isNotEmpty) {
+              genericDialog(
+                context: context,
+                title: L10n.of(context)!.cantEdit,
+                msg: L10n.of(context)!.userApplying,
+                buttonText: L10n.of(context)!.checkNow,
+                onDismissed: () async {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => ApplicationSelectionScreen(
+                        order: deal,
                       ),
-                    );
-                  }
-                });
-              },
+                    ),
+                  );
+                },
+              );
+            } else {
+              final r = await Navigator.of(context).push<int>(
+                MaterialPageRoute(
+                  builder: (context) => OrderScreen(
+                    order: deal,
+                  ),
+                ),
+              );
+              if (context.mounted && r != null) {
+                Navigator.of(context).pop(r);
+              }
+            }
+          });
+        },
         secondaryButtonText: applied
             ? Text(
-                L10n.of(context)!.application(order.applicantsId?.length ?? 0),
-                style: const TextStyle(color: Colors.white, fontSize: 14),
-              )
+          L10n.of(context)!.application(order.applicantsId?.length ?? 0),
+          style: const TextStyle(color: Colors.white, fontSize: 14),
+        )
             : Text(
-                L10n.of(context)!.extraFee,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                ),
-              ),
+          L10n.of(context)!.extraFee,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+          ),
+        ),
         secondaryButtonAction: applied
             ? () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => ApplicationSelectionScreen(
-                      order: order,
-                    ),
-                  ),
-                );
-              }
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ApplicationSelectionScreen(
+                order: order,
+              ),
+            ),
+          );
+        }
             : () {
-                // Apply page bottom modal
-                showPriceUpdateModal(
-                  context: context,
-                  order: order,
-                  originalPrice: order.price,
-                  formKey: GlobalKey<FormState>(),
-                );
-              },
+          // Apply page bottom modal
+          showPriceUpdateModal(
+            context: context,
+            order: order,
+            originalPrice: order.price,
+            formKey: GlobalKey<FormState>(),
+          );
+        },
         secondaryButtonColor: applied ? AppColor.secondary : AppColor.primary,
       );
     case 14:
@@ -255,7 +256,7 @@ Future<Widget> pagePresetByStatus({
     case 16:
       Partner partner = order.finalApplicant!;
       NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
-      return ReplyScreen(
+      return JuryDisputeEntry.buildDealReplyOrJuryProgress(
         order: order,
         partner: partner,
         payment: order.payment,
@@ -394,7 +395,7 @@ Future<Widget> pagePresetByStatus({
       if (context.mounted) {
         context.loaderOverlay.hide();
       }
-      return ReplyScreen(
+      return JuryDisputeEntry.buildDealReplyOrJuryProgress(
         order: order,
         partner: order.owner!,
         payment: order.payment,
@@ -425,43 +426,37 @@ Future<Widget> pagePresetByStatus({
         reportable: true,
         floatingButtonText: apply
             ? Text(
-                L10n.of(context)!.applied,
-                style: TextStyle(
-                  color: AppColor.paragraph.withOpacity(0.7),
-                  fontSize: 14,
-                ),
-              )
+          L10n.of(context)!.applied,
+          style: TextStyle(
+            color: AppColor.paragraph.withOpacity(0.7),
+            fontSize: 14,
+          ),
+        )
             : cancelledDeal
-                ? Text(
-                    L10n.of(context)!.cannotApply,
-                    style: TextStyle(
-                      color: AppColor.paragraph.withOpacity(0.7),
-                      fontSize: 14,
-                    ),
-                  )
-                : Text(
-                    L10n.of(context)!.apply,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
+            ? Text(
+          L10n.of(context)!.cannotApply,
+          style: TextStyle(
+            color: AppColor.paragraph.withOpacity(0.7),
+            fontSize: 14,
+          ),
+        )
+            : Text(
+          L10n.of(context)!.apply,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+          ),
+        ),
         floatingButtonAction: apply || cancelledDeal
             ? null
             : () async {
-                if (!user.isLoggedIn) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const AuthenticationScreen(),
-                    ),
-                  );
-                  return;
-                }
-                applyConfirmationDialog(
-                  context: context,
-                  order: order,
-                );
-              },
+          await runGuardedApply(context, () async {
+            applyConfirmationDialog(
+              context: context,
+              order: order,
+            );
+          });
+        },
         btnDescription: cancelledDeal ? '*${L10n.of(context)!.cannotApplyTip}' : null,
       );
   }

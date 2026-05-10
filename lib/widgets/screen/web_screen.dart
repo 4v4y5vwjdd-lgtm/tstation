@@ -1,18 +1,173 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
+
 import '../../l10n/l10n.dart';
-import '../../screens/authentication/register_pwd_screen.dart';
-import '../../services/api.dart';
-import '../../utils/toast.dart';
+import '../../models/user.dart';
+import '../../screens/authentication/authentication_screen.dart';
+import '../../utils/file_pick_util.dart';
+import '../../utils/image_picker_util.dart';
+import '../../utils/share_util.dart';
 import '../navigation.dart';
+import 'jbj_webview.dart';
 
 final _logger = GetIt.instance.get<Logger>();
+
+/// App 內嵌介紹頁「去註冊」：與 H5 約定路徑，由 [WebScreen] 攔截後進原生頁（見 [NavigationDelegate]）。
+///
+/// [path] 使用 `endsWith` 以兼容站點子目錄、尾隨 `/`。
+bool isAppIntroRegisterNavigationUrl(String url) {
+  try {
+    final u = Uri.parse(url);
+    if (u.scheme == 'https' || u.scheme == 'http') {
+      var p = u.path;
+      if (p.endsWith('/') && p.length > 1) {
+        p = p.substring(0, p.length - 1);
+      }
+      return p.endsWith('/app/intro-register');
+    }
+    if (u.scheme == 'jbjhk') {
+      var combined = '/${u.host}${u.path}';
+      if (combined.endsWith('/') && combined.length > 1) {
+        combined = combined.substring(0, combined.length - 1);
+      }
+      return combined.endsWith('/app/intro-register');
+    }
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+WebViewController createAppIntroWebViewController(
+    BuildContext context,
+    String approvalUrl, {
+      void Function(String url)? onPageFinished,
+    })  {
+  final customUa =  webViewUserAgentWithJbjAppSuffix();
+  final controller = WebViewController()
+    ..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..setUserAgent(customUa)
+    ..setNavigationDelegate(
+      NavigationDelegate(
+        onPageFinished: onPageFinished,
+        onNavigationRequest: (NavigationRequest request) async {
+          final url = request.url;
+          _logger.d(url);
+
+          if (isAppIntroRegisterNavigationUrl(url)) {
+            final user = GetIt.instance.get<User>();
+            if (context.mounted) {
+              if (user.isLoggedIn) {
+                await Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const DealAppLayout(index: 4),
+                  ),
+                      (route) => false,
+                );
+              } else {
+                await Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const AuthenticationScreen(),
+                  ),
+                      (route) => false,
+                );
+              }
+            }
+            return NavigationDecision.prevent;
+          }
+
+          if (url.startsWith('whatsapp://')) {
+            try {
+              final uri = Uri.parse(url);
+              await launchUrl(
+                uri,
+                mode: LaunchMode.externalNonBrowserApplication,
+              );
+              _logger.d('尝试唤起成功');
+            } catch (e) {
+              _logger.e('无法唤起 WhatsApp: $e');
+            }
+            return NavigationDecision.prevent;
+          }
+
+          return NavigationDecision.navigate;
+        },
+      ),
+    )
+    ..addJavaScriptChannel('FlutterShare', onMessageReceived: (JavaScriptMessage message) {
+      // 接收來自網頁的 JSON 字符串
+      _handleAppShare(context, message.message);
+    })
+    ..loadRequest(Uri.parse(approvalUrl));
+
+  if (Platform.isAndroid) {
+    final platform = controller.platform;
+    if (platform is AndroidWebViewController) {
+      platform.setOnPlatformPermissionRequest(
+              (PlatformWebViewPermissionRequest request) async {
+                final statuses = await [
+                  Permission.camera,
+                  Permission.photos, // 针对相册
+                ].request();
+                if (statuses[Permission.camera]!.isGranted || statuses[Permission.photos]!.isGranted) {
+                  request.grant();
+                } else {
+                  request.deny();
+                }
+          });
+      platform.setOnShowFileSelector((params) async {
+        final acceptTypes = params.acceptTypes.join(',').toLowerCase();
+        final maxUploadCount = 4;
+        int limit = params.mode == FileSelectorMode.openMultiple ? maxUploadCount : 1;
+        bool isMultiple = params.mode == FileSelectorMode.openMultiple;
+        List<String> finalPaths = [];
+        if (acceptTypes.contains('pdf')) {
+          finalPaths = await FilePickerUtil.pickFiles(
+            context,
+            allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+            allowMultiple: isMultiple,
+            maxCount: isMultiple ? maxUploadCount : 1,
+            maxSizeInMB: 5.0,
+          );
+        }else{
+          final List<File>? pickedFiles = await ImagePickerUtil.pickImage(
+              context,
+              capacity: limit
+          );
+          if (pickedFiles != null) {
+            finalPaths = pickedFiles.map((file) => file.path).toList();
+          }
+        }
+
+        if (finalPaths.isEmpty) return <String>[];
+        return finalPaths.map((path) => Uri.file(path).toString()).toList();
+      });
+    }
+  }
+
+  return controller;
+}
+void _handleAppShare(BuildContext context, String jsonString) {
+  try {
+    final Map<String, dynamic> data = jsonDecode(jsonString);
+    ShareUtil.shareRegister(context, json: data);
+  } catch (e) {
+    debugPrint('解析分享數據失敗: $e');
+  }
+}
+
 class WebScreen extends StatefulWidget {
-  final String approvalUrl; // 后端返回的链接
-  const WebScreen({super.key, required this.approvalUrl});
+  final String approvalUrl;
+  final String title;
+  const WebScreen({super.key, required this.approvalUrl, required this.title});
 
   @override
   State<WebScreen> createState() => _PayPalPaymentScreenState();
@@ -24,79 +179,85 @@ class _PayPalPaymentScreenState extends State<WebScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..loadRequest(Uri.parse(widget.approvalUrl));
+    _controller = createAppIntroWebViewController(context, widget.approvalUrl);
   }
+
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
+    if (controller == null) {
+      return const Scaffold(
+        body: SafeArea(child: Center(child: CircularProgressIndicator())),
+      );
+    }
+
     return PopScope(
       canPop: false,
-        onPopInvokedWithResult: (didPop, result) async{
-        if(didPop) return;
-        if (await _controller.canGoBack()) {
-          // 如果可以返回上一页，则执行网页后退
-          await _controller.goBack();
-          } else {
-          // 如果已经在网页首页，则退出当前 Flutter 页面回到 App
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        if (await controller.canGoBack()) {
+          await controller.goBack();
+        } else {
           if (context.mounted) {
-          Navigator.of(context).pop();
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => DealAppLayout(index: 4)),
+            );
           }
-          }
-        },
-        child: SafeArea(
-            child: Scaffold(
-              appBar: AppBar(
-                  backgroundColor: Colors.white,
-                  elevation: 0.0,
-
-                  /*leading: IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_ios,
-                      color: Colors.black,
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).pop();
+        }
+      },
+      child: SafeArea(
+        child: Scaffold(
+          appBar: PreferredSize(
+            preferredSize: const Size.fromHeight(40),
+            child: AppBar(
+              backgroundColor: Colors.black,
+              elevation: 0.0,
+              automaticallyImplyLeading: false,
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 10.0),
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (_) => DealAppLayout(index: 4),
+                        ),
+                      );
                     },
-                  ),*/
-                actions: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 10.0), // 距离右边缘的间距
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.of(context).pop();
-                      },
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.home, // 换成房子图标
-                            color: Colors.black,
-                            size: 24.0,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.home,
+                          color: Colors.white,
+                          size: 22.0,
+                        ),
+                        Text(
+                          L10n.of(context)!.timeTran,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.0,
                           ),
-                          Text(
-                            L10n.of(context)!.timeTran, // 图标下的文字
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 10.0, // 字体调小一点以适应 AppBar 高度
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-                centerTitle: true,
-                title: Text(
-                  L10n.of(context)!.cvCenter,
-                  style: const TextStyle(
-                    fontSize: 18.0,
-                    color: Colors.black,
                   ),
                 ),
+              ],
+              centerTitle: true,
+              title: Text(
+                widget.title,
+                style: const TextStyle(
+                  fontSize: 14.0,
+                  color: Colors.white,
+                ),
               ),
-      body: WebViewWidget(controller: _controller),
-    )));
+            ),
+          ),
+          body: WebViewWidget(controller: controller),
+        ),
+      ),
+    );
   }
 }

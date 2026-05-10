@@ -1,29 +1,29 @@
 
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-import 'package:path/path.dart';
-import 'package:permission_handler/permission_handler.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/applicant_type.dart';
+import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
-import '../../../main.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/partner.dart';
 import '../../../styles/color.dart';
+import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/colored_corner.dart';
 
-/// 盲盒订单通用卡片
+/// 订单列表卡片：**盲盒与普通服务共用**，数据均为 [MysteryOrder]，通过 [MysteryOrder.isMystery] 区分 UI
+/// （角标、人数/时长/形式等）。涉及「盲盒发单方支付前隐私」的逻辑必须同时判断 `isMystery`，避免误伤普通服务。
 class UniversalOrderDetailPage extends StatelessWidget {
   final MysteryOrder order;
   final bool isPublisher; // true, 表示用户是发布者,显示申请者的个人信息
   final List<Widget> actionButtons;
   final Function()? onTap;
   final String? statusName;
+
+  final Widget? bottomLeading;
+
+  final String? priceStatusLabel;
 
   const UniversalOrderDetailPage({
     super.key,
@@ -32,90 +32,145 @@ class UniversalOrderDetailPage extends StatelessWidget {
     required this.actionButtons,
     this.onTap,
     this.statusName,
+    this.bottomLeading,
+    this.priceStatusLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     final targetUser = isPublisher ? order.applicant : order.owner;
-    final userLabel = isPublisher ? L10n.of(context)!.dealer : L10n.of(context)!.doer;
+    /// 仅盲盒（`isMystery`）：发单方在「待买家支付」前不可见申请者文案、不可点进详情；普通服务不适用；申请方不变。
+    final blindBoxPublisherPendingPrivacy =
+        isPublisher &&
+            order.isMystery &&
+            order.orderStatus == MysteryOrderStatus.pending.id;
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: blindBoxPublisherPendingPrivacy ? null : onTap,
       child: ColoredCorner(
         // Minimize size to make it appears that it is not rendered
-          size: order.isMystery ? 45 : 0,
-          content: Text.rich(
-            TextSpan(
-              text: order.isMystery ? L10n.of(context)!.mystery : '',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
+        size: order.isMystery ? 45 : 0,
+        content: Text.rich(
+          TextSpan(
+            text: order.isMystery ? L10n.of(context)!.mystery : '',
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
           ),
-          color: AppColor.secondary,
-          child:Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 5,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+        ),
+        color: AppColor.secondary,
+        child:Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 5,
+                offset: const Offset(0, 2),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. 头部用户信息
-                  _buildUserInfoHeader(targetUser, userLabel),
-                  const SizedBox(height: 12),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. 头部用户信息
+              _buildUserInfoHeader(targetUser),
+              const SizedBox(height: 12),
 
-                  // 2. 盲盒关联信息
-                  _buildMysteryContext(context),
-                  const SizedBox(height: 12),
+              // 2. 盲盒关联信息
+              _buildMysteryContext(context),
+              const SizedBox(height: 12),
 
-                  // 3. 核心参数
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
-                      _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
-                      // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
-                      _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+              // 3. 核心参数
+              if(!order.isMystery)...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
+                    _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
+                    // _buildInfoItem('申请类型', ApplicantType.fromId(order.applicantType).getLocalizedLabel(context)),
+                    _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
 
-                  // 文本摘要区域
-                  _buildTextPreview(context),
-                  const SizedBox(height: 12),
+              // 文本摘要（仅盲盒发单方待支付时整段隐藏；普通服务始终按原样展示）
+              if (!blindBoxPublisherPendingPrivacy) ...[
+                _buildTextPreview(context),
+                const SizedBox(height: 12),
+              ],
 
-                  // 5. 底部价格与按钮
-                  Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text( L10n.of(context)!.price, style: TextStyle(fontSize: 10, color: Colors.grey)),
-                          Text(
-                            formatPrice2(price: order.price),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      Wrap(spacing: 8, children: actionButtons),
-                    ],
-                  )
-                ],
-              ),),
+              // 5. 底部价格与按钮
+              _buildBottomBar(context),
+            ],
+          ),),
       ),
+    );
+  }
+
+  Widget _priceStatusLabelText(String text) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 13,
+        color: AppColor.error,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+  }
+
+  Widget _buildBottomBar(BuildContext context) {
+    final usePublisherPendingBar = (priceStatusLabel ?? '').trim().isNotEmpty;
+
+    final priceCluster = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          L10n.of(context)!.price,
+          style: TextStyle(fontSize: 12, color: AppColor.primary),
+        ),
+        const SizedBox(width: 2),
+        Text(
+          formatPrice2(price: order.price),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColor.secondary,
+          ),
+        ),
+      ],
+    );
+
+    if (usePublisherPendingBar) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (bottomLeading != null) ...[
+            bottomLeading!,
+            const Spacer(),
+          ] else
+            const Spacer(),
+          _priceStatusLabelText(priceStatusLabel!.trim()),
+          const SizedBox(width: 8),
+          priceCluster,
+        ],
+      );
+    }
+
+    // 默認底欄：[按鈕][Spacer][價格]
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Wrap(spacing: 8, children: actionButtons),
+        const Spacer(),
+        priceCluster,
+      ],
     );
   }
 
@@ -150,7 +205,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${order.applicantContent}',
-                    style:  TextStyle(fontSize: 13, color: AppColor.paragraph),
+                    style:  TextStyle(fontSize: 14, color: AppColor.paragraph),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -169,7 +224,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                 Padding(
+                Padding(
                   padding: const EdgeInsets.only(top: 2.0),
                   child: Icon(Icons.warning_amber_rounded, size: 14, color: AppColor.secondary),
                 ),
@@ -177,7 +232,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${L10n.of(context)!.require}: ${order.applicantRequire}',
-                    style:  TextStyle(fontSize: 13, color: AppColor.secondary), // 用醒目颜色
+                    style:  TextStyle(fontSize: 14, color: AppColor.secondary), // 用醒目颜色
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -190,7 +245,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
   }
 
   // 构建用户信息头部
-  Widget _buildUserInfoHeader(Partner? user, String label) {
+  Widget _buildUserInfoHeader(Partner? user) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -200,22 +255,14 @@ class UniversalOrderDetailPage extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 16,
-              backgroundImage: NetworkImage(user?.avatar ?? ''),
+              backgroundImage: appNetworkImage(user?.avatar ?? ''),
               onBackgroundImageError: (_, __) {},
               backgroundColor: Colors.grey.shade200,
             ),
             const SizedBox(width: 8),
             Text(
               user?.username ?? 'Unknown',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-              decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
-                  borderRadius: BorderRadius.circular(3)),
-              child: Text(label, style: const TextStyle(fontSize: 9, color: Colors.grey)),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -277,7 +324,7 @@ class UniversalOrderDetailPage extends StatelessWidget {
             order.mysteryTitle??'', // 盲盒标题
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style:  TextStyle(fontSize: 13, color: AppColor.title),
+            style:  TextStyle(fontSize: 14, color: AppColor.title),
           ),
         ],
       ),
@@ -288,9 +335,9 @@ class UniversalOrderDetailPage extends StatelessWidget {
   Widget _buildInfoItem(String label, String value) {
     return Row(
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
         const SizedBox(width: 2),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       ],
     );
   }

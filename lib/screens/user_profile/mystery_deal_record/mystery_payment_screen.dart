@@ -1,19 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:get_it/get_it.dart';
 
-import 'package:info_popup/info_popup.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:photo_view/photo_view.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../enums/page_component.dart';
 import '../../../../enums/supported_locale.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
 import '../../../../styles/color.dart';
@@ -21,11 +15,17 @@ import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
-import '../../../enums/service_type.dart';
+import '../../../enums/mystery_order_status.dart';
 import '../../../models/mystery_order.dart';
+import '../../../utils/dialog.dart';
+import '../../../utils/payment/PaymentStrategy.dart';
+import '../../../utils/payment/alipay_hk_strategy.dart';
+import '../../../utils/payment/mystery_handler.dart';
+import '../../../utils/payment/payment_context.dart';
+import '../../../utils/payment/wechat_fpay_strategy.dart';
+import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';
-import '../widgets/mystery_deal_record.dart';
 import '../widgets/mystery_order_detail_card.dart';
 
 
@@ -48,7 +48,6 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   final GlobalKey<FormFieldState> _formFieldKey = GlobalKey();
   final ScrollController _scrollController = ScrollController();
-  late final InfoPopupController _controller;
   List<PaymentMethod> methods = [];
 
   @override
@@ -66,6 +65,18 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  /// 支付成功去「待确认」Tab：仅 pushReplacement 会留下底下的 DoMysteryScreen（仍为待支付 Tab），返回会回到待支付。
+  Future<void> _goToDoMysteryPendingAfterPayment() async {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => const DoMysteryScreen(tabIndex: 2),
+      ),
+    );
   }
 
   @override
@@ -92,7 +103,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
         ),
         centerTitle: true,
       ),
-      body: ScrollConfiguration(
+      body: SafeArea(child: ScrollConfiguration(
         behavior: DisableScrollGlow(),
         child: SingleChildScrollView(
           controller: _scrollController,
@@ -101,15 +112,20 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
             child: Column(
               children: [
                 LayoutBox(
-                  title: widget.order.isMystery ? L10n.of(context)!.mysteryDetail : L10n.of(context)!.serviceDetail,
+                    title: L10n.of(context)!.dealDetail,
+                    //  隐藏内容
                     child: MysteryOrderDetailCard(
-                       order: widget.order,
-                        showExtraDetails: !widget.order.isMystery,)),
+                      order: widget.order,
+                      isPublisher: false,
+                      counterparty: widget.partner,
+                      showContent: !widget.order.isMystery,
+                      showBackground: false,
+                    )),
                 const SizedBox(
                   height: 10,
                 ),
-               /* LayoutBox(
-                  title: '你选的发布者',
+                /* LayoutBox(
+                  title: '您选的发布者',
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12.0),
                     child: Row(
@@ -364,7 +380,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              widget.order.isMystery ?  L10n.of(context)!.mysteryFee :  L10n.of(context)!.serviceFee2,
+                              L10n.of(context)!.orderAmount,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColor.title,
@@ -383,57 +399,6 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                             ),
                           ],
                         ),
-                        /*               const SizedBox(
-                          height: 10,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.serviceFee,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.title,
-                              ),
-                            ),
-                            Text(
-                              '\$${(widget.order.price * int.parse(Global.settings['commission_percentage']) / 100).toStringAsFixed(2)}',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.paragraph,
-                              ),
-                              strutStyle: const StrutStyle(
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Divider(
-                          color: AppColor.title,
-                          height: 25,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(context)!.totalAmount,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.title,
-                              ),
-                            ),
-                            Text(
-                              '\$${widget.order.price.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColor.title,
-                              ),
-                              strutStyle: const StrutStyle(
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),*/
                         const SizedBox(
                           height: 20,
                         ),
@@ -713,18 +678,58 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
+                        final newOrder = await MysteryOrderApi.getOrderById(orderId: widget.order.id);
+                        if(newOrder.orderStatus == MysteryOrderStatus.withdraw.id){
+                          if(!context.mounted)return;
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.cancelApply);
+                          return;
+                        }
+                        if(newOrder.orderStatus == MysteryOrderStatus.executing.id){
+                          if(!context.mounted)return;
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
+                          return;
+                        }
+                        if(!context.mounted)return;
+                        final Map<String, dynamic> registerData = {
+                          'price': widget.order.price,
+                          'applicant_id': widget.order.owner!.id, // 收钱
+                          'mystery_id': widget.order.id,
+                          'user_id': widget.order.applicantId, // 付钱
+                        };
                         // TODO 接受订单,要先付款
                         if(_selectedPaymentMethod!.id == 3){
                           // paypal
                           PaymentHandler.handleMysteryOrder(context, order: widget.order,
-                              onSuccess: ()async{
-                                Navigator.of(context).pushReplacement(MaterialPageRoute(
-                                builder: (_) => DoMysteryScreen(
-                                      tabIndex: 2,
-                                    )));
-                          });
+                              payment: _selectedPaymentMethod!,
+                              onSuccess: _goToDoMysteryPendingAfterPayment);
+                        }else if(_selectedPaymentMethod?.id == 6){
+                          // payme
+                          PaymentHandler.handleMysteryOrder6(context, order: widget.order,
+                              payment: _selectedPaymentMethod!,
+                              onSuccess: _goToDoMysteryPendingAfterPayment);
                         }
+                        else if(_selectedPaymentMethod?.id == 1){
+                          // payme
+                          PaymentHandler.handleMysteryOrder1(context, order: widget.order,
+                              payment: _selectedPaymentMethod!,
+                              onSuccess: _goToDoMysteryPendingAfterPayment);
+                        }else if(_selectedPaymentMethod?.id == 7) {
+                          final payCxt = PaymentContext(
+                              strategy: AliPayHKStrategy(
+                                  PaymentBusinessType.mystery),
+                              handler: MysteryHandler());
 
+                          payCxt.pay(
+                              context, _selectedPaymentMethod!, registerData);
+                        }else if(_selectedPaymentMethod?.id == 9) {
+                          final payCxt = PaymentContext(
+                              strategy: WechatFPayStrategy(
+                                  PaymentBusinessType.mystery),
+                              handler: MysteryHandler());
+
+                          payCxt.pay(
+                              context, _selectedPaymentMethod!, registerData);
+                        }
                       },
                       label: Text(
                         L10n.of(context)!.confirmPayment,
@@ -739,7 +744,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
   Widget _buildPaymentMethodItem({
@@ -750,56 +755,56 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
     VoidCallback? onTap,
   }) {
     return Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-        decoration: BoxDecoration(
-          color: isAvailable ? const Color(0xFFF0F7FF) : const Color(0xFFF8F8F8),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF0070BA) : Colors.transparent,
-            width: 1.5,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          decoration: BoxDecoration(
+            color: isAvailable ? const Color(0xFFF0F7FF) : const Color(0xFFF8F8F8),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? const Color(0xFF0070BA) : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
+                ),
+                child: Image.asset(
+                  'assets/$iconPath',
+                  width: 20,
+                  height: 20,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: isAvailable ? Colors.black87 : Colors.black26,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
-              ),
-              child: Image.asset(
-                'assets/$iconPath',
-                width: 20,
-                height: 20,
-                fit: BoxFit.contain,
-              ),
-            ),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: isAvailable ? Colors.black87 : Colors.black26,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),);
+      ),);
   }
 }

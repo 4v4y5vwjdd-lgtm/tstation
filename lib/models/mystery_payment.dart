@@ -1,10 +1,7 @@
-import 'package:get_it/get_it.dart';
-import 'package:logger/logger.dart';
-
+import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../services/api.dart';
 import '../utils/misc.dart';
-import '../../../utils/toast.dart';
 import 'translation.dart';
 
 class MysteryPayment {
@@ -18,6 +15,7 @@ class MysteryPayment {
   final double? refundAmount;
   final String? refundTxid;
   final String? paymentId;
+  final int? refundedId;
   final String? orderId;
   final DateTime? paidAt;
 
@@ -34,6 +32,7 @@ class MysteryPayment {
     this.refundTime,
     this.refundAmount,
     this.refundTxid,
+    this.refundedId
   });
 
   static MysteryPayment fromJson(Map<String, dynamic> json) {
@@ -50,6 +49,7 @@ class MysteryPayment {
           refundTxid: json['refund_txid'],
           paidAt: json['paid_at']!=null ? toUtc(json['paid_at']): null,
           paymentId: json['payment_id'],
+          refundedId: json['refunded_id'],
           orderId: json['order_id']
       );
     }catch(e){

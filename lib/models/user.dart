@@ -1,25 +1,25 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-import 'package:timezone/timezone.dart';
 
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/payment_type.dart';
-import '../enums/supported_locale.dart';
+import '../enums/user_verify_status.dart';
 import '../l10n/l10n.dart';
 import '../services/api.dart';
 import '../services/local_storage.dart';
 import '../services/push_notification_service.dart';
 import '../utils/common.dart';
+import '../utils/deal_factory.dart';
 import '../utils/fileio.dart';
-
 import '../utils/misc.dart';
+import '../utils/webview_cookies.dart';
 import 'cancellation.dart';
 import 'mystery_order.dart';
 import 'order.dart';
@@ -67,6 +67,38 @@ class User {
   bool active = true;
   bool canPost = false;
   bool canApply= false;
+  UserVerifyStatus kyc = UserVerifyStatus.pending;
+  UserVerifyStatus withdrawStatus = UserVerifyStatus.pending;
+  num cvBalance = 0;
+  /// 對應本庫 users.jieb_activated（接 B 獎勵任務完成時間）。
+  DateTime? jiebActivatedAt;
+
+  /// 當前資格統計週期結束時間（未獲得認證前由後端下發，用於「我的」倒計時）。
+  DateTime? qualifiedWindowEndsAt;
+  DateTime? qualifiedWindowStartedAt;
+
+  int qualifiedBuyCompleted = 0;
+
+  int qualifiedBuyRequired = 5;
+
+  int qualifiedSellCompleted = 0;
+
+  int qualifiedSellRequired = 5;
+
+  int qualifiedOrdersCompleted = 0;
+
+  int qualifiedOrdersRequired = 5;
+
+  /// 對應本庫 users.jieb_qualified（與 Web membership 同步）。
+  bool jiebQualified = false;
+
+  /// 對應本庫 `users.user_type`（`member_types.id`，1 基本、2 尊享）。
+  int? userType;
+
+  bool get isBasicMember => userType == 1;
+
+  bool get jiebRedCheckVerified =>
+      jiebActivatedAt != null && jiebQualified;
 
   String? _token;
   String? fcm_token;
@@ -89,10 +121,28 @@ class User {
         ?.then((res) {
       AppToast.success(res.message);
     });
+    await clearEmbeddedWebViewCookies();
     _token = null;
     id = null;
     _loggedIn = false;
+    userType = null;
+    jiebActivatedAt = null;
+    qualifiedWindowEndsAt = null;
+    qualifiedWindowStartedAt = null;
+    qualifiedBuyCompleted = 0;
+    qualifiedBuyRequired = 5;
+    qualifiedSellCompleted = 0;
+    qualifiedSellRequired = 5;
+    qualifiedOrdersCompleted = 0;
+    qualifiedOrdersRequired = 5;
+    jiebQualified = false;
     _lstorage.delete(key: 'userToken');
+    try {
+      await PushNotificationService.deleteToken();
+    } catch (e) {
+      debugPrint('FCM delete token failed: $e');
+
+    }
     await Future.delayed(
       const Duration(milliseconds: 500),
     );
@@ -106,8 +156,20 @@ class User {
       _token = null;
       id = null;
       _loggedIn = false;
+      userType = null;
+      jiebActivatedAt = null;
+      qualifiedWindowEndsAt = null;
+      qualifiedWindowStartedAt = null;
+      qualifiedBuyCompleted = 0;
+      qualifiedBuyRequired = 5;
+      qualifiedSellCompleted = 0;
+      qualifiedSellRequired = 5;
+      qualifiedOrdersCompleted = 0;
+      qualifiedOrdersRequired = 5;
+      jiebQualified = false;
       await _lstorage.delete(key: 'userToken');
-      AppToast.alert('注销成功');
+      await PushNotificationService.deleteToken();
+      await clearEmbeddedWebViewCookies();
       return true;
     }
     AppToast.alert(res!.message);
@@ -115,8 +177,8 @@ class User {
   }
 
   static Future<void> initialize(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     final user = GetIt.instance.get<User>();
     if (user.isLoggedIn) {
       try {
@@ -149,17 +211,19 @@ class User {
       active = res.data!['status'] == 1;
       canPost = res.data!['can_post'] == 1;
       canApply = res.data!['can_apply'] == 1;
+      kyc = VerifyStatusX.fromString(res.data!['kyc']);
+      withdrawStatus = VerifyStatusX.fromString(res.data!['withdraw_status']);
     }
   }
 
   Future<void> fetchUserData(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     try {
 
       final results = await Future.wait([
-          Api().get(path: '/api/user',)!,
-         getMyStatusCount(),
+        Api().get(path: '/api/user',)!,
+        getMyStatusCount(),
         GetIt.instance.get<LocalStorage>().read(key: 'lang')
       ]);
 
@@ -170,6 +234,17 @@ class User {
         _token = null;
         id = null;
         _loggedIn = false;
+        userType = null;
+        jiebActivatedAt = null;
+        qualifiedWindowEndsAt = null;
+        qualifiedWindowStartedAt = null;
+        qualifiedBuyCompleted = 0;
+        qualifiedBuyRequired = 5;
+        qualifiedSellCompleted = 0;
+        qualifiedSellRequired = 5;
+        qualifiedOrdersCompleted = 0;
+        qualifiedOrdersRequired = 5;
+        jiebQualified = false;
         _lstorage.delete(key: 'userToken');
         if(context.mounted){
           AppToast.alert(L10n.of(context)!.logout);
@@ -178,8 +253,8 @@ class User {
       }
 
       Map<String, dynamic> userData = res.data!['user'];
-      /*_logger.d(toLocale(userData['created_at']).toString());
-      _logger.i(userData);*/
+      // _logger.d(toLocale(userData['created_at']).toString());
+      // _logger.i(userData);
       id = userData['id'];
       username = userData['username'];
       lastname = userData['lastname'];
@@ -189,8 +264,8 @@ class User {
       dob = userData['dob'];
       showAge = userData['show_age'] == 1;
       email = userData['email'];
-      phoneCountryCode = userData['phone']['country'];
-      phoneNumber = userData['phone']['number'];
+      phoneCountryCode = userData['isd_code']?.toString().trim() ?? '';
+      phoneNumber = userData['phone']?.toString().trim() ?? '';
       description = userData['des'];
       avatar = userData['photo_url'];
       hasPassword = userData['has_password'];
@@ -200,19 +275,60 @@ class User {
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
       fcm_token = userData['fcm_token'];
-      final currentDeviceToken = await PushNotificationService.fetchUserToken();
-      if(currentDeviceToken == null){
-        _logger.d('FCM Token 获取失败');
+      kyc = VerifyStatusX.fromString(userData['kyc']);
+      withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
+      cvBalance = userData['cv_balance'];
+      jiebActivatedAt = _parseQualifiedTimestamp(
+        userData['jieb_activated'] ?? userData['qualified'],
+      );
+      qualifiedWindowEndsAt =
+          _parseQualifiedTimestamp(userData['qualified_window_ends_at']);
+      qualifiedWindowStartedAt =
+          _parseQualifiedTimestamp(userData['qualified_window_started_at']);
+      qualifiedBuyCompleted =
+          int.tryParse((userData['qualified_buy_completed'] ?? userData['qualified_pay_completed'])?.toString() ?? '') ??
+              0;
+      qualifiedBuyRequired =
+          int.tryParse((userData['qualified_buy_required'] ?? userData['qualified_pay_required'])?.toString() ?? '') ??
+              5;
+      qualifiedSellCompleted =
+          int.tryParse((userData['qualified_sell_completed'] ?? userData['qualified_receive_completed'])?.toString() ?? '') ??
+              0;
+      qualifiedSellRequired =
+          int.tryParse((userData['qualified_sell_required'] ?? userData['qualified_receive_required'])?.toString() ?? '') ??
+              5;
+      qualifiedOrdersCompleted =
+          int.tryParse(userData['qualified_orders_completed']?.toString() ?? '') ??
+              (qualifiedBuyCompleted + qualifiedSellCompleted);
+      qualifiedOrdersRequired =
+          int.tryParse(userData['qualified_orders_required']?.toString() ?? '') ??
+              (qualifiedBuyRequired + qualifiedSellRequired);
+      if (jiebActivatedAt != null) {
+        qualifiedWindowEndsAt = null;
       }
-      if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
-        final  res = await Api().post(
-            path: '/api/user/fcm-token',
-            payload: {'fcm_token': currentDeviceToken}
-        );
+      final jq = userData['jieb_qualified'];
+      jiebQualified =
+          jq == 1 || jq == true || jq == '1' || jq?.toString() == '1';
+      userType = int.tryParse(userData['user_type']?.toString() ?? '');
+      try{
+        if(!kIsWeb){
+          final currentDeviceToken = await PushNotificationService.fetchUserToken();
+          if(currentDeviceToken == null){
+            _logger.d('FCM Token 获取失败');
+          }
+          if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
+            final  res = await Api().post(
+                path: '/api/user/fcm-token',
+                payload: {'fcm_token': currentDeviceToken}
+            );
 
-        if (res?.success ?? false) {
-          fcm_token = currentDeviceToken;
+            if (res?.success ?? false) {
+              fcm_token = currentDeviceToken;
+            }
+          }
         }
+      }catch(e, s){
+        _logger.e(e, stackTrace: s);
       }
       // 同步语言
       var lang = results[2] as String?;
@@ -234,7 +350,7 @@ class User {
   }
 
   static Future<void> updateLocale(String locale)async{
-    var res = await Api().post(
+    await Api().post(
       path: '/api/user/locale',
       payload: {'lang': locale},
     );
@@ -253,6 +369,107 @@ class User {
       return null;
     }
   }
+  static DateTime? _parseQualifiedTimestamp(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is int) {
+      if (raw <= 0) return null;
+      return DateTime.fromMillisecondsSinceEpoch(raw < 2000000000 ? raw * 1000 : raw);
+    }
+    return DateTime.tryParse(raw.toString());
+  }
+
+  void applyQualifiedPayload(Map<String, dynamic>? data) {
+    if (data == null) return;
+    final nextQ = _parseQualifiedTimestamp(
+      data['jieb_activated'] ?? data['qualified'],
+    );
+    if (nextQ != null) {
+      jiebActivatedAt = nextQ;
+    }
+    qualifiedWindowEndsAt =
+        _parseQualifiedTimestamp(data['qualified_window_ends_at']);
+    qualifiedWindowStartedAt =
+        _parseQualifiedTimestamp(data['qualified_window_started_at']);
+    final buyCompleted = data['qualified_buy_completed'] ?? data['qualified_pay_completed'];
+    final buyRequired = data['qualified_buy_required'] ?? data['qualified_pay_required'];
+    final sellCompleted = data['qualified_sell_completed'] ?? data['qualified_receive_completed'];
+    final sellRequired = data['qualified_sell_required'] ?? data['qualified_receive_required'];
+    if (buyCompleted != null) {
+      qualifiedBuyCompleted =
+          int.tryParse(buyCompleted.toString()) ?? qualifiedBuyCompleted;
+    }
+    if (buyRequired != null) {
+      qualifiedBuyRequired =
+          int.tryParse(buyRequired.toString()) ?? qualifiedBuyRequired;
+    }
+    if (sellCompleted != null) {
+      qualifiedSellCompleted =
+          int.tryParse(sellCompleted.toString()) ?? qualifiedSellCompleted;
+    }
+    if (sellRequired != null) {
+      qualifiedSellRequired =
+          int.tryParse(sellRequired.toString()) ?? qualifiedSellRequired;
+    }
+    final c = data['qualified_orders_completed'];
+    final r = data['qualified_orders_required'];
+    if (c != null) {
+      qualifiedOrdersCompleted = int.tryParse(c.toString()) ?? qualifiedOrdersCompleted;
+    } else {
+      qualifiedOrdersCompleted = qualifiedBuyCompleted + qualifiedSellCompleted;
+    }
+    if (r != null) {
+      qualifiedOrdersRequired = int.tryParse(r.toString()) ?? qualifiedOrdersRequired;
+    } else {
+      qualifiedOrdersRequired = qualifiedBuyRequired + qualifiedSellRequired;
+    }
+    if (jiebActivatedAt != null) {
+      qualifiedWindowEndsAt = null;
+    }
+    final jq = data['jieb_qualified'];
+    if (jq != null) {
+      jiebQualified =
+          jq == 1 || jq == true || jq == '1' || jq.toString() == '1';
+    }
+  }
+
+  /// 進入「我的」且 [jiebActivatedAt] 仍為 null 時調用。在當前 7 日週期內統計付款/收款單數，不要求評價。
+  /// 約定：`POST /api/user/qualified/check`；成功時 `data` 含 `jieb_activated`、`qualified_window_ends_at`、
+  /// `qualified_buy_completed`、`qualified_buy_required`、`qualified_sell_completed`、`qualified_sell_required`。
+  ///
+  /// 請先調用 [fetchUserData]（或等同的 `/api/user` 同步），使 [jiebActivatedAt] 反映庫裡已有時間；若已非 null 則不會發請求。
+  Future<bool> refreshQualifiedIfNeeded() async {
+    if (!isLoggedIn || id == null) return false;
+    if (jiebActivatedAt != null) return false;
+    try {
+      final res = await Api().post(
+        path: '/api/user/qualified/check',
+        payload: <String, dynamic>{},
+      );
+      if (res?.success != true || res!.data == null) return false;
+      applyQualifiedPayload(res.data);
+      return jiebActivatedAt != null;
+    } catch (e, s) {
+      _logger.d('refreshQualifiedIfNeeded: $e', error: e, stackTrace: s);
+    }
+    return false;
+  }
+
+  Future<void> touchQualifiedWindowStartIfNeeded() async {
+    if (!isLoggedIn || id == null) return;
+    if (jiebActivatedAt != null) return;
+    try {
+      final res = await Api().post(
+        path: '/api/user/qualified/touch',
+        payload: <String, dynamic>{},
+      );
+      if (res?.success == true && res?.data != null) {
+        applyQualifiedPayload(res!.data);
+      }
+    } catch (e, s) {
+      _logger.d('touchQualifiedWindowStartIfNeeded: $e', error: e, stackTrace: s);
+    }
+  }
+
   static Future<Map<String, dynamic>> getMyStatusCount() async {
     var res = await Api().get(
       path: '/api/user/count/me',
@@ -271,12 +488,14 @@ class User {
         String? sort,
         required int page,
         bool isPost = true,
+        required int userId
       }) async {
     try {
       Map<String, String?> queries = {
         'country_code': AppLocalization.currentCountryCode,
         'page': page.toString(),
-        'isPost': isPost ? '1' : '0'
+        'isPost': isPost ? '1' : '0',
+        'user_id':userId.toString()
       };
       if (sort != null) {
         queries['sort'] = sort;
@@ -286,7 +505,7 @@ class User {
         queries: queries,
       );
       if (res?.success ?? false) {
-        _logger.i(res!.data!['orders']);
+        // _logger.i('user_id: $userId\n ${res!.data!['orders']}');
         return PaginatedData.fromDealResponse(
           res!.data!['orders'],
           [for (var order in res.data!['orders']['data'])
@@ -309,11 +528,13 @@ class User {
       {
         String? sort,
         required int page,
+        required int userId
       }) async {
     try {
       Map<String, String?> queries = {
         'country_code': AppLocalization.currentCountryCode,
         'page': page.toString(),
+        'user_id': userId.toString()
       };
       if (sort != null) {
         queries['sort'] = sort;
@@ -323,7 +544,7 @@ class User {
         queries: queries,
       );
       if (res?.success ?? false) {
-        _logger.i(res!.data!['orders']);
+        // _logger.i(res!.data!['orders']);
         return PaginatedData.fromDealResponse(
           res!.data!['orders'],
           [for (var order in res.data!['orders']['data'])
@@ -344,12 +565,12 @@ class User {
   }
 
   static Future<PaginatedData<List<Order>>?> fetchUserDealHistory(
-    BuildContext context, {
-    required int userId,
-    OrderStatus? status,
-    String? sort,
-    required int page,
-  }) async {
+      BuildContext context, {
+        required int userId,
+        OrderStatus? status,
+        String? sort,
+        required int page,
+      }) async {
     try {
       Map<String, String?> queries = {
         'country_code': AppLocalization.currentCountryCode,
@@ -378,13 +599,38 @@ class User {
     }
   }
 
+  static Future<PaginatedData<List<dynamic>>?> fetchUserOrderHistory({required int page,
+    required int userId, String type = 'deal'}) async{
+    try{
+      final queries = {
+        'page': page.toString(),
+        'user_id': userId.toString(),
+        'type':type
+      };
+      var res = await Api().get(path: 'api/user/deals', queries: queries);
+      if(res?.success ?? false){
+        final dealsData = res!.data!['deals'];
+        final List<dynamic> mixedList = [
+          for (var item in dealsData['data']) DealFactory.fromJson(item)
+        ];
+        return PaginatedData.fromDealResponse(dealsData, mixedList);
+      }else{
+        _logger.e(res?.message);
+        return null;
+      }
+    }catch(e){
+      _logger.e(e.toString(), error: e);
+      return null;
+    }
+  }
+
   static Future<PaginatedData<List<Cancellation>>?> fetchCancellationHistory(
-    BuildContext context, {
-    bool isPost = true,
-    String filter = 'all',
-    required int userId,
-    required int page,
-  }) async {
+      BuildContext context, {
+        bool isPost = true,
+        String filter = 'all',
+        required int userId,
+        required int page,
+      }) async {
     try {
       var res = await Api().get(
         path: '/api/user/cancellations',
@@ -400,6 +646,7 @@ class User {
         Global.cancellationCount[0] = res!.data!['all_count'];
         Global.cancellationCount[1] = res.data!['cancel_count'];
         Global.cancellationCount[2] = res.data!['got_cancelled_count'];
+        _logger.d(res.data!['cancellations']);
         return PaginatedData.fromDealResponse(
           res.data!['cancellations'],
           [for (var cancellation in res.data!['cancellations']['data']) Cancellation.fromJson(cancellation)],
@@ -414,12 +661,12 @@ class User {
   }
 
   static Future<PaginatedData<List<Order>>?> fetchUserAcceptDealHistory(
-    BuildContext context, {
-    required int userId,
-    OrderStatus? acceptStatus,
-    String? sort,
-    required int page,
-  }) async {
+      BuildContext context, {
+        required int userId,
+        OrderStatus? acceptStatus,
+        String? sort,
+        required int page,
+      }) async {
     Map<String, String?> queries = {
       'country_code': AppLocalization.currentCountryCode,
       'user_id': userId.toString(),
@@ -499,15 +746,18 @@ class User {
   }
 
   static Future<void> checkFailedOrCompleted(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     try {
       var res = await Api().get(
         path: '/api/user/check-reply',
       );
       if (!(res?.success ?? false)) {
         if (!context.mounted) return;
+        // _logger.i(res?.data);
         AppToast.alert(res!.message);
+      }else{
+        // _logger.i(res?.data);
       }
     } catch (e) {
       if (!context.mounted) return;
@@ -516,9 +766,9 @@ class User {
   }
 
   static Future<void> massRemoveFavorites(
-    BuildContext context,
-    List<String> ids,
-  ) async {
+      BuildContext context,
+      List<String> ids,
+      ) async {
     try {
       var res = await Api().delete(
         path: '/api/user/favorites',
@@ -561,6 +811,7 @@ class User {
       return false;
     }
   }
+
 
   @override
   String toString() {

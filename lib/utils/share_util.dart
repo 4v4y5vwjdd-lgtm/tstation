@@ -68,4 +68,19 @@ class ShareUtil{
         ShareParams(text: content, subject: titleStr)
     );
   }
+  static Future<void> shareRegister(
+      BuildContext context,
+      { required Map<String, dynamic> json,}) async {
+    final String labelStr =  json['text'] ?? '';
+    final String url = json['url'] ?? '';
+
+    // 4. 拼接最终文本
+    final String content = '$labelStr\n$url';
+
+    // 5. 执行分享
+    await SharePlus.instance.share(
+        ShareParams(text: content, subject: labelStr)
+    );
+  }
+
 }

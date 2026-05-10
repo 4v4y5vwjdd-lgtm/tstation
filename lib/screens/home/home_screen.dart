@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../config/definition.dart';
 import '../../enums/network_status.dart';
+import '../../models/translation.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
@@ -21,9 +22,11 @@ import '../../widgets/network_aware.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
+import '../search/search_screen.dart';
 
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
+import 'widgets/home_announcement_bar.dart';
 import 'widgets/mystery_deal_page_view.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -35,7 +38,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin{
 
-  late final TabController _tabController = TabController(length: 2, vsync: this);
+  /// 預設顯示「賣自己時間」分頁（index 1）；index 0 為「買別人時間」。
+  late final TabController _tabController =
+  TabController(length: 2, vsync: this, initialIndex: 1);
 
   @override
   void dispose() {
@@ -58,14 +63,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ElevatedButton(
                 onPressed: () async {
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
-                  Navigator.of(context).pushAndRemoveUntil(
+                  Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const DealAppLayout(
-                        index: 1,
-                        lastIndex: 0,
-                      ),
+                      builder: (context) => const SearchScreen(),
                     ),
-                    (route) => false,
                   );
                 },
                 style: ElevatedButton.styleFrom(
@@ -115,16 +116,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             MaterialPageRoute(
                               builder: (context) => SearchResultScreen(
                                 query: query,
-                                onFilter: () {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) => DealAppLayout(
-                                        index: 1,
-                                        lastIndex: 0,
-                                        tags: selectedOptions,
-                                      ),
-                                    ),
-                                    (route) => false,
+                                onFilter: (type) {
+                                  replaceWithHomeAndOpenSearch(
+                                    context,
+                                    tags: selectedOptions,
+                                    type: type,
                                   );
                                 },
                               ),
@@ -196,73 +192,87 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ],
           ),
         ),
+        HomeAnnouncementBar(
+          translation: Global.settings['home_announcement'] as Translation?,
+        ),
 
         /// Deals display
         // 包含了tab
         Expanded(
-                  child: ScrollConfiguration(
-                      behavior: DisableScrollGlow(),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: MediaQuery.of(context).size.width,
-                            height: 40,
-                            alignment: Alignment.center,
-                            color: Colors.grey.shade100,
-                            child: Theme(
-                              data: ThemeData(
-                                textTheme: GoogleFonts.getTextTheme(
-                                        Global.settings['google_font_family'])
-                                    .merge(
-                                  const TextTheme(
-                                    bodySmall: TextStyle(letterSpacing: -0.3),
-                                    bodyMedium: TextStyle(letterSpacing: -0.3),
-                                    bodyLarge: TextStyle(letterSpacing: -0.3),
-                                  ),
-                                ),
-                              ),
-                              child: TabBar(
-                                tabAlignment: TabAlignment.fill,
-                                indicatorSize: TabBarIndicatorSize.tab,
-                                labelPadding: EdgeInsets.zero,
-                                controller: _tabController,
-                                indicatorColor: AppColor.secondary,
-                                labelColor: AppColor.secondary,
-                                unselectedLabelColor: AppColor.paragraph,
-                                tabs: [
-                                  //  tab文本
-                                  Tab(
-                                    child: Text(
-                                      L10n.of(context)!.buyService,
-                                      style: TextStyle(
-                                        fontSize: 12,
-
-                                      ),
-                                      softWrap: false,
-                                      overflow: TextOverflow.fade,
-                                    ),
-                                  ),
-                                  Tab(
-                                    child: Text(
-                                      L10n.of(context)!.apply,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                      softWrap: false,
-                                      overflow: TextOverflow.fade,
-                                    ),
-                                  ),
-                                ],
-                              ),
+          child: ScrollConfiguration(
+              behavior: DisableScrollGlow(),
+              child: Column(
+                children: [
+                  Container(
+                    width: MediaQuery.of(context).size.width,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.18),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                    ),
+                    alignment: Alignment.center,
+                    child: Theme(
+                      data: ThemeData(
+                        textTheme: GoogleFonts.getTextTheme(
+                            Global.settings['google_font_family'])
+                            .merge(
+                          const TextTheme(
+                            bodySmall: TextStyle(letterSpacing: -0.3),
+                            bodyMedium: TextStyle(letterSpacing: -0.3),
+                            bodyLarge: TextStyle(letterSpacing: -0.3),
+                          ),
+                        ),
+                      ),
+                      child: TabBar(
+                        dividerColor: AppColor.paragraph.withOpacity(0.2),
+                        tabAlignment: TabAlignment.fill,
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        labelPadding: EdgeInsets.zero,
+                        controller: _tabController,
+                        indicatorColor: AppColor.secondary,
+                        labelColor: AppColor.secondary,
+                        unselectedLabelColor: AppColor.paragraph,
+                        labelStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        unselectedLabelStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        tabs: [
+                          Tab(
+                            child: Text(
+                              L10n.of(context)!.marketTabBuyTime,
+                              softWrap: false,
+                              overflow: TextOverflow.fade,
                             ),
                           ),
-                          Expanded(
-                            child: StreamProvider<NetworkStatus>(
-                              create: (context) =>
-                                  NetworkStatusService.instance.networkStream,
-                              initialData: NetworkStatus.online,
-                              child: NetworkAware(
-                                action: () {
+                          Tab(
+                            child: Text(
+                              L10n.of(context)!.marketTabAcceptTime,
+                              softWrap: false,
+                              overflow: TextOverflow.fade,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: StreamProvider<NetworkStatus>(
+                      create: (context) =>
+                      NetworkStatusService.instance.networkStream,
+                      initialData: NetworkStatus.online,
+                      child: NetworkAware(
+                        /*action: () {
                                   // Call initState again -> refresh the page to fetch the data again when connected
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
@@ -271,23 +281,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     ),
                                     (route) => false,
                                   );
-                                },
-                                onlineChild: TabBarView(
-                                    controller: _tabController,
-                                    physics: const BouncingScrollPhysics(),
-                                    children: const [
-                                      // 玩盲盒页面
-                                      MysteryDealPageView(),
-                                      DealGridView(),
+                                },*/
+                        onlineChild: TabBarView(
+                            controller: _tabController,
+                            physics: const BouncingScrollPhysics(),
+                            children: const [
+                              // 玩盲盒页面
+                              MysteryDealPageView(),
+                              DealGridView(),
 
-                                    ]),
-                                offlineChild: Container(),
-                              ),
-                            ),
-                          )
-                        ],
-                      )),
-                ),
+                            ]),
+                        offlineChild: Container(),
+                      ),
+                    ),
+                  )
+                ],
+              )),
+        ),
         // 不包含tab
         /*Expanded(
           child: ScrollConfiguration(

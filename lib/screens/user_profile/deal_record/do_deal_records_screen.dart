@@ -15,8 +15,10 @@ import 'package:provider/provider.dart';
 import '../../../config/definition.dart';
 import '../../../enums/network_status.dart';
 import '../../../enums/order_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/not_completed.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated_data.dart';
@@ -31,13 +33,14 @@ import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
 import '../widgets/deal_record.dart';
 import '../widgets/no_record.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
+import '../../jury/jury_dispute_entry.dart';
 import 'doer_finish_screen.dart';
-import 'reply_screen.dart';
 import 'review_screen.dart';
 import 'waiting_deal_screen.dart';
 
@@ -45,7 +48,13 @@ GetIt _getIt = GetIt.instance;
 
 class DoDealRecordsScreen extends StatefulWidget {
   final int tabIndex;
-  const DoDealRecordsScreen({super.key, required this.tabIndex});
+  final bool refreshTargetTabOnOpen;
+
+  const DoDealRecordsScreen({
+    super.key,
+    required this.tabIndex,
+    this.refreshTargetTabOnOpen = false,
+  });
 
   @override
   State<DoDealRecordsScreen> createState() => _DoDealRecordsScreenState();
@@ -110,7 +119,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       setState(() {
         _page.update(
           status,
-          (value) => ++value,
+              (value) => ++value,
           ifAbsent: () => 1,
         );
         _isFetching[status] = false;
@@ -137,7 +146,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       _isFetching[_currentPageStatus] = false;
       _page.update(
         _currentPageStatus,
-        (value) => 1,
+            (value) => 1,
         ifAbsent: () => 1,
       );
     });
@@ -145,13 +154,32 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
     _refreshController[_currentPageStatus]!.refreshCompleted(resetFooterState: true);
   }
 
+  Future<void> _refetchTabAtIndex(int index) async {
+    if (!mounted) return;
+    final st = _getStatusFromIndex(index);
+    if (!mounted) return;
+    setState(() {
+      _orders[st]!.clear();
+      _isFetching[st] = false;
+      _page.update(st, (value) => 1, ifAbsent: () => 1);
+    });
+    _refreshController[st]!.resetNoData();
+    await _fetch(st);
+  }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
-      await User.checkFailedOrCompleted(context);
+      // await User.checkFailedOrCompleted(context);
       for (int i = 0; i < 5; i++) {
         await _fetch(_getStatusFromIndex(i));
+      }
+      if (widget.refreshTargetTabOnOpen) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        if (mounted) {
+          await _refetchTabAtIndex(widget.tabIndex);
+        }
       }
       if (mounted) context.loaderOverlay.hide();
     });
@@ -193,576 +221,594 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
     }
   }
 
+  void _leave(BuildContext context) {
+    final nav = Navigator.of(context);
+    if (nav.canPop()) {
+      nav.pop();
+      return;
+    }
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const DealAppLayout(index: 4),
+      ),
+          (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
+        if (!context.mounted) return false;
+        if (Navigator.of(context).canPop()) {
+          return true;
+        }
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => const DealAppLayout(index: 4),
           ),
-          (route) => false,
+              (route) => false,
         );
-        return true;
+        return false;
       },
       child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: AppColor.primary,
-          elevation: 0.0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-            onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => const DealAppLayout(index: 4),
-                ),
-                (route) => false,
-              );
-            },
+          appBar: AppBar(
+            backgroundColor: AppColor.primary,
+            elevation: 0.0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+              onPressed: () => _leave(context),
+            ),
+            title: Text(
+              L10n.of(context)!.profileMineCardActiveOrders,
+              style: const TextStyle(fontSize: 18.0, color: Colors.white),
+            ),
+            centerTitle: true,
           ),
-          title: Text(
-            L10n.of(context)!.doDeal,
-            style: const TextStyle(fontSize: 18.0, color: Colors.white),
-          ),
-          centerTitle: true,
-        ),
-        body:Column(
-          children: [
-            Container(
-              width: MediaQuery.of(context).size.width,
-              height: 40,
-              alignment: Alignment.center,
-              color: Colors.grey.shade100,
-              child: Theme(
-                data: ThemeData(
-                  textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
-                    const TextTheme(
-                      bodySmall: TextStyle(letterSpacing: -0.3),
-                      bodyMedium: TextStyle(letterSpacing: -0.3),
-                      bodyLarge: TextStyle(letterSpacing: -0.3),
+          body:Column(
+            children: [
+              Container(
+                width: MediaQuery.of(context).size.width,
+                height: 40,
+                alignment: Alignment.center,
+                color: Colors.grey.shade100,
+                child: Theme(
+                  data: ThemeData(
+                    textTheme: GoogleFonts.getTextTheme(Global.settings['google_font_family']).merge(
+                      const TextTheme(
+                        bodySmall: TextStyle(letterSpacing: -0.3),
+                        bodyMedium: TextStyle(letterSpacing: -0.3),
+                        bodyLarge: TextStyle(letterSpacing: -0.3),
+                      ),
                     ),
                   ),
-                ),
-                child: TabBar(
-                  controller: _tabController,
-                  indicatorColor: AppColor.secondary,
-                  tabAlignment: TabAlignment.fill,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelPadding: EdgeInsets.zero,
-                  onTap: (value) {
-                    setState(() {
-                      _currentPage = value;
-                      _scrollListener();
-                      _currentPageStatus = _getStatusFromIndex(_currentPage);
-                      _pageController.animateToPage(
-                        _currentPage,
-                        duration: const Duration(milliseconds: 100),
-                        curve: Curves.ease,
-                      );
-                    });
-                  },
-                  tabs: [
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.applying,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                  child: TabBar(
+                    controller: _tabController,
+                    indicatorColor: AppColor.secondary,
+                    tabAlignment: TabAlignment.fill,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelPadding: EdgeInsets.zero,
+                    onTap: (value) {
+                      setState(() {
+                        _currentPage = value;
+                        _scrollListener();
+                        _currentPageStatus = _getStatusFromIndex(_currentPage);
+                        _pageController.animateToPage(
+                          _currentPage,
+                          duration: const Duration(milliseconds: 100),
+                          curve: Curves.ease,
+                        );
+                      });
+                    },
+                    tabs: [
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.applying,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.inProgress,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.inProgress,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.confirming,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.confirming,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pRate,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pRate,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pReply,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pReply,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Expanded(child: SafeArea(child: StreamProvider<NetworkStatus>(
-              create: (context) => NetworkStatusService.instance.networkStream,
-              initialData: NetworkStatus.online,
-              child: NetworkAware(
-                action: () {
+              Expanded(child: SafeArea(child: StreamProvider<NetworkStatus>(
+                create: (context) => NetworkStatusService.instance.networkStream,
+                initialData: NetworkStatus.online,
+                child: NetworkAware(
+                  /*action: () {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
                       builder: (context) => DoDealRecordsScreen(tabIndex: _currentPage),
                     ),
                   );
-                },
-                onlineChild: PageView(
-                  pageSnapping: true,
-                  onPageChanged: (value) {
-                    // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
-                    setState(() {
-                      _currentPage = value;
-                      _scrollListener();
-                      _currentPageStatus = _getStatusFromIndex(_currentPage);
-                      _tabController.animateTo(
-                        _currentPage,
-                        duration: const Duration(
-                          milliseconds: 300,
-                        ),
-                      );
-                    });
-                  },
-                  scrollBehavior: DisableScrollGlow(),
-                  // estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
-                  controller: _pageController,
-                  children: [
-                    SizedBox.expand(
-                      child: ptr.SmartRefresher(
-                        enablePullDown: true,
-                        enablePullUp: true,
-                        onRefresh: _refresh,
-                        onLoading: () {
-                          _fetch(OrderStatus.doerApplying);
-                        },
-                        footer: customFooter(
-                          hide: !_canScroll[0] || _orders[OrderStatus.doerApplying]!.isEmpty,
-                        ),
-                        controller: _refreshController[OrderStatus.doerApplying]!,
-                        child: _isFetching[OrderStatus.doerApplying]!
-                            ? Container()
-                            : _orders[OrderStatus.doerApplying]!.isEmpty
-                            ? const NoRecord()
-                            : ListView.builder(
-                          controller: _scrollController[0],
-                          itemCount: _orders[OrderStatus.doerApplying]!.length,
-                          itemBuilder: (context, index) {
-                            Order order = _orders[OrderStatus.doerApplying]![index];
-                            bool notSelected = applied(order.applicantsId, user.id) &&
-                                order.finalApplicant != null &&
-                                order.finalApplicant!.id != user.id;
-                            return DealRecord(
-                              order: order,
-                              showBorder: true,
-                              buttonsOnPressed: [
-                                    () {
-                                  cancelApplyDialog(
-                                    context: context,
-                                    order: order,
+                },*/
+                  onlineChild: PageView(
+                    pageSnapping: true,
+                    onPageChanged: (value) {
+                      // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                      setState(() {
+                        _currentPage = value;
+                        _scrollListener();
+                        _currentPageStatus = _getStatusFromIndex(_currentPage);
+                        _tabController.animateTo(
+                          _currentPage,
+                          duration: const Duration(
+                            milliseconds: 300,
+                          ),
+                        );
+                      });
+                    },
+                    scrollBehavior: DisableScrollGlow(),
+                    // estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
+                    controller: _pageController,
+                    children: [
+                      SizedBox.expand(
+                        child: ptr.SmartRefresher(
+                          enablePullDown: true,
+                          enablePullUp: true,
+                          onRefresh: _refresh,
+                          onLoading: () {
+                            _fetch(OrderStatus.doerApplying);
+                          },
+                          footer: customFooter(
+                            hide: !_canScroll[0] || _orders[OrderStatus.doerApplying]!.isEmpty,
+                          ),
+                          controller: _refreshController[OrderStatus.doerApplying]!,
+                          child: _isFetching[OrderStatus.doerApplying]!
+                              ? Container()
+                              : _orders[OrderStatus.doerApplying]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                            controller: _scrollController[0],
+                            itemCount: _orders[OrderStatus.doerApplying]!.length,
+                            itemBuilder: (context, index) {
+                              Order order = _orders[OrderStatus.doerApplying]![index];
+                              bool notSelected = applied(order.applicantsId, user.id) &&
+                                  order.finalApplicant != null &&
+                                  order.finalApplicant!.id != user.id;
+                              return DealRecord(
+                                order: order,
+                                showBorder: true,
+                                buttonsOnPressed: [
+                                      () {
+                                    cancelApplyDialog(
+                                      context: context,
+                                      order: order,
+                                    );
+                                  },
+                                ],
+                                buttonsTexts: [
+                                  L10n.of(context)!.cancelApply,
+                                ],
+                                buttonsColors: [
+                                  AppColor.paragraph.withOpacity(0.7),
+                                ],
+                                buttonOutlined: const [true],
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(builder: (context) {
+                                      return ViewOrderScreen(
+                                        enableShare: !notSelected,
+                                        btnDescription: notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
+                                        order: _orders[OrderStatus.doerApplying]![index],
+                                        floatingButtonText: Text(
+                                          L10n.of(context)!.cancelApply,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        floatingButtonAction: () {
+                                          cancelApplyDialog(
+                                            context: context,
+                                            order: order,
+                                          );
+                                        },
+                                        floatingButtonColor: AppColor.primary,
+                                      );
+                                    }),
                                   );
                                 },
-                              ],
-                              buttonsTexts: [
-                                L10n.of(context)!.cancelApply,
-                              ],
-                              buttonsColors: [
-                                AppColor.paragraph.withOpacity(0.7),
-                              ],
-                              buttonOutlined: const [true],
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (context) {
-                                    return ViewOrderScreen(
-                                      enableShare: !notSelected,
-                                      btnDescription: notSelected ? '*${L10n.of(context)!.notSelectedTip}' : null,
-                                      order: _orders[OrderStatus.doerApplying]![index],
-                                      floatingButtonText: Text(
-                                        L10n.of(context)!.cancelApply,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      floatingButtonAction: () {
-                                        cancelApplyDialog(
-                                          context: context,
-                                          order: order,
-                                        );
-                                      },
-                                      floatingButtonColor: AppColor.primary,
-                                    );
-                                  }),
-                                );
-                              },
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox.expand(
+                      SizedBox.expand(
 
-                      child: ptr.SmartRefresher(
-                        enablePullDown: true,
-                        enablePullUp: true,
-                        onRefresh: _refresh,
-                        onLoading: () {
-                          _fetch(OrderStatus.doerProcessing);
-                        },
-                        footer: customFooter(
-                          hide: !_canScroll[1] || _orders[OrderStatus.doerProcessing]!.isEmpty,
-                        ),
-                        controller: _refreshController[OrderStatus.doerProcessing]!,
-                        child: _isFetching[OrderStatus.doerProcessing]!
-                            ? Container()
-                            : _orders[OrderStatus.doerProcessing]!.isEmpty
-                            ? const NoRecord()
-                            : ListView.builder(
-                          controller: _scrollController[1],
-                          itemCount: _orders[OrderStatus.doerProcessing]!.length,
-                          shrinkWrap: true,
-                          itemBuilder: (context, index) {
-                            Timer.periodic(const Duration(seconds: 1), (timer) {
-                              if (mounted) setState(() {});
-                            });
-                            Order order = _orders[OrderStatus.doerProcessing]![index];
-                            int endTime = (order.startTime!.millisecondsSinceEpoch +
-                                (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
-                            bool canFinish = DateTime.now().millisecondsSinceEpoch >= endTime;
-                            Duration timeRemaining = Duration(
-                                milliseconds: DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(endTime)).inMilliseconds);
-
-                            return DealRecord(
-                              order: order,
-                              showBorder: true,
-                              buttonsOnPressed: [
-                                    () {
-                                  if (canFinish) {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => DoerFinishScreen(id: order.id),
-                                      ),
-                                    );
-                                  } else {
-                                    return;
-                                  }
-                                },
-                              ],
-                              buttonsTexts: [
-                                canFinish
+                        child: ptr.SmartRefresher(
+                          enablePullDown: true,
+                          enablePullUp: true,
+                          onRefresh: _refresh,
+                          onLoading: () {
+                            _fetch(OrderStatus.doerProcessing);
+                          },
+                          footer: customFooter(
+                            hide: !_canScroll[1] || _orders[OrderStatus.doerProcessing]!.isEmpty,
+                          ),
+                          controller: _refreshController[OrderStatus.doerProcessing]!,
+                          child: _isFetching[OrderStatus.doerProcessing]!
+                              ? Container()
+                              : _orders[OrderStatus.doerProcessing]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                            controller: _scrollController[1],
+                            itemCount: _orders[OrderStatus.doerProcessing]!.length,
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              Timer.periodic(const Duration(seconds: 1), (timer) {
+                                if (mounted) setState(() {});
+                              });
+                              Order order = _orders[OrderStatus.doerProcessing]![index];
+                              int endTime = (order.startTime!.millisecondsSinceEpoch +
+                                  (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
+                              bool canFinish = DateTime.now().millisecondsSinceEpoch >= endTime;
+                              Duration timeRemaining = Duration(
+                                  milliseconds: DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(endTime)).inMilliseconds);
+                              return DealRecord(
+                                order: order,
+                                showBorder: true,
+                                buttonsOnPressed: [
+                                      () async{
+                                    context.loaderOverlay.show();
+                                    final conversation = await ChatConversation.getChatConversation(
+                                        ownerId: order.owner!.id,
+                                        applicantId: order.finalApplicant!.id,
+                                        dealId: order.id,
+                                        type: OrderType.deal.name);
+                                    if (context.mounted) {
+                                      context.loaderOverlay.hide();
+                                      Navigator.of(context).push(MaterialPageRoute(
+                                          builder: (_) => OrderChatScreen(
+                                            conversationUuid: conversation?.uuid,
+                                            type: OrderType.deal,
+                                            dealId:order.id,
+                                            partner: order.owner!,
+                                            isOwner: false,
+                                          )));
+                                    }
+                                  },
+                                ],
+                                buttonsTexts: [
+                                  L10n.of(context)!.contact
+                                  /*canFinish
                                     ? L10n.of(context)!.completeDeal
                                     : durationFormat(
                                   timeRemaining,
                                   TimeFormat.standard,
-                                ),
-                              ],
-                              buttonsColors: [
-                                canFinish ? AppColor.primary : AppColor.paragraph.withOpacity(0.5),
-                              ],
-                              buttonOutlined: const [
-                                false,
-                              ],
-                              onTap: () async {
-                                context.loaderOverlay.show();
-                                if (context.mounted) {
-                                  context.loaderOverlay.hide();
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) {
-                                        return WaitingDealScreen(
-                                          order: order,
-                                          partner: order.owner!,
-                                          payment: order.payment,
-                                          isOwner: false,
-                                        );
-                                      },
-                                    ),
-                                  );
-                                }
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    SizedBox.expand(
-
-                      child: ptr.SmartRefresher(
-                        enablePullDown: true,
-                        enablePullUp: true,
-                        onRefresh: _refresh,
-                        onLoading: () {
-                          _fetch(OrderStatus.doerPaying);
-                        },
-                        footer: customFooter(
-                          hide: !_canScroll[2] || _orders[OrderStatus.doerPaying]!.isEmpty,
-                        ),
-                        controller: _refreshController[OrderStatus.doerPaying]!,
-                        child: _isFetching[OrderStatus.doerPaying]!
-                            ? Container()
-                            : _orders[OrderStatus.doerPaying]!.isEmpty
-                            ? const NoRecord()
-                            : ListView.builder(
-                          controller: _scrollController[2],
-                          itemCount: _orders[OrderStatus.doerPaying]!.length,
-                          itemBuilder: (context, index) {
-                            Order order = _orders[OrderStatus.doerPaying]![index];
-                            return DealRecord(
-                              order: order,
-                              showBorder: true,
-                              buttonsOnPressed: [
-                                    () async {
-                                  await Order.getDealById(context: context, ids: order.id).then((deal) async {
-                                    if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
-                                      await Order.finishDealreminder(id: deal.id).then(
-                                            (res) => genericDialog(
-                                          context: context,
-                                          title: L10n.of(context)!.reminded,
-                                          msg: res,
-                                        ),
-                                      );
-                                    } else if (deal.acceptStatusId == 32) {
-                                      NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
-
-                                      if (!context.mounted) return;
-                                      genericDialog(
-                                        context: context,
-                                        title: L10n.of(context)!.cannotRemind,
-                                        msg: L10n.of(context)!.dealerNotComplete,
-                                        buttonText: L10n.of(context)!.checkNow,
-                                        onDismissed: () async {
-                                          Navigator.of(context).pushReplacement(
-                                            MaterialPageRoute(
-                                              builder: (context) => ReplyScreen(
-                                                order: deal,
-                                                partner: deal.owner!,
-                                                payment: deal.payment,
-                                                isOwner: false,
-                                                notCompleted: notCompleted!,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    } else if (deal.statusId == 15) {
-                                      if (!context.mounted) return;
-                                      genericDialog(
-                                        context: context,
-                                        title: L10n.of(context)!.cannotRemind,
-                                        msg: L10n.of(context)!.dealerConfirmed,
-                                        buttonText: L10n.of(context)!.goToReview,
-                                        onDismissed: () async {
-                                          Navigator.of(context).pushReplacement(
-                                            MaterialPageRoute(
-                                              builder: (context) => ReviewScreen(
-                                                order: deal,
-                                                partner: deal.owner!,
-                                                payment: deal.payment,
-                                                isOwner: false,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    }
-                                  });
-                                }
-                              ],
-                              buttonsTexts: [
-                                L10n.of(context)!.remindConfirm,
-                              ],
-                              buttonsColors: [
-                                AppColor.primary,
-                              ],
-                              buttonOutlined: const [
-                                false,
-                              ],
-                              onTap: () async {
-                                context.loaderOverlay.show();
-                                if (context.mounted) {
-                                  context.loaderOverlay.hide();
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) {
-                                        return WaitingDealScreen(
-                                          order: order,
-                                          partner: order.owner!,
-                                          payment: order.payment,
-                                          isOwner: false,
-                                          enableReminder: true,
-                                        );
-                                      },
-                                    ),
-                                  );
-                                }
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    SizedBox.expand(
-
-                      child: ptr.SmartRefresher(
-                        enablePullDown: true,
-                        enablePullUp: true,
-                        onRefresh: _refresh,
-                        onLoading: () {
-                          _fetch(OrderStatus.doerRating);
-                        },
-                        footer: customFooter(
-                          hide: !_canScroll[3] || _orders[OrderStatus.doerRating]!.isEmpty,
-                        ),
-                        controller: _refreshController[OrderStatus.doerRating]!,
-                        child: _isFetching[OrderStatus.doerRating]!
-                            ? Container()
-                            : _orders[OrderStatus.doerRating]!.isEmpty
-                            ? const NoRecord()
-                            : ListView.builder(
-                          controller: _scrollController[3],
-                          itemCount: _orders[OrderStatus.doerRating]!.length,
-                          itemBuilder: (context, index) {
-                            Order order = _orders[OrderStatus.doerRating]![index];
-                            return DealRecord(
-                              order: order,
-                              showBorder: true,
-                              onTap: () async {
-                                context.loaderOverlay.show();
-
-                                if (context.mounted) {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) {
-                                        return ReviewScreen(
-                                          order: order,
-                                          partner: order.owner!,
-                                          isOwner: false,
-                                          payment: order.payment,
-                                        );
-                                      },
-                                    ),
-                                  );
-                                  context.loaderOverlay.hide();
-                                }
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    SizedBox.expand(
-                      child: ptr.SmartRefresher(
-                        enablePullDown: true,
-                        enablePullUp: true,
-                        onRefresh: _refresh,
-                        onLoading: () {
-                          _fetch(OrderStatus.doerReplying);
-                        },
-                        footer: customFooter(
-                          hide: !_canScroll[4] || _orders[OrderStatus.doerReplying]!.isEmpty,
-                        ),
-                        controller: _refreshController[OrderStatus.doerReplying]!,
-                        child: _isFetching[OrderStatus.doerReplying]!
-                            ? Container()
-                            : _orders[OrderStatus.doerReplying]!.isEmpty
-                            ? const NoRecord()
-                            : ListView.builder(
-                          controller: _scrollController[4],
-                          itemCount: _orders[OrderStatus.doerReplying]!.length,
-                          itemBuilder: (context, index) {
-                            Order order = _orders[OrderStatus.doerReplying]![index];
-                            return DealRecord(
-                              order: order,
-                              showBorder: true,
-                              onTap: () async {
-                                context.loaderOverlay.show();
-                                NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
-                                if (context.mounted) {
-                                  if (notCompleted?.agree ?? false) {
+                                ),*/
+                                ],
+                                buttonsColors: [
+                                  AppColor.primary,
+                                ],
+                                buttonOutlined: const [
+                                  false,
+                                ],
+                                onTap: () async {
+                                  context.loaderOverlay.show();
+                                  if (context.mounted) {
                                     context.loaderOverlay.hide();
-                                    genericDialog(
-                                      context: context,
-                                      title: L10n.of(context)!.acceptCompleteTip,
-                                      msg: L10n.of(context)!.changeToPending,
-                                      buttonText: L10n.of(context)!.goToReview,
-                                      onDismissed: () async {
-                                        context.loaderOverlay.show();
-                                        await Order.getDealById(
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) {
+                                          return WaitingDealScreen(
+                                            order: order,
+                                            partner: order.owner!,
+                                            payment: order.payment,
+                                            isOwner: false,
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  }
+                                },
+                              );
+
+                            },
+                          ),
+                        ),
+                      ),
+                      SizedBox.expand(
+
+                        child: ptr.SmartRefresher(
+                          enablePullDown: true,
+                          enablePullUp: true,
+                          onRefresh: _refresh,
+                          onLoading: () {
+                            _fetch(OrderStatus.doerPaying);
+                          },
+                          footer: customFooter(
+                            hide: !_canScroll[2] || _orders[OrderStatus.doerPaying]!.isEmpty,
+                          ),
+                          controller: _refreshController[OrderStatus.doerPaying]!,
+                          child: _isFetching[OrderStatus.doerPaying]!
+                              ? Container()
+                              : _orders[OrderStatus.doerPaying]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                            controller: _scrollController[2],
+                            itemCount: _orders[OrderStatus.doerPaying]!.length,
+                            itemBuilder: (context, index) {
+                              Order order = _orders[OrderStatus.doerPaying]![index];
+                              return DealRecord(
+                                order: order,
+                                showBorder: true,
+                                buttonsOnPressed: [
+                                      () async {
+                                    await Order.getDealById(context: context, ids: order.id).then((deal) async {
+                                      if ((deal as Order).statusId == 14 && deal.acceptStatusId == 22) {
+                                        await Order.finishDealreminder(id: deal.id).then(
+                                              (res) => genericDialog(
+                                            context: context,
+                                            title: L10n.of(context)!.reminded,
+                                            msg: res,
+                                          ),
+                                        );
+                                      } else if (deal.acceptStatusId == 32) {
+                                        NotCompleted? notCompleted = await Order.fetchNotCompleted(id: deal.id);
+
+                                        if (!context.mounted) return;
+                                        genericDialog(
                                           context: context,
-                                          ids: order.id,
-                                        ).then((deal) {
-                                          context.loaderOverlay.hide();
-                                          Navigator.of(context)
-                                              .push(
-                                            MaterialPageRoute(
-                                              builder: (context) => ReviewScreen(
-                                                order: deal,
-                                                partner: order.owner!,
-                                                payment: order.payment,
-                                                isOwner: false,
-                                              ),
-                                            ),
-                                          )
-                                              .then((value) {
+                                          title: L10n.of(context)!.cannotRemind,
+                                          msg: L10n.of(context)!.dealerNotComplete,
+                                          buttonText: L10n.of(context)!.checkNow,
+                                          onDismissed: () async {
+                                            final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                              order: deal,
+                                              partner: deal.owner!,
+                                              payment: deal.payment,
+                                              notCompleted: notCompleted!,
+                                              isOwner: false,
+                                            );
+                                            if (!context.mounted) return;
+                                            Navigator.of(context).pushReplacement(
+                                              MaterialPageRoute(builder: (_) => page),
+                                            );
+                                          },
+                                        );
+                                      } else if (deal.statusId == 15) {
+                                        if (!context.mounted) return;
+                                        genericDialog(
+                                          context: context,
+                                          title: L10n.of(context)!.cannotRemind,
+                                          msg: L10n.of(context)!.dealerConfirmed,
+                                          buttonText: L10n.of(context)!.goToReview,
+                                          onDismissed: () async {
                                             Navigator.of(context).pushReplacement(
                                               MaterialPageRoute(
-                                                builder: (context) => const DoDealRecordsScreen(tabIndex: 4),
+                                                builder: (context) => ReviewScreen(
+                                                  order: deal,
+                                                  partner: deal.owner!,
+                                                  payment: deal.payment,
+                                                  isOwner: false,
+                                                ),
                                               ),
                                             );
-                                          });
-                                        });
-                                      },
-                                    );
-                                    return;
-                                  }
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) {
-                                        return ReplyScreen(
-                                          order: order,
-                                          partner: order.owner!,
-                                          payment: order.payment,
-                                          isOwner: false,
-                                          notCompleted: notCompleted!,
+                                          },
                                         );
-                                      },
-                                    ),
-                                  );
-                                  context.loaderOverlay.hide();
-                                }
-                              },
-                            );
-                          },
+                                      }
+                                    });
+                                  }
+                                ],
+                                buttonsTexts: [
+                                  L10n.of(context)!.remindConfirm,
+                                ],
+                                buttonsColors: [
+                                  AppColor.primary,
+                                ],
+                                buttonOutlined: const [
+                                  false,
+                                ],
+                                onTap: () async {
+                                  context.loaderOverlay.show();
+                                  if (context.mounted) {
+                                    context.loaderOverlay.hide();
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) {
+                                          return WaitingDealScreen(
+                                            order: order,
+                                            partner: order.owner!,
+                                            payment: order.payment,
+                                            isOwner: false,
+                                            enableReminder: true,
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  }
+                                },
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                offlineChild: ExpandablePageView(
+                      SizedBox.expand(
+
+                        child: ptr.SmartRefresher(
+                          enablePullDown: true,
+                          enablePullUp: true,
+                          onRefresh: _refresh,
+                          onLoading: () {
+                            _fetch(OrderStatus.doerRating);
+                          },
+                          footer: customFooter(
+                            hide: !_canScroll[3] || _orders[OrderStatus.doerRating]!.isEmpty,
+                          ),
+                          controller: _refreshController[OrderStatus.doerRating]!,
+                          child: _isFetching[OrderStatus.doerRating]!
+                              ? Container()
+                              : _orders[OrderStatus.doerRating]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                            controller: _scrollController[3],
+                            itemCount: _orders[OrderStatus.doerRating]!.length,
+                            itemBuilder: (context, index) {
+                              Order order = _orders[OrderStatus.doerRating]![index];
+                              return DealRecord(
+                                order: order,
+                                showBorder: true,
+                                onTap: () async {
+                                  context.loaderOverlay.show();
+
+                                  if (context.mounted) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) {
+                                          return ReviewScreen(
+                                            order: order,
+                                            partner: order.owner!,
+                                            isOwner: false,
+                                            payment: order.payment,
+                                          );
+                                        },
+                                      ),
+                                    );
+                                    context.loaderOverlay.hide();
+                                  }
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      SizedBox.expand(
+                        child: ptr.SmartRefresher(
+                          enablePullDown: true,
+                          enablePullUp: true,
+                          onRefresh: _refresh,
+                          onLoading: () {
+                            _fetch(OrderStatus.doerReplying);
+                          },
+                          footer: customFooter(
+                            hide: !_canScroll[4] || _orders[OrderStatus.doerReplying]!.isEmpty,
+                          ),
+                          controller: _refreshController[OrderStatus.doerReplying]!,
+                          child: _isFetching[OrderStatus.doerReplying]!
+                              ? Container()
+                              : _orders[OrderStatus.doerReplying]!.isEmpty
+                              ? const NoRecord()
+                              : ListView.builder(
+                            controller: _scrollController[4],
+                            itemCount: _orders[OrderStatus.doerReplying]!.length,
+                            itemBuilder: (context, index) {
+                              Order order = _orders[OrderStatus.doerReplying]![index];
+                              return DealRecord(
+                                order: order,
+                                showBorder: true,
+                                onTap: () async {
+                                  context.loaderOverlay.show();
+                                  NotCompleted? notCompleted = await Order.fetchNotCompleted(id: order.id);
+                                  if (context.mounted) {
+                                    if (notCompleted?.agree ?? false) {
+                                      context.loaderOverlay.hide();
+                                      genericDialog(
+                                        context: context,
+                                        title: L10n.of(context)!.acceptCompleteTip,
+                                        msg: L10n.of(context)!.changeToPending,
+                                        buttonText: L10n.of(context)!.goToReview,
+                                        onDismissed: () async {
+                                          context.loaderOverlay.show();
+                                          await Order.getDealById(
+                                            context: context,
+                                            ids: order.id,
+                                          ).then((deal) {
+                                            context.loaderOverlay.hide();
+                                            Navigator.of(context)
+                                                .push(
+                                              MaterialPageRoute(
+                                                builder: (context) => ReviewScreen(
+                                                  order: deal,
+                                                  partner: order.owner!,
+                                                  payment: order.payment,
+                                                  isOwner: false,
+                                                ),
+                                              ),
+                                            )
+                                                .then((value) {
+                                              Navigator.of(context).pushReplacement(
+                                                MaterialPageRoute(
+                                                  builder: (context) => const DoDealRecordsScreen(tabIndex: 4),
+                                                ),
+                                              );
+                                            });
+                                          });
+                                        },
+                                      );
+                                      return;
+                                    }
+                                    final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                      order: order,
+                                      partner: order.owner!,
+                                      payment: order.payment,
+                                      notCompleted: notCompleted!,
+                                      isOwner: false,
+                                    );
+                                    if (!context.mounted) return;
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(builder: (_) => page),
+                                    );
+                                    context.loaderOverlay.hide();
+                                  }
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  offlineChild: Container()/*ExpandablePageView(
                   pageSnapping: true,
                   onPageChanged: (value) {
                     // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
@@ -794,11 +840,11 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                         child: const NoRecord(),
                       ),
                   ],
+                )*/,
                 ),
-              ),
-            ),))
-          ],
-        )
+              ),))
+            ],
+          )
       ),
     );
   }

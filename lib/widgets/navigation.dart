@@ -5,42 +5,72 @@ import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:material_symbols_icons/symbols.dart';
-
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
-import '../enums/page_component.dart';
 import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
 import '../models/deal_notification.dart';
+import '../models/search_query.dart';
 import '../models/tag.dart';
-import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/notification/notification_screen.dart';
-import '../screens/order/order_screen.dart';
-import '../screens/payment_method_screen.dart';
 import '../screens/search/enums/sorting_option.dart';
+import '../screens/search/search_result_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/settings/setting_screen.dart';
 import '../screens/user_profile/deal_record/legal_document_page.dart';
 import '../screens/user_profile/profile_screen.dart';
 import '../screens/user_profile/user_inactive_screen.dart';
+import '../widgets/screen/platform_guide_tab.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
-import '../utils/compliance_dialog.dart';
+import '../styles/material_icon_assets.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
 import 'appbar.dart';
+import 'composes/dialog/notice_dialog.dart';
+import 'fixed_center_docked.dart';
 import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
+
+void replaceWithHomeAndOpenSearch(
+    BuildContext context, {
+      List<Tag>? tags,
+      Address? address,
+      double? radius,
+      dynamic keyword,
+      Map<SortingOption, SortingOrder>? sortingOptions,
+      SearchType type = SearchType.deal,
+    }) {
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute(builder: (_) => const DealAppLayout(index: 0)),
+        (route) => false,
+  );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final nav = navigatorKey.currentState;
+    if (nav == null) return;
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => SearchScreen(
+          tags: tags,
+          address: address,
+          radius: radius,
+          keyword: keyword,
+          sortingOptions: sortingOptions,
+          type: type,
+        ),
+      ),
+    );
+  });
+}
 
 class DealAppLayout extends StatefulWidget {
   const DealAppLayout({
@@ -52,9 +82,19 @@ class DealAppLayout extends StatefulWidget {
     this.radius,
     this.keyword,
     this.sortingOptions,
+    this.type = SearchType.deal,
+    this.initialAppIntroTab,
+    this.initialAppIntroRevealJuryQa = false,
   });
   final int index;
+  final SearchType type;
   final int? lastIndex;
+
+  /// 玩法 WebView（appintro）首次載入後要切到的 H5 分頁 key，例如 `activate`。
+  final String? initialAppIntroTab;
+
+  /// 與 [initialAppIntroTab] 為 `qa` 時併用：載入後展開並捲動至含陪審說明的 Q&A 區塊（H5 `data-qa-jury-target`）。
+  final bool initialAppIntroRevealJuryQa;
 
   /// Initial values of [tags] for search page when filter is clicked
   final List<Tag>? tags;
@@ -77,14 +117,14 @@ class DealAppLayout extends StatefulWidget {
 
 class _DealAppLayoutState extends State<DealAppLayout> {
   final GlobalKey<UserProfileScreenState> _profileKey = GlobalKey<UserProfileScreenState>();
+  final GlobalKey<PlatformGuideTabState> _platformGuideKey =
+  GlobalKey<PlatformGuideTabState>();
   late final List<Widget> pages = [
     const HomeScreen(),
-    SearchScreen(
-      tags: widget.tags,
-      address: widget.address,
-      radius: widget.radius,
-      keyword: widget.keyword,
-      sortingOptions: widget.sortingOptions,
+    PlatformGuideTab(
+      key: _platformGuideKey,
+      initialAppIntroTab: widget.initialAppIntroTab,
+      initialAppIntroRevealJuryQa: widget.initialAppIntroRevealJuryQa,
     ),
     Container(), // Order screen
     NotificationScreen(
@@ -93,16 +133,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         setState(() {});
       },
     ),
-    UserProfileScreen(key: _profileKey,)
+    UserProfileScreen(key: _profileKey,),
+    // PaymentMethodScreen()
+    // GiftWebScreen(),
   ];
   int _currentIndex = 0;
   int lastTime = 0;
   DateTime? currentBackPressTime;
   final User _user = _getIt.get<User>();
   Map<String, dynamic> currentCountry = AppLocalization.countries!
-          .where((country) =>
-              country['code'] == AppLocalization.currentCountryCode)
-          .firstOrNull ??
+      .where((country) =>
+  country['code'] == AppLocalization.currentCountryCode)
+      .firstOrNull ??
       AppLocalization.countries?.first;
   List<PopupMenuEntry> popupMenuItems = [];
 
@@ -126,6 +168,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             ),
           );
         }
+        NoticeManager.checkAndShowNotice();
       }
       if (!(_user.hasPassword ?? false) && _user.isLoggedIn) {
         await Future.delayed(const Duration(milliseconds: 250), () {
@@ -158,72 +201,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
 
     popupMenuItems = [
-      if (_user.isLoggedIn) ...[
-        PopupMenuItem(
-          value: 0,
-          onTap: () async {
-            await _user.updateUserStatus();
-            if (!mounted) return;
-            if (!_user.active) {
-              genericDialog(
-                context: context,
-                title: L10n.of(context)!.cannotCreate,
-                msg: L10n.of(context)!.inactiveUser,
-              );
-              return;
-            }
-            if (!_user.canPost) {
-              genericDialog(
-                  context: context,
-                  title: L10n.of(context)!.cantPostTitle,
-                  msg: L10n.of(context)!.cantPostTip);
-              return;
-            }
-            ComplianceDialog.show(context, onConfirm: ()async{
-              await Api().get(
-                path: '/api/order/check-limit',
-                queries: {
-                  'country_code': AppLocalization.currentCountryCode,
-                },
-              )?.then((res) {
-                if (res.success) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const OrderScreen(),
-                    ),
-                  );
-                } else {
-                  AppToast.info(res.message);
-                }
-              });
-            });
-          },
-          child: Row(
-            children: [
-              Icon(
-                Icons.add,
-                color: AppColor.paragraph,
-                size: 15,
-              ),
-              const SizedBox(
-                width: 5,
-              ),
-              Text.rich(
-                TextSpan(
-                  text: L10n.of(context)!.post,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const PopupMenuDivider(
-          height: 5,
-        ),
-      ],
       PopupMenuItem(
         value: 1,
         onTap: () {
@@ -232,7 +209,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               MaterialPageRoute(
                 builder: (context) => const DealAppLayout(index: 4),
               ),
-              (route) => false,
+                  (route) => false,
             );
           } else {
             Navigator.of(context).push(
@@ -267,6 +244,42 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       const PopupMenuDivider(
         height: 5,
       ),
+      PopupMenuItem(
+        value: 7,
+        onTap: () async {
+          setState(() {
+            Global.lastIndex = _currentIndex;
+            _currentIndex = 1;
+          });
+          Global.notificationCount = await DealNotification.count();
+          if (mounted) setState(() {});
+        },
+        child: Row(
+          children: [
+            Image.asset(
+              MaterialIconAssets.lightbulbInactive,
+              width: 15,
+              height: 15,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(
+              width: 5,
+            ),
+            Text.rich(
+              TextSpan(
+                text: L10n.of(context)!.playHow,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const PopupMenuDivider(
+        height: 5,
+      ),
       if (_user.isLoggedIn) ...[
         PopupMenuItem(
           value: 2,
@@ -279,10 +292,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           },
           child: Row(
             children: [
-              Icon(
-                Icons.settings,
-                color: AppColor.paragraph,
-                size: 15,
+              Image.asset(
+                MaterialIconAssets.settingsMenu,
+                width: 15,
+                height: 15,
+                fit: BoxFit.contain,
               ),
               const SizedBox(
                 width: 5,
@@ -310,10 +324,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         },
         child: Row(
           children: [
-            Icon(
-              Icons.language,
-              color: AppColor.paragraph,
-              size: 15,
+            Image.asset(
+              MaterialIconAssets.languageMenu,
+              width: 15,
+              height: 15,
+              fit: BoxFit.contain,
             ),
             const SizedBox(
               width: 5,
@@ -343,17 +358,18 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                 MaterialPageRoute(
                   builder: (context) => const DealAppLayout(index: 0),
                 ),
-                (route) => false,
+                    (route) => false,
               );
               context.loaderOverlay.hide();
             });
           },
           child: Row(
             children: [
-              Icon(
-                Icons.logout,
-                color: AppColor.paragraph,
-                size: 15,
+              Image.asset(
+                MaterialIconAssets.logoutMenu,
+                width: 15,
+                height: 15,
+                fit: BoxFit.contain,
               ),
               const SizedBox(
                 width: 5,
@@ -389,7 +405,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           child: Row(
             children: [
               Icon(
-                Icons.privacy_tip_outlined,
+                Icons.info_outline,
                 color: AppColor.paragraph,
                 size: 15,
               ),
@@ -426,7 +442,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           child: Row(
             children: [
               Icon(
-                Icons.privacy_tip_outlined,
+                Icons.info_outline,
                 color: AppColor.paragraph,
                 size: 15,
               ),
@@ -463,9 +479,19 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               transitionDuration: Duration.zero,
               reverseTransitionDuration: Duration.zero,
             ),
-            (route) => false,
+                (route) => false,
           );
           return true;
+        }
+        if (_currentIndex == 1 && widget.lastIndex == null) {
+          final st = _platformGuideKey.currentState;
+          if (st != null && await st.tryGoBackInWebView()) {
+            return false;
+          }
+          setState(() {
+            _currentIndex = 0;
+          });
+          return false;
         } else {
           DateTime now = DateTime.now();
           if (currentBackPressTime == null || now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
@@ -490,13 +516,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
         floatingActionButton: keyboardIsOpened
             ? Container()
             : SizedBox(
-                height: 60,
-                width: 60,
-                child: FittedBox(
-                  child: FloatingActionButton(
-                    heroTag: null,
-                    onPressed: () async {
-                      if (!_user.isLoggedIn) {
+          width: 80,
+          height: 80,
+          child: FloatingActionButton(
+            heroTag: null,
+            onPressed: () async {
+              /*if (!_user.isLoggedIn) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => const AuthenticationScreen(),
@@ -540,24 +565,24 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                             }
                           });
                         });
-                      }
-                    },
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    child: Image.asset(
-                      dotenv.env['APP_ICON']!,
-                      width: 50,
-                      height: 50,
-                      errorBuilder: (context, error, stackTrace) => Image.asset(
-                        'assets/images/icon_108x108.png',
-                        width: 50,
-                        height: 50,
-                      ),
-                    ),
-                  ),
-                ),
+                      }*/
+              _navigatorToSearchResult();
+            },
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Image.asset(
+              dotenv.env['APP_ICON']!,
+              width: 52,
+              height: 52,
+              errorBuilder: (context, error, stackTrace) => Image.asset(
+                'assets/images/icon_108x108.png',
+                width: 52,
+                height: 52,
               ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+            ),
+          ),
+        ),
+        floatingActionButtonLocation: const FixedCenterDocked(offset: 28),
         // body: pages[_currentIndex],
         body: IndexedStack(
           index: _currentIndex,
@@ -593,30 +618,25 @@ class _DealAppLayoutState extends State<DealAppLayout> {
               ),
               BottomNavigationBarItem(
                 icon: Image.asset(
-                  'assets/images/btn/search_inactive.png',
-                  height: 18,
+                  MaterialIconAssets.lightbulbInactive,
+                  width: 20,
+                  height: 20,
+                  fit: BoxFit.contain,
                 ),
-                activeIcon: Image.asset(
-                  'assets/images/btn/search.png',
-                  height: 18,
+                activeIcon: ColorFiltered(
+                  colorFilter:
+                  ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
+                  child: Image.asset(
+                    MaterialIconAssets.lightbulbActive,
+                    width: 20,
+                    height: 20,
+                    fit: BoxFit.contain,
+                  ),
                 ),
-                label: L10n.of(context)!.search,
+                label: L10n.of(context)!.playHow,
               ),
               BottomNavigationBarItem(
-                icon: Stack(
-                  children: [
-                    Transform.translate(
-                      offset: const Offset(0, 18),
-                      child: Text(
-                        L10n.of(context)!.post,
-                        style: TextStyle(
-                          color: AppColor.secondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                icon: const SizedBox(width: 64, height: 28),
                 label: '',
               ),
               BottomNavigationBarItem(
@@ -624,13 +644,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   children: [
                     Transform.translate(
                       offset: const Offset(0, -2),
-                      child: SizedBox(
-                        height: 18,
-                        child: Icon(
-                          Symbols.notifications,
-                          color: AppColor.paragraph,
-                          size: 22,
-                        ),
+                      child: Image.asset(
+                        MaterialIconAssets.notificationsInactive,
+                        width: 24,
+                        height: 24,
+                        fit: BoxFit.contain,
                       ),
                     ),
                     if (Global.notificationCount != null && Global.notificationCount! > 0)
@@ -659,12 +677,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
                   children: [
                     Transform.translate(
                       offset: const Offset(0, -2),
-                      child: SizedBox(
-                        height: 18,
-                        child: Icon(
-                          Symbols.notifications,
-                          color: AppColor.primary,
-                          size: 22,
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          AppColor.primary,
+                          BlendMode.srcIn,
+                        ),
+                        child: Image.asset(
+                          MaterialIconAssets.notificationsActive,
+                          width: 24,
+                          height: 24,
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),
@@ -743,7 +765,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       }
     }
     if (!mounted) return;
-    if (!_getIt<User>().isLoggedIn && pages[index] is! HomeScreen && pages[index] is! SearchScreen) {
+    if (!_getIt<User>().isLoggedIn &&
+        pages[index] is! HomeScreen &&
+        pages[index] is! SearchScreen &&
+        index != 1) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const AuthenticationScreen(),
@@ -757,23 +782,15 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
       switch (index) {
         case 1:
-          if (!context.mounted) return;
-          // To pass in the last index for the search page
-          // 取消清除所有路由,避免清除其他页面的状态
-          // Navigator.of(context).pushAndRemoveUntil(
-          //   PageRouteBuilder(
-          //     pageBuilder: (context, animation1, animation2) => DealAppLayout(
-          //       index: 1,
-          //       lastIndex: Global.lastIndex,
-          //     ),
-          //     transitionDuration: Duration.zero,
-          //     reverseTransitionDuration: Duration.zero,
-          //   ),
-          //   (route) => false,
-          // );
-          break;
+          setState(() {
+            Global.lastIndex = _currentIndex;
+            _currentIndex = 1;
+          });
+          Global.notificationCount = await DealNotification.count();
+          if (mounted) setState(() {});
+          return;
         case 2:
-          await _user.updateUserStatus();
+        /*await _user.updateUserStatus();
           if (!mounted) return;
           if (!_user.active) {
             genericDialog(
@@ -799,7 +816,8 @@ class _DealAppLayoutState extends State<DealAppLayout> {
             } else {
               AppToast.info(res.message);
             }
-          });
+          });*/
+          _navigatorToSearchResult();
           return;
       }
 
@@ -814,12 +832,42 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   }
   Future<void> _checkAppVersion() async {
     try {
-      bool needsUpdate = await SimpleVersionChecker.isUpdateAvailable();
+      final res = await Future.wait([
+        _getForceUpdate(),
+        SimpleVersionChecker.isUpdateAvailable()
+      ]);
+      bool needsUpdate = res[1] as bool;
+      bool forceUpdate = res[1] ?? true;
       if (needsUpdate && mounted) {
-        SimpleVersionChecker.showUpdateDialog(context);
+        SimpleVersionChecker.showUpdateDialog(context, forceUpdate);
       }
     } catch (e) {
       debugPrint('版本检查失败: $e');
     }
+  }
+  Future<bool?> _getForceUpdate() async{
+    final res = await Api().get(path: 'api/settings/key', queries: {'key': 'app_force_update'});
+    if(res?.success ?? false){
+      return  res?.data!['data'] == '1';
+    }
+    return null;
+  }
+  void _navigatorToSearchResult(){
+    final query = SearchQuery(
+      sortingOptions: Map.fromIterable(SortingOption.values, value: (e) => SortingOrder.none),
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => SearchResultScreen(
+          query: query,
+          onFilter: (type) {
+            replaceWithHomeAndOpenSearch(
+              navigatorKey.currentContext!,
+              type: type,
+            );
+          },
+        ),
+      ),
+    );
   }
 }

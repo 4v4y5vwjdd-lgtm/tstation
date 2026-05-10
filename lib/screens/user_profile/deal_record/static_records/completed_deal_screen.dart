@@ -5,7 +5,9 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../../config/definition.dart';
+import '../../../../enums/order_type.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../models/chat_conversation.dart';
 import '../../../../models/order.dart';
 import '../../../../models/review.dart';
 import '../../../../models/translation.dart';
@@ -14,6 +16,7 @@ import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../../widgets/screen/order_chat_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
 
@@ -23,6 +26,7 @@ class CompletedDealScreen extends StatefulWidget {
   final Order order;
   final Review? review;
   final bool doRecord;
+
   const CompletedDealScreen({
     super.key,
     required this.order,
@@ -37,13 +41,19 @@ class CompletedDealScreen extends StatefulWidget {
 class _CompletedDealScreenState extends State<CompletedDealScreen> {
   List<String> ratingTexts = [];
   final User user = _getIt.get<User>();
+  ChatConversation? _conversation;
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       List criteria = [];
-
+      _conversation = await ChatConversation.getFinishedChatConversation(
+          ownerId: widget.order.owner!.id,
+          applicantId: widget.order.finalApplicant!.id,
+          dealId: widget.order.id,
+          orderId: widget.order.id,
+          type: OrderType.deal.name);
       if (widget.doRecord) {
         criteria = Review.criteriaNames!['do']!;
       } else {
@@ -73,10 +83,19 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
           },
         ),
         title: Text(
-          widget.doRecord ? L10n.of(context)!.doRatings : L10n.of(context)!.postRatings,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
+        actions: [
+          if (_conversation != null)
+            IconButton(
+              icon: const Icon(Icons.chat_bubble_outline),
+              onPressed: () async{
+                await openChat(context);
+              },
+            )
+        ],
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -90,14 +109,94 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                   subtitle: localTimezone(widget.review?.createTime) ?? '',
                   child: widget.review?.rating == null || !(widget.review?.published ?? false)
                       ? Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                          child: Column(
+                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${L10n.of(context)!.reviewer}: ',
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            SizedBox(
+                              height: 26,
+                              child: TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => PartnerDetailsScreen(
+                                        partner: (widget.doRecord ? widget.order.owner : widget.order.finalApplicant)!,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                                  minimumSize: const Size(0, 0),
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.person_sharp,
+                                      color: AppColor.paragraph,
+                                      size: 18,
+                                    ),
+                                    Text(
+                                      (widget.doRecord ? widget.order.owner?.username : widget.order.finalApplicant?.username)!,
+                                      style: TextStyle(
+                                        color: AppColor.paragraph,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.doRecord
+                                  ? '${L10n.of(context)!.waitFor}${L10n.of(context)!.dealerReview}...'
+                                  : '${L10n.of(context)!.waitFor}${L10n.of(context)!.doerReview}...',
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  )
+                      : Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.reviewer}: ',
+                                    '${L10n.of(context)!.reviewer}:',
                                     style: TextStyle(
                                       color: AppColor.primary,
                                       fontSize: 14,
@@ -145,185 +244,140 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                   ),
                                 ],
                               ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    widget.doRecord
-                                        ? '${L10n.of(context)!.waitFor}${L10n.of(context)!.dealerReview}...'
-                                        : '${L10n.of(context)!.waitFor}${L10n.of(context)!.doerReview}...',
-                                    style: TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        )
-                      : Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 5.0),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${L10n.of(context)!.reviewer}:',
-                                          style: TextStyle(
-                                            color: AppColor.primary,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                          width: 5,
-                                        ),
-                                        SizedBox(
-                                          height: 26,
-                                          child: TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder: (context) => PartnerDetailsScreen(
-                                                    partner: (widget.doRecord ? widget.order.owner : widget.order.finalApplicant)!,
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                            style: TextButton.styleFrom(
-                                              padding: const EdgeInsets.symmetric(horizontal: 5.0),
-                                              minimumSize: const Size(0, 0),
-                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  Icons.person_sharp,
-                                                  color: AppColor.paragraph,
-                                                  size: 18,
-                                                ),
-                                                Text(
-                                                  (widget.doRecord ? widget.order.owner?.username : widget.order.finalApplicant?.username)!,
-                                                  style: TextStyle(
-                                                    color: AppColor.paragraph,
-                                                    fontSize: 14,
-                                                    fontWeight: FontWeight.w400,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        color: AppColor.secondary,
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                      child: Text(
-                                        widget.review?.rating == 'good'
-                                            ? L10n.of(context)!.good
-                                            : widget.review?.rating == 'mid'
-                                                ? L10n.of(context)!.mid
-                                                : L10n.of(context)!.bad,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: AppColor.secondary,
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
-                              ),
-                              ratingTexts.isNotEmpty
-                                  ? Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        Container(
-                                          width: 175,
-                                          margin: const EdgeInsets.only(bottom: 8),
-                                          child: AlignedGridView.count(
-                                            mainAxisSpacing: 8,
-                                            shrinkWrap: true,
-                                            crossAxisCount: 2,
-                                            itemCount: widget.review?.criteriaScores?.length,
-                                            itemBuilder: (context, index) => Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Text(
-                                                  ratingTexts[index],
-                                                  style: TextStyle(
-                                                    color: AppColor.primary,
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Text(
-                                                  (widget.review?.criteriaScores?[index] ?? 0).toString(),
-                                                  style: TextStyle(
-                                                    color: AppColor.secondary,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : const SizedBox(
-                                      height: 35,
-                                    ),
-                              Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: '${L10n.of(context)!.rComment}: ',
-                                      style: TextStyle(
-                                        color: AppColor.primary,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const WidgetSpan(
-                                      child: SizedBox(
-                                        width: 5,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: widget.review?.description ?? L10n.of(context)!.noRComment,
-                                      style: TextStyle(
-                                        color: AppColor.paragraph,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                child: Text(
+                                  widget.review?.rating == 'good'
+                                      ? L10n.of(context)!.good
+                                      : widget.review?.rating == 'mid'
+                                      ? L10n.of(context)!.mid
+                                      : L10n.of(context)!.bad,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        ratingTexts.isNotEmpty
+                            ? Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 175,
+                              margin: const EdgeInsets.only(bottom: 8),
+                              child: AlignedGridView.count(
+                                mainAxisSpacing: 8,
+                                shrinkWrap: true,
+                                crossAxisCount: 2,
+                                itemCount: widget.review?.criteriaScores?.length,
+                                itemBuilder: (context, index) => Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      ratingTexts[index],
+                                      style: TextStyle(
+                                        color: AppColor.primary,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    Text(
+                                      (widget.review?.criteriaScores?[index] ?? 0).toString(),
+                                      style: TextStyle(
+                                        color: AppColor.secondary,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                            : const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              L10n.of(context)!.rComment,
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
+                              style: TextStyle(
+                                color: AppColor.secondary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          widget.review?.description ?? L10n.of(context)!.noRComment,
+                          style: TextStyle(
+                            color: AppColor.paragraph,
+                            fontSize: 14,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(
                   height: 10,
                 ),
                 LayoutBox(
-                  title: L10n.of(context)!.dealDetail,
+                  title: null,
                   child: Column(
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                L10n.of(context)!.dealDetail,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: AppColor.title,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (widget.review?.rating == null ||
+                                !(widget.review?.published ?? false))
+                              Text(
+                                '${L10n.of(context)!.price} ${formatPrice2(price: widget.order.price)}',
+                                style: TextStyle(
+                                  color: AppColor.secondary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                       if (user.id == widget.order.owner?.id || user.id == widget.order.finalApplicant?.id)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
@@ -333,7 +387,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    '${L10n.of(context)!.transactionNumber}: ',
+                                    '${L10n.of(context)!.orderNumber}: ',
                                     style: TextStyle(
                                       color: AppColor.title,
                                       fontSize: 14,
@@ -384,7 +438,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                                       ),
                                     ),
                                     Text(
-                                     localTimezone( widget.order.payment?.paidAt) ??  widget.order.payment?.paymentTime ?? '',
+                                      localTimezone( widget.order.payment?.paidAt) ??  widget.order.payment?.paymentTime ?? '',
                                       style: TextStyle(
                                         color: AppColor.paragraph,
                                         fontSize: 14,
@@ -470,11 +524,48 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                     ],
                   ),
                 ),
+                if (_conversation != null)...[
+                  const SizedBox(height: 10),
+
+                  Padding(padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: SizedBox(
+                      height: 50,
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.chat_bubble_outline),
+                        label: Text(L10n.of(context)!.chatHistory),
+                        onPressed: ()async=> await openChat(context),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColor.primary,   // 背景色
+                          foregroundColor: Colors.white,       // 文字和图标颜色
+                          side: BorderSide.none,               // 去掉边框
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ),),
+                ]
               ],
             ),
           ),
+
         ),
       ),
     );
+  }
+  Future<void> openChat(BuildContext context)async{
+    bool isOwner = widget.order.owner?.id == user.id;
+    if (context.mounted) {
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: _conversation?.uuid,
+            type: OrderType.deal,
+            dealId: widget.order.id,
+            partner: isOwner ? widget.order.finalApplicant! : widget.order.owner!,
+            isOwner: isOwner,
+            canSend: false,
+          )));
+    }
   }
 }

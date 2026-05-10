@@ -43,27 +43,36 @@ class SimpleVersionChecker {
   }
 
   /// 弹窗
-  static void showUpdateDialog(BuildContext context) {
+  static void showUpdateDialog(BuildContext context, bool forceUpdate) {
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (context) => AlertDialog(
-        title:  Text(L10n.of(context)!.findNewVersion),
-        content: Text(L10n.of(context)!.newVersionTip(latestVersion)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(L10n.of(context)!.later),
+      builder: (context){
+
+        return PopScope(
+          canPop: !forceUpdate,
+          child: AlertDialog(
+            title: Text(L10n.of(context)!.findNewVersion),
+            content: Text(L10n.of(context)!.newVersionTip(latestVersion)),
+            actions: [
+              if (!forceUpdate)
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(L10n.of(context)!.later),
+                ),
+              ElevatedButton(
+                onPressed: () {
+                  _launchStore();
+                  if (!forceUpdate) {
+                    Navigator.pop(context);
+                  }
+                },
+                child: Text(L10n.of(context)!.updating),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () {
-              _launchStore();
-              Navigator.pop(context);
-            },
-            child:  Text(L10n.of(context)!.updating),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
   static Future<void> _launchStore() async {

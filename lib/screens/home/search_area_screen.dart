@@ -67,6 +67,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
           children: [
             Column(
               children: [
+                Text(L10n.of(context)!.searchDealTip),
                 TitledTextFormField.nopad(
                   title: Text(
                     L10n.of(context)!.area,
@@ -130,6 +131,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                         });
                       },
                     ),
+
                   ],
                 ),
               ],
@@ -154,17 +156,12 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
 
                           return SearchResultScreen(
                             query: _query,
-                            onFilter: () {
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) => DealAppLayout(
-                                    index: 1,
-                                    lastIndex: 0,
-                                    address: initialValue,
-                                    radius: initialRadius,
-                                  ),
-                                ),
-                                    (route) => false,
+                            onFilter: (type) {
+                              replaceWithHomeAndOpenSearch(
+                                context,
+                                address: initialValue,
+                                radius: initialRadius,
+                                type: type,
                               );
                             },
                           );

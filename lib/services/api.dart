@@ -18,9 +18,20 @@ class Api {
   final Logger _logger = GetIt.instance.get<Logger>();
   final Logger _msgLogger = GetIt.instance.get<Logger>(instanceName: 'msgLogger');
   bool isTiming = false;
+  int _activeRequests = 0;
+  bool _hasShownToast = false;
+  Timer? _slowTimer;
 
-  Api({String? host, this.pathPrefix = ''}) {
-    if (host != null) this.host = host;
+  static final Api _instance = Api._internal();
+  factory Api() => _instance;
+  Api._internal();
+
+  void init({
+    required String host,
+    String pathPrefix = '',
+  }) {
+    this.host = host;
+    this.pathPrefix = pathPrefix;
   }
 
   /// Default header for making requests to the backend
@@ -33,7 +44,7 @@ class Api {
         'Accept-Language': (AppLocalization.currentLocale?.locale).toString(),
       };
 
-  final String pathPrefix;
+   String pathPrefix ='';
 
   User user = GetIt.instance.get<User>();
   String host = AppConnectivity.appHost;
@@ -131,15 +142,16 @@ class Api {
     }
     var uri = Uri.https(host, pathPrefix + path, queries);
     late Future<http.Response> request;
-    Timer? timer;
+    // Timer? timer;
 
-    if (!isTiming) {
+    /*if (!isTiming) {
       isTiming = true;
       timer = Timer.periodic(const Duration(seconds: 10), (timer) {
         AppToast.alert(L10n.of(navigatorKey.currentContext!)!.slowNetwork);
       });
-    }
-
+    }*/
+    _activeRequests++;
+    _startSlowNetworkMonitor();
     switch (method.toLowerCase()) {
       case 'get':
         request = Requests.get(
@@ -183,9 +195,10 @@ class Api {
     return request.then(
       (response) {
         if (response.contentType != null && response.contentType!.contains('application/json')) {
-          timer?.cancel();
+          // timer?.cancel();
+          _endRequest();
           isTiming = false;
-          //_logger.d('Response JSON:  ${response.json()}, ${uri.toString()}');
+          // _logger.d('Response JSON:  ${response.json()}, ${uri.toString()}');
           var dealResponse = DealResponse.fromJson(
             response.json() as Map<String, dynamic>,
             ResponseInfo.fromResponse(response),
@@ -216,11 +229,37 @@ class Api {
             'with the request: ${response.request}');
       },
     ).onError((error, stackTrace) {
-      timer?.cancel();
-      isTiming = false;
+      _endRequest();
       _logger.e('Failed to make the request.', error: error, stackTrace: stackTrace);
       throw error as Exception;
     });
+  }
+
+  void _startSlowNetworkMonitor() {
+    if (_slowTimer != null || _hasShownToast) return;
+
+    _hasShownToast = false;
+
+    _slowTimer = Timer(const Duration(seconds: 10), () {
+      if (_activeRequests > 0 && !_hasShownToast) {
+        _hasShownToast = true;
+
+        AppToast.alert(
+          L10n.of(navigatorKey.currentContext!)!.slowNetwork,
+        );
+      }
+    });
+  }
+
+  void _endRequest() {
+    _activeRequests--;
+
+    if (_activeRequests <= 0) {
+      _activeRequests = 0;
+      _slowTimer?.cancel();
+      _slowTimer = null;
+      _hasShownToast = false;
+    }
   }
 }
 

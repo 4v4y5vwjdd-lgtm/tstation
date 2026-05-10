@@ -12,6 +12,7 @@ import '../../styles/color.dart';
 import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
+import '../../utils/launch_utils.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/screen/plan_select_page.dart';
@@ -21,8 +22,12 @@ import 'widgets/terms_form_field.dart';
 GetIt getIt = GetIt.instance;
 
 class AuthenticationScreen extends StatefulWidget {
+  final String? referralCode;
+  final String? referralNumber;
   const AuthenticationScreen({
     super.key,
+    this.referralNumber,
+    this.referralCode
   });
 
   @override
@@ -30,11 +35,17 @@ class AuthenticationScreen extends StatefulWidget {
 }
 
 class _AuthenticationScreenState extends State<AuthenticationScreen> {
-  PhoneNumber _phoneNumber = PhoneNumber(
-    countryISOCode: AppLocalization.defaultCountry.code,
-    countryCode: '+${AppLocalization.defaultCountry.dialCode}',
-    number: '',
-  );
+  late PhoneNumber _phoneNumber;
+
+  @override
+  void initState() {
+    _phoneNumber = PhoneNumber(
+      countryISOCode: AppLocalization.defaultCountry.code,
+      countryCode: '+${AppLocalization.defaultCountry.dialCode}',
+      number: '',
+    );
+    super.initState();
+  }
 
   final _formKey = GlobalKey<FormState>();
   Map<String, dynamic>? errorMsg = {};
@@ -66,7 +77,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
           context: context,
           onConfirm: () {
             Navigator.of(context).push(
-              MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber,))
+              MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber, referralCode: widget.referralCode, referralNumber: widget.referralNumber,))
             );
             /*Navigator.push(
               context,
@@ -108,12 +119,20 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
         );
       }
     }).onError((error, stackTrace) {
-      AppToast.alert(L10n.of(context)!.networkError);
+      // AppToast.alert(L10n.of(context)!.networkError);
     });
   }
 
   @override
   Widget build(BuildContext context) {
+
+    // return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final l10n = L10n.of(context);
+    // 如果 l10n 还没准备好，显示一个加载中或者空白，防止崩溃
+    if (l10n == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (l10n == null || AppLocalization.defaultCountry == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -135,15 +154,15 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             );
           },
         ),
-        /*actions: [
+        actions: [
           TextButton(
-            onPressed: () => '',
+            onPressed: (){LaunchUtils.openWhatsApp();},
             child: Text(
               L10n.of(context)!.help,
               style: const TextStyle(color: Colors.grey),
             ),
           )
-        ],*/
+        ],
       ),
       body: Container(
         padding: const EdgeInsets.all(30.0),
@@ -228,13 +247,13 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                                   backgroundColor: AppColor.primary,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                                   onPressed: () {
-                                    if (!_formKey.currentState!.validate()) return;
+                                    if (!(_formKey.currentState?.validate() ?? false) ) return;
                                     if (_phoneNumber.number.isEmpty) {
                                       setState(() {
                                         errorMsg?['phone'] = L10n.of(context)!.enterPhoneNumber;
                                       });
                                       return;
-                                    } else if (!_formKey.currentState!.validate()) {
+                                    } else if (!(_formKey.currentState?.validate() ?? false)) {
                                       return;
                                     }
 

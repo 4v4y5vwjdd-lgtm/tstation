@@ -58,6 +58,7 @@ class _OrderScreenState extends State<OrderScreen> {
   Address? _selectedAddress;
   bool _isLoading = true;
   bool _notUpdated = false;
+  bool _isSubmiting = false;
   final _keyboardController = KeyboardDetectionController();
   NewOrder _getOrder() {
     return NewOrder(
@@ -90,6 +91,7 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final minimumPrice = num.parse(Global.settings['minimum_price']);
     return KeyboardDetection(
       controller: _keyboardController,
       child: GestureDetector(
@@ -188,8 +190,12 @@ class _OrderScreenState extends State<OrderScreen> {
                           if (!isNumeric(value)) {
                             return L10n.of(context)!.inputNumber;
                           }
-                          if (double.tryParse(value) == null || double.tryParse(value)! < 1) {
-                            return L10n.of(context)!.priceLimit;
+                          final parsed = double.tryParse(value);
+                          if (parsed == null || parsed < minimumPrice) {
+                            return L10n.of(context)!.priceLimit(minimumPrice);
+                          }
+                          if (parsed > DealPriceLimits.maxHkd) {
+                            return L10n.of(context)!.dealPriceTooHigh(DealPriceLimits.maxHkdDisplay);
                           }
                           return null;
                         },
@@ -329,6 +335,8 @@ class _OrderScreenState extends State<OrderScreen> {
                                     : () async {
                                   closeKeyboard();
                                   if (!_formKey.currentState!.validate()) return;
+                                  if(_isSubmiting) return;
+                                  _isSubmiting = true;
                                   await user.updateUserStatus();
                                   if (!context.mounted) return;
                                   if (!user.active) {
@@ -342,14 +350,20 @@ class _OrderScreenState extends State<OrderScreen> {
                                   context.loaderOverlay.show();
                                   await updateDeal(context).then((dealId) async {
                                     if (!context.mounted) return;
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
-                                      ),
-                                    );
-                                    if (!context.mounted) return;
                                     context.loaderOverlay.hide();
+                                    if (dealId != null) {
+                                      if (widget.order != null) {
+                                        Navigator.of(context).pop<int>(0);
+                                      } else {
+                                        Navigator.of(context).pushReplacement(
+                                          MaterialPageRoute(
+                                            builder: (context) => const PostDealRecordsScreen(tabIndex: 0),
+                                          ),
+                                        );
+                                      }
+                                    }
                                   });
+                                  _isSubmiting =false;
                                 },
                                 heroTag: null,
                                 elevation: 0,
@@ -372,6 +386,8 @@ class _OrderScreenState extends State<OrderScreen> {
                                 : () async {
                               closeKeyboard();
                               if (!_formKey.currentState!.validate()) return;
+                              if(_isSubmiting)return;
+                              _isSubmiting = true;
                               await user.updateUserStatus();
                               if (!context.mounted) return;
                               if (!user.active) {
@@ -394,14 +410,21 @@ class _OrderScreenState extends State<OrderScreen> {
                                   );
 
                                   if (!context.mounted) return;
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
-                                    ),
-                                  );
+                                  if (widget.order != null) {
+                                    Navigator.of(context).pop<int>(1);
+                                  } else {
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => const PostDealRecordsScreen(tabIndex: 1),
+                                      ),
+                                    );
+                                  }
                                 }
-                                context.loaderOverlay.hide();
+                                if (context.mounted) {
+                                  context.loaderOverlay.hide();
+                                }
                               });
+                              _isSubmiting = false;
                             },
                             heroTag: null,
                             elevation: 0,
@@ -432,8 +455,8 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   Future<int?> updateDeal(
-    BuildContext context,
-  ) async {
+      BuildContext context,
+      ) async {
     setState(() {
       _isLoading = true;
     });

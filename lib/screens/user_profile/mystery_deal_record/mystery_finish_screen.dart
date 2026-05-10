@@ -4,18 +4,23 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../enums/mystery_order_status.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/mystery_payment.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../widgets/layout_box.dart';
 import '../../order/apis/mystery_order_api.dart';
+import '../../order/widgets/form_fields/photo_form_field.dart';
+import '../../order/widgets/titled_form_field.dart';
 import '../deal_record/post_mystery_screen.dart';
+import 'mystery_review_screen.dart';
 
 class MysteryFinishScreen extends StatefulWidget {
   final int id;
@@ -26,32 +31,16 @@ class MysteryFinishScreen extends StatefulWidget {
 }
 
 class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
-  File? image;
-  final picker = ImagePicker();
+  final _keyboardController = KeyboardDetectionController();
+  List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
   final TextEditingController _controller = TextEditingController();
+  bool _isImageLoading = true;
   final GlobalKey _formKey = GlobalKey<FormState>();
-  void imageUpload(FormFieldState<File> state) async {
-    final XFile? pickedFile = await picker.pickImage(
-      source: ImageSource.gallery,
-    );
-    // 用户取消了选择
-    if(pickedFile == null){
-      return;
-    }
-
-    Directory tempDir = await getTemporaryDirectory();
-    String filename = DateTime.timestamp().toString();
-    String extension = path.extension(pickedFile.path).substring(1);
-    File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-    imageCopied.writeAsBytesSync(File(pickedFile.path).readAsBytesSync());
-    File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-
-    setState(() {
-      image = finalImg;
-      state.didChange(image);
-    });
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,49 +76,29 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          L10n.of(context)!.canAddPhoto,
-                          style: TextStyle(
-                            color: AppColor.title,
-                            fontSize: 14,
+                        TitledTextFormField(
+                          title: Text(
+                            L10n.of(context)!.canAddPhoto,
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: AppColor.title,
+                            ),
                           ),
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        FormField(
-                          builder: (FormFieldState<File> state) {
-                            return GestureDetector(
-                              onTap: () async {
-                                imageUpload(state);
-                              },
-                              child: Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.rectangle,
-                                  border: Border.all(
-                                    color: AppColor.paragraph,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                                  image: image != null
-                                      ? DecorationImage(
-                                    image: FileImage(image!),
-                                    fit: BoxFit.cover,
-                                  )
-                                      : null,
-                                ),
-                                child: image != null
-                                    ? null
-                                    : Icon(
-                                  Icons.image,
-                                  size: 40,
-                                  color: AppColor.paragraph,
-                                ),
-                              ),
-                            );
-                          },
+                          field: PhotoFormField(
+                            keyboardController: _keyboardController,
+                            thumbnails:  null,
+                            initialValues:  null,
+                            boxWidth: 120,
+                            boxHeight: 120,
+                            capacity: 1,
+                            onChanged: (images) => _selectedFiles = images,
+                            onLoaded: (isLoading) {
+                              setState(() {
+                                _isImageLoading = isLoading;
+                              });
+                            },
+                          ),
+                          padding: EdgeInsets.zero,
                         ),
                         const SizedBox(
                           height: 18,
@@ -202,19 +171,40 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                         style: const TextStyle(color: Colors.white),
                       ),
                       onPressed: () async {
+                        final image = _selectedFiles?.firstOrNull;
                         if (!(_formKey.currentState as FormState).validate()) return;
                         final order = await MysteryOrderApi.getOrderById(orderId: widget.id);
                         if(order.orderStatus == MysteryOrderStatus.executing.id){
-                          await MysteryOrderApi.finished(
-                            orderId: widget.id,
-                            completedRemark: _controller.text,
-                            image: image != null ? base64Encode(image!.readAsBytesSync()) : null
+                          final updated = await MysteryOrderApi.finished(
+                              orderId: widget.id,
+                              completedRemark: _controller.text,
+                              image: image != null ? base64Encode(image.readAsBytesSync()) : null
                           );
-                          if(context.mounted){
-                            Navigator.of(context).pushReplacement(
+                          if (!context.mounted) return;
+                          final orderAfter = updated ?? await MysteryOrderApi.getOrderById(orderId: widget.id);
+                          if (!context.mounted) return;
+                          if (orderAfter.orderStatus == MysteryOrderStatus.rate.id) {
+                            final MysteryPayment? payment =
+                            await MysteryPayment.fetchPaymentDetails(orderId: orderAfter.id);
+                            if (!context.mounted) return;
+                            Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
-                                builder: (context) => PostMysteryScreen(tabIndex: 2),
+                                builder: (context) => MysteryReviewScreen(
+                                  order: orderAfter,
+                                  partner: orderAfter.applicant!,
+                                  payment: payment,
+                                  isOwner: true,
+                                ),
                               ),
+                                  (route) => route.isFirst,
+                            );
+                          } else {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                const PostMysteryScreen(tabIndex: 2),
+                              ),
+                                  (route) => route.isFirst,
                             );
                           }
                         }else if(order.orderStatus == MysteryOrderStatus.rate.id){
@@ -225,10 +215,21 @@ class _MysteryFinishScreenState extends State<MysteryFinishScreen> {
                             msg: L10n.of(context)!.doerFinished,
                             buttonText: L10n.of(context)!.confirm,
                             onDismissed: () async {
-                              Navigator.of(context).pushReplacement(
+                              if (!context.mounted) return;
+                              final fresh = await MysteryOrderApi.getOrderById(orderId: widget.id);
+                              final MysteryPayment? payment =
+                              await MysteryPayment.fetchPaymentDetails(orderId: fresh.id);
+                              if (!context.mounted) return;
+                              Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) => PostMysteryScreen(tabIndex: 3),
+                                  builder: (context) => MysteryReviewScreen(
+                                    order: fresh,
+                                    partner: fresh.applicant!,
+                                    payment: payment,
+                                    isOwner: true,
+                                  ),
                                 ),
+                                    (route) => route.isFirst,
                               );
                             },
                           );

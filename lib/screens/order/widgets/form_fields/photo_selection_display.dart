@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../styles/color.dart';
+import '../../../../utils/common.dart';
 
 class PhotoSelectionDisplay extends StatelessWidget {
   const PhotoSelectionDisplay({
@@ -41,7 +42,7 @@ class PhotoSelectionDisplay extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(7),
             child: thumbnail != null
-                ? Image.network(thumbnail.toString(), fit: BoxFit.cover)
+                ? appImage(thumbnail.toString(), fit: BoxFit.cover)
                 : Image.file(image, fit: BoxFit.cover),
           ),
         ),

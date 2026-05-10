@@ -8,12 +8,15 @@ import 'package:logger/logger.dart';
 import '../../../config/definition.dart';
 import '../../../enums/mystery_deal_status.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/mystery_count_model.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
+import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart';
 
 typedef  RequestBody = Map<String, dynamic>;
+final _logger =  GetIt.instance.get<Logger>();
 /// 处理盲盒相关的API
 class MysteryApi {
   static const _basePath = '/api/mystery';
@@ -25,22 +28,24 @@ class MysteryApi {
   static const _publishDealPath = '$_basePath/publish';
   static const _closeDealPath = '$_basePath/close';
   static const _unpublishPath = '$_basePath/unpublish/';
-  static const _priceUpdatePath = '$_basePath/price-update';
   static const _allPublishedPath = '$_basePath/all';
   static const _getMysteryDetailsPath= '$_basePath/mysteryDetails';
-  static const _getStatusCountPath = '$_basePath/statusCount';
   static const _getMyDealsPath = '$_basePath/getMyDeals';
   static const _getDealByIdPath = '$_basePath/getMysteryDealById';
   static const _checkLimitPath = '$_basePath/check-limit';
   static const _hasMysteryPath = '$_basePath/hasMystery';
   static const _detailsByMysteryId = '$_basePath/mysteryByMysteryId';
   static const _reportMysteryPath = '/api/report/mystery';
+  static const _searchPath = '$_basePath/mysteryDeals';
+  static const _allCountsPath = '$_basePath/all-status-count';
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
-  static Future<int> postDeal(RequestBody body) {
+  static Future<int> postDeal(RequestBody body) async {
     body['country_code'] = AppLocalization.currentCountryCode;
-    return  _requestMysteryDeal(_postPath, body);
+    final id = await _requestMysteryDeal(_postPath, body);
+    await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
+    return id;
   }
 
   /// 保存到草稿
@@ -72,9 +77,9 @@ class MysteryApi {
       queries: queries,
     );
     if(res?.success ?? false){
-      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
+      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeals']);
       return PaginatedData.fromDealResponse(res!.data!['mysteryDeals'],
-      [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
+          [for (var mysteryOrder in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(mysteryOrder)]
       );
     }else{
       AppToast.alert(res?.message ?? '');
@@ -108,6 +113,7 @@ class MysteryApi {
       // AppToast.alert(res?.message ?? '');
       throw Exception(res?.message);
     }else{
+      await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
       final deal = MysteryDeal.fromJson(res!.data!['mysteryDeal']);
       return deal;
     }
@@ -134,7 +140,10 @@ class MysteryApi {
   Future<bool> unpublishDeal(BuildContext context, {required int id}) async{
     var res = await Api().get(path: _unpublishPath + id.toString());
     if(!(res?.success ?? false)){
-      AppToast.alert(L10n.of(context)!.unknownError);
+      final msg = (res != null && res.message.trim().isNotEmpty)
+          ? res.message
+          : L10n.of(context)!.unknownError;
+      AppToast.alert(msg);
       return false;
     }else{
       if(context.mounted) {
@@ -144,20 +153,6 @@ class MysteryApi {
     }
   }
 
-  static Future<void> priceUpdate({required int id,
-    required double price,
-  }) async{
-    RequestBody body = {
-      'id': id,
-      'price': price,
-    };
-    var res = await  Api().post(path: _priceUpdatePath, payload: body);
-    if(res?.success ?? false){
-      // AppToast.success(res?.message ?? '');
-    }else{
-      AppToast.alert(res?.message ?? '');
-    }
-  }
 
   static Future<PaginatedData<List<MysteryDeal>>?> getAllPublished({required int page}) async{
     final body = {
@@ -185,25 +180,11 @@ class MysteryApi {
   static Future<MysteryDeal?> hasMystery() async {
     final res = await Api().get(path: _hasMysteryPath);
     if (res?.success ?? false) {
-      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
       if(res!.data!['mysteryDeal'] == null) return null;
       return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }
     return null;
-  }
-  // 获取所有状态的数量
-  static Future<Map<MysteryDealStatus, int>> getStatusCount() async{
-    final res = await Api().get(path: _getStatusCountPath);
-    if(res?.success ?? false){
-      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
-      final result = counts.map((key, value) =>
-          MapEntry(MysteryDealStatus.fromId(int.parse(key)), value as int)
-      );
-
-      return result;
-    }else{
-      throw Exception(res?.message);
-    }
   }
 
   // 获取所有我的盲盒
@@ -235,7 +216,7 @@ class MysteryApi {
   static Future<MysteryDeal> getDealByMysteryId({required String id}) async{
     var res = await Api().get(path: '$_detailsByMysteryId/$id');
     if (res?.success ?? false) {
-      GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
+      // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
       return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }else{
       throw Exception(res?.message);
@@ -268,12 +249,18 @@ class MysteryApi {
     }
   }
 
+  static Future<PaginatedData<List<MysteryDeal>>?> search({Map<String, String?>? query}) async{
+    var res = await Api().get(path: _searchPath, queries: query);
+    if(res == null) return null;
+    return PaginatedData.fromDealResponse(res.data!['mysteryDeals'], [for (var deal in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(deal)]);
+  }
+
 
   static Future<bool> reportMystery({
     required int id,
     int? userId,
     String? comment,
-    required String reasonId,
+    required List<int> reasons,
     List<String>? images,
   }) async {
     try {
@@ -281,7 +268,7 @@ class MysteryApi {
         'id': id,
         'reporter_id': userId,
         'comment': comment,
-        'reasons': reasonId,
+        'reasons': reasons,
         'images': images,
       });
       if (res?.success ?? false) {
@@ -297,4 +284,14 @@ class MysteryApi {
     }
   }
 
+  static Future<MysteryCountModel> getAllStatusCount() async {
+    try {
+      final res = await Api().get(path: _allCountsPath);
+      return MysteryCountModel.fromJson(res?.data);
+    } catch (e) {
+      _logger.e(e.toString(), error: e);
+      return MysteryCountModel(
+          dealCounts: {}, orderCounts: {}, receivedCounts: {});
+    }
+  }
 }

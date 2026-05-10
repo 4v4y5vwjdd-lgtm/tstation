@@ -12,6 +12,7 @@ import '../../../models/mystery_applicant.dart';
 import '../../../models/mystery_not_complete.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/paginated_data.dart';
+import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart';
 import 'mystery_api.dart';
@@ -31,8 +32,6 @@ class MysteryOrderApi{
   static const _finishedPath = '$_basePath/finished';
   static const _doExecutingPath = '$_basePath/doExecuting';
   static const _settledPath = '$_basePath/settle';
-  static const _getStatusCountPath = '$_basePath/getStatusCount';
-  static const _getReceivedOrderStatusCountPath = '$_basePath/getReceivedOrderStatusCount';
   static const _submitDisputePath = '$_basePath/submitDispute';
   static const _cancelApplyPath = '$_basePath/cancelApply';
   static const _getOrderById = '$_basePath/order';
@@ -41,6 +40,7 @@ class MysteryOrderApi{
 
   // 申请盲盒
   static Future<bool> apply(RequestBody body) async {
+    await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
     var res = await Api().post(
       path: _applyPath,
       payload: body,
@@ -88,7 +88,7 @@ class MysteryOrderApi{
   }
 // 获取用户发布的所有订单信息(根据状态)
   static Future<PaginatedData<List<MysteryOrder>>?> getOrdersByStatus(
-  {required MysteryOrderStatus status,required int page}) async {
+      {required MysteryOrderStatus status,required int page}) async {
     final request = {
       'page':page.toString(),
     };
@@ -108,9 +108,9 @@ class MysteryOrderApi{
     }
   }
 
- // 获取用户申请的所有订单(根据状态)
+  // 获取用户申请的所有订单(根据状态)
   static Future<PaginatedData<List<MysteryOrder>>?> getMyOrdersByStatus(
-  {required MysteryOrderStatus status, required int page, String? sort,}) async{
+      {required MysteryOrderStatus status, required int page, String? sort,}) async{
 
     final request = {
       'page':page.toString(),
@@ -208,37 +208,6 @@ class MysteryOrderApi{
     return MysteryOrder.fromJson(res.data!['order']);
   }
 
-
-  // 获取用户申请的各个状态的盲盒数量
-  static Future<Map<MysteryOrderStatus, int>> getStatusCount()async{
-    final res = await Api().get(path: _getStatusCountPath);
-    if(res?.success ?? false){
-      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
-
-      final result = counts.map((key, value) =>
-          MapEntry(MysteryOrderStatus.fromId(int.parse(key)), value as int)
-      );
-      return result;
-    }else{
-      throw Exception(res?.message);
-    }
-  }
-
-  // 获取用户订单的各个状态的盲盒数量
-  static Future<Map<MysteryOrderStatus, int>> getReceivedOrderStatusCount()async{
-    final res = await Api().get(path: _getReceivedOrderStatusCountPath);
-    if(res?.success ?? false){
-      final counts = res!.data!['counts'] as Map<String, dynamic>? ?? {};
-
-      final result = counts.map((key, value) =>
-          MapEntry(MysteryOrderStatus.fromId(int.parse(key)), value as int)
-      );
-      return result;
-    }else{
-      throw Exception(res?.message);
-    }
-  }
-
   // 获取所有我申请的订单
   static Future<PaginatedData<List<MysteryOrder>>?> getMyAppliedOrders(
       {required int page}) async{
@@ -308,12 +277,13 @@ class MysteryOrderApi{
   }
 
   static Future<PaginatedData<List<MysteryApplicant>>?> getApplicantsData(
-      {required int page, required int dealId, SortOption? option}) async{
+      {required int page, required int dealId, SortOption? option, ExecutionType? type}) async{
 
     final request = {
       'page':page.toString(),
       'country_code': AppLocalization.currentCountryCode,
-      if(option != null) 'sort':option.name
+      if(option != null) 'sort':option.name,
+      if(type != null) 'type': type.name
     };
     var res = await Api().get(
       path:'/api/mystery_order/getApplicantsData/$dealId',

@@ -6,6 +6,7 @@ import 'package:intl_phone_field/countries.dart';
 
 import '../enums/supported_locale.dart';
 import '../main.dart';
+import '../models/unread_counts.dart';
 
 class AppLocalization {
   static SupportedLocale defaultLocale = SupportedLocale.zhCn; // 默认简体
@@ -52,6 +53,16 @@ class AppConnectivity {
   static String? shareUrl;
 }
 
+/// Ordinary deal (task) price ceiling in HKD (client-side validation only).
+class DealPriceLimits {
+  DealPriceLimits._();
+
+  static const double maxHkd = 1000000;
+
+  /// Human-readable; update if `maxHkd` changes.
+  static const String maxHkdDisplay = '1,000,000';
+}
+
 class Global {
   /// Static variables
   static Map<dynamic, dynamic> settings = {};
@@ -61,6 +72,10 @@ class Global {
   static DateTime? dealUpdateTime;
   static int? notificationCount;
   static bool initialized = false;
+  static ValueNotifier<UnreadCounts> unreadCountsNotifier = ValueNotifier(UnreadCounts());
+  static void updateCounts(UnreadCounts newCounts) {
+    unreadCountsNotifier.value = newCounts;
+  }
   // TODO update this to a callback from the `User.fetchCancellationHistory` function instead of global variable
   static final List<int> cancellationCount = [0, 0, 0];
 }

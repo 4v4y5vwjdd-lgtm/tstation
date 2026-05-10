@@ -8,6 +8,7 @@ import '../../../../models/user.dart';
 import '../../../../styles/box_decoration.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/text.dart';
+import '../../../../utils/common.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/package.dart';
 import '../../../../widgets/colored_corner.dart';
@@ -103,11 +104,11 @@ class DealList extends StatelessWidget {
                               image: DecorationImage(
                                 image: order.thumbUrls.isEmpty && order.imageUrls.isEmpty
                                     ? const AssetImage('assets/images/default_post_icon.png')
-                                    : NetworkImage(
+                                    : appNetworkImage(
                                         order.thumbUrls.isEmpty
                                             ? order.imageUrls[0].toString()
                                             : order.thumbUrls[0].toString(),
-                                      ) as ImageProvider,
+                                      ),
                                 fit: BoxFit.cover,
                               ),
                               borderRadius: BorderRadius.circular(5),
@@ -279,16 +280,16 @@ class DealList extends StatelessWidget {
                                   ? Row(
                                       children: [
                                         Text(
-                                          ('\$${currency.format(order.price)}').split('.')[0],
+                                          ('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[0],
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,
                                             color: AppColor.secondary,
                                           ),
                                         ),
-                                        if (('\$${currency.format(order.price)}').split('.').length > 1)
+                                        if (('${getCurrencySymbol()}${currency.format(order.price)}').split('.').length > 1)
                                           Text(
-                                            '.${('\$${currency.format(order.price)}').split('.')[1]}',
+                                            '.${('${getCurrencySymbol()}${currency.format(order.price)}').split('.')[1]}',
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,

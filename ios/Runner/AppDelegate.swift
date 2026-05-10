@@ -24,6 +24,15 @@ import AlipaySDK
                         res(nil)
                 }
             }
+            let badgeChannel = FlutterMethodChannel(name: "badgeChannel/badge", binaryMessenger: controller.binaryMessenger)
+                badgeChannel.setMethodCallHandler({ (call, result) in
+                    if call.method == "clearBadge" {
+                        UIApplication.shared.applicationIconBadgeNumber = 0
+                        result(nil)
+                    } else {
+                        result(FlutterMethodNotImplemented)
+                    }
+                })
         }
     
     private func payAliPayMiniPro(call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -87,7 +96,7 @@ import AlipaySDK
   ) -> Bool {
     GMSServices.provideAPIKey("AIzaSyB40ss9Tlgj-zBZxgbYHKpnBVLiJwefdPw")
     GeneratedPluginRegistrant.register(with: self)
-      
+
       flutterCallNative()
       
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)

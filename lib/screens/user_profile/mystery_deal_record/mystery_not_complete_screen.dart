@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
@@ -10,6 +11,7 @@ import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
 import '../../../models/order.dart';
+import '../../../models/user.dart';
 import '../../../models/translation.dart';
 import '../../../styles/color.dart';
 import '../../../styles/input_decorations.dart';
@@ -17,8 +19,8 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../../order/apis/mystery_order_api.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../widgets/mystery_deal_record.dart';
-import 'mystery_reply_screen.dart';
 
 
 class MysteryNotCompleteScreen extends StatefulWidget {
@@ -82,6 +84,8 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final User user = GetIt.instance.get<User>();
+    final bool isOwner = widget.order.owner?.id == user.id;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -93,7 +97,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
           },
         ),
         title: Text(
-          L10n.of(context)!.notComplete,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -191,7 +195,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                   height: 10,
                 ),
                 LayoutBox(
-                  title: widget.deal.isMystery ? L10n.of(context)!.mysteryDetail: L10n.of(context)!.serviceDetail,
+                  title: L10n.of(context)!.dealDetail,
                   // 加载盲盒详情
                   child: MysteryDealRecord(
                     deal: widget.deal,
@@ -285,7 +289,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                         Form(
                           key: _formKey,
                           child: TextFormField(
-                            maxLength: 100,
+                            maxLength: 500,
                             controller: _controller,
                             onChanged: (_) => setState(() {
                               // to update the counterText
@@ -293,7 +297,7 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                             maxLines: 5,
                             keyboardType: TextInputType.multiline,
                             decoration: OlDealInputDecoration(
-                              counterText: '${_controller.text.length} / 100',
+                              counterText: '${_controller.text.length} / 500',
                               counterStyle: TextStyle(
                                 color: AppColor.paragraph,
                               ),
@@ -369,20 +373,35 @@ class _MysteryNotCompleteScreenState extends State<MysteryNotCompleteScreen> {
                           comment: _controller.text == '' ? null : _controller.text,
                           reasonId: json.encode(selectedReasonIds),
                         ).then((notCompleted) async {
+                          if (!context.mounted || widget.payment == null) {
+                            return;
+                          }
+                          if (notCompleted == null) {
+                            return;
+                          }
+                          if (!context.mounted) {
+                            return;
+                          }
+                          final user = GetIt.instance.get<User>();
+                          final isPublisher = user.id == widget.order.owner?.id ||
+                              (widget.order.owner?.id == null &&
+                                  user.id != widget.order.applicantId);
+                          final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+                            order: widget.order,
+                            partner: widget.deal.owner!,
+                            notCompleted: notCompleted,
+                            isOwner: isPublisher,
+                            deal: widget.deal,
+                            payment: widget.payment!,
+                            exitToDisputeRecordsTabOnBack: true,
+                          );
+                          if (!context.mounted) {
+                            return;
+                          }
                           context.loaderOverlay.hide();
-                          if (!context.mounted) return;
-                          Navigator.of(context).pop();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              //  回复界面
-                              builder: (context) => MysteryReplyScreen(
-                                order: widget.order,
-                                partner: widget.deal.owner!,
-                                notCompleted: notCompleted!,
-                                isOwner: false,
-                                deal: widget.deal,
-                              ),
-                            ),
+                          await Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute<void>(builder: (_) => page),
+                                (route) => route.isFirst,
                           );
                         });
                       },

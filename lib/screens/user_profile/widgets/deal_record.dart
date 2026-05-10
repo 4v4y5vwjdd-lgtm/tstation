@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/verify_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/order.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/text.dart';
+import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
@@ -22,6 +22,7 @@ class DealRecord extends StatelessWidget {
   final bool disableUsername;
   final bool enableReminder;
   final String? displayStatus;
+  final Color? priceColor;
   final Function()? onTap;
   final List<Function()?>? buttonsOnPressed;
   final List<Color>? buttonsColors;
@@ -31,6 +32,12 @@ class DealRecord extends StatelessWidget {
   final bool inactive;
   final DateTime? customTime;
   final Function()? onLongPress;
+
+  /// 他人资料页列表：隐藏任务正文描述（[`Order.details`]），避免与精简展示重复或泄露过多文案。
+  final bool hideListingDetails;
+
+  /// 他人资料页访客：仅展示发布标题、发布者用户名、日期、成交价（无地点/图/申请人信息等）。
+  final bool partnerProfileVisitorMinimal;
   const DealRecord({
     super.key,
     required this.order,
@@ -48,12 +55,114 @@ class DealRecord extends StatelessWidget {
     this.inactive = false,
     this.onLongPress,
     this.customTime,
+    this.priceColor,
+    this.hideListingDetails = false,
+    this.partnerProfileVisitorMinimal = false,
   });
 
   @override
   Widget build(BuildContext context) {
     User user = _getIt.get<User>();
     bool noImage = order.imageUrls.isEmpty;
+    if (partnerProfileVisitorMinimal) {
+      final DateTime? ct = customTime;
+      final bool noReviewPlaceholder = ct != null &&
+          ct.year == 1980 &&
+          ct.month == 1 &&
+          ct.day == 1;
+      final String dateLabel = disableDate
+          ? ''
+          : (ct != null
+          ? (noReviewPlaceholder
+          ? L10n.of(context)!.noReview
+          : timeAgoDisplay(ct))
+          : timeAgoDisplay(order.updateTime));
+      return Opacity(
+        opacity: inactive ? 0.6 : 1,
+        child: GestureDetector(
+          onTap: inactive ? null : onTap,
+          onLongPress: () => onLongPress?.call(),
+          child: Container(
+            margin: showBorder ? const EdgeInsets.all(8) : null,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: showBorder
+                  ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 5,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+                  : null,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      CircleAvatar(
+                        radius: 16,
+                        backgroundImage:
+                        appNetworkImage(order.owner?.avatar ?? ''),
+                        onBackgroundImageError: (_, __) {},
+                        backgroundColor: Colors.grey.shade200,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          order.owner?.username ?? '',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (!disableDate)
+                        Text(
+                          dateLabel,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    order.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColor.title,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      formatPrice2(price: order.price),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: priceColor ?? AppColor.secondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Opacity(
       opacity: inactive ? 0.6 : 1,
       child: GestureDetector(
@@ -68,13 +177,13 @@ class DealRecord extends StatelessWidget {
             borderRadius: BorderRadius.circular(5),
             boxShadow: showBorder
                 ? [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.18),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ]
+              BoxShadow(
+                color: Colors.grey.withValues(alpha: 0.18),
+                spreadRadius: 1,
+                blurRadius: 2,
+                offset: const Offset(0, 0),
+              ),
+            ]
                 : null,
           ),
           child: Padding(
@@ -99,8 +208,8 @@ class DealRecord extends StatelessWidget {
                       Text(
                         customTime != null
                             ? customTime == DateTime(1980, 1, 1, 0, 0)
-                                ? L10n.of(context)!.noReview
-                                : timeAgoDisplay(customTime!)
+                            ? L10n.of(context)!.noReview
+                            : timeAgoDisplay(customTime!)
                             : timeAgoDisplay(order.updateTime),
                         style: const TextStyle(
                           fontSize: 10,
@@ -148,7 +257,7 @@ class DealRecord extends StatelessWidget {
                             const SizedBox(
                               height: 5,
                             ),
-                            if (order.details != null) ...[
+                            if (order.details != null && !hideListingDetails) ...[
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.9,
                                 child: Text(
@@ -197,26 +306,26 @@ class DealRecord extends StatelessWidget {
                                     // No circle dot icon in flutter default library
                                     order.address?.radius != 0 && order.address != null
                                         ? Padding(
-                                            padding: const EdgeInsets.only(top: 3.0),
-                                            child: ColorFiltered(
-                                              colorFilter: ColorFilter.mode(
-                                                AppColor.primary,
-                                                BlendMode.srcIn,
-                                              ),
-                                              child: Image.asset(
-                                                'assets/images/circle-dot.png',
-                                                height: 12,
-                                              ),
-                                            ),
-                                          )
+                                      padding: const EdgeInsets.only(top: 3.0),
+                                      child: ColorFiltered(
+                                        colorFilter: ColorFilter.mode(
+                                          AppColor.primary,
+                                          BlendMode.srcIn,
+                                        ),
+                                        child: Image.asset(
+                                          'assets/images/circle-dot.png',
+                                          height: 12,
+                                        ),
+                                      ),
+                                    )
                                         : Padding(
-                                            padding: const EdgeInsets.only(top: 3.5),
-                                            child: Icon(
-                                              Icons.location_pin,
-                                              color: AppColor.primary,
-                                              size: 14,
-                                            ),
-                                          ),
+                                      padding: const EdgeInsets.only(top: 3.5),
+                                      child: Icon(
+                                        Icons.location_pin,
+                                        color: AppColor.primary,
+                                        size: 14,
+                                      ),
+                                    ),
                                     const SizedBox(
                                       width: 2,
                                     ),
@@ -240,7 +349,7 @@ class DealRecord extends StatelessWidget {
                                   ),
                                   style: TextStyle(
                                     fontSize: 16,
-                                    color: AppColor.secondary,
+                                    color: priceColor ?? AppColor.secondary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -263,14 +372,14 @@ class DealRecord extends StatelessWidget {
                                         image: DecorationImage(
                                           image: order.imageUrls.isEmpty
                                               ? const AssetImage('assets/images/default_post_icon.png')
-                                              : NetworkImage(
-                                                  order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
-                                                ) as ImageProvider,
+                                              : appNetworkImage(
+                                            order.thumbUrls.isEmpty ? order.imageUrls[0].toString() : order.thumbUrls[0].toString(),
+                                          ),
                                           fit: BoxFit.cover,
                                         ),
                                         borderRadius: BorderRadius.circular(5),
                                         border: Border.all(
-                                          color: AppColor.paragraph.withOpacity(0.2),
+                                          color: AppColor.paragraph.withValues(alpha: 0.2),
                                           width: 1,
                                         ),
                                       ),
@@ -324,7 +433,7 @@ class DealRecord extends StatelessWidget {
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
-                                    if (order.details != null) ...[
+                                    if (order.details != null && !hideListingDetails) ...[
                                       const SizedBox(
                                         height: 5,
                                       ),
@@ -401,7 +510,7 @@ class DealRecord extends StatelessWidget {
                                               ),
                                               style: TextStyle(
                                                 fontSize: 16,
-                                                color: AppColor.secondary,
+                                                color: priceColor ?? AppColor.secondary,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                               textAlign: TextAlign.end,
@@ -469,8 +578,8 @@ class DealRecord extends StatelessWidget {
                                       backgroundColor: (buttonOutlined?[i] ?? true)
                                           ? null
                                           : WidgetStateProperty.all(
-                                              buttonsColors![i],
-                                            ),
+                                        buttonsColors![i],
+                                      ),
                                       padding: WidgetStateProperty.all(
                                         const EdgeInsets.symmetric(horizontal: 10),
                                       ),
@@ -490,8 +599,8 @@ class DealRecord extends StatelessWidget {
                                   i == 0 && buttonsOnPressed!.length == 3
                                       ? Expanded(child: Container())
                                       : const SizedBox(
-                                          width: 2.5,
-                                        ),
+                                    width: 2.5,
+                                  ),
                                 ],
                               ],
                             )

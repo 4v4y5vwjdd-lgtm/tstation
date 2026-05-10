@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
-import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,8 +13,10 @@ import '../../../config/definition.dart';
 import '../../../enums/mystery_deal_status.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
+import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
+import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
@@ -29,6 +30,7 @@ import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/network_aware.dart';
+import '../../../widgets/screen/order_chat_screen.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
@@ -37,8 +39,9 @@ import '../../order/apis/mystery_order_api.dart';
 import '../../order/models/mystery_order_request.dart';
 import '../../order/mystery_order_screen.dart';
 import '../mystery_deal_record/mystery_application_selection_screen.dart';
-import '../mystery_deal_record/mystery_finish_screen.dart';
-import '../mystery_deal_record/mystery_reply_screen.dart';
+import '../mystery_deal_record/mystery_order_detail_screen.dart';
+import '../mystery_deal_record/mystery_pending_cancel_flow.dart';
+import '../../jury/jury_dispute_entry.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import '../widgets/mystery_deal_record.dart';
@@ -51,8 +54,13 @@ final Logger _logger = _getIt.get<Logger>();
 /// 盲盒记录界面
 class PostMysteryScreen extends StatefulWidget {
   final int tabIndex;
+  final bool refreshTargetTabOnOpen;
 
-  const PostMysteryScreen({super.key, required this.tabIndex});
+  const PostMysteryScreen({
+    super.key,
+    required this.tabIndex,
+    this.refreshTargetTabOnOpen = false,
+  });
 
   @override
   State<PostMysteryScreen> createState() => _PostMysteryRecordsScreenState();
@@ -99,7 +107,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   final List<bool> _canScroll = List.filled(5, false);
 
   final List<ScrollController> _scrollControllers =
-      List.generate(5, (_) => ScrollController());
+  List.generate(5, (_) => ScrollController());
 
   bool _initLoad = true;
 
@@ -110,7 +118,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         return MysteryDealStatus.pending; // 待发布
       case 1:
         return MysteryDealStatus.post; //   待接单
-      // case 2: return MysteryDealStatus.closed; //  已下架
+    // case 2: return MysteryDealStatus.closed; //  已下架
       default:
         return MysteryDealStatus.pending;
     }
@@ -162,11 +170,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           _dataSources[tabIndex]!.addAll(_response!.data);
         }
       }
-
+      if(!mounted) return;
       setState(() {
         _pages.update(
           tabIndex,
-          (value) => ++value,
+              (value) => ++value,
           ifAbsent: () => 1,
         );
         _isFetching[tabIndex] = false;
@@ -195,7 +203,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       // _isFetching[_currentPage] = false;
       _pages.update(
         _currentPage,
-        (value) => 1,
+            (value) => 1,
         ifAbsent: () => 1,
       );
     });
@@ -225,6 +233,16 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       }*/
       // 只加载当前页面
       await _fetch(widget.tabIndex);
+      if (widget.refreshTargetTabOnOpen) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        if (mounted) {
+          setState(() {
+            _pages.update(widget.tabIndex, (v) => 1, ifAbsent: () => 1);
+          });
+          _refreshControllers[widget.tabIndex]!.resetNoData();
+          await _fetch(widget.tabIndex, isRefresh: true);
+        }
+      }
       if (mounted) context.loaderOverlay.hide();
     });
     // Expandable Page View controls
@@ -277,169 +295,170 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   Widget build(BuildContext context) {
     return CustomWillPopScope(
       onWillPop: () async {
-        Navigator.of(context).pop(true);
+        // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
+        // Navigator.of(context).pop();
         return true;
       },
       child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: AppColor.primary,
-          elevation: 0.0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-            onPressed: () {
-              // 使用 pop() 直接返回上一个路由
-              Navigator.of(context).pop(true);
-            },
+          appBar: AppBar(
+            backgroundColor: AppColor.primary,
+            elevation: 0.0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+              onPressed: () {
+                Navigator.of(context).pop();
+                // Navigator.of(context).popUntil((ModalRoute.withName('/profile')));
+              },
+            ),
+            title: Text(
+              L10n.of(context)!.profileMineCardPassiveOrders,
+              style: const TextStyle(fontSize: 18.0, color: Colors.white),
+            ),
+            centerTitle: true,
           ),
-          title: Text(
-            L10n.of(context)!.postService,
-            style: const TextStyle(fontSize: 18.0, color: Colors.white),
-          ),
-          centerTitle: true,
-        ),
-        body: Column(
-          children: [
-            Container(
-              width: MediaQuery.of(context).size.width,
-              height: 40,
-              alignment: Alignment.center,
-              color: Colors.grey.shade100,
-              child: Theme(
-                data: ThemeData(
-                  textTheme: GoogleFonts.getTextTheme(
-                      Global.settings['google_font_family'])
-                      .merge(
-                    const TextTheme(
-                      bodySmall: TextStyle(letterSpacing: -0.3),
-                      bodyMedium: TextStyle(letterSpacing: -0.3),
-                      bodyLarge: TextStyle(letterSpacing: -0.3),
+          body: Column(
+            children: [
+              Container(
+                width: MediaQuery.of(context).size.width,
+                height: 40,
+                alignment: Alignment.center,
+                color: Colors.grey.shade100,
+                child: Theme(
+                  data: ThemeData(
+                    textTheme: GoogleFonts.getTextTheme(
+                        Global.settings['google_font_family'])
+                        .merge(
+                      const TextTheme(
+                        bodySmall: TextStyle(letterSpacing: -0.3),
+                        bodyMedium: TextStyle(letterSpacing: -0.3),
+                        bodyLarge: TextStyle(letterSpacing: -0.3),
+                      ),
                     ),
                   ),
-                ),
-                child: TabBar(
-                  tabAlignment: TabAlignment.fill,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelPadding: EdgeInsets.zero,
-                  onTap: (value) async {
-                    setState(() {
-                      _currentPage = value;
-                      _scrollListener();
+                  child: TabBar(
+                    tabAlignment: TabAlignment.fill,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelPadding: EdgeInsets.zero,
+                    onTap: (value) async {
+                      setState(() {
+                        _currentPage = value;
+                        _scrollListener();
 
-                      _pageController.animateToPage(
-                        _currentPage,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.ease,
-                      );
-                    });
-                  },
-                  controller: _tabController,
-                  indicatorColor: AppColor.secondary,
-                  tabs: [
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pPost,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                        _pageController.animateToPage(
+                          _currentPage,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      });
+                    },
+                    controller: _tabController,
+                    indicatorColor: AppColor.secondary,
+                    tabs: [
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pPost,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pApply,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pApply,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pComplete,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pComplete,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pRate,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pRate,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                    Tab(
-                      child: Text(
-                        L10n.of(context)!.pReply,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.paragraph,
+                      Tab(
+                        child: Text(
+                          L10n.of(context)!.pReply,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.paragraph,
+                          ),
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
                         ),
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Expanded(child: SafeArea(child: StreamProvider<NetworkStatus>(
-              create: (context) =>
-              NetworkStatusService.instance.networkStream,
-              initialData: NetworkStatus.online,
-              child: NetworkAware(
-                action: () {
+              Expanded(child: SafeArea(child: StreamProvider<NetworkStatus>(
+                create: (context) =>
+                NetworkStatusService.instance.networkStream,
+                initialData: NetworkStatus.online,
+                child: NetworkAware(
+                  /*action: () {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
                       builder: (context) =>
                           PostMysteryScreen(tabIndex: _currentPage),
                     ),
                   );
-                },
-                onlineChild: _initLoad
-                    ? Container()
-                    : PageView(
-                  pageSnapping: true,
-                  onPageChanged: (value) {
-                    // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
-                    setState(() {
-                      _currentPage = value;
-                      _scrollListener();
-                      _tabController.animateTo(
-                        _currentPage,
-                        duration: const Duration(
-                          milliseconds: 300,
-                        ),
-                      );
-                    });
-                  },
-                  scrollBehavior: DisableScrollGlow(),
-                  controller: _pageController,
-                  children: [
-                    // 待发布
-                    _buildDraft(0),
-                    // 待接单
-                    _buildApplying(1),
-                    // 待完成/待支付/待确认
-                    _buildPending(2),
-                    // 已完成
-                    _buildCompleted(3),
-                    // 回应失败
-                    _buildDebatable(4),
-                  ],
-                ),
-                offlineChild: ExpandablePageView(
+                },*/
+                  onlineChild: _initLoad
+                      ? Container()
+                      : PageView(
+                    pageSnapping: true,
+                    onPageChanged: (value) {
+                      // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
+                      setState(() {
+                        _currentPage = value;
+                        _scrollListener();
+                        _tabController.animateTo(
+                          _currentPage,
+                          duration: const Duration(
+                            milliseconds: 300,
+                          ),
+                        );
+                      });
+                    },
+                    scrollBehavior: DisableScrollGlow(),
+                    controller: _pageController,
+                    children: [
+                      // 待发布
+                      _buildDraft(0),
+                      // 待接单
+                      _buildApplying(1),
+                      // 待完成/待支付/待确认
+                      _buildPending(2),
+                      // 已完成
+                      _buildCompleted(3),
+                      // 回应失败
+                      _buildDebatable(4),
+                    ],
+                  ),
+                  offlineChild: Container()/*ExpandablePageView(
                   pageSnapping: true,
                   onPageChanged: (value) {
                     // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
@@ -471,11 +490,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                         child: const NoRecord(),
                       ),
                   ],
+                )*/,
                 ),
-              ),
-            ))),
-          ],
-        )
+              ))),
+            ],
+          )
       ),
     );
   }
@@ -490,9 +509,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           showBorder: true,
           buttonsOnPressed: [
             //  删除按钮
-            () {
+                () {
               deleteDealsDialog(
-                title: L10n.of(context)!.deleteItem,
+                  title: L10n.of(context)!.deleteItem,
                   msg: L10n.of(context)!.sureDeleteItem,
                   context: context,
                   cannelPressed: () {
@@ -503,18 +522,18 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       Navigator.of(context).pop();
                       Navigator.of(context).pushReplacement(MaterialPageRoute(
                           builder: (context) =>
-                              const PostMysteryScreen(tabIndex: 0)));
+                          const PostMysteryScreen(tabIndex: 0)));
                     });
                   });
             },
             //  编辑按钮
-            () {
+                () {
               Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => MysteryOrderScreen(deal: deal, isMystery: deal.isMystery,),
               ));
             },
             // 发布按钮
-            () async {
+                () async {
               await user.updateUserStatus();
               if (!context.mounted) return;
               if (!user.active) {
@@ -526,12 +545,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               // 将order改为发布状态
               try {
                 final body = MysteryOrderRequest(
-                        title: deal.title,
-                        price: deal.price.toDouble(),
-                        maxParticipants: deal.maxParticipants,
-                        // 改为无限制,可空
-                        minServiceDuration: deal.minServiceDuration,
-                        images: null) // 不更新图片
+                    title: deal.title,
+                    price: deal.price.toDouble(),
+                    maxParticipants: deal.maxParticipants,
+                    // 改为无限制,可空
+                    minServiceDuration: deal.minServiceDuration,
+                    images: null) // 不更新图片
                     .toJson()
                   ..removeWhere((k, v) => v == null);
                 body['id'] = deal.id;
@@ -544,7 +563,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   if (context.mounted) {
                     Navigator.of(context).pushReplacement(MaterialPageRoute(
                         builder: (context) =>
-                            const PostMysteryScreen(tabIndex: 1)));
+                        const PostMysteryScreen(tabIndex: 1)));
                   }
                 });
               } on Exception catch (e) {
@@ -579,6 +598,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 待接单tab
   Widget _buildApplyItem(BuildContext context, GlobalKey<FormState> formKey,
       MysteryDeal deal, num originalPrice) {
+    final bool hasDoing = (deal.doingCount ?? 0) > 0;
     final bool hasApplied = deal.applicationsCount > 0;
     return Column(
       children: [
@@ -586,8 +606,9 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           deal: deal,
           showBorder: true,
           buttonsTexts: [
-            L10n.of(context)!.unpublish,
+            hasDoing ? L10n.of(context)!.closeItem :L10n.of(context)!.unpublish,
             '',
+
             hasApplied ? L10n.of(context)!.application(deal.applicationsCount) : '',
             /*L10n.of(context)!
                 .editMystery,*/
@@ -604,15 +625,14 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           ],
           buttonsOnPressed: [
             // 取消刊登
-            () async {
+            !hasDoing ? () async {
               showUnpublishDealDialog(deal: deal, context: context);
+            } : ()async{
+              final controller = TextEditingController();
+              showCloseDialog(context: context, order: deal, formKey: formKey, controller: controller);
             },
             null,
             hasApplied ?(){
-              /*Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) => MysteryApplicantsScreen(
-                    deal: deal,
-                  )));*/
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => MysteryApplicationSelectionScreen(
                     deal: deal,
@@ -634,26 +654,26 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               context.loaderOverlay.hide();
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => ViewMysteryScreen(
-                        deal: newDeal,
-                        initFavorite: favorite,
-                        customButtonText: hasApplied
-                            ? L10n.of(context)!
-                                .application(deal.applicationsCount)
-                            : L10n.of(context)!.unpublish,
-                        customButtonColor: Colors.red,
-                        customOnPressed: hasApplied
-                            ? () {
-                                Navigator.of(context).push(MaterialPageRoute(
-                                    builder: (context) =>
-                                        MysteryApplicationSelectionScreen(
-                                          deal: deal,
-                                        )));
-                              }
-                            : () {
-                                showUnpublishDealDialog(
-                                    deal: deal, context: context);
-                              },
-                      )));
+                    deal: newDeal,
+                    initFavorite: favorite,
+                    customButtonText: hasApplied
+                        ? L10n.of(context)!
+                        .application(deal.applicationsCount)
+                        : L10n.of(context)!.unpublish,
+                    customButtonColor: Colors.red,
+                    customOnPressed: hasApplied
+                        ? () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (context) =>
+                              MysteryApplicationSelectionScreen(
+                                deal: deal,
+                              )));
+                    }
+                        : () {
+                      showUnpublishDealDialog(
+                          deal: deal, context: context);
+                    },
+                  )));
             }
           },
           enableApplicantCount: false,
@@ -663,40 +683,76 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   }
 
   // 待完成
-  Widget _buildWaitingItem(BuildContext context, MysteryOrder order, int index,
-      int status, GlobalKey dialogFormKey, TextEditingController controller) {
-    bool isExecuting = _getOrderStatusId(status) == MysteryOrderStatus.executing;
+  Widget _buildWaitingItem(BuildContext context, MysteryOrder order, int index, int status) {
+    bool isExecuting = order.orderStatus == MysteryOrderStatus.executing.id;
     bool isPending =  order.orderStatus == MysteryOrderStatus.pending.id;
     bool isConfirm = order.orderStatus == MysteryOrderStatus.confirm.id;
     return UniversalOrderDetailPage(
       order: order,
+      bottomLeading: isPending && order.isMystery
+          ? CustomDealButton(
+        text: L10n.of(context)!.proposeCancelDeal,
+        onPressed: () async {
+          await runProposeCancelPendingMysteryPaymentFlow(
+            context: context,
+            orderId: order.id,
+            onCancelSuccess: () async {
+              if (!mounted) return;
+              await _refresh();
+            },
+          );
+        },
+        color: AppColor.paragraph,
+        isOutlined: true,
+        fontSize: 13,
+        height: 30,
+      )
+          : null,
+      priceStatusLabel:
+      isPending ? L10n.of(context)!.toBePaidPrepay : null,
       onTap: () async {
         //  跳转订单详情
         if(isPending){
           context.loaderOverlay.show();
-          /*Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => MysteryApplicantsScreen(
-                      deal: deal,
-                    )));*/
-          final newDealFuture = MysteryApi.getMysteryDetails(id: order.mysteryId);
-          final favoriteFuture =  MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId);
-          final favorite = await favoriteFuture;
-          final newDeal = await newDealFuture;
-          if(context.mounted && newDeal != null){
+          try {
+            final res = await Future.wait([
+              MysteryOrderApi.getOrderById(orderId: order.id),
+              MysteryApi.getDealById(id: order.mysteryId),
+              MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId),
+            ]);
+            final newOrder = res[0] as MysteryOrder;
+            final deal = res[1] as MysteryDeal;
+            final favorite = res[2] as bool;
+            if (!context.mounted) return;
             context.loaderOverlay.hide();
-            Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => ViewMysteryScreen(
-                  deal: newDeal,
-                  initFavorite: favorite,
-                  customButtonText: L10n.of(context)!.toBePaid,
-                  customButtonColor: AppColor.paragraph,
-                  customOnPressed: (){},
-                )));
+            final refreshed = await Navigator.of(context).push<bool>(
+              MaterialPageRoute<bool>(
+                builder: (context) => MysteryOrderDetailScreen(
+                  order: newOrder,
+                  deal: deal,
+                  isPublisher: true,
+                  isFavorite: favorite,
+                  actions: [
+                    Center(child: _pendingPrepayStatusLabel(context)),
+                  ],
+                ),
+              ),
+            );
+            if (context.mounted && refreshed == true) {
+              await _refresh();
+            }
+          } finally {
+            if (context.mounted) context.loaderOverlay.hide();
           }
         }else if(isExecuting || isConfirm){
           try{
             context.loaderOverlay.show();
-            final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
+            final res = await Future.wait([
+              MysteryOrderApi.getOrderById(orderId: order.id),
+              MysteryPayment.fetchPaymentDetails(orderId: order.id),
+            ]);
+            final newOrder = res[0] as MysteryOrder;
+            final payment = res[1] as MysteryPayment;
             if (context.mounted) {
               context.loaderOverlay.hide();
               Navigator.push(
@@ -704,11 +760,11 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   MaterialPageRoute(
                       builder: (_) =>
                           WaitingMysteryScreen(
-                          order: order,
-                          partner: order.applicant!,
-                          isApplicant: false,
-                          payment: payment,
-                          enableReminder: isConfirm,)));
+                            order: newOrder,
+                            partner: newOrder.applicant!,
+                            isApplicant: false,
+                            payment: payment,
+                            enableReminder: isConfirm,)));
             }
           }finally{
             if(context.mounted)context.loaderOverlay.hide();
@@ -716,39 +772,62 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         }
       },
       actionButtons: [
-        // 按钮1: 确认完成
-
-        CustomDealButton(
-            text: isPending
-                ? L10n.of(context)!.toBePaid
-                : isConfirm
-                    ? L10n.of(context)!.remindConfirm
-                    : isExecuting
-                        ? L10n.of(context)!.completedOrder
-                        : L10n.of(context)!.completedDeal2,
-            onPressed: isPending ? null : isConfirm ? () async {
-              //  提醒确认
-              final newOrder = await MysteryOrderApi.getOrderById(orderId: order.id);
-              final orderStatus = newOrder.orderStatus != null ?
-              MysteryOrderStatus.fromId(newOrder.orderStatus!) : null;
-              if(orderStatus == MysteryOrderStatus.confirm){
-                final res = await MysteryOrderApi.doReminder(orderId: newOrder.id);
-                if(!context.mounted)return;
+        if (isExecuting || isConfirm)
+          CustomDealButton(
+            text: L10n.of(context)!.contact,
+            onPressed: () async {
+              context.loaderOverlay.show();
+              final conversation = await ChatConversation.getChatConversation(
+                  ownerId: user.id!,
+                  applicantId: order.applicantId,
+                  dealId: order.mysteryId,
+                  type: OrderType.mystery.name);
+              if (!context.mounted) return;
+              context.loaderOverlay.hide();
+              Navigator.of(context).push(
+                  MaterialPageRoute(
+                      builder: (_) => OrderChatScreen(
+                        conversationUuid: conversation?.uuid,
+                        type: OrderType.mystery,
+                        dealId: order.mysteryId,
+                        partner: order.applicant!,
+                        isOwner: true,
+                      )));
+            },
+            color: AppColor.primary,
+            isOutlined: false,
+          )
+        else if (!isPending)
+          CustomDealButton(
+            text: L10n.of(context)!.remindConfirm,
+            onPressed: () async {
+              final newOrder =
+              await MysteryOrderApi.getOrderById(orderId: order.id);
+              final orderStatus = newOrder.orderStatus != null
+                  ? MysteryOrderStatus.fromId(newOrder.orderStatus!)
+                  : null;
+              if (orderStatus == MysteryOrderStatus.confirm) {
+                final res =
+                await MysteryOrderApi.doReminder(orderId: newOrder.id);
+                if (!context.mounted) return;
                 genericDialog(
                   context: context,
                   title: L10n.of(context)!.reminded,
                   msg: res,
                 );
-              }else if(orderStatus == MysteryOrderStatus.complete){
-                if(!context.mounted)return;
+              } else if (orderStatus ==
+                  MysteryOrderStatus.complete) {
+                if (!context.mounted) return;
                 genericDialog(
                   context: context,
                   title: L10n.of(context)!.cannotRemind,
                   msg: L10n.of(context)!.dealerConfirmed,
                   buttonText: L10n.of(context)!.goToReview,
                   onDismissed: () async {
-                    final payment = await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
-                    if(!context.mounted)return;
+                    final payment =
+                    await MysteryPayment.fetchPaymentDetails(
+                        orderId: newOrder.id);
+                    if (!context.mounted) return;
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
                         builder: (context) => MysteryReviewScreen(
@@ -761,56 +840,59 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     );
                   },
                 );
-              }else if(orderStatus == MysteryOrderStatus.debatable){
-                final notCompleteFuture =  MysteryDebateApi.getDebate(orderId: newOrder.id);
-                final dealFuture =  MysteryApi.getDealById(id: newOrder.mysteryId);
+              } else if (orderStatus ==
+                  MysteryOrderStatus.debatable) {
+                final notCompleteFuture =
+                MysteryDebateApi.getDebate(orderId: newOrder.id);
+                final dealFuture =
+                MysteryApi.getDealById(id: newOrder.mysteryId);
+                final paymentFuture =
+                MysteryPayment.fetchPaymentDetails(
+                    orderId: order.id);
                 final notComplete = await notCompleteFuture;
                 final deal = await dealFuture;
-                if (!context.mounted) return;
+                final payment = await paymentFuture;
+                if (!context.mounted || payment == null) return;
                 genericDialog(
                   context: context,
                   title: L10n.of(context)!.cannotRemind,
                   msg: L10n.of(context)!.dealerNotComplete,
                   buttonText: L10n.of(context)!.goToReply,
                   onDismissed: () async {
+                    final page = await JuryDisputeEntry
+                        .buildMysteryReplyOrJuryProgress(
+                      order: newOrder,
+                      partner: newOrder.applicant!,
+                      notCompleted: notComplete,
+                      isOwner: true,
+                      deal: deal,
+                      payment: payment,
+                    );
+                    if (!context.mounted) return;
                     Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (context) => MysteryReplyScreen(
-                          order: newOrder,
-                          partner: newOrder.applicant!,
-                          notCompleted: notComplete,
-                          isOwner: true,
-                          deal: deal,
-
-                        ),
-                      ),
+                      MaterialPageRoute(builder: (_) => page),
                     );
                   },
                 );
               }
-            } : () async {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_)=>MysteryFinishScreen(id: order.id)));
             },
-            color: (isPending || isConfirm) ? AppColor.paragraph : AppColor.primary,
-        isOutlined: false,),
-        /*ElevatedButton(
-          onPressed: isPending ? null : isConfirm ? null : () async {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_)=>MysteryFinishScreen(id: order.id)));
-          },
-          style: (isPending || isConfirm) ? ElevatedButton.styleFrom(
-            backgroundColor: AppColor.paragraph,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            minimumSize: const Size(0, 32),
-          ): ElevatedButton.styleFrom(
-            backgroundColor: AppColor.primary,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            minimumSize: const Size(0, 32),
+            color: AppColor.primary,
+            isOutlined: false,
           ),
-          child: isPending ? Text(L10n.of(context)!.toBePaid): isConfirm?Text(L10n.of(context)!.remindConfirm): Text((isExecuting ? L10n.of(context)!.done : '已完成')),
-        ),*/
       ],
       isPublisher: true,
+    );
+  }
+
+  Widget _pendingPrepayStatusLabel(BuildContext context) {
+    return Text(
+      L10n.of(context)!.toBePaidPrepay,
+      style: TextStyle(
+        fontSize: 13,
+        color: AppColor.error,
+        fontWeight: FontWeight.w500,
+      ),
+      textAlign: TextAlign.center,
     );
   }
 
@@ -825,15 +907,21 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               context.loaderOverlay.show();
               final payment = await MysteryPayment.fetchPaymentDetails(orderId: order.id);
               if (context.mounted) {
-                Navigator.push(
+                final reviewed = await Navigator.push<bool>(
                     context,
                     MaterialPageRoute(
                         builder: (_) =>
                             MysteryReviewScreen(
-                            order: order,
-                            partner: order.applicant!,
-                            payment: payment,
-                            isOwner: true)));
+                                order: order,
+                                partner: order.applicant!,
+                                payment: payment,
+                                isOwner: true)));
+                if (reviewed == true && mounted) {
+                  setState(() {
+                    _pages.update(3, (_) => 1, ifAbsent: () => 1);
+                  });
+                  await _fetch(3, isRefresh: true);
+                }
               }
             }finally{
               if(context.mounted)context.loaderOverlay.hide();
@@ -860,18 +948,22 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               final notCompleteFuture =
               MysteryDebateApi.getDebate(orderId: order.id);
               final dealFuture =  MysteryApi.getDealById(id: order.mysteryId);
+              final paymentFuture = MysteryPayment.fetchPaymentDetails(orderId: order.id);
               final notComplete = await notCompleteFuture;
               final deal = await dealFuture;
-              if (context.mounted) {
+              final payment = await paymentFuture;
+              if (context.mounted && payment!= null) {
+                final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+                  order: order,
+                  partner: order.applicant!,
+                  notCompleted: notComplete,
+                  isOwner: true,
+                  deal: deal,
+                  payment: payment,
+                );
+                if (!context.mounted) return;
                 context.loaderOverlay.hide();
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (context) => MysteryReplyScreen(
-                      order: order,
-                      partner: order.applicant!,
-                      notCompleted: notComplete,
-                      isOwner: true,
-                      deal: deal,
-                    )));
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
               }
             }finally{
               if(context.mounted)context.loaderOverlay.hide();
@@ -976,19 +1068,16 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           itemCount: _dataSources[status]!.length,
           itemBuilder: (context, index) {
             MysteryOrder order = _dataSources[status]![index];
-            final GlobalKey dialogFormKey = GlobalKey<FormState>();
-            final TextEditingController controller =
-            TextEditingController();
 
-            return _buildWaitingItem(context, order, index, status,
-                dialogFormKey, controller);
+
+            return _buildWaitingItem(context, order, index, status);
           },
         ),
       ),
     );
   }
 
-  // 已完成
+  // 待评价
   Widget _buildCompleted(int status) {
     final List<dynamic> data = _dataSources[status]!;
     final bool isLoading = _isFetching[status]!;

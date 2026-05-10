@@ -2,11 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:get_it/get_it.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as path;
+import 'package:keyboard_detection/keyboard_detection.dart';
+
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/not_completed.dart';
@@ -18,8 +16,10 @@ import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../widgets/layout_box.dart';
+import '../../order/widgets/form_fields/photo_form_field.dart';
+import '../../order/widgets/titled_form_field.dart';
 import 'do_deal_records_screen.dart';
-import 'reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import 'review_screen.dart';
 import 'static_records/cancelled_deal_screen.dart';
 
@@ -32,32 +32,17 @@ class DoerFinishScreen extends StatefulWidget {
 }
 
 class _DoerFinishScreenState extends State<DoerFinishScreen> {
-  File? image;
-  final picker = ImagePicker();
   final TextEditingController _controller = TextEditingController();
   final GlobalKey _formKey = GlobalKey<FormState>();
-  void imageUpload(FormFieldState<File> state) async {
-    final XFile? pickedFile = await picker.pickImage(
-      source: ImageSource.gallery,
-    );
-    // 用户取消了选择
-    if(pickedFile == null){
-      return;
-    }
+  bool _isImageLoading = true;
+  final _keyboardController = KeyboardDetectionController();
+  List<File>? _selectedFiles; // 用来接收 PhotoFormField 选中的文件
 
-    Directory tempDir = await getTemporaryDirectory();
-    String filename = DateTime.timestamp().toString();
-    String extension = path.extension(pickedFile.path).substring(1);
-    File imageCopied = File('${tempDir.absolute.path}/$filename.$extension');
-    imageCopied.writeAsBytesSync(File(pickedFile.path).readAsBytesSync());
-    File finalImg = await FlutterExifRotation.rotateAndSaveImage(path: imageCopied.path);
-
-    setState(() {
-      image = finalImg;
-      state.didChange(image);
-    });
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,49 +78,29 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          L10n.of(context)!.canAddPhoto,
-                          style: TextStyle(
-                            color: AppColor.title,
-                            fontSize: 14,
+                        TitledTextFormField(
+                          title: Text(
+                            L10n.of(context)!.canAddPhoto,
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: AppColor.title,
+                            ),
                           ),
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        FormField(
-                          builder: (FormFieldState<File> state) {
-                            return GestureDetector(
-                              onTap: () async {
-                                imageUpload(state);
-                              },
-                              child: Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.rectangle,
-                                  border: Border.all(
-                                    color: AppColor.paragraph,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                                  image: image != null
-                                      ? DecorationImage(
-                                          image: FileImage(image!),
-                                          fit: BoxFit.cover,
-                                        )
-                                      : null,
-                                ),
-                                child: image != null
-                                    ? null
-                                    : Icon(
-                                        Icons.image,
-                                        size: 40,
-                                        color: AppColor.paragraph,
-                                      ),
-                              ),
-                            );
-                          },
+                          field: PhotoFormField(
+                            keyboardController: _keyboardController,
+                            thumbnails:  null,
+                            initialValues:  null,
+                            boxWidth: 120,
+                            boxHeight: 120,
+                            capacity: 1,
+                            onChanged: (images) => _selectedFiles = images,
+                            onLoaded: (isLoading) {
+                              setState(() {
+                                _isImageLoading = isLoading;
+                              });
+                            },
+                          ),
+                          padding: EdgeInsets.zero,
                         ),
                         const SizedBox(
                           height: 18,
@@ -222,22 +187,22 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                               msg: L10n.of(context)!.dealerNotComplete,
                               buttonText: L10n.of(context)!.goToReply,
                               onDismissed: () async {
+                                final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                  order: deal,
+                                  partner: deal.owner!,
+                                  payment: deal.payment,
+                                  isOwner: false,
+                                  notCompleted: notCompleted!,
+                                );
+                                if (!context.mounted) return;
                                 Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => ReplyScreen(
-                                      order: deal,
-                                      partner: deal.owner!,
-                                      payment: deal.payment,
-                                      isOwner: false,
-                                      notCompleted: notCompleted!,
-                                    ),
-                                  ),
+                                  MaterialPageRoute(builder: (_) => page),
                                 );
                               },
                             );
                           } else if (deal.statusId == 12 || deal.statusId == 17) {
                             Cancellation? cancellation =
-                                await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
+                            await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
                             if (!context.mounted) return;
                             genericDialog(
                               context: context,
@@ -283,15 +248,20 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                               },
                             );
                           } else {
+                            final image = _selectedFiles?.firstOrNull;
                             await Order.doerFinishDeal(
                               id: widget.id,
-                              image: image != null ? base64Encode(image!.readAsBytesSync()) : null,
+                              image: image != null ? base64Encode(image.readAsBytesSync()) : null,
                               remarks: _controller.text,
                             ).then((value) {
-                              Navigator.of(context).pushReplacement(
+                              if (!context.mounted) return;
+                              // 清掉详情等中间页，只保留根路由再打开接任务列表，返回不进旧详情。
+                              Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) => const DoDealRecordsScreen(tabIndex: 2),
+                                  builder: (context) =>
+                                  const DoDealRecordsScreen(tabIndex: 2),
                                 ),
+                                    (route) => route.isFirst,
                               );
                             });
                           }

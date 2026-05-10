@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 
+import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
@@ -9,6 +8,7 @@ import '../../../enums/supported_locale.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/cancellation.dart';
 import '../../../models/order.dart';
+import '../../../models/user.dart';
 import '../../../models/partner.dart';
 import '../../../models/payment.dart';
 import '../../../models/translation.dart';
@@ -20,7 +20,7 @@ import '../../../utils/misc.dart';
 import '../../../widgets/layout_box.dart';
 import '../widgets/deal_record.dart';
 
-import 'reply_screen.dart';
+import '../../jury/jury_dispute_entry.dart';
 import 'static_records/cancelled_deal_screen.dart';
 import 'waiting_deal_screen.dart';
 
@@ -81,6 +81,8 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final User user = GetIt.instance.get<User>();
+    final bool isOwner = widget.order.owner?.id == user.id;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.primary,
@@ -92,7 +94,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
           },
         ),
         title: Text(
-          L10n.of(context)!.notComplete,
+          L10n.of(context)!.orderContent,
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
@@ -116,7 +118,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             Row(
                               children: [
                                 Text(
-                                  '${L10n.of(context)!.transactionNumber}: ',
+                                  '${L10n.of(context)!.orderNumber}: ',
                                   style: TextStyle(
                                     color: AppColor.title,
                                     fontSize: 14,
@@ -269,19 +271,19 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                         validateReason
                             ? Container()
                             : Padding(
-                                padding: const EdgeInsets.only(bottom: 8.0),
-                                child: Text(
-                                  L10n.of(context)!.selectReasonException,
-                                  style: const TextStyle(
-                                    color: Color.fromARGB(255, 212, 58, 47),
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: Text(
+                            L10n.of(context)!.selectReasonException,
+                            style: const TextStyle(
+                              color: Color.fromARGB(255, 212, 58, 47),
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
                         Form(
                           key: _formKey,
                           child: TextFormField(
-                            maxLength: 100,
+                            maxLength: 500,
                             controller: _controller,
                             onChanged: (_) => setState(() {
                               // to update the counterText
@@ -289,7 +291,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             maxLines: 5,
                             keyboardType: TextInputType.multiline,
                             decoration: OlDealInputDecoration(
-                              counterText: '${_controller.text.length} / 100',
+                              counterText: '${_controller.text.length} / 500',
                               counterStyle: TextStyle(
                                 color: AppColor.paragraph,
                               ),
@@ -383,7 +385,7 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             );
                           } else if (deal.statusId == 12) {
                             Cancellation? cancellation =
-                                await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
+                            await Cancellation.fetchById(id: deal.cancelRecord!.last['id']);
                             if (!context.mounted) return;
                             context.loaderOverlay.hide();
                             genericDialog(
@@ -413,21 +415,32 @@ class _NotCompleteScreenState extends State<NotCompleteScreen> {
                             await Order.notCompletedDeal(
                               id: widget.order.id,
                               comment: _controller.text == '' ? null : _controller.text,
-                              reasonId: json.encode(selectedReasonIds),
+                              reasonIds: selectedReasonIds,
                             ).then((notCompleted) async {
                               context.loaderOverlay.hide();
-                              if (!context.mounted) return;
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) => ReplyScreen(
-                                    order: deal,
-                                    partner: deal.finalApplicant!,
-                                    payment: deal.payment,
-                                    notCompleted: notCompleted!,
-                                    isOwner: true,
-                                  ),
-                                ),
+                              if (!context.mounted) {
+                                return;
+                              }
+                              if (notCompleted == null) {
+                                return;
+                              }
+                              if (!context.mounted) {
+                                return;
+                              }
+                              final page = await JuryDisputeEntry.buildDealReplyOrJuryProgress(
+                                order: deal,
+                                partner: deal.finalApplicant!,
+                                payment: deal.payment,
+                                notCompleted: notCompleted,
+                                isOwner: true,
+                                exitToDisputeRecordsTabOnBack: true,
+                              );
+                              if (!context.mounted) {
+                                return;
+                              }
+                              await Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute<void>(builder: (_) => page),
+                                    (route) => route.isFirst,
                               );
                             });
                           }

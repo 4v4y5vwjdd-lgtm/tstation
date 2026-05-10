@@ -54,15 +54,15 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
       if (context.mounted) {
         response = widget.isPost
             ? await User.fetchUserDealHistory(
-                context,
-                userId: user.id!,
-                page: _page,
-              )
+          context,
+          userId: user.id!,
+          page: _page,
+        )
             : await User.fetchUserAcceptDealHistory(
-                context,
-                userId: user.id!,
-                page: _page,
-              );
+          context,
+          userId: user.id!,
+          page: _page,
+        );
       }
       _response = response;
       if (_response != null) _orders.addAll(_response!.data);
@@ -116,96 +116,98 @@ class _AllRecordScreenState extends State<AllRecordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.primary,
-        elevation: 0.0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          },
-        ),
-        title: Text(
-          widget.isPost ? L10n.of(context)!.postDeal : L10n.of(context)!.doDeal,
-          style: const TextStyle(fontSize: 18.0, color: Colors.white),
-        ),
-        centerTitle: true,
-      ),
-      body: StreamProvider<NetworkStatus>(
-        create: (context) => NetworkStatusService.instance.networkStream,
-        initialData: NetworkStatus.online,
-        child: NetworkAware(
-          onlineChild:ScrollConfiguration(behavior: DisableScrollGlow(), child: Column(
-            children: [
-              Expanded(child:  SafeArea(child: SizedBox.expand(
-                child: ptr.SmartRefresher(
-                  enablePullDown: true,
-                  enablePullUp: true,
-                  onRefresh: _refresh,
-                  onLoading: _fetch,
-                  controller: _refreshController,
-                  footer: customFooter(
-                    hide: !canScroll,
-                  ),
-                  child: _isFetching
-                      ? Container()
-                      : _orders.isEmpty
-                      ? const NoRecord()
-                      : ListView.builder(
-                    controller: _scrollController,
-                    itemCount: _orders.length,
-                    itemBuilder: (context, index) {
-                      Order order = _orders[index];
-                      return Column(
-                        children: [
-                          if (order.statusId != 35 && order.acceptStatusId != 36)
-                            DealRecord(
-                              order: order,
-                              showBorder: true,
-                              displayStatus: widget.isPost
-                                  ? order.cancelId != null
-                                  ? L10n.of(context)!.cancelDeal
-                                  : order.statusName
-                                  : order.cancelRecord
-                                  ?.where((e) => e.toString().contains('doer_id: ${user.id}'))
-                                  .firstOrNull !=
-                                  null
-                                  ? L10n.of(context)!.cancelDeal
-                                  : order.acceptStatusId != 20 &&
-                                  order.acceptStatusId != 25 &&
-                                  applied(order.applicantsId, user.id)
-                                  ? L10n.of(context)!.waitingCandidate.replaceAll(RegExp(r'\.'), '')
-                                  : order.acceptStatusName,
-                              onTap: () async {
-                                Widget page = await pagePresetByStatus(
-                                  context: context,
-                                  order: order,
-                                  user: user,
-                                  cancelId: order.cancelId,
-                                );
-                                if (context.mounted) {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => page,
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              )),)
-            ],
-          )),
-          offlineChild: RefreshIndicator(
-            onRefresh: _refresh,
-            child: const NoRecord(),
+        appBar: AppBar(
+          backgroundColor: AppColor.primary,
+          elevation: 0.0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+            onPressed: () {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
           ),
+          title: Text(
+            widget.isPost
+                ? L10n.of(context)!.profileMineCardPostedTasks
+                : L10n.of(context)!.profileMineCardActiveOrders,
+            style: const TextStyle(fontSize: 18.0, color: Colors.white),
+          ),
+          centerTitle: true,
         ),
-      )
+        body: StreamProvider<NetworkStatus>(
+          create: (context) => NetworkStatusService.instance.networkStream,
+          initialData: NetworkStatus.online,
+          child: NetworkAware(
+            onlineChild:ScrollConfiguration(behavior: DisableScrollGlow(), child: Column(
+              children: [
+                Expanded(child:  SafeArea(child: SizedBox.expand(
+                  child: ptr.SmartRefresher(
+                    enablePullDown: true,
+                    enablePullUp: true,
+                    onRefresh: _refresh,
+                    onLoading: _fetch,
+                    controller: _refreshController,
+                    footer: customFooter(
+                      hide: !canScroll,
+                    ),
+                    child: _isFetching
+                        ? Container()
+                        : _orders.isEmpty
+                        ? const NoRecord()
+                        : ListView.builder(
+                      controller: _scrollController,
+                      itemCount: _orders.length,
+                      itemBuilder: (context, index) {
+                        Order order = _orders[index];
+                        return Column(
+                          children: [
+                            if (order.statusId != 35 && order.acceptStatusId != 36)
+                              DealRecord(
+                                order: order,
+                                showBorder: true,
+                                displayStatus: widget.isPost
+                                    ? order.cancelId != null
+                                    ? L10n.of(context)!.cancelDeal
+                                    : order.statusName
+                                    : order.cancelRecord
+                                    ?.where((e) => e.toString().contains('doer_id: ${user.id}'))
+                                    .firstOrNull !=
+                                    null
+                                    ? L10n.of(context)!.cancelDeal
+                                    : order.acceptStatusId != 20 &&
+                                    order.acceptStatusId != 25 &&
+                                    applied(order.applicantsId, user.id)
+                                    ? L10n.of(context)!.waitingCandidate.replaceAll(RegExp(r'\.'), '')
+                                    : order.acceptStatusName,
+                                onTap: () async {
+                                  Widget page = await pagePresetByStatus(
+                                    context: context,
+                                    order: order,
+                                    user: user,
+                                    cancelId: order.cancelId,
+                                  );
+                                  if (context.mounted) {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => page,
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                )),)
+              ],
+            )),
+            offlineChild: RefreshIndicator(
+              onRefresh: _refresh,
+              child: const NoRecord(),
+            ),
+          ),
+        )
     );
   }
 }

@@ -1,128 +1,266 @@
+
 import 'package:flutter/material.dart';
 
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/partner.dart';
 import '../../../styles/color.dart';
+import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/package.dart';
+import '../../../widgets/order_content_preview.dart';
 
+/// 盲盒订单通用卡片
 class MysteryOrderDetailCard extends StatelessWidget {
   final MysteryOrder order;
-  final bool showExtraDetails; // 统一控制内容和特殊要求的展示
+  final bool isPublisher; // true, 表示用户是发布者,显示申请者的个人信息
+  final Partner? counterparty;
+  final Function()? onTap;
+  final String? statusName;
+  final bool showContent;
+  final bool showBackground;
+
+  /// 他人资料页列表：仅发布标题、发布者、时间、价格，不展示申请/要求等。
+  final bool visitorSummaryMode;
 
   const MysteryOrderDetailCard({
     super.key,
-    this.showExtraDetails = true,
     required this.order,
+    this.isPublisher = true,
+    this.counterparty,
+    this.onTap,
+    this.statusName,
+    this.showContent = true,
+    this.showBackground = true,
+    this.visitorSummaryMode = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final title = order.mysteryTitle ?? '';
-    final participants = order.applicantCount;
-    final duration = order.applicantTime;
-    final mode = ServiceType.fromId(order.serviceType);
-    final content = order.applicantContent;
-    final requirements = order.applicantRequire;
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
+    if (visitorSummaryMode) {
+      return _buildVisitorSummary(context);
+    }
+    final Partner? targetUser = isPublisher
+        ? (order.applicant ?? counterparty)
+        : (order.owner ?? counterparty);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: showBackground ? BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ) : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. 标题
-            Text(
-              title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+            // 1. 头部用户信息
+            _buildUserInfoHeader(targetUser),
+            const SizedBox(height: 12),
 
-            const Divider(height: 32),
+            // 2. 盲盒关联信息
+            _buildMysteryContext(context),
+            const SizedBox(height: 12),
+
+            // 3. 核心参数
+            if(!order.isMystery)...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
+                  _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
+                  _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+
+            // 文本摘要区域
+            if(showContent)
+              OrderTextPreview(order: order),
+            const SizedBox(height: 12),
+          ],
+        ),),
+    );
+  }
+
+  /// 他人资料页：精简列表项（仅发布标题、发布者、时间、成交价；无申请人侧信息）。
+  Widget _buildVisitorSummary(BuildContext context) {
+    final Partner? publisher = order.owner;
+    final DateTime when = order.updatedAt ?? order.createdAt ?? DateTime.now();
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        // 与 [DealRecord.partnerProfileVisitorMinimal] 一致：圆角 12、浅阴影、圆形头像 + 粗体昵称。
+        margin: showBackground ? const EdgeInsets.all(8) : null,
+        padding: const EdgeInsets.all(16),
+        decoration: showBackground
+            ? BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        )
+            : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(
-                  child: _buildDataRow(L10n.of(context)!.servicePeoples,
-                      L10n.of(context)!.personUnit(participants)),
+                CircleAvatar(
+                  radius: 16,
+                  backgroundImage:
+                  appNetworkImage(publisher?.avatar ?? ''),
+                  onBackgroundImageError: (_, __) {},
+                  backgroundColor: Colors.grey.shade200,
                 ),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: _buildDataRow(L10n.of(context)!.serviceDuration,
-                      L10n.of(context)!.hourUnit(duration)),
+                  child: Text(
+                    publisher?.username ?? '',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                Expanded(
-                  child: _buildDataRow(L10n.of(context)!.serviceForm,
-                      mode.getLocalizedLabel(context)),
+                Text(
+                  timeAgoDisplay(when),
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
                 ),
-                Expanded(
-                  child: _buildDataRow(
-                      L10n.of(context)!.price, formatPrice2(price: order.price),
-                      textColor: AppColor.secondary),
-                )
               ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              order.mysteryTitle ?? '',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColor.title,
+              ),
             ),
             const SizedBox(height: 8),
-            if (showExtraDetails) ...[
-              _buildContent(L10n.of(context)!.content, content ?? '', isVertical: true),
-
-              if (requirements != null && requirements.trim().isNotEmpty) ...[
-                const SizedBox(height: 16),
-                _buildContent(L10n.of(context)!.require, requirements,
-                    isVertical: true,
-                    textColor: Colors.red
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                formatPrice2(price: order.price),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.secondary,
                 ),
-              ],
-            ],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDataRow(String label, String value, {bool isVertical = false, Color? textColor}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: Row(
+  // 构建用户信息头部
+  Widget _buildUserInfoHeader(Partner? user) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 16,
+              backgroundImage: appNetworkImage(user?.avatar ?? ''),
+              onBackgroundImageError: (_, __) {},
+              backgroundColor: Colors.grey.shade200,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              user?.username ?? 'Unknown',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+
+        Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              /*Text(
+                timeAgoDisplay(toLocale(order.updatedAt!.toString())),
+                style: const TextStyle(fontSize: 10, color: Colors.grey),
+              ),*/
+              if (statusName != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  statusName!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColor.title,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Colors.red,
+                    decorationThickness: 1.2,
+                  ),
+                ),
+              ]
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // 构建关联盲盒的上下文块
+  Widget _buildMysteryContext(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: showBackground ? const EdgeInsets.all(10) : EdgeInsets.zero,
+      decoration: showBackground ? BoxDecoration(
+        color:  Colors.white,
+        borderRadius: BorderRadius.circular(8),
+      ) : null,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label,
-            style: TextStyle(fontSize: 12, color: AppColor.paragraph),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-                fontSize: 13,
-                color: textColor ??  AppColor.primary,
-                fontWeight: FontWeight.w500
-            ),
+            order.mysteryTitle??'', // 盲盒标题
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:  TextStyle(fontSize: 16, color: AppColor.title),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildContent(String label, String value, {bool isVertical = false, Color? textColor}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(fontSize: 13, color: AppColor.paragraph),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-                fontSize: 15,
-                color: textColor ?? AppColor.primary,
-                fontWeight: FontWeight.w500
-            ),
-          ),
-        ],
-      ),
+  // 简单的信息列
+  Widget _buildInfoItem(String label, String value) {
+    return Row(
+      children: [
+        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        const SizedBox(width: 2),
+        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+      ],
     );
   }
 }

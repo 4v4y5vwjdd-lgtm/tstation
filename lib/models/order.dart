@@ -12,10 +12,10 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
-import '../screens/authentication/authentication_screen.dart';
 import '../screens/search/search_result_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
+import '../utils/action_guard_mixin.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import '../widgets/navigation.dart';
@@ -113,74 +113,74 @@ class Order {
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
-      id: json['id'],
-      title: json['title'],
-      price: json['price'],
-      priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
-      approxAddress: json['address'] == null || json['address']['approx_address'] == null
-          ? null
-          : Translation.fromFieldName('approx_address', json['address']).get(AppLocalization.currentLocale!),
-      applicantsId: json['deal_applicants'] == null || json['deal_applicants'] == []
-          ? null
-          : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      cancelApplicantsId:
-          json['cancel_applications'] == null ? null : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
-      statusId: json['deal_status_id'] ?? (json['status'] == null ? null : json['status']['id']),
-      statusName:
-          json['status'] == null ? null : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-      acceptStatusId: json['accept_status_id'] ?? (json['accept_status'] == null ? null : json['accept_status']['id']),
-      acceptStatusName: json['accept_status'] == null
-          ? null
-          : Translation.fromFieldName('name', json['accept_status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
-      details: json['details'],
-      thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
-          ? []
-          : (json['thumb'] as List).map((img) => Uri.parse(img['url'].toString())).toList()),
-      thumbNames:
-          json['thumb'] == null || (json['thumb'] as List).isEmpty ? [] : (json['thumb'] as List).map((img) => img['name'].toString()).toList(),
-      imageUrls: json['images'] == null || (json['images'] as List).isEmpty
-          ? []
-          : (json['images'] as List)
-              .where((img) => !img['name'].toString().toLowerCase().startsWith('evident'))
-              .map((img) => Uri.parse(img['url'].toString()))
-              .toList(),
-      imageNames: json['images'] == null || (json['images'] as List).isEmpty
-          ? []
-          : (json['images'] as List).map((img) => img['name'].toString()).where((name) => !name.toLowerCase().startsWith('evident')).toList(),
-      evident: json['images'] != null && (json['images'] as List).isNotEmpty
-          ? (json['images'] as List)
-              .map((img) => {
-                    'name': img['name'].toString(),
-                    'url': img['url'].toString(),
-                  })
-              .where((img) => img['name'].toString().toLowerCase().startsWith('evident'))
-              .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
-              .firstOrNull
-          : null,
-      tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty  || json['tags'] == '[]'
-          ? []
-          : (jsonDecode(json['tags']) as List).map<Tag>((e) => Tag(text: e)).toList(),
-      verify: VerifyStatus.fromFieldName(json['verify']),
-      views: json['views'],
-      payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
-      cancelRecord: json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
-      cancelId: json['cancel_id'],
-      cancelUserId: json['cancel_user_id'],
-      owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
-      finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
-      reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
-          ? [for (var review in json['reviews'] as List) Review.fromJson(review)]
-          : [],
-      createTime: toUtc(json['created_at']),
-      updateTime: toUtc(json['updated_at']),
-      completeTime: json['completed_at'] != null ? toUtc(json['completed_at']) : null,
-      confirmedTime: json['confirmed_at'] != null ? toUtc(json['confirmed_at']) : null,
-      startTime: json['started_at'] != null ? toUtc(json['started_at']) : null,
-      cancelTime: json['cancelled_at'] != null ? toUtc(json['cancelled_at']) : null,
-      remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
-      completedRemarks: json['completed_remarks'],
-      dealId: json['deal_id']
+        id: json['id'],
+        title: json['title'],
+        price: json['price'],
+        priceHistory: (json['price_history'] as List).map((e) => Map<String, num>.from(e)).toList(),
+        address: json['address'] == null ? null : OrderAddress.fromJson(json['address']),
+        approxAddress: json['address'] == null || json['address']['approx_address'] == null
+            ? null
+            : Translation.fromFieldName('approx_address', json['address']).get(AppLocalization.currentLocale!),
+        applicantsId: json['deal_applicants'] == null || json['deal_applicants'] == []
+            ? null
+            : (json['deal_applicants'] as List).map((e) => Map<String, num>.from(e)).toList(),
+        cancelApplicantsId:
+        json['cancel_applications'] == null ? null : (json['cancel_applications'] as List).map((e) => Map<String, num>.from(e)).toList(),
+        statusId: json['deal_status_id'] ?? (json['status'] == null ? null : json['status']['id']),
+        statusName:
+        json['status'] == null ? null : Translation.fromFieldName('name', json['status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+        acceptStatusId: json['accept_status_id'] ?? (json['accept_status'] == null ? null : json['accept_status']['id']),
+        acceptStatusName: json['accept_status'] == null
+            ? null
+            : Translation.fromFieldName('name', json['accept_status']).get(AppLocalization.currentLocale ?? SupportedLocale.en),
+        details: json['details'],
+        thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
+            ? []
+            : (json['thumb'] as List).map((img) => Uri.parse(img['url'].toString())).toList()),
+        thumbNames:
+        json['thumb'] == null || (json['thumb'] as List).isEmpty ? [] : (json['thumb'] as List).map((img) => img['name'].toString()).toList(),
+        imageUrls: json['images'] == null || (json['images'] as List).isEmpty
+            ? []
+            : (json['images'] as List)
+            .where((img) => !img['name'].toString().toLowerCase().startsWith('evident'))
+            .map((img) => Uri.parse(img['url'].toString()))
+            .toList(),
+        imageNames: json['images'] == null || (json['images'] as List).isEmpty
+            ? []
+            : (json['images'] as List).map((img) => img['name'].toString()).where((name) => !name.toLowerCase().startsWith('evident')).toList(),
+        evident: json['images'] != null && (json['images'] as List).isNotEmpty
+            ? (json['images'] as List)
+            .map((img) => {
+          'name': img['name'].toString(),
+          'url': img['url'].toString(),
+        })
+            .where((img) => img['name'].toString().toLowerCase().startsWith('evident'))
+            .map((img) => Uri.tryParse(img['url'] ?? '::Not valid URI::'))
+            .firstOrNull
+            : null,
+        tags: json['tags'] == null || (jsonDecode(json['tags']) as List).isEmpty  || json['tags'] == '[]'
+            ? []
+            : (jsonDecode(json['tags']) as List).map<Tag>((e) => Tag(text: e)).toList(),
+        verify: VerifyStatus.fromFieldName(json['verify']),
+        views: json['views'],
+        payment: json['payment'] == null ? null : Payment.fromJson(json['payment']),
+        cancelRecord: json['cancel_record'] == null ? null : List<Map<String, dynamic>>.from(jsonDecode(json['cancel_record'])),
+        cancelId: json['cancel_id'],
+        cancelUserId: json['cancel_user_id'],
+        owner: json['owner'] == null ? null : Partner.fromJson(json['owner']),
+        finalApplicant: json['final_applicant'] == null ? null : Partner.fromJson(json['final_applicant']),
+        reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
+            ? [for (var review in json['reviews'] as List) Review.fromJson(review)]
+            : [],
+        createTime: toUtc(json['created_at']),
+        updateTime: toUtc(json['updated_at']),
+        completeTime: json['completed_at'] != null ? toUtc(json['completed_at']) : null,
+        confirmedTime: json['confirmed_at'] != null ? toUtc(json['confirmed_at']) : null,
+        startTime: json['started_at'] != null ? toUtc(json['started_at']) : null,
+        cancelTime: json['cancelled_at'] != null ? toUtc(json['cancelled_at']) : null,
+        remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
+        completedRemarks: json['completed_remarks'],
+        dealId: json['deal_id']
     );
 
   }
@@ -218,9 +218,9 @@ class Order {
         return ids.runtimeType == int
             ? Order.fromJson(res!.data!['deals']['data'][0])
             : PaginatedData.fromDealResponse(
-                res!.data!['deals'],
-                [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
-              );
+          res!.data!['deals'],
+          [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+        );
       } else {
         AppToast.alert(res?.message ?? '');
       }
@@ -273,6 +273,23 @@ class Order {
     );
   }
 
+  /// 为地图一次拉取当前筛选下所有带地址的订单（后端 for_map=1，单次最多 500 条）
+  static Future<List<Order>> searchForMap({Map<String, String?>? query}) async {
+    final q = Map<String, String?>.from(query ?? {});
+    q['for_map'] = '1';
+    q['page_size'] = '500';
+    q.remove('page');
+    var res = await Api().get(path: '/api/order', queries: q);
+    if (res == null) return [];
+    final list = res.data!['deals']?['data'] as List<dynamic>?;
+    if (list == null) return [];
+    final orders = [for (var o in list) Order.fromJson(o as Map<String, dynamic>)];
+    return orders
+        .where((o) =>
+    o.address?.latitude != null && o.address?.longitude != null)
+        .toList();
+  }
+
   static Future<Order?> viewDeal({
     required BuildContext context,
     required Order order,
@@ -293,11 +310,11 @@ class Order {
               MaterialPageRoute(
                 builder: (context) => DealAppLayout(
                   lastIndex: Global.lastIndex,
-                  index: query != null ? 1 : 0,
+                  index: 0,
                   sortingOptions: query?.sortingOptions,
                 ),
               ),
-              (route) => false,
+                  (route) => false,
             );
             if (query != null) {
               Navigator.of(context).push(
@@ -318,11 +335,11 @@ class Order {
   }
 
   static Future<void> publishDeal(
-    BuildContext context, {
-    required int id,
-    required bool fromCreate,
-    bool edit = false,
-  }) async {
+      BuildContext context, {
+        required int id,
+        required bool fromCreate,
+        bool edit = false,
+      }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
       queries: {
@@ -334,6 +351,7 @@ class Order {
     if (!(res?.success ?? false)) {
       // AppToast.alert(res?.message ?? '');
     } else {
+      await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
       if (fromCreate) {
         AppToast.success(res?.message ?? '');
       } else {
@@ -345,11 +363,11 @@ class Order {
   }
 
   static Future<bool> unpublishDeal(
-    BuildContext context, {
-    required int id,
-    required bool fromCreate,
-    bool edit = false,
-  }) async {
+      BuildContext context, {
+        required int id,
+        required bool fromCreate,
+        bool edit = false,
+      }) async {
     var res = await Api().get(
       path: '/api/order/toggle-publish/$id',
       queries: {
@@ -423,11 +441,11 @@ class Order {
               MaterialPageRoute(
                 builder: (context) => DealAppLayout(
                   lastIndex: Global.lastIndex,
-                  index: query != null ? 1 : 0,
+                  index: 0,
                   sortingOptions: query?.sortingOptions,
                 ),
               ),
-              (route) => false,
+                  (route) => false,
             );
             if (query != null) {
               Navigator.of(context).push(
@@ -453,19 +471,12 @@ class Order {
                     ),
                   ),
                   floatingButtonAction: () async {
-                    if (!GetIt.instance.get<User>().isLoggedIn) {
-                      AppToast.warn(L10n.of(context)!.notLoggedIn);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const AuthenticationScreen(),
-                        ),
+                    await runGuardedApply(context, () async {
+                      applyConfirmationDialog(
+                        context: context,
+                        order: deal,
                       );
-                      return;
-                    }
-                    applyConfirmationDialog(
-                      context: context,
-                      order: deal,
-                    );
+                    });
                   },
                 ),
               ),
@@ -474,6 +485,7 @@ class Order {
         );
         return false;
       } else {
+        await GetIt.instance.get<User>().touchQualifiedWindowStartIfNeeded();
         var res = await Api().get(
           path: '/api/order/do/apply/$id',
         );
@@ -493,7 +505,7 @@ class Order {
                   MaterialPageRoute(
                     builder: (context) => const DealAppLayout(index: 0),
                   ),
-                  (route) => false,
+                      (route) => false,
                 );
               },
             );
@@ -570,9 +582,11 @@ class Order {
   static Future<Review?> getReview({
     required int recipientId,
     required int dealId,
+    String type = 'deal'
   }) async {
     var res = await Api().get(
-      path: '/api/user/reviews/$recipientId/$dealId',
+        path: '/api/user/reviews/$recipientId/$dealId',
+        queries: {'type':type}
     );
     if (res?.success ?? false) {
       Map<String, dynamic>? review = res?.data!['review'];
@@ -623,12 +637,12 @@ class Order {
   static Future<NotCompleted?> notCompletedDeal({
     required int id,
     String? comment,
-    required String reasonId,
+    required List<int> reasonIds,
   }) async {
     var res = await Api().post(path: '/api/order/not-completed', payload: {
       'id': id,
       'comment': comment,
-      'reason_id': reasonId,
+      'reason_id': jsonEncode(reasonIds),
     });
     if (res?.success ?? false) {
       AppToast.success(res?.message ?? '');
@@ -643,7 +657,7 @@ class Order {
     required int id,
     int? userId,
     String? comment,
-    required String reasonId,
+    required List<int> reasons,
     List<String>? images,
   }) async {
     try {
@@ -651,7 +665,7 @@ class Order {
         'id': id,
         'reporter_id': userId,
         'comment': comment,
-        'reasons': reasonId,
+        'reasons': reasons,
         'images': images,
       });
       if (res?.success ?? false) {
@@ -803,8 +817,9 @@ class Order {
     required int accept,
     String? response,
     String? password,
+    List<String>? responseImagesBase64,
   }) async {
-    Map<String, String> payload = {
+    final payload = <String, dynamic>{
       'id': id.toString(),
       'agree': accept.toString(),
     };
@@ -813,6 +828,9 @@ class Order {
     }
     if (password != null) {
       payload['password'] = password;
+    }
+    if (responseImagesBase64 != null && responseImagesBase64.isNotEmpty) {
+      payload['response_images'] = responseImagesBase64;
     }
     var res = await Api().post(
       path: '/api/reply/not-completed',
@@ -833,6 +851,15 @@ class Order {
       path: '/api/order/do/reminder/$id',
     );
     return res?.message ?? '';
+  }
+
+  static Future<bool> reviewed(int dealId, String type) async{
+    final res = await  Api().get(path: 'api/review/reviewed/$dealId', queries: {'type': type});
+    // getIt.get<Logger>().d(res);
+    if(res?.success ?? false){
+      return res!.data!['review'];
+    }
+    return false;
   }
 
   @override

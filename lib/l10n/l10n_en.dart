@@ -15,7 +15,7 @@ class L10nEn extends L10n {
   String get price => 'Price';
 
   @override
-  String get taskFee => 'Task Fee';
+  String get orderAmount => 'Order amount';
 
   @override
   String get withinCircle => 'You must be within the circle on the map to apply for this deal';
@@ -90,6 +90,9 @@ class L10nEn extends L10n {
   String get mapSearch => 'Map Search';
 
   @override
+  String get mapView => 'Map';
+
+  @override
   String get photo => 'Photo';
 
   @override
@@ -126,7 +129,7 @@ class L10nEn extends L10n {
   String get orderTitleAlert => 'At least 5 characters';
 
   @override
-  String get createDeal => 'Create Deal';
+  String get createDeal => 'Buy Others\' Time';
 
   @override
   String get required => 'Required';
@@ -213,10 +216,27 @@ class L10nEn extends L10n {
   String get enter800Area => 'Enter the area';
 
   @override
+  String kmToEnterRange(String km) {
+    return 'You have $km Km to enter the range';
+  }
+
+  @override
+  String get kmToEnterRangeHint => 'Distance is updated in real time. When you enter the range, the \'Accept Task\' button will light up automatically.';
+
+  @override
+  String get inRangeClickToApply => 'Already in range, please click the button below to apply';
+
+  @override
   String get close => 'Close';
 
   @override
   String get language => 'Language';
+
+  @override
+  String get platformGuide => 'Platform guide';
+
+  @override
+  String get playHow => 'How to play';
 
   @override
   String get logout => 'Logout';
@@ -261,19 +281,16 @@ class L10nEn extends L10n {
   String get callNow => 'Call Now';
 
   @override
-  String get dealDetail => 'Deal Details';
+  String get dealDetail => 'Order details';
 
   @override
-  String get doer => 'Doer';
+  String get doer => 'Seller';
 
   @override
   String get name => 'Name';
 
   @override
   String get phoneNumber => 'Phone Number';
-
-  @override
-  String get transactionNumber => 'Deal ID';
 
   @override
   String get createdAt => 'Created At';
@@ -288,20 +305,20 @@ class L10nEn extends L10n {
   String get paymentTime => 'Payment Time';
 
   @override
-  String get doerFinishTip => 'If doer completed the deal press <Done>';
+  String get doerFinishTip => 'If the seller completed the deal press <Done>';
 
   @override
   String get doerFinishOrderTip2 => 'If you\'ve completed the order press <Complete Order>';
 
   @override
-  String get doerFinishTip2 => 'If you\'ve completed the deal press <Complete deal>';
+  String get doerFinishTip2 => 'When the order is done, tap <Complete order>';
 
   @override
-  String get doerFinishOrderTip => 'If doer completed the Order press <Done>';
+  String get doerFinishOrderTip => 'If the seller completed the Order press <Done>';
 
   @override
   String finishTimeLimit(Object mins) {
-    return 'The <Complete deal> button will only be available after $mins minutes. If you\'ve completed the deal within $mins minutes please contact the dealer to confirm.';
+    return 'The <Complete deal> button will only be available after $mins minutes. If you\'ve completed the deal within $mins minutes please contact the buyer to confirm.';
   }
 
   @override
@@ -371,7 +388,7 @@ class L10nEn extends L10n {
   String get notComplete => 'Not Complete';
 
   @override
-  String get complainTwiceTip => 'You have already filed 2 complaints about doer not completing, please contact customer support to handle this time.';
+  String get complainTwiceTip => 'You have already filed 2 complaints about the seller not completing, please contact customer support to handle this time.';
 
   @override
   String get rate => 'Rate ';
@@ -404,10 +421,10 @@ class L10nEn extends L10n {
   String get currentlyNoRecord => 'Currently No Record';
 
   @override
-  String get postDeal => 'Post Deal';
+  String get marketTabAcceptTime => 'Sell your own time';
 
   @override
-  String get doDeal => 'Do Deal';
+  String get marketTabBuyTime => 'Buy others\' time';
 
   @override
   String get personalInformation => 'Personal Information';
@@ -440,7 +457,7 @@ class L10nEn extends L10n {
   String get acceptTime => 'Accept Time';
 
   @override
-  String get notCompleteSubmitTip => 'Please communicate with doer before submitting';
+  String get notCompleteSubmitTip => 'Please communicate with the seller before submitting';
 
   @override
   String get receiveNumber => 'Payment Receive Number';
@@ -467,7 +484,7 @@ class L10nEn extends L10n {
   String get failedReason => 'Failed Reason';
 
   @override
-  String get completedDeal => 'Completed deal';
+  String get completedDeal => 'Order completed';
 
   @override
   String get receivedRatings => 'Received Ratings';
@@ -587,6 +604,15 @@ class L10nEn extends L10n {
   String get ageTitle => 'Age';
 
   @override
+  String get profileMemberBasicUser => 'Basic';
+
+  @override
+  String get profileMemberUpgradeChevron => 'Upgrade';
+
+  @override
+  String get memberUpgradePageTitle => 'Upgrade membership';
+
+  @override
   String get showAge => 'Display Age';
 
   @override
@@ -634,13 +660,19 @@ class L10nEn extends L10n {
   String get view => 'View ';
 
   @override
+  String get viewCurrentAreaOrders => 'View current area orders';
+
+  @override
+  String get currentAreaOrders => 'Current area orders';
+
+  @override
   String get total => 'Total';
 
   @override
   String get acceptApplication => 'Accept Application';
 
   @override
-  String get chosenDoer => 'Chosen doer';
+  String get chosenDoer => 'Chosen seller';
 
   @override
   String get finishForYou => 'Will finish the task for you!';
@@ -723,7 +755,14 @@ class L10nEn extends L10n {
   String get cannotApplyTip => 'You have already applied for this deal twice or cancelled this deal before';
 
   @override
-  String get priceLimit => 'Price must be at least \$1';
+  String priceLimit(Object price) {
+    return 'Price must be at least \$$price';
+  }
+
+  @override
+  String dealPriceTooHigh(String max) {
+    return 'Amount must not exceed $max';
+  }
 
   @override
   String get timeout => 'Timeout';
@@ -785,7 +824,7 @@ class L10nEn extends L10n {
   String get enterPwd => 'Enter your password';
 
   @override
-  String get completeDeal => 'Complete deal';
+  String get completeDeal => 'Complete order';
 
   @override
   String get canAddPhoto => 'You can add photo';
@@ -794,7 +833,7 @@ class L10nEn extends L10n {
   String get selectReceiveMethod => 'Please select the payment receive method';
 
   @override
-  String get cannotComplainNotComplete => 'You have already complaint about doer not completing twice.\nPlease contact our customer support to handle it this time.';
+  String get cannotComplainNotComplete => 'You have already complaint about the seller not completing twice.\nPlease contact our customer support to handle it this time.';
 
   @override
   String get contactCs => 'Contact';
@@ -803,7 +842,7 @@ class L10nEn extends L10n {
   String get reminded => 'Reminded';
 
   @override
-  String get remindedDealer => 'We\'ve reminded the dealer that your\'ve completed the deal.';
+  String get remindedDealer => 'We\'ve reminded the buyer that you\'ve completed the deal.';
 
   @override
   String get connectToInternet => 'Connect to the Internet before proceeding...';
@@ -821,7 +860,7 @@ class L10nEn extends L10n {
   String get failedToRetrieve => 'Failed to retrieve record';
 
   @override
-  String get dealer => 'Dealer';
+  String get dealer => 'Buyer';
 
   @override
   String get noDetailComment => 'No Detail Comment';
@@ -836,19 +875,16 @@ class L10nEn extends L10n {
   String get noDetailResponse => 'No Detail Response';
 
   @override
-  String get postRatings => 'Post Deal Ratings';
-
-  @override
-  String get doRatings => 'Do Deal Ratings';
+  String get orderRatings => 'Order Ratings';
 
   @override
   String get startTime => 'Start Time';
 
   @override
-  String get dealerReview => 'Dealer Review';
+  String get dealerReview => 'Buyer review';
 
   @override
-  String get doerReview => 'Doer Review';
+  String get doerReview => 'Seller review';
 
   @override
   String get rComment => 'Comment';
@@ -863,16 +899,16 @@ class L10nEn extends L10n {
   String get proposeTime => 'Propose Time';
 
   @override
-  String get dealerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has been completed.';
+  String get dealerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the order has been completed.';
 
   @override
   String get doerNoRespondTip => 'If you failed to respond within the timeframe, the system will automatically confirm that the deal has not been completed.';
 
   @override
-  String get dealerWaitingRespondTip => 'Please wait patiently for the doer\'s response. If the doer does not respond, the system will automatically confirm that the deal has failed.';
+  String get dealerWaitingRespondTip => 'Please wait patiently for the seller\'s response. If the seller does not respond, the system will automatically confirm that the deal has failed.';
 
   @override
-  String get doerWaitingRespondTip => 'Please wait patiently for the dealer\'s response. If the dealer does not respond, the system will automatically confirm that the deal is completed.';
+  String get doerWaitingRespondTip => 'Please wait patiently for the buyer\'s response. If the buyer does not respond, the system will automatically confirm that the order is completed.';
 
   @override
   String waitingRespond(Object partner) {
@@ -883,7 +919,7 @@ class L10nEn extends L10n {
   String get doerAgreeNotCompleteTip => 'Accepting means that the deal has not been completed and therefore no task fee will be paid.';
 
   @override
-  String get dealerAgreeNotCompleteTip => 'Accepting means that the deal has been completed.';
+  String get dealerAgreeNotCompleteTip => 'Accepting means that the order has been completed.';
 
   @override
   String get selectRatingException => 'Please select ratings';
@@ -901,13 +937,13 @@ class L10nEn extends L10n {
   String get langUpdated => 'Language Updated';
 
   @override
-  String get doerComplete => 'Doer has completed';
+  String get doerComplete => 'Seller has completed';
 
   @override
   String get toBeAccepted => 'To Be Accepted';
 
   @override
-  String get remindConfirm => 'Remind Dealer';
+  String get remindConfirm => 'Remind buyer';
 
   @override
   String waitForRespond(Object by) {
@@ -915,13 +951,13 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get cantComplete => 'Cannot Complete';
+  String get cantComplete => 'To be completed';
 
   @override
-  String get waitForDealerConfirm => 'Waiting for dealer to confirm...';
+  String get waitForDealerConfirm => 'Waiting for buyer to confirm...';
 
   @override
-  String get dealerNotConfirmTip => 'If dealer does not confirm within 3 days, the system will automatically confirm that the deal has been completed.';
+  String get dealerNotConfirmTip => 'If the buyer does not confirm within 3 days, the system will automatically confirm that the order has been completed.';
 
   @override
   String get waitingReply => 'Waiting for reply...';
@@ -943,6 +979,9 @@ class L10nEn extends L10n {
 
   @override
   String get favorited => 'Favorited';
+
+  @override
+  String get favoriteScreenTitle => 'My favorites';
 
   @override
   String get refreshed => 'Refreshed';
@@ -1045,6 +1084,17 @@ class L10nEn extends L10n {
   String get paymentRecord => 'Payment Record';
 
   @override
+  String get sellTimeOrder => 'Sell time order';
+
+  @override
+  String get buyTimeOrder => 'Buy time order';
+
+  @override
+  String jieBAccountPartner(String name) {
+    return 'Jie-B account: $name';
+  }
+
+  @override
   String get pay => 'Pay';
 
   @override
@@ -1112,9 +1162,6 @@ class L10nEn extends L10n {
   String get waitForRespond2 => 'Waiting for response...';
 
   @override
-  String get dealStatus => 'Deal Status';
-
-  @override
   String totalApplication(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1126,16 +1173,16 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get dealer2 => 'Dealer';
+  String get buyerInformationShort => 'Buyer info';
 
   @override
-  String get doer2 => 'Doer';
+  String get sellerInformationShort => 'Seller info';
 
   @override
   String get paymentDetails => 'Payment Details';
 
   @override
-  String get selectDoer => 'Select Doer';
+  String get selectDoer => 'Select seller';
 
   @override
   String get createNewTag => 'Create New Tag';
@@ -1176,6 +1223,12 @@ class L10nEn extends L10n {
   String get confirmPayment => 'Confirm Payment';
 
   @override
+  String get mysteryBuyerGoToStart => 'Get started';
+
+  @override
+  String get mysteryAwaitPartnerReviewStatus => 'Order completed';
+
+  @override
   String get paymentDetails2 => 'Payment Details';
 
   @override
@@ -1197,7 +1250,7 @@ class L10nEn extends L10n {
   String get newVersionDeal => 'This deal has a newer version';
 
   @override
-  String get dealerEdited => 'The dealer has edited the deal.';
+  String get dealerEdited => 'The buyer has updated the order details.';
 
   @override
   String get cantEdit => 'Cannot Edit';
@@ -1230,13 +1283,13 @@ class L10nEn extends L10n {
   String get cannotCancelApply => 'Cannot Cancel Application';
 
   @override
-  String get selectedAsDoer => 'You have been selected as the doer.';
+  String get selectedAsDoer => 'You have been selected as the seller.';
 
   @override
   String get cannotFinishDeal => 'Cannot Finish Deal';
 
   @override
-  String get doerCancelled => 'The doer has cancelled the deal.';
+  String get doerCancelled => 'The seller has cancelled the deal.';
 
   @override
   String get entire => 'Entire ';
@@ -1292,10 +1345,10 @@ class L10nEn extends L10n {
   String get cannotCancel => 'Cannot cancel deal';
 
   @override
-  String get doerFinished => 'Doer has finished';
+  String get doerFinished => 'Seller has finished';
 
   @override
-  String get dealerConfirmed => 'Dealer has confirmed';
+  String get dealerConfirmed => 'Buyer has confirmed';
 
   @override
   String get partnerCancelled => 'Your partner has cancelled the deal';
@@ -1304,7 +1357,7 @@ class L10nEn extends L10n {
   String get cannotRemind => 'Cannot Remind';
 
   @override
-  String get dealerNotComplete => 'Dealer has complained not completed';
+  String get dealerNotComplete => 'Buyer has complained not completed';
 
   @override
   String get goToReply => 'Reply now';
@@ -1320,6 +1373,9 @@ class L10nEn extends L10n {
 
   @override
   String get noReview => 'No Review Yet';
+
+  @override
+  String get orderNotReviewedYet => 'This order has not been reviewed yet';
 
   @override
   String get cancelSuccess => 'Sucessfully cancelled deal';
@@ -1443,7 +1499,7 @@ class L10nEn extends L10n {
   String get cannotApply2 => 'Cannot Apply';
 
   @override
-  String get cannotCreate => 'Cannot Create';
+  String get cannotCreate => 'Cannot create order';
 
   @override
   String get cannotPublish => 'Cannot Publish';
@@ -1455,10 +1511,10 @@ class L10nEn extends L10n {
   String get popularTags => 'Popular Tags';
 
   @override
-  String get buyTime => 'Buy Time';
+  String get buyTime => 'I want to buy others\' time';
 
   @override
-  String get sellMystery => 'Publish Mystery Boxes';
+  String get sellMystery => 'I want to sell my own time';
 
   @override
   String get sellMystery2 => 'Publish Mystery Boxes';
@@ -1479,10 +1535,28 @@ class L10nEn extends L10n {
   String get welfare => 'Public Welfare';
 
   @override
-  String get mysteryList => 'Mystery List';
+  String get profileMineTabTimeSeller => 'Time Seller';
 
   @override
-  String get dealList => 'Deal List';
+  String get profileMineTabTimeBuyer => 'Time Buyer';
+
+  @override
+  String get profileMineCardActiveOrders => 'My active orders';
+
+  @override
+  String get profileMineCardPassiveOrders => 'My Passive Orders';
+
+  @override
+  String get profileMineCardPostedTasks => 'My Posted Tasks';
+
+  @override
+  String get profileMineCardInvitedExperts => 'My Invited Experts';
+
+  @override
+  String get partnerTaPassiveOrders => 'TA\'s passive orders';
+
+  @override
+  String get partnerTaPostedTasks => 'TA\'s active orders';
 
   @override
   String get takeMystery => 'Take Mystery';
@@ -1554,6 +1628,12 @@ class L10nEn extends L10n {
 
   @override
   String get registerUser => 'Register User';
+
+  @override
+  String get viewUserPlanDetails => '>>> View plan comparison • Pick wrong, regret for life! <<<';
+
+  @override
+  String get planPricePerYearSuffix => ' /yr';
 
   @override
   String get normalPlan => 'Normal Plan';
@@ -1658,46 +1738,28 @@ class L10nEn extends L10n {
   String get participants => 'participants';
 
   @override
-  String get mysteryFee => 'Mystery Fee';
-
-  @override
-  String get mysteryDetail => 'Mystery Detail';
-
-  @override
   String get pendingPayment => 'Pending Payment';
 
   @override
-  String get mysteryNumber => 'Mystery Number';
-
-  @override
-  String get cvCenter => 'Contribution Value/Promotion Center';
+  String get cvCenter => 'Invite Center';
 
   @override
   String get buyTime2 => 'Buy Time';
 
   @override
-  String get takeTime => 'Take Time';
+  String get takeTime => 'Sell Time';
 
   @override
   String get buyService => 'Buy service';
 
   @override
-  String get missionList => 'Mission List';
+  String get giveMystery => 'Sell-time mystery box (limit: one)';
 
   @override
-  String get serviceList => 'Service List';
+  String get establishService => 'Sell My Time';
 
   @override
-  String get postService => 'Post Service/Mystery';
-
-  @override
-  String get giveMystery => 'give me Mystery';
-
-  @override
-  String get establishService => 'Establish Service';
-
-  @override
-  String get establishMystery => 'Establish Mystery';
+  String get establishMystery => 'Sell time blind box';
 
   @override
   String get mystery => 'Mystery';
@@ -1772,22 +1834,19 @@ class L10nEn extends L10n {
   String get editMystery => 'Edit Mystery';
 
   @override
-  String get buyService2 => 'Buy Service/Mystery';
-
-  @override
-  String get serviceDetail => 'Service Detail';
-
-  @override
   String get reward => 'Reward';
 
   @override
   String get quote => 'Quote';
 
   @override
-  String get purchaseItems => 'Purchase Items';
+  String get purchaseItems => 'Purchase orders';
 
   @override
   String get purchaseAmount => 'Purchase Amount';
+
+  @override
+  String get purchaseDuration => 'Purchase duration';
 
   @override
   String get executionForm => 'Execution form';
@@ -1802,28 +1861,19 @@ class L10nEn extends L10n {
   String get chosePartner => 'Chose Partner';
 
   @override
-  String get itemDetail => 'Item Detail';
-
-  @override
   String get acceptCooperation => 'Accept cooperation';
 
   @override
   String get confirmCooperation => 'Confirm Cooperation';
 
   @override
-  String get toBePaid => 'To Be Paid';
-
-  @override
-  String get serviceFee2 => 'Service Fee';
+  String get toBePaidPrepay => 'Awaiting buyer prepayment';
 
   @override
   String get form => 'From';
 
   @override
   String get orderNumber => 'Order Number';
-
-  @override
-  String get orderInfo => 'Order Info';
 
   @override
   String get serviceDuration => 'Service Duration';
@@ -1852,7 +1902,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get itemHourlyWage => 'Item Hourly Wage';
+  String get itemHourlyWage => 'Order hourly rate';
 
   @override
   String get baseInfo => 'Base Info';
@@ -1947,16 +1997,16 @@ class L10nEn extends L10n {
   String get playExplain => 'Play Explain';
 
   @override
-  String get serviceTran => 'Service transactions';
+  String get mysteryTran => 'Passive order';
 
   @override
-  String get mysteryTran => 'Mystery transactions';
-
-  @override
-  String get dealTran => 'Deal transactions';
+  String get dealTran => 'Task order';
 
   @override
   String get membershipReg => 'Membership registration';
+
+  @override
+  String get cvBizJuryReward => 'Jury reward';
 
   @override
   String get postSuccess => 'Post Success';
@@ -1983,13 +2033,10 @@ class L10nEn extends L10n {
   String get payFailedTip => 'Payment confirmation failed, please contact customer service';
 
   @override
-  String get acceptCompleteTip => 'The other party has accepted the completion of the task';
+  String get acceptCompleteTip => 'The other party has accepted order completion.';
 
   @override
   String get changeToPending => 'The task status has changed to Pending Evaluation';
-
-  @override
-  String get itemFinished => 'Item Finished';
 
   @override
   String get rating => 'Rating';
@@ -2001,7 +2048,7 @@ class L10nEn extends L10n {
   String get applyFailedTip => 'Application failed! Unknown error';
 
   @override
-  String get itemRemoved => 'The project has been taken off the shelves';
+  String get itemRemoved => 'This order has been closed';
 
   @override
   String get loadFailed => 'Load Failed';
@@ -2031,10 +2078,10 @@ class L10nEn extends L10n {
   String get cancellationSuccess => 'Successful cancellation';
 
   @override
-  String get deleteItem => 'Delete Item';
+  String get deleteItem => 'Delete order';
 
   @override
-  String get sureDeleteItem => 'Sure to delete an item? This action cannot be reversed.';
+  String get sureDeleteItem => 'Are you sure you want to delete this order? This action cannot be reversed.';
 
   @override
   String get dealerNoRespondTip2 => 'If you do not respond after the timeout, the system will automatically confirm the completion of the order.';
@@ -2043,7 +2090,7 @@ class L10nEn extends L10n {
   String get doerNoRespondTip2 => 'If you do not respond after the timeout, the system will automatically confirm that the order failed.';
 
   @override
-  String get dealerWaitingRespondTip2 => 'Please wait patiently for the taker to respond, if the taker does not respond after the timeout, the system will automatically confirm the order failure.';
+  String get dealerWaitingRespondTip2 => 'Please wait patiently for the seller to respond; if the seller does not respond after the timeout, the system will automatically confirm the order failure.';
 
   @override
   String get doerWaitingRespondTip2 => 'Please wait patiently for the buyer to respond, if the buyer does not respond after the timeout, the system will automatically confirm the order completion.';
@@ -2065,4 +2112,961 @@ class L10nEn extends L10n {
 
   @override
   String get newMessage => 'new Message';
+
+  @override
+  String get playMystery => 'Play Mystery';
+
+  @override
+  String get searchType => 'Search Type';
+
+  @override
+  String get failedOrder => 'Failed Order';
+
+  @override
+  String get acceptNotCompleted => 'The other party has accepted but not completed';
+
+  @override
+  String get changedToFailed => 'The task status has changed to Task Failed';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Select from Album';
+
+  @override
+  String fileTooLarge(Object size) {
+    return 'The size of the image cannot exceed ${size}MB';
+  }
+
+  @override
+  String get searchDealTip => 'Search for deal sheets';
+
+  @override
+  String get sureUnpublish2 => 'If there is an applicant, all will be invalid';
+
+  @override
+  String fromHour(Object count) {
+    return 'From $count Hour';
+  }
+
+  @override
+  String get sendMessage => 'send Message';
+
+  @override
+  String get orderNotification => 'Order';
+
+  @override
+  String get chatMessage => 'Message';
+
+  @override
+  String get systemNotification => 'Notification';
+
+  @override
+  String get mysteryPostTip => 'Each user may publish only one blind box—write a clear self-introduction. For multiple orders or selling your time, go to [I want to sell my time] to create a passive order.';
+
+  @override
+  String get favoriteSuccess => 'Favorite Success';
+
+  @override
+  String get favoriteFailed => 'Favorite Failed';
+
+  @override
+  String get unFavoriteSuccess => 'unFavorite Success';
+
+  @override
+  String get unFavoriteFailed => 'unFavorite Failed';
+
+  @override
+  String get hadAccept => 'You had accept';
+
+  @override
+  String get sureCancelApply2 => 'Sure Cancel Apply?';
+
+  @override
+  String get myWallet => 'My Balance';
+
+  @override
+  String get withdrawAmountTip => 'Enter the withdrawal amount';
+
+  @override
+  String get withdrawAmountTip2 => 'Please enter the withdrawal amount';
+
+  @override
+  String get validAmountTip => 'Please enter a valid amount';
+
+  @override
+  String get minAmountTip => 'The withdrawal amount must be greater than 0';
+
+  @override
+  String minBalanceTip(Object amount) {
+    return 'Minimum successful withdrawal of $amount yuan';
+  }
+
+  @override
+  String get noBalanceTip => 'Insufficient balance';
+
+  @override
+  String get withdrawFee => 'withdrawal fee';
+
+  @override
+  String get platformFee => 'platform technology fee 6%';
+
+  @override
+  String get finalAmount => 'final payment amount';
+
+  @override
+  String bankAndAccount(Object account_num, Object bankName) {
+    return 'Beneficiary Bank: $bankName (account suffix $account_num)';
+  }
+
+  @override
+  String get withdrawSuccess => 'withdraw successful';
+
+  @override
+  String get confirmWithdraw => 'confirm withdrawal';
+
+  @override
+  String get idVerify => 'authentication';
+
+  @override
+  String get idFullNameTip => 'ID card full name in English';
+
+  @override
+  String get idFullNameHint => 'Please enter your full name in English, e.g., CHAN Siu Ming';
+
+  @override
+  String minCharacters(Object count) {
+    return 'at least $count characters';
+  }
+
+  @override
+  String get idNumberTip => 'ID number';
+
+  @override
+  String get idNumberHint => 'e.g., A1234567';
+
+  @override
+  String get idNumberValid => 'Please enter the correct Hong Kong Identity Card format (e.g. A1234567)';
+
+  @override
+  String get idFrontImage => 'ID card front';
+
+  @override
+  String get idFrontImageValid => 'Please add an image of the front of the ID card';
+
+  @override
+  String get idFrontImageTip => 'Please upload a photo of the front of your ID card (supported formats: JPG, PNG, max: 5MB)';
+
+  @override
+  String get emailTip => 'email address';
+
+  @override
+  String get emailHint => 'Please enter your email address';
+
+  @override
+  String get emailValid => 'Please enter a valid email';
+
+  @override
+  String get bankName => 'bank name';
+
+  @override
+  String get bankName2 => 'bank name';
+
+  @override
+  String get otherBankNameTip => 'Custom Bank Name';
+
+  @override
+  String get otherBankNameHint => 'Please enter the name of the bank';
+
+  @override
+  String get bankCode => 'bank code';
+
+  @override
+  String get bankCodeHint => 'Please enter the 3-digit bank code';
+
+  @override
+  String get bankCodeValid => 'must be 3 digits';
+
+  @override
+  String get branchCode => 'branch code';
+
+  @override
+  String get branchCodeTip => 'Please enter the 3-digit branch code';
+
+  @override
+  String get bankAccount => 'bank account number';
+
+  @override
+  String get bankAccountTip => 'Please enter your bank account number';
+
+  @override
+  String get bankAccountValid => 'must be 7-12 digits';
+
+  @override
+  String get fpsAccount => 'FPS Number (Phone Number)';
+
+  @override
+  String get fpsAccountTip => 'Please enter FPS Identifier or Mobile Number';
+
+  @override
+  String get submitData => 'submitData';
+
+  @override
+  String get bankSelectTip => 'Please select a bank';
+
+  @override
+  String get buildWithdraw => 'Build Withdraw';
+
+  @override
+  String get reviewYourData => 'Please review your information before submission.';
+
+  @override
+  String get bankInfo => 'Bank Information';
+
+  @override
+  String get settingReceive => 'setting receive';
+
+  @override
+  String get closeItem => 'Close order';
+
+  @override
+  String get closeItemTip => 'Once the order is closed it can no longer be applied. \nThis action cannot be undone.';
+
+  @override
+  String get itemInactive => 'This order is inactive or has been removed.';
+
+  @override
+  String get auditingTip => 'During the data review, please wait patiently...';
+
+  @override
+  String get returnEdit => 'return Edit';
+
+  @override
+  String get aboutJBJ => 'About JBJ';
+
+  @override
+  String get asked => 'Asked';
+
+  @override
+  String get chatHistory => 'Chat history';
+
+  @override
+  String get itemFinishedChatTip => 'The order is completed and messages cannot be sent';
+
+  @override
+  String get csProcessing2 => 'Customer service is reviewing the dispute for this order';
+
+  @override
+  String get contactCs2Tip => 'Apply to customer service to re-review this account. Please note that customer service will contact you during the process. ';
+
+  @override
+  String get receivingAccount => 'Receiving Account';
+
+  @override
+  String get reportResult => 'Report Result';
+
+  @override
+  String get reportInfo => 'Reporting Information';
+
+  @override
+  String get verificationResult => 'audit result';
+
+  @override
+  String get pendingVerification => 'Pending Audit';
+
+  @override
+  String get showActualAge => 'show actual age';
+
+  @override
+  String get showRangeAge => 'Show age range';
+
+  @override
+  String get cannotModifyTip => 'You have passed real-name authentication and cannot modify this information.';
+
+  @override
+  String get settingBank => 'Receiving account';
+
+  @override
+  String get verifyUser => 'authenticate identity';
+
+  @override
+  String get cannotVerifyBank => 'Unable to verify bank information';
+
+  @override
+  String get cannotVerifyBankTip => 'Banking information cannot be done without authentication';
+
+  @override
+  String get gotoVerify => 'go to verify';
+
+  @override
+  String get ageShowModel => 'Age display method';
+
+  @override
+  String get verify => 'under review';
+
+  @override
+  String get confirmed => 'certified';
+
+  @override
+  String get rejected => 'rejected';
+
+  @override
+  String get selfie => 'personal recent photo';
+
+  @override
+  String get rejectedTip => 'The review failed, please fill it in';
+
+  @override
+  String rejectedTip2(Object rejectReason) {
+    return 'Failed: $rejectReason';
+  }
+
+  @override
+  String get selfieTip => 'Personal Recent Photos Usage Description';
+
+  @override
+  String get selfieTip2 => 'The photo is only used for transactions that require offline meetings, and will not be made public for both parties to verify their identities when meeting.';
+
+  @override
+  String get selfieTip3 => 'Ensure the safety of both parties: such as face-to-face transactions, door-to-door service, etc., if the appearance does not match, please be vigilant or terminate the transaction.';
+
+  @override
+  String get selectDob => 'select date of birth';
+
+  @override
+  String get dateOfBirth => 'date of birth';
+
+  @override
+  String get selectDobTip => 'Please select date of birth';
+
+  @override
+  String get male => 'male';
+
+  @override
+  String get female => 'female';
+
+  @override
+  String get gender => 'gender';
+
+  @override
+  String get userVerifyConfirmed => 'Authentication passed';
+
+  @override
+  String get writeYourID => 'Please fill in your identity information';
+
+  @override
+  String get selfiePostTip => 'Please upload a recent personal photo';
+
+  @override
+  String get confirmedSubmit => 'confirm submission';
+
+  @override
+  String get returnSubmit => 'Resubmit';
+
+  @override
+  String get bankVerifyConfirmedTip => 'You have been verified, please resubmit if you need to make changes';
+
+  @override
+  String get bankVerifyConfirmed => 'Bank account verified';
+
+  @override
+  String get bankInfoTip => 'Please fill in your bank account information';
+
+  @override
+  String get verifyNCollection => 'Authentication & Collection';
+
+  @override
+  String get cvCenter2 => 'contribution value center';
+
+  @override
+  String get cv => 'contribution value';
+
+  @override
+  String get totalCv => 'Look at total contributions';
+
+  @override
+  String get reviewBound => 'evaluation reward';
+
+  @override
+  String get cvHistoryTabTrade => 'Trade';
+
+  @override
+  String get cvHistoryTabReview => 'Reviews';
+
+  @override
+  String get cvHistoryTabReward => 'Rewards';
+
+  @override
+  String get goodReviewBound => 'Praise Reward';
+
+  @override
+  String get verifyTip => 'To ensure the security of the transaction, please complete identity verification first.';
+
+  @override
+  String get disputeThisOrder => 'Dispute this order (jury)';
+
+  @override
+  String get juryDisputeConfirmTitle => 'Start jury ruling';
+
+  @override
+  String get juryDisputeConfirmMsg => 'You are about to enter the jury ruling process. This dispute will be decided by juror vote. Once a result is issued, it is final and cannot be challenged or withdrawn.';
+
+  @override
+  String get juryEscalationSectionTitle => 'Still deadlocked?';
+
+  @override
+  String get juryEscalationSectionHint => 'If you cannot resolve the dispute yourselves, you may request a jury decision. The platform will randomly select five jurors to review the case and deliver a verdict, in a fair and impartial process. Your identities are not disclosed to jurors and related information is kept strictly confidential.';
+
+  @override
+  String get juryEscalationActionLabel => 'Request jury ruling';
+
+  @override
+  String get juryPartyConsentActionTitle => 'Jury involvement confirmation';
+
+  @override
+  String get juryPartyConsentBadNotice => 'Cannot load request data. Try again from notifications.';
+
+  @override
+  String get juryPartyConsentDecline => 'Decline';
+
+  @override
+  String get juryPartyConsentRequestedToast => 'The other party will be asked to confirm whether they accept jury involvement. ';
+
+  @override
+  String get juryPartyConsentAcceptedNavigateHint => 'The jury process has started. ';
+
+  @override
+  String get juryPartyConsentDeclinedDone => 'Confirmed';
+
+  @override
+  String get juryPartyConsentOrderTitleLabel => 'Order title';
+
+  @override
+  String get juryPartyConsentScreenBody => 'The other party has requested that the platform jury resolve this order dispute. If you accept, the jury process will begin; jurors will vote on the dispute, and once a result is issued it is final and may not be appealed or withdrawn.';
+
+  @override
+  String get juryPartyConsentJuryFaqLink => 'Jury FAQ >';
+
+  @override
+  String get juryPartyConsentDeclineDialogTitle => 'Decline jury involvement?';
+
+  @override
+  String get juryPartyConsentDeclineMsgDoer => 'by declining jury involvement you treat this order as not completed and you will not receive payment.';
+
+  @override
+  String get juryPartyConsentDeclineMsgBuyer => 'by declining jury involvement you treat this order as completed and you will be charged the corresponding amount.';
+
+  @override
+  String get juryPartyConsentTimeRemaining => 'Time to respond: ';
+
+  @override
+  String get juryPartyConsentTimeoutSettled => 'No response before the deadline. The case was closed automatically.';
+
+  @override
+  String get juryPartyConsentAlreadyResolved => 'This confirmation was already completed. You do not need to respond again.';
+
+  @override
+  String get juryStatusRecruiting => 'Recruiting jurors';
+
+  @override
+  String get juryStatusVoting => 'Voting in progress';
+
+  @override
+  String get juryStatusClosed => 'Closed';
+
+  @override
+  String get juryResultDealerWins => 'Majority: publisher wins';
+
+  @override
+  String get juryResultApplicantWins => 'Majority: seller wins';
+
+  @override
+  String juryCvRewardCongrats(int points) {
+    return 'Congratulations! Your vote matched the ruling. You earned $points contribution points.';
+  }
+
+  @override
+  String get juryCvRewardVoteMismatch => 'Your vote did not match the winning side. You will not receive contribution points for this case.';
+
+  @override
+  String get juryVoteDealer => 'Publisher should win';
+
+  @override
+  String get juryVoteApplicant => 'Seller should win';
+
+  @override
+  String get juryVoteSubmit => 'Submit vote';
+
+  @override
+  String get juryVoted => 'You have voted';
+
+  @override
+  String get juryWaitingVoteResult => 'Waiting for voting results';
+
+  @override
+  String get juryTaskTitleLabel => 'Title:';
+
+  @override
+  String get juryTaskDescLabel => 'Description:';
+
+  @override
+  String get jurySectionCompletionHeading => 'Completion proof';
+
+  @override
+  String get juryCompletionPhotosLabel => 'Photos';
+
+  @override
+  String get juryCompletionDescLabel => 'Completion notes';
+
+  @override
+  String get jurySectionTimelineHeading => 'Dispute timeline';
+
+  @override
+  String get juryVoteCountdownIntro => 'Please vote within the time limit. After it expires, this jury duty is treated as forfeited.';
+
+  @override
+  String juryVoteCountdownLine(String time) {
+    return 'Countdown: $time';
+  }
+
+  @override
+  String get juryVoteDeadlinePassed => 'The voting deadline has passed. You can no longer submit your vote.';
+
+  @override
+  String get juryExpand => 'Show more';
+
+  @override
+  String get juryCollapse => 'Show less';
+
+  @override
+  String get juryVoteConfirmTitle => 'Confirm vote';
+
+  @override
+  String juryVoteConfirmBody(String party) {
+    return 'You chose 【$party】 to win. You cannot change this after submitting. Continue?';
+  }
+
+  @override
+  String get juryVoteConfirmButton => 'Confirm';
+
+  @override
+  String get juryVoteReasonLabel => 'Reason for vote';
+
+  @override
+  String get juryVoteReasonHint => 'Required: 20–100 characters';
+
+  @override
+  String get juryVoteReasonTooShort => 'Reason must be at least 20 characters';
+
+  @override
+  String get juryVoteReasonTooLong => 'Reason must be at most 100 characters';
+
+  @override
+  String get juryCaseTitle => 'Jury case';
+
+  @override
+  String get juryPartyCaseAppBarTitle => 'Jury progress';
+
+  @override
+  String get juryPartyCasePendingCounterpartyTitle => 'Waiting for the other party';
+
+  @override
+  String get juryPartyCasePendingCounterpartyBody => 'You have applied for platform jury adjudication. We are now waiting for the other party to confirm acceptance within the time limit. If they do not accept, it will be treated as their withdrawal from the dispute.';
+
+  @override
+  String get juryPartyCasePendingYourConsentTitle => 'Your jury confirmation is needed';
+
+  @override
+  String get juryPartyCasePendingYourConsentBody => 'The other party has requested jury intervention. Open the system notification or message center to accept or decline within the time limit. Pull down to refresh this page.';
+
+  @override
+  String get juryPartyCaseEmptyProgressBody => 'No jury progress to show yet.';
+
+  @override
+  String get juryPartyOpenProgressButton => 'View jury result';
+
+  @override
+  String get juryPartyCaseMetricJurorsCaption => 'Juror recruitment';
+
+  @override
+  String get juryPartyCaseMetricVotesCaption => 'Voting progress';
+
+  @override
+  String juryCaseCompletedAt(String time) {
+    return 'Case completed: $time';
+  }
+
+  @override
+  String get juryInviteActionTitle => 'Juror invitation';
+
+  @override
+  String juryInviteCaseNo(String caseNo) {
+    return 'Case no.: $caseNo';
+  }
+
+  @override
+  String juryInviteBodyLine1(int points) {
+    return 'You must review the case fairly and objectively. If your vote matches the winning side, you will earn $points contribution points.';
+  }
+
+  @override
+  String get juryInviteRewardRulesTitle => 'Contribution point rules:';
+
+  @override
+  String get juryInviteRewardRulesBody => 'To discourage random voting, only jurors whose vote matches the final winning side receive contribution points.';
+
+  @override
+  String get juryInviteBodyLine2 => 'Please confirm whether you will take part in this jury before the countdown ends.';
+
+  @override
+  String get juryInviteExampleCaption => 'Example:';
+
+  @override
+  String get juryInviteExampleBody => 'Five jurors vote: 3 for Party A and 2 for Party B; Party A wins. Only the three jurors who voted for Party A receive contribution points.';
+
+  @override
+  String juryInviteCountdown(String time) {
+    return 'Countdown: $time';
+  }
+
+  @override
+  String get juryInviteDecline => 'Decline';
+
+  @override
+  String get juryInviteBadNotice => 'Invalid invitation data';
+
+  @override
+  String get juryInviteAlreadyResponded => 'You have already responded to this jury invitation.';
+
+  @override
+  String get juryInviteExpired => 'This jury invitation has expired.';
+
+  @override
+  String get juryInviteDeclined => 'Declined';
+
+  @override
+  String get juryCaseAlreadyOpenNavigate => 'A jury case is already in progress. Opening it for you.';
+
+  @override
+  String get juryPartyCaseIntro => 'Jurors vote fairly and impartially. Both parties\' identities are hidden and all information is kept strictly confidential.';
+
+  @override
+  String get juryPartyCaseDisputedItemsCaption => 'Disputed orders';
+
+  @override
+  String get juryPartyCaseTaskTitleCaption => 'Task title:';
+
+  @override
+  String get juryPartyCaseApplicationContentCaption => 'Application note (filled when accepting)';
+
+  @override
+  String get juryPartyCaseApplicationRequireCaption => 'Extra requirements (when accepting)';
+
+  @override
+  String juryPartyProgressRecruiting(int accepted, int target, int pending) {
+    return 'Jurors on board: $accepted / $target · Pending invitations: $pending';
+  }
+
+  @override
+  String juryPartyProgressVoting(int votes, int target) {
+    return 'Votes received: $votes / $target';
+  }
+
+  @override
+  String get juryRoleDealerShort => 'Publisher';
+
+  @override
+  String get juryRoleApplicantShort => 'Seller';
+
+  @override
+  String get juryRolePartyShort => 'Party';
+
+  @override
+  String juryEvidenceTimelineLine(String role, String time) {
+    return '$role · $time';
+  }
+
+  @override
+  String get juryEvidenceNoTimeline => 'No negotiation entries on file.';
+
+  @override
+  String get juryEvidenceNoCompletionExtras => 'No completion photos or remarks on file.';
+
+  @override
+  String get meetingTip => 'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. ';
+
+  @override
+  String get meetingCancelTip => 'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.';
+
+  @override
+  String get setMeetingTime => 'Set meeting time';
+
+  @override
+  String get waitMeeting => 'wait for the buyer to set the meeting time';
+
+  @override
+  String get completeVerify => 'complete verification';
+
+  @override
+  String get completedVerify => 'Completed certification';
+
+  @override
+  String get cancelMeeting => 'cancel appointment';
+
+  @override
+  String get cancelMeetingTip => 'Are you sure you want to cancel this meeting?';
+
+  @override
+  String get cancelledMeeting => 'This appointment has been canceled';
+
+  @override
+  String leftTime(Object time) {
+    return '$time time left';
+  }
+
+  @override
+  String leftModify(Object time) {
+    return '$time modifications left after committing';
+  }
+
+  @override
+  String get modifyTime => 'Both parties have the right to change/cancel the appointment 2 times each';
+
+  @override
+  String get confirmMeeting => 'confirm appointment';
+
+  @override
+  String get meetingSuccess => 'appointment successful';
+
+  @override
+  String get modifyMeeting => 'Modify the meeting time';
+
+  @override
+  String get setMeetingDate => 'Set Meeting Date';
+
+  @override
+  String get setMeetingTime2 => 'Set meeting time';
+
+  @override
+  String get yourVerifyCode => 'Your verification code (provided to the other party)';
+
+  @override
+  String get inputPartnerCode => 'Please enter the 4-digit verification code displayed on the other person\'s phone';
+
+  @override
+  String get orderUpdatedTip => 'Order status updated, operation canceled';
+
+  @override
+  String get canceledMeetingTip => 'The other party has canceled the previous appointment, please renegotiate the time';
+
+  @override
+  String get resetMeeting => 'Reset Meeting Time';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get verifyOther => 'verifyOther';
+
+  @override
+  String get verifySuccess => 'identity verification successful';
+
+  @override
+  String get cancelTimeExhausted => 'cancellations exhausted';
+
+  @override
+  String meetingTimeLock(Object timeStr) {
+    return 'Lock $timeStr before the agreement, cannot be modified or canceled.';
+  }
+
+  @override
+  String get confirmOrderStatus => 'Order status confirmation';
+
+  @override
+  String get confirmOrderStatusTip => 'You have canceled your appointment to meet. Have you completed this order? ';
+
+  @override
+  String get cantCompletedOrder => 'cant Completed Order';
+
+  @override
+  String get verifyCodeFailed => 'Verification code does not match, please recheck';
+
+  @override
+  String get cantCompletedOrderTip => 'Unable to complete the order, please complete the face-to-face verification first';
+
+  @override
+  String get cantCancel => 'Unable to cancel';
+
+  @override
+  String get errorRetry => 'Error, please try again';
+
+  @override
+  String get partnerSelfieTip => 'Recent photos are displayed only once, and will no longer appear after leaving or confirming.';
+
+  @override
+  String get modifyCancelMeeting => 'Modify/cancel the appointment';
+
+  @override
+  String get orderInfo2 => 'Order Info';
+
+  @override
+  String meetupAutoRestoreTip(Object timeStr) {
+    return 'If the agreed time is $timeStr and the other party does not show up, the button will automatically resume.';
+  }
+
+  @override
+  String durationMinutes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockTimeWarningTitle(Object timeStr) {
+    return 'The appointment in $timeStr is locked and cannot be modified or canceled, and a password confirmation is required.';
+  }
+
+  @override
+  String get distributing => 'Distributing';
+
+  @override
+  String qualifiedMissionProgress(int completed, int requiredCount, String remaining) {
+    return '$completed/$requiredCount buy/sell time orders · $remaining left this cycle';
+  }
+
+  @override
+  String qualifiedMissionCountdown(String remaining) {
+    return 'Remaining time: $remaining';
+  }
+
+  @override
+  String qualifiedMissionPeriodBuySellLine(int buyCompleted, int buyRequired, int sellCompleted, int sellRequired) {
+    return 'Within period: Buy time $buyCompleted/$buyRequired | Sell time $sellCompleted/$sellRequired';
+  }
+
+  @override
+  String get qualifiedMissionActivateGuide => 'Activation guide';
+
+  @override
+  String get qualifiedMissionActivateTitle => 'JieB Rewards';
+
+  @override
+  String get qualifiedMissionRemainingCountdownEmpty => '0 seconds left';
+
+  @override
+  String get qualifiedMissionPostAppJiebPendingLine1 => 'JieB Rewards completed';
+
+  @override
+  String get qualifiedMissionPostAppJiebPendingLine2 => 'Pending doubt-life plan qualification';
+
+  @override
+  String get qualifiedMissionPreOpenHint => 'JieB activation countdown will start immediately for 7 days once test launch begins.';
+
+  @override
+  String get myCV => 'My contribution value';
+
+  @override
+  String get paying => 'paying';
+
+  @override
+  String get balance2 => 'balance';
+
+  @override
+  String get toKnown => 'To Known';
+
+  @override
+  String get invalidRefer => 'Invalid Referrer';
+
+  @override
+  String get invalidReferTip => 'The referrer is invalid, whether to continue the registration';
+
+  @override
+  String get postTip2 => 'The time trading beta version is about to start, familiarize yourself with the gameplay, and rush the excitement to catch B! Watch out for activation at any time! ';
+
+  @override
+  String get afterAddTo => 'After Add To';
+
+  @override
+  String get gift => 'Gift';
+
+  @override
+  String homeAnnouncementCountdownDhms(String days, String hours, String minutes, String seconds) {
+    return '${days}d $hours:$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownHms(String hours, String minutes, String seconds) {
+    return '$hours:$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownMs(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
+  String homeAnnouncementCountdownS(String seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get myWalletInfo => 'My Wallet Info';
+
+  @override
+  String get transTime => 'transaction time';
+
+  @override
+  String get transType => 'transaction type';
+
+  @override
+  String get transDetail => 'transaction details';
+
+  @override
+  String get taxFee => 'tax';
+
+  @override
+  String get withdrawAmount => 'Withdrawal Amount';
+
+  @override
+  String get finalReceivedAmount => 'Estimated Amount';
+
+  @override
+  String get withdrawSummary => 'Withdraw Summary';
+
+  @override
+  String get transStatus => 'Transaction Status';
+
+  @override
+  String get selfiePrivacyTipPart1 => 'Based on privacy protection, viewing the partner\'s selfie ';
+
+  @override
+  String get selfiePrivacyTipHighlight => 'is only allowed once';
+
+  @override
+  String get selfiePrivacyTipPart2 => '. It is used to verify the identity of the order holder and ensure transaction security.';
+
+  @override
+  String get toViewSelfie => 'To View Selfie';
+
+  @override
+  String get withdrawNo => 'Withdraw No';
+
+  @override
+  String get orderContent => 'Order content';
 }

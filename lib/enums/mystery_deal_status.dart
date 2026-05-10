@@ -15,7 +15,7 @@ enum MysteryDealStatus{
   static  MysteryDealStatus fromId(int id) {
     return MysteryDealStatus.values.firstWhere(
           (status) => status.id == id,
-      orElse: () => throw ArgumentError.value(id, 'id', 'No MysteryDealStatus with this ID'),
+      // orElse: () => throw ArgumentError.value(id, 'id', 'No MysteryDealStatus with this ID'),
     );
   }
 }

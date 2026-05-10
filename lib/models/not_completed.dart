@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+
 import '../services/api.dart';
 import '../utils/misc.dart';
 import '../utils/toast.dart';
@@ -9,6 +12,9 @@ class NotCompleted {
   final List<dynamic>? responses;
   final List<dynamic> reasons;
   final int? lastResponseId;
+  /// 與後端 `deal_not_completed.dealer_id` 一致：普通任務下為「提出未完成」的一方用戶 id
+  final int? dealerId;
+  final int? doerId;
   final bool csSupport;
   final bool agree;
   final DateTime createTime;
@@ -21,26 +27,43 @@ class NotCompleted {
     required this.reasons,
     this.responses,
     this.lastResponseId,
+    this.dealerId,
+    this.doerId,
     required this.csSupport,
     required this.agree,
     required this.createTime,
     required this.updateTime,
   });
 
+  static int? _idFromJson(dynamic v) {
+    if (v == null) {
+      return null;
+    }
+    if (v is int) {
+      return v;
+    }
+    return int.tryParse(v.toString());
+  }
+
   static NotCompleted fromJson(Map<String, dynamic> json) {
+    GetIt.I.get<Logger>().i(json);
     return NotCompleted(
       comment: json['comment'],
       reasons: json['reasons'],
+      dealerId: _idFromJson(json['dealer_id']),
+      doerId: _idFromJson(json['doer_id']),
       responses: json['response'] == null
           ? null
           : (json['response'] is String ? jsonDecode(json['response']) : json['response'] as List)
-              .map(
-                (e) => {
-                  'id': e['id'],
-                  'text': e['text'],
-                },
-              )
-              .toList(),
+          .map(
+            (e) => {
+          'id': e['id'],
+          'text': e['text'],
+          if (e['images'] != null) 'images': e['images'],
+          if (e['timestamp'] != null) 'timestamp': e['timestamp'],
+        },
+      )
+          .toList(),
       agree: json['agree'] == 1,
       csSupport: json['cs_support'] == 1,
       lastResponseId: json['last_response_id'],
