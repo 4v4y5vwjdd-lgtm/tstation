@@ -169,7 +169,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    /*WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       // await User.checkFailedOrCompleted(context);
       for (int i = 0; i < 5; i++) {
@@ -182,7 +182,8 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
         }
       }
       if (mounted) context.loaderOverlay.hide();
-    });
+    });*/
+
     // Expandable Page View controls
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
@@ -203,6 +204,15 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       }
     });
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadIfNeeded();
+    });
+  }
+  void _loadIfNeeded() {
+    final currentStatus = _getStatusFromIndex(_currentPage);
+    if (!_isFetching[currentStatus]! && (_orders[currentStatus]?.isEmpty ?? true)) {
+      _refreshController[currentStatus]?.requestRefresh();
+    }
   }
 
   @override
@@ -386,6 +396,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                           ),
                         );
                       });
+                      _loadIfNeeded();
                     },
                     scrollBehavior: DisableScrollGlow(),
                     // estimatedPageSize: MediaQuery.of(context).size.height * 0.7,
