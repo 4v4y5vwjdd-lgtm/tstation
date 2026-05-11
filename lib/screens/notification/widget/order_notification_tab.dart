@@ -214,10 +214,6 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
         // CancelledMysteryScreen()
         // 发单者取消任务
         break;
-      case 11:
-      // 任务提醒
-        _pushPage(DoMysteryScreen(tabIndex: 2));
-        break;
     //未完成待回应
       case 10:
       case 12:
