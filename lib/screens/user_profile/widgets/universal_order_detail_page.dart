@@ -106,6 +106,29 @@ class UniversalOrderDetailPage extends StatelessWidget {
                 const SizedBox(height: 12),
               ],
 
+              if (blindBoxPublisherPendingPrivacy) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    L10n.of(context)!.mysteryPublisherPassiveCardPrivacyBanner,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.4,
+                      color: Colors.blue.shade900,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+
               // 5. 底部价格与按钮
               _buildBottomBar(context),
             ],

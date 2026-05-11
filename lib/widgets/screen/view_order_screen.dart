@@ -31,6 +31,7 @@ import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../services/api.dart';
 import '../../styles/color.dart';
+import '../../styles/material_icon_assets.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/common.dart';
 import '../../utils/dialog.dart';
@@ -1253,9 +1254,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 }
                               },
                               text: L10n.of(context)!.dealer,
-                              child: Icon(
-                                Icons.person_outline,
+                              child: Image.asset(
+                                MaterialIconAssets.viewMysteryActionPerson,
+                                width: 22,
+                                height: 22,
                                 color: AppColor.primary,
+                                colorBlendMode: BlendMode.srcIn,
                               ),
                             ),
                             const SizedBox(
@@ -1283,10 +1287,18 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                                 }
                               },
                               text: isFavorite ? L10n.of(context)!.favorited : L10n.of(context)!.favorite,
-                              child: Icon(
-                                isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
+                              child: isFavorite
+                                  ? Icon(
+                                Icons.bookmark,
                                 color: AppColor.primary,
                                 size: 20,
+                              )
+                                  : Image.asset(
+                                MaterialIconAssets.viewMysteryActionBookmarkAdd,
+                                width: 20,
+                                height: 20,
+                                color: AppColor.primary,
+                                colorBlendMode: BlendMode.srcIn,
                               ),
                             ),
                             const SizedBox(
@@ -1296,10 +1308,18 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                             SmallIconTextButton(
                               onTap: !isOwner ? () async => await openChatScreen(context) : ()=>ShareUtil.shareOrder(context, order:widget.order),
                               text: isOwner ? L10n.of(context)!.share: L10n.of(context)!.asked,
-                              child: Icon(
-                                isOwner ? Icons.share : Icons.message,
+                              child: isOwner
+                                  ? Icon(
+                                Icons.share,
                                 color: AppColor.primary,
                                 size: 20,
+                              )
+                                  : Image.asset(
+                                MaterialIconAssets.viewMysteryActionMessage,
+                                width: 20,
+                                height: 20,
+                                color: AppColor.primary,
+                                colorBlendMode: BlendMode.srcIn,
                               ),
                             ),
                           ],

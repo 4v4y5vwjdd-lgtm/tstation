@@ -8,6 +8,7 @@ import '../l10n/l10n.dart';
 import '../utils/misc.dart';
 import 'partner.dart';
 import 'review.dart';
+import 'user.dart';
 
 /// 用于接收申请信息
 @immutable
@@ -158,6 +159,14 @@ extension MysteryOrderApplicantAllRecordStatus on MysteryOrder {
     final status = MysteryOrderStatus.fromId(s);
     if (status == MysteryOrderStatus.rate && reviewedByMe) {
       return L10n.of(context)!.mysteryAwaitPartnerReviewStatus;
+    }
+    if (status == MysteryOrderStatus.pending) {
+      final uid = GetIt.instance.get<User>().id;
+      if (uid == null) return status.getLocalizedLabel(context);
+      final isPublisher = owner?.id == uid || applicantId != uid;
+      if (isPublisher) {
+        return L10n.of(context)!.pComplete;
+      }
     }
     return status.getLocalizedLabel(context);
   }

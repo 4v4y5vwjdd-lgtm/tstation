@@ -525,12 +525,15 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
               // 将order改为发布状态
               try {
                 final body = MysteryOrderRequest(
-                    title: deal.title,
-                    price: deal.price.toDouble(),
-                    maxParticipants: deal.maxParticipants,
-                    // 改为无限制,可空
-                    minServiceDuration: deal.minServiceDuration,
-                    images: null) // 不更新图片
+                  title: deal.title,
+                  price: deal.price.toDouble(),
+                  maxParticipants: deal.maxParticipants,
+                  minServiceDuration: deal.minServiceDuration,
+                  images: null,
+                  isMystery: deal.isMystery,
+                  tags: deal.tags,
+                  details: deal.details,
+                )
                     .toJson()
                   ..removeWhere((k, v) => v == null);
                 body['id'] = deal.id;
@@ -548,6 +551,10 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                 });
               } on Exception catch (e) {
                 _logger.d(e.toString());
+                if (context.mounted) {
+                  final msg = e.toString().replaceFirst('Exception: ', '').trim();
+                  AppToast.alert(msg.isEmpty ? L10n.of(context)!.postFailed : msg);
+                }
               } finally {
                 if (context.mounted) context.loaderOverlay.hide();
               }
@@ -578,7 +585,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   // 待接单tab
   Widget _buildApplyItem(BuildContext context, GlobalKey<FormState> formKey,
       MysteryDeal deal, num originalPrice) {
-    final bool hasDoing = (deal.doingCount ?? 0) > 0;
+    final bool locked = deal.mysteryOwnerMustCloseNotUnpublish;
     final bool hasApplied = deal.applicationsCount > 0;
     return Column(
       children: [
@@ -586,7 +593,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
           deal: deal,
           showBorder: true,
           buttonsTexts: [
-            hasDoing ? L10n.of(context)!.closeItem :L10n.of(context)!.unpublish,
+            locked ? L10n.of(context)!.closeItem : L10n.of(context)!.unpublish,
             '',
 
             hasApplied ? L10n.of(context)!.application(deal.applicationsCount) : '',
@@ -604,8 +611,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             false,
           ],
           buttonsOnPressed: [
-            // 取消刊登
-            !hasDoing ? () async {
+            // 取消刊登 / 关闭（已有交易时不可取消刊登）
+            !locked ? () async {
               showUnpublishDealDialog(deal: deal, context: context);
             } : ()async{
               final controller = TextEditingController();
@@ -632,27 +639,40 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
             final newDeal = await newDealFuture;
             if(context.mounted && newDeal != null){
               context.loaderOverlay.hide();
+              final lockedDetail = newDeal.mysteryOwnerMustCloseNotUnpublish;
+              final appsDetail = newDeal.applicationsCount > 0;
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => ViewMysteryScreen(
                     deal: newDeal,
                     initFavorite: favorite,
-                    customButtonText: hasApplied
+                    customButtonText: lockedDetail
+                        ? L10n.of(context)!.closeItem
+                        : (appsDetail
                         ? L10n.of(context)!
-                        .application(deal.applicationsCount)
-                        : L10n.of(context)!.unpublish,
+                        .application(newDeal.applicationsCount)
+                        : L10n.of(context)!.unpublish),
                     customButtonColor: Colors.red,
-                    customOnPressed: hasApplied
+                    customOnPressed: lockedDetail
+                        ? () {
+                      final controller = TextEditingController();
+                      showCloseDialog(
+                          context: context,
+                          order: newDeal,
+                          formKey: formKey,
+                          controller: controller);
+                    }
+                        : (appsDetail
                         ? () {
                       Navigator.of(context).push(MaterialPageRoute(
                           builder: (context) =>
                               MysteryApplicationSelectionScreen(
-                                deal: deal,
+                                deal: newDeal,
                               )));
                     }
                         : () {
                       showUnpublishDealDialog(
-                          deal: deal, context: context);
-                    },
+                          deal: newDeal, context: context);
+                    }),
                   )));
             }
           },

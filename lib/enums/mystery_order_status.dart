@@ -41,8 +41,12 @@ extension MysteryOrderStatusLocalized on MysteryOrderStatus{
         return L10n.of(context)!.pendingPayment;
       case MysteryOrderStatus.complete:
         return L10n.of(context)!.mysteryAwaitPartnerReviewStatus;
-      default:
-        return '';
+      case MysteryOrderStatus.failed:
+        return L10n.of(context)!.failedOrder;
+      case MysteryOrderStatus.cancel:
+        return L10n.of(context)!.cancelled;
+      case MysteryOrderStatus.withdraw:
+        return L10n.of(context)!.cancelApply;
     }
   }
 }

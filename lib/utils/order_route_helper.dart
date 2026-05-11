@@ -370,5 +370,10 @@ class OrderRouteHelper{
       }
       return null;
     }
+      }else{
+        return pushScreen(context, PostMysteryScreen(tabIndex: 2));
+      }
+    }
+    return null;
   }
 }

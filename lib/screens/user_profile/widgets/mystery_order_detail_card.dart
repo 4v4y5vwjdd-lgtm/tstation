@@ -9,6 +9,7 @@ import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../../../widgets/colored_corner.dart';
 import '../../../widgets/order_content_preview.dart';
 
 /// 盲盒订单通用卡片
@@ -47,50 +48,86 @@ class MysteryOrderDetailCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: showBackground ? BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 5,
-              offset: const Offset(0, 2),
+      child: ColoredCorner(
+        size: order.isMystery ? 45 : 0,
+        color: AppColor.secondary,
+        content: Text.rich(
+          TextSpan(
+            text: order.isMystery ? L10n.of(context)!.mystery : '',
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
-          ],
-        ) : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. 头部用户信息
-            _buildUserInfoHeader(targetUser),
-            const SizedBox(height: 12),
-
-            // 2. 盲盒关联信息
-            _buildMysteryContext(context),
-            const SizedBox(height: 12),
-
-            // 3. 核心参数
-            if(!order.isMystery)...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildInfoItem( L10n.of(context)!.servicePeoples,  L10n.of(context)!.personUnit(order.applicantCount)),
-                  _buildInfoItem( L10n.of(context)!.serviceDuration,  L10n.of(context)!.hourUnit(order.applicantTime)),
-                  _buildInfoItem( L10n.of(context)!.serviceForm, ServiceType.fromId(order.serviceType).getLocalizedLabel(context)),
-                ],
+          ),
+        ),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: showBackground
+              ? BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 5,
+                offset: const Offset(0, 2),
               ),
-              const SizedBox(height: 12),
             ],
+          )
+              : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. 头部用户信息
+              _buildUserInfoHeader(targetUser),
+              const SizedBox(height: 12),
 
-            // 文本摘要区域
-            if(showContent)
-              OrderTextPreview(order: order),
-            const SizedBox(height: 12),
-          ],
-        ),),
+              // 2. 盲盒关联信息
+              _buildMysteryContext(context),
+              const SizedBox(height: 12),
+
+              // 3. 核心参数
+              if(!order.isMystery)...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildInfoItem(
+                      L10n.of(context)!.servicePeoples,
+                      L10n.of(context)!.personUnit(order.applicantCount),
+                    ),
+                    _buildInfoItem(
+                      L10n.of(context)!.serviceDuration,
+                      L10n.of(context)!.hourUnit(order.applicantTime),
+                    ),
+                    _buildInfoItem(
+                      L10n.of(context)!.serviceForm,
+                      ServiceType.fromId(order.serviceType).getLocalizedLabel(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+
+              // 文本摘要区域
+              if(showContent)
+                OrderTextPreview(order: order),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  formatPrice2(price: order.price),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColor.secondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -101,77 +138,90 @@ class MysteryOrderDetailCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        // 与 [DealRecord.partnerProfileVisitorMinimal] 一致：圆角 12、浅阴影、圆形头像 + 粗体昵称。
-        margin: showBackground ? const EdgeInsets.all(8) : null,
-        padding: const EdgeInsets.all(16),
-        decoration: showBackground
-            ? BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 5,
-              offset: const Offset(0, 2),
+      child: Padding(
+        padding: showBackground ? const EdgeInsets.all(8) : EdgeInsets.zero,
+        child: ColoredCorner(
+          size: order.isMystery ? 45 : 0,
+          color: AppColor.secondary,
+          content: Text.rich(
+            TextSpan(
+              text: order.isMystery ? L10n.of(context)!.mystery : '',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
-          ],
-        )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundImage:
-                  appNetworkImage(publisher?.avatar ?? ''),
-                  onBackgroundImageError: (_, __) {},
-                  backgroundColor: Colors.grey.shade200,
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: showBackground
+                ? BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 5,
+                  offset: const Offset(0, 2),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    publisher?.username ?? '',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+              ],
+            )
+                : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundImage: appNetworkImage(publisher?.avatar ?? ''),
+                      onBackgroundImageError: (_, __) {},
+                      backgroundColor: Colors.grey.shade200,
                     ),
-                    overflow: TextOverflow.ellipsis,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        publisher?.username ?? '',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      timeAgoDisplay(when),
+                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  order.mysteryTitle ?? '',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColor.title,
                   ),
                 ),
-                Text(
-                  timeAgoDisplay(when),
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    formatPrice2(price: order.price),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColor.secondary,
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              order.mysteryTitle ?? '',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColor.title,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                formatPrice2(price: order.price),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColor.secondary,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -237,7 +287,6 @@ class MysteryOrderDetailCard extends StatelessWidget {
       padding: showBackground ? const EdgeInsets.all(10) : EdgeInsets.zero,
       decoration: showBackground ? BoxDecoration(
         color:  Colors.white,
-        borderRadius: BorderRadius.circular(8),
       ) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

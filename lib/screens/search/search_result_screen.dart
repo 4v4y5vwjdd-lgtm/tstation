@@ -26,6 +26,7 @@ import '../../models/paginated_data.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../styles/material_icon_assets.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/action_guard_mixin.dart';
 import '../../utils/deal.dart';
@@ -433,7 +434,17 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.pin_drop_outlined, color: Colors.white, size: 22),
+                    Image.asset(
+                      MaterialIconAssets.searchResultPinDropWhite,
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.pin_drop_outlined,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       L10n.of(context)!.mapView,
@@ -475,12 +486,22 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                   padding: EdgeInsets.zero,
                   splashFactory: NoSplash.splashFactory,
                 ),
-                child: Icon(
-                  listView
-                      ? Symbols.grid_view
-                      : Symbols.format_list_bulleted,
+                child: listView
+                    ? Icon(
+                  Symbols.grid_view,
                   color: Colors.white,
                   size: 25,
+                )
+                    : Image.asset(
+                  MaterialIconAssets.searchResultFormatListBulletedWhite,
+                  width: 25,
+                  height: 25,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Icon(
+                    Symbols.format_list_bulleted,
+                    color: Colors.white,
+                    size: 25,
+                  ),
                 ),
               ),
             ),

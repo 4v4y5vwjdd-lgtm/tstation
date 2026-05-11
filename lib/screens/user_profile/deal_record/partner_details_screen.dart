@@ -27,6 +27,7 @@ import '../../../models/translation.dart';
 import '../../../models/user.dart';
 import '../../../styles/box_decoration.dart';
 import '../../../styles/color.dart';
+import '../../../styles/material_icon_assets.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/action_guard_mixin.dart';
 import '../../../utils/common.dart';
@@ -370,15 +371,15 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                                       ),
                                       if (showGender)
                                         widget.partner.title.id == 1
-                                            ? const Icon(
-                                          Icons.male,
-                                          color: Color(0xff00affa),
-                                          size: 20,
+                                            ? Image.asset(
+                                          MaterialIconAssets.genderMale,
+                                          width: 20,
+                                          height: 20,
                                         )
-                                            : Icon(
-                                          Icons.female,
-                                          color: Colors.pinkAccent.shade400,
-                                          size: 20,
+                                            : Image.asset(
+                                          MaterialIconAssets.genderFemale,
+                                          width: 20,
+                                          height: 20,
                                         ),
                                     ],
                                   );
@@ -1410,7 +1411,6 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
   Future<void> _mysteryOnTap(BuildContext context, MysteryDeal deal) async{
     final isOwner = deal.owner?.id == user.id;
     if(isOwner){
-      final bool hasApplied = deal.applicationsCount > 0;
       context.loaderOverlay.show();
       /*Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => MysteryApplicantsScreen(
@@ -1422,27 +1422,41 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
       final newDeal = await newDealFuture;
       if(context.mounted && newDeal != null){
         context.loaderOverlay.hide();
+        final locked = newDeal.mysteryOwnerMustCloseNotUnpublish;
+        final apps = newDeal.applicationsCount > 0;
+        final closeFormKey = GlobalKey<FormState>();
         Navigator.of(context).push(MaterialPageRoute(
             builder: (context) => ViewMysteryScreen(
               deal: newDeal,
               initFavorite: favorite,
-              customButtonText: hasApplied
+              customButtonText: locked
+                  ? L10n.of(context)!.closeItem
+                  : (apps
                   ? L10n.of(context)!
-                  .application(deal.applicationsCount)
-                  : L10n.of(context)!.unpublish,
+                  .application(newDeal.applicationsCount)
+                  : L10n.of(context)!.unpublish),
               customButtonColor: Colors.red,
-              customOnPressed: hasApplied
+              customOnPressed: locked
+                  ? () {
+                final controller = TextEditingController();
+                showCloseDialog(
+                    context: context,
+                    order: newDeal,
+                    formKey: closeFormKey,
+                    controller: controller);
+              }
+                  : (apps
                   ? () {
                 Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) =>
                         MysteryApplicationSelectionScreen(
-                          deal: deal,
+                          deal: newDeal,
                         )));
               }
                   : () {
                 showUnpublishDealDialog(
-                    deal: deal, context: context);
-              },
+                    deal: newDeal, context: context);
+              }),
             )));
       }
     }else{

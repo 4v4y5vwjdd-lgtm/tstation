@@ -637,6 +637,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   /// 提出取消和未完成
   Future<void> _handleCancelOrder()async{
+    if (!mounted) return;
     if((!_isTimeout && !doerFinish) || (doerFinish && !widget.isApplicant)){
       await _onDispute();
     }else{
@@ -646,6 +647,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         await _onDispute();
       }
     }
+
   }
 
   Future<bool> _cancelAction() async {

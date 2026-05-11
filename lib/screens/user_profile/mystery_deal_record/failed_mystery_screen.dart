@@ -410,7 +410,11 @@ class FailedMysteryScreen extends StatelessWidget {
                       : Container(),
                 ),*/
                 if (!externalProfileVisit)
-                  MysteryDetailsBox(order: order!, isOwner: isOwner),
+                  MysteryDetailsBox(
+                    order: order!,
+                    isOwner: isOwner,
+                    showBackground: false,
+                  ),
               ],
             ),
           ),
