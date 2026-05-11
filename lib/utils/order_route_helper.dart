@@ -40,128 +40,137 @@ import 'common.dart';
 import 'deal.dart';
 import 'dialog.dart';
 
-class OrderRouteHelper{
+class OrderRouteHelper {
   OrderRouteHelper._();
 
-  static Future<String?> navigatorByStatus(
-      {required int orderId})async{
+  static Future<String?> navigatorByStatus({required int orderId}) async {
     final context = navigatorKey.currentContext;
-    if(context == null) return null;
+    if (context == null) return null;
     String? res;
-    try{
+    try {
       context.loaderOverlay.show();
       final order = await MysteryOrderApi.getOrderById(orderId: orderId);
-      if(!context.mounted)return null;
+      if (!context.mounted) return null;
       res = await _navByStatus(order);
-    }catch(e){
+    } catch (e) {
       getIt.get<Logger>().e(e);
       return null;
     }
     return res;
   }
+
   static Future<String?> navWithLoader(
-      {required Future<int?> Function() fetchIdAction})async{
+      {required Future<int?> Function() fetchIdAction}) async {
     final context = navigatorKey.currentContext;
-    if(context == null) return null;
+    if (context == null) return null;
     context.loaderOverlay.show();
     String? res;
-    try{
+    try {
       final orderId = await fetchIdAction();
-      if(orderId == null) return null;
+      if (orderId == null) return null;
       final order = await MysteryOrderApi.getOrderById(orderId: orderId);
-      if(!context.mounted)return null;
+      if (!context.mounted) return null;
       res = await _navByStatus(order);
-    }finally{
-      if(context.mounted) context.loaderOverlay.hide();
+    } finally {
+      if (context.mounted) context.loaderOverlay.hide();
     }
     return res;
   }
 
-  static Future<String?> navByStatus( String type, int orderId)async{
+  static Future<String?> navByStatus(String type, int orderId) async {
     final ctx = navigatorKey.currentContext;
-    if(ctx == null) return null;
+    if (ctx == null) return null;
     var res;
     ctx.loaderOverlay.show();
-    if(type == OrderType.mystery.name){
+    if (type == OrderType.mystery.name) {
       res = await OrderRouteHelper.navigatorByStatus(orderId: orderId);
-    }else{
+    } else {
       // Deal
       ctx.loaderOverlay.show();
       final user = getIt.get<User>();
-      final Order order  = await Order.getDealById(context: ctx, ids: orderId);
-      if(!ctx.mounted)return null;
-      final page = await pagePresetByStatus(order: order, user: user, context: ctx, cancelId: order.cancelId);
-      if(!ctx.mounted)return null;
+      final Order order = await Order.getDealById(context: ctx, ids: orderId);
+      if (!ctx.mounted) return null;
+      final page = await pagePresetByStatus(
+          order: order, user: user, context: ctx, cancelId: order.cancelId);
+      if (!ctx.mounted) return null;
       ctx.loaderOverlay.hide();
       res = pushScreen(ctx, page);
     }
     return res;
   }
 
-
   static Future<void> navigatorToWithdraw() async {
     final user = getIt.get<User>();
     final context = navigatorKey.currentContext;
-    if(context == null) return;
-    if(user.kyc == UserVerifyStatus.confirmed &&
-        user.withdrawStatus == UserVerifyStatus.confirmed){
+    if (context == null) return;
+    if (user.kyc == UserVerifyStatus.confirmed &&
+        user.withdrawStatus == UserVerifyStatus.confirmed) {
       Navigator.of(context).push(
-        MaterialPageRoute(
-            builder: (context) => WithdrawScreen()
-        ),
+        MaterialPageRoute(builder: (context) => WithdrawScreen()),
       );
       return;
-    }else if(user.kyc != UserVerifyStatus.confirmed){
-      if(user.kyc == UserVerifyStatus.pending){
+    } else if (user.kyc != UserVerifyStatus.confirmed) {
+      if (user.kyc == UserVerifyStatus.pending) {
         pushScreen(context, IdentityVerifyScreen());
         return;
-      }else{
+      } else {
         context.loaderOverlay.show();
-        try{
+        try {
           final model = await IdentityVerifyModel.getLasterModel();
-          if(!context.mounted)return;
-          if(model != null){
-            pushScreen(context, IdentityVerifyScreen(initialStatus: user.kyc,model: model,));
+          if (!context.mounted) return;
+          if (model != null) {
+            pushScreen(
+                context,
+                IdentityVerifyScreen(
+                  initialStatus: user.kyc,
+                  model: model,
+                ));
           }
-        }finally{
+        } finally {
           context.loaderOverlay.hide();
         }
         return;
       }
-    }else if(user.withdrawStatus != UserVerifyStatus.confirmed){
-      if(user.withdrawStatus == UserVerifyStatus.pending){
+    } else if (user.withdrawStatus != UserVerifyStatus.confirmed) {
+      if (user.withdrawStatus == UserVerifyStatus.pending) {
         context.loaderOverlay.show();
-        try{
-          final model  = await IdentityVerifyModel.getLasterModel();
-          if(!context.mounted)return;
+        try {
+          final model = await IdentityVerifyModel.getLasterModel();
+          if (!context.mounted) return;
           context.loaderOverlay.hide();
-          if(model == null)return;
-          pushScreen(context, BankVerifyScreen(accountHolderName: model.idName,));
-        }finally{
-
-        }
-      }else{
+          if (model == null) return;
+          pushScreen(
+              context,
+              BankVerifyScreen(
+                accountHolderName: model.idName,
+              ));
+        } finally {}
+      } else {
         context.loaderOverlay.show();
-        try{
+        try {
           final res = await Future.wait([
             BankVerifyModel.getModel(),
             IdentityVerifyModel.getLasterModel()
           ]);
           final bank = res[0] as BankVerifyModel?;
           final identity = res[1] as IdentityVerifyModel;
-          if(!context.mounted)return;
-          if(bank != null){
-            pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
+          if (!context.mounted) return;
+          if (bank != null) {
+            pushScreen(
+                context,
+                BankVerifyScreen(
+                  initialModel: bank,
+                  accountHolderName: identity.idName,
+                ));
           }
-        }finally{
+        } finally {
           context.loaderOverlay.hide();
         }
       }
     }
-
   }
 
-  static Future<String?> _navByStatus(MysteryOrder order)async {
+  static Future<String?> _navByStatus(MysteryOrder order) async {
     final context = navigatorKey.currentContext;
     if (context == null) return null;
     final user = getIt.get<User>();
@@ -184,17 +193,16 @@ class OrderRouteHelper{
       context.loaderOverlay.hide();
       return Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) =>
-              CancelledMysteryScreen(
-                order: order,
-                payment: payment,
-                cancellation: cancellation!,
-                userId: user.id!,
-                refund: refund,),
+          builder: (context) => CancelledMysteryScreen(
+            order: order,
+            payment: payment,
+            cancellation: cancellation!,
+            userId: user.id!,
+            refund: refund,
+          ),
         ),
       );
-    }
-    else if (status == MysteryOrderStatus.executing ||
+    } else if (status == MysteryOrderStatus.executing ||
         status == MysteryOrderStatus.confirm) {
       final payment = await MysteryPayment.fetchPaymentDetails(
         orderId: order.id,
@@ -203,23 +211,31 @@ class OrderRouteHelper{
       if (!context.mounted) return null;
       context.loaderOverlay.hide();
       if (isOwner) {
-        return pushScreen(context, WaitingMysteryScreen(order: order,
-          partner: order.applicant!,
-          isApplicant: false,
-          payment: payment,
-          enableReminder: isConfirm,));
+        return pushScreen(
+            context,
+            WaitingMysteryScreen(
+              order: order,
+              partner: order.applicant!,
+              isApplicant: false,
+              payment: payment,
+              enableReminder: isConfirm,
+            ));
       } else {
-        return pushScreen(context, WaitingMysteryScreen(order: order,
-          partner: order.owner!,
-          isApplicant: true,
-          payment: payment,
-          enableReminder: isConfirm,));
+        return pushScreen(
+            context,
+            WaitingMysteryScreen(
+              order: order,
+              partner: order.owner!,
+              isApplicant: true,
+              payment: payment,
+              enableReminder: isConfirm,
+            ));
       }
-    }
-    else if (status == MysteryOrderStatus.complete) {
+    } else if (status == MysteryOrderStatus.complete) {
       bool isOwner = !(user.id == order.applicantId);
       var res = await Future.wait([
-        Order.getReview(recipientId: user.id!,
+        Order.getReview(
+            recipientId: user.id!,
             dealId: order.id,
             type: OrderType.mystery.name),
         MysteryPayment.fetchPaymentDetails(orderId: order.id)
@@ -230,17 +246,15 @@ class OrderRouteHelper{
       context.loaderOverlay.hide();
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) =>
-              CompletedMysteryScreen(
-                order: order,
-                review: review,
-                doRecord: isOwner,
-                payment: payment,
-              ),
+          builder: (context) => CompletedMysteryScreen(
+            order: order,
+            review: review,
+            doRecord: isOwner,
+            payment: payment,
+          ),
         ),
       );
-    }
-    else if (status == MysteryOrderStatus.rate) {
+    } else if (status == MysteryOrderStatus.rate) {
       final isReview = await Order.reviewed(order.id, OrderType.mystery.name);
       final status = MysteryOrderStatus.fromId(order.orderStatus!);
       final futures = <Future<dynamic>>[];
@@ -248,7 +262,8 @@ class OrderRouteHelper{
       futures.add(MysteryPayment.fetchPaymentDetails(orderId: order.id));
       // 查看是否已评价对方
       if (isReview) {
-        futures.add(Order.getReview(recipientId: user.id!,
+        futures.add(Order.getReview(
+            recipientId: user.id!,
             dealId: order.id,
             type: OrderType.mystery.name));
       }
@@ -260,25 +275,35 @@ class OrderRouteHelper{
       context.loaderOverlay.hide();
       if (status == MysteryOrderStatus.rate) {
         if (!isReview) {
-          pushScreen(context, MysteryReviewScreen(order: order,
-              partner: partner,
-              payment: payment,
-              isOwner: isOwner));
+          pushScreen(
+              context,
+              MysteryReviewScreen(
+                  order: order,
+                  partner: partner,
+                  payment: payment,
+                  isOwner: isOwner));
         } else {
           final review = results[1] as Review?;
-          pushScreen(context, CompletedMysteryScreen(order: order,
-              review: review,
-              doRecord: isOwner,
-              payment: payment));
+          pushScreen(
+              context,
+              CompletedMysteryScreen(
+                  order: order,
+                  review: review,
+                  doRecord: isOwner,
+                  payment: payment));
         }
       } else if (status == MysteryOrderStatus.complete) {
         final review = results[1] as Review?;
         context.loaderOverlay.hide();
-        pushScreen(context, CompletedMysteryScreen(
-            order: order, review: review, doRecord: isOwner, payment: payment));
+        pushScreen(
+            context,
+            CompletedMysteryScreen(
+                order: order,
+                review: review,
+                doRecord: isOwner,
+                payment: payment));
       }
-    }
-    else if (status == MysteryOrderStatus.debatable) {
+    } else if (status == MysteryOrderStatus.debatable) {
       final res = await Future.wait([
         MysteryDebateApi.getDebate(orderId: order.id),
         MysteryApi.getDealById(id: order.mysteryId),
@@ -302,8 +327,7 @@ class OrderRouteHelper{
           MaterialPageRoute(builder: (_) => page),
         );
       }
-    }
-    else if (status == MysteryOrderStatus.failed) {
+    } else if (status == MysteryOrderStatus.failed) {
       final res = await Future.wait([
         MysteryPayment.fetchPaymentDetails(
           orderId: order.id,
@@ -318,24 +342,22 @@ class OrderRouteHelper{
       context.loaderOverlay.hide();
       return Navigator.of(context).push(
         MaterialPageRoute(
-            builder: (context) =>
-                FailedMysteryScreen(isOwner: isOwner,
+            builder: (context) => FailedMysteryScreen(
+                  isOwner: isOwner,
                   payment: payment,
                   notCompleted: notComplete,
-                  order: newOrder,)
-        ),
+                  order: newOrder,
+                )),
       );
-    }
-    else if (status == MysteryOrderStatus.applying) {
-
+    } else if (status == MysteryOrderStatus.applying) {
       bool isOwner = order.owner?.id == user.id;
       if (!isOwner) {
         context.loaderOverlay.hide();
-        return pushScreen(context, DoMysteryScreen(tabIndex: 1));
+        return pushScreen(context, DoMysteryScreen(tabIndex: 0));
       } else {
         final newDealFuture = MysteryApi.getMysteryDetails(id: order.mysteryId);
-        final favoriteFuture = MysteryFavoritesApi.checkFavorites(
-            mysteryId: order.mysteryId);
+        final favoriteFuture =
+            MysteryFavoritesApi.checkFavorites(mysteryId: order.mysteryId);
         final favorite = await favoriteFuture;
         final deal = await newDealFuture;
         if (deal == null) return null;
@@ -344,33 +366,35 @@ class OrderRouteHelper{
         if (context.mounted) {
           context.loaderOverlay.hide();
           return Navigator.of(context).push(MaterialPageRoute(
-              builder: (context) =>
-                  ViewMysteryScreen(
+              builder: (context) => ViewMysteryScreen(
                     deal: deal,
                     initFavorite: favorite,
                     customButtonText: hasApplied
-                        ? L10n.of(context)!
-                        .application(deal.applicationsCount)
+                        ? L10n.of(context)!.application(deal.applicationsCount)
                         : L10n.of(context)!.unpublish,
                     customButtonColor: Colors.red,
                     customOnPressed: hasApplied
                         ? () {
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) =>
-                              MysteryApplicationSelectionScreen(
-                                deal: deal,
-                              )));
-                    }
+                            Navigator.of(context).push(MaterialPageRoute(
+                                builder: (context) =>
+                                    MysteryApplicationSelectionScreen(
+                                      deal: deal,
+                                    )));
+                          }
                         : () {
-                      showUnpublishDealDialog(
-                          deal: deal, context: context);
-                    },
+                            showUnpublishDealDialog(
+                                deal: deal, context: context);
+                          },
                   )));
         }
       }
       return null;
-    }
-      }else{
+    } else if (status == MysteryOrderStatus.pending) {
+      bool isOwner = order.owner?.id == user.id;
+      if (!isOwner) {
+        context.loaderOverlay.hide();
+        return pushScreen(context, DoMysteryScreen(tabIndex: 1));
+      } else {
         return pushScreen(context, PostMysteryScreen(tabIndex: 2));
       }
     }
