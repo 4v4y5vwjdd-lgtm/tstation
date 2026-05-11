@@ -180,6 +180,7 @@ class _CancelMysteryScreenState extends State<CancelMysteryScreen> {
                   order: widget.order,
                   isOwner: isOwner,
                   counterparty: widget.partner,
+                  showBackground: false,
                 ),
                 const SizedBox(
                   height: 10,

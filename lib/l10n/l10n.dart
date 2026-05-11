@@ -4164,6 +4164,36 @@ abstract class L10n {
   /// **'Each user may publish only one blind box—write a clear self-introduction. For multiple orders or selling your time, go to [I want to sell my time] to create a passive order.'**
   String get mysteryPostTip;
 
+  /// No description provided for @mysteryApplyPrivacyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'After you submit, your details stay private until the seller accepts the order and you confirm the start—only then can the seller see the blind box task.'**
+  String get mysteryApplyPrivacyBanner;
+
+  /// No description provided for @submitMysteryTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit blind box task'**
+  String get submitMysteryTask;
+
+  /// No description provided for @mysteryDetailPrivacyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery task details stay private until the seller accepts the order and you confirm the start—only then can the seller view the content.'**
+  String get mysteryDetailPrivacyBanner;
+
+  /// No description provided for @mysterySelectPartnerPrivacyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Blind box task details stay private until you accept the order and the buyer confirms the start—only then can you view the content.'**
+  String get mysterySelectPartnerPrivacyBanner;
+
+  /// No description provided for @mysteryPublisherPassiveCardPrivacyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Blind box task details stay confidential until the buyer confirms the start—then you can view them.'**
+  String get mysteryPublisherPassiveCardPrivacyBanner;
+
   /// No description provided for @favoriteSuccess.
   ///
   /// In en, this message translates to:

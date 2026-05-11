@@ -200,6 +200,7 @@ class _ReviewScreenState extends State<MysteryReviewScreen> {
                     order: widget.order,
                     isOwner: widget.isOwner,
                     counterparty: widget.partner,
+                    showBackground: false,
                   ),
                   const SizedBox(
                     height: 10,

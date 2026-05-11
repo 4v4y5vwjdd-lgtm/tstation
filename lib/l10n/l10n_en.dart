@@ -2166,6 +2166,21 @@ class L10nEn extends L10n {
   String get mysteryPostTip => 'Each user may publish only one blind box—write a clear self-introduction. For multiple orders or selling your time, go to [I want to sell my time] to create a passive order.';
 
   @override
+  String get mysteryApplyPrivacyBanner => 'After you submit, your details stay private until the seller accepts the order and you confirm the start—only then can the seller see the blind box task.';
+
+  @override
+  String get submitMysteryTask => 'Submit blind box task';
+
+  @override
+  String get mysteryDetailPrivacyBanner => 'Mystery task details stay private until the seller accepts the order and you confirm the start—only then can the seller view the content.';
+
+  @override
+  String get mysterySelectPartnerPrivacyBanner => 'Blind box task details stay private until you accept the order and the buyer confirms the start—only then can you view the content.';
+
+  @override
+  String get mysteryPublisherPassiveCardPrivacyBanner => 'Blind box task details stay confidential until the buyer confirms the start—then you can view them.';
+
+  @override
   String get favoriteSuccess => 'Favorite Success';
 
   @override

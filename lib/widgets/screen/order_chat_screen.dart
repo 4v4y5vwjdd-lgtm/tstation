@@ -420,20 +420,32 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
           final favorite = await favoriteFuture;
           final deal = await newDealFuture;
           if(deal == null) return;
-          final bool hasDoing = (deal.doingCount ?? 0) > 0;
+          final bool locked = deal.mysteryOwnerMustCloseNotUnpublish;
           final bool hasApplied = deal.applicationsCount > 0;
+          final closeFormKey = GlobalKey<FormState>();
           if(mounted){
             if(_user.id == deal.owner!.id){
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => ViewMysteryScreen(
                     deal: deal,
                     initFavorite: favorite,
-                    customButtonText: hasApplied
+                    customButtonText: locked
+                        ? L10n.of(context)!.closeItem
+                        : (hasApplied
                         ? L10n.of(context)!
                         .application(deal.applicationsCount)
-                        : L10n.of(context)!.unpublish,
+                        : L10n.of(context)!.unpublish),
                     customButtonColor: Colors.red,
-                    customOnPressed: hasApplied
+                    customOnPressed: locked
+                        ? () {
+                      final controller = TextEditingController();
+                      showCloseDialog(
+                          context: context,
+                          order: deal,
+                          formKey: closeFormKey,
+                          controller: controller);
+                    }
+                        : (hasApplied
                         ? () {
                       Navigator.of(context).push(MaterialPageRoute(
                           builder: (context) =>
@@ -444,7 +456,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
                         : () {
                       showUnpublishDealDialog(
                           deal: deal, context: context);
-                    },
+                    }),
                   )));
             }else{
               pushScreen(context, ViewMysteryScreen(deal: deal, initFavorite: favorite, reportable: true,));
