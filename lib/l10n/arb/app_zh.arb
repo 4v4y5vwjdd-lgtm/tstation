@@ -1151,5 +1151,6 @@
   "selfiePrivacyTipPart2": "。用以核实订单本人身份，保障交易安全。",
   "toViewSelfie": "去看近照",
   "withdrawNo": "提现编号",
-  "orderContent": "订单内容"
+  "orderContent": "订单内容",
+  "paid": "已支付"
 }

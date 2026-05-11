@@ -275,6 +275,7 @@ class User {
       canApply = userData['can_apply'] == 1;
       canPost = userData['can_post'] == 1;
       fcm_token = userData['fcm_token'];
+      registerDate = toLocale(userData['created_at']).toString();
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
       cvBalance = userData['cv_balance'];
@@ -343,7 +344,7 @@ class User {
         interest = userData['interest'].map<Tag>((e) => Tag.fromJson(e)).toList();
       }
       statusCount = results[1] as  Map<String, dynamic>;
-      registerDate = toLocale(userData['created_at']).toString();
+
     } catch (e, s) {
       _logger.e('Unexpected error occurs during user data fetching', error: e, stackTrace: s);
     }

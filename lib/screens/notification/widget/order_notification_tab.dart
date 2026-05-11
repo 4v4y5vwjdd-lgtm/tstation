@@ -29,7 +29,6 @@ import '../../jury/jury_dispute_entry.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../user_profile/deal_record/do_mystery_screen.dart';
-import '../../user_profile/deal_record/post_mystery_screen.dart';
 import '../../user_profile/deal_record/review_screen.dart';
 import '../../user_profile/deal_record/static_records/closed_deal_screen.dart';
 import '../../user_profile/mystery_deal_record/cancelled_mystery_screen.dart';
@@ -106,14 +105,10 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
       canScroll = false;
     }
   }
-
+  int _lastCount = 0;
   @override
   void initState() {
-    /*WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      await _search();
-    });*/
-
+    _lastCount = Global.unreadCountsNotifier.value.order;
     super.initState();
   }
   @override
@@ -122,70 +117,69 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
     _refreshController.dispose();
     super.dispose();
   }
-  bool _initialized = false;
+
+  bool _init = false;
   void initIfNeeded() {
-    if (_initialized) return;
-    _initialized = true;
-    _refreshController.requestRefresh();
+    int currentCount = Global.unreadCountsNotifier.value.order;
+    if (currentCount > _lastCount || !_init) {
+      _refreshController.requestRefresh();
+      if(!_init) _init = true;
+    }
+    _lastCount = currentCount;
   }
   @override
   Widget build(BuildContext context) {
     super.build(context);
     return ScrollConfiguration(
       behavior: DisableScrollGlow(),
-      child: SingleChildScrollView(
-        child: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.9 - 60,
-          child: SmartRefresher(
-            controller: _refreshController,
-            enablePullDown: true,
-            enablePullUp: true,
-            onRefresh: _refresh,
-            onLoading: _search,
-            footer: customFooter(
-              hide: !canScroll,
-            ),
-            child: _isFetching
-                ? Container()
-                : ListView.builder(
-              padding: const EdgeInsets.only(top: 5),
-              controller: _scrollController,
-              itemCount: _notifs.length,
-              itemBuilder: (context, index) {
-                final notification = _notifs[index];
-                if(!notification.mystery){
-                  if(notification.order == null) {
-                    return NotificationLayout(
-                        title:  notification.text.get(AppLocalization.currentLocale!),
-                        subtitle: null,
-                        time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:null, onTap: ()async{await handleDeal(context, notification, user);});
-                  }else{
-                    final order = notification.order as Order;
-                    final bool hasImage = order.imageUrls.isNotEmpty;
-                    return NotificationLayout(
-                        title:  notification.text.get(AppLocalization.currentLocale!),
-                        subtitle: order.title,
-                        time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:  hasImage
-                        ? (order.thumbUrls.isEmpty
-                        ? order.imageUrls[0].toString()
-                        : order.thumbUrls[0].toString())
-                        : null, onTap: ()async{await handleDeal(context, notification, user);});
-                  }
-                }else{
-                  final order = notification.order as MysteryOrder;
-                  final bool hasImage = order.imageUrls.isNotEmpty;
-                  return NotificationLayout(
-                      title:  notification.text.get(AppLocalization.currentLocale!),
-                      subtitle: order.mysteryTitle,
-                      time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:  hasImage
-                      ? (order.thumbUrls.isEmpty
-                      ? order.imageUrls[0].toString()
-                      : order.thumbUrls[0].toString())
-                      : null, onTap: ()async{await handleMystery(context, notification);});
-                }
-              },
-            ),
-          ),
+      child: SmartRefresher(
+        controller: _refreshController,
+        enablePullDown: true,
+        enablePullUp: true,
+        onRefresh: _refresh,
+        onLoading: _search,
+        footer: customFooter(
+          hide: !canScroll,
+        ),
+        child: _isFetching
+            ? Container()
+            : ListView.builder(
+          padding: const EdgeInsets.only(top: 5),
+          controller: _scrollController,
+          itemCount: _notifs.length,
+          itemBuilder: (context, index) {
+            final notification = _notifs[index];
+            if(!notification.mystery){
+              if(notification.order == null) {
+                return NotificationLayout(
+                    title:  notification.text.get(AppLocalization.currentLocale!),
+                    subtitle: null,
+                    time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:null, onTap: ()async{await handleDeal(context, notification, user);});
+              }else{
+                final order = notification.order as Order;
+                final bool hasImage = order.imageUrls.isNotEmpty;
+                return NotificationLayout(
+                    title:  notification.text.get(AppLocalization.currentLocale!),
+                    subtitle: order.title,
+                    time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:  hasImage
+                    ? (order.thumbUrls.isEmpty
+                    ? order.imageUrls[0].toString()
+                    : order.thumbUrls[0].toString())
+                    : null, onTap: ()async{await handleDeal(context, notification, user);});
+              }
+            }else{
+              final order = notification.order as MysteryOrder;
+              final bool hasImage = order.imageUrls.isNotEmpty;
+              return NotificationLayout(
+                  title:  notification.text.get(AppLocalization.currentLocale!),
+                  subtitle: order.mysteryTitle,
+                  time: timeAgoDisplay(notification.createdAt), unread: notification.readAt == null, imageUrl:  hasImage
+                  ? (order.thumbUrls.isEmpty
+                  ? order.imageUrls[0].toString()
+                  : order.thumbUrls[0].toString())
+                  : null, onTap: ()async{await handleMystery(context, notification);});
+            }
+          },
         ),
       ),
     );
@@ -202,26 +196,6 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
     final noticeId = notification.noticeId;
     final order = notification.order as MysteryOrder;
     switch(noticeId){
-      case 1:
-      // 有新的接单者
-        _pushPage(PostMysteryScreen(tabIndex: 1));
-        break;
-      /*case 2:
-      // 选中待支付
-        _pushPage(DoMysteryScreen(tabIndex: 1));*/
-        break;
-      /*case 3:
-      // 任务完成待确认
-        _pushPage(DoMysteryScreen(tabIndex: 2));
-        break;
-      case 4:
-      // 任务完成待评价
-        _pushPage(PostMysteryScreen(tabIndex: 3));
-        break;*/
-      case 5:
-        final isOwner = order!.applicantId == user.id;
-        final page = isOwner ? PostMysteryScreen(tabIndex: 3) : DoMysteryScreen(tabIndex: 3);
-        _pushPage(page);
       case 7:
       case 8:
       // 接单者取消任务

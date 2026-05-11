@@ -5837,6 +5837,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Order content'**
   String get orderContent;
+
+  /// No description provided for @paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paid;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

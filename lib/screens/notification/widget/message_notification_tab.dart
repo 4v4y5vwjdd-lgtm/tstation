@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../../config/definition.dart';
 import '../../../enums/order_type.dart';
 import '../../../exceptions/no_internet_exception.dart';
 import '../../../models/chat_conversation.dart';
@@ -96,10 +97,14 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
   }
 
   bool _initialized = false;
+  int _lastCount = 0;
   void initIfNeeded() {
-    if (_initialized) return;
-    _initialized = true;
-    _messageRefreshController.requestRefresh();
+    int currentCount = Global.unreadCountsNotifier.value.chat;
+    if (currentCount > _lastCount || !_initialized) {
+      if(!_initialized) _initialized = true;
+      _messageRefreshController.requestRefresh();
+    }
+    _lastCount = currentCount;
   }
 
   @override

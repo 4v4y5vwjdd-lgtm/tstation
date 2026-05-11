@@ -3038,6 +3038,9 @@ class L10nZh extends L10n {
 
   @override
   String get orderContent => '订单内容';
+
+  @override
+  String get paid => '已支付';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6074,4 +6077,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get orderContent => '訂單內容';
+
+  @override
+  String get paid => '已支付';
 }

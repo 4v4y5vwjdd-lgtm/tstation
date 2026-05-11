@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
@@ -55,7 +56,7 @@ class PostDealRecordsScreen extends StatefulWidget {
   State<PostDealRecordsScreen> createState() => _PostDealRecordsScreenState();
 }
 
-class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with SingleTickerProviderStateMixin {
+class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late final TabController _tabController = TabController(
     length: 5,
     vsync: this,
@@ -80,7 +81,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
     return OrderStatus.postStatuses[index.clamp(0, OrderStatus.postStatuses.length - 1)];
   }
 
-  final Map<OrderStatus, ptr.RefreshController> _refreshController = Map.fromEntries(
+  late final Map<OrderStatus, ptr.RefreshController> _refreshController = Map.fromEntries(
     OrderStatus.postStatuses.map((status) => MapEntry(status, ptr.RefreshController(initialRefresh: false))),
   );
 
@@ -203,20 +204,6 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      // await User.checkFailedOrCompleted(context);
-      for (int i = 0; i < 5; i++) {
-        await _fetch(_getStatusFromIndex(i));
-      }
-      if (widget.refreshTargetTabOnOpen) {
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-        if (mounted) {
-          await _refetchTabAtIndex(widget.tabIndex);
-        }
-      }
-      if (mounted) context.loaderOverlay.hide();
-    });
     // Expandable Page View controls
     _tabController.addListener(() {
       if (_tabController.index != _currentPage) {
@@ -226,6 +213,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
           curve: Curves.ease,
         );
       }
+
     });
     _pageController.addListener(() {
       if (_pageController.page != _currentPage) {
@@ -234,9 +222,20 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
           duration: const Duration(milliseconds: 300),
           curve: Curves.ease,
         );
+
       }
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadIfNeeded();
+    });
     super.initState();
+  }
+
+  void _loadIfNeeded() {
+    final currentStatus = _getStatusFromIndex(_currentPage);
+    if (!_isFetching[currentStatus]! && (_orders[currentStatus]?.isEmpty ?? true)) {
+      _refreshController[currentStatus]?.requestRefresh();
+    }
   }
 
   @override
@@ -257,6 +256,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return CustomWillPopScope(
       onWillPop: () async {
         // Navigator.of(context).pushAndRemoveUntil(
@@ -397,9 +397,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                    ),
                  );
                },*/
-                  onlineChild: _initLoad
-                      ? Container()
-                      : PageView(
+                  onlineChild:  PageView(
                     pageSnapping: true,
                     onPageChanged: (value) {
                       // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
@@ -413,6 +411,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                             milliseconds: 300,
                           ),
                         );
+                        _loadIfNeeded();
                       });
                     },
                     scrollBehavior: DisableScrollGlow(),
@@ -1018,4 +1017,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
       ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 }

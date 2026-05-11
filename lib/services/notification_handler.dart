@@ -114,28 +114,6 @@ class NotificationHandler {
       final noticeId2 = notice.noticeId;
 
       switch (noticeId2) {
-        case 1:
-          // 有新的接单者
-          _pushPage(PostMysteryScreen(tabIndex: 1));
-          break;
-        /*case 2:
-        // 选中待支付
-          _pushPage(DoMysteryScreen(tabIndex: 1));
-          break;
-        case 3:
-        // 任务完成待确认
-          _pushPage(DoMysteryScreen(tabIndex: 2));
-          break;
-        case 4:
-        // 任务完成待评价
-          _pushPage(PostMysteryScreen(tabIndex: 3));
-          break;*/
-        case 5:
-          final isOwner = order.applicantId == _user.id;
-          final page = isOwner
-              ? PostMysteryScreen(tabIndex: 3)
-              : DoMysteryScreen(tabIndex: 3);
-          _pushPage(page);
         case 7:
         case 8:
           // 接单者取消任务
@@ -153,10 +131,6 @@ class NotificationHandler {
               userId: _user.id!));
           // CancelledMysteryScreen()
           // 发单者取消任务
-          break;
-        case 11:
-          // 任务提醒
-          _pushPage(DoMysteryScreen(tabIndex: 2));
           break;
         //未完成待回应
         case 10:

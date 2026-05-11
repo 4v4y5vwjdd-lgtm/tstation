@@ -91,7 +91,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   };
 
   // 刷新控制器
-  final Map<int, ptr.RefreshController> _refreshControllers = {
+  late final  Map<int, ptr.RefreshController> _refreshControllers = {
     for (var i = 0; i < 5; i++) i: ptr.RefreshController(initialRefresh: false),
   };
 
@@ -219,35 +219,18 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       /*setState(() {
         _isFetching[_currentPage] = true;
       });*/
-      await _fetch(_currentPage);
+     _refreshControllers[_currentPage]?.requestRefresh();
     }
   }
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      // await User.checkFailedOrCompleted(context);
-      /*for (int i = 0; i < 5; i++) {
-        await _fetch(_getStatusFromIndex(i));
-      }*/
-      // 只加载当前页面
-      await _fetch(widget.tabIndex);
-      if (widget.refreshTargetTabOnOpen) {
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-        if (mounted) {
-          setState(() {
-            _pages.update(widget.tabIndex, (v) => 1, ifAbsent: () => 1);
-          });
-          _refreshControllers[widget.tabIndex]!.resetNoData();
-          await _fetch(widget.tabIndex, isRefresh: true);
-        }
-      }
-      if (mounted) context.loaderOverlay.hide();
-    });
     // Expandable Page View controls
     _tabController.addListener(_handleTabChanged);
     _pageController.addListener(_handlePageChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadIfNeeded();
+    });
     super.initState();
   }
 
@@ -343,7 +326,6 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       setState(() {
                         _currentPage = value;
                         _scrollListener();
-
                         _pageController.animateToPage(
                           _currentPage,
                           duration: const Duration(milliseconds: 300),
@@ -426,9 +408,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                     ),
                   );
                 },*/
-                  onlineChild: _initLoad
-                      ? Container()
-                      : PageView(
+                  onlineChild:  PageView(
                     pageSnapping: true,
                     onPageChanged: (value) {
                       // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe

@@ -32,6 +32,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/action_guard_mixin.dart';
+import '../../utils/order_route_helper.dart';
 import '../../utils/toast.dart';
 import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
@@ -1126,590 +1127,286 @@ class UserProfileScreenState extends State<UserProfileScreen>
                       scrollBehavior: DisableScrollGlow(),
                       children: [
                         // 卖盲盒
-                        RefreshIndicator(
-                            child: SingleChildScrollView(
-                              physics:
-                              const AlwaysScrollableScrollPhysics(),
+                        Column(
+                          children: [
+                            Container(
+                              margin: const EdgeInsets.fromLTRB(
+                                  15, 15, 15, 0),
+                              padding: const EdgeInsets.fromLTRB(
+                                  10, 5, 10, 10),
+                              decoration: roundedBoxWithShadow,
                               child: Column(
                                 children: [
-                                  Container(
-                                    margin: const EdgeInsets.fromLTRB(
-                                        15, 15, 15, 0),
-                                    padding: const EdgeInsets.fromLTRB(
-                                        10, 5, 10, 10),
-                                    decoration: roundedBoxWithShadow,
-                                    child: Column(
+                                  SizedBox(
+                                    height: 42,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceBetween,
                                       children: [
-                                        SizedBox(
-                                          height: 42,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceBetween,
-                                            children: [
-                                              Text(
-                                                L10n.of(context)!
-                                                    .profileMineCardActiveOrders,
-                                                style: TextStyle(
-                                                  color: AppColor.title,
-                                                  fontSize: 16,
-                                                  fontWeight:
-                                                  FontWeight.w500,
-                                                ),
-                                              ),
-                                              TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context)
-                                                      .push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) =>
-                                                      const AllRecordScreen(
-                                                        isPost: false,
-                                                      ),
-                                                    ),
-                                                  )
-                                                      .then((value) {
-                                                    _controller
-                                                        ?.dismissInfoPopup();
-                                                  });
-                                                },
-                                                child: Text(
-                                                  L10n.of(context)!
-                                                      .allRecords,
-                                                  style: TextStyle(
-                                                    color:
-                                                    AppColor.paragraph,
-                                                    fontSize: 13,
-                                                  ),
-                                                  textAlign: TextAlign.end,
-                                                ),
-                                              )
-                                            ],
+                                        Text(
+                                          L10n.of(context)!
+                                              .profileMineCardActiveOrders,
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 16,
+                                            fontWeight:
+                                            FontWeight.w500,
                                           ),
                                         ),
-                                        Padding(
-                                          padding:
-                                          const EdgeInsets.symmetric(
-                                              vertical: 6.0),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceEvenly,
-                                            children: [
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const DoDealRecordsScreen(
-                                                          tabIndex: 0,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets
-                                                        .integrationInstructions,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .applying,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .doerApplying
-                                                          .name),
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context)
+                                                .push(
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                const AllRecordScreen(
+                                                  isPost: false,
                                                 ),
                                               ),
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const DoDealRecordsScreen(
-                                                          tabIndex: 1,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.noteAlt,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .inProgress,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .doerProcessing
-                                                          .name),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const DoDealRecordsScreen(
-                                                          tabIndex: 2,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets
-                                                        .assignmentTurnedIn,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .confirming,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .doerPaying
-                                                          .name),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const DoDealRecordsScreen(
-                                                          tabIndex: 3,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.reviews,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!.pRate,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .doerRating
-                                                          .name),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const DoDealRecordsScreen(
-                                                          tabIndex: 4,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.sms,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pReply,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .doerReplying
-                                                          .name),
-                                                ),
-                                              ),
-                                            ],
+                                            )
+                                                .then((value) {
+                                              _controller
+                                                  ?.dismissInfoPopup();
+                                            });
+                                          },
+                                          child: Text(
+                                            L10n.of(context)!
+                                                .allRecords,
+                                            style: TextStyle(
+                                              color:
+                                              AppColor.paragraph,
+                                              fontSize: 13,
+                                            ),
+                                            textAlign: TextAlign.end,
                                           ),
-                                        ),
+                                        )
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    margin: const EdgeInsets.fromLTRB(
-                                        15, 15, 15, 0),
-                                    padding: const EdgeInsets.fromLTRB(
-                                        10, 5, 10, 10),
-                                    decoration: roundedBoxWithShadow,
-                                    child: Column(
+                                  Padding(
+                                    padding:
+                                    const EdgeInsets.symmetric(
+                                        vertical: 6.0),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceEvenly,
                                       children: [
                                         SizedBox(
-                                          height: 42,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceBetween,
-                                            children: [
-                                              Text(
-                                                //  卖盲盒tab
-                                                L10n.of(context)!
-                                                    .profileMineCardPassiveOrders,
-                                                style: TextStyle(
-                                                  color: AppColor.title,
-                                                  fontSize: 16,
-                                                  fontWeight:
-                                                  FontWeight.w500,
-                                                ),
-                                              ),
-                                              //  全部记录按钮处理
-                                              TextButton(
-                                                // Disable splash
-                                                style: ButtonStyle(
-                                                  overlayColor:
-                                                  WidgetStateProperty
-                                                      .all(
-                                                    Colors.transparent,
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoDealRecordsScreen(
+                                                    tabIndex: 0,
                                                   ),
-                                                ),
-                                                onPressed: () {
-                                                  if (context.mounted) {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const MysteryAllRecord(),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  }
-                                                },
-                                                child: Text(
-                                                  L10n.of(context)!
-                                                      .allRecords,
-                                                  style: TextStyle(
-                                                    color:
-                                                    AppColor.paragraph,
-                                                    fontSize: 13,
-                                                  ),
-                                                  textAlign: TextAlign.end,
                                                 ),
                                               )
-                                            ],
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets
+                                                  .integrationInstructions,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .applying,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .doerApplying
+                                                    .name),
                                           ),
                                         ),
-                                        Padding(
-                                          padding:
-                                          const EdgeInsets.symmetric(
-                                              vertical: 6.0),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceEvenly,
-                                            children: [
-                                              // 待发布
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostMysteryScreen(
-                                                          tabIndex: 0,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                      // 更新数量
-                                                      if (!context.mounted)
-                                                        return;
-                                                      updateMysteryCount();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.draft,
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoDealRecordsScreen(
+                                                    tabIndex: 1,
                                                   ),
-                                                  text: Text(
-                                                    L10n.of(context)!.pPost,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _mysteryBadgeContent(
-                                                      MysteryDealStatus
-                                                          .pending),
                                                 ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.noteAlt,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .inProgress,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
                                               ),
-                                              // 待接单
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () async {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostMysteryScreen(
-                                                          tabIndex: 1,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.plagiarism,
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .doerProcessing
+                                                    .name),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoDealRecordsScreen(
+                                                    tabIndex: 2,
                                                   ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pApply,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _mysteryBadgeContent(
-                                                      MysteryDealStatus
-                                                          .post),
                                                 ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets
+                                                  .assignmentTurnedIn,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .confirming,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
                                               ),
-                                              // 待完成 / 待支付 / 待确认
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostMysteryScreen(
-                                                          tabIndex: 2,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.task,
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .doerPaying
+                                                    .name),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoDealRecordsScreen(
+                                                    tabIndex: 3,
                                                   ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pComplete,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _myOrderBadgeContent(
-                                                      MysteryOrderStatus
-                                                          .executing),
                                                 ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.reviews,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!.pRate,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
                                               ),
-                                              // 已完成
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostMysteryScreen(
-                                                          tabIndex: 3,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.reviews,
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .doerRating
+                                                    .name),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoDealRecordsScreen(
+                                                    tabIndex: 4,
                                                   ),
-                                                  text: Text(
-                                                    L10n.of(context)!.pRate,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _myOrderBadgeContent(
-                                                      MysteryOrderStatus
-                                                          .rate),
                                                 ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.sms,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pReply,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
                                               ),
-                                              // 回应/失败
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostMysteryScreen(
-                                                          tabIndex: 4,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.sms,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pReply,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _myOrderBadgeContent(
-                                                      MysteryOrderStatus
-                                                          .debatable),
-                                                ),
-                                              ),
-                                            ],
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .doerReplying
+                                                    .name),
                                           ),
                                         ),
                                       ],
@@ -1718,592 +1415,598 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                 ],
                               ),
                             ),
-                            onRefresh: () async {
-                              await fetchData();
-                            }),
+                            Container(
+                              margin: const EdgeInsets.fromLTRB(
+                                  15, 15, 15, 0),
+                              padding: const EdgeInsets.fromLTRB(
+                                  10, 5, 10, 10),
+                              decoration: roundedBoxWithShadow,
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    height: 42,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceBetween,
+                                      children: [
+                                        Text(
+                                          //  卖盲盒tab
+                                          L10n.of(context)!
+                                              .profileMineCardPassiveOrders,
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 16,
+                                            fontWeight:
+                                            FontWeight.w500,
+                                          ),
+                                        ),
+                                        //  全部记录按钮处理
+                                        TextButton(
+                                          // Disable splash
+                                          style: ButtonStyle(
+                                            overlayColor:
+                                            WidgetStateProperty
+                                                .all(
+                                              Colors.transparent,
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            if (context.mounted) {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const MysteryAllRecord(),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            }
+                                          },
+                                          child: Text(
+                                            L10n.of(context)!
+                                                .allRecords,
+                                            style: TextStyle(
+                                              color:
+                                              AppColor.paragraph,
+                                              fontSize: 13,
+                                            ),
+                                            textAlign: TextAlign.end,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding:
+                                    const EdgeInsets.symmetric(
+                                        vertical: 6.0),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceEvenly,
+                                      children: [
+                                        // 待发布
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostMysteryScreen(
+                                                    tabIndex: 0,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                                // 更新数量
+                                                if (!context.mounted)
+                                                  return;
+                                                updateMysteryCount();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.draft,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!.pPost,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _mysteryBadgeContent(
+                                                MysteryDealStatus
+                                                    .pending),
+                                          ),
+                                        ),
+                                        // 待接单
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () async {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostMysteryScreen(
+                                                    tabIndex: 1,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.plagiarism,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pApply,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _mysteryBadgeContent(
+                                                MysteryDealStatus
+                                                    .post),
+                                          ),
+                                        ),
+                                        // 待完成 / 待支付 / 待确认
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostMysteryScreen(
+                                                    tabIndex: 2,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.task,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pComplete,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _myOrderBadgeContent(
+                                                MysteryOrderStatus
+                                                    .executing),
+                                          ),
+                                        ),
+                                        // 已完成
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostMysteryScreen(
+                                                    tabIndex: 3,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.reviews,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!.pRate,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _myOrderBadgeContent(
+                                                MysteryOrderStatus
+                                                    .rate),
+                                          ),
+                                        ),
+                                        // 回应/失败
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostMysteryScreen(
+                                                    tabIndex: 4,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.sms,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pReply,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _myOrderBadgeContent(
+                                                MysteryOrderStatus
+                                                    .debatable),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                         // 普通任务
-                        RefreshIndicator(
-                            child: SingleChildScrollView(
-                              physics:
-                              const AlwaysScrollableScrollPhysics(),
+                        Column(
+                          children: [
+                            Container(
+                              margin: const EdgeInsets.fromLTRB(
+                                  15, 15, 15, 0),
+                              padding: const EdgeInsets.fromLTRB(
+                                  10, 5, 10, 10),
+                              decoration: roundedBoxWithShadow,
                               child: Column(
                                 children: [
-                                  Container(
-                                    margin: const EdgeInsets.fromLTRB(
-                                        15, 15, 15, 0),
-                                    padding: const EdgeInsets.fromLTRB(
-                                        10, 5, 10, 10),
-                                    decoration: roundedBoxWithShadow,
-                                    child: Column(
+                                  SizedBox(
+                                    height: 42,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceBetween,
                                       children: [
-                                        SizedBox(
-                                          height: 42,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceBetween,
-                                            children: [
-                                              Text(
-                                                L10n.of(context)!
-                                                    .profileMineCardPostedTasks,
-                                                style: TextStyle(
-                                                  color: AppColor.title,
-                                                  fontSize: 16,
-                                                  fontWeight:
-                                                  FontWeight.w500,
-                                                ),
-                                              ),
-                                              TextButton(
-                                                // Disable splash
-                                                style: ButtonStyle(
-                                                  overlayColor:
-                                                  WidgetStateProperty
-                                                      .all(
-                                                    Colors.transparent,
+                                        Text(
+                                          L10n.of(context)!
+                                              .profileMineCardPostedTasks,
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 16,
+                                            fontWeight:
+                                            FontWeight.w500,
+                                          ),
+                                        ),
+                                        TextButton(
+                                          // Disable splash
+                                          style: ButtonStyle(
+                                            overlayColor:
+                                            WidgetStateProperty
+                                                .all(
+                                              Colors.transparent,
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            if (context.mounted) {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const AllRecordScreen(
+                                                    isPost: true,
                                                   ),
-                                                ),
-                                                onPressed: () {
-                                                  if (context.mounted) {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const AllRecordScreen(
-                                                          isPost: true,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  }
-                                                },
-                                                child: Text(
-                                                  L10n.of(context)!
-                                                      .allRecords,
-                                                  style: TextStyle(
-                                                    color:
-                                                    AppColor.paragraph,
-                                                    fontSize: 13,
-                                                  ),
-                                                  textAlign: TextAlign.end,
                                                 ),
                                               )
-                                            ],
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            }
+                                          },
+                                          child: Text(
+                                            L10n.of(context)!
+                                                .allRecords,
+                                            style: TextStyle(
+                                              color:
+                                              AppColor.paragraph,
+                                              fontSize: 13,
+                                            ),
+                                            textAlign: TextAlign.end,
                                           ),
-                                        ),
-                                        Padding(
-                                          padding:
-                                          const EdgeInsets.symmetric(
-                                              vertical: 6.0),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceEvenly,
-                                            children: [
-                                              // 待发布
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostDealRecordsScreen(
-                                                          tabIndex: 0,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.draft,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!.pPost,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .dealerPost
-                                                          .name),
-                                                ),
-                                              ),
-                                              // 待接单
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () async {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostDealRecordsScreen(
-                                                          tabIndex: 1,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.plagiarism,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pApply,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .dealerApply
-                                                          .name),
-                                                ),
-                                              ),
-                                              // 待完成
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostDealRecordsScreen(
-                                                          tabIndex: 2,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.task,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pComplete,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .dealerWaiting
-                                                          .name),
-                                                ),
-                                              ),
-                                              // 待评价
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostDealRecordsScreen(
-                                                          tabIndex: 3,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.reviews,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!.pRate,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .dealerRate
-                                                          .name),
-                                                ),
-                                              ),
-                                              // 回应/失败
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const PostDealRecordsScreen(
-                                                          tabIndex: 4,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.sms,
-                                                  ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pReply,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _badgeContent(
-                                                      OrderStatus
-                                                          .dealerReply
-                                                          .name),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
+                                        )
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    margin: const EdgeInsets.fromLTRB(
-                                        15, 15, 15, 5),
-                                    padding: const EdgeInsets.fromLTRB(
-                                        10, 5, 10, 10),
-                                    decoration: roundedBoxWithShadow,
-                                    child: Column(
+                                  Padding(
+                                    padding:
+                                    const EdgeInsets.symmetric(
+                                        vertical: 6.0),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceEvenly,
                                       children: [
+                                        // 待发布
                                         SizedBox(
-                                          height: 42,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceBetween,
-                                            children: [
-                                              Text(
-                                                L10n.of(context)!
-                                                    .profileMineCardInvitedExperts,
-                                                style: TextStyle(
-                                                  color: AppColor.title,
-                                                  fontSize: 16,
-                                                  fontWeight:
-                                                  FontWeight.w500,
-                                                ),
-                                              ),
-                                              TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context)
-                                                      .push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) =>
-                                                      const MysteryAllApplication(),
-                                                    ),
-                                                  )
-                                                      .then((value) {
-                                                    _controller
-                                                        ?.dismissInfoPopup();
-                                                  });
-                                                },
-                                                child: Text(
-                                                  L10n.of(context)!
-                                                      .allRecords,
-                                                  style: TextStyle(
-                                                    color:
-                                                    AppColor.paragraph,
-                                                    fontSize: 13,
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostDealRecordsScreen(
+                                                    tabIndex: 0,
                                                   ),
-                                                  textAlign: TextAlign.end,
                                                 ),
                                               )
-                                            ],
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.draft,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!.pPost,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .dealerPost
+                                                    .name),
                                           ),
                                         ),
-                                        Padding(
-                                          padding:
-                                          const EdgeInsets.symmetric(
-                                              vertical: 6.0),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceEvenly,
-                                            children: [
-                                              // 申请中
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder:
-                                                            (context) =>
-                                                        //  玩盲盒
-                                                        const DoMysteryScreen(
-                                                          tabIndex: 0,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets
-                                                        .integrationInstructions,
+                                        // 待接单
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () async {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostDealRecordsScreen(
+                                                    tabIndex: 1,
                                                   ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .applying,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _orderBadgeContent(
-                                                      MysteryOrderStatus
-                                                          .applying),
                                                 ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.plagiarism,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pApply,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
                                               ),
-                                              // 待支付
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const DoMysteryScreen(
-                                                          tabIndex: 1,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.noteAlt,
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .dealerApply
+                                                    .name),
+                                          ),
+                                        ),
+                                        // 待完成
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostDealRecordsScreen(
+                                                    tabIndex: 2,
                                                   ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pendingPayment,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _orderBadgeContent(
-                                                      MysteryOrderStatus
-                                                          .pending),
                                                 ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.task,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pComplete,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
                                               ),
-                                              // 进行中 / 待确认
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                    onPress: () {
-                                                      Navigator.of(context)
-                                                          .push(
-                                                        MaterialPageRoute(
-                                                          builder: (context) =>
-                                                          const DoMysteryScreen(
-                                                            tabIndex: 2,
-                                                          ),
-                                                        ),
-                                                      )
-                                                          .then((value) {
-                                                        _controller
-                                                            ?.dismissInfoPopup();
-                                                      });
-                                                    },
-                                                    icon: _profilePrimaryAssetIcon(
-                                                      MaterialIconAssets
-                                                          .assignmentTurnedIn,
-                                                    ),
-                                                    text: Text(
-                                                      L10n.of(context)!
-                                                          .confirming,
-                                                      style: TextStyle(
-                                                        color: AppColor
-                                                            .paragraph,
-                                                        fontSize: 13,
-                                                      ),
-                                                      textAlign:
-                                                      TextAlign.center,
-                                                    ),
-                                                    badgeContent:
-                                                    _orderBadgeContent(
-                                                        MysteryOrderStatus
-                                                            .confirm)),
-                                              ),
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                    onPress: () {
-                                                      Navigator.of(context)
-                                                          .push(
-                                                        MaterialPageRoute(
-                                                          builder: (context) =>
-                                                          const DoMysteryScreen(
-                                                            tabIndex: 3,
-                                                          ),
-                                                        ),
-                                                      )
-                                                          .then((value) {
-                                                        _controller
-                                                            ?.dismissInfoPopup();
-                                                      });
-                                                    },
-                                                    icon: _profilePrimaryAssetIcon(
-                                                      MaterialIconAssets.reviews,
-                                                    ),
-                                                    text: Text(
-                                                      L10n.of(context)!
-                                                          .pRate,
-                                                      style: TextStyle(
-                                                        color: AppColor
-                                                            .paragraph,
-                                                        fontSize: 13,
-                                                      ),
-                                                      textAlign:
-                                                      TextAlign.center,
-                                                    ),
-                                                    badgeContent:
-                                                    _orderBadgeContent(
-                                                        MysteryOrderStatus
-                                                            .rate)),
-                                              ),
-                                              SizedBox(
-                                                width:
-                                                MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                    0.17,
-                                                child: IconTextButton(
-                                                  onPress: () {
-                                                    Navigator.of(context)
-                                                        .push(
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                        const DoMysteryScreen(
-                                                          tabIndex: 4,
-                                                        ),
-                                                      ),
-                                                    )
-                                                        .then((value) {
-                                                      _controller
-                                                          ?.dismissInfoPopup();
-                                                    });
-                                                  },
-                                                  icon: _profilePrimaryAssetIcon(
-                                                    MaterialIconAssets.sms,
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .dealerWaiting
+                                                    .name),
+                                          ),
+                                        ),
+                                        // 待评价
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostDealRecordsScreen(
+                                                    tabIndex: 3,
                                                   ),
-                                                  text: Text(
-                                                    L10n.of(context)!
-                                                        .pReply,
-                                                    style: TextStyle(
-                                                      color: AppColor
-                                                          .paragraph,
-                                                      fontSize: 13,
-                                                    ),
-                                                    textAlign:
-                                                    TextAlign.center,
-                                                  ),
-                                                  badgeContent:
-                                                  _orderBadgeContent(
-                                                      MysteryOrderStatus
-                                                          .debatable),
                                                 ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.reviews,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!.pRate,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
                                               ),
-                                            ],
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .dealerRate
+                                                    .name),
+                                          ),
+                                        ),
+                                        // 回应/失败
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const PostDealRecordsScreen(
+                                                    tabIndex: 4,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.sms,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pReply,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _badgeContent(
+                                                OrderStatus
+                                                    .dealerReply
+                                                    .name),
                                           ),
                                         ),
                                       ],
@@ -2312,9 +2015,291 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                 ],
                               ),
                             ),
-                            onRefresh: () async {
-                              await fetchData();
-                            }),
+                            Container(
+                              margin: const EdgeInsets.fromLTRB(
+                                  15, 15, 15, 5),
+                              padding: const EdgeInsets.fromLTRB(
+                                  10, 5, 10, 10),
+                              decoration: roundedBoxWithShadow,
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    height: 42,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceBetween,
+                                      children: [
+                                        Text(
+                                          L10n.of(context)!
+                                              .profileMineCardInvitedExperts,
+                                          style: TextStyle(
+                                            color: AppColor.title,
+                                            fontSize: 16,
+                                            fontWeight:
+                                            FontWeight.w500,
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context)
+                                                .push(
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                const MysteryAllApplication(),
+                                              ),
+                                            )
+                                                .then((value) {
+                                              _controller
+                                                  ?.dismissInfoPopup();
+                                            });
+                                          },
+                                          child: Text(
+                                            L10n.of(context)!
+                                                .allRecords,
+                                            style: TextStyle(
+                                              color:
+                                              AppColor.paragraph,
+                                              fontSize: 13,
+                                            ),
+                                            textAlign: TextAlign.end,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding:
+                                    const EdgeInsets.symmetric(
+                                        vertical: 6.0),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceEvenly,
+                                      children: [
+                                        // 申请中
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder:
+                                                      (context) =>
+                                                  //  玩盲盒
+                                                  const DoMysteryScreen(
+                                                    tabIndex: 0,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets
+                                                  .integrationInstructions,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .applying,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _orderBadgeContent(
+                                                MysteryOrderStatus
+                                                    .applying),
+                                          ),
+                                        ),
+                                        // 待支付
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoMysteryScreen(
+                                                    tabIndex: 1,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.noteAlt,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pendingPayment,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _orderBadgeContent(
+                                                MysteryOrderStatus
+                                                    .pending),
+                                          ),
+                                        ),
+                                        // 进行中 / 待确认
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                              onPress: () {
+                                                Navigator.of(context)
+                                                    .push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) =>
+                                                    const DoMysteryScreen(
+                                                      tabIndex: 2,
+                                                    ),
+                                                  ),
+                                                )
+                                                    .then((value) {
+                                                  _controller
+                                                      ?.dismissInfoPopup();
+                                                });
+                                              },
+                                              icon: _profilePrimaryAssetIcon(
+                                                MaterialIconAssets
+                                                    .assignmentTurnedIn,
+                                              ),
+                                              text: Text(
+                                                L10n.of(context)!
+                                                    .confirming,
+                                                style: TextStyle(
+                                                  color: AppColor
+                                                      .paragraph,
+                                                  fontSize: 13,
+                                                ),
+                                                textAlign:
+                                                TextAlign.center,
+                                              ),
+                                              badgeContent:
+                                              _orderBadgeContent(
+                                                  MysteryOrderStatus
+                                                      .confirm)),
+                                        ),
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                              onPress: () {
+                                                Navigator.of(context)
+                                                    .push(
+                                                  MaterialPageRoute(
+                                                    builder: (context) =>
+                                                    const DoMysteryScreen(
+                                                      tabIndex: 3,
+                                                    ),
+                                                  ),
+                                                )
+                                                    .then((value) {
+                                                  _controller
+                                                      ?.dismissInfoPopup();
+                                                });
+                                              },
+                                              icon: _profilePrimaryAssetIcon(
+                                                MaterialIconAssets.reviews,
+                                              ),
+                                              text: Text(
+                                                L10n.of(context)!
+                                                    .pRate,
+                                                style: TextStyle(
+                                                  color: AppColor
+                                                      .paragraph,
+                                                  fontSize: 13,
+                                                ),
+                                                textAlign:
+                                                TextAlign.center,
+                                              ),
+                                              badgeContent:
+                                              _orderBadgeContent(
+                                                  MysteryOrderStatus
+                                                      .rate)),
+                                        ),
+                                        SizedBox(
+                                          width:
+                                          MediaQuery.of(context)
+                                              .size
+                                              .width *
+                                              0.17,
+                                          child: IconTextButton(
+                                            onPress: () {
+                                              Navigator.of(context)
+                                                  .push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                  const DoMysteryScreen(
+                                                    tabIndex: 4,
+                                                  ),
+                                                ),
+                                              )
+                                                  .then((value) {
+                                                _controller
+                                                    ?.dismissInfoPopup();
+                                              });
+                                            },
+                                            icon: _profilePrimaryAssetIcon(
+                                              MaterialIconAssets.sms,
+                                            ),
+                                            text: Text(
+                                              L10n.of(context)!
+                                                  .pReply,
+                                              style: TextStyle(
+                                                color: AppColor
+                                                    .paragraph,
+                                                fontSize: 13,
+                                              ),
+                                              textAlign:
+                                              TextAlign.center,
+                                            ),
+                                            badgeContent:
+                                            _orderBadgeContent(
+                                                MysteryOrderStatus
+                                                    .debatable),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                         // 评级记录
                         Column(
                           children: [
@@ -3292,7 +3277,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
             child: CustomDealButton(
               color: AppColor.primary,
               isOutlined: true,
-              onPressed: () async=> await navigatorToWithdraw(),
+              onPressed: () async=> await OrderRouteHelper.navigatorToWithdraw(),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -3305,65 +3290,6 @@ class UserProfileScreenState extends State<UserProfileScreen>
         ],
       ),
     );
-  }
-
-  Future<void> navigatorToWithdraw() async {
-    if(_user.kyc == UserVerifyStatus.confirmed &&
-        _user.withdrawStatus == UserVerifyStatus.confirmed){
-      Navigator.of(context).push(
-        MaterialPageRoute(
-            builder: (context) => WithdrawScreen()
-        ),
-      );
-      return;
-    }else if(_user.kyc != UserVerifyStatus.confirmed){
-      if(_user.kyc == UserVerifyStatus.pending){
-        pushScreen(context, IdentityVerifyScreen());
-        return;
-      }else{
-        context.loaderOverlay.show();
-        try{
-          final model = await IdentityVerifyModel.getLasterModel();
-          if(!context.mounted)return;
-          if(model != null){
-            pushScreen(context, IdentityVerifyScreen(initialStatus: _user.kyc,model: model,));
-          }
-        }finally{
-          context.loaderOverlay.hide();
-        }
-        return;
-      }
-    }else if(_user.withdrawStatus != UserVerifyStatus.confirmed){
-      if(_user.withdrawStatus == UserVerifyStatus.pending){
-        context.loaderOverlay.show();
-        try{
-          final model  = await IdentityVerifyModel.getLasterModel();
-          if(!context.mounted)return;
-          context.loaderOverlay.hide();
-          if(model == null)return;
-          pushScreen(context, BankVerifyScreen(accountHolderName: model.idName,));
-        }finally{
-
-        }
-      }else{
-        context.loaderOverlay.show();
-        try{
-          final res = await Future.wait([
-            BankVerifyModel.getModel(),
-            IdentityVerifyModel.getLasterModel()
-          ]);
-          final bank = res[0] as BankVerifyModel?;
-          final identity = res[1] as IdentityVerifyModel;
-          if(!context.mounted)return;
-          if(bank != null){
-            pushScreen(context, BankVerifyScreen(initialModel: bank, accountHolderName: identity.idName,));
-          }
-        }finally{
-          context.loaderOverlay.hide();
-        }
-      }
-    }
-
   }
 }
 

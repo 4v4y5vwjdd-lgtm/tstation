@@ -119,7 +119,6 @@ class DealNotification {
     if (res?.success ?? false) {
       var unreadCounts = UnreadCounts.fromJson(res!.data!);
       Global.updateCounts(unreadCounts);
-      getIt.get<Logger>().d(res!.data!);
       return res!.data!['counts'];
     }
     return 0;

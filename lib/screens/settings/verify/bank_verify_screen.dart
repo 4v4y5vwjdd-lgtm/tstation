@@ -221,13 +221,23 @@ class _BankVerifyScreenState extends State<BankVerifyScreen> {
             validator: (v) => v == null || v.isEmpty ? L10n.of(context)!.fpsAccountTip : null,
           ),
           const SizedBox(height: 16),
-          Text(L10n.of(context)!.bankSelectTip, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(L10n.of(context)!.bankSelectTip, style:  TextStyle(fontSize: 15, color: AppColor.title,)),
           const SizedBox(height: 8),
           _loadingBanks
               ? const CircularProgressIndicator()
               : DropdownButtonFormField<WithdrawBank?>(
             value: _selectedBank,
-            decoration: const InputDecoration(border: OutlineInputBorder()),
+            decoration: InputDecoration(
+              isDense: true, // 关键：减小垂直方向的默认高度
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 10.0, // 与你的 _buildTextField 一致
+                horizontal: 10.0,
+              ),
+              border: const OutlineInputBorder(),
+              hintText: L10n.of(context)!.bankSelectTip,
+            ),
             items: [DropdownMenuItem<WithdrawBank?>(value: null, child: Text(L10n.of(context)!.bankSelectTip))] +
                 _banks
                     .map((b) => DropdownMenuItem(

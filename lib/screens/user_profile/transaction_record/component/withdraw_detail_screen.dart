@@ -203,7 +203,7 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
     switch (status) {
       case 'completed':
         bgColor = AppColor.success;
-        label = t.completeDeal; // 需对应多语言
+        label = t.paid;
         break;
       case 'failed':
         bgColor = AppColor.error;

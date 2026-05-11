@@ -9,7 +9,7 @@ import '../main.dart';
 import '../models/unread_counts.dart';
 
 class AppLocalization {
-  static SupportedLocale defaultLocale = SupportedLocale.zhCn; // 默认简体
+  static SupportedLocale defaultLocale = SupportedLocale.zhHk;
   static SupportedLocale? currentLocale;
 
   // TODO: remove redundant / unneccessary variables
