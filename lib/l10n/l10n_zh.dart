@@ -1204,7 +1204,7 @@ class L10nZh extends L10n {
   String get confirmPayment => '确认付款';
 
   @override
-  String get mysteryBuyerGoToStart => '去开始';
+  String get mysteryBuyerGoToStart => '确认开始';
 
   @override
   String get mysteryAwaitPartnerReviewStatus => '订单完成';
@@ -2145,6 +2145,21 @@ class L10nZh extends L10n {
 
   @override
   String get mysteryPostTip => '每位用户仅可发布一个盲盒，请认真填写自我介绍。如需多笔订单或卖时间，请至【我想卖自己时间】创建专属被动订单。';
+
+  @override
+  String get mysteryApplyPrivacyBanner => '提交后内容将保密，待卖家确认接单，和您确认开始后，卖家方可查看盲盒任务内容。';
+
+  @override
+  String get submitMysteryTask => '提交盲盒任务';
+
+  @override
+  String get mysteryDetailPrivacyBanner => '盲盒任务内容保密，待卖家确认接单，和您确认开始后，卖家方可查看内容。';
+
+  @override
+  String get mysterySelectPartnerPrivacyBanner => '盲盒任务内容保密，待您确认接单，和买家确认开始后，方可查看内容。';
+
+  @override
+  String get mysteryPublisherPassiveCardPrivacyBanner => '盲盒任务内容保密，待买家确认开始后即可查看。';
 
   @override
   String get favoriteSuccess => '收藏成功';
@@ -4240,7 +4255,7 @@ class L10nZhHk extends L10nZh {
   String get confirmPayment => '確認付款';
 
   @override
-  String get mysteryBuyerGoToStart => '去開始';
+  String get mysteryBuyerGoToStart => '確認開始';
 
   @override
   String get mysteryAwaitPartnerReviewStatus => '訂單完成';
@@ -5181,6 +5196,21 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get mysteryPostTip => '每位用戶僅可發佈一個盲盒，請認真填寫自我介紹。如需多筆訂單或賣時間，請至【我想賣自己時間】創建專屬被動訂單。';
+
+  @override
+  String get mysteryApplyPrivacyBanner => '提交後內容將保密，待賣家確認接單，和您確認開始後，賣家方可查看盲盒任務內容。';
+
+  @override
+  String get submitMysteryTask => '提交盲盒任務';
+
+  @override
+  String get mysteryDetailPrivacyBanner => '盲盒任務內容保密，待賣家確認接單，和您確認開始後，賣家方可查看內容。';
+
+  @override
+  String get mysterySelectPartnerPrivacyBanner => '盲盒任務內容保密，待您確認接單，和買家確認開始後，方可查看內容。';
+
+  @override
+  String get mysteryPublisherPassiveCardPrivacyBanner => '盲盒任務內容保密，待買家確認開始後即可查看。';
 
   @override
   String get favoriteSuccess => '收藏成功';

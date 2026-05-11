@@ -605,7 +605,8 @@ class User {
       final queries = {
         'page': page.toString(),
         'user_id': userId.toString(),
-        'type':type
+        'type': type,
+        'country_code': AppLocalization.currentCountryCode,
       };
       var res = await Api().get(path: 'api/user/deals', queries: queries);
       if(res?.success ?? false){

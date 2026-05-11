@@ -17,6 +17,7 @@ class MysteryDeal {
     required this.priceHistory,
     required this.price,
     this.doingCount,
+    this.transactionsCount,
     this.tags,
     this.details,
     this.statusId,
@@ -68,6 +69,10 @@ class MysteryDeal {
   final String? details;
   final String mysteryId;
   final int? doingCount;
+  final int? transactionsCount;
+
+  bool get mysteryOwnerMustCloseNotUnpublish =>
+      (transactionsCount ?? 0) > 0 || (doingCount ?? 0) > 0;
 
   static MysteryDeal fromJson(Map<String, dynamic> json) {
     return MysteryDeal(
@@ -83,19 +88,19 @@ class MysteryDeal {
         cancelRecord: json['cancel_record'] == null
             ? null
             : List<Map<String, dynamic>>.from(
-                jsonDecode(json['cancel_record'])),
+            jsonDecode(json['cancel_record'])),
 
         owner: json['user'] == null ? null : Partner.fromJson(json),
         reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
             ? [
-                for (var review in json['reviews'] as List)
-                  Review.fromJson(review)
-              ]
+          for (var review in json['reviews'] as List)
+            Review.fromJson(review)
+        ]
             : [],
         createTime: toUtc(json['created_at']),
         updateTime: toUtc(json['updated_at']),
         remindedTime:
-            json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
+        json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
         minServiceDuration: json['min_service_duration'],
         maxParticipants: json['max_participants'],
         applicationsCount: json['applications_count'] ?? 0,
@@ -105,8 +110,8 @@ class MysteryDeal {
         thumbNames: json['thumb'] == null || (json['thumb'] as List).isEmpty
             ? []
             : (json['thumb'] as List)
-                .map((img) => img['name'].toString())
-                .toList(),
+            .map((img) => img['name'].toString())
+            .toList(),
         thumbUrls: (json['thumb'] == null || (json['thumb'] as List).isEmpty
             ? []
             : (json['thumb'] as List).map((img) => Uri.parse(img['url'].toString())).toList()),
@@ -117,6 +122,11 @@ class MysteryDeal {
         details: json['details'],
         mysteryId: json['mystery_id'],
         doingCount: json['doing_count'],
+        transactionsCount: json['transactions_count'] == null
+            ? null
+            : (json['transactions_count'] is int
+            ? json['transactions_count'] as int
+            : int.tryParse(json['transactions_count'].toString())),
         // 3. 获取图片名称列表 (PhotoFormField 回显必须)
         imageNames: json['images'] == null ? [] : (json['images'] as List).map((e) => e['name'].toString()).toList());
   }

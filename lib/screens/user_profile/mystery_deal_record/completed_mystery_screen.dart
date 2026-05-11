@@ -543,7 +543,11 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
                             ],
                           ),
                         ),
-                      MysteryOrderDetailCard(order: widget.order, isPublisher: widget.order.owner?.id == user.id),
+                      MysteryOrderDetailCard(
+                        order: widget.order,
+                        isPublisher: widget.order.owner?.id == user.id,
+                        showBackground: false,
+                      ),
                       if (_conversation != null)...[
                         const SizedBox(height: 10),
 

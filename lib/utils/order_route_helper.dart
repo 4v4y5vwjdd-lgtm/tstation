@@ -232,7 +232,7 @@ class OrderRouteHelper{
       if(!isOwner){
         return pushScreen(context, DoMysteryScreen(tabIndex: 1));
       }else{
-        return pushScreen(context, PostMysteryScreen(tabIndex: 1));
+        return pushScreen(context, PostMysteryScreen(tabIndex: 2));
       }
     }
     return null;

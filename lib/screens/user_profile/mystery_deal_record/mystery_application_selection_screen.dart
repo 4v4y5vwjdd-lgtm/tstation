@@ -156,6 +156,28 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
           const SizedBox(
             height: 10,
           ),
+          if (widget.deal.isMystery)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  L10n.of(context)!.mysterySelectPartnerPrivacyBanner,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: Colors.blue.shade900,
+                  ),
+                ),
+              ),
+            ),
           _buildSummaryBar(),
           Expanded(child: StreamProvider<NetworkStatus>(
             create: (context) => NetworkStatusService.instance.networkStream,
@@ -264,7 +286,12 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
   // 3. 统计汇总行
   Widget _buildSummaryBar() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        widget.deal.isMystery ? 4 : 10,
+        16,
+        10,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
