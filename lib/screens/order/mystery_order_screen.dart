@@ -245,7 +245,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       _minServiceController.text = widget.deal!.minServiceDuration.toString();
     }
     titleMinLen = widget.isMystery ? 10 : 5;
-    titleMaxLen = widget.isMystery ? 50 : 30;
+    titleMaxLen = widget.isMystery ? 100 : 30;
     photoNumber = widget.isMystery ? 3 : 3;
     super.initState();
   }
