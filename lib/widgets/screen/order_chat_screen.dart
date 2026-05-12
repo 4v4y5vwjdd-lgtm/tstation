@@ -2,20 +2,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_ui/flutter_chat_ui.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 
 import '../../enums/order_type.dart';
 import '../../l10n/l10n.dart';
-import '../../main.dart';
-import '../../models/chat_conversation.dart';
 import '../../models/order.dart';
 import '../../models/partner.dart';
 import '../../models/user.dart';
@@ -23,6 +18,7 @@ import '../../screens/authentication/authentication_screen.dart';
 import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_favorites_api.dart';
 import '../../screens/order/order_screen.dart';
+import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/mystery_deal_record/mystery_application_selection_screen.dart';
 import '../../services/api.dart';
 import '../../services/chat_status_service.dart';
@@ -113,9 +109,32 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(
-        widget.partner.username,
-        style: const TextStyle(fontSize: 18.0, color: Colors.white),
+      appBar: AppBar(title: InkWell(
+        onTap: () {
+          pushScreen(context, PartnerDetailsScreen(partner: widget.partner, isUser: false,));
+        },
+        borderRadius: BorderRadius.circular(8), // 加上点击水波纹的圆角
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 用户头像
+              CircleAvatar(
+                radius: 16.0,
+                backgroundImage: NetworkImage(widget.partner.avatar),
+              ),
+              const SizedBox(width: 10.0),
+              Flexible(
+                child: Text(
+                  widget.partner.username,
+                  style: const TextStyle(fontSize: 18.0, color: Colors.white),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
       centerTitle: true,
         actions: [

@@ -337,6 +337,7 @@ class User {
       if(userData['locale'] == null ||  locale != userData['locale']){
         updateLocale(locale);
       }
+
       getAcatarImage(userData).then((file)=>avatarImage = file);
       if (userData['interest'] == null) {
         interest = null;
