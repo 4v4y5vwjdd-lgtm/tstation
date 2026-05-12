@@ -1782,7 +1782,7 @@ class L10nEn extends L10n {
   String get updating => 'updating';
 
   @override
-  String get mysteryTitleTip => 'Self-introduction (10-50)';
+  String get mysteryTitleTip => 'Self-introduction (10-100)';
 
   @override
   String get serviceTitleTip => 'Please enter a title (5-30)';
@@ -2115,6 +2115,21 @@ class L10nEn extends L10n {
 
   @override
   String get playMystery => 'Play Mystery';
+
+  @override
+  String get mysteryDealCategory => 'Zone category';
+
+  @override
+  String get mysteryDealCategoryOptionalHint => 'Optional';
+
+  @override
+  String get mysteryDealCategoryRequired => 'Please select a zone category';
+
+  @override
+  String get searchDealCategoryFilter => 'Zone filter';
+
+  @override
+  String get allDealCategories => 'All';
 
   @override
   String get searchType => 'Search Type';

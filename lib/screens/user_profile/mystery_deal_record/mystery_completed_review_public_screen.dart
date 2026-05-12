@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../l10n/l10n.dart';
@@ -114,6 +113,7 @@ class _MysteryCompletedReviewPublicScreenState
                 padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 5.0),
@@ -202,45 +202,15 @@ class _MysteryCompletedReviewPublicScreenState
                     if (ratingTexts.isNotEmpty &&
                         (widget.review!.criteriaScores?.isNotEmpty ??
                             false))
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 175,
-                            margin: const EdgeInsets.only(bottom: 8),
-                            child: AlignedGridView.count(
-                              mainAxisSpacing: 8,
-                              shrinkWrap: true,
-                              crossAxisCount: 2,
-                              itemCount:
-                              widget.review!.criteriaScores!.length,
-                              itemBuilder: (context, index) => Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    index < ratingTexts.length
-                                        ? ratingTexts[index]
-                                        : '',
-                                    style: TextStyle(
-                                      color: AppColor.primary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    widget.review!.criteriaScores![index]
-                                        .toString(),
-                                    style: TextStyle(
-                                      color: AppColor.secondary,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: SizedBox(
+                          width: 175,
+                          child: _ReviewCriteriaScoreTable(
+                            labels: ratingTexts,
+                            scores: widget.review!.criteriaScores!,
                           ),
-                        ],
+                        ),
                       )
                     else
                       const SizedBox(height: 8),
@@ -291,6 +261,81 @@ class _MysteryCompletedReviewPublicScreenState
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ReviewCriteriaScoreTable extends StatelessWidget {
+  final List<String> labels;
+  final List<int> scores;
+
+  const _ReviewCriteriaScoreTable({
+    required this.labels,
+    required this.scores,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (scores.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < scores.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(bottom: i + 2 < scores.length ? 8 : 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _pairCell(i),
+                  ),
+                ),
+                if (i + 1 < scores.length)
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _pairCell(i + 1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _pairCell(int index) {
+    final label = index < labels.length ? labels[index] : '';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Flexible(
+          fit: FlexFit.loose,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: AppColor.primary,
+              fontSize: 14,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          scores[index].toString(),
+          style: TextStyle(
+            color: AppColor.secondary,
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
+        ),
+      ],
     );
   }
 }

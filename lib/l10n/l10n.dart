@@ -3471,7 +3471,7 @@ abstract class L10n {
   /// No description provided for @mysteryTitleTip.
   ///
   /// In en, this message translates to:
-  /// **'Self-introduction (10-50)'**
+  /// **'Self-introduction (10-100)'**
   String get mysteryTitleTip;
 
   /// No description provided for @serviceTitleTip.
@@ -4073,6 +4073,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Play Mystery'**
   String get playMystery;
+
+  /// No description provided for @mysteryDealCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone category'**
+  String get mysteryDealCategory;
+
+  /// No description provided for @mysteryDealCategoryOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get mysteryDealCategoryOptionalHint;
+
+  /// No description provided for @mysteryDealCategoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a zone category'**
+  String get mysteryDealCategoryRequired;
+
+  /// No description provided for @searchDealCategoryFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone filter'**
+  String get searchDealCategoryFilter;
+
+  /// No description provided for @allDealCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allDealCategories;
 
   /// No description provided for @searchType.
   ///
