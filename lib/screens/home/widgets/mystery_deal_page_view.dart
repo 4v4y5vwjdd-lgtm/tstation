@@ -5,11 +5,13 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
+import '../../../config/definition.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/mystery_grid_card.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import 'component/deal_grid.dart' show kHomeMasonryHorizontalPadding;
 
@@ -50,6 +52,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       // _orders.clear();
       _isFetching = false;
       _pageSize = 1;
+      Global.globalSeed = DateTime.now().millisecondsSinceEpoch;
     });
     await _fetchNewData();
     _refreshController.refreshCompleted(resetFooterState: true);

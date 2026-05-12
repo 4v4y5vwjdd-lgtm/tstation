@@ -214,6 +214,15 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
         // CancelledMysteryScreen()
         // 发单者取消任务
         break;
+      case 9:
+      case 13:
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const DealAppLayout(index: 0),
+        ),
+            (route) => false,
+      );
+        break;
     //未完成待回应
       case 10:
       case 12:

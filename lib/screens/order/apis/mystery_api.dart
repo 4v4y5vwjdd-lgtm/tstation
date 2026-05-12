@@ -156,7 +156,8 @@ class MysteryApi {
 
   static Future<PaginatedData<List<MysteryDeal>>?> getAllPublished({required int page}) async{
     final body = {
-      'page':page.toString()
+      'page':page.toString(),
+      'random_seed': Global.globalSeed.toString()
     };
     var res = await Api().get(path: _allPublishedPath, queries: body);
     if(res?.success ?? false){
