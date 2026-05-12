@@ -19,9 +19,11 @@ import 'package:logger/logger.dart';
 
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../models/zone_category.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../widgets/zone_category_select_chip.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -54,6 +56,8 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   bool _isImageLoading = true;
   bool _isSubmiting = false;
 
+  List<ZoneCategory> _zoneCategories = [];
+  int? _selectedCategoryId;
 
   int titleMinLen = 0;
   int titleMaxLen = 0;
@@ -127,15 +131,17 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-          title: _titleController.text,
-          price: double.tryParse(_priceController.text),
-          maxParticipants: int.tryParse(_limitController.text),
-          // 改为无限制,可空
-          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
-          isMystery: widget.isMystery,
-          images: await _getImagesBase64(),
-          details: _contentController.text,
-          tags: _selectedTags)
+        title: _titleController.text,
+        price: double.tryParse(_priceController.text),
+        maxParticipants: int.tryParse(_limitController.text),
+        // 改为无限制,可空
+        minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+        isMystery: widget.isMystery,
+        images: await _getImagesBase64(),
+        details: _contentController.text,
+        tags: _selectedTags,
+        categoryId: widget.isMystery ? null : _selectedCategoryId,
+      )
           .toJson()
         ..removeWhere((k, v) => v == null);
       if (widget.deal == null) {
@@ -179,15 +185,17 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
     final completer = Completer<int?>();
     try {
       final body = MysteryOrderRequest(
-          title: _titleController.text,
-          price: double.tryParse(_priceController.text),
-          maxParticipants: int.tryParse(_limitController.text),
-          // 改为无限制,可空
-          minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
-          isMystery: widget.isMystery,
-          images: await _getImagesBase64(),
-          details: _contentController.text,
-          tags: _selectedTags)
+        title: _titleController.text,
+        price: double.tryParse(_priceController.text),
+        maxParticipants: int.tryParse(_limitController.text),
+        // 改为无限制,可空
+        minServiceDuration: int.tryParse(_minServiceController.text) ?? 1,
+        isMystery: widget.isMystery,
+        images: await _getImagesBase64(),
+        details: _contentController.text,
+        tags: _selectedTags,
+        categoryId: widget.isMystery ? null : _selectedCategoryId,
+      )
           .toJson()
         ..removeWhere((k, v) => v == null);
       if(widget.deal == null){
@@ -245,8 +253,15 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
       _minServiceController.text = widget.deal!.minServiceDuration.toString();
     }
     titleMinLen = widget.isMystery ? 10 : 5;
-    titleMaxLen = widget.isMystery ? 50 : 30;
+    titleMaxLen = widget.isMystery ? 100 : 30;
     photoNumber = widget.isMystery ? 3 : 3;
+    _selectedCategoryId = widget.isMystery ? null : widget.deal?.categoryId;
+    if (!widget.isMystery) {
+      MysteryApi.listCategories().then((list) {
+        if (!mounted) return;
+        setState(() => _zoneCategories = list);
+      });
+    }
     super.initState();
   }
 
@@ -437,6 +452,46 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                 ],
                               ),
                               const SizedBox(height: 16),
+                              _buildLabel(L10n.of(context)!.publishDealZoneLabel),
+                              const SizedBox(height: 8),
+                              if (_zoneCategories.isEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 12),
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    ),
+                                  ),
+                                )
+                              else
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    ZoneCategorySelectChip(
+                                      label: L10n.of(context)!.haveNo,
+                                      selected: _selectedCategoryId == null,
+                                      onTap: () => setState(() => _selectedCategoryId = null),
+                                    ),
+                                    for (final c in _zoneCategories)
+                                      ZoneCategorySelectChip(
+                                        label: c.name,
+                                        selected: _selectedCategoryId == c.id,
+                                        onTap: () {
+                                          setState(() {
+                                            if (_selectedCategoryId == c.id) {
+                                              _selectedCategoryId = null;
+                                            } else {
+                                              _selectedCategoryId = c.id;
+                                            }
+                                          });
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              const SizedBox(height: 16),
                               TitledTextFormField(
                                 title: Text(
                                   '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
@@ -506,12 +561,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                               field: PhotoFormField(
                                 keyboardController: _keyboardController,
                                 thumbnails: (widget.deal?.thumbUrls.isNotEmpty ?? false) ? widget.deal?.thumbUrls : null,
-                                initialValues: widget.deal?.imageUrls != null
-                                    ? {
-                                  'imageUrls': widget.deal?.imageUrls,
-                                  'imageNames': widget.deal?.imageNames,
-                                }
-                                    : null,
+                                initialValues: _getInitialImages(),
                                 boxWidth: 120,
                                 boxHeight: 120,
                                 capacity: photoNumber,

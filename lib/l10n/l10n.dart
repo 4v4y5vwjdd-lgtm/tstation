@@ -4074,35 +4074,17 @@ abstract class L10n {
   /// **'Play Mystery'**
   String get playMystery;
 
-  /// No description provided for @mysteryDealCategory.
+  /// No description provided for @publishDealZoneLabel.
   ///
   /// In en, this message translates to:
-  /// **'Zone category'**
-  String get mysteryDealCategory;
-
-  /// No description provided for @mysteryDealCategoryOptionalHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional'**
-  String get mysteryDealCategoryOptionalHint;
-
-  /// No description provided for @mysteryDealCategoryRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select a zone category'**
-  String get mysteryDealCategoryRequired;
+  /// **'Zone'**
+  String get publishDealZoneLabel;
 
   /// No description provided for @searchDealCategoryFilter.
   ///
   /// In en, this message translates to:
   /// **'Zone filter'**
   String get searchDealCategoryFilter;
-
-  /// No description provided for @allDealCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get allDealCategories;
 
   /// No description provided for @searchType.
   ///

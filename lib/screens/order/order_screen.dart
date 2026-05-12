@@ -17,6 +17,7 @@ import '../../enums/verify_status.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
+import '../../models/zone_category.dart';
 import '../../models/order.dart';
 import '../../models/tag.dart';
 import '../../models/user.dart';
@@ -28,10 +29,12 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/validation.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
+import '../../widgets/zone_category_select_chip.dart';
 import '../user_profile/deal_record/application_selection/application_selection_screen.dart';
 import '../user_profile/deal_record/payment_process_detail_screen.dart';
 import '../user_profile/deal_record/post_deal_records_screen.dart';
 
+import 'apis/mystery_api.dart';
 import 'models/new_order.dart';
 import 'widgets/address_selection_button.dart';
 import 'widgets/form_fields/photo_form_field.dart';
@@ -59,6 +62,9 @@ class _OrderScreenState extends State<OrderScreen> {
   bool _isLoading = true;
   bool _notUpdated = false;
   bool _isSubmiting = false;
+  List<ZoneCategory> _zoneCategories = [];
+  int? _selectedCategoryId;
+
   final _keyboardController = KeyboardDetectionController();
   NewOrder _getOrder() {
     return NewOrder(
@@ -68,6 +74,7 @@ class _OrderScreenState extends State<OrderScreen> {
       images: _selectedImages,
       address: _selectedAddress,
       tags: _selectedTags,
+      categoryId: _selectedCategoryId,
     );
   }
 
@@ -78,6 +85,11 @@ class _OrderScreenState extends State<OrderScreen> {
     _contentController.text = widget.order?.details ?? '';
     _selectedAddress = widget.order?.address;
     _selectedTags = widget.order?.tags;
+    _selectedCategoryId = widget.order?.categoryId;
+    MysteryApi.listCategories().then((list) {
+      if (!mounted) return;
+      setState(() => _zoneCategories = list);
+    });
     super.initState();
   }
 
@@ -159,6 +171,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                     ),
+                    const SizedBox(height: 12),
                     TitledTextFormField(
                       title: Text(
                         L10n.of(context)!.price,
@@ -229,6 +242,52 @@ class _OrderScreenState extends State<OrderScreen> {
                         ],
                       ),
                     ),
+                    Text(
+                      L10n.of(context)!.publishDealZoneLabel,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColor.title,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (_zoneCategories.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Center(
+                          child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      )
+                    else
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ZoneCategorySelectChip(
+                            label: L10n.of(context)!.haveNo,
+                            selected: _selectedCategoryId == null,
+                            onTap: () => setState(() => _selectedCategoryId = null),
+                          ),
+                          for (final c in _zoneCategories)
+                            ZoneCategorySelectChip(
+                              label: c.name,
+                              selected: _selectedCategoryId == c.id,
+                              onTap: () {
+                                setState(() {
+                                  if (_selectedCategoryId == c.id) {
+                                    _selectedCategoryId = null;
+                                  } else {
+                                    _selectedCategoryId = c.id;
+                                  }
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                    const SizedBox(height: 12),
                     TitledTextFormField(
                       title: Text(
                         '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
