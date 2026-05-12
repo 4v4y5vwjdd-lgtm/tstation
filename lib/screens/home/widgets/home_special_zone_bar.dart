@@ -4,6 +4,7 @@ import '../../../enums/sorting_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/zone_category.dart';
 import '../../../models/search_query.dart';
+import '../../../styles/color.dart';
 import '../../search/enums/sorting_option.dart';
 import '../../search/search_result_screen.dart';
 import '../../search/search_screen.dart';
@@ -94,6 +95,7 @@ class _HomeSpecialZoneBarState extends State<HomeSpecialZoneBar> {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final itemWidth = (width - 32) / 4;
+    final topThree = _categories.take(3).toList();
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -122,7 +124,7 @@ class _HomeSpecialZoneBarState extends State<HomeSpecialZoneBar> {
                   onTap: () => _openMysterySearch(context),
                 ),
               ),
-              for (final c in _categories.take(3))
+              for (final c in topThree)
                 SizedBox(
                   width: itemWidth,
                   child: _ZoneItem(
@@ -171,6 +173,10 @@ class _ZoneItem extends StatelessWidget {
               decoration: BoxDecoration(
                 color: circleColor,
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColor.secondary,
+                  width: 1,
+                ),
               ),
               alignment: Alignment.center,
               child: imageAsset != null
