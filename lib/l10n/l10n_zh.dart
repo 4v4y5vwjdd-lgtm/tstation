@@ -1763,7 +1763,7 @@ class L10nZh extends L10n {
   String get updating => '立即更新';
 
   @override
-  String get mysteryTitleTip => '自我介绍(10-50)';
+  String get mysteryTitleTip => '自我介绍(10-100)';
 
   @override
   String get serviceTitleTip => '请输入标题(5-30)';
@@ -2096,6 +2096,21 @@ class L10nZh extends L10n {
 
   @override
   String get playMystery => '玩盲盒';
+
+  @override
+  String get mysteryDealCategory => '专区分类';
+
+  @override
+  String get mysteryDealCategoryOptionalHint => '选填';
+
+  @override
+  String get mysteryDealCategoryRequired => '请选择专区分类';
+
+  @override
+  String get searchDealCategoryFilter => '专区筛选';
+
+  @override
+  String get allDealCategories => '全部';
 
   @override
   String get searchType => '搜寻类型';
@@ -4817,7 +4832,7 @@ class L10nZhHk extends L10nZh {
   String get updating => '立即更新';
 
   @override
-  String get mysteryTitleTip => '自我介紹(10-50)';
+  String get mysteryTitleTip => '自我介紹(10-100)';
 
   @override
   String get serviceTitleTip => '請輸入標題(5-30)';
@@ -5150,6 +5165,21 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get playMystery => '玩盲盒';
+
+  @override
+  String get mysteryDealCategory => '專區分類';
+
+  @override
+  String get mysteryDealCategoryOptionalHint => '選填';
+
+  @override
+  String get mysteryDealCategoryRequired => '請選擇專區分類';
+
+  @override
+  String get searchDealCategoryFilter => '專區篩選';
+
+  @override
+  String get allDealCategories => '全部';
 
   @override
   String get searchType => '搜尋類型';

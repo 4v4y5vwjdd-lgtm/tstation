@@ -27,7 +27,8 @@ class LayoutBox extends StatelessWidget {
     return Container(
       decoration: roundedBoxWithShadow,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null)
