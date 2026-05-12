@@ -8,7 +8,6 @@ import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
 import '../../models/address.dart';
-import '../../models/zone_category.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/tag.dart';
@@ -19,11 +18,9 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
-import '../../widgets/zone_category_select_chip.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
 import '../../widgets/toggle_formfield.dart';
-import '../order/apis/mystery_api.dart';
 import '../order/widgets/titled_form_field.dart';
 
 import 'enums/sorting_option.dart';
@@ -41,10 +38,6 @@ class SearchScreen extends StatefulWidget {
   final dynamic keyword;
   final Map<SortingOption, SortingOrder>? sortingOptions;
   final SearchType? type;
-
-  /// 打开搜索页时预选的专区（`categories.id`），与 [SearchQuery.dealCategoryId] 一致。
-  final int? initialDealCategoryId;
-
   const SearchScreen(
       {super.key,
         this.tags,
@@ -52,8 +45,7 @@ class SearchScreen extends StatefulWidget {
         this.radius,
         this.keyword,
         this.sortingOptions,
-        this.type,
-        this.initialDealCategoryId});
+        this.type});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -95,8 +87,6 @@ class _SearchScreenState extends State<SearchScreen> {
   late SearchQuery _query;
   int? _publisherTitleId;
   RangeValues _publisherAgeRange = const RangeValues(0, 100);
-  List<ZoneCategory> _zoneCategories = [];
-  int? _dealCategoryFilter;
 
   bool get _isDefaultPublisherAgeRange =>
       _publisherAgeRange.start.round() == 0 &&
@@ -120,17 +110,10 @@ class _SearchScreenState extends State<SearchScreen> {
       });
     });
     _query = SearchQuery(
-      radius: widget.radius ?? 0,
-      sortingOptions: widget.sortingOptions != null
-          ? Map<SortingOption, SortingOrder>.from(widget.sortingOptions!)
-          : Map.fromIterable(SortingOption.values,
+      radius: 0,
+      sortingOptions: Map.fromIterable(SortingOption.values,
           value: (e) => SortingOrder.none),
     );
-    _dealCategoryFilter = widget.initialDealCategoryId;
-    MysteryApi.listCategories().then((list) {
-      if (!mounted) return;
-      setState(() => _zoneCategories = list);
-    });
     super.initState();
   }
 
@@ -258,45 +241,6 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                       SizedBox(height: _blockGap),
-                      if (_selectedType == SearchType.deal ||
-                          _selectedType == SearchType.service) ...[
-                        _buildSectionTitle(
-                            L10n.of(context)!.searchDealCategoryFilter),
-                        SizedBox(height: _labelGap),
-                        if (_zoneCategories.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: Center(
-                              child: SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            ),
-                          )
-                        else
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final c in _zoneCategories)
-                                ZoneCategorySelectChip(
-                                  label: c.name,
-                                  selected: _dealCategoryFilter == c.id,
-                                  onTap: () {
-                                    setState(() {
-                                      if (_dealCategoryFilter == c.id) {
-                                        _dealCategoryFilter = null;
-                                      } else {
-                                        _dealCategoryFilter = c.id;
-                                      }
-                                    });
-                                  },
-                                ),
-                            ],
-                          ),
-                        SizedBox(height: _blockGap),
-                      ],
                       if (!(_selectedType == SearchType.mystery)) ...[
                         TitledTextFormField.nopad(
                           spacing: _labelGap,
@@ -472,11 +416,6 @@ class _SearchScreenState extends State<SearchScreen> {
                                   ? null
                                   : _publisherAgeRange,
                             ),
-                            dealCategoryId: Optional(
-                              (_selectedType == SearchType.deal || _selectedType == SearchType.service)
-                                  ? _dealCategoryFilter
-                                  : null,
-                            ),
                           );
 
                           return SearchResultScreen(
@@ -533,10 +472,6 @@ class _SearchScreenState extends State<SearchScreen> {
           if (isSelected) return;
           setState(() {
             _selectedType = type;
-
-            if (type == SearchType.mystery) {
-              _dealCategoryFilter = null;
-            }
 
             // 如果切换到了不支持“距离”的类型（服务或盲盒）
             if (_selectedType != SearchType.deal) {

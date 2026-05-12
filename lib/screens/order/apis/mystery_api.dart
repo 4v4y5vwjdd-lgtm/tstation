@@ -10,7 +10,6 @@ import '../../../enums/mystery_deal_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_count_model.dart';
 import '../../../models/mystery_deal.dart';
-import '../../../models/zone_category.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
@@ -39,23 +38,6 @@ class MysteryApi {
   static const _reportMysteryPath = '/api/report/mystery';
   static const _searchPath = '$_basePath/mysteryDeals';
   static const _allCountsPath = '$_basePath/all-status-count';
-  static const _categoriesPath = '$_basePath/categories';
-
-  static Future<List<ZoneCategory>> listCategories() async {
-    try {
-      final res = await Api().get(path: _categoriesPath);
-      if (res?.success ?? false) {
-        final raw = res!.data!['categories'];
-        if (raw is! List) return [];
-        return [
-          for (final e in raw)
-            ZoneCategory.fromJson(Map<String, dynamic>.from(e as Map)),
-        ];
-      }
-    } catch (_) {}
-    return [];
-  }
-
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
@@ -199,9 +181,8 @@ class MysteryApi {
     final res = await Api().get(path: _hasMysteryPath);
     if (res?.success ?? false) {
       // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
-      final data = res!.data;
-      if (data == null || data['mysteryDeal'] == null) return null;
-      return MysteryDeal.fromJson(data['mysteryDeal']);
+      if(res!.data!['mysteryDeal'] == null) return null;
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }
     return null;
   }

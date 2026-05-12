@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
@@ -31,12 +32,15 @@ import '../../utils/action_guard_mixin.dart';
 import '../../utils/deal.dart';
 import '../../utils/dialog.dart';
 import '../../utils/location.dart';
+import '../../utils/misc.dart';
 import '../../utils/network.dart';
 import '../../utils/package.dart';
 import '../../utils/toast.dart';
+import '../../widgets/colored_corner.dart';
 import '../../widgets/mystery_grid_card.dart';
 import '../../widgets/network_aware.dart';
 import '../../widgets/screen/view_mystery_screen.dart';
+import '../authentication/authentication_screen.dart';
 import '../home/widgets/component/deal_grid.dart';
 import '../home/widgets/component/deal_list.dart';
 import '../../widgets/screen/view_order_screen.dart';
@@ -113,24 +117,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
     }
   }
 
-  /// 无 [SearchResultScreen.onFilter] 时，「筛选」打开 [SearchScreen]（避免仅 pop 回到首页）。
-  void _openDefaultSearchFilter() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => SearchScreen(
-          tags: _query.tags,
-          radius: _query.radius,
-          keyword: _query.keyword,
-          sortingOptions: _query.sortingOptions != null
-              ? Map<SortingOption, SortingOrder>.from(_query.sortingOptions!)
-              : null,
-          type: _currentType,
-          initialDealCategoryId: _query.dealCategoryId,
-        ),
-      ),
-    );
-  }
-
   int _filterCount() {
     var count = 0;
     if (_query.keyword != null && _query.keyword!.isNotEmpty) count += 1;
@@ -140,7 +126,6 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
     if (_query.tags != null && _query.tags!.isNotEmpty) count += 1;
     if (_query.publisherTitleId != null) count += 1;
     if (_query.publisherAgeRange != null) count += 1;
-    if (_query.dealCategoryId != null) count += 1;
     return count;
   }
 
@@ -556,14 +541,9 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                           EdgeInsets.zero,
                         ),
                       ),
-                      onPressed: widget.onFilter != null
-                          ? () {
-                        widget.onFilter!.call(_currentType);
-                        GetIt.instance
-                            .get<Logger>()
-                            .i('onFilter $_currentType');
-                      }
-                          : _openDefaultSearchFilter,
+                      onPressed:  widget.onFilter != null
+                          ? (){widget.onFilter!.call(_currentType); GetIt.instance.get<Logger>().i('onFilter $_currentType');}
+                          : (){Navigator.of(context).pop();},
                       child: Text(
                         '${L10n.of(context)!.filter} ${_filterCount()}',
                         style: const TextStyle(

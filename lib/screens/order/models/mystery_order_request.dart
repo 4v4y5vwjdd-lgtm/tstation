@@ -15,7 +15,6 @@ class MysteryOrderRequest{
     this.isMystery = false,
     this.tags,
     this.details,
-    this.categoryId,
   });
   final String title;
   final double? price;
@@ -25,11 +24,10 @@ class MysteryOrderRequest{
   final bool isMystery;
   final List<Tag>? tags;
   final String? details;
-  final int? categoryId;
 
   /// 转换为api发送时的json格式
   Map<String, dynamic> toJson(){
-    final m = <String, dynamic>{
+    return {
       'title': title,
       'price': price,
       'max_participants': maxParticipants,
@@ -39,10 +37,6 @@ class MysteryOrderRequest{
       'tags': tags?.map((e) => e.text).toList(),
       'details': details,
     };
-    if (!isMystery) {
-      m['category_id'] = categoryId;
-    }
-    return m;
   }
   @override
   String toString() {

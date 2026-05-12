@@ -2098,10 +2098,19 @@ class L10nZh extends L10n {
   String get playMystery => '玩盲盒';
 
   @override
-  String get publishDealZoneLabel => '专区';
+  String get mysteryDealCategory => '专区分类';
+
+  @override
+  String get mysteryDealCategoryOptionalHint => '选填';
+
+  @override
+  String get mysteryDealCategoryRequired => '请选择专区分类';
 
   @override
   String get searchDealCategoryFilter => '专区筛选';
+
+  @override
+  String get allDealCategories => '全部';
 
   @override
   String get searchType => '搜寻类型';
@@ -5158,10 +5167,19 @@ class L10nZhHk extends L10nZh {
   String get playMystery => '玩盲盒';
 
   @override
-  String get publishDealZoneLabel => '專區';
+  String get mysteryDealCategory => '專區分類';
+
+  @override
+  String get mysteryDealCategoryOptionalHint => '選填';
+
+  @override
+  String get mysteryDealCategoryRequired => '請選擇專區分類';
 
   @override
   String get searchDealCategoryFilter => '專區篩選';
+
+  @override
+  String get allDealCategories => '全部';
 
   @override
   String get searchType => '搜尋類型';

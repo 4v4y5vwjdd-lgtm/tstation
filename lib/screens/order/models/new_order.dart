@@ -15,7 +15,6 @@ class NewOrder {
     this.images,
     this.address,
     this.tags,
-    this.categoryId,
   });
 
   final String? title;
@@ -24,7 +23,6 @@ class NewOrder {
   final List<File>? images;
   final Address? address;
   final List<Tag>? tags;
-  final int? categoryId;
 
   NewOrder copyWith({
     String? title,
@@ -33,7 +31,6 @@ class NewOrder {
     List<File>? images,
     List<Tag>? tags,
     Optional<Address>? address,
-    int? categoryId,
   }) {
     return NewOrder(
       title: title ?? this.title,
@@ -42,7 +39,6 @@ class NewOrder {
       images: images ?? this.images,
       tags: tags ?? this.tags,
       address: address == null ? this.address : address.value,
-      categoryId: categoryId ?? this.categoryId,
     );
   }
 
@@ -55,7 +51,6 @@ class NewOrder {
       'images': images?.map((e) => base64Encode((e.readAsBytesSync()))).toList(),
       'address': address?.toJson(),
       'country_code': AppLocalization.currentCountryCode,
-      'category_id': categoryId,
     };
   }
 

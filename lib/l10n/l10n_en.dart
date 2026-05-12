@@ -2117,10 +2117,19 @@ class L10nEn extends L10n {
   String get playMystery => 'Play Mystery';
 
   @override
-  String get publishDealZoneLabel => 'Zone';
+  String get mysteryDealCategory => 'Zone category';
+
+  @override
+  String get mysteryDealCategoryOptionalHint => 'Optional';
+
+  @override
+  String get mysteryDealCategoryRequired => 'Please select a zone category';
 
   @override
   String get searchDealCategoryFilter => 'Zone filter';
+
+  @override
+  String get allDealCategories => 'All';
 
   @override
   String get searchType => 'Search Type';

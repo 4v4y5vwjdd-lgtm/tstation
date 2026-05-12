@@ -25,8 +25,6 @@ class SearchQuery {
   final int? publisherTitleId;
   /// 发单人年龄区间（周岁）；`null` 表示不按年龄筛选。
   final RangeValues? publisherAgeRange;
-  /// 被动卖单 / 非盲盒专区的 `categories.id`；`null` 表示不按专区筛选。
-  final int? dealCategoryId;
 
   SearchQuery({
     this.sortingOptions,
@@ -39,7 +37,6 @@ class SearchQuery {
     this.address,
     this.publisherTitleId,
     this.publisherAgeRange,
-    this.dealCategoryId,
   });
 
   Map<String, String?> toQuery() {
@@ -60,7 +57,6 @@ class SearchQuery {
       'publisher_title_id': publisherTitleId?.toString(),
       'publisher_age_min': publisherAgeRange?.start.round().toString(),
       'publisher_age_max': publisherAgeRange?.end.round().toString(),
-      'category_id': dealCategoryId?.toString(),
     }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE' || value == 'null');
   }
 
@@ -76,7 +72,6 @@ class SearchQuery {
     Optional<Map<String, dynamic>>? address,
     Optional<int?>? publisherTitleId,
     Optional<RangeValues?>? publisherAgeRange,
-    Optional<int?>? dealCategoryId,
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
@@ -89,7 +84,6 @@ class SearchQuery {
       address: address == null ? this.address : address.value,
       publisherTitleId: publisherTitleId == null ? this.publisherTitleId : publisherTitleId.value,
       publisherAgeRange: publisherAgeRange == null ? this.publisherAgeRange : publisherAgeRange.value,
-      dealCategoryId: dealCategoryId == null ? this.dealCategoryId : dealCategoryId.value,
     );
   }
 }
