@@ -1073,7 +1073,7 @@
   "verifyOther": "雙方身份核對",
   "verifySuccess": "身份核對成功",
   "cancelTimeExhausted": "取消次數已用完",
-  "meetingTimeLock": "約定前{timeStr}鎖定，不可修改或取消。",
+  "meetingTimeLock": "預約時間{timeStr}前，不可更改或取消",
   "confirmOrderStatus": "訂單狀態確認",
   "confirmOrderStatusTip": "您已取消見面預約。請問您是否已經完成了本次訂單？",
   "cantCompletedOrder": "未完成訂單",
@@ -1087,7 +1087,7 @@
   "meetupAutoRestoreTip": "約定時間滿{timeStr}，對方未到場，按鈕自動恢復。",
   "durationMinutes": "{count}分鐘",
   "durationHours": "{count}小時",
-  "lockTimeWarningTitle": "{timeStr}內嘅預約已被鎖定，無法修改或取消，需要密碼確認。",
+  "lockTimeWarningTitle": "距離預約時間不足{timeStr}，將無法修改或取消，需輸入密碼確認。",
   "distributing": "發放中",
   "qualifiedMissionProgress": "{completed}/{requiredCount} 筆買賣時間訂單 · 本週期剩餘 {remaining}",
   "@qualifiedMissionProgress": {

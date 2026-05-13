@@ -2888,7 +2888,7 @@ class L10nZh extends L10n {
 
   @override
   String meetingTimeLock(Object timeStr) {
-    return '约定前$timeStr锁定，不可修改或取消。';
+    return '预约时间$timeStr前，不可更改或取消';
   }
 
   @override
@@ -2938,7 +2938,7 @@ class L10nZh extends L10n {
 
   @override
   String lockTimeWarningTitle(Object timeStr) {
-    return '$timeStr内嘅预约已被锁定，无法修改或取消，需要密码确认。';
+    return '距离预约时间不足$timeStr，将无法修改或取消，需输入密码确认。';
   }
 
   @override
@@ -5957,7 +5957,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String meetingTimeLock(Object timeStr) {
-    return '約定前$timeStr鎖定，不可修改或取消。';
+    return '預約時間$timeStr前，不可更改或取消';
   }
 
   @override
@@ -6007,7 +6007,7 @@ class L10nZhHk extends L10nZh {
 
   @override
   String lockTimeWarningTitle(Object timeStr) {
-    return '$timeStr內嘅預約已被鎖定，無法修改或取消，需要密碼確認。';
+    return '距離預約時間不足$timeStr，將無法修改或取消，需輸入密碼確認。';
   }
 
   @override
