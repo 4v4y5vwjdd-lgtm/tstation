@@ -92,7 +92,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-</dict>
+
 <!-- ================= 加入以下部分 ================= -->
     <key>LSApplicationQueriesSchemes</key>
     <array>
@@ -107,4 +107,5 @@
          <!-- payme -->
         <string>payme</string>
     </array>
+    </dict>
 </plist>
