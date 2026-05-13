@@ -27,6 +27,7 @@ import '../search/search_screen.dart';
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
 import 'widgets/home_announcement_bar.dart';
+import 'widgets/home_special_zone_bar.dart';
 import 'widgets/mystery_deal_page_view.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -36,8 +37,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin{
-
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   /// 預設顯示「賣自己時間」分頁（index 1）；index 0 為「買別人時間」。
   late final TabController _tabController =
   TabController(length: 2, vsync: this, initialIndex: 1);
@@ -46,6 +46,72 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  static const double _marketTabBarHeight = 44;
+
+  /// [app_settings] 鍵 `home_special_zone_bar_visible`：1/true=顯示首頁專區橫條，0/false=隱藏；未下發時預設顯示。
+  bool get _showHomeSpecialZoneBar {
+    final raw = Global.settings['home_special_zone_bar_visible'];
+    if (raw == null) return false;
+    final s = raw.toString().trim().toLowerCase();
+    if (s == '0' || s == 'false') {
+      return false;
+    }
+    if (s == '1' || s == 'true') {
+      return true;
+    }
+    return false;
+  }
+
+  Widget _buildMarketTabBarLine(BuildContext context) {
+    return Theme(
+      data: ThemeData(
+        textTheme: GoogleFonts.getTextTheme(
+          Global.settings['google_font_family'],
+        ).merge(
+          const TextTheme(
+            bodySmall: TextStyle(letterSpacing: -0.3),
+            bodyMedium: TextStyle(letterSpacing: -0.3),
+            bodyLarge: TextStyle(letterSpacing: -0.3),
+          ),
+        ),
+      ),
+      child: TabBar(
+        dividerColor: AppColor.paragraph.withOpacity(0.2),
+        tabAlignment: TabAlignment.fill,
+        indicatorSize: TabBarIndicatorSize.tab,
+        labelPadding: EdgeInsets.zero,
+        controller: _tabController,
+        indicatorColor: AppColor.secondary,
+        labelColor: AppColor.secondary,
+        unselectedLabelColor: AppColor.paragraph,
+        labelStyle: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+        ),
+        tabs: [
+          Tab(
+            child: Text(
+              L10n.of(context)!.marketTabBuyTime,
+              softWrap: false,
+              overflow: TextOverflow.fade,
+            ),
+          ),
+          Tab(
+            child: Text(
+              L10n.of(context)!.marketTabAcceptTime,
+              softWrap: false,
+              overflow: TextOverflow.fade,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -81,9 +147,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       'assets/images/btn/search.png',
                       height: 15,
                     ),
-                    const SizedBox(
-                      width: 3,
-                    ),
+                    const SizedBox(width: 3),
                     Text(
                       L10n.of(context)!.search,
                       style: TextStyle(
@@ -143,9 +207,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       'assets/images/btn/cat.png',
                       height: 15,
                     ),
-                    const SizedBox(
-                      width: 3,
-                    ),
+                    const SizedBox(width: 3),
                     Text(
                       L10n.of(context)!.category,
                       style: TextStyle(
@@ -176,9 +238,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       'assets/images/btn/area.png',
                       height: 15,
                     ),
-                    const SizedBox(
-                      width: 3,
-                    ),
+                    const SizedBox(width: 3),
                     Text(
                       L10n.of(context)!.area,
                       style: TextStyle(
@@ -195,143 +255,42 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         HomeAnnouncementBar(
           translation: Global.settings['home_announcement'] as Translation?,
         ),
-
-        /// Deals display
-        // 包含了tab
+        Material(
+          color: Colors.white,
+          elevation: 1,
+          shadowColor: Colors.black26,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_showHomeSpecialZoneBar) const HomeSpecialZoneBar(),
+              SizedBox(
+                height: _marketTabBarHeight,
+                width: double.infinity,
+                child: _buildMarketTabBarLine(context),
+              ),
+            ],
+          ),
+        ),
         Expanded(
           child: ScrollConfiguration(
-              behavior: DisableScrollGlow(),
-              child: Column(
-                children: [
-                  Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.18),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: Theme(
-                      data: ThemeData(
-                        textTheme: GoogleFonts.getTextTheme(
-                            Global.settings['google_font_family'])
-                            .merge(
-                          const TextTheme(
-                            bodySmall: TextStyle(letterSpacing: -0.3),
-                            bodyMedium: TextStyle(letterSpacing: -0.3),
-                            bodyLarge: TextStyle(letterSpacing: -0.3),
-                          ),
-                        ),
-                      ),
-                      child: TabBar(
-                        dividerColor: AppColor.paragraph.withOpacity(0.2),
-                        tabAlignment: TabAlignment.fill,
-                        indicatorSize: TabBarIndicatorSize.tab,
-                        labelPadding: EdgeInsets.zero,
-                        controller: _tabController,
-                        indicatorColor: AppColor.secondary,
-                        labelColor: AppColor.secondary,
-                        unselectedLabelColor: AppColor.paragraph,
-                        labelStyle: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        unselectedLabelStyle: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
-                        tabs: [
-                          Tab(
-                            child: Text(
-                              L10n.of(context)!.marketTabBuyTime,
-                              softWrap: false,
-                              overflow: TextOverflow.fade,
-                            ),
-                          ),
-                          Tab(
-                            child: Text(
-                              L10n.of(context)!.marketTabAcceptTime,
-                              softWrap: false,
-                              overflow: TextOverflow.fade,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: StreamProvider<NetworkStatus>(
-                      create: (context) =>
-                      NetworkStatusService.instance.networkStream,
-                      initialData: NetworkStatus.online,
-                      child: NetworkAware(
-                        /*action: () {
-                                  // Call initState again -> refresh the page to fetch the data again when connected
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const DealAppLayout(index: 0),
-                                    ),
-                                    (route) => false,
-                                  );
-                                },*/
-                        onlineChild: TabBarView(
-                            controller: _tabController,
-                            physics: const BouncingScrollPhysics(),
-                            children: const [
-                              // 玩盲盒页面
-                              MysteryDealPageView(),
-                              DealGridView(),
-
-                            ]),
-                        offlineChild: Container(),
-                      ),
-                    ),
-                  )
-                ],
-              )),
-        ),
-        // 不包含tab
-        /*Expanded(
-          child: ScrollConfiguration(
-              behavior: DisableScrollGlow(),
-              child: StreamProvider<NetworkStatus>(
-                create: (context) =>
-                NetworkStatusService.instance.networkStream,
-                initialData: NetworkStatus.online,
-                child: NetworkAware(
-                  action: () {
-                    // Call initState again -> refresh the page to fetch the data again when connected
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) =>
-                        const DealAppLayout(index: 0),
-                      ),
-                          (route) => false,
-                    );
-                  },
-                  onlineChild: TabBarView(
-                      controller: _tabController,
-                      physics: const BouncingScrollPhysics(),
-                      children: const [
-                        // 接任务页面
-                        DealGridView(),
-                        // 玩盲盒页面
-                        MysteryDealPageView(),
-
-
-                      ]),
-                  offlineChild: Container(),
+            behavior: DisableScrollGlow(),
+            child: StreamProvider<NetworkStatus>(
+              create: (context) => NetworkStatusService.instance.networkStream,
+              initialData: NetworkStatus.online,
+              child: NetworkAware(
+                onlineChild: TabBarView(
+                  controller: _tabController,
+                  physics: const BouncingScrollPhysics(),
+                  children: const [
+                    MysteryDealPageView(),
+                    DealGridView(),
+                  ],
                 ),
-              )),
-        ),*/
+                offlineChild: Container(),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

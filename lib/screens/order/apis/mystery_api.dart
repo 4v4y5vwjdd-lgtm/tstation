@@ -10,6 +10,7 @@ import '../../../enums/mystery_deal_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_count_model.dart';
 import '../../../models/mystery_deal.dart';
+import '../../../models/zone_category.dart';
 import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
@@ -38,6 +39,25 @@ class MysteryApi {
   static const _reportMysteryPath = '/api/report/mystery';
   static const _searchPath = '$_basePath/mysteryDeals';
   static const _allCountsPath = '$_basePath/all-status-count';
+  static const _categoriesPath = '$_basePath/categories';
+
+  static Future<List<ZoneCategory>> listCategories() async {
+    try {
+      final res = await Api().get(path: _categoriesPath);
+      if (res?.success ?? false) {
+        final raw = res!.data!['categories'];
+        if (raw is! List) return [];
+        return [
+          for (final e in raw)
+            if (e is Map &&
+                ((Map<String, dynamic>.from(e)['active'] as num?)?.toInt() ?? 1) != 0)
+              ZoneCategory.fromJson(Map<String, dynamic>.from(e)),
+        ];
+      }
+    } catch (_) {}
+    return [];
+  }
+
   /// *
   /// 发布盲盒任务
   /// post mystery boxes Deal
