@@ -10,6 +10,7 @@ import 'package:photo_view/photo_view.dart';
 import '../../../../config/definition.dart';
 import '../../../../enums/page_component.dart';
 import '../../../../enums/supported_locale.dart';
+import '../../../../enums/verify_status.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
@@ -29,6 +30,7 @@ import '../../../../utils/payment/paypal_strategy.dart';
 import '../../../../utils/payment/union_strategy.dart';
 import '../../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../../utils/payment_handler.dart';
+import '../../../../utils/toast.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../widgets/deal_record.dart';
 import '../payment_process_detail_screen.dart';
@@ -731,10 +733,23 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                           return;
                         }
                         Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                        if(newOrder?.statusId == 14 && newOrder?.acceptStatusId == 21){
+                        if(newOrder == null) {
                           if(!context.mounted)return;
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.retry);
+                          return;
+                        }
+
+                        if(!context.mounted)return;
+                        if(newOrder.statusId == 14 && newOrder.acceptStatusId == 21){
                           genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
                           return;
+                        }
+                        if(newOrder.verify == VerifyStatus.warning || newOrder.verify == VerifyStatus.declined){
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.acceptFailed);
+                          return;
+                        }
+                        if(newOrder.acceptStatusId != 20) {
+                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.orderUpdatedTip);
                         }
                         final Map<String, dynamic> registerData = {
                           'price': widget.order.price,
@@ -753,52 +768,20 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
                               parent: widget.partner,
                               payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
-                                await Order.acceptDeal(
-                                  dealId: widget.order.id,
-                                  applicantId: widget.partner.id,
-                                  paymentMethod: _selectedPaymentMethod!.id,
-                                ).then((success) async {
-                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                                  if (success) {
-                                    if (context.mounted) {
-                                      _goToPostDealRecordsAfterPaymentSuccess();
-                                    }
-                                  } else {
-                                    if (!context.mounted) return;
-                                    Navigator.of(context).pop();
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                                      ),
-                                    );
-                                  }
-                                });
+                                if (context.mounted) {
+                                  AppToast.success(L10n.of(context)!.paymentSuccess);
+                                  _goToPostDealRecordsAfterPaymentSuccess();
+                                }
                               });
                         }else if(_selectedPaymentMethod!.id == 1){
                           PaymentHandler.handleDealOrder1(context, order: widget.order,
                               parent: widget.partner,
                               payment: _selectedPaymentMethod!,
                               onSuccess: ()async{
-                                await Order.acceptDeal(
-                                  dealId: widget.order.id,
-                                  applicantId: widget.partner.id,
-                                  paymentMethod: _selectedPaymentMethod!.id,
-                                ).then((success) async {
-                                  Order? newOrder = await Order.getDealById(context: context, ids: widget.order.id);
-                                  if (success) {
-                                    if (context.mounted) {
-                                      _goToPostDealRecordsAfterPaymentSuccess();
-                                    }
-                                  } else {
-                                    if (!context.mounted) return;
-                                    Navigator.of(context).pop();
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                        builder: (context) => ApplicationSelectionScreen(order: newOrder ?? widget.order),
-                                      ),
-                                    );
-                                  }
-                                });
+                                if (context.mounted) {
+                                  AppToast.success(L10n.of(context)!.paymentSuccess);
+                                  _goToPostDealRecordsAfterPaymentSuccess();
+                                }
                               });
                         }else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
                           // union

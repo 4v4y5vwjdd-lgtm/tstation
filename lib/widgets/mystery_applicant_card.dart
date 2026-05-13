@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../enums/service_type.dart';
 import '../l10n/l10n.dart';
@@ -12,176 +13,207 @@ class MysteryApplicantCard extends StatelessWidget{
   final MysteryApplicant applicant;
   final bool isMystery;
   final VoidCallback? onTap;
+  final VoidFutureCallBack? onContact;
   final List<Widget>? actions;
 
   const MysteryApplicantCard({
     super.key,
     required this.applicant,
     this.onTap,
+    this.onContact,
     this.actions,
     this.isMystery = false,
   });
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 8, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 8, offset: const Offset(0, 2)),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.person, size: 20, color: AppColor.primary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                applicant.partner.username,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            _buildScoreItem(L10n.of(context)!.good, countEstimate(applicant.partner.scores?['accept']['good'])),
+                            const SizedBox(width: 12),
+                            _buildScoreItem(L10n.of(context)!.mid, countEstimate(applicant.partner.scores?['accept']['mid'])),
+                            const SizedBox(width: 12),
+                            _buildScoreItem(L10n.of(context)!.bad, countEstimate(applicant.partner.scores?['accept']['bad'])),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        children: [
-                          Icon(Icons.person, size: 20, color: AppColor.primary),
-                          const SizedBox(width: 8),
-                          Expanded(
+                      Text(
+                        timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
+                        style: TextStyle(color: AppColor.paragraph, fontSize: 11),
+                      ),
+                      if (!isMystery) ...[
+                        const SizedBox(height: 4),
+                        Row(children: [
+                          FilledButton(
+                            onPressed: onContact,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColor.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
                             child: Text(
-                              applicant.partner.username,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              L10n.of(context)!.contact,
+                              style:  TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4,),
+                          FilledButton(
+                            onPressed: onTap,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColor.error,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            child: Text(
+                              L10n.of(context)!.details,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],)
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+              if (isMystery) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      child: _buildDataVerticalItem(
+                        L10n.of(context)!.price,
+                        formatPrice2(price: applicant.order.price),
+                        color: AppColor.secondary,
+                        fontSize: 16,
+                      ),
+                    ),
+                    if (actions != null &&
+                        (actions!.length > 1)) ...[
+                      const SizedBox(height: 4),
+
+                      SizedBox(
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+
+                            if (isMystery) ...actions!,
+                          ],
+                        ),
+                      ),
+                    ]
+                  ],
+                ),
+              ],
+              if(!isMystery)...[
+                const Divider(height: 22),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          _buildDataVerticalItem(L10n.of(context)!.servicePeoples, L10n.of(context)!.personUnit(applicant.order.applicantCount)),
+                          const SizedBox(width: 10),
+                          _buildDataVerticalItem(L10n.of(context)!.serviceDuration, L10n.of(context)!.hourUnit(applicant.order.applicantTime)),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: _buildDataVerticalItem(
+                              L10n.of(context)!.serviceForm,
+                              ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          _buildScoreItem(L10n.of(context)!.good, countEstimate(applicant.partner.scores?['accept']['good'])),
-                          const SizedBox(width: 12),
-                          _buildScoreItem(L10n.of(context)!.mid, countEstimate(applicant.partner.scores?['accept']['mid'])),
-                          const SizedBox(width: 12),
-                          _buildScoreItem(L10n.of(context)!.bad, countEstimate(applicant.partner.scores?['accept']['bad'])),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      timeAgoDisplay(DateTime.fromMillisecondsSinceEpoch(applicant.partner.applyTimestamp! * 1000)),
-                      style: TextStyle(color: AppColor.paragraph, fontSize: 11),
                     ),
-                    if (!isMystery) ...[
-                      const SizedBox(height: 4),
-                      FilledButton(
-                        onPressed: onTap,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColor.error,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                        child: Text(
-                          L10n.of(context)!.details,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-            if (isMystery) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: _buildDataVerticalItem(
+                    const SizedBox(width: 8),
+                    _buildDataVerticalItem(
                       L10n.of(context)!.price,
                       formatPrice2(price: applicant.order.price),
                       color: AppColor.secondary,
                       fontSize: 16,
                     ),
-                  ),
-                  if (actions != null && actions!.isNotEmpty) actions!.first,
-                ],
-              ),
-            ],
-            if(!isMystery)...[
-              const Divider(height: 22),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        _buildDataVerticalItem(L10n.of(context)!.servicePeoples, L10n.of(context)!.personUnit(applicant.order.applicantCount)),
-                        const SizedBox(width: 10),
-                        _buildDataVerticalItem(L10n.of(context)!.serviceDuration, L10n.of(context)!.hourUnit(applicant.order.applicantTime)),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: _buildDataVerticalItem(
-                            L10n.of(context)!.serviceForm,
-                            ServiceType.fromId(applicant.order.serviceType).getLocalizedLabel(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildDataVerticalItem(
-                    L10n.of(context)!.price,
-                    formatPrice2(price: applicant.order.price),
-                    color: AppColor.secondary,
-                    fontSize: 16,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 3),
-              if (applicant.order.applicantContent != null)
-                _buildLongTextItem(L10n.of(context)!.content, applicant.order.applicantContent!),
-              if (applicant.order.applicantRequire != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: _buildLongTextItem(L10n.of(context)!.require, applicant.order.applicantRequire!),
+                  ],
                 ),
-            ],
-            const SizedBox(height: 16),
-            if (actions != null &&
-                (!isMystery || actions!.length > 1)) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 0,
-                    children: [
-                      if (!isMystery) ...actions!,
-                      if (isMystery) ...actions!.skip(1),
-                    ],
+                const SizedBox(height: 3),
+                if (applicant.order.applicantContent != null)
+                  _buildLongTextItem(L10n.of(context)!.content, applicant.order.applicantContent!),
+                if (applicant.order.applicantRequire != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: _buildLongTextItem(L10n.of(context)!.require, applicant.order.applicantRequire!),
                   ),
-                ],
-              )
-            ]
-          ],
+              ],
+              const SizedBox(height: 16),
+
+            ],
+          ),
         ),
       ),
     );

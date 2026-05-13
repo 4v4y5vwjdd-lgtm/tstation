@@ -5903,6 +5903,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Paid'**
   String get paid;
+
+  /// No description provided for @acceptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction cannot be accepted for any application because it has not been reviewed'**
+  String get acceptFailed;
+
+  /// No description provided for @cannotWechat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cant open Wechat'**
+  String get cannotWechat;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -532,7 +532,13 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
       }
     } else {
       // 已验证
-      rightBtnText =widget.isApplicant ?  L10n.of(context)!.done : doerFinish ? L10n.of(context)!.remindConfirm:L10n.of(context)!.completedOrder;
+
+      if(_meetingSchedule?.confirmAt != null){
+        leftBtnText = L10n.of(context)!.notComplete;
+        leftBtnAction = _onNotComplete;
+      }
+
+      rightBtnText = widget.isApplicant ?  L10n.of(context)!.done : doerFinish ? L10n.of(context)!.remindConfirm:L10n.of(context)!.completedOrder;
 
       if (widget.isApplicant) {
         rightBtnAction = ()async => _onFinish();
@@ -576,7 +582,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           ),
           child: Row(
             children: [
-              if((widget.isApplicant ||!doerFinish) && _meetingSchedule?.confirmAt == null)...[
+              if((widget.isApplicant || !doerFinish))...[
                 Expanded(
                   flex: 2,
                   child: CustomDealButton(

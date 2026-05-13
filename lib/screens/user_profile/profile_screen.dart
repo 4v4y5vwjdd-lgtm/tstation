@@ -137,6 +137,27 @@ class UserProfileScreenState extends State<UserProfileScreen>
     return null;
   }
 
+  Future<void> refreshOnTabSwitch()async{
+    final int latestTab = await User.getLeastTab();
+
+    if (mounted) {
+      setState(() {
+        _currentPage = latestTab;
+        _pageController.animateToPage(
+          latestTab,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+        );
+        _tabController.animateTo(
+          _currentPage,
+          duration: const Duration(
+            milliseconds: 200,
+          ),
+        );
+      });
+    }
+  }
+
   @override
   void didPopNext() {
     fetchData();

@@ -3102,4 +3102,10 @@ class L10nEn extends L10n {
 
   @override
   String get paid => 'Paid';
+
+  @override
+  String get acceptFailed => 'This transaction cannot be accepted for any application because it has not been reviewed';
+
+  @override
+  String get cannotWechat => 'Cant open Wechat';
 }

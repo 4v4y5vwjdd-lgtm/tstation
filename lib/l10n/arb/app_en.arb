@@ -1217,5 +1217,7 @@
   "toViewSelfie": "To View Selfie",
   "withdrawNo": "Withdraw No",
   "orderContent": "Order content",
-  "paid": "Paid"
+  "paid": "Paid",
+  "acceptFailed": "This transaction cannot be accepted for any application because it has not been reviewed",
+  "cannotWechat": "Cant open Wechat"
 }
