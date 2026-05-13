@@ -50,6 +50,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   static const double _marketTabBarHeight = 44;
 
+  /// [app_settings] 鍵 `home_special_zone_bar_visible`：1/true=顯示首頁專區橫條，0/false=隱藏；未下發時預設顯示。
+  bool get _showHomeSpecialZoneBar {
+    final raw = Global.settings['home_special_zone_bar_visible'];
+    if (raw == null) return false;
+    final s = raw.toString().trim().toLowerCase();
+    if (s == '0' || s == 'false') {
+      return false;
+    }
+    if (s == '1' || s == 'true') {
+      return true;
+    }
+    return false;
+  }
+
   Widget _buildMarketTabBarLine(BuildContext context) {
     return Theme(
       data: ThemeData(
@@ -247,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const HomeSpecialZoneBar(),
+              if (_showHomeSpecialZoneBar) const HomeSpecialZoneBar(),
               SizedBox(
                 height: _marketTabBarHeight,
                 width: double.infinity,

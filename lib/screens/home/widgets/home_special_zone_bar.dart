@@ -3,14 +3,17 @@ import 'package:flutter/material.dart';
 import '../../../enums/sorting_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/zone_category.dart';
+import '../../../utils/zone_category_material_icon.dart';
 import '../../../models/search_query.dart';
 import '../../../styles/color.dart';
 import '../../search/enums/sorting_option.dart';
 import '../../search/search_result_screen.dart';
-import '../../search/search_screen.dart';
+import '../../search/search_screen.dart' show SearchType;
 import '../../order/apis/mystery_api.dart';
 
-/// 首页通告下方的专区栏：玩盲盒 + 数据库中的三个专区，整体居中；整栏白底。
+/// 首页通告下方的专区栏：玩盲盒 + 数据库中 `active=1` 的专区，横向滑动；整栏白底。
+///
+/// 專區圖標：後端 `icon_image`（assets 或 URL）優先，否則 `material_symbol` → [zoneCategoryMaterialSymbolIcon]。
 class HomeSpecialZoneBar extends StatefulWidget {
   const HomeSpecialZoneBar({super.key});
 
@@ -21,11 +24,6 @@ class HomeSpecialZoneBar extends StatefulWidget {
 class _HomeSpecialZoneBarState extends State<HomeSpecialZoneBar> {
   List<ZoneCategory> _categories = [];
 
-  static const _circleBg = Color(0xFFFFF7F9);
-
-  static const _assetZoneSort1 = 'assets/images/diversity_3.png';
-  static const _assetZoneSort2 = 'assets/images/interests.png';
-  static const _assetZoneSort3 = 'assets/images/cleaning_services.png';
   static const _assetPlayMystery = 'assets/images/help_center.png';
 
   @override
@@ -77,25 +75,58 @@ class _HomeSpecialZoneBarState extends State<HomeSpecialZoneBar> {
     );
   }
 
-  /// [sort_order] 为 1/2/3 时用对应本地图；否则为 `null`，圆圈内不显示图片（仅占位）。
-  String? _assetPathForCategory(ZoneCategory c) {
-    switch (c.sortOrder) {
-      case 1:
-        return _assetZoneSort1;
-      case 2:
-        return _assetZoneSort2;
-      case 3:
-        return _assetZoneSort3;
-      default:
-        return null;
+  /// 專區：有 `icon_image` 用圖（與 `material_symbol` 無需同名）；否則用 Material Symbol。
+  Widget _categoryGlyph(ZoneCategory c) {
+    const size = 32.0;
+    final path = c.iconImage;
+    if (path != null && path.isNotEmpty) {
+      if (path.startsWith('http://') || path.startsWith('https://')) {
+        return Image.network(
+          path,
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => Icon(
+            zoneCategoryMaterialSymbolIcon(c.materialSymbol),
+            size: 30,
+            color: Colors.white,
+          ),
+        );
+      }
+      return Image.asset(
+        path,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Icon(
+          zoneCategoryMaterialSymbolIcon(c.materialSymbol),
+          size: 30,
+          color: Colors.white,
+        ),
+      );
     }
+    return Icon(
+      zoneCategoryMaterialSymbolIcon(c.materialSymbol),
+      size: 30,
+      color: Colors.white,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final itemWidth = (width - 32) / 4;
-    final topThree = _categories.take(3).toList();
+    const itemWidth = 76.0;
+    final mysteryRaster = Image.asset(
+      _assetPlayMystery,
+      width: 32,
+      height: 32,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => Icon(
+        zoneCategoryMaterialSymbolIcon('help'),
+        size: 30,
+        color: Colors.white,
+      ),
+    );
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -110,32 +141,30 @@ class _HomeSpecialZoneBarState extends State<HomeSpecialZoneBar> {
       ),
       child: SizedBox(
         width: double.infinity,
-        child: Padding(
+        height: 92,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+          children: [
+            SizedBox(
+              width: itemWidth,
+              child: _ZoneItem(
+                label: L10n.of(context)!.playMystery,
+                icon: mysteryRaster,
+                onTap: () => _openMysterySearch(context),
+              ),
+            ),
+            for (final c in _categories)
               SizedBox(
                 width: itemWidth,
                 child: _ZoneItem(
-                  label: L10n.of(context)!.playMystery,
-                  imageAsset: _assetPlayMystery,
-                  circleColor: _circleBg,
-                  onTap: () => _openMysterySearch(context),
+                  label: c.name,
+                  icon: _categoryGlyph(c),
+                  onTap: () => _openCategoryHub(context, c),
                 ),
               ),
-              for (final c in topThree)
-                SizedBox(
-                  width: itemWidth,
-                  child: _ZoneItem(
-                    label: c.name,
-                    imageAsset: _assetPathForCategory(c),
-                    circleColor: _circleBg,
-                    onTap: () => _openCategoryHub(context, c),
-                  ),
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -145,20 +174,26 @@ class _HomeSpecialZoneBarState extends State<HomeSpecialZoneBar> {
 class _ZoneItem extends StatelessWidget {
   const _ZoneItem({
     required this.label,
-    this.imageAsset,
-    required this.circleColor,
+    required this.icon,
     required this.onTap,
   });
 
-  static const _slot = SizedBox(width: 28, height: 28);
-
   final String label;
-  final String? imageAsset;
-  final Color circleColor;
+  final Widget icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final Widget display = icon is Icon
+        ? icon
+        : ColorFiltered(
+      colorFilter: const ColorFilter.mode(
+        Colors.white,
+        BlendMode.srcIn,
+      ),
+      child: icon,
+    );
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -171,7 +206,7 @@ class _ZoneItem extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: circleColor,
+                color: AppColor.secondary,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: AppColor.secondary,
@@ -179,15 +214,7 @@ class _ZoneItem extends StatelessWidget {
                 ),
               ),
               alignment: Alignment.center,
-              child: imageAsset != null
-                  ? Image.asset(
-                imageAsset!,
-                width: 28,
-                height: 28,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => _slot,
-              )
-                  : _slot,
+              child: display,
             ),
             const SizedBox(height: 4),
             Text(
@@ -196,7 +223,7 @@ class _ZoneItem extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 13,
                 height: 1.2,
                 color: Colors.black87,
                 fontWeight: FontWeight.w600,

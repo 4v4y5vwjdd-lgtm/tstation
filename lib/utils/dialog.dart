@@ -2283,15 +2283,29 @@ void mysteryDisputeDialog({
                     } else {
                       final payment = await MysteryPayment.fetchPaymentDetails(
                           orderId: newOrder.id);
-                      if (context.mounted) {
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => CancelMysteryScreen(
-                            order: newOrder,
-                            isOwner: isOwner,
-                            partner: partner,
-                            payment: payment,
+                      if (!context.mounted) return;
+                      void openCancelMysteryScreen() {
+                        if (!context.mounted) return;
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => CancelMysteryScreen(
+                              order: newOrder,
+                              isOwner: isOwner,
+                              partner: partner,
+                              payment: payment,
+                            ),
                           ),
-                        ));
+                        );
+                      }
+                      // 卖方：订单页「提出取消」弹窗点确定后，先登录密码再进入取消理由页
+                      if (isOwner) {
+                        showPaymentVerifyDialog(
+                          context: context,
+                          title: L10n.of(context)!.proposeCancelDeal,
+                          onVerified: (_) => openCancelMysteryScreen(),
+                        );
+                      } else {
+                        openCancelMysteryScreen();
                       }
                     }
                   }

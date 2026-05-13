@@ -49,7 +49,9 @@ class MysteryApi {
         if (raw is! List) return [];
         return [
           for (final e in raw)
-            ZoneCategory.fromJson(Map<String, dynamic>.from(e as Map)),
+            if (e is Map &&
+                ((Map<String, dynamic>.from(e)['active'] as num?)?.toInt() ?? 1) != 0)
+              ZoneCategory.fromJson(Map<String, dynamic>.from(e)),
         ];
       }
     } catch (_) {}
