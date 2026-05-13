@@ -174,7 +174,8 @@ class MysteryApi {
 
   static Future<PaginatedData<List<MysteryDeal>>?> getAllPublished({required int page}) async{
     final body = {
-      'page':page.toString()
+      'page':page.toString(),
+      'random_seed': Global.globalSeed.toString()
     };
     var res = await Api().get(path: _allPublishedPath, queries: body);
     if(res?.success ?? false){
@@ -199,9 +200,8 @@ class MysteryApi {
     final res = await Api().get(path: _hasMysteryPath);
     if (res?.success ?? false) {
       // GetIt.instance.get<Logger>().d(res!.data!['mysteryDeal']);
-      final data = res!.data;
-      if (data == null || data['mysteryDeal'] == null) return null;
-      return MysteryDeal.fromJson(data['mysteryDeal']);
+      if(res!.data!['mysteryDeal'] == null) return null;
+      return MysteryDeal.fromJson(res!.data!['mysteryDeal']);
     }
     return null;
   }

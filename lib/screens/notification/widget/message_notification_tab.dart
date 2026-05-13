@@ -16,6 +16,7 @@ import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import 'notification_layout.dart';
 
 class MessageNotificationTab extends StatefulWidget{
@@ -166,6 +167,7 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
                   title: deal.title,
                   time: timeAgoDisplay(conversation.last_time!),
                   unread: unread > 0,
+                  subtitle: conversation.last_message,
                   imageUrl: hasImage ? (deal.thumbUrls.isEmpty
                       ? deal.imageUrls[0].toString()
                       : deal.thumbUrls[0].toString()) : null,

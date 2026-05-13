@@ -66,6 +66,7 @@ class DealPriceLimits {
 class Global {
   /// Static variables
   static Map<dynamic, dynamic> settings = {};
+  static int globalSeed = DateTime.now().millisecondsSinceEpoch;
 
   /// Temp variables
   static int? lastIndex;
