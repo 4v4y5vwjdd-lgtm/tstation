@@ -312,22 +312,22 @@ class User {
           jq == 1 || jq == true || jq == '1' || jq?.toString() == '1';
       userType = int.tryParse(userData['user_type']?.toString() ?? '');
       try{
-        // if(!kIsWeb){
-        //   final currentDeviceToken = await PushNotificationService.fetchUserToken();
-        //   if(currentDeviceToken == null){
-        //     _logger.d('FCM Token 获取失败');
-        //   }
-        //   if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
-        //     final  res = await Api().post(
-        //         path: '/api/user/fcm-token',
-        //         payload: {'fcm_token': currentDeviceToken}
-        //     );
-        //
-        //     if (res?.success ?? false) {
-        //       fcm_token = currentDeviceToken;
-        //     }
-        //   }
-        // }
+        if(!kIsWeb){
+          final currentDeviceToken = await PushNotificationService.fetchUserToken();
+          if(currentDeviceToken == null){
+            _logger.d('FCM Token 获取失败');
+          }
+          if (currentDeviceToken != null && currentDeviceToken !=  fcm_token) {
+            final  res = await Api().post(
+                path: '/api/user/fcm-token',
+                payload: {'fcm_token': currentDeviceToken}
+            );
+
+            if (res?.success ?? false) {
+              fcm_token = currentDeviceToken;
+            }
+          }
+        }
       }catch(e, s){
         _logger.e(e, stackTrace: s);
       }
