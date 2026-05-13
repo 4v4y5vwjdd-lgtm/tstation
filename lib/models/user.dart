@@ -814,6 +814,18 @@ class User {
       return false;
     }
   }
+  
+  static Future<int> getLeastTab()async{
+    Map<String, String?> queries = {
+      'country_code': AppLocalization.currentCountryCode,
+    };
+    final res = await Api().get(path: '/api/user/least/tab', queries: queries);
+    if(res?.success ?? false){
+      _logger.d(res!.data!['debug_category']);
+      return res!.data!['least_tab'];
+    }
+    return 1;
+  }
 
 
   @override

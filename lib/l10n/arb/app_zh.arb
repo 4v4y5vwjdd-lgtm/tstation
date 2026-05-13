@@ -1159,5 +1159,7 @@
   "toViewSelfie": "去看近照",
   "withdrawNo": "提现编号",
   "orderContent": "订单内容",
-  "paid": "已支付"
+  "paid": "已支付",
+  "acceptFailed": "此交易因未經審核而不能接受任何申請",
+  "cannotWechat": "無法打開微信"
 }

@@ -3062,6 +3062,12 @@ class L10nZh extends L10n {
 
   @override
   String get paid => '已支付';
+
+  @override
+  String get acceptFailed => '此交易因未經審核而不能接受任何申請';
+
+  @override
+  String get cannotWechat => '無法打開微信';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6122,4 +6128,10 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get paid => '已支付';
+
+  @override
+  String get acceptFailed => '此交易因未经审核而不能接受任何申请';
+
+  @override
+  String get cannotWechat => '无法打开微信';
 }

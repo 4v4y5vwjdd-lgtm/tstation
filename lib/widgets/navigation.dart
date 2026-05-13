@@ -826,6 +826,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
 
       if (index == 4) {
         _profileKey.currentState?.fetchData();
+        _profileKey.currentState?.refreshOnTabSwitch();
       }
       if (mounted) setState(() {});
     }

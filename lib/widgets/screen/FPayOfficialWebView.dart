@@ -9,8 +9,10 @@ import 'package:url_launcher/url_launcher_string.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../config/definition.dart';
+import '../../l10n/l10n.dart';
 import '../../screens/authentication/authentication_screen.dart';
 import '../../utils/payment/payment_context.dart';
+import '../../utils/toast.dart';
 
 class FPayOfficialWebView extends StatefulWidget {
   final String? htmlContent;
@@ -71,8 +73,7 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                   getIt.get<Logger>().d('无法打开链接,$url');
                 }
               } catch (e) {
-                getIt.get<Logger>().d('无法打开链接,$url');
-                print(e);
+                getIt.get<Logger>().e(e);
               }
               return NavigationDecision.prevent;
             }
@@ -84,6 +85,9 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
                 if (await canLaunchUrl(uri)) {
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
                 }else{
+                  if(mounted) {
+                    AppToast.alert(L10n.of(context)!.cannotWechat);
+                  }
                   getIt.get<Logger>().d('无法打开链接,$url');
                 }
               } catch (e) {

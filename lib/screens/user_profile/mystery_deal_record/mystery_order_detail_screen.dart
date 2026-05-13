@@ -325,7 +325,8 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                                 ? l10n.buyerInformationShort
                                 : l10n.sellerInformationShort;
                           }
-                          return OutlinedButton(
+                          final List<Widget> buttons = [
+                          OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size.fromHeight(48),
                               padding: const EdgeInsets.symmetric(
@@ -351,90 +352,38 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
                             ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (widget.order.orderStatus ==
-                        MysteryOrderStatus.pending.id) ...[
-                      Expanded(
-                        child: CustomDealButton(
-                          text: L10n.of(context)!.proposeCancelDeal,
-                          onPressed: _onProposeCancelPendingPayment,
-                          color: const Color(0xff555555),
-                          isOutlined: false,
-                          fontSize: 14,
-                          height: 48,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    /*SmallIconTextButton(
-                    onTap: () => ShareUtil.shareService(context, deal: widget.deal),
-                    text: L10n.of(context)!.share,
-                    child: Icon(
-                      Icons.share,
-                      color: AppColor.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  if (widget.isFavorite != null) ...[
-                    SmallIconTextButton(
-                      onTap: () async {
-                        if (_user.isLoggedIn) {
-                          if (_isFavorite) {
-                            await MysteryFavoritesApi.removeFavorites(mysteryId: widget.deal.id);
-                          } else {
-                            await MysteryFavoritesApi.favorites(mysteryId: widget.deal.id);
-                          }
-                          setState(() {
-                            _isFavorite = !_isFavorite;
-                          });
-                        } else {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(builder: (context) => const AuthenticationScreen()),
-                          );
-                        }
-                      },
-                      text: _isFavorite
-                          ? L10n.of(context)!.favorited
-                          : L10n.of(context)!.favorite,
-                      child: Icon(
-                        _isFavorite ? Icons.bookmark : Icons.bookmark_add_outlined,
-                        color: AppColor.primary,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                  ],*/
-
-                    // --- 右侧：可扩展的操作按钮组（平均分配剩余空间）---
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-
-                          final actionWidgets = widget.actions ?? [];
-                          final buttonCount = actionWidgets.length;
-
-                          if (buttonCount == 0) return const SizedBox();
-
-
-
-                          const spacing = 8.0;
-                          final totalSpacing = spacing * (buttonCount - 1);
-                          final availableWidth = constraints.maxWidth - totalSpacing;
-                          final buttonWidth = availableWidth / buttonCount;
+                          ),
+                            if (widget.order.orderStatus ==
+                                MysteryOrderStatus.pending.id) ...[
+                              Expanded(
+                                child: CustomDealButton(
+                                  text: L10n.of(context)!.proposeCancelDeal,
+                                  onPressed: _onProposeCancelPendingPayment,
+                                  color: const Color(0xff555555),
+                                  isOutlined: false,
+                                  fontSize: 14,
+                                  height: 48,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            ...?widget.actions
+                          ];
 
                           return Row(
-                            children: List.generate(buttonCount, (index) {
-                              final button = actionWidgets[index];
-                              return SizedBox(
-                                width: buttonWidth,
-                                child: button,
-                              );
-                            }).separatedBy(() => const SizedBox(width: spacing)),
+                            children: buttons
+                                .map(
+                                  (button) => Expanded(
+                                child: SizedBox(
+                                  height: 48,
+                                  child: button,
+                                ),
+                              ),
+                            )
+                                .toList()
+                                .separatedBy(
+                                  () => const SizedBox(width: 8),
+                            ),
                           );
                         },
                       ),
