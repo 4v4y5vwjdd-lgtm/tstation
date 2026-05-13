@@ -519,6 +519,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
 
       }
     }catch(e){
+      getIt.get<Logger>().e(e);
       if(mounted)AppToast.alert(L10n.of(context)!.unknownError);
     }
   }

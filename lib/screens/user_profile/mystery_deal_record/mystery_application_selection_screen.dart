@@ -424,7 +424,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
-            type: OrderType.deal,
+            type: OrderType.mystery,
             dealId: widget.deal.id,
             partner: partner,
             isOwner: true,

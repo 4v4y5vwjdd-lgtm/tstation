@@ -116,14 +116,16 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
       }
       _response = response;
       if (_response != null) _orders[status]!.addAll(_response!.data);
-      setState(() {
-        _page.update(
-          status,
-              (value) => ++value,
-          ifAbsent: () => 1,
-        );
-        _isFetching[status] = false;
-      });
+     if(mounted){
+       setState(() {
+         _page.update(
+           status,
+               (value) => ++value,
+           ifAbsent: () => 1,
+         );
+         _isFetching[status] = false;
+       });
+     }
       if (!_response!.hasNextPage()) {
         _refreshController[status]!.loadNoData();
       } else {
