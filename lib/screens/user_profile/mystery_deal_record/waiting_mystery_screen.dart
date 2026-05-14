@@ -221,22 +221,27 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
       ),
     );
     if(_meetingSchedule?.confirmAt != null && widget.isApplicant && status != MysteryOrderStatus.confirm){
-      buttons.add(PopupMenuItem(
-        value: 4,
-        onTap: _onNotComplete,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Text(
-              L10n.of(context)!.notComplete,
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 13,
-              ),
-            ),
-          ],
+      buttons.addAll([
+        const PopupMenuDivider(
+          height: 0,
         ),
-      ),);
+        PopupMenuItem(
+          value: 4,
+          onTap: _onNotComplete,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                L10n.of(context)!.notComplete,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ]);
     }
     return buttons;
   }
