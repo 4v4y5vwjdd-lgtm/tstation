@@ -86,15 +86,16 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
           style: const TextStyle(fontSize: 18.0, color: Colors.white),
         ),
         centerTitle: true,
-        actions: [
-          if (_conversation != null)
-            IconButton(
-              icon: const Icon(Icons.chat_bubble_outline),
-              onPressed: () async{
-                await openChat(context);
-              },
-            )
-        ],
+        // 隱藏：訂單詳情內進入聊天
+        // actions: [
+        //   if (_conversation != null)
+        //     IconButton(
+        //       icon: const Icon(Icons.chat_bubble_outline),
+        //       onPressed: () async{
+        //         await openChat(context);
+        //       },
+        //     )
+        // ],
       ),
       body: ScrollConfiguration(
         behavior: DisableScrollGlow(),
@@ -498,28 +499,29 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
                     ],
                   ),
                 ),
-                if (_conversation != null)...[
-                  const SizedBox(height: 10),
-
-                  Padding(padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: SizedBox(
-                      height: 50,
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.chat_bubble_outline),
-                        label: Text(L10n.of(context)!.chatHistory),
-                        onPressed: ()async=> await openChat(context),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColor.primary,   // 背景色
-                          foregroundColor: Colors.white,       // 文字和图标颜色
-                          side: BorderSide.none,               // 去掉边框
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                      ),
-                    ),),
-                ]
+                // 隱藏：底部「聊天記錄」
+                // if (_conversation != null)...[
+                //   const SizedBox(height: 10),
+                //
+                //   Padding(padding: EdgeInsets.symmetric(horizontal: 20),
+                //     child: SizedBox(
+                //       height: 50,
+                //       width: double.infinity,
+                //       child: OutlinedButton.icon(
+                //         icon: const Icon(Icons.chat_bubble_outline),
+                //         label: Text(L10n.of(context)!.chatHistory),
+                //         onPressed: ()async=> await openChat(context),
+                //         style: OutlinedButton.styleFrom(
+                //           backgroundColor: AppColor.primary,   // 背景色
+                //           foregroundColor: Colors.white,       // 文字和图标颜色
+                //           side: BorderSide.none,               // 去掉边框
+                //           shape: RoundedRectangleBorder(
+                //             borderRadius: BorderRadius.circular(8),
+                //           ),
+                //         ),
+                //       ),
+                //     ),),
+                // ]
               ],
             ),
           ),

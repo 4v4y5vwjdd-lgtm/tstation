@@ -215,8 +215,9 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       context.loaderOverlay.show();
-      await _onLoading();
+      await _onRefresh();
     });
   }
 

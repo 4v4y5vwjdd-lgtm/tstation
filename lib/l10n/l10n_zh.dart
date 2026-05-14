@@ -420,6 +420,12 @@ class L10nZh extends L10n {
   String get marketTabBuyTime => '买别人时间';
 
   @override
+  String get searchScreenOrderTypeBuy => '买时间';
+
+  @override
+  String get searchScreenOrderTypeSell => '卖时间';
+
+  @override
   String get personalInformation => '个人资料';
 
   @override
@@ -765,6 +771,9 @@ class L10nZh extends L10n {
 
   @override
   String get noResult => '没有结果';
+
+  @override
+  String get searchResultEmptyTryOtherTypes => '当前筛选条件暂无结果,可尝试切换其他类别';
 
   @override
   String get pressAgainToQuit => '再按一次退出';
@@ -3494,6 +3503,12 @@ class L10nZhHk extends L10nZh {
   String get marketTabBuyTime => '買別人時間';
 
   @override
+  String get searchScreenOrderTypeBuy => '買時間';
+
+  @override
+  String get searchScreenOrderTypeSell => '賣時間';
+
+  @override
   String get personalInformation => '個人資料';
 
   @override
@@ -3839,6 +3854,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get noResult => '沒有結果';
+
+  @override
+  String get searchResultEmptyTryOtherTypes => '當前篩選條件暫無結果，可嘗試切換其他類別';
 
   @override
   String get pressAgainToQuit => '再按一次退出';

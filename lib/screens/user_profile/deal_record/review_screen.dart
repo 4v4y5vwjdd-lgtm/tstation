@@ -87,16 +87,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   @override
   void initState() {
+    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       context.loaderOverlay.show();
-      List criteria = [];
-
-      if (widget.isOwner) {
-        criteria = Review.criteriaNames!['do']!;
-      } else {
-        criteria = Review.criteriaNames!['post']!;
-      }
-      for (var c in criteria) {
+      final criteria = widget.isOwner
+          ? Review.criteriaNames!['do']!
+          : Review.criteriaNames!['post']!;
+      for (final c in criteria) {
         ratingTexts.add(
           Translation.fromFieldName('name', c).get(AppLocalization.currentLocale!),
         );
@@ -104,7 +102,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
       if (mounted) setState(() {});
       if (mounted) context.loaderOverlay.hide();
     });
-    super.initState();
   }
 
   @override
