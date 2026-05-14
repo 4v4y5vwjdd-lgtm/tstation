@@ -7,6 +7,8 @@ class TitledRangeSlider extends StatefulWidget {
   const TitledRangeSlider(
       this.range, {
         super.key,
+        /// 滑块初始选中区间；为 null 时与 [range] 相同（兼容旧用法）。
+        this.selectedValues,
         this.division,
         this.title,
         this.textDisplay = true,
@@ -18,6 +20,7 @@ class TitledRangeSlider extends StatefulWidget {
       });
 
   final RangeValues range;
+  final RangeValues? selectedValues;
   final int? division;
   final String? title;
   final bool textDisplay;
@@ -44,7 +47,18 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
 
   @override
   void initState() {
-    _priceRange = widget.range;
+    final maxBound = widget.range.end;
+    final minBound = widget.sliderMin;
+    var start = widget.selectedValues?.start ?? widget.range.start;
+    var end = widget.selectedValues?.end ?? widget.range.end;
+    start = start.clamp(minBound, maxBound);
+    end = end.clamp(minBound, maxBound);
+    if (start > end) {
+      final t = start;
+      start = end;
+      end = t;
+    }
+    _priceRange = RangeValues(start, end);
     super.initState();
   }
 

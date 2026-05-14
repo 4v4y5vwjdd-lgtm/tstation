@@ -906,6 +906,18 @@ abstract class L10n {
   /// **'Buy others\' time'**
   String get marketTabBuyTime;
 
+  /// No description provided for @searchScreenOrderTypeBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy time'**
+  String get searchScreenOrderTypeBuy;
+
+  /// No description provided for @searchScreenOrderTypeSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell time'**
+  String get searchScreenOrderTypeSell;
+
   /// No description provided for @personalInformation.
   ///
   /// In en, this message translates to:
@@ -1559,6 +1571,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No Matching Result'**
   String get noResult;
+
+  /// No description provided for @searchResultEmptyTryOtherTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this category. Try another type below.'**
+  String get searchResultEmptyTryOtherTypes;
 
   /// No description provided for @pressAgainToQuit.
   ///

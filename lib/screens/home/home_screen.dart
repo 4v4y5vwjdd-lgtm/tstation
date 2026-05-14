@@ -87,12 +87,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         labelColor: AppColor.secondary,
         unselectedLabelColor: AppColor.paragraph,
         labelStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
         ),
         unselectedLabelStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
         ),
         tabs: [
           Tab(

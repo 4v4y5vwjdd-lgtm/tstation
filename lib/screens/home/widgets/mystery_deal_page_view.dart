@@ -55,6 +55,7 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       Global.globalSeed = DateTime.now().millisecondsSinceEpoch;
     });
     await _fetchNewData();
+    if (!mounted) return;
     _refreshController.refreshCompleted(resetFooterState: true);
   }
   Future<void> _fetchNewData() async {
@@ -78,8 +79,10 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
       });
     } catch (e, s) {
       _logger.e(e.toString());
-      _refreshController.refreshFailed();
-      setState(() => _isFetching = false);
+      if (mounted) {
+        _refreshController.refreshFailed();
+        setState(() => _isFetching = false);
+      }
     }
   }
   // 上拉加载逻辑
@@ -116,11 +119,18 @@ class _MysteryDealPageViewState extends State<MysteryDealPageView> with Automati
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.loaderOverlay.show();
-      await _onLoading();
-    });
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      context.loaderOverlay.show();
+      try {
+        await _onRefresh();
+      } finally {
+        if (mounted) {
+          context.loaderOverlay.hide();
+        }
+      }
+    });
   }
 
   @override

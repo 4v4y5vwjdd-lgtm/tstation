@@ -427,6 +427,12 @@ class L10nEn extends L10n {
   String get marketTabBuyTime => 'Buy others\' time';
 
   @override
+  String get searchScreenOrderTypeBuy => 'Buy time';
+
+  @override
+  String get searchScreenOrderTypeSell => 'Sell time';
+
+  @override
   String get personalInformation => 'Personal Information';
 
   @override
@@ -772,6 +778,9 @@ class L10nEn extends L10n {
 
   @override
   String get noResult => 'No Matching Result';
+
+  @override
+  String get searchResultEmptyTryOtherTypes => 'Nothing in this category. Try another type below.';
 
   @override
   String get pressAgainToQuit => 'Press again to quit';

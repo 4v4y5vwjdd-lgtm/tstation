@@ -45,6 +45,15 @@ class SearchScreen extends StatefulWidget {
   /// 打开搜索页时预选的专区（`categories.id`），与 [SearchQuery.dealCategoryId] 一致。
   final int? initialDealCategoryId;
 
+  /// 再次进入筛选时恢复：价格区间（与 [SearchQuery.priceRange] 一致）。
+  final RangeValues? initialPriceRange;
+
+  /// 再次进入筛选时恢复：发单人性别 `title_id`（1 男 2 女）。
+  final int? initialPublisherTitleId;
+
+  /// 再次进入筛选时恢复：发单人年龄区间（与 [SearchQuery.publisherAgeRange] 一致）。
+  final RangeValues? initialPublisherAgeRange;
+
   const SearchScreen(
       {super.key,
         this.tags,
@@ -53,7 +62,10 @@ class SearchScreen extends StatefulWidget {
         this.keyword,
         this.sortingOptions,
         this.type,
-        this.initialDealCategoryId});
+        this.initialDealCategoryId,
+        this.initialPriceRange,
+        this.initialPublisherTitleId,
+        this.initialPublisherAgeRange});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -76,7 +88,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   SearchType _selectedType = SearchType.deal; // 默认 接任务
   Map<SortingOption, SortingOrder> get _filteredSortingOptions {
-    final baseOptions = widget.sortingOptions ?? _query.sortingOptions!;
+    final baseOptions = _query.sortingOptions!;
 
     // 只有“接任务”才显示距离排序
     if (_selectedType == SearchType.deal) {
@@ -119,12 +131,24 @@ class _SearchScreenState extends State<SearchScreen> {
         });
       });
     });
+    Map<String, dynamic>? addressJson;
+    final addr = widget.address;
+    if (addr is PresetAddress) {
+      addressJson = addr.toJson()..removeWhere((k, v) => v == null);
+    }
+    _publisherTitleId = widget.initialPublisherTitleId;
+    _publisherAgeRange = widget.initialPublisherAgeRange ??
+        const RangeValues(0, 100);
     _query = SearchQuery(
       radius: widget.radius ?? 0,
       sortingOptions: widget.sortingOptions != null
           ? Map<SortingOption, SortingOrder>.from(widget.sortingOptions!)
           : Map.fromIterable(SortingOption.values,
           value: (e) => SortingOrder.none),
+      priceRange: widget.initialPriceRange,
+      publisherTitleId: widget.initialPublisherTitleId,
+      publisherAgeRange: widget.initialPublisherAgeRange,
+      address: addressJson,
     );
     _dealCategoryFilter = widget.initialDealCategoryId;
     MysteryApi.listCategories().then((list) {
@@ -182,6 +206,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       _buildSectionTitle(L10n.of(context)!.sorting),
                       SizedBox(height: _labelGap),
                       SortingToggleButton(
+                        spreadAcrossWidth: true,
                         values: _filteredSortingOptions,
                         onChanged: (option, ordering) async {
                           if (option == SortingOption.distance) {
@@ -325,6 +350,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ],
                       TitledRangeSlider(
                         const RangeValues(0.0, 1000.0),
+                        selectedValues: widget.initialPriceRange,
                         title: _selectedType == SearchType.deal
                             ? L10n.of(context)!.orderAmount
                             : L10n.of(context)!.price,
@@ -361,6 +387,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       SizedBox(height: _blockGap),
                       TitledRangeSlider(
                         const RangeValues(0, 100),
+                        selectedValues: widget.initialPublisherAgeRange,
                         title: L10n.of(context)!.ageTitle,
                         upperCap: 100,
                         division: 100,
@@ -516,9 +543,9 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildTypeSelector() {
     return Row(
       children: [
-        _typeButton(SearchType.deal, L10n.of(context)!.marketTabAcceptTime),
+        _typeButton(SearchType.deal, L10n.of(context)!.searchScreenOrderTypeSell),
         const SizedBox(width: 8),
-        _typeButton(SearchType.service, L10n.of(context)!.marketTabBuyTime),
+        _typeButton(SearchType.service, L10n.of(context)!.searchScreenOrderTypeBuy),
         const SizedBox(width: 8),
         _typeButton(SearchType.mystery, L10n.of(context)!.playMystery),
       ],

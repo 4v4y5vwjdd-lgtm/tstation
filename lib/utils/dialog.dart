@@ -990,16 +990,24 @@ void Function()? finishDealDialog({
                       await Order.finishDeal(
                         id: deal.id,
                         password: controller.text,
-                      ).then((newDeal) {
+                      ).then((newDeal) async {
                         if (!context.mounted) return;
                         Navigator.of(context).pop();
-                        // 用 replace 当前页
+                        Order orderForReview = (newDeal ?? deal) as Order;
+                        final dynamic fetched = await Order.getDealById(
+                          context: context,
+                          ids: deal.id,
+                        );
+                        if (!context.mounted) return;
+                        if (fetched is Order) {
+                          orderForReview = fetched;
+                        }
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
                             builder: (context) => ReviewScreen(
-                              order: newDeal ?? deal,
+                              order: orderForReview,
                               partner: partner,
-                              payment: deal.payment,
+                              payment: orderForReview.payment ?? deal.payment,
                               isOwner: true,
                             ),
                           ),

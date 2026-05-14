@@ -246,7 +246,9 @@ class _HomeAnnouncementMarqueeState extends State<_HomeAnnouncementMarquee> {
         oldWidget.l10n.localeName != widget.l10n.localeName;
     if (!changed) return;
     _gen++;
-    _controller.jumpTo(0);
+    if (_controller.hasClients) {
+      _controller.jumpTo(0);
+    }
     if (oldP.hasCountdown != p.hasCountdown) {
       _countdownTimer?.cancel();
       _countdownTimer = null;

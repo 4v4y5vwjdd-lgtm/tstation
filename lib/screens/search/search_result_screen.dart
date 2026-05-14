@@ -21,6 +21,7 @@ import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/optional.dart';
 import '../../models/order.dart';
+import '../../models/address.dart';
 import '../../models/paginated_data.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
@@ -45,7 +46,6 @@ import '../order/apis/mystery_api.dart';
 import '../order/apis/mystery_favorites_api.dart';
 import '../user_profile/deal_record/post_mystery_screen.dart';
 import '../user_profile/widgets/mystery_deal_record.dart';
-import '../user_profile/widgets/no_record.dart';
 import 'enums/sorting_option.dart';
 import 'search_result_map_screen.dart';
 import 'search_screen.dart';
@@ -115,10 +115,21 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
 
   /// 无 [SearchResultScreen.onFilter] 时，「筛选」打开 [SearchScreen]（避免仅 pop 回到首页）。
   void _openDefaultSearchFilter() {
+    PresetAddress? filterAddress;
+    final rawAddress = _query.address;
+    if (rawAddress != null && rawAddress.isNotEmpty) {
+      try {
+        filterAddress =
+            PresetAddress.fromJson(Map<String, dynamic>.from(rawAddress));
+      } catch (_) {
+        filterAddress = null;
+      }
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SearchScreen(
           tags: _query.tags,
+          address: filterAddress,
           radius: _query.radius,
           keyword: _query.keyword,
           sortingOptions: _query.sortingOptions != null
@@ -126,7 +137,108 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
               : null,
           type: _currentType,
           initialDealCategoryId: _query.dealCategoryId,
+          initialPriceRange: _query.priceRange,
+          initialPublisherTitleId: _query.publisherTitleId,
+          initialPublisherAgeRange: _query.publisherAgeRange,
         ),
+      ),
+    );
+  }
+
+  /// 顶栏类型切换与无结果空态「切换至其他类别」按钮共用。
+  void _switchSearchType(SearchType newValue) {
+    if (newValue == _currentType) return;
+    widget.onTypeChanged?.call(_currentType);
+    setState(() {
+      _currentType = newValue;
+      _orders.clear();
+      _page = 1;
+    });
+    context.loaderOverlay.show();
+    _search();
+  }
+
+  /// 当前搜索类型无结果：提示并引导切换至另外两类（与顶栏类型菜单一致）。
+  Widget _buildEmptySearchTryOtherTypes() {
+    final l10n = L10n.of(context)!;
+    final btnStyle = FilledButton.styleFrom(
+      minimumSize: const Size(100, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      backgroundColor: AppColor.primary,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+    );
+    const labelStyle = TextStyle(fontSize: 14, color: Colors.white);
+
+    List<Widget> typeButtons() {
+      switch (_currentType) {
+        case SearchType.deal:
+          return [
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.service),
+              child: Text(l10n.searchScreenOrderTypeBuy, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.mystery),
+              child: Text(l10n.playMystery, style: labelStyle),
+            ),
+          ];
+        case SearchType.service:
+          return [
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.deal),
+              child: Text(l10n.searchScreenOrderTypeSell, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.mystery),
+              child: Text(l10n.playMystery, style: labelStyle),
+            ),
+          ];
+        case SearchType.mystery:
+          return [
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.deal),
+              child: Text(l10n.searchScreenOrderTypeSell, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.service),
+              child: Text(l10n.searchScreenOrderTypeBuy, style: labelStyle),
+            ),
+          ];
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.searchResultEmptyTryOtherTypes,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColor.paragraph,
+              fontSize: 15,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 10,
+            children: typeButtons(),
+          ),
+        ],
       ),
     );
   }
@@ -534,11 +646,12 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 8.0),
                   child: SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.2,
+                    width: (MediaQuery.sizeOf(context).width * 0.2).clamp(72.0, 96.0),
                     child: OutlinedButton(
                       style: ButtonStyle(
                         side: WidgetStatePropertyAll(
@@ -549,7 +662,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                           ),
                         ),
                         minimumSize: WidgetStateProperty.all(
-                          const Size(80, 35),
+                          const Size(56, 35),
                         ),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         padding: WidgetStateProperty.all(
@@ -575,94 +688,144 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
                 ),
                 SizedBox(width: 2,),
                 if(widget.query.address == null)
-                  Expanded(
+                  Flexible(
                     flex: 1,
-                    child: PopupMenuButton<SearchType>(
-                      // 1. 强制向下弹出，并向下偏移一点避免挡住文字
-                      offset: const Offset(0, 40),
-                      initialValue: _currentType,
-                      padding: EdgeInsets.zero,
-                      // 2. 这是你在页面上看到的“按钮”部分，你可以完全自定义
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              _currentType == SearchType.deal
-                                  ? L10n.of(context)!.marketTabAcceptTime
-                                  : (_currentType == SearchType.service
-                                  ? L10n.of(context)!.marketTabBuyTime
-                                  : L10n.of(context)!.playMystery),
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppColor.primary,
-                                  fontWeight: FontWeight.bold
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                    fit: FlexFit.loose,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Builder(
+                        builder: (context) {
+                          final onSecondary =
+                          ThemeData.estimateBrightnessForColor(AppColor.secondary) ==
+                              Brightness.dark
+                              ? Colors.white
+                              : Colors.black87;
+                          return Theme(
+                            data: Theme.of(context).copyWith(
+                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                          ),
-                          Icon(Icons.keyboard_arrow_down, size: 16, color: Colors.black),
-                        ],
+                            child: PopupMenuButton<SearchType>(
+                              offset: const Offset(0, 40),
+                              initialValue: _currentType,
+                              padding: EdgeInsets.zero,
+                              child: SizedBox(
+                                height: 35,
+                                child: Material(
+                                  color: AppColor.secondary,
+                                  borderRadius: BorderRadius.circular(5),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                                    child: Center(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.center,
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              _currentType == SearchType.deal
+                                                  ? L10n.of(context)!.searchScreenOrderTypeSell
+                                                  : (_currentType == SearchType.service
+                                                  ? L10n.of(context)!.searchScreenOrderTypeBuy
+                                                  : L10n.of(context)!.playMystery),
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                height: 1.0,
+                                                color: onSecondary,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                              maxLines: 1,
+                                            ),
+                                            const SizedBox(width: 2),
+                                            Icon(
+                                              Icons.keyboard_arrow_down,
+                                              size: 16,
+                                              color: onSecondary,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              onSelected: (SearchType newValue) {
+                                _switchSearchType(newValue);
+                              },
+                              itemBuilder: (context) => [
+                                PopupMenuItem(
+                                  value: SearchType.deal,
+                                  child: Text(
+                                    L10n.of(context)!.searchScreenOrderTypeSell,
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                ),
+                                const PopupMenuDivider(),
+                                PopupMenuItem(
+                                  value: SearchType.service,
+                                  child: Text(
+                                    L10n.of(context)!.searchScreenOrderTypeBuy,
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                ),
+                                const PopupMenuDivider(),
+                                PopupMenuItem(
+                                  value: SearchType.mystery,
+                                  child: Text(
+                                    L10n.of(context)!.playMystery,
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
-                      onSelected: (SearchType newValue) {
-                        if (newValue != _currentType) {
-                          widget.onTypeChanged?.call(_currentType);
-                          setState(() {
-                            _currentType = newValue;
-                            _orders.clear();
-                            _page = 1;
-                          });
-                          context.loaderOverlay.show();
-                          _search();
-                        }
-                      },
-                      // 3. 弹出菜单的样式
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: SearchType.deal,
-                          child: Text(L10n.of(context)!.marketTabAcceptTime, style: const TextStyle(fontSize: 13)),
-                        ),
-                        const PopupMenuDivider(), // 顺便帮你加上了你想要的分割线
-                        PopupMenuItem(
-                          value: SearchType.service,
-                          child: Text(L10n.of(context)!.marketTabBuyTime, style: const TextStyle(fontSize: 13)),
-                        ),
-                        const PopupMenuDivider(),
-                        PopupMenuItem(
-                          value: SearchType.mystery,
-                          child: Text(L10n.of(context)!.playMystery, style: const TextStyle(fontSize: 13)),
-                        ),
-                      ],
                     ),
                   ),
 
+                if (widget.query.address == null) const SizedBox(width: 3),
+
                 Expanded(
-                    flex: 3,
-                    child: SortingToggleButton(
-                      values: _filteredSortingOptions,
-                      onChanged: (option, ordering) async {
-                        if (option == SortingOption.distance &&
-                            !(await Geolocator.isLocationServiceEnabled())) {
-                          if (!context.mounted) return;
-                          locationServiceDisabledDialog(context);
-                        } else {
-                          _updateSortingOption(option, ordering);
-                          widget.onQueryChanged?.call(option, ordering);
-                          for (SortingOption key in _query.sortingOptions!.keys) {
-                            _query.sortingOptions![key] =
-                            option == key ? ordering : SortingOrder.none;
-                          }
-                          setState(() {
-                            _page = 1;
-                          });
-                          if (!context.mounted) return;
-                          context.loaderOverlay.show();
-                          _orders.clear();
-                          _search();
-                        }
-                      },
-                    )),
+                  flex: 3,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: SortingToggleButton(
+                          values: _filteredSortingOptions,
+                          onChanged: (option, ordering) async {
+                            if (option == SortingOption.distance &&
+                                !(await Geolocator.isLocationServiceEnabled())) {
+                              if (!context.mounted) return;
+                              locationServiceDisabledDialog(context);
+                            } else {
+                              _updateSortingOption(option, ordering);
+                              widget.onQueryChanged?.call(option, ordering);
+                              for (SortingOption key in _query.sortingOptions!.keys) {
+                                _query.sortingOptions![key] =
+                                option == key ? ordering : SortingOrder.none;
+                              }
+                              setState(() {
+                                _page = 1;
+                              });
+                              if (!context.mounted) return;
+                              context.loaderOverlay.show();
+                              _orders.clear();
+                              _search();
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
             const Divider(
@@ -670,9 +833,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> with ActionGuar
             ),
             _orders.isEmpty && !_isFetching
                 ? Expanded(
-              child: NoRecord(
-                customText: L10n.of(context)!.noResult,
-              ),
+              child: _buildEmptySearchTryOtherTypes(),
             )
                 : Expanded(
               child: ScrollConfiguration(
