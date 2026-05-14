@@ -3099,4 +3099,12 @@ class L10nEn extends L10n {
 
   @override
   String get cannotWechat => 'Cant open Wechat';
+
+  @override
+  String get contact2 => 'Contact';
+
+  @override
+  String afterCompleted(Object time) {
+    return 'Orders will be automatically completed after $time';
+  }
 }

@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:photo_view/photo_view_gallery.dart';
-import 'package:share_plus/share_plus.dart';
 
-import '../../../config/definition.dart';
-import '../../../enums/applicant_type.dart';
-import '../../../enums/mystery_order_status.dart';
 import '../../../enums/service_type.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_deal.dart';
@@ -16,20 +11,10 @@ import '../../../models/tag.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
-import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../../../utils/share_util.dart';
-import '../../../widgets/custom_deal_button.dart';
-import '../../../widgets/small_icon_text_button.dart';
 import '../../authentication/authentication_screen.dart';
-import '../../order/apis/mystery_favorites_api.dart';
-import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_details_screen.dart';
-import '../deal_record/post_mystery_screen.dart';
-import 'mystery_finish_screen.dart';
-import 'mystery_not_complete_screen.dart';
-import 'mystery_pending_cancel_flow.dart';
 GetIt _getIt = GetIt.instance;
 class MysteryOrderDetailScreen extends StatefulWidget {
   final MysteryOrder order;
@@ -58,16 +43,7 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
     super.initState();
   }
 
-  Future<void> _onProposeCancelPendingPayment() async {
-    await runProposeCancelPendingMysteryPaymentFlow(
-      context: context,
-      orderId: widget.order.id,
-      onCancelSuccess: () async {
-        if (!mounted) return;
-        Navigator.of(context).pop(true);
-      },
-    );
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -353,20 +329,6 @@ class _MysteryOrderDetailScreenState extends State<MysteryOrderDetailScreen>{
                               textAlign: TextAlign.center,
                             ),
                           ),
-                            if (widget.order.orderStatus ==
-                                MysteryOrderStatus.pending.id) ...[
-                              Expanded(
-                                child: CustomDealButton(
-                                  text: L10n.of(context)!.proposeCancelDeal,
-                                  onPressed: _onProposeCancelPendingPayment,
-                                  color: const Color(0xff555555),
-                                  isOutlined: false,
-                                  fontSize: 14,
-                                  height: 48,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                            ],
                             ...?widget.actions
                           ];
 

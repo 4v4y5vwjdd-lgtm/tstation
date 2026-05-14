@@ -1161,5 +1161,7 @@
   "orderContent": "订单内容",
   "paid": "已支付",
   "acceptFailed": "此交易因未經審核而不能接受任何申請",
-  "cannotWechat": "無法打開微信"
+  "cannotWechat": "無法打開微信",
+  "contact2": "联络",
+  "afterCompleted": "订单将在{time}后自动完成"
 }

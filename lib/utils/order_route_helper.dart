@@ -390,11 +390,13 @@ class OrderRouteHelper {
       }
       return null;
     } else if (status == MysteryOrderStatus.pending) {
+      // TODO pending
       bool isOwner = order.owner?.id == user.id;
       if (!isOwner) {
         context.loaderOverlay.hide();
         return pushScreen(context, DoMysteryScreen(tabIndex: 1));
       } else {
+        context.loaderOverlay.hide();
         return pushScreen(context, PostMysteryScreen(tabIndex: 2));
       }
     }

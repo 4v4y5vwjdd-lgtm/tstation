@@ -10,6 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
@@ -26,6 +27,7 @@ import '../deal_record/do_mystery_screen.dart';
 import '../mystery_deal_record/mystery_order_detail_screen.dart';
 import '../mystery_deal_record/mystery_payment_screen.dart';
 import '../../jury/jury_dispute_entry.dart';
+import '../mystery_deal_record/mystery_pending_cancel_flow.dart';
 import '../mystery_deal_record/mystery_review_screen.dart';
 import '../mystery_deal_record/waiting_mystery_screen.dart';
 import 'universal_order_detail_page.dart';
@@ -290,6 +292,12 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       List<Widget>? actions;
       if(widget.status == MysteryOrderStatus.applying){
         actions = [
+          CustomDealButton(
+            text: L10n.of(context)!.contact,
+            onPressed: ()=>onContact(order),
+            color: AppColor.primary,
+            isOutlined: false,
+          ),
           CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: ()async{
             showConfirmDialog(context: context, title: L10n.of(context)!.cancelApply, msg: L10n.of(context)!.sureCancelApply2,
                 onConfirm: ()async{_handleCancelApply(order.id, index);});
@@ -299,6 +307,20 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         ];
       }else if(widget.status == MysteryOrderStatus.pending){
         actions = [
+          CustomDealButton(
+            text: L10n.of(context)!.contact,
+            onPressed: ()=>onContact(order),
+            color: AppColor.primary,
+            isOutlined: false,
+          ),
+          CustomDealButton(
+            text: L10n.of(context)!.proposeCancelDeal,
+            onPressed: ()async=>_onProposeCancelPendingPayment(order),
+            color: AppColor.paragraph,
+            isOutlined: false,
+            fontSize: 14,
+            height: 48,
+          ),
           CustomDealButton(
             text: L10n.of(context)!.mysteryBuyerGoToStart,
             onPressed: () {
@@ -407,5 +429,35 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           )));
     }
 
+  }
+  Future<void> _onProposeCancelPendingPayment(MysteryOrder order) async {
+    await runProposeCancelPendingMysteryPaymentFlow(
+      context: context,
+      orderId: order.id,
+      onCancelSuccess: () async {
+        if (!mounted) return;
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+  Future<void> onContact(MysteryOrder order) async{
+    final partner = order.owner!;
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: partner.id,
+        applicantId: order.applicantId,
+        dealId: order.mysteryId,
+        type: OrderType.mystery.name);
+    if (mounted) {
+      context.loaderOverlay.hide();
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => OrderChatScreen(
+            conversationUuid: conversation?.uuid,
+            type: OrderType.mystery,
+            dealId: order.mysteryId,
+            partner: partner,
+            isOwner: false,
+          )));
+    }
   }
 }

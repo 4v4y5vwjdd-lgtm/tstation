@@ -69,10 +69,18 @@ class SystemNotification {
   }
 
   static Future<int?> read({
-    required int id
+    required int id,
+    bool notice = false
   }) async {
+    Map<String, String?>? queries;
+    if(notice){
+      queries = {
+        'notice': '1'
+      };
+    }
     var res = await Api().get(
       path: 'api/notification/system/read/$id',
+      queries: queries
     );
     if (!(res?.success ?? true)) {
       AppToast.alert(res!.message);

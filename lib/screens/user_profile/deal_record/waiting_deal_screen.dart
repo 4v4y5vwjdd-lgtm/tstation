@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_countdown_timer/current_remaining_time.dart';
+import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
@@ -85,7 +87,8 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
   bool _isLocked = false;
   bool _isTimeArrived = false;
   Timer? _timeoutTimer;
-
+  int? finishedTime;
+  bool isApiCalling = false;
   final GlobalKey<OrderMeetupSectionState> _meetupKey =
   GlobalKey<OrderMeetupSectionState>();
 
@@ -238,6 +241,32 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
         ],
       ),
     ));
+    if(_meetingSchedule?.confirmAt != null && widget.isOwner && widget.order.acceptStatusId != 22){
+      buttons.add(PopupMenuItem(
+        value: 4,
+        onTap: (){
+          dealDisputeDialog(
+            context: context,
+            order: widget.order,
+            partner: widget.partner,
+            isOwner: widget.isOwner,
+            notComplete: true,
+          );
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Text(
+              L10n.of(context)!.notComplete,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),);
+    }
     return buttons;
   }
 
@@ -252,7 +281,10 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
     doerFinish = widget.order.completeTime != null;
     Future.delayed(Duration.zero, () {
       _checkCountdown();
-
+      if(doerFinish){
+        finishedTime = (widget.order.completeTime!.millisecondsSinceEpoch + (int.tryParse(Global.settings['complete_time']) ?? 0) * 60 * 1000);
+        _checkAutoFinish();
+      }
       // covered = checkWidgetOverlap(bodyKey, floatingButtonKey);
       partnerName = AppLocalization.currentLocale == SupportedLocale.en
           ? '${widget.partner.title.name.en} ${widget.partner.lastname}'
@@ -643,6 +675,35 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
               ),
             ),
           ),
+        if(doerFinish && finishedTime != null)...[
+          CountdownTimer(
+            endTime: finishedTime!,
+            widgetBuilder: (context, CurrentRemainingTime? time) {
+              if (time == null) {
+                return const SizedBox.shrink();
+              }
+
+              // 格式化显示：小时:分:秒
+              String hours = (time.hours ?? 0).toString().padLeft(2, '0');
+              String mins = (time.min ?? 0).toString().padLeft(2, '0');
+              String secs = (time.sec ?? 0).toString().padLeft(2, '0');
+              String timeStr = '$hours:$mins:$secs';
+              return Column(
+                children: [
+                  Text(
+                L10n.of(context)!.afterCompleted(timeStr),
+                    style:  TextStyle(fontSize: 16, color: AppColor.secondary),
+                  ),
+                  SizedBox(height: 6,)
+                ],
+              );
+            },
+            onEnd: () {
+              // 倒计时结束，触发完成逻辑
+              Future.microtask(() => _handleTaskCompletion());
+            },
+          )
+        ],
         Container(
           padding: EdgeInsets.fromLTRB(
               16, 10, 16, MediaQuery.of(context).padding.bottom + 10),
@@ -982,6 +1043,43 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
             countdownEnded = true;
           });
         }
+      });
+    }
+  }
+  void _checkAutoFinish(){
+    final autoFinished = (widget.order.completeTime!.millisecondsSinceEpoch + (int.tryParse(Global.settings['completed_time']) ?? 0) * 60 * 1000);
+    DateTime targetDateTime = DateTime.fromMillisecondsSinceEpoch(autoFinished);
+    bool isExpired = targetDateTime.isBefore(DateTime.now());
+    if(isExpired){
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _handleTaskCompletion();
+      });
+    }
+  }
+
+  Future<void> _handleTaskCompletion()async{
+    if(isApiCalling && !mounted) return;
+    setState(() {
+      isApiCalling = true;
+    });
+    context.loaderOverlay.show();
+    try {
+      final newDeal = await Order.autoCheckFinished(widget.order.id);
+      if(newDeal == null) return;
+      if(mounted)context.loaderOverlay.hide();
+      bool isOwner = user.id == newDeal.owner!.id;
+      Partner partner = isOwner ? newDeal.finalApplicant! : newDeal.owner!;
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => ReviewScreen(order: newDeal, partner: partner, payment: newDeal.payment, isOwner: isOwner)),
+        );
+      }
+    } catch (e) {
+      getIt.get<Logger>().e(e);
+      if(mounted)context.loaderOverlay.hide();
+      setState(() {
+        isApiCalling = false;
       });
     }
   }

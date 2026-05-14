@@ -102,6 +102,7 @@ dependencies:
   webview_flutter_android: ^4.10.0
   file_picker: ^11.0.2
   flutter_inappwebview: ^6.1.5
+  webview_flutter_wkwebview: ^3.0.0
 dev_dependencies:
   dependency_validator: ^5.0.3
   flutter_lints: ^5.0.0

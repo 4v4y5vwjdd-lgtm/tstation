@@ -54,6 +54,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
       _isFetching = false;
       _page = 1;
     });
+    Global.globalDealSeed = DateTime.now().millisecondsSinceEpoch;
     final ok = await _fetchNewData();
     if (!mounted) return;
     if (ok) {
@@ -73,7 +74,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
         setState(() => _isFetching = false);
         return false;
       }
-      final response = await Order.search(query: query);
+      final response = await Order.allPublished(1);
       if (!mounted) {
         _isFetching = false;
         return false;
@@ -120,7 +121,7 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
         _refreshController.loadFailed();
         return;
       }
-      final response = await Order.search(query: query);
+      final response = await Order.allPublished(_page);
       _response = response;
       if (!mounted) {
         _isFetching = false;

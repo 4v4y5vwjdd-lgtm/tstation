@@ -92,20 +92,19 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-
-<!-- ================= 加入以下部分 ================= -->
-    <key>LSApplicationQueriesSchemes</key>
-    <array>
-        <!-- 微信支付相关 -->
-        <string>weixin</string>
-        <string>wechat</string>
-        <string>weixinULAPI</string>
-        <!-- 支付宝相关 -->
-        <string>alipay</string>
-        <string>alipays</string>
-        <string>alipayhk</string>
-         <!-- payme -->
-        <string>payme</string>
-    </array>
-    </dict>
+	<!-- ================= 加入以下部分 ================= -->
+        <key>LSApplicationQueriesSchemes</key>
+        <array>
+            <!-- 微信支付相关 -->
+            <string>weixin</string>
+            <string>wechat</string>
+            <string>weixinULAPI</string>
+            <!-- 支付宝相关 -->
+            <string>alipay</string>
+            <string>alipays</string>
+            <string>alipayhk</string>
+             <!-- payme -->
+            <string>payme</string>
+        </array>
+</dict>
 </plist>

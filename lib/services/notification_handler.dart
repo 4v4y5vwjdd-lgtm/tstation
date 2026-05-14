@@ -325,16 +325,17 @@ class NotificationHandler {
       await DealNotification.read(
           dealId: notification.order!.id,
           noticeId: notification.noticeId,
-          mystery: mystery);
+          mystery: mystery,
+      notice: true);
     } else {
-      await DealNotification.read(id: notification.id, mystery: mystery);
+      await DealNotification.read(id: notification.id, mystery: mystery, notice: true);
     }
-    notification.readAt = DateTime.now();
+    // notification.readAt = DateTime.now();
   }
 
   static Future<void> _markSystemAsRead(SystemNotification notification) async {
-    SystemNotification.read(id: notification.id);
-    notification.readAt = DateTime.now();
+    SystemNotification.read(id: notification.id, notice: true);
+    // notification.readAt = DateTime.now();
   }
 
   static Future<void> clearBadge() async {

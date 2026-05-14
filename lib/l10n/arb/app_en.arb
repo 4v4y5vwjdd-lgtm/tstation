@@ -1216,5 +1216,7 @@
   "orderContent": "Order content",
   "paid": "Paid",
   "acceptFailed": "This transaction cannot be accepted for any application because it has not been reviewed",
-  "cannotWechat": "Cant open Wechat"
+  "cannotWechat": "Cant open Wechat",
+  "contact2": "Contact",
+  "afterCompleted": "Orders will be automatically completed after {time}"
 }

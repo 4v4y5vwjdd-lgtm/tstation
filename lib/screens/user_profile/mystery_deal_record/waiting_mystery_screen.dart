@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_countdown_timer/current_remaining_time.dart';
+import 'package:flutter_countdown_timer/flutter_countdown_timer.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:logger/logger.dart';
@@ -41,7 +43,6 @@ import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
 import '../../order/apis/mystery_order_api.dart';
-import '../../order/models/new_order.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_post_deal_screen.dart';
 import 'cancelled_mystery_screen.dart';
@@ -91,6 +92,8 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   bool _isTimeArrived = false;
   bool _isLocked = false;
   Timer? _timeoutTimer;
+  int? finishedTime; // 自动完成时间
+  bool isApiCalling = false;
   final GlobalKey<OrderMeetupSectionState> _meetupKey =
   GlobalKey<OrderMeetupSectionState>();
   List<PopupMenuEntry<dynamic>> _buildPopupButtons() {
@@ -217,6 +220,24 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         ),
       ),
     );
+    if(_meetingSchedule?.confirmAt != null && widget.isApplicant && status != MysteryOrderStatus.confirm){
+      buttons.add(PopupMenuItem(
+        value: 4,
+        onTap: _onNotComplete,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Text(
+              L10n.of(context)!.notComplete,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),);
+    }
     return buttons;
   }
 
@@ -224,13 +245,18 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   void initState() {
     endTime = ((widget.order.startAt?.millisecondsSinceEpoch ?? 0) +
         (int.tryParse(Global.settings['finish_time']) ?? 0) * 60 * 1000);
+
     paymentId = widget.payment?.paymentId;
     paymentMethod = widget.payment?.paymentMethod;
     paymentTime = widget.payment?.paymentTime;
     doerFinish = widget.order.completedAt != null;
     Future.delayed(Duration.zero, () {
       _checkCountdown();
-      covered = checkWidgetOverlap(bodyKey, floatingButtonKey);
+      // covered = checkWidgetOverlap(bodyKey, floatingButtonKey);
+      if(doerFinish){
+        finishedTime = (widget.order.completedAt!.millisecondsSinceEpoch + (int.tryParse(Global.settings['complete_time']) ?? 0) * 60 * 1000);
+        _checkAutoFinish();
+      }
       partnerName = AppLocalization.currentLocale == SupportedLocale.en
           ? '${widget.partner.title.name.en} ${widget.partner.lastname}'
           : '${widget.partner.lastname} (${widget.partner.title.name.get(AppLocalization.currentLocale!)})';
@@ -238,6 +264,45 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
     });
     super.initState();
   }
+
+  void _checkAutoFinish(){
+    final autoFinished = (widget.order.completedAt!.millisecondsSinceEpoch + (int.tryParse(Global.settings['completed_time']) ?? 0) * 60 * 1000);
+    DateTime targetDateTime = DateTime.fromMillisecondsSinceEpoch(autoFinished);
+    bool isExpired = targetDateTime.isBefore(DateTime.now());
+    if(isExpired){
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _handleTaskCompletion();
+      });
+    }
+  }
+
+  Future<void> _handleTaskCompletion()async{
+    if(isApiCalling && !mounted) return;
+    setState(() {
+      isApiCalling = true;
+    });
+    context.loaderOverlay.show();
+    try {
+      final newOrder = await MysteryOrderApi.autoCheckFinished(widget.order.id);
+      if(newOrder == null) return;
+      if(mounted)context.loaderOverlay.hide();
+      bool isOwner = user.id == newOrder.owner!.id;
+      Partner partner = isOwner ? newOrder.applicant! : newOrder.owner!;
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => MysteryReviewScreen(order: newOrder, partner: partner, payment: newOrder.payment, isOwner: isOwner)),
+        );
+      }
+    } catch (e) {
+      getIt.get<Logger>().e(e);
+      if(mounted)context.loaderOverlay.hide();
+      setState(() {
+        isApiCalling = false;
+      });
+    }
+  }
+
 
   @override
   void dispose() {
@@ -568,6 +633,35 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
               ),
             ),
           ),
+        if(doerFinish && finishedTime != null)...[
+          CountdownTimer(
+            endTime: finishedTime!,
+            widgetBuilder: (context, CurrentRemainingTime? time) {
+              if (time == null) {
+                return const SizedBox.shrink();
+              }
+
+              // 格式化显示：小时:分:秒
+              String hours = (time.hours ?? 0).toString().padLeft(2, '0');
+              String mins = (time.min ?? 0).toString().padLeft(2, '0');
+              String secs = (time.sec ?? 0).toString().padLeft(2, '0');
+              String timeStr = '$hours:$mins:$secs';
+              return Column(
+                children: [
+                  Text(
+                    L10n.of(context)!.afterCompleted(timeStr),
+                    style:  TextStyle(fontSize: 16, color: AppColor.secondary),
+                  ),
+                  SizedBox(height: 6,)
+                ],
+              );
+            },
+            onEnd: () {
+              // 倒计时结束，触发完成逻辑
+              Future.microtask(() => _handleTaskCompletion());
+            },
+          )
+        ],
         Container(
           padding: EdgeInsets.fromLTRB(
               16, 10, 16, MediaQuery.of(context).padding.bottom + 10),
@@ -582,7 +676,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           ),
           child: Row(
             children: [
-              if((widget.isApplicant || !doerFinish))...[
+              if((widget.isApplicant || !doerFinish) && (_meetingSchedule?.confirmAt == null || widget.isApplicant))...[
                 Expanded(
                   flex: 2,
                   child: CustomDealButton(
