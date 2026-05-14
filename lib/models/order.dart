@@ -12,6 +12,7 @@ import '../config/definition.dart';
 import '../enums/supported_locale.dart';
 import '../enums/verify_status.dart';
 import '../l10n/l10n.dart';
+import '../screens/authentication/authentication_screen.dart';
 import '../screens/search/search_result_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
@@ -863,6 +864,33 @@ class Order {
       return res!.data!['review'];
     }
     return false;
+  }
+  
+  static Future<Order?> autoCheckFinished(int dealId)async{
+    final res = await Api().post(path: 'api/order/check/finished', payload: {'id': dealId});
+    if(res?.success ?? false){
+      return Order.fromJson(res!.data!['deal']);
+    }else{
+      getIt.get<Logger>().d(res?.message);
+    }
+    return null;
+  }
+
+  static Future<PaginatedData<List<Order>>?> allPublished(int page) async {
+    final queries = {
+      'random_seed': Global.globalDealSeed.toString(),
+      'page': page.toString(),
+      'country_code': AppLocalization.currentCountryCode,
+    };
+    var res = await Api().get(
+      path: '/api/order/all',
+      queries: queries
+    );
+    if (res == null) return null;
+    return PaginatedData.fromDealResponse(
+      res.data!['deals'],
+      [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+    );
   }
 
   @override

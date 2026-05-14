@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
@@ -25,6 +26,7 @@ import '../../../utils/order_route_helper.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../jury/jury_dispute_entry.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_debate_api.dart';
@@ -90,6 +92,7 @@ class OrderNotificationTabState extends State<OrderNotificationTab> with Automat
       _scrollListener();
     } on InternetConnectionException catch (_) {
     } catch (e) {
+      getIt.get<Logger>().e(e);
       if (!mounted) return;
       // AppToast.warn(L10n.of(context)!.noResult);
     } finally {

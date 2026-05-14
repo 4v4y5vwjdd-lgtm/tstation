@@ -733,6 +733,43 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   isPublisher: true,
                   isFavorite: favorite,
                   actions: [
+                    CustomDealButton(
+                      text: L10n.of(context)!.proposeCancelDeal,
+                      onPressed: () async=>runProposeCancelPendingMysteryPaymentFlow(
+                        context: context,
+                        orderId: order.id,
+                        onCancelSuccess: () async {
+                          if (!mounted) return;
+                          Navigator.of(context).pop(true);
+                        },
+                      ),
+                      color: AppColor.primary,
+                      isOutlined: false,
+                    ),
+                    CustomDealButton(
+                      text: L10n.of(context)!.contact,
+                      onPressed: () async {
+                        context.loaderOverlay.show();
+                        final conversation = await ChatConversation.getChatConversation(
+                            ownerId: user.id!,
+                            applicantId: order.applicantId,
+                            dealId: order.mysteryId,
+                            type: OrderType.mystery.name);
+                        if (!context.mounted) return;
+                        context.loaderOverlay.hide();
+                        Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => OrderChatScreen(
+                                  conversationUuid: conversation?.uuid,
+                                  type: OrderType.mystery,
+                                  dealId: order.mysteryId,
+                                  partner: order.applicant!,
+                                  isOwner: true,
+                                )));
+                      },
+                      color: AppColor.primary,
+                      isOutlined: false,
+                    ),
                     Center(child: _pendingPrepayStatusLabel(context)),
                   ],
                 ),

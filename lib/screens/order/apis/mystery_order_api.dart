@@ -15,6 +15,7 @@ import '../../../models/paginated_data.dart';
 import '../../../models/user.dart';
 import '../../../services/api.dart';
 import '../../../utils/toast.dart';
+import '../../authentication/authentication_screen.dart';
 import 'mystery_api.dart';
 
 
@@ -312,6 +313,14 @@ class MysteryOrderApi{
   static Future<String> doReminder({required int orderId})async{
     final res = await Api().get(path: '$_doReminderPath/$orderId');
     return res?.message ?? '';
+  }
+
+  static Future<MysteryOrder?> autoCheckFinished(int orderId)async{
+    final res = await Api().post(path: 'api/mystery_order/check/finished', payload:{'order_id': orderId});
+    if(res?.success ?? false){
+      return MysteryOrder.fromJson(res!.data!['order']);
+    }
+    return null;
   }
 
 

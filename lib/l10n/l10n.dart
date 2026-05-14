@@ -5897,6 +5897,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Cant open Wechat'**
   String get cannotWechat;
+
+  /// No description provided for @contact2.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contact2;
+
+  /// No description provided for @afterCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders will be automatically completed after {time}'**
+  String afterCompleted(Object time);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

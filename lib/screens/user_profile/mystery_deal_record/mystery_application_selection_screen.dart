@@ -239,7 +239,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
 
                           actions: [
                             CustomDealButton(
-                              text: L10n.of(context)!.contact,
+                              text: L10n.of(context)!.contact2,
                               onPressed: () => onContact(applicant),
                               color: AppColor.primary,
                               isOutlined: false,
@@ -269,7 +269,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                               actions: [
                                 CustomDealButton(
                                   text: L10n.of(context)!.contact,
-                                  onPressed: () => _showAssignConfirm(applicant),
+                                  onPressed: () => onContact(applicant),
                                   color: AppColor.primary,
                                   isOutlined: false,
                                   fontSize: 15,

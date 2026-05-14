@@ -103,7 +103,7 @@ class MysteryApplicantCard extends StatelessWidget{
                               ),
                             ),
                             child: Text(
-                              L10n.of(context)!.contact,
+                              L10n.of(context)!.contact2,
                               style:  TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,

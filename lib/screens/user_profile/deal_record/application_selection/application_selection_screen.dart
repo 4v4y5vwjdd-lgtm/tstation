@@ -357,7 +357,7 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                               minimumSize: const Size(60, 30),
                                             ),
                                             child: Text(
-                                              L10n.of(context)!.contact,
+                                              L10n.of(context)!.contact2,
                                               style: const TextStyle(
                                                 color: Colors.white,
                                                 fontSize: 12,

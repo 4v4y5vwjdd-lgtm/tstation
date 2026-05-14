@@ -6,6 +6,7 @@ import 'package:logger/logger.dart';
 import '../enums/mystery_order_status.dart';
 import '../l10n/l10n.dart';
 import '../utils/misc.dart';
+import 'mystery_payment.dart';
 import 'partner.dart';
 import 'review.dart';
 import 'user.dart';
@@ -15,31 +16,32 @@ import 'user.dart';
 class MysteryOrder {
   const MysteryOrder(
       {required this.id,
-        required this.mysteryId,
-        required this.applicantId,
-        required this.orderStatus,
-        required this.createdAt,
-        required this.updatedAt,
-        required this.startAt,
-        required this.price,
-        required this.serviceType,
-        required this.applicantType,
-        required this.applicantContent,
-        required this.applicantRequire,
-        required this.applicantCount,
-        required this.applicantTime,
-        required this.mysteryTitle,
-        required this.applicant,
-        required this.owner,
-        required this.disputeContent,
-        required this.completedAt,
-        required this.reviews,
-        required this.completedRemark,
-        required this.isMystery,
-        this.evident,
-        required this.imageUrls,
-        required this.thumbUrls,
-        this.reviewedByMe = false});
+      required this.mysteryId,
+      required this.applicantId,
+      required this.orderStatus,
+      required this.createdAt,
+      required this.updatedAt,
+      required this.startAt,
+      required this.price,
+      required this.serviceType,
+      required this.applicantType,
+      required this.applicantContent,
+      required this.applicantRequire,
+      required this.applicantCount,
+      required this.applicantTime,
+      required this.mysteryTitle,
+      required this.applicant,
+      required this.owner,
+      required this.disputeContent,
+      required this.completedAt,
+      required this.reviews,
+      required this.completedRemark,
+      required this.isMystery,
+      this.evident,
+      this.payment,
+      required this.imageUrls,
+      required this.thumbUrls,
+      this.reviewedByMe = false});
 
   final int id;
   final int mysteryId;
@@ -68,6 +70,7 @@ class MysteryOrder {
   final List<Uri?> thumbUrls;
 
   final bool reviewedByMe;
+  final MysteryPayment? payment;
 
   static MysteryOrder fromJson(Map<String, dynamic> json) {
     // GetIt.I.get<Logger>().i(json);
@@ -77,15 +80,13 @@ class MysteryOrder {
         applicantId: json['applicant_id'],
         orderStatus: json['order_status'],
         createdAt:
-        json['created_at'] == null ? null : toLocale(json['created_at']),
+            json['created_at'] == null ? null : toLocale(json['created_at']),
         updatedAt:
-        json['updated_at'] == null ? null : toLocale(json['updated_at']),
+            json['updated_at'] == null ? null : toLocale(json['updated_at']),
         completedAt: json['completed_at'] == null
             ? null
             : toLocale(json['completed_at']),
-        startAt:json['start_at'] == null
-            ? null
-            :  toLocale(json['start_at']),
+        startAt: json['start_at'] == null ? null : toLocale(json['start_at']),
         price: json['price'],
         serviceType: json['service_type'],
         applicantType: json['applicant_type'],
@@ -101,14 +102,13 @@ class MysteryOrder {
             ? null
             : Partner.fromJson(getOwnerJson(json)!),
         completedRemark: json['completed_remark'],
-        isMystery: json['mystery'] == null
-            ? true
-            : json['mystery']['mystery'] == 1,
+        isMystery:
+            json['mystery'] == null ? true : json['mystery']['mystery'] == 1,
         reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
             ? [
-          for (var review in json['reviews'] as List)
-            Review.fromJson(review)
-        ]
+                for (var review in json['reviews'] as List)
+                  Review.fromJson(review)
+              ]
             : [],
         evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
             ? (json['evident'] as List)[0]['url'].toString()
@@ -116,7 +116,8 @@ class MysteryOrder {
         imageUrls: getImagesUrl(json, 'images'),
         thumbUrls: getImagesUrl(json, 'thumb'),
         disputeContent: json['dispute_content'],
-        reviewedByMe: json['reviewed_by_me'] == true);
+        reviewedByMe: json['reviewed_by_me'] == true,
+        payment:json['completed_payment'] == null ? null :  MysteryPayment.fromJson(json['completed_payment']));
   }
 
   static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json) {
@@ -125,7 +126,7 @@ class MysteryOrder {
     return json['mystery'];
   }
 
-  static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key){
+  static List<Uri?> getImagesUrl(Map<String, dynamic> json, String key) {
     if (json['mystery'] == null) {
       return [];
     }

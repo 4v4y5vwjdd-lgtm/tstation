@@ -3068,6 +3068,14 @@ class L10nZh extends L10n {
 
   @override
   String get cannotWechat => '無法打開微信';
+
+  @override
+  String get contact2 => '联络';
+
+  @override
+  String afterCompleted(Object time) {
+    return '订单将在$time后自动完成';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6134,4 +6142,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get cannotWechat => '无法打开微信';
+
+  @override
+  String get contact2 => '聯絡';
+
+  @override
+  String afterCompleted(Object time) {
+    return '訂單將在$time後自動完成';
+  }
 }

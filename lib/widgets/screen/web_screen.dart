@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/user.dart';
@@ -17,7 +18,6 @@ import '../../utils/image_picker_util.dart';
 import '../../utils/share_util.dart';
 import '../navigation.dart';
 import 'jbj_webview.dart';
-
 final _logger = GetIt.instance.get<Logger>();
 
 /// App 內嵌介紹頁「去註冊」：與 H5 約定路徑，由 [WebScreen] 攔截後進原生頁（見 [NavigationDelegate]）。
@@ -51,8 +51,20 @@ WebViewController createAppIntroWebViewController(
     String approvalUrl, {
       void Function(String url)? onPageFinished,
     })  {
+  late final PlatformWebViewControllerCreationParams params;
+
+  // 1. 在创建参数时就注入 iOS 的特有设置
+  if (WebViewPlatform.instance is WebKitWebViewPlatform) {
+    params = WebKitWebViewControllerCreationParams(
+      allowsInlineMediaPlayback: true, // 允许行内播放（扫码关键）
+      mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{}, // 允许自动播放
+    );
+  } else {
+    params = const PlatformWebViewControllerCreationParams();
+  }
   final customUa =  webViewUserAgentWithJbjAppSuffix();
-  final controller = WebViewController()
+  final controller = WebViewController.fromPlatformCreationParams(params);
+  controller
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
     ..setUserAgent(customUa)
     ..setNavigationDelegate(
@@ -152,7 +164,18 @@ WebViewController createAppIntroWebViewController(
       });
     }
   }
+  if (Platform.isIOS) {
+    final platform = controller.platform;
+    if (platform is WebKitWebViewController) {
+      // 1. 允许行内播放（扫码关键）
 
+
+      // 2. 如果网页需要检查相机权限，确保系统级拦截被正确处理
+      // 注意：iOS 通常在网页请求 getUserMedia 时自动弹出，
+      // 但开启这个配置可以增加兼容性
+      platform.setInspectable(true); // 调试用，允许 Safari 调试 WebView
+    }
+  }
   return controller;
 }
 void _handleAppShare(BuildContext context, String jsonString) {
