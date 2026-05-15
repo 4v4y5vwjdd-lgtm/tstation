@@ -20,6 +20,7 @@ import '../../../models/mystery_order.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/payment/PaymentStrategy.dart';
 import '../../../utils/payment/alipay_hk_strategy.dart';
+import '../../../utils/payment/credit_card_strategy.dart';
 import '../../../utils/payment/mystery_handler.dart';
 import '../../../utils/payment/payment_context.dart';
 import '../../../utils/payment/wechat_fpay_strategy.dart';
@@ -721,7 +722,11 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
 
                           payCxt.pay(
                               context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod?.id == 9) {
+                        }else if(_selectedPaymentMethod!.id == 8){
+                          final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mystery), handler: MysteryHandler());
+                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                        }
+                        else if(_selectedPaymentMethod?.id == 9) {
                           final payCxt = PaymentContext(
                               strategy: WechatFPayStrategy(
                                   PaymentBusinessType.mystery),
