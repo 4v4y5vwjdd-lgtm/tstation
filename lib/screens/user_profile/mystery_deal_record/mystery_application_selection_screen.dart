@@ -271,7 +271,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                                   text: L10n.of(context)!.contact,
                                   onPressed: () => onContact(applicant),
                                   color: AppColor.primary,
-                                  isOutlined: false,
+                                  isOutlined: true,
                                   fontSize: 15,
                                   height: 50,
                                 ),

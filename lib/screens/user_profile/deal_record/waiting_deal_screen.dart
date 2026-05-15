@@ -707,7 +707,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
           CountdownTimer(
             endTime: finishedTime!,
             widgetBuilder: (context, CurrentRemainingTime? time) {
-              if (time == null) {
+              if (time == null || !widget.isOwner) {
                 return const SizedBox.shrink();
               }
 
