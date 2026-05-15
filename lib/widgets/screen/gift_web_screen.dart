@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:logger/logger.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../config/definition.dart';
 import '../../enums/sorting_order.dart';
@@ -68,8 +69,17 @@ class _GiftWebScreenState extends State<GiftWebScreen> {
       final res = await Api().get(path: 'api/user/gift');
       final targetUrl = res!.data!['url'] as String;
       final customUA = await webViewUserAgentWithJbjAppSuffix();
-
-      _controller = WebViewController()
+      late final PlatformWebViewControllerCreationParams params;
+      if (WebViewPlatform.instance is WebKitWebViewPlatform) {
+        params = WebKitWebViewControllerCreationParams(
+          allowsInlineMediaPlayback: true, // 允许行内播放（扫码关键）
+          mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{}, // 允许自动播放
+        );
+      } else {
+        params = const PlatformWebViewControllerCreationParams();
+      }
+      _controller =  WebViewController.fromPlatformCreationParams(params);
+      _controller
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
         ..setUserAgent(customUA)
         ..setNavigationDelegate(

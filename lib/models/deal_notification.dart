@@ -66,7 +66,7 @@ class DealNotification {
     );
 
     if (res?.success ?? false) {
-      getIt.get<Logger>().d(res!.data!['data']);
+      // getIt.get<Logger>().d(res!.data!['data']);
       return PaginatedData.fromDealResponse(
         res!.data!,
         [for (var notif in res.data!['data']) DealNotification.fromJson(notif)],

@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
+import '../screens/authentication/authentication_screen.dart';
 import '../styles/color.dart';
 
 // 构建规则项
@@ -74,8 +75,10 @@ Widget appImage(String url, {
   return Image.network(
     url,
     headers: getImageHeaders(),
-    errorBuilder: (context, error, stackTrace) =>
-    errorImage ?? Icon(Icons.broken_image),
+    errorBuilder: (context, error, stackTrace){
+      getIt.get<Logger>().e(error, stackTrace: stackTrace);
+      return errorImage ?? Icon(Icons.broken_image);
+    },
     loadingBuilder: loadingBuilder,
     fit: fit,
     height: height,

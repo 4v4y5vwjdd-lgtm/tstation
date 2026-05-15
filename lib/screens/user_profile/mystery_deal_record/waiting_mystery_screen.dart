@@ -642,7 +642,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
           CountdownTimer(
             endTime: finishedTime!,
             widgetBuilder: (context, CurrentRemainingTime? time) {
-              if (time == null) {
+              if (time == null || !widget.isApplicant) {
                 return const SizedBox.shrink();
               }
 

@@ -3083,7 +3083,7 @@ class L10nZh extends L10n {
 
   @override
   String afterCompleted(Object time) {
-    return '订单将在$time后自动完成';
+    return '若 $time 内未确认，系统将自动确认完成订单';
   }
 }
 
@@ -6166,6 +6166,6 @@ class L10nZhHk extends L10nZh {
 
   @override
   String afterCompleted(Object time) {
-    return '訂單將在$time後自動完成';
+    return '若 $time 內未確認，系統將自動確認完成訂單';
   }
 }

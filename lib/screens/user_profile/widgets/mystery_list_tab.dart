@@ -296,7 +296,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             text: L10n.of(context)!.contact,
             onPressed: ()=>onContact(order),
             color: AppColor.primary,
-            isOutlined: false,
+            isOutlined: true,
           ),
           CustomDealButton(text: L10n.of(context)!.cancelApply, onPressed: ()async{
             showConfirmDialog(context: context, title: L10n.of(context)!.cancelApply, msg: L10n.of(context)!.sureCancelApply2,
@@ -311,12 +311,12 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             text: L10n.of(context)!.contact,
             onPressed: ()=>onContact(order),
             color: AppColor.primary,
-            isOutlined: false,
+            isOutlined: true,
           ),
           CustomDealButton(
             text: L10n.of(context)!.proposeCancelDeal,
             onPressed: ()async=>_onProposeCancelPendingPayment(order),
-            color: AppColor.paragraph,
+            color: AppColor.primary,
             isOutlined: false,
             fontSize: 14,
             height: 48,
@@ -328,7 +328,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
                   builder: (_) =>
                       MysteryPaymentScreen(order: order, partner: order.owner!)));
             },
-            color: AppColor.primary,
+            color: AppColor.secondary,
             isOutlined: false,
             fontSize: 15,
             height: 50,)

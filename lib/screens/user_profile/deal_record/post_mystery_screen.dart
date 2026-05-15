@@ -690,7 +690,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
     return UniversalOrderDetailPage(
       order: order,
       bottomLeading: isPending && order.isMystery
-          ? CustomDealButton(
+          ? Row(children: [CustomDealButton(
         text: L10n.of(context)!.proposeCancelDeal,
         onPressed: () async {
           await runProposeCancelPendingMysteryPaymentFlow(
@@ -706,7 +706,17 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         isOutlined: true,
         fontSize: 13,
         height: 30,
-      )
+      ),
+        SizedBox(width: 4,),
+        CustomDealButton(
+          text: L10n.of(context)!.contact,
+          onPressed: ()async =>onContact(context, order),
+          color: AppColor.paragraph,
+          isOutlined: true,
+          fontSize: 13,
+          height: 30,
+        ),
+      ],)
           : null,
       priceStatusLabel:
       isPending ? L10n.of(context)!.toBePaidPrepay : null,
@@ -734,6 +744,12 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   isFavorite: favorite,
                   actions: [
                     CustomDealButton(
+                      text: L10n.of(context)!.contact,
+                      onPressed:()async => onContact(context, order) ,
+                      color: AppColor.primary,
+                      isOutlined: true,
+                    ),
+                    CustomDealButton(
                       text: L10n.of(context)!.proposeCancelDeal,
                       onPressed: () async=>runProposeCancelPendingMysteryPaymentFlow(
                         context: context,
@@ -746,30 +762,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                       color: AppColor.primary,
                       isOutlined: false,
                     ),
-                    CustomDealButton(
-                      text: L10n.of(context)!.contact,
-                      onPressed: () async {
-                        context.loaderOverlay.show();
-                        final conversation = await ChatConversation.getChatConversation(
-                            ownerId: user.id!,
-                            applicantId: order.applicantId,
-                            dealId: order.mysteryId,
-                            type: OrderType.mystery.name);
-                        if (!context.mounted) return;
-                        context.loaderOverlay.hide();
-                        Navigator.of(context).push(
-                            MaterialPageRoute(
-                                builder: (_) => OrderChatScreen(
-                                  conversationUuid: conversation?.uuid,
-                                  type: OrderType.mystery,
-                                  dealId: order.mysteryId,
-                                  partner: order.applicant!,
-                                  isOwner: true,
-                                )));
-                      },
-                      color: AppColor.primary,
-                      isOutlined: false,
-                    ),
+
                     Center(child: _pendingPrepayStatusLabel(context)),
                   ],
                 ),
@@ -1181,5 +1174,26 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         ),
       ),
     );
+  }
+  
+  
+  Future<void> onContact(BuildContext context, MysteryOrder order) async {
+    context.loaderOverlay.show();
+    final conversation = await ChatConversation.getChatConversation(
+        ownerId: user.id!,
+        applicantId: order.applicantId,
+        dealId: order.mysteryId,
+        type: OrderType.mystery.name);
+    if (!context.mounted) return;
+    context.loaderOverlay.hide();
+    Navigator.of(context).push(
+        MaterialPageRoute(
+            builder: (_) => OrderChatScreen(
+              conversationUuid: conversation?.uuid,
+              type: OrderType.mystery,
+              dealId: order.mysteryId,
+              partner: order.applicant!,
+              isOwner: true,
+            )));
   }
 }

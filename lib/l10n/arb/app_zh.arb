@@ -1166,5 +1166,5 @@
   "acceptFailed": "此交易因未經審核而不能接受任何申請",
   "cannotWechat": "無法打開微信",
   "contact2": "联络",
-  "afterCompleted": "订单将在{time}后自动完成"
+  "afterCompleted": "若 {time} 内未确认，系统将自动确认完成订单"
 }

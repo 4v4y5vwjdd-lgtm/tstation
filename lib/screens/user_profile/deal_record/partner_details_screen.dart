@@ -36,6 +36,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/composes/zoomable_preview_image.dart';
 import '../../../widgets/popup_menu.dart';
 import '../../../widgets/screen/view_mystery_screen.dart';
 import '../../../widgets/screen/view_order_screen.dart';
@@ -289,7 +290,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(
+                      /*SizedBox(
                         width: 100,
                         child: GestureDetector(
                           onTap: () {
@@ -337,6 +338,15 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
                             backgroundColor: Colors.transparent,
                           ),
                         ),
+                      ),*/
+                      ZoomablePreviewImage(
+                        imageUrl: widget.partner.avatar,
+                        height: 100,
+                        width: 100,
+                        protectScreenOnPreview: false,
+                        needZoom: false,
+                        isCircle: true,
+                        previewBarrierAlpha: 0.7,
                       ),
                       Expanded(
                         child: Padding(

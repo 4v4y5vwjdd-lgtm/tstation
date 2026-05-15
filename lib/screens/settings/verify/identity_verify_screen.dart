@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../../enums/user_verify_status.dart';
 import '../../../l10n/l10n.dart';
@@ -103,6 +104,7 @@ class _IdentityVerifyScreenState extends State<IdentityVerifyScreen> {
   Future<void> getWebIdFront()async{
     final res = await Api().get(path: 'api/verify/web/id_front');
     if(res?.success ?? false){
+      getIt.get<Logger>().d(res!.data!['web_id_front']);
       setState(() {
         webIdFront = res!.data!['web_id_front'];
       });

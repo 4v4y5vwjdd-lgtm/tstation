@@ -703,7 +703,8 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                           PaymentHandler.handleMysteryOrder(context, order: widget.order,
                               payment: _selectedPaymentMethod!,
                               onSuccess: _goToDoMysteryPendingAfterPayment);
-                        }else if(_selectedPaymentMethod?.id == 6){
+                        }
+                        else if(_selectedPaymentMethod?.id == 6){
                           // payme
                           PaymentHandler.handleMysteryOrder6(context, order: widget.order,
                               payment: _selectedPaymentMethod!,
