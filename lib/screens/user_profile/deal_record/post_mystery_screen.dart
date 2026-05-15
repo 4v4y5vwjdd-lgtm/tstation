@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
 import '../../../config/definition.dart';
+import '../../../main.dart' show routeObserver;
 import '../../../enums/mystery_deal_status.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../enums/network_status.dart';
@@ -67,7 +68,7 @@ class PostMysteryScreen extends StatefulWidget {
 }
 
 class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, RouteAware {
   late final TabController _tabController = TabController(
     length: 5,
     vsync: this,
@@ -219,7 +220,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
       /*setState(() {
         _isFetching[_currentPage] = true;
       });*/
-     _refreshControllers[_currentPage]?.requestRefresh();
+      _refreshControllers[_currentPage]?.requestRefresh();
     }
   }
 
@@ -235,7 +236,30 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+  }
+
+  /// 从订单详情 / 失败页等子路由返回时，待完成列表仍为旧缓存；此处强制重拉 tab 2。
+  @override
+  void didPopNext() {
+    _refreshPendingOrdersTab();
+  }
+
+  Future<void> _refreshPendingOrdersTab() async {
+    if (!mounted) return;
+    const tab = 2; // 待完成（执行中）
+    setState(() {
+      _pages[tab] = 1;
+      _dataSources[tab] = [];
+    });
+    await _fetch(tab, isRefresh: true);
+  }
+
+  @override
   void dispose() {
+    routeObserver.unsubscribe(this);
     _tabController.dispose();
     _pageController.dispose();
     super.dispose();

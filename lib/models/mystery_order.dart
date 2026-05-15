@@ -16,32 +16,32 @@ import 'user.dart';
 class MysteryOrder {
   const MysteryOrder(
       {required this.id,
-      required this.mysteryId,
-      required this.applicantId,
-      required this.orderStatus,
-      required this.createdAt,
-      required this.updatedAt,
-      required this.startAt,
-      required this.price,
-      required this.serviceType,
-      required this.applicantType,
-      required this.applicantContent,
-      required this.applicantRequire,
-      required this.applicantCount,
-      required this.applicantTime,
-      required this.mysteryTitle,
-      required this.applicant,
-      required this.owner,
-      required this.disputeContent,
-      required this.completedAt,
-      required this.reviews,
-      required this.completedRemark,
-      required this.isMystery,
-      this.evident,
-      this.payment,
-      required this.imageUrls,
-      required this.thumbUrls,
-      this.reviewedByMe = false});
+        required this.mysteryId,
+        required this.applicantId,
+        required this.orderStatus,
+        required this.createdAt,
+        required this.updatedAt,
+        required this.startAt,
+        required this.price,
+        required this.serviceType,
+        required this.applicantType,
+        required this.applicantContent,
+        required this.applicantRequire,
+        required this.applicantCount,
+        required this.applicantTime,
+        required this.mysteryTitle,
+        required this.applicant,
+        required this.owner,
+        required this.disputeContent,
+        required this.completedAt,
+        required this.reviews,
+        required this.completedRemark,
+        required this.isMystery,
+        this.evident,
+        this.payment,
+        required this.imageUrls,
+        required this.thumbUrls,
+        this.reviewedByMe = false});
 
   final int id;
   final int mysteryId;
@@ -80,9 +80,9 @@ class MysteryOrder {
         applicantId: json['applicant_id'],
         orderStatus: json['order_status'],
         createdAt:
-            json['created_at'] == null ? null : toLocale(json['created_at']),
+        json['created_at'] == null ? null : toLocale(json['created_at']),
         updatedAt:
-            json['updated_at'] == null ? null : toLocale(json['updated_at']),
+        json['updated_at'] == null ? null : toLocale(json['updated_at']),
         completedAt: json['completed_at'] == null
             ? null
             : toLocale(json['completed_at']),
@@ -103,12 +103,12 @@ class MysteryOrder {
             : Partner.fromJson(getOwnerJson(json)!),
         completedRemark: json['completed_remark'],
         isMystery:
-            json['mystery'] == null ? true : json['mystery']['mystery'] == 1,
+        json['mystery'] == null ? true : json['mystery']['mystery'] == 1,
         reviews: json['reviews'] != null && (json['reviews'] as List).isNotEmpty
             ? [
-                for (var review in json['reviews'] as List)
-                  Review.fromJson(review)
-              ]
+          for (var review in json['reviews'] as List)
+            Review.fromJson(review)
+        ]
             : [],
         evident: json['evident'] != null && (json['evident'] as List).isNotEmpty
             ? (json['evident'] as List)[0]['url'].toString()
@@ -118,6 +118,38 @@ class MysteryOrder {
         disputeContent: json['dispute_content'],
         reviewedByMe: json['reviewed_by_me'] == true,
         payment:json['completed_payment'] == null ? null :  MysteryPayment.fromJson(json['completed_payment']));
+  }
+
+  MysteryOrder fillMissingFrom(MysteryOrder other) {
+    return MysteryOrder(
+      id: id,
+      mysteryId: mysteryId,
+      applicantId: applicantId,
+      orderStatus: orderStatus,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      startAt: startAt,
+      price: price,
+      serviceType: serviceType,
+      applicantType: applicantType,
+      applicantContent: applicantContent,
+      applicantRequire: applicantRequire,
+      applicantCount: applicantCount,
+      applicantTime: applicantTime,
+      mysteryTitle: mysteryTitle ?? other.mysteryTitle,
+      applicant: applicant ?? other.applicant,
+      owner: owner ?? other.owner,
+      disputeContent: disputeContent,
+      completedAt: completedAt,
+      reviews: reviews,
+      completedRemark: completedRemark,
+      isMystery: isMystery,
+      evident: evident,
+      payment: payment,
+      imageUrls: imageUrls,
+      thumbUrls: thumbUrls,
+      reviewedByMe: reviewedByMe,
+    );
   }
 
   static Map<String, dynamic>? getOwnerJson(Map<String, dynamic> json) {

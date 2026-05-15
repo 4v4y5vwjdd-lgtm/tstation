@@ -169,7 +169,7 @@ class _DoerFinishScreenState extends State<DoerFinishScreen> {
                       backgroundColor: AppColor.primary.withOpacity(0.9),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       label: Text(
-                        L10n.of(context)!.proceed,
+                        L10n.of(context)!.confirmSubmit,
                         style: const TextStyle(color: Colors.white),
                       ),
                       onPressed: () async {

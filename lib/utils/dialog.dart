@@ -55,6 +55,7 @@ import '../screens/user_profile/deal_record/static_records/closed_deal_screen.da
 import '../screens/user_profile/deal_record/static_records/failed_deal_screen.dart';
 import '../screens/user_profile/deal_record/waiting_deal_screen.dart';
 import '../screens/user_profile/mystery_deal_record/cancel_mystery_screen.dart';
+import '../screens/user_profile/mystery_deal_record/failed_mystery_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_all_record.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_failed_order_screen.dart';
 import '../screens/user_profile/mystery_deal_record/mystery_not_complete_screen.dart';
@@ -2163,15 +2164,153 @@ Future<bool> showJuryPartyConsentDeclineConfirmDialog(
   );
 }
 
+Future<void> mysteryDisputeProceedAfterConfirm(
+    BuildContext context, {
+      required MysteryOrder order,
+      required Partner partner,
+      required bool isOwner,
+      required bool notComplete,
+      /// 若调用方刚拉过最新订单，可传入以避免重复请求（须与 [order] 为同一笔）。
+      MysteryOrder? alreadyRefreshedOrder,
+    }) async {
+  final newOrder = alreadyRefreshedOrder ??
+      await MysteryOrderApi.getOrderById(orderId: order.id);
+  if (!context.mounted) return;
+  if (newOrder.orderStatus == MysteryOrderStatus.rate.id) {
+    genericDialog(
+      context: context,
+      title: L10n.of(context)!.cannotCancel,
+      msg: L10n.of(context)!.dealerConfirmed,
+      buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+      onDismissed: () {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) =>
+            isOwner ? PostMysteryScreen(tabIndex: 3) : DoMysteryScreen(tabIndex: 3),
+          ),
+        );
+      },
+    );
+  } else if (newOrder.orderStatus == MysteryOrderStatus.confirm.id) {
+    genericDialog(
+      context: context,
+      title: L10n.of(context)!.cannotCancel,
+      msg: L10n.of(context)!.doerFinished,
+      buttonText: isOwner ? L10n.of(context)!.checkNow : L10n.of(context)!.goToReview,
+      onDismissed: () async {
+        final payment = await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
+        if (!context.mounted) return;
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => WaitingMysteryScreen(
+              order: newOrder,
+              partner: partner,
+              isApplicant: !isOwner,
+              payment: payment,
+            ),
+          ),
+        );
+      },
+    );
+  } else if (newOrder.orderStatus == MysteryOrderStatus.cancel.id) {
+    // TODO 已取消界面
+  } else {
+    if ((notComplete && isOwner)) {
+      final res = await Future.wait([
+        MysteryApi.getDealById(id: newOrder.mysteryId),
+        MysteryPayment.fetchPaymentDetails(orderId: newOrder.id)
+      ]);
+      final deal = res[0] as MysteryDeal;
+      final payment = res[1] as MysteryPayment;
+      if (context.mounted) {
+        Navigator.of(context).push(MaterialPageRoute(
+            builder: (context) => MysteryNotCompleteScreen(
+                deal: deal, order: newOrder, payment: payment)));
+      }
+    } else {
+      if (isOwner && newOrder.isMystery) {
+        if (!context.mounted) return;
+        showPaymentVerifyDialog(
+          context: context,
+          title: L10n.of(context)!.mysterySellerUnableToComplete,
+          message: L10n.of(context)!.mysterySellerVoluntaryFailConfirm,
+          onVerified: (_) async {
+            if (!context.mounted) return;
+            context.loaderOverlay.show();
+            try {
+              final updated = await MysteryOrderApi.cancelOrder(
+                orderId: newOrder.id,
+                comment: null,
+                reasonId: '[]',
+              );
+              if (!context.mounted) return;
+              final pay = await MysteryPayment.fetchPaymentDetails(orderId: updated.id);
+              final notCompleteDebate = await MysteryDebateApi.getDebate(orderId: updated.id);
+              if (!context.mounted) return;
+              final orderForFailed = updated.fillMissingFrom(newOrder).fillMissingFrom(order);
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => FailedMysteryScreen(
+                    order: orderForFailed,
+                    isOwner: true,
+                    payment: pay,
+                    notCompleted: notCompleteDebate,
+                  ),
+                ),
+              );
+            } catch (e) {
+              if (context.mounted) {
+                AppToast.alert(e.toString());
+              }
+            } finally {
+              if (context.mounted) {
+                context.loaderOverlay.hide();
+              }
+            }
+          },
+        );
+      } else {
+        final payment = await MysteryPayment.fetchPaymentDetails(orderId: newOrder.id);
+        if (!context.mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CancelMysteryScreen(
+              order: newOrder,
+              isOwner: isOwner,
+              partner: partner,
+              payment: payment,
+            ),
+          ),
+        );
+      }
+    }
+  }
+}
+
 // 处理盲盒提出取消
-void mysteryDisputeDialog({
+Future<void> mysteryDisputeDialog({
   required MysteryOrder order,
   required Partner partner,
   required bool isOwner,
   required bool notComplete,
   required BuildContext context,
-}) {
-  final User user = GetIt.instance.get<User>();
+  /// 仅盲盒发单方直进密码流程时使用：与 [order] 相同、且已由上层刚 [getOrderById]。
+  MysteryOrder? alreadyRefreshedOrder,
+}) async {
+  // 盲盒發單方：跳過「取消 / 確定」雙按鈕，直接進輸密碼（說明併入密碼彈窗）
+  if (isOwner && order.isMystery && !notComplete) {
+    if (!context.mounted) return;
+    await mysteryDisputeProceedAfterConfirm(
+      context,
+      order: order,
+      partner: partner,
+      isOwner: isOwner,
+      notComplete: notComplete,
+      alreadyRefreshedOrder: alreadyRefreshedOrder,
+    );
+    return;
+  }
+
   Dialogs.materialDialog(
     context: context,
     title: (notComplete && isOwner)
@@ -2183,6 +2322,8 @@ void mysteryDisputeDialog({
     ),
     msg: (notComplete && isOwner)
         ? L10n.of(context)!.sureNotComplete
+        : (order.isMystery && isOwner)
+        ? L10n.of(context)!.mysterySellerVoluntaryFailConfirm
         : '${L10n.of(context)!.cancelDealConfirm}\n${L10n.of(context)!.cancelDealRecordTip}',
     msgStyle: TextStyle(
       color: AppColor.paragraph,
@@ -2223,100 +2364,13 @@ void mysteryDisputeDialog({
               onPressed: () async {
                 if (context.mounted) {
                   Navigator.of(context).pop();
-                  final newOrder =
-                  await MysteryOrderApi.getOrderById(orderId: order.id);
-                  if (!context.mounted) return;
-                  if (newOrder.orderStatus == MysteryOrderStatus.rate.id) {
-                    genericDialog(
-                      context: context,
-                      title: L10n.of(context)!.cannotCancel,
-                      msg: L10n.of(context)!.dealerConfirmed,
-                      buttonText: isOwner
-                          ? L10n.of(context)!.checkNow
-                          : L10n.of(context)!.goToReview,
-                      onDismissed: () {
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
-                            builder: (context) => isOwner
-                                ? PostMysteryScreen(tabIndex: 3)
-                                : DoMysteryScreen(tabIndex: 3),
-                          ),
-                        );
-                      },
-                    );
-                  } else if (newOrder.orderStatus ==
-                      MysteryOrderStatus.confirm.id) {
-                    genericDialog(
-                      context: context,
-                      title: L10n.of(context)!.cannotCancel,
-                      msg: L10n.of(context)!.doerFinished,
-                      buttonText: isOwner
-                          ? L10n.of(context)!.checkNow
-                          : L10n.of(context)!.goToReview,
-                      onDismissed: () async {
-                        final payment =
-                        await MysteryPayment.fetchPaymentDetails(
-                            orderId: newOrder.id);
-                        if (!context.mounted) return;
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
-                            builder: (context) => WaitingMysteryScreen(
-                              order: newOrder,
-                              partner: partner,
-                              isApplicant: !isOwner,
-                              payment: payment,
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  } else if (newOrder.orderStatus ==
-                      MysteryOrderStatus.cancel.id) {
-                    // TODO 已取消界面
-                  } else {
-                    if ((notComplete && isOwner)) {
-                      final res = await Future.wait([
-                        MysteryApi.getDealById(id: newOrder.mysteryId),
-                        MysteryPayment.fetchPaymentDetails(orderId: newOrder.id)
-                      ]);
-                      final deal = res[0] as MysteryDeal;
-                      final payment = res[1] as MysteryPayment;
-                      if (context.mounted) {
-                        Navigator.of(context).push(MaterialPageRoute(
-                            builder: (context) => MysteryNotCompleteScreen(
-                                deal: deal,
-                                order: newOrder,
-                                payment: payment)));
-                      }
-                    } else {
-                      final payment = await MysteryPayment.fetchPaymentDetails(
-                          orderId: newOrder.id);
-                      if (!context.mounted) return;
-                      void openCancelMysteryScreen() {
-                        if (!context.mounted) return;
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => CancelMysteryScreen(
-                              order: newOrder,
-                              isOwner: isOwner,
-                              partner: partner,
-                              payment: payment,
-                            ),
-                          ),
-                        );
-                      }
-                      // 卖方：订单页「提出取消」弹窗点确定后，先登录密码再进入取消理由页
-                      if (isOwner) {
-                        showPaymentVerifyDialog(
-                          context: context,
-                          title: L10n.of(context)!.proposeCancelDeal,
-                          onVerified: (_) => openCancelMysteryScreen(),
-                        );
-                      } else {
-                        openCancelMysteryScreen();
-                      }
-                    }
-                  }
+                  await mysteryDisputeProceedAfterConfirm(
+                    context,
+                    order: order,
+                    partner: partner,
+                    isOwner: isOwner,
+                    notComplete: notComplete,
+                  );
                 }
               },
               child: Text(
@@ -3358,6 +3412,8 @@ void mysteryAcceptReplyDialog({
 void showPaymentVerifyDialog({
   required BuildContext context,
   required String title,
+  /// 顯示在標題與密碼框之間。
+  String? message,
   // 验证通过后的动作，传入密码供后续业务使用
   required Function(String password) onVerified,
 }) {
@@ -3369,12 +3425,22 @@ void showPaymentVerifyDialog({
   Dialogs.materialDialog(
     context: context,
     title: title,
+    msg: message,
+    msgStyle: message != null
+        ? TextStyle(color: AppColor.paragraph, fontSize: 14)
+        : null,
+    msgAlign: TextAlign.center,
     titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
     customViewPosition: CustomViewPosition.BEFORE_ACTION,
     customView: StatefulBuilder(
       builder: (context, setDialogState) {
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            message != null ? 18 : 0,
+            20,
+            0,
+          ),
           child: Form(
             key: _formKey,
             child: TextFormField(

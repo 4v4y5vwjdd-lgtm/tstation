@@ -76,43 +76,56 @@ class FailedMysteryScreen extends StatelessWidget {
                                 fontSize: 14,
                               ),
                             ),
-                            SizedBox(
-                              height: 26,
-                              child: TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => PartnerDetailsScreen(
-                                        partner: order!.applicant!,
+                            if (order?.applicant != null)
+                              SizedBox(
+                                height: 26,
+                                child: TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => PartnerDetailsScreen(
+                                          partner: order!.applicant!,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5.0),
-                                  minimumSize: const Size(0, 0),
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.person_sharp,
-                                      color: AppColor.paragraph,
-                                      size: 18,
-                                    ),
-                                    Text(
-                                      order!.applicant!.username,
-                                      style: TextStyle(
+                                    );
+                                  },
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                                    minimumSize: const Size(0, 0),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.person_sharp,
                                         color: AppColor.paragraph,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w400,
+                                        size: 18,
                                       ),
-                                    ),
-                                  ],
+                                      Text(
+                                        order!.applicant!.username,
+                                        style: TextStyle(
+                                          color: AppColor.paragraph,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else
+                              Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: Text(
+                                  order?.applicantId.toString() ?? '—',
+                                  style: TextStyle(
+                                    color: AppColor.paragraph,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                         const SizedBox(

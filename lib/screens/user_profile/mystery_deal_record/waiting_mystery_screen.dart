@@ -47,6 +47,7 @@ import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/partner_post_deal_screen.dart';
 import 'cancelled_mystery_screen.dart';
 import 'mystery_finish_screen.dart';
+import 'failed_mystery_screen.dart';
 import 'mystery_not_complete_screen.dart';
 import '../../jury/jury_dispute_entry.dart';
 import 'mystery_review_screen.dart';
@@ -164,7 +165,32 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
             const PopupMenuDivider(
               height: 0,
             ),
-          ]
+          ],
+        ],
+      ],
+      if (!widget.isApplicant) ...[
+        if (status == MysteryOrderStatus.executing) ...[
+          PopupMenuItem(
+            value: 4,
+            onTap: () => _onDispute(),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  widget.order.isMystery
+                      ? L10n.of(context)!.mysterySellerUnableToComplete
+                      : L10n.of(context)!.proposeCancelDeal,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(
+            height: 0,
+          ),
         ],
       ],
       if(_isVerify || _isTimeout)...[
@@ -199,7 +225,7 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
         const PopupMenuDivider(
           height: 0,
         ),
-      ]
+      ],
     ];
 
     buttons.add(
@@ -571,7 +597,11 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   }
   Widget _buildBottomStickyBar() {
     bool needsSchedule =  _isVerify || _isTimeout;
-    String leftBtnText = (_isTimeout && widget.isApplicant) || (doerFinish && widget.isApplicant) ? L10n.of(context)!.notComplete : L10n.of(context)!.proposeCancelDeal;
+    String leftBtnText = (_isTimeout && widget.isApplicant) || (doerFinish && widget.isApplicant)
+        ? L10n.of(context)!.notComplete
+        : (!widget.isApplicant && widget.order.isMystery
+        ? L10n.of(context)!.mysterySellerUnableToComplete
+        : L10n.of(context)!.proposeCancelDeal);
     // 锁定但未超时
     VoidCallback? leftBtnAction = ((_isLocked && !_isTimeout)|| (doerFinish && !widget.isApplicant)) ? null : _handleCancelOrder;
     String rightBtnText;
@@ -755,28 +785,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   }
 
-  Future<bool> _cancelAction() async {
-    context.loaderOverlay.show();
-    try {
-      final schedule = await MeetingScheduleData.getMeetingSchedule(
-          scheduleType: SCHEDULE_TYPE_MYSTERY, scheduleId: widget.order.id);
-      if (!_canCancel(schedule)) {
-        AppToast.alert(L10n.of(context)!.cantCancel);
-        setState(() {
-          _meetingSchedule = schedule;
-          _isLocked = _currentIsLocked;
-        });
-        return false;
-      }
-      return true;
-    } catch (e, s) {
-      getIt.get<Logger>().e(e, stackTrace: s);
-      return false;
-    } finally {
-      if (mounted) context.loaderOverlay.hide();
-    }
-  }
-
   Future<bool> _completedAction() async {
     context.loaderOverlay.show();
     try {
@@ -898,96 +906,116 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
   }
 
   // 提出取消
-  Future<void> _onDispute()async {
-    final cancel  = await _cancelAction();
-    if(!cancel || !mounted) return;
+  Future<void> _onDispute() async {
     context.loaderOverlay.show();
-    final newOrder = await MysteryOrderApi.getOrderById(orderId: widget.order.id);
-    final status = MysteryOrderStatus.fromId(newOrder.orderStatus!);
-    if(!mounted) return;
-    if(status == MysteryOrderStatus.cancel){
-      genericDialog(
-        context: context,
-        title: L10n.of(context)!.cantCancel,
-        msg: L10n.of(context)!.partnerCancelled,
-        buttonText: L10n.of(context)!.checkNow,
-        onDismissed: () async {
-          {
-            try{
-              final res = await Future.wait([
-                Cancellation.fetchByOrderId(orderId: newOrder.id),
-                MysteryPayment.fetchPaymentDetails(orderId: newOrder.id)
-              ]);
-              Cancellation cancellation = res[0] as Cancellation;
-
-              MysteryPayment payment = res[1] as MysteryPayment;
-              if (!mounted) return;
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (context) => CancelledMysteryScreen(
-                    order: newOrder,
-                    payment: payment,
-                    cancellation: cancellation,
-                    userId: user.id!,
-                    onWillPop: () {
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(
-                          builder: (context) =>
-                          const DealAppLayout(index: 4),
-                        ),
-                            (route) => false,
-                      );
-                    },
-                  ),
-                ),
-              );
-            }catch(e, s){
-              getIt.get<Logger>().e(e, stackTrace: s);
-            }
-          }
-        },
-      );
-    }
-    else if(status == MysteryOrderStatus.debatable){
-      try{
-        final res = await Future.wait([
-          MysteryDebateApi.getDebate(orderId: newOrder.id),
-          MysteryApi.getDealById(id: newOrder.mysteryId),
-          MysteryPayment.fetchPaymentDetails(orderId: newOrder.id),
+    try {
+      MeetingScheduleData? schedule;
+      MysteryOrder newOrder;
+      try {
+        final results = await Future.wait([
+          MeetingScheduleData.getMeetingSchedule(
+              scheduleType: SCHEDULE_TYPE_MYSTERY,
+              scheduleId: widget.order.id),
+          MysteryOrderApi.getOrderById(orderId: widget.order.id),
         ]);
-        final notComplete = res[0] as MysteryNotComplete;
-        final deal = res[1] as MysteryDeal;
-        final payment = res[2] as MysteryPayment?;
-        if(mounted && payment != null) {
-          final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
-            order: newOrder,
-            partner: deal.owner!,
-            notCompleted: notComplete,
-            isOwner: false,
-            deal: deal,
-            payment: payment,
-          );
-          if (!mounted) return;
-          context.loaderOverlay.hide();
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => page),
-          );
-        }
-      }finally{
-        if(mounted)context.loaderOverlay.hide();
+        if (!mounted) return;
+        schedule = results[0] as MeetingScheduleData?;
+        newOrder = results[1] as MysteryOrder;
+      } catch (e, s) {
+        getIt.get<Logger>().e(e, stackTrace: s);
+        return;
       }
-    }
-    else if(status == MysteryOrderStatus.executing){
-      mysteryDisputeDialog(
-        context: context,
-        order: newOrder,
-        partner: widget.partner,
-        isOwner: newOrder.owner?.id == user.id,
-        notComplete: false,
-      );
-    }
-    if(mounted) {
-      context.loaderOverlay.hide();
+      if (!_canCancel(schedule)) {
+        AppToast.alert(L10n.of(context)!.cantCancel);
+        setState(() {
+          _meetingSchedule = schedule;
+          _isLocked = _currentIsLocked;
+        });
+        return;
+      }
+      final status = MysteryOrderStatus.fromId(newOrder.orderStatus!);
+      if (!mounted) return;
+      if (status == MysteryOrderStatus.cancel) {
+        genericDialog(
+          context: context,
+          title: L10n.of(context)!.cantCancel,
+          msg: L10n.of(context)!.partnerCancelled,
+          buttonText: L10n.of(context)!.checkNow,
+          onDismissed: () async {
+            {
+              try{
+                final res = await Future.wait([
+                  Cancellation.fetchByOrderId(orderId: newOrder.id),
+                  MysteryPayment.fetchPaymentDetails(orderId: newOrder.id)
+                ]);
+                Cancellation cancellation = res[0] as Cancellation;
+
+                MysteryPayment payment = res[1] as MysteryPayment;
+                if (!mounted) return;
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => CancelledMysteryScreen(
+                      order: newOrder,
+                      payment: payment,
+                      cancellation: cancellation,
+                      userId: user.id!,
+                      onWillPop: () {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                            const DealAppLayout(index: 4),
+                          ),
+                              (route) => false,
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }catch(e, s){
+                getIt.get<Logger>().e(e, stackTrace: s);
+              }
+            }
+          },
+        );
+      } else if (status == MysteryOrderStatus.debatable) {
+        try {
+          final res = await Future.wait([
+            MysteryDebateApi.getDebate(orderId: newOrder.id),
+            MysteryApi.getDealById(id: newOrder.mysteryId),
+            MysteryPayment.fetchPaymentDetails(orderId: newOrder.id),
+          ]);
+          final notComplete = res[0] as MysteryNotComplete;
+          final deal = res[1] as MysteryDeal;
+          final payment = res[2] as MysteryPayment?;
+          if (mounted && payment != null) {
+            final page = await JuryDisputeEntry.buildMysteryReplyOrJuryProgress(
+              order: newOrder,
+              partner: deal.owner!,
+              notCompleted: notComplete,
+              isOwner: false,
+              deal: deal,
+              payment: payment,
+            );
+            if (!mounted) return;
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => page),
+            );
+          }
+        } catch (e, s) {
+          getIt.get<Logger>().e(e, stackTrace: s);
+        }
+      } else if (status == MysteryOrderStatus.executing) {
+        await mysteryDisputeDialog(
+          context: context,
+          order: newOrder,
+          partner: widget.partner,
+          isOwner: newOrder.owner?.id == user.id,
+          notComplete: false,
+          alreadyRefreshedOrder: newOrder,
+        );
+      }
+    } finally {
+      if (mounted) context.loaderOverlay.hide();
     }
   }
 

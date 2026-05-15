@@ -111,6 +111,10 @@
   "doerFinishOrderTip": "If the seller completed the Order press <Done>",
   "finishTimeLimit": "The <Complete deal> button will only be available after {mins} minutes. If you've completed the deal within {mins} minutes please contact the buyer to confirm.",
   "proposeCancelDeal": "Propose Cancel deal",
+  "mysterySellerUnableToComplete": "Unable to complete",
+  "@mysterySellerUnableToComplete": {
+    "description": "Blind-box mystery order: applicant (service seller) cancel/terminate action label instead of Propose cancel."
+  },
   "cancelDealConfirm": "Are you sure to cancel the deal?",
   "cancelDealRecordTip": "*Cancelling a deal will be recorded in your rating profile",
   "no": "No",
@@ -474,7 +478,7 @@
   "completedDeal2": "Completed",
   "cancelDeal2": "Cancelled",
   "failedDeal2": "Failed",
-  "confirmSubmit": "Submit",
+  "confirmSubmit": "Confirm submission",
   "requestCsTip": "Request customer service to review the dispute on this deal. Please note that customer service will contact you during the process.",
   "customerService": "Customer Service",
   "csProcessing": "Customer service is reviewing the dispute for this deal.",
@@ -1217,6 +1221,7 @@
   "toViewSelfie": "To View Selfie",
   "withdrawNo": "Withdraw No",
   "orderContent": "Order content",
+  "mysterySellerVoluntaryFailConfirm": "The order will be marked as failed and the buyer will be refunded through the usual process. Continue?",
   "paid": "Paid",
   "acceptFailed": "This transaction cannot be accepted for any application because it has not been reviewed",
   "cannotWechat": "Cant open Wechat",
