@@ -325,6 +325,9 @@ class L10nEn extends L10n {
   String get proposeCancelDeal => 'Propose Cancel deal';
 
   @override
+  String get mysterySellerUnableToComplete => 'Unable to complete';
+
+  @override
   String get cancelDealConfirm => 'Are you sure to cancel the deal?';
 
   @override
@@ -1443,7 +1446,7 @@ class L10nEn extends L10n {
   String get failedDeal2 => 'Failed';
 
   @override
-  String get confirmSubmit => 'Submit';
+  String get confirmSubmit => 'Confirm submission';
 
   @override
   String get requestCsTip => 'Request customer service to review the dispute on this deal. Please note that customer service will contact you during the process.';
@@ -3099,6 +3102,9 @@ class L10nEn extends L10n {
 
   @override
   String get orderContent => 'Order content';
+
+  @override
+  String get mysterySellerVoluntaryFailConfirm => 'The order will be marked as failed and the buyer will be refunded through the usual process. Continue?';
 
   @override
   String get paid => 'Paid';

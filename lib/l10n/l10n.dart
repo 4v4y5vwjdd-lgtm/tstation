@@ -720,6 +720,12 @@ abstract class L10n {
   /// **'Propose Cancel deal'**
   String get proposeCancelDeal;
 
+  /// Blind-box mystery order: applicant (service seller) cancel/terminate action label instead of Propose cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to complete'**
+  String get mysterySellerUnableToComplete;
+
   /// No description provided for @cancelDealConfirm.
   ///
   /// In en, this message translates to:
@@ -2817,7 +2823,7 @@ abstract class L10n {
   /// No description provided for @confirmSubmit.
   ///
   /// In en, this message translates to:
-  /// **'Submit'**
+  /// **'Confirm submission'**
   String get confirmSubmit;
 
   /// No description provided for @requestCsTip.
@@ -5897,6 +5903,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Order content'**
   String get orderContent;
+
+  /// No description provided for @mysterySellerVoluntaryFailConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The order will be marked as failed and the buyer will be refunded through the usual process. Continue?'**
+  String get mysterySellerVoluntaryFailConfirm;
 
   /// No description provided for @paid.
   ///

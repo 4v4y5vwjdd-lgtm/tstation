@@ -29,6 +29,7 @@ import 'widgets/deal_grid_view.dart';
 import 'widgets/home_announcement_bar.dart';
 import 'widgets/home_special_zone_bar.dart';
 import 'widgets/mystery_deal_page_view.dart';
+import '../../widgets/refresh/home_nested_water_drop_header.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
-  static const double _marketTabBarHeight = 44;
+  static const double _marketTabBarHeight = kHomeNestedPullRefreshPaintOffset;
 
   /// [app_settings] 鍵 `home_special_zone_bar_visible`：1/true=顯示首頁專區橫條，0/false=隱藏；未下發時預設顯示。
   bool get _showHomeSpecialZoneBar {
@@ -255,22 +256,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         HomeAnnouncementBar(
           translation: Global.settings['home_announcement'] as Translation?,
         ),
-        Material(
-          color: Colors.white,
-          elevation: 1,
-          shadowColor: Colors.black26,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_showHomeSpecialZoneBar) const HomeSpecialZoneBar(),
-              SizedBox(
-                height: _marketTabBarHeight,
-                width: double.infinity,
-                child: _buildMarketTabBarLine(context),
-              ),
-            ],
-          ),
-        ),
         Expanded(
           child: ScrollConfiguration(
             behavior: DisableScrollGlow(),
@@ -278,13 +263,46 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               create: (context) => NetworkStatusService.instance.networkStream,
               initialData: NetworkStatus.online,
               child: NetworkAware(
-                onlineChild: TabBarView(
-                  controller: _tabController,
-                  physics: const BouncingScrollPhysics(),
-                  children: const [
-                    MysteryDealPageView(),
-                    DealGridView(),
-                  ],
+                onlineChild: NestedScrollView(
+                  headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+                    return <Widget>[
+                      if (_showHomeSpecialZoneBar)
+                        const SliverToBoxAdapter(
+                          child: Material(
+                            color: Colors.white,
+                            elevation: 1,
+                            shadowColor: Colors.black26,
+                            child: HomeSpecialZoneBar(),
+                          ),
+                        ),
+                      SliverOverlapAbsorber(
+                        handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                        sliver: SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _PinnedMarketTabBarDelegate(
+                            height: _marketTabBarHeight,
+                            tabBarBuilder: _buildMarketTabBarLine,
+                          ),
+                        ),
+                      ),
+                    ];
+                  },
+                  body: TabBarView(
+                    controller: _tabController,
+                    physics: const BouncingScrollPhysics(),
+                    children: [
+                      MysteryDealPageView(
+                        useHomeNestedScroll: true,
+                        homeMarketTabController: _tabController,
+                        homeMarketTabIndex: 0,
+                      ),
+                      DealGridView(
+                        useHomeNestedScroll: true,
+                        homeMarketTabController: _tabController,
+                        homeMarketTabIndex: 1,
+                      ),
+                    ],
+                  ),
                 ),
                 offlineChild: Container(),
               ),
@@ -293,5 +311,44 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
       ],
     );
+  }
+}
+
+class _PinnedMarketTabBarDelegate extends SliverPersistentHeaderDelegate {
+  _PinnedMarketTabBarDelegate({
+    required this.height,
+    required this.tabBarBuilder,
+  });
+
+  final double height;
+  final Widget Function(BuildContext) tabBarBuilder;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+      BuildContext context,
+      double shrinkOffset,
+      bool overlapsContent,
+      ) {
+    return Material(
+      color: Colors.white,
+      elevation: overlapsContent ? 2 : 1,
+      shadowColor: Colors.black26,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: tabBarBuilder(context),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _PinnedMarketTabBarDelegate oldDelegate) {
+    return height != oldDelegate.height;
   }
 }

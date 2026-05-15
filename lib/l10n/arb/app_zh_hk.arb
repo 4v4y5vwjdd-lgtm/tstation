@@ -116,6 +116,10 @@
   "doerFinishOrderTip2": "如完成訂單請按<訂單完成>",
   "finishTimeLimit": "{mins}分鐘後<完成任務>按鈕才顯示，如{mins}分鐘內已完成任務可聯絡發單者確認。",
   "proposeCancelDeal": "提出取消",
+  "mysterySellerUnableToComplete": "未能完成",
+  "@mysterySellerUnableToComplete": {
+    "description": "盲盒訂單接單方（賣家）提出取消/終止類按鈕或區塊標題，替代「提出取消」。"
+  },
   "cancelDealConfirm": "確定要提出取消合作?",
   "cancelDealRecordTip": "*提出取消將會記錄在您的個人評級檔案",
   "no": "否",
@@ -1162,6 +1166,7 @@
   "toViewSelfie": "去看近照",
   "withdrawNo": "提現編號",
   "orderContent": "訂單內容",
+  "mysterySellerVoluntaryFailConfirm": "未能完成盲盒任務將視作任務失敗，將記入評級檔案，請輸入密碼確認。",
   "paid": "已支付",
   "acceptFailed": "此交易因未经审核而不能接受任何申请",
   "cannotWechat": "无法打开微信",

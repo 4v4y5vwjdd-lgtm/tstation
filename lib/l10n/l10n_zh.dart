@@ -325,6 +325,9 @@ class L10nZh extends L10n {
   String get proposeCancelDeal => '提出取消';
 
   @override
+  String get mysterySellerUnableToComplete => '未能完成';
+
+  @override
   String get cancelDealConfirm => '确定要提出取消合作?';
 
   @override
@@ -1424,7 +1427,7 @@ class L10nZh extends L10n {
   String get failedDeal2 => '失败';
 
   @override
-  String get confirmSubmit => '确认递交';
+  String get confirmSubmit => '确认提交';
 
   @override
   String get requestCsTip => '申请客服审核和调解此任务的争议。 请注意，在过程中客服会与您联系。';
@@ -3070,6 +3073,9 @@ class L10nZh extends L10n {
   String get orderContent => '订单内容';
 
   @override
+  String get mysterySellerVoluntaryFailConfirm => '未能完成盲盒任务将视作任务失败,将记入评级档案,请输入密码确认。';
+
+  @override
   String get paid => '已支付';
 
   @override
@@ -3406,6 +3412,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get proposeCancelDeal => '提出取消';
+
+  @override
+  String get mysterySellerUnableToComplete => '未能完成';
 
   @override
   String get cancelDealConfirm => '確定要提出取消合作?';
@@ -6151,6 +6160,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get orderContent => '訂單內容';
+
+  @override
+  String get mysterySellerVoluntaryFailConfirm => '未能完成盲盒任務將視作任務失敗，將記入評級檔案，請輸入密碼確認。';
 
   @override
   String get paid => '已支付';
