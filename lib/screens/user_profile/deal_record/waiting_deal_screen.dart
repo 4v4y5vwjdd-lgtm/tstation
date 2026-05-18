@@ -916,8 +916,6 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
   }
 
   Future<void> _handleFinished() async {
-    final completed = await _completedAction();
-    if (!completed) return;
     if (!mounted) return;
     final GlobalKey formKey = GlobalKey<FormState>();
     await Order.getDealById(context: context, ids: widget.order.id)
