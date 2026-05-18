@@ -3088,6 +3088,12 @@ class L10nZh extends L10n {
   String afterCompleted(Object time) {
     return '若 $time 内未确认，系统将自动确认完成订单';
   }
+
+  @override
+  String get registeredOnWebOnly => '该账号已在web端注册,无法在app端注册';
+
+  @override
+  String get maxInputLimit => '最多只能输入1000个字';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -6174,4 +6180,10 @@ class L10nZhHk extends L10nZh {
   String afterCompleted(Object time) {
     return '若 $time 內未確認，系統將自動確認完成訂單';
   }
+
+  @override
+  String get registeredOnWebOnly => '此戶口已於Web版註冊，無法在App版註冊';
+
+  @override
+  String get maxInputLimit => '最多只能輸入1000個字';
 }

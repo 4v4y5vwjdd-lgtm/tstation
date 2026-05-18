@@ -1021,8 +1021,6 @@ class _WaitingMysteryScreenState extends State<WaitingMysteryScreen> {
 
   /// 确认完成
   Future<void> _onFinish() async {
-    final canCompleted = await _completedAction();
-    if(!canCompleted) return;
     final newOrder =
     await MysteryOrderApi.getOrderById(orderId: widget.order.id);
     final status = MysteryOrderStatus.fromId(newOrder.orderStatus!);

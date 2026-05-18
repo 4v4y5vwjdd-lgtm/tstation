@@ -1225,5 +1225,7 @@
   "acceptFailed": "This transaction cannot be accepted for any application because it has not been reviewed",
   "cannotWechat": "Cant open Wechat",
   "contact2": "Contact",
-  "afterCompleted": "Orders will be automatically completed after {time}"
+  "afterCompleted": "Orders will be automatically completed after {time}",
+  "registeredOnWebOnly": "This account is registered on the web only.",
+  "maxInputLimit": "Maximum 1000 characters allowed."
 }

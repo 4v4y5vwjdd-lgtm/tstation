@@ -73,13 +73,18 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
           ),
         );
       } else {
-        captchaDialog(
-          context: context,
-          onConfirm: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber, referralCode: widget.referralCode, referralNumber: widget.referralNumber,))
-            );
-            /*Navigator.push(
+        // 禁止web已有账号的进行注册
+        if(res.data!['is_web_registered']){
+          AppToast.warn(L10n.of(context)!.registeredOnWebOnly);
+          return ;
+        }else{
+          captchaDialog(
+            context: context,
+            onConfirm: () {
+              Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context)=>PlanSelectionPage(phone: phoneNumber, referralCode: widget.referralCode, referralNumber: widget.referralNumber,))
+              );
+              /*Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => OtpInputScreen(
@@ -115,8 +120,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                 ),
               ),
             );*/
-          },
-        );
+            },
+          );
+        }
       }
     }).onError((error, stackTrace) {
       // AppToast.alert(L10n.of(context)!.networkError);

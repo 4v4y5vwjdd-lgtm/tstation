@@ -5933,6 +5933,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Orders will be automatically completed after {time}'**
   String afterCompleted(Object time);
+
+  /// No description provided for @registeredOnWebOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is registered on the web only.'**
+  String get registeredOnWebOnly;
+
+  /// No description provided for @maxInputLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum 1000 characters allowed.'**
+  String get maxInputLimit;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

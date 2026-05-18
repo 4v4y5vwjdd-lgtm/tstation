@@ -75,6 +75,17 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
   @override
   void initState() {
     super.initState();
+
+    _textController.addListener(() {
+      if (_textController.text.length > 1000) {
+        AppToast.alert(L10n.of(context)!.maxInputLimit); // 提示用户
+        _textController.text = _textController.text.substring(0, 1000); // 强制截断
+        _textController.selection = TextSelection.fromPosition(
+          TextPosition(offset: _textController.text.length),
+        );
+      }
+    });
+
     _canSend = widget.canSend;
     _conversationUuid = widget.conversationUuid;
     _messageSubscription = _chatStatus.messageStream.listen((data) {
@@ -99,6 +110,9 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
 
       _messages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
     });
+    if (data['is_truncated'] == '1' || data['is_truncated'] == 1) {
+      _fetchSingleMessageFromServer(data['msg_id']);
+    }
   }
   @override
   void dispose() {
@@ -157,7 +171,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
               onSendPressed: _handleSend,
               user: _typeUser,
               showUserNames: true,
-              inputOptions: InputOptions(enabled: _canSend), // 是否允许输入,
+              inputOptions: InputOptions(enabled: _canSend, textEditingController: _textController), // 是否允许输入,
               onEndReached: ()=>_loadHistory(loadMore: true),
               isLastPage: _hasMore,
               theme: DefaultChatTheme(
@@ -242,6 +256,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
         data = json['data'];
       }
     }
+    bool isTruncated = json['is_truncated'] == '1' || json['is_truncated'] == 1;
     switch(msgType){
       case 'text':
         return  types.TextMessage(
@@ -249,6 +264,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
           createdAt: int.tryParse(json['timestamp'].toString()),
           id: json['msg_id'],
           text: data['text'],
+          status: isTruncated ? types.Status.sending : types.Status.delivered,
         );
       case 'image':
         return types.ImageMessage(
@@ -277,6 +293,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
       createdAt: DateTime.now().millisecondsSinceEpoch,
       id: msgId,
       text: message.text,
+      status: types.Status.sending
     );
     setState(() => _messages.insert(0, myMsg));
 
@@ -305,18 +322,42 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
         }
       };
     }
-    getIt.get<Logger>().d(payload);
-    final applicantId = (!widget.isOwner) ? _user.id : widget.partner.id;
-    final ownerId = widget.isOwner ? _user.id : widget.partner.id;
-    getIt.get<Logger>().d('appliantId: $applicantId, ownerId: $ownerId');
     // 2. 调用 PHP 接口
-    final res = await Api().post(path: 'api/chat/message', payload: payload);
-    if(res?.success ?? false){
-      _conversationUuid = res!.data!['conversation_uuid'];
-      _chatStatus.setActiveChat(_conversationUuid);
-
+    try{
+      final res = await Api().post(path: 'api/chat/message', payload: payload);
+      if(res?.success ?? false){
+        _conversationUuid = res!.data!['conversation_uuid'];
+        _chatStatus.setActiveChat(_conversationUuid);
+        setState(() {
+          int index = _messages.indexWhere((m) => m.id == msgId);
+          if (index != -1) {
+            final oldMsg = _messages[index] as types.TextMessage;
+            String serverMsgId = res.data!['msg_id'] ?? msgId;
+            _messages[index] = oldMsg.copyWith(
+              id: serverMsgId,
+              status: types.Status.delivered,
+            );
+          }
+        });
+      }else{
+        _handleSendError(msgId);
+      }
+    }catch(e){
+      getIt.get<Logger>().e(e);
+      _handleSendError(msgId);
     }
-    logger.d(res?.data);
+
+  }
+  void _handleSendError(String localMsgId) {
+    setState(() {
+      int index = _messages.indexWhere((m) => m.id == localMsgId);
+      if (index != -1) {
+        final oldMsg = _messages[index] as types.TextMessage;
+        _messages[index] = oldMsg.copyWith(
+          status: types.Status.error,
+        );
+      }
+    });
   }
   Future<void> _navigatorToDetails()async{
 
@@ -535,6 +576,31 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
       return res!.data!['deal_id'];
     }else{
       return null;
+    }
+  }
+
+  Future<void> _fetchSingleMessageFromServer(String msgId) async {
+    try {
+      final response = await Api().get(
+          path: '/api/chat/message/detail',
+          queries: {'msg_id': msgId, 'uuid': _conversationUuid}
+      );
+
+      if (response != null && response.success) {
+        final Map<String, dynamic> fullMsgJson = Map<String, dynamic>.from(response.data!);
+        final fullMessage = _convertToMessage(fullMsgJson);
+
+        setState(() {
+
+          int index = _messages.indexWhere((m) => m.id == msgId);
+          if (index != -1) {
+            _messages[index] = fullMessage;
+          }
+        });
+      }
+    } catch (e) {
+      GetIt.instance.get<Logger>().e("后台下载完整消息失败: $e");
+      // 可选：如果下载失败，把状态改成 partialText 或者是 failed，让用户知道没加载出来
     }
   }
 }
