@@ -3122,4 +3122,10 @@ class L10nEn extends L10n {
   String afterCompleted(Object time) {
     return 'Orders will be automatically completed after $time';
   }
+
+  @override
+  String get registeredOnWebOnly => 'This account is registered on the web only.';
+
+  @override
+  String get maxInputLimit => 'Maximum 1000 characters allowed.';
 }

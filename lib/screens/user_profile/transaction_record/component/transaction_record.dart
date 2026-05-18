@@ -151,7 +151,7 @@ class TransactionRecord extends StatelessWidget {
 
 
   bool isIncome(){
-    return !(tran.type == TransactionType.accept || tran.type == TransactionType.withdrawn);
+    return (!(tran.type == TransactionType.accept || tran.type == TransactionType.withdrawn) && tran.amount > 0);
   }
 
   bool _isOrderPaymentListing(Transaction tran) {
@@ -188,7 +188,11 @@ class TransactionRecord extends StatelessWidget {
         tran.type == TransactionType.withdrawn) {
       symbol = '-';
     } else {
-      symbol = '+';
+      if(tran.amount > 0){
+        symbol = '+';
+      }else{
+        symbol = '-';
+      }
     }
     return symbol + formatPrice2(price: amount.abs());
   }

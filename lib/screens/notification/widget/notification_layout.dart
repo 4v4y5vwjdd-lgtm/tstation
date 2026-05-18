@@ -80,6 +80,8 @@ class NotificationLayout extends StatelessWidget {
                           Expanded(
                             child: Text(
                               subtitle!,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
                               style: TextStyle(
                                 color: AppColor.paragraph,
                                 fontSize: 12,
