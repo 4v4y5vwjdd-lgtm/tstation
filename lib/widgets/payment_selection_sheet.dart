@@ -76,7 +76,7 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
               return SizedBox(height: 150, child: Center(child: Text(L10n.of(context)!.loadPaymentError)));
             }
 
-            final methods = snapshot.data!;
+            final methods = snapshot.data!.where((m) => m.path != null && m.path!.isNotEmpty).toList();
 
             _selectedMethod ??= methods.first;
             _selectedId = _selectedMethod?.id;
