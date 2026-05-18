@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../enums/sorting_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/zone_category.dart';
-import '../../../utils/zone_category_material_icon.dart';
+import '../../../utils/zone_category_material_symbol_map.dart';
 import '../../../models/search_query.dart';
 import '../../../styles/color.dart';
 import '../../search/enums/sorting_option.dart';

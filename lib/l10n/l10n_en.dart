@@ -1375,9 +1375,6 @@ class L10nEn extends L10n {
   String get goToReply => 'Reply now';
 
   @override
-  String get auth => 'Authentication';
-
-  @override
   String get phoneAuth => 'Phone Number Authentication';
 
   @override

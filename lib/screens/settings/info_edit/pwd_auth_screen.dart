@@ -31,7 +31,7 @@ class PwdAuthScreen extends StatelessWidget {
           },
         ),
         title: Text(
-          L10n.of(context)!.auth,
+          L10n.of(context)!.changePw,
           style: const TextStyle(
             fontSize: 18.0,
             color: Colors.white,

@@ -1356,9 +1356,6 @@ class L10nZh extends L10n {
   String get goToReply => '前往回应';
 
   @override
-  String get auth => '身份验证';
-
-  @override
   String get phoneAuth => '手机号码验证';
 
   @override
@@ -4443,9 +4440,6 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get goToReply => '前往回應';
-
-  @override
-  String get auth => '身份驗證';
 
   @override
   String get phoneAuth => '手機號碼驗證';

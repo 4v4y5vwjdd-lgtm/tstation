@@ -2682,12 +2682,6 @@ abstract class L10n {
   /// **'Reply now'**
   String get goToReply;
 
-  /// No description provided for @auth.
-  ///
-  /// In en, this message translates to:
-  /// **'Authentication'**
-  String get auth;
-
   /// No description provided for @phoneAuth.
   ///
   /// In en, this message translates to:

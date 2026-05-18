@@ -455,7 +455,6 @@
   "cannotRemind": "Cannot Remind",
   "dealerNotComplete": "Buyer has complained not completed",
   "goToReply": "Reply now",
-  "auth": "Authentication",
   "phoneAuth": "Phone Number Authentication",
   "pwdAuth": "Password Authentication",
   "noReview": "No Review Yet",

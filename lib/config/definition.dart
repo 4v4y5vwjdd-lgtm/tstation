@@ -81,3 +81,33 @@ class Global {
   // TODO update this to a callback from the `User.fetchCancellationHistory` function instead of global variable
   static final List<int> cancellationCount = [0, 0, 0];
 }
+
+/// [app_settings] `hk_market_visible`：1/true=显示 AppBar 香港/地区切换入口，0/false=隐藏；未下发时默认显示。
+bool isHkMarketVisible() {
+  final raw = Global.settings['hk_market_visible'];
+  if (raw == null) return true;
+  final s = raw.toString().trim().toLowerCase();
+  if (s == '0' || s == 'false') return false;
+  if (s == '1' || s == 'true') return true;
+  return true;
+}
+
+/// [app_settings] `interest_tag_can_create`：1/true=设置页「兴趣类别」可新建标签，0/false=仅可选已有标签；未下发时默认关闭。
+bool isInterestTagCreateEnabled() {
+  final raw = Global.settings['interest_tag_can_create'];
+  if (raw == null) return false;
+  final s = raw.toString().trim().toLowerCase();
+  if (s == '0' || s == 'false') return false;
+  if (s == '1' || s == 'true') return true;
+  return false;
+}
+
+/// [app_settings] `order_tag_can_create`：1/true=发布订单时可新建标签，0/false=仅可选已有标签；未下发时默认允许。
+bool isOrderTagCreateEnabled() {
+  final raw = Global.settings['order_tag_can_create'];
+  if (raw == null) return true;
+  final s = raw.toString().trim().toLowerCase();
+  if (s == '0' || s == 'false') return false;
+  if (s == '1' || s == 'true') return true;
+  return true;
+}

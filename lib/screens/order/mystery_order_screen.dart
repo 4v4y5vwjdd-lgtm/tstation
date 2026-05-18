@@ -502,6 +502,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                 ),
                                 field: TagFormField(
                                   initialValues: widget.deal?.tags,
+                                  canCreate: isOrderTagCreateEnabled(),
                                   capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                                   boxHeight: 30,
                                   onChanged: (values) {

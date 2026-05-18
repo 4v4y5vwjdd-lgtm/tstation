@@ -66,10 +66,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildMarketTabBarLine(BuildContext context) {
+    final ThemeData parent = Theme.of(context);
     return Theme(
-      data: ThemeData(
+      data: parent.copyWith(
         textTheme: GoogleFonts.getTextTheme(
           Global.settings['google_font_family'],
+          parent.textTheme,
         ).merge(
           const TextTheme(
             bodySmall: TextStyle(letterSpacing: -0.3),
@@ -77,6 +79,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             bodyLarge: TextStyle(letterSpacing: -0.3),
           ),
         ),
+        splashFactory: NoSplash.splashFactory,
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
       ),
       child: TabBar(
         dividerColor: AppColor.paragraph.withOpacity(0.2),

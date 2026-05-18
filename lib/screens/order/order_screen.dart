@@ -298,6 +298,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       field: TagFormField(
                         initialValues: widget.order?.tags,
+                        canCreate: isOrderTagCreateEnabled(),
                         capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                         boxHeight: 30,
                         onChanged: (values) {

@@ -268,7 +268,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => TagSelectionScreen(
-                                canCreate: false,
+                                canCreate: isInterestTagCreateEnabled(),
                                 capacity: int.tryParse(Global.settings['tag_capacity']) ?? 10,
                                 initialOptions: _user.interest,
                                 title: L10n.of(context)!.chooseInterest,

@@ -559,61 +559,67 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                           Wrap(
                                             crossAxisAlignment:
                                             WrapCrossAlignment.center,
-                                            spacing: 2,
-                                            runSpacing: 2,
+                                            spacing: 4,
+                                            runSpacing: 4,
                                             children: [
-                                              if (_user.title?.id == 1 ||
-                                                  _user.title?.id == 2) ...[
-                                                _user.title?.id == 1
-                                                    ? Image.asset(
-                                                  MaterialIconAssets.genderMale,
-                                                  width: 20,
-                                                  height: 20,
-                                                )
-                                                    : Image.asset(
-                                                  MaterialIconAssets.genderFemale,
-                                                  width: 20,
-                                                  height: 20,
-                                                ),
-                                                const SizedBox(width: 3),
-                                              ],
-                                              if (_user.dob != null)
+                                              if ((_user.title?.id == 1 ||
+                                                  _user.title?.id == 2) ||
+                                                  _user.dob != null)
                                                 Row(
                                                   mainAxisSize: MainAxisSize.min,
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
                                                   children: [
-                                                    Text(
-                                                      L10n.of(context)!
-                                                          .ageTitle,
-                                                      style: TextStyle(
-                                                        color: AppColor
-                                                            .paragraph,
-                                                        fontSize: 12,
+                                                    if (_user.title?.id == 1 ||
+                                                        _user.title?.id == 2) ...[
+                                                      Image.asset(
+                                                        _user.title?.id == 1
+                                                            ? MaterialIconAssets
+                                                            .genderMale
+                                                            : MaterialIconAssets
+                                                            .genderFemale,
+                                                        width: 18,
+                                                        height: 18,
+                                                        fit: BoxFit.contain,
                                                       ),
-                                                      strutStyle: AppLocalization
-                                                          .currentLocale ==
-                                                          SupportedLocale.en
-                                                          ? const StrutStyle(
-                                                        height: 1.4,
-                                                      )
-                                                          : null,
-                                                    ),
-                                                    const SizedBox(width: 2),
-                                                    Text(
-                                                      _user.showAge
-                                                          ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
-                                                          : getAgeRangeString(
-                                                          calculateAge(
-                                                              DateTime.parse(
-                                                                  _user.dob!)),
-                                                          context),
-                                                      style: TextStyle(
-                                                        fontSize: 14,
-                                                        color: AppColor.title,
+                                                      const SizedBox(width: 2),
+                                                    ],
+                                                    if (_user.dob != null) ...[
+                                                      Text(
+                                                        L10n.of(context)!
+                                                            .ageTitle,
+                                                        style: TextStyle(
+                                                          color: AppColor
+                                                              .paragraph,
+                                                          fontSize: 12,
+                                                        ),
+                                                        strutStyle: AppLocalization
+                                                            .currentLocale ==
+                                                            SupportedLocale.en
+                                                            ? const StrutStyle(
+                                                          height: 1.4,
+                                                        )
+                                                            : null,
                                                       ),
-                                                      strutStyle: const StrutStyle(
-                                                        height: 1.4,
+                                                      const SizedBox(width: 2),
+                                                      Text(
+                                                        _user.showAge
+                                                            ? '${calculateAge(DateTime.parse(_user.dob!))}${L10n.of(context)!.age}'
+                                                            : getAgeRangeString(
+                                                            calculateAge(
+                                                                DateTime.parse(
+                                                                    _user.dob!)),
+                                                            context),
+                                                        style: TextStyle(
+                                                          fontSize: 14,
+                                                          color: AppColor.title,
+                                                        ),
+                                                        strutStyle:
+                                                        const StrutStyle(
+                                                          height: 1.4,
+                                                        ),
                                                       ),
-                                                    ),
+                                                    ],
                                                   ],
                                                 ),
                                               if (_user.dob != null &&
