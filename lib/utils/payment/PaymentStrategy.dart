@@ -3,7 +3,7 @@ import 'dart:async';
 
 import '../../models/payment_method.dart';
 
-enum PaymentBusinessType { mission, mystery, register, membershipUpgrade }
+enum PaymentBusinessType { mission, mystery, register, membershipUpgrade, membership }
 
 abstract class PaymentStrategy {
   Future<Map<String, dynamic>?> createPayment(PaymentMethod method, Map<String, dynamic> registerData);

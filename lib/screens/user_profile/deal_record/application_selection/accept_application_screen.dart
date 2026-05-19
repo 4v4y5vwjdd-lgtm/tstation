@@ -15,6 +15,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../models/order.dart';
 import '../../../../models/partner.dart';
 import '../../../../models/payment_method.dart';
+import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/material_icon_assets.dart';
 import '../../../../styles/scroll_behavior.dart';
@@ -33,6 +34,7 @@ import '../../../../utils/payment/wechat_fpay_strategy.dart';
 import '../../../../utils/payment_handler.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/layout_box.dart';
+import '../../../authentication/authentication_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../payment_process_detail_screen.dart';
 import '../post_deal_records_screen.dart';
@@ -60,12 +62,15 @@ class _AcceptApplicationScreenState extends State<AcceptApplicationScreen> {
   final ScrollController _scrollController = ScrollController();
   late final InfoPopupController _controller;
   List<PaymentMethod> methods = [];
-
+  final _user = getIt.get<User>();
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       methods.addAll(await PaymentMethod.fetch());
+      methods.removeWhere(
+            (e) => e.id == 1 && _user.balance < widget.order.price,
+      );
       if (mounted) context.loaderOverlay.hide();
       setState(() {});
     });

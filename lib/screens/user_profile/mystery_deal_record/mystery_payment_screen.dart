@@ -17,6 +17,7 @@ import '../../../../utils/payment_handler.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../enums/mystery_order_status.dart';
 import '../../../models/mystery_order.dart';
+import '../../../models/user.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/payment/PaymentStrategy.dart';
 import '../../../utils/payment/alipay_hk_strategy.dart';
@@ -25,6 +26,7 @@ import '../../../utils/payment/credit_card_strategy.dart';
 import '../../../utils/payment/mystery_handler.dart';
 import '../../../utils/payment/payment_context.dart';
 import '../../../utils/payment/wechat_fpay_strategy.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
 import '../deal_record/payment_process_detail_screen.dart';
@@ -51,12 +53,15 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
   final GlobalKey<FormFieldState> _formFieldKey = GlobalKey();
   final ScrollController _scrollController = ScrollController();
   List<PaymentMethod> methods = [];
-
+  final _user = getIt.get<User>();
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.loaderOverlay.show();
       methods.addAll(await PaymentMethod.fetch());
+      methods.removeWhere(
+            (e) => e.id == 1 && _user.balance < widget.order.price,
+      );
       if (mounted) context.loaderOverlay.hide();
       setState(() {});
     });
@@ -711,7 +716,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                               payment: _selectedPaymentMethod!,
                               onSuccess: _goToDoMysteryPendingAfterPayment);
                         }
-                        else if(_selectedPaymentMethod?.id == 1){
+                        else if(_selectedPaymentMethod?.id == 10){
                           // payme
                           PaymentHandler.handleMysteryOrder1(context, order: widget.order,
                               payment: _selectedPaymentMethod!,
@@ -736,7 +741,8 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
 
                           payCxt.pay(
                               context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod?.id == 12){
+                        }
+                        else if(_selectedPaymentMethod?.id == 1){
                           final payCxt = PaymentContext(
                               strategy: BalanceStrategy(
                                   PaymentBusinessType.mystery),

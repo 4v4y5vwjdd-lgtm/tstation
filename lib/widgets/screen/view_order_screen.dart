@@ -40,6 +40,7 @@ import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
+import '../composes/expand_info_text.dart';
 import '../navigation.dart';
 import '../popup_menu.dart';
 import '../rule_detail_screen.dart';
@@ -677,13 +678,18 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               const SizedBox(
                                 width: 3,
                               ),
-                              Text(
-                                widget.order.owner?.id != _user.id ? L10n.of(context)!.dealWarned : L10n.of(context)!.dealWarnedEdit,
-                                style: TextStyle(
+                              ExpandableInfoText(
+                                text:  widget.order.owner?.id != _user.id ? L10n.of(context)!.dealWarned : L10n.of(context)!.dealWarnedEdit,
+                                popupText:  widget.order.warningComment ?? '',
+                                textStyle: TextStyle(
                                   color: AppColor.warning,
                                   fontSize: 14,
                                 ),
-                              )
+                                popupTextStyle: TextStyle(
+                                  color: AppColor.primary,
+                                  fontSize: 14,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -700,13 +706,18 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                               const SizedBox(
                                 width: 3,
                               ),
-                              Text(
-                                L10n.of(context)!.underReview,
-                                style: TextStyle(
+                              ExpandableInfoText(
+                                text: L10n.of(context)!.underReview,
+                                popupText:  widget.order.warningComment ?? '',
+                                textStyle: TextStyle(
                                   color: AppColor.warning,
                                   fontSize: 14,
                                 ),
-                              )
+                                popupTextStyle: TextStyle(
+                                  color: AppColor.primary,
+                                  fontSize: 14,
+                                ),
+                              ),
                             ],
                           ),
                         ),

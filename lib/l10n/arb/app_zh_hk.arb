@@ -1172,5 +1172,9 @@
   "contact2": "聯絡",
   "afterCompleted": "若 {time} 內未確認，系統將自動確認完成訂單",
   "registeredOnWebOnly": "此戶口已於Web版註冊，無法在App版註冊",
-  "maxInputLimit": "最多只能輸入1000個字"
+  "maxInputLimit": "最多只能輸入1000個字",
+  "accountNo": "戶口號碼",
+  "settlement": "結算日期",
+  "membershipFee": "年費",
+  "membershipExpiredMessage": "繳納年費"
 }

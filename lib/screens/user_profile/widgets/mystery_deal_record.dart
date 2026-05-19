@@ -14,6 +14,7 @@ import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
 import '../../../widgets/colored_corner.dart';
+import '../../../widgets/composes/expand_info_text.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -35,25 +36,24 @@ class MysteryDealRecord extends StatelessWidget {
   final Function()? onLongPress;
   final bool showCorner;
 
-  const MysteryDealRecord({
-    super.key,
-    required this.deal,
-    this.enableApplicantCount = false,
-    this.disableDate = false,
-    this.disableUsername = false,
-    this.enableReminder = false,
-    this.displayStatus,
-    this.onTap,
-    this.buttonsOnPressed,
-    this.buttonsColors,
-    this.buttonsTexts,
-    this.buttonOutlined,
-    this.showBorder = false,
-    this.inactive = false,
-    this.onLongPress,
-    this.customTime,
-    this.showCorner = true
-  });
+  const MysteryDealRecord(
+      {super.key,
+      required this.deal,
+      this.enableApplicantCount = false,
+      this.disableDate = false,
+      this.disableUsername = false,
+      this.enableReminder = false,
+      this.displayStatus,
+      this.onTap,
+      this.buttonsOnPressed,
+      this.buttonsColors,
+      this.buttonsTexts,
+      this.buttonOutlined,
+      this.showBorder = false,
+      this.inactive = false,
+      this.onLongPress,
+      this.customTime,
+      this.showCorner = true});
 
   @override
   Widget build(BuildContext context) {
@@ -66,20 +66,20 @@ class MysteryDealRecord extends StatelessWidget {
         onLongPress: () {
           onLongPress?.call();
         },
-        child:Container(
+        child: Container(
           margin: showBorder ? const EdgeInsets.all(8) : null,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(5),
             boxShadow: showBorder
                 ? [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.18),
-                spreadRadius: 1,
-                blurRadius: 2,
-                offset: const Offset(0, 0),
-              ),
-            ]
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.18),
+                      spreadRadius: 1,
+                      blurRadius: 2,
+                      offset: const Offset(0, 0),
+                    ),
+                  ]
                 : null,
           ),
           child: ColoredCorner(
@@ -103,20 +103,22 @@ class MysteryDealRecord extends StatelessWidget {
                 children: [
                   Row(
                     mainAxisAlignment: ([
-                      VerifyStatus.checking,
-                      VerifyStatus.warning
-                    ].contains(deal.verify) ||
-                        displayStatus != null)
+                              VerifyStatus.checking,
+                              VerifyStatus.warning
+                            ].contains(deal.verify) ||
+                            displayStatus != null)
                         ? MainAxisAlignment.spaceBetween
                         : MainAxisAlignment.end,
                     children: [
-                      if(!disableUsername)...[
-                        if(deal.isMystery)SizedBox(width: 20,),
+                      if (!disableUsername) ...[
+                        if (deal.isMystery)
+                          SizedBox(
+                            width: 20,
+                          ),
                         SizedBox(
                           width: 100,
                           child: Row(
-                            mainAxisAlignment:
-                            MainAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Icon(
                                 Icons.person_sharp,
@@ -139,23 +141,29 @@ class MysteryDealRecord extends StatelessWidget {
                         Spacer()
                       ],
                       if ([VerifyStatus.checking, VerifyStatus.warning]
-                          .contains(deal.verify) &&
-                          displayStatus == null)
-                        Text(
-                          deal.verify == VerifyStatus.checking
+                              .contains(deal.verify) &&
+                          displayStatus == null) ...[
+                        ExpandableInfoText(
+                          text: deal.verify == VerifyStatus.checking
                               ? L10n.of(context)!.underReview
                               : L10n.of(context)!.dealWarnedEdit,
-                          style: TextStyle(
+                          popupText: deal.warningComment ?? '',
+                          textStyle: TextStyle(
                             color: AppColor.warning,
                             fontSize: 12,
                           ),
+                          popupTextStyle: TextStyle(
+                            color: AppColor.primary,
+                            fontSize: 14,
+                          ),
                         ),
+                      ],
                       if (!disableDate)
                         Text(
                           customTime != null
                               ? customTime == DateTime(1980, 1, 1, 0, 0)
-                              ? L10n.of(context)!.noReview
-                              : timeAgoDisplay(customTime!)
+                                  ? L10n.of(context)!.noReview
+                                  : timeAgoDisplay(customTime!)
                               : timeAgoDisplay(deal.updateTime),
                           style: const TextStyle(
                             fontSize: 10,
@@ -208,25 +216,28 @@ class MysteryDealRecord extends StatelessWidget {
                                 height: 5,
                               ),
                               if (deal.details != null) ...[
-                              SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.9,
-                                child: Text(
-                                  deal.details!,
-                                  style: TextStyle(
-                                      fontSize: 12, color: AppColor.paragraph),
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
+                                SizedBox(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.9,
+                                  child: Text(
+                                    deal.details!,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColor.paragraph),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                            ],
+                                const SizedBox(
+                                  height: 5,
+                                ),
+                              ],
                               const SizedBox(
                                 height: 5,
                               ),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   // Location
                                   Row(
@@ -249,10 +260,10 @@ class MysteryDealRecord extends StatelessWidget {
                                       ),
                                     )
                                         :*/
-                                      if(!deal.isMystery)...[
+                                      if (!deal.isMystery) ...[
                                         Row(
                                           crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               deal.maxParticipants == null
@@ -266,7 +277,9 @@ class MysteryDealRecord extends StatelessWidget {
                                               overflow: TextOverflow.ellipsis,
                                               softWrap: false,
                                             ),
-                                            SizedBox(width: 8,),
+                                            SizedBox(
+                                              width: 8,
+                                            ),
                                             Text(
                                               '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
                                               style: TextStyle(
@@ -280,14 +293,13 @@ class MysteryDealRecord extends StatelessWidget {
                                           ],
                                         )
                                       ],
-                                      if(deal.isMystery)...[
-                                        SizedBox()
-                                      ]
+                                      if (deal.isMystery) ...[SizedBox()]
                                     ],
                                   ),
                                   Text(
                                     formatPrice2(
-                                      price: deal.price * deal.minServiceDuration,
+                                      price:
+                                          deal.price * deal.minServiceDuration,
                                     ),
                                     style: TextStyle(
                                       fontSize: 20,
@@ -327,11 +339,13 @@ class MysteryDealRecord extends StatelessWidget {
                                 // crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       // Image  // Username
                                       Column(
-                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
                                         children: [
                                           Container(
                                             height: 100,
@@ -339,13 +353,19 @@ class MysteryDealRecord extends StatelessWidget {
                                             decoration: BoxDecoration(
                                               image: DecorationImage(
                                                 image: deal.imageUrls.isEmpty
-                                                    ? const AssetImage('assets/images/default_post_icon.png')
+                                                    ? const AssetImage(
+                                                        'assets/images/default_post_icon.png')
                                                     : appNetworkImage(
-                                                  deal.thumbUrls.isEmpty ? deal.imageUrls[0].toString() : deal.thumbUrls[0].toString(),
-                                                ),
+                                                        deal.thumbUrls.isEmpty
+                                                            ? deal.imageUrls[0]
+                                                                .toString()
+                                                            : deal.thumbUrls[0]
+                                                                .toString(),
+                                                      ),
                                                 fit: BoxFit.cover,
                                               ),
-                                              borderRadius: BorderRadius.circular(5),
+                                              borderRadius:
+                                                  BorderRadius.circular(5),
                                               border: Border.all(
                                                 color: AppColor.paragraph
                                                     .withOpacity(0.2),
@@ -387,21 +407,22 @@ class MysteryDealRecord extends StatelessWidget {
                                       ),
                                       Expanded(
                                         child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          // Title
-                                          SizedBox(
-                                            // width: MediaQuery.of(context).size.width * 0.6,
-                                            child: Text(
-                                              deal.title,
-                                              style: const TextStyle(
-                                                fontSize: 17,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            // Title
+                                            SizedBox(
+                                              // width: MediaQuery.of(context).size.width * 0.6,
+                                              child: Text(
+                                                deal.title,
+                                                style: const TextStyle(
+                                                  fontSize: 17,
+                                                ),
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
                                               ),
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
                                             ),
-                                          ),
-                                          if (deal.details != null) ...[
+                                            if (deal.details != null) ...[
                                               const SizedBox(
                                                 height: 5,
                                               ),
@@ -423,93 +444,114 @@ class MysteryDealRecord extends StatelessWidget {
                                               ),
                                             ],
                                             const SizedBox(
-                                            height: 5,
-                                          ),
+                                              height: 5,
+                                            ),
 
-                                          //  (左边信息，右边价格)
-                                          SizedBox(
-                                            // width: MediaQuery.of(context).size.width * 0.6,
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            //  (左边信息，右边价格)
+                                            SizedBox(
+                                              // width: MediaQuery.of(context).size.width * 0.6,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                children: [
+                                                  if (!deal.isMystery) ...[
+                                                    Expanded(
+                                                      child: Row(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                            deal.maxParticipants ==
+                                                                    null
+                                                                ? '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.noLimit}'
+                                                                : '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.personUnit(deal.maxParticipants!)}',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              color: AppColor
+                                                                  .primary,
+                                                            ),
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            softWrap: false,
+                                                          ),
+                                                          SizedBox(width: 10),
+                                                          Text(
+                                                            '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              color: AppColor
+                                                                  .primary,
+                                                            ),
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            softWrap: false,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    )
+                                                  ],
+                                                  if (deal.isMystery) ...[
+                                                    SizedBox()
+                                                  ],
+                                                  // Price
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            left: 4.0),
+                                                    child: Text(
+                                                      formatPrice2(
+                                                        price: deal.price *
+                                                            deal.minServiceDuration,
+                                                      ),
+                                                      style: TextStyle(
+                                                        fontSize: 20,
+                                                        color:
+                                                            AppColor.secondary,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                      textAlign: TextAlign.end,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
 
-                                              crossAxisAlignment: CrossAxisAlignment.end,
-                                              children: [
-                                                if(!deal.isMystery)...[
-                                                  Expanded(
-                                                    child: Row(
-                                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                                      children: [
-                                                        Text(
-                                                          deal.maxParticipants == null
-                                                              ? '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.noLimit}'
-                                                              : '${L10n.of(context)!.servicePeoples}: ${L10n.of(context)!.personUnit(deal.maxParticipants!)}',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            color: AppColor.primary,
-                                                          ),
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow.ellipsis,
-                                                          softWrap: false,
-                                                        ),
-                                                        SizedBox(width: 10),
-                                                        Text(
-                                                          '${L10n.of(context)!.serviceDuration}: ${L10n.of(context)!.hourUnit(deal.minServiceDuration)}',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            color: AppColor.primary,
-                                                          ),
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow.ellipsis,
-                                                          softWrap: false,
-                                                        ),
-                                                      ],
+                                            deal.statusId == 14 &&
+                                                    deal.remindedTime != null &&
+                                                    deal.owner?.id == user.id &&
+                                                    enableReminder
+                                                ? Container(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            top: 10),
+                                                    width:
+                                                        MediaQuery.of(context)
+                                                                .size
+                                                                .width *
+                                                            0.62,
+                                                    child: Text(
+                                                      L10n.of(context)!
+                                                          .doerComplete,
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: AppColor.primary,
+                                                      ),
+                                                      textAlign: TextAlign.end,
                                                     ),
                                                   )
-                                                ],
-                                                if(deal.isMystery)...[
-                                                  SizedBox()
-                                                ],
-                                                // Price
-                                                Padding(
-                                                  padding: const EdgeInsets.only(left: 4.0),
-                                                  child: Text(
-                                                    formatPrice2(
-                                                      price: deal.price * deal.minServiceDuration,
-                                                    ),
-                                                    style: TextStyle(
-                                                      fontSize: 20,
-                                                      color: AppColor.secondary,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                    textAlign: TextAlign.end,
-                                                  ),
-                                                ),
-
-                                              ],
-                                            ),
-                                          ),
-
-                                          deal.statusId == 14 &&
-                                              deal.remindedTime != null &&
-                                              deal.owner?.id == user.id &&
-                                              enableReminder
-                                              ? Container(
-                                            padding: const EdgeInsets.only(top: 10),
-                                            width: MediaQuery.of(context).size.width * 0.62,
-                                            child: Text(
-                                              L10n.of(context)!.doerComplete,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: AppColor.primary,
-                                              ),
-                                              textAlign: TextAlign.end,
-                                            ),
-                                          )
-                                              : Container(),
-
-
-                                        ],
-                                      ),)
+                                                : Container(),
+                                          ],
+                                        ),
+                                      )
                                     ],
                                   ),
                                 ],
@@ -522,7 +564,9 @@ class MysteryDealRecord extends StatelessWidget {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  for (int i = 0; i < buttonsOnPressed!.length; i++) ...[
+                                  for (int i = 0;
+                                      i < buttonsOnPressed!.length;
+                                      i++) ...[
                                     const SizedBox(
                                       width: 2.5,
                                     ),
@@ -531,7 +575,8 @@ class MysteryDealRecord extends StatelessWidget {
                                       style: ButtonStyle(
                                         shape: WidgetStateProperty.all(
                                           RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(5.0),
+                                            borderRadius:
+                                                BorderRadius.circular(5.0),
                                           ),
                                         ),
                                         side: WidgetStateProperty.all(
@@ -539,14 +584,17 @@ class MysteryDealRecord extends StatelessWidget {
                                             color: buttonsColors![i],
                                           ),
                                         ),
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        backgroundColor: (buttonOutlined?[i] ?? true)
-                                            ? null
-                                            : WidgetStateProperty.all(
-                                          buttonsColors![i],
-                                        ),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        backgroundColor:
+                                            (buttonOutlined?[i] ?? true)
+                                                ? null
+                                                : WidgetStateProperty.all(
+                                                    buttonsColors![i],
+                                                  ),
                                         padding: WidgetStateProperty.all(
-                                          const EdgeInsets.symmetric(horizontal: 10),
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 10),
                                         ),
                                         minimumSize: WidgetStateProperty.all(
                                           const Size(0, 30),
@@ -555,7 +603,9 @@ class MysteryDealRecord extends StatelessWidget {
                                       child: Text(
                                         capitalize(buttonsTexts![i]),
                                         style: TextStyle(
-                                          color: (buttonOutlined?[i] ?? true) ? buttonsColors![i] : Colors.white,
+                                          color: (buttonOutlined?[i] ?? true)
+                                              ? buttonsColors![i]
+                                              : Colors.white,
                                           fontSize: 13,
                                         ),
                                         textAlign: TextAlign.center,
@@ -564,8 +614,8 @@ class MysteryDealRecord extends StatelessWidget {
                                     i == 0 && buttonsOnPressed!.length == 3
                                         ? Expanded(child: Container())
                                         : const SizedBox(
-                                      width: 2.5,
-                                    ),
+                                            width: 2.5,
+                                          ),
                                   ],
                                 ],
                               )
@@ -577,9 +627,9 @@ class MysteryDealRecord extends StatelessWidget {
                   ),
                 ],
               ),
-            ),),
+            ),
+          ),
         ),
-
       ),
     );
   }
