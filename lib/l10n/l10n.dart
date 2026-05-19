@@ -5951,6 +5951,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Maximum 1000 characters allowed.'**
   String get maxInputLimit;
+
+  /// No description provided for @accountNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Account No'**
+  String get accountNo;
+
+  /// No description provided for @settlement.
+  ///
+  /// In en, this message translates to:
+  /// **'settlement'**
+  String get settlement;
+
+  /// No description provided for @membershipFee.
+  ///
+  /// In en, this message translates to:
+  /// **'membership Fee'**
+  String get membershipFee;
+
+  /// No description provided for @membershipExpiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'membershipExpiredMessage'**
+  String get membershipExpiredMessage;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

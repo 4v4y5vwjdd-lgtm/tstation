@@ -8,6 +8,7 @@ import '../models/identity_verify_model.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/settings/verify/identity_verify_screen.dart';
+import '../widgets/composes/dialog/membership_fee_dialog.dart';
 import 'common.dart';
 import 'compliance_dialog.dart';
 import 'dialog.dart';
@@ -66,6 +67,7 @@ Future<void> actionGuardPerform(
       bool requireActive = false,
       bool checkCanPost = false,
       bool checkCanApply = false,
+      bool checkMembership = false,
       bool showCompliance = false,
       String? errorTitle,
       String? errorMsg,
@@ -125,6 +127,13 @@ Future<void> actionGuardPerform(
       return;
     }
 
+    if(checkMembership && !user.isMembership){
+      //  提示窗语句
+      context.loaderOverlay.hide();
+      MembershipFeeDialog.show(context);
+      return;
+    }
+
     // --- 所有检查通过 ---
     context.loaderOverlay.hide();
 
@@ -153,6 +162,8 @@ Future<void> runGuardedPost(BuildContext context, Future<void> Function() onPass
     checkCanPost: true,
     checkCanApply: false,
     showCompliance: true,
+    checkMembership: true,
+    errorTitle: L10n.of(context)!.cantPostTitle,
   );
 }
 
@@ -167,6 +178,7 @@ Future<void> runGuardedApply(BuildContext context, Future<void> Function() onPas
     checkCanPost: false,
     checkCanApply: true,
     showCompliance: false,
+    checkMembership: true,
     errorTitle: L10n.of(context)!.cannotApply2,
   );
 }

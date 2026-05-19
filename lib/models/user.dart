@@ -44,6 +44,8 @@ class User {
   String? get token => _token;
   bool get isLoggedIn => _loggedIn;
 
+  bool get isMembership => membershipEndAt != null && membershipEndAt!.isAfter(DateTime.now()) && membershipStatus == 'active';
+
   int? id;
   String username = '';
   String? lastname;
@@ -72,6 +74,8 @@ class User {
   num cvBalance = 0;
   /// 對應本庫 users.jieb_activated（接 B 獎勵任務完成時間）。
   DateTime? jiebActivatedAt;
+  DateTime? membershipEndAt;
+  String membershipStatus = 'inactive';
 
   /// 當前資格統計週期結束時間（未獲得認證前由後端下發，用於「我的」倒計時）。
   DateTime? qualifiedWindowEndsAt;
@@ -213,6 +217,8 @@ class User {
       canApply = res.data!['can_apply'] == 1;
       kyc = VerifyStatusX.fromString(res.data!['kyc']);
       withdrawStatus = VerifyStatusX.fromString(res.data!['withdraw_status']);
+      membershipEndAt = res.data!['membership_end'] == null ? null : toUtc(res.data!['membership_end']);
+      membershipStatus =  res.data!['membership_status'];
     }
   }
 
@@ -278,6 +284,8 @@ class User {
       registerDate = toLocale(userData['created_at']).toString();
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
+      membershipEndAt = userData['membership_end'] == null ? null : toUtc(userData['membership_end']);
+      membershipStatus =  userData['membership_status'];
       cvBalance = userData['cv_balance'];
       jiebActivatedAt = _parseQualifiedTimestamp(
         userData['jieb_activated'] ?? userData['qualified'],
@@ -312,7 +320,7 @@ class User {
           jq == 1 || jq == true || jq == '1' || jq?.toString() == '1';
       userType = int.tryParse(userData['user_type']?.toString() ?? '');
       try{
-        if(!kIsWeb){
+        /*if(!kIsWeb){
           final currentDeviceToken = await PushNotificationService.fetchUserToken();
           if(currentDeviceToken == null){
             _logger.d('FCM Token 获取失败');
@@ -327,7 +335,7 @@ class User {
               fcm_token = currentDeviceToken;
             }
           }
-        }
+        }*/
       }catch(e, s){
         _logger.e(e, stackTrace: s);
       }

@@ -24,6 +24,8 @@ class BalanceStrategy implements PaymentStrategy {
       case PaymentBusinessType.membershipUpgrade:
         requestPath = method.path; // 积分不支持这些场景，数据库中为 null
         break;
+        default:
+        break;
     }
 
     if (requestPath == null) return null;

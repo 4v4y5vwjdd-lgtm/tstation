@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -28,6 +30,17 @@ class Plan{
       return plans;
     }
     return [];
+  }
+
+  static Future<Plan> fetchMyPlan()async{
+    final res = await Api().get(path: 'api/member/type');
+    if(res?.success ?? false){
+      GetIt.instance.get<Logger>().i(res!.data!);
+      final json = res!.data!['type'];
+      json['now'] = res.data!['now'];
+      return Plan.fromJson(json);
+    }
+    throw Exception(res?.message ?? '');
   }
   static Plan fromJson(Map<String, dynamic> json) {
     return Plan(

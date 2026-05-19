@@ -27,6 +27,8 @@ class CreditCardStrategy implements PaymentStrategy{
       case PaymentBusinessType.register:
       case PaymentBusinessType.membershipUpgrade:
         requestPath = method.path;
+      case PaymentBusinessType.membership:
+        requestPath = '/api/fpay/cnp/membership';
         break;
     }
     if(requestPath == null) return null;
@@ -110,6 +112,8 @@ class CreditCardStrategy implements PaymentStrategy{
         break;
       case PaymentBusinessType.mission:
         checkPath = '/api/deal_payment/check-status';
+      case PaymentBusinessType.membership:
+        checkPath = '/api/membership_order/check-status';
     }
     final res = await Api().post(path: checkPath, payload: {'order_id': orderId});
     if(res?.success ?? false){

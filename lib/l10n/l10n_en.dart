@@ -3128,4 +3128,16 @@ class L10nEn extends L10n {
 
   @override
   String get maxInputLimit => 'Maximum 1000 characters allowed.';
+
+  @override
+  String get accountNo => 'Account No';
+
+  @override
+  String get settlement => 'settlement';
+
+  @override
+  String get membershipFee => 'membership Fee';
+
+  @override
+  String get membershipExpiredMessage => 'membershipExpiredMessage';
 }
