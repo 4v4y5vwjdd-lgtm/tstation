@@ -13,7 +13,7 @@ import '../models/optional.dart';
 import '../models/search_query.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
-import '../screens/search/search_screen.dart';
+import '../screens/search/search_screen.dart' show SearchType;
 import '../screens/settings/setting_screen.dart';
 import '../services/local_storage.dart';
 import '../styles/color.dart';
@@ -50,7 +50,7 @@ AppBar buildAppBar(
     );
   }
 
-  final showHkMarketSwitcher = isHkMarketVisible();
+  final showHomeAreaSwitcher = isHomeAreaVisible();
 
   Map<int, AppBar> appbar = {
     0: AppBar(
@@ -58,8 +58,8 @@ AppBar buildAppBar(
       backgroundColor: Colors.white,
       titleSpacing: 0,
       automaticallyImplyLeading: false,
-      leadingWidth: showHkMarketSwitcher ? null : 0,
-      leading: showHkMarketSwitcher
+      leadingWidth: showHomeAreaSwitcher ? null : 0,
+      leading: showHomeAreaSwitcher
           ? GestureDetector(
         onTap: () {
           LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
@@ -118,8 +118,44 @@ AppBar buildAppBar(
       )
           : null,
       title: Padding(
-        padding: EdgeInsets.only(left: showHkMarketSwitcher ? 0 : 12),
-        child: const HomeAppBarSearch(),
+        padding: EdgeInsets.only(left: showHomeAreaSwitcher ? 0 : 12),
+        child: SizedBox(
+          height: 40,
+          child: KeywordBox(
+            minListHeight: 40.0,
+            maxListHeight: 160,
+            hintText: L10n.of(navigatorKey.currentContext!)!.findSomeGoodStuff,
+            onSubmitted: (value) {
+              Navigator.of(navigatorKey.currentContext!).push(
+                MaterialPageRoute(
+                  builder: (context) {
+                    SearchQuery query = SearchQuery(
+                      sortingOptions: Map.fromIterable(
+                        SortingOption.values,
+                        value: (e) => SortingOrder.none,
+                      ),
+                    );
+                    query = query.copyWith(
+                      keyword: Optional(value),
+                      status: Optional(OrderStatus.dealerApply),
+                    );
+                    return SearchResultScreen(
+                      type: SearchType.all,
+                      query: query,
+                      onFilter: (type) {
+                        replaceWithHomeAndOpenSearch(
+                          navigatorKey.currentContext!,
+                          keyword: value,
+                          type: type,
+                        );
+                      },
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
       ),
       actions: [
         index == 4
@@ -240,151 +276,4 @@ AppBar buildAppBar(
     ),
   };
   return (appbar[index] ?? appbar[0])!;
-}
-
-/// 首页 AppBar 标题：圆角搜索条内左侧买卖时间、中间关键词、右侧搜寻。
-class HomeAppBarSearch extends StatefulWidget {
-  const HomeAppBarSearch({super.key});
-
-  @override
-  State<HomeAppBarSearch> createState() => _HomeAppBarSearchState();
-}
-
-class _HomeAppBarSearchState extends State<HomeAppBarSearch> {
-  SearchType _selectedType = SearchType.deal;
-
-  String _labelForType(BuildContext context, SearchType type) {
-    final l10n = L10n.of(context)!;
-    return type == SearchType.service
-        ? l10n.searchScreenOrderTypeBuy
-        : l10n.searchScreenOrderTypeSell;
-  }
-
-  SearchQuery _buildQuery({String? keyword}) {
-    var query = SearchQuery(
-      sortingOptions: Map.fromIterable(
-        SortingOption.values,
-        value: (e) => SortingOrder.none,
-      ),
-    );
-    final trimmed = keyword?.trim();
-    if (trimmed != null && trimmed.isNotEmpty) {
-      query = query.copyWith(
-        keyword: Optional(trimmed),
-        status: Optional(OrderStatus.dealerApply),
-      );
-    } else {
-      query = query.copyWith(
-        status: Optional(OrderStatus.dealerApply),
-      );
-    }
-    return query;
-  }
-
-  void _openSearchResult({String? keyword}) {
-    final value = keyword?.trim() ?? '';
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) {
-          final query = _buildQuery(keyword: value.isEmpty ? null : value);
-          return SearchResultScreen(
-            query: query,
-            type: _selectedType,
-            onFilter: (type) {
-              replaceWithHomeAndOpenSearch(
-                context,
-                keyword: value.isEmpty ? null : value,
-                type: type,
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
-
-  void _onOrderTypeSelected(SearchType type) {
-    setState(() => _selectedType = type);
-  }
-
-  Widget _buildOrderTypeDropdown(BuildContext context) {
-    final accentColor = AppColor.secondary;
-
-    return PopupMenuButton<SearchType>(
-      offset: const Offset(0, 40),
-      initialValue: _selectedType,
-      padding: EdgeInsets.zero,
-      splashRadius: 0,
-      constraints: const BoxConstraints(),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      onSelected: _onOrderTypeSelected,
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: SearchType.service,
-          child: Text(
-            L10n.of(context)!.searchScreenOrderTypeBuy,
-            style: const TextStyle(fontSize: 14),
-          ),
-        ),
-        PopupMenuItem(
-          value: SearchType.deal,
-          child: Text(
-            L10n.of(context)!.searchScreenOrderTypeSell,
-            style: const TextStyle(fontSize: 14),
-          ),
-        ),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.only(left: 4, top: 4, bottom: 4),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: accentColor, width: 1),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _labelForType(context, _selectedType),
-                style: TextStyle(
-                  color: accentColor,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  height: 1.0,
-                ),
-              ),
-              Icon(
-                Icons.keyboard_arrow_down,
-                color: accentColor,
-                size: 16,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: Center(
-        child: KeywordBox(
-          integratedBar: true,
-          prefix: _buildOrderTypeDropdown(context),
-          minListHeight: 40,
-          maxListHeight: 160,
-          hintText: L10n.of(context)!.findSomeGoodStuff,
-          onSubmitted: (value) => _openSearchResult(keyword: value),
-        ),
-      ),
-    );
-  }
 }

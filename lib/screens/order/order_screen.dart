@@ -121,7 +121,7 @@ class _OrderScreenState extends State<OrderScreen> {
               },
             ),
             title: Text(
-              widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.createDeal,
+              widget.order != null ? L10n.of(context)!.editDeal : L10n.of(context)!.buyTime,
               style: const TextStyle(fontSize: 18.0, color: Colors.white),
             ),
             centerTitle: true,

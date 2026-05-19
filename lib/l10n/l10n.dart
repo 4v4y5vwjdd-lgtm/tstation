@@ -96,12 +96,6 @@ abstract class L10n {
     Locale('zh', 'HK')
   ];
 
-  /// No description provided for @homePage.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get homePage;
-
   /// No description provided for @price.
   ///
   /// In en, this message translates to:
@@ -318,29 +312,11 @@ abstract class L10n {
   /// **'Applying'**
   String get applying;
 
-  /// No description provided for @processing.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing'**
-  String get processing;
-
-  /// No description provided for @waitingPayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment'**
-  String get waitingPayment;
-
   /// No description provided for @orderTitleAlert.
   ///
   /// In en, this message translates to:
   /// **'At least 5 characters'**
   String get orderTitleAlert;
-
-  /// No description provided for @createDeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Others\' Time'**
-  String get createDeal;
 
   /// No description provided for @required.
   ///
@@ -377,18 +353,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Account settings'**
   String get accSettings;
-
-  /// No description provided for @failObtain.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to obtain'**
-  String get failObtain;
-
-  /// No description provided for @permission.
-  ///
-  /// In en, this message translates to:
-  /// **'Permissions'**
-  String get permission;
 
   /// No description provided for @username15Char.
   ///
@@ -432,12 +396,6 @@ abstract class L10n {
   /// **'Mr'**
   String get mr;
 
-  /// No description provided for @miss.
-  ///
-  /// In en, this message translates to:
-  /// **'Miss'**
-  String get miss;
-
   /// No description provided for @lastname.
   ///
   /// In en, this message translates to:
@@ -468,12 +426,6 @@ abstract class L10n {
   /// **'Description'**
   String get des;
 
-  /// No description provided for @des800Char.
-  ///
-  /// In en, this message translates to:
-  /// **'Description should not exceed 800 characters'**
-  String get des800Char;
-
   /// No description provided for @userProfUpdated.
   ///
   /// In en, this message translates to:
@@ -503,12 +455,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'This task must be within the scope before you can apply'**
   String get apply800Alert;
-
-  /// No description provided for @enter800Area.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the area'**
-  String get enter800Area;
 
   /// No description provided for @kmToEnterRange.
   ///
@@ -564,18 +510,6 @@ abstract class L10n {
   /// **'English'**
   String get en;
 
-  /// No description provided for @zhCH.
-  ///
-  /// In en, this message translates to:
-  /// **'Simpified chinese'**
-  String get zhCH;
-
-  /// No description provided for @zhHk.
-  ///
-  /// In en, this message translates to:
-  /// **'Traditional Chinese'**
-  String get zhHk;
-
   /// No description provided for @applied.
   ///
   /// In en, this message translates to:
@@ -630,12 +564,6 @@ abstract class L10n {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @callNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Call Now'**
-  String get callNow;
-
   /// No description provided for @dealDetail.
   ///
   /// In en, this message translates to:
@@ -683,30 +611,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Payment Time'**
   String get paymentTime;
-
-  /// No description provided for @doerFinishTip.
-  ///
-  /// In en, this message translates to:
-  /// **'If the seller completed the deal press <Done>'**
-  String get doerFinishTip;
-
-  /// No description provided for @doerFinishOrderTip2.
-  ///
-  /// In en, this message translates to:
-  /// **'If you\'ve completed the order press <Complete Order>'**
-  String get doerFinishOrderTip2;
-
-  /// No description provided for @doerFinishTip2.
-  ///
-  /// In en, this message translates to:
-  /// **'When the order is done, tap <Complete order>'**
-  String get doerFinishTip2;
-
-  /// No description provided for @doerFinishOrderTip.
-  ///
-  /// In en, this message translates to:
-  /// **'If the seller completed the Order press <Done>'**
-  String get doerFinishOrderTip;
 
   /// No description provided for @finishTimeLimit.
   ///
@@ -792,12 +696,6 @@ abstract class L10n {
   /// **'Ratings Record'**
   String get ratingsRecord;
 
-  /// No description provided for @times.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {once} two {twice} other {{count} times}}'**
-  String times(num count);
-
   /// No description provided for @proposedReasons.
   ///
   /// In en, this message translates to:
@@ -809,12 +707,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Detail Comment'**
   String get detailComment;
-
-  /// No description provided for @detailResponse.
-  ///
-  /// In en, this message translates to:
-  /// **'Detail Response'**
-  String get detailResponse;
 
   /// No description provided for @reject.
   ///
@@ -833,12 +725,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Not Complete'**
   String get notComplete;
-
-  /// No description provided for @complainTwiceTip.
-  ///
-  /// In en, this message translates to:
-  /// **'You have already filed 2 complaints about the seller not completing, please contact customer support to handle this time.'**
-  String get complainTwiceTip;
 
   /// No description provided for @rate.
   ///
@@ -912,18 +798,6 @@ abstract class L10n {
   /// **'Buy others\' time'**
   String get marketTabBuyTime;
 
-  /// No description provided for @searchScreenOrderTypeBuy.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy time'**
-  String get searchScreenOrderTypeBuy;
-
-  /// No description provided for @searchScreenOrderTypeSell.
-  ///
-  /// In en, this message translates to:
-  /// **'Sell time'**
-  String get searchScreenOrderTypeSell;
-
   /// No description provided for @personalInformation.
   ///
   /// In en, this message translates to:
@@ -978,41 +852,11 @@ abstract class L10n {
   /// **'Not Complete Reason'**
   String get notCompleteReason;
 
-  /// No description provided for @acceptTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept Time'**
-  String get acceptTime;
-
   /// No description provided for @notCompleteSubmitTip.
   ///
   /// In en, this message translates to:
   /// **'Please communicate with the seller before submitting'**
   String get notCompleteSubmitTip;
-
-  /// No description provided for @receiveNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment Receive Number'**
-  String get receiveNumber;
-
-  /// No description provided for @receiveMethod.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment Receive Method'**
-  String get receiveMethod;
-
-  /// No description provided for @receiveTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment Received Time'**
-  String get receiveTime;
-
-  /// No description provided for @proposedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Proposed By'**
-  String get proposedBy;
 
   /// No description provided for @closedDeal.
   ///
@@ -1044,12 +888,6 @@ abstract class L10n {
   /// **'Order completed'**
   String get completedDeal;
 
-  /// No description provided for @receivedRatings.
-  ///
-  /// In en, this message translates to:
-  /// **'Received Ratings'**
-  String get receivedRatings;
-
   /// No description provided for @failedDeal.
   ///
   /// In en, this message translates to:
@@ -1061,12 +899,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Refund Time'**
   String get refundTime;
-
-  /// No description provided for @notCompleteLimitTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Not complete complaints can only be propose twice'**
-  String get notCompleteLimitTip;
 
   /// No description provided for @sureNotComplete.
   ///
@@ -1157,12 +989,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'I agree to the '**
   String get agreeTerms1;
-
-  /// No description provided for @agreeTerms2.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms and Conditions'**
-  String get agreeTerms2;
 
   /// No description provided for @encounteredProblem.
   ///
@@ -1296,18 +1122,6 @@ abstract class L10n {
   /// **'Upgrade membership'**
   String get memberUpgradePageTitle;
 
-  /// No description provided for @showAge.
-  ///
-  /// In en, this message translates to:
-  /// **'Display Age'**
-  String get showAge;
-
-  /// No description provided for @showTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Display Title'**
-  String get showTitle;
-
   /// No description provided for @report.
   ///
   /// In en, this message translates to:
@@ -1356,6 +1170,48 @@ abstract class L10n {
   /// **'Search Result'**
   String get searchResult;
 
+  /// No description provided for @searchUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get searchUser;
+
+  /// No description provided for @searchFilterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get searchFilterReset;
+
+  /// No description provided for @searchFilterCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get searchFilterCollapse;
+
+  /// No description provided for @searchFilterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get searchFilterAny;
+
+  /// No description provided for @searchResultEmptyForKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for \"{keyword}\". Try a different keyword.'**
+  String searchResultEmptyForKeyword(String keyword);
+
+  /// No description provided for @searchUserEmptyForKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found for \"{keyword}\". Try a different keyword.'**
+  String searchUserEmptyForKeyword(String keyword);
+
+  /// No description provided for @searchUserComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'User search is coming soon'**
+  String get searchUserComingSoon;
+
   /// No description provided for @filter.
   ///
   /// In en, this message translates to:
@@ -1392,35 +1248,17 @@ abstract class L10n {
   /// **'Total'**
   String get total;
 
-  /// No description provided for @acceptApplication.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept Application'**
-  String get acceptApplication;
-
   /// No description provided for @chosenDoer.
   ///
   /// In en, this message translates to:
   /// **'Chosen seller'**
   String get chosenDoer;
 
-  /// No description provided for @finishForYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Will finish the task for you!'**
-  String get finishForYou;
-
   /// No description provided for @selectPaymentMethod.
   ///
   /// In en, this message translates to:
   /// **'Select the payment method'**
   String get selectPaymentMethod;
-
-  /// No description provided for @userTitle2.
-  ///
-  /// In en, this message translates to:
-  /// **'User\'s title'**
-  String get userTitle2;
 
   /// No description provided for @selectPaymentMethodException.
   ///
@@ -1434,29 +1272,11 @@ abstract class L10n {
   /// **'Ms.'**
   String get ms;
 
-  /// No description provided for @recent.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent'**
-  String get recent;
-
-  /// No description provided for @maxPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {You can only select 1 photo} other {You can only select {count} photos}}'**
-  String maxPhoto(num count);
-
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
-
-  /// No description provided for @changeAlbum.
-  ///
-  /// In en, this message translates to:
-  /// **'Change Album'**
-  String get changeAlbum;
 
   /// No description provided for @noConnection.
   ///
@@ -1620,18 +1440,6 @@ abstract class L10n {
   /// **'Select Location'**
   String get selectLocation;
 
-  /// No description provided for @selectCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Category'**
-  String get selectCategory;
-
-  /// No description provided for @maxCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {You can select 1 category at maximum} other {You can select {count} categories at maximum}}'**
-  String maxCategory(num count);
-
   /// No description provided for @extraFeeAmount.
   ///
   /// In en, this message translates to:
@@ -1680,18 +1488,6 @@ abstract class L10n {
   /// **'You can add photo'**
   String get canAddPhoto;
 
-  /// No description provided for @selectReceiveMethod.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select the payment receive method'**
-  String get selectReceiveMethod;
-
-  /// No description provided for @cannotComplainNotComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'You have already complaint about the seller not completing twice.\nPlease contact our customer support to handle it this time.'**
-  String get cannotComplainNotComplete;
-
   /// No description provided for @contactCs.
   ///
   /// In en, this message translates to:
@@ -1703,12 +1499,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Reminded'**
   String get reminded;
-
-  /// No description provided for @remindedDealer.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ve reminded the buyer that you\'ve completed the deal.'**
-  String get remindedDealer;
 
   /// No description provided for @connectToInternet.
   ///
@@ -1734,12 +1524,6 @@ abstract class L10n {
   /// **'Slow Network'**
   String get slowNetwork;
 
-  /// No description provided for @failedToRetrieve.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to retrieve record'**
-  String get failedToRetrieve;
-
   /// No description provided for @dealer.
   ///
   /// In en, this message translates to:
@@ -1763,12 +1547,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Wait for '**
   String get waitFor;
-
-  /// No description provided for @noDetailResponse.
-  ///
-  /// In en, this message translates to:
-  /// **'No Detail Response'**
-  String get noDetailResponse;
 
   /// No description provided for @orderRatings.
   ///
@@ -1805,12 +1583,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No Comment'**
   String get noRComment;
-
-  /// No description provided for @changeToApply.
-  ///
-  /// In en, this message translates to:
-  /// **'The deal status will be automatically changed to <To Be Applied>'**
-  String get changeToApply;
 
   /// No description provided for @proposeTime.
   ///
@@ -1908,35 +1680,11 @@ abstract class L10n {
   /// **'Remind buyer'**
   String get remindConfirm;
 
-  /// No description provided for @waitForRespond.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for {by}\'s reply...'**
-  String waitForRespond(Object by);
-
   /// No description provided for @cantComplete.
   ///
   /// In en, this message translates to:
   /// **'To be completed'**
   String get cantComplete;
-
-  /// No description provided for @waitForDealerConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for buyer to confirm...'**
-  String get waitForDealerConfirm;
-
-  /// No description provided for @dealerNotConfirmTip.
-  ///
-  /// In en, this message translates to:
-  /// **'If the buyer does not confirm within 3 days, the system will automatically confirm that the order has been completed.'**
-  String get dealerNotConfirmTip;
-
-  /// No description provided for @waitingReply.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for reply...'**
-  String get waitingReply;
 
   /// No description provided for @findSomeGoodStuff.
   ///
@@ -2003,12 +1751,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Search deal'**
   String get searchDeal;
-
-  /// No description provided for @cancelledDeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled deal'**
-  String get cancelledDeal;
 
   /// No description provided for @locationDisabled.
   ///
@@ -2118,12 +1860,6 @@ abstract class L10n {
   /// **'Published'**
   String get published;
 
-  /// No description provided for @createTip.
-  ///
-  /// In en, this message translates to:
-  /// **'You can draft or publish at most {count} deals.'**
-  String createTip(Object count);
-
   /// No description provided for @chooseInterest.
   ///
   /// In en, this message translates to:
@@ -2147,12 +1883,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Interest'**
   String get interest;
-
-  /// No description provided for @searchCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Search Category'**
-  String get searchCategory;
 
   /// No description provided for @keywordEmpty.
   ///
@@ -2214,59 +1944,17 @@ abstract class L10n {
   /// **'Deal'**
   String get deal;
 
-  /// No description provided for @totalPay.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Payment Amount'**
-  String get totalPay;
-
-  /// No description provided for @totalReceive.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Receive Amount'**
-  String get totalReceive;
-
-  /// No description provided for @totalRefund.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Refund Amount'**
-  String get totalRefund;
-
   /// No description provided for @reviewPublish.
   ///
   /// In en, this message translates to:
   /// **'The user needs to leave you a review first, or wait 3 to 14 days before publishing it on their personal profile.'**
   String get reviewPublish;
 
-  /// No description provided for @receiveReview.
-  ///
-  /// In en, this message translates to:
-  /// **'You have received a review from {user}'**
-  String receiveReview(Object user);
-
-  /// No description provided for @readReviewTip.
-  ///
-  /// In en, this message translates to:
-  /// **'To read the review, you have to leave your review for the {user}, or wait for {count} days until it is published.'**
-  String readReviewTip(Object count, Object user);
-
   /// No description provided for @goToReview.
   ///
   /// In en, this message translates to:
   /// **'Review Now'**
   String get goToReview;
-
-  /// No description provided for @youReceive.
-  ///
-  /// In en, this message translates to:
-  /// **'You have received a review from '**
-  String get youReceive;
-
-  /// No description provided for @reviewFrom.
-  ///
-  /// In en, this message translates to:
-  /// **''**
-  String get reviewFrom;
 
   /// No description provided for @reportSubmitted.
   ///
@@ -2286,12 +1974,6 @@ abstract class L10n {
   /// **'Cancel Time'**
   String get cancelTime;
 
-  /// No description provided for @yourLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Location'**
-  String get yourLocation;
-
   /// No description provided for @failedTime.
   ///
   /// In en, this message translates to:
@@ -2309,12 +1991,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Published'**
   String get publishedDeal;
-
-  /// No description provided for @waitForRespond2.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for response...'**
-  String get waitForRespond2;
 
   /// No description provided for @totalApplication.
   ///
@@ -2351,12 +2027,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Create New Tag'**
   String get createNewTag;
-
-  /// No description provided for @selectTags.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Tags'**
-  String get selectTags;
 
   /// No description provided for @maxTags.
   ///
@@ -2549,12 +2219,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Entire '**
   String get entire;
-
-  /// No description provided for @notCompleteTimeLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'The <Not Completed> button will only be available after {mins} minutes.'**
-  String notCompleteTimeLimit(Object mins);
 
   /// No description provided for @overallRating.
   ///
@@ -2976,12 +2640,6 @@ abstract class L10n {
   /// **'I want to sell my own time'**
   String get sellMystery;
 
-  /// No description provided for @sellMystery2.
-  ///
-  /// In en, this message translates to:
-  /// **'Publish Mystery Boxes'**
-  String get sellMystery2;
-
   /// No description provided for @online.
   ///
   /// In en, this message translates to:
@@ -3060,12 +2718,6 @@ abstract class L10n {
   /// **'TA\'s active orders'**
   String get partnerTaPostedTasks;
 
-  /// No description provided for @takeMystery.
-  ///
-  /// In en, this message translates to:
-  /// **'Take Mystery'**
-  String get takeMystery;
-
   /// No description provided for @hourlyWage.
   ///
   /// In en, this message translates to:
@@ -3101,18 +2753,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Buy Mystery'**
   String get buyMystery;
-
-  /// No description provided for @mysteryDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Mystery Draft'**
-  String get mysteryDraft;
-
-  /// No description provided for @mysteryPublished.
-  ///
-  /// In en, this message translates to:
-  /// **'Mystery Published'**
-  String get mysteryPublished;
 
   /// No description provided for @mysteryArchived.
   ///
@@ -3438,12 +3078,6 @@ abstract class L10n {
   /// **'Sell-time mystery box (limit: one)'**
   String get giveMystery;
 
-  /// No description provided for @establishService.
-  ///
-  /// In en, this message translates to:
-  /// **'Sell My Time'**
-  String get establishService;
-
   /// No description provided for @establishMystery.
   ///
   /// In en, this message translates to:
@@ -3455,12 +3089,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Mystery'**
   String get mystery;
-
-  /// No description provided for @artistVerify.
-  ///
-  /// In en, this message translates to:
-  /// **'Celebrity/Artist Verify'**
-  String get artistVerify;
 
   /// No description provided for @findNewVersion.
   ///
@@ -3521,18 +3149,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Unlimited by default'**
   String get defaultUnlimited;
-
-  /// No description provided for @maxPeopleUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'Maximum number of people: {people}'**
-  String maxPeopleUnit(String people);
-
-  /// No description provided for @minTimeUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'Minimum time: {time}'**
-  String minTimeUnit(String time);
 
   /// No description provided for @hour.
   ///
@@ -3738,12 +3354,6 @@ abstract class L10n {
   /// **'Please enter the amount'**
   String get amountTip;
 
-  /// No description provided for @maxPeopleTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Exceeding the maximum number limit ({people} people'**
-  String maxPeopleTip(Object people);
-
   /// No description provided for @minDurationTip.
   ///
   /// In en, this message translates to:
@@ -3894,24 +3504,6 @@ abstract class L10n {
   /// **'save Success'**
   String get saveSuccess;
 
-  /// No description provided for @notCompleteTip.
-  ///
-  /// In en, this message translates to:
-  /// **'If the order taker does not complete the task, the application is not completed.'**
-  String get notCompleteTip;
-
-  /// No description provided for @cancelDealTip.
-  ///
-  /// In en, this message translates to:
-  /// **'If the task is wrong or there is a problem with cooperation, the task can be canceled.'**
-  String get cancelDealTip;
-
-  /// No description provided for @cancelOrderTip.
-  ///
-  /// In en, this message translates to:
-  /// **'If the order is wrong or there is a cooperation problem, the order can be canceled'**
-  String get cancelOrderTip;
-
   /// No description provided for @canceledApply.
   ///
   /// In en, this message translates to:
@@ -3954,12 +3546,6 @@ abstract class L10n {
   /// **'Application failed! Unknown error'**
   String get applyFailedTip;
 
-  /// No description provided for @itemRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'This order has been closed'**
-  String get itemRemoved;
-
   /// No description provided for @loadFailed.
   ///
   /// In en, this message translates to:
@@ -3977,12 +3563,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Order Finished'**
   String get completedOrder;
-
-  /// No description provided for @notCompleteOrderTip.
-  ///
-  /// In en, this message translates to:
-  /// **'If the order taker does not complete the order, the application is not completed.'**
-  String get notCompleteOrderTip;
 
   /// No description provided for @reviewAccount.
   ///
@@ -4079,12 +3659,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Time Transaction'**
   String get timeTran;
-
-  /// No description provided for @newMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'new Message'**
-  String get newMessage;
 
   /// No description provided for @playMystery.
   ///
@@ -4307,12 +3881,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'withdrawal fee'**
   String get withdrawFee;
-
-  /// No description provided for @platformFee.
-  ///
-  /// In en, this message translates to:
-  /// **'platform technology fee 6%'**
-  String get platformFee;
 
   /// No description provided for @finalAmount.
   ///
@@ -4566,12 +4134,6 @@ abstract class L10n {
   /// **'return Edit'**
   String get returnEdit;
 
-  /// No description provided for @aboutJBJ.
-  ///
-  /// In en, this message translates to:
-  /// **'About JBJ'**
-  String get aboutJBJ;
-
   /// No description provided for @asked.
   ///
   /// In en, this message translates to:
@@ -4655,12 +4217,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Receiving account'**
   String get settingBank;
-
-  /// No description provided for @verifyUser.
-  ///
-  /// In en, this message translates to:
-  /// **'authenticate identity'**
-  String get verifyUser;
 
   /// No description provided for @cannotVerifyBank.
   ///
@@ -4776,18 +4332,6 @@ abstract class L10n {
   /// **'gender'**
   String get gender;
 
-  /// No description provided for @userVerifyConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Authentication passed'**
-  String get userVerifyConfirmed;
-
-  /// No description provided for @writeYourID.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill in your identity information'**
-  String get writeYourID;
-
   /// No description provided for @selfiePostTip.
   ///
   /// In en, this message translates to:
@@ -4817,12 +4361,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Bank account verified'**
   String get bankVerifyConfirmed;
-
-  /// No description provided for @bankInfoTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill in your bank account information'**
-  String get bankInfoTip;
 
   /// No description provided for @verifyNCollection.
   ///
@@ -4883,12 +4421,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'To ensure the security of the transaction, please complete identity verification first.'**
   String get verifyTip;
-
-  /// No description provided for @disputeThisOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'Dispute this order (jury)'**
-  String get disputeThisOrder;
 
   /// No description provided for @juryDisputeConfirmTitle.
   ///
@@ -5232,12 +4764,6 @@ abstract class L10n {
   /// **'No jury progress to show yet.'**
   String get juryPartyCaseEmptyProgressBody;
 
-  /// No description provided for @juryPartyOpenProgressButton.
-  ///
-  /// In en, this message translates to:
-  /// **'View jury result'**
-  String get juryPartyOpenProgressButton;
-
   /// No description provided for @juryPartyCaseMetricJurorsCaption.
   ///
   /// In en, this message translates to:
@@ -5430,12 +4956,6 @@ abstract class L10n {
   /// **'If you ask the buyer to set a meeting time for face-to-face delivery, the platform ensures the safety of both parties. At the agreed meeting time, the system will automatically display the other party\'s recent photos and verification code for both parties to verify their identities. '**
   String get meetingTip;
 
-  /// No description provided for @meetingCancelTip.
-  ///
-  /// In en, this message translates to:
-  /// **'There are only two cancellations for the appointment, which is the same number of times the appointment time can be changed.'**
-  String get meetingCancelTip;
-
   /// No description provided for @setMeetingTime.
   ///
   /// In en, this message translates to:
@@ -5586,18 +5106,6 @@ abstract class L10n {
   /// **'Lock {timeStr} before the agreement, cannot be modified or canceled.'**
   String meetingTimeLock(Object timeStr);
 
-  /// No description provided for @confirmOrderStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Order status confirmation'**
-  String get confirmOrderStatus;
-
-  /// No description provided for @confirmOrderStatusTip.
-  ///
-  /// In en, this message translates to:
-  /// **'You have canceled your appointment to meet. Have you completed this order? '**
-  String get confirmOrderStatusTip;
-
   /// No description provided for @cantCompletedOrder.
   ///
   /// In en, this message translates to:
@@ -5628,23 +5136,11 @@ abstract class L10n {
   /// **'Error, please try again'**
   String get errorRetry;
 
-  /// No description provided for @partnerSelfieTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent photos are displayed only once, and will no longer appear after leaving or confirming.'**
-  String get partnerSelfieTip;
-
   /// No description provided for @modifyCancelMeeting.
   ///
   /// In en, this message translates to:
   /// **'Modify/cancel the appointment'**
   String get modifyCancelMeeting;
-
-  /// No description provided for @orderInfo2.
-  ///
-  /// In en, this message translates to:
-  /// **'Order Info'**
-  String get orderInfo2;
 
   /// No description provided for @meetupAutoRestoreTip.
   ///
@@ -5675,18 +5171,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Distributing'**
   String get distributing;
-
-  /// No description provided for @qualifiedMissionProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{completed}/{requiredCount} buy/sell time orders · {remaining} left this cycle'**
-  String qualifiedMissionProgress(int completed, int requiredCount, String remaining);
-
-  /// No description provided for @qualifiedMissionCountdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Remaining time: {remaining}'**
-  String qualifiedMissionCountdown(String remaining);
 
   /// No description provided for @qualifiedMissionPeriodBuySellLine.
   ///
@@ -5838,12 +5322,6 @@ abstract class L10n {
   /// **'tax'**
   String get taxFee;
 
-  /// No description provided for @withdrawAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Withdrawal Amount'**
-  String get withdrawAmount;
-
   /// No description provided for @finalReceivedAmount.
   ///
   /// In en, this message translates to:
@@ -5861,6 +5339,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Transaction Status'**
   String get transStatus;
+
+  /// No description provided for @withdrawNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw No'**
+  String get withdrawNo;
+
+  /// No description provided for @paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paid;
+
+  /// No description provided for @withdrawAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal Amount'**
+  String get withdrawAmount;
 
   /// No description provided for @selfiePrivacyTipPart1.
   ///
@@ -5886,12 +5382,6 @@ abstract class L10n {
   /// **'To View Selfie'**
   String get toViewSelfie;
 
-  /// No description provided for @withdrawNo.
-  ///
-  /// In en, this message translates to:
-  /// **'Withdraw No'**
-  String get withdrawNo;
-
   /// No description provided for @orderContent.
   ///
   /// In en, this message translates to:
@@ -5903,12 +5393,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The order will be marked as failed and the buyer will be refunded through the usual process. Continue?'**
   String get mysterySellerVoluntaryFailConfirm;
-
-  /// No description provided for @paid.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid'**
-  String get paid;
 
   /// No description provided for @acceptFailed.
   ///

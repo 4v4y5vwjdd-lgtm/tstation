@@ -31,7 +31,7 @@ import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
 /// 接任務、買服務、玩盲盒
-enum SearchType { deal, service, mystery }
+enum SearchType { all, deal, service, mystery, user }
 
 class SearchScreen extends StatefulWidget {
   // Initial values
@@ -86,19 +86,24 @@ class _SearchScreenState extends State<SearchScreen> {
 
   final TextEditingController _keywordContoller = TextEditingController();
 
-  SearchType _selectedType = SearchType.deal; // 默认 接任务
+  SearchType _selectedType = SearchType.deal; // 默认接任务；首页进入为 SearchType.all
   Map<SortingOption, SortingOrder> get _filteredSortingOptions {
     final baseOptions = _query.sortingOptions!;
 
-    // 只有“接任务”才显示距离排序
-    if (_selectedType == SearchType.deal) {
+    // 接任务、全部：支持距离排序（全部选距离时仅搜任务）
+    if (_selectedType == SearchType.deal ||
+        _selectedType == SearchType.all) {
       return baseOptions;
     }
 
-    // 服务和盲盒模式：排除距离，只保留“价格”和“最新”
     return Map.fromEntries(
         baseOptions.entries.where((e) => e.key != SortingOption.distance));
   }
+
+  bool get _showsDealCategoryFilter =>
+      _selectedType == SearchType.deal ||
+          _selectedType == SearchType.service ||
+          _selectedType == SearchType.all;
 
   final List<Tag> _tags = [];
   bool covered = false;
@@ -283,8 +288,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                       SizedBox(height: _blockGap),
-                      if (_selectedType == SearchType.deal ||
-                          _selectedType == SearchType.service) ...[
+                      if (_showsDealCategoryFilter) ...[
                         _buildSectionTitle(
                             L10n.of(context)!.searchDealCategoryFilter),
                         SizedBox(height: _labelGap),
@@ -337,7 +341,11 @@ class _SearchScreenState extends State<SearchScreen> {
                                 10,
                             boxHeight: 30,
                             onChanged: (value) {
-                              _tags.addAll(value);
+                              setState(() {
+                                _tags
+                                  ..clear()
+                                  ..addAll(value);
+                              });
                             },
                             onDeleted: (value) {
                               setState(() {
@@ -500,7 +508,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   : _publisherAgeRange,
                             ),
                             dealCategoryId: Optional(
-                              (_selectedType == SearchType.deal || _selectedType == SearchType.service)
+                              _showsDealCategoryFilter
                                   ? _dealCategoryFilter
                                   : null,
                             ),
@@ -541,13 +549,16 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildTypeSelector() {
+    final l10n = L10n.of(context)!;
     return Row(
       children: [
-        _typeButton(SearchType.deal, L10n.of(context)!.searchScreenOrderTypeSell),
+        _typeButton(SearchType.all, l10n.all),
         const SizedBox(width: 8),
-        _typeButton(SearchType.service, L10n.of(context)!.searchScreenOrderTypeBuy),
+        _typeButton(SearchType.deal, l10n.marketTabAcceptTime),
         const SizedBox(width: 8),
-        _typeButton(SearchType.mystery, L10n.of(context)!.playMystery),
+        _typeButton(SearchType.service, l10n.marketTabBuyTime),
+        const SizedBox(width: 8),
+        _typeButton(SearchType.mystery, l10n.playMystery),
       ],
     );
   }
@@ -565,9 +576,9 @@ class _SearchScreenState extends State<SearchScreen> {
               _dealCategoryFilter = null;
             }
 
-            // 如果切换到了不支持“距离”的类型（服务或盲盒）
-            if (_selectedType != SearchType.deal) {
-              // 检查当前是否选中了距离排序
+            // 买时间 / 盲盒不支持距离排序
+            if (_selectedType != SearchType.deal &&
+                _selectedType != SearchType.all) {
               if (_query.sortingOptions?[SortingOption.distance] !=
                   SortingOrder.none) {
                 _query.sortingOptions

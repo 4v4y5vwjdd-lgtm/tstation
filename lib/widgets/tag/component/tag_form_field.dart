@@ -43,18 +43,18 @@ class _TagFormFieldState extends State<TagFormField> {
                 .whereType<Tag>()
                 .map(
                   (e) => TagSelectionDisplay(
-                    width: widget.boxWidth,
-                    height: widget.boxHeight,
-                    tag: e,
-                    onDeleted: (box) {
-                      setState(() {
-                        _tagBoxes.remove(box);
-                        widget.onChanged?.call(_getSelected());
-                        widget.onDeleted?.call(box.tag);
-                      });
-                    },
-                  ),
-                )
+                width: widget.boxWidth,
+                height: widget.boxHeight,
+                tag: e,
+                onDeleted: (box) {
+                  setState(() {
+                    _tagBoxes.remove(box);
+                    widget.onChanged?.call(_getSelected());
+                    widget.onDeleted?.call(box.tag);
+                  });
+                },
+              ),
+            )
                 .toList();
           });
 
@@ -76,6 +76,7 @@ class _TagFormFieldState extends State<TagFormField> {
 
   @override
   void initState() {
+    super.initState();
     if (widget.initialValues?.isNotEmpty ?? false) {
       for (var value in widget.initialValues!) {
         _tagBoxes.add(
@@ -85,6 +86,7 @@ class _TagFormFieldState extends State<TagFormField> {
             onDeleted: (box) {
               setState(() {
                 _tagBoxes.remove(box);
+                widget.onChanged?.call(_getSelected());
                 widget.onDeleted?.call(box.tag);
               });
             },
@@ -92,9 +94,7 @@ class _TagFormFieldState extends State<TagFormField> {
           ),
         );
       }
-      widget.onChanged?.call(_getSelected());
     }
-    super.initState();
   }
 
   @override

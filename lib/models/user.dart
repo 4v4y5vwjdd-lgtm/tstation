@@ -814,7 +814,7 @@ class User {
       return false;
     }
   }
-  
+
   static Future<int> getLeastTab()async{
     Map<String, String?> queries = {
       'country_code': AppLocalization.currentCountryCode,
@@ -831,5 +831,48 @@ class User {
   @override
   String toString() {
     return '$runtimeType (token: $token, isLoggedIn: $isLoggedIn, username: $username)';
+  }
+
+  /// 用户 Tab 搜索：用户名、个人介绍（des）模糊匹配
+  static Future<PaginatedData<List<SearchUserResult>>?> searchUsers({
+    Map<String, String?>? query,
+  }) async {
+    final res = await Api().get(
+      path: '/api/search/users',
+      queries: query,
+    );
+    if (res == null) return null;
+    final usersPayload = res.data!['users'] as Map<String, dynamic>;
+    return PaginatedData.fromDealResponse(
+      usersPayload,
+      [
+        for (final item in usersPayload['data'] as List)
+          SearchUserResult.fromJson(item as Map<String, dynamic>),
+      ],
+    );
+  }
+}
+
+/// 用户搜索结果列表项（仅展示字段，不含性别 title）
+class SearchUserResult {
+  const SearchUserResult({
+    required this.id,
+    required this.username,
+    this.description,
+    required this.avatarUrl,
+  });
+
+  final int id;
+  final String username;
+  final String? description;
+  final String avatarUrl;
+
+  factory SearchUserResult.fromJson(Map<String, dynamic> json) {
+    return SearchUserResult(
+      id: json['id'] as int,
+      username: json['username'] as String? ?? '',
+      description: json['des'] as String?,
+      avatarUrl: json['photo_url'] as String? ?? '',
+    );
   }
 }

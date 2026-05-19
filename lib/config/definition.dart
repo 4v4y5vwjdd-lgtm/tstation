@@ -82,9 +82,9 @@ class Global {
   static final List<int> cancellationCount = [0, 0, 0];
 }
 
-/// [app_settings] `hk_market_visible`：1/true=显示 AppBar 香港/地区切换入口，0/false=隐藏；未下发时默认显示。
-bool isHkMarketVisible() {
-  final raw = Global.settings['hk_market_visible'];
+/// [app_settings] `home_area_visible`：1/true=显示 AppBar 首页地区切换入口，0/false=隐藏；未下发时默认显示。
+bool isHomeAreaVisible() {
+  final raw = Global.settings['home_area_visible'];
   if (raw == null) return true;
   final s = raw.toString().trim().toLowerCase();
   if (s == '0' || s == 'false') return false;

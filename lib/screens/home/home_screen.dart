@@ -138,7 +138,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const SearchScreen(),
+                      builder: (context) => const SearchScreen(
+                        type: SearchType.all,
+                      ),
                     ),
                   );
                 },
@@ -186,6 +188,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) => SearchResultScreen(
+                                type: SearchType.all,
                                 query: query,
                                 onFilter: (type) {
                                   replaceWithHomeAndOpenSearch(

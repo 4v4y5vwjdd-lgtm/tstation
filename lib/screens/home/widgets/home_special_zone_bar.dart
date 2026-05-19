@@ -68,7 +68,7 @@ class _HomeSpecialZoneBarState extends State<HomeSpecialZoneBar> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SearchResultScreen(
-          type: SearchType.service,
+          type: SearchType.all,
           query: query,
         ),
       ),

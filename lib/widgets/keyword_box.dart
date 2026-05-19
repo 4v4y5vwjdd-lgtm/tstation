@@ -9,7 +9,7 @@ import '../utils/tag.dart';
 import '../utils/toast.dart';
 
 /// Search text field with auto complete
-class KeywordBox extends StatelessWidget {
+class KeywordBox extends StatefulWidget {
   const KeywordBox({
     super.key,
     required this.minListHeight,
@@ -24,8 +24,6 @@ class KeywordBox extends StatelessWidget {
     this.canClear = false,
     this.hintText,
     this.initialValue,
-    this.prefix,
-    this.integratedBar = false,
   });
 
   /// The min height of the autocomplete suggestion list.
@@ -45,22 +43,50 @@ class KeywordBox extends StatelessWidget {
   final String? hintText;
   final dynamic initialValue;
 
-  /// 与 [integratedBar] 搭配：置于搜索条内最左侧（如买卖时间下拉）。
-  final Widget? prefix;
-
-  /// 首页样式：单一边框圆角条，左侧 [prefix]、中间输入、右侧搜寻按钮。
-  final bool integratedBar;
-
   final VoidCallback? onCleared;
 
-  static const double _homeBarHeight = 40.0;
-  static const double _homeBarRadius = 20.0;
-  String _getDisplayString(Tag tag) {
-    return tag.text;
+  @override
+  State<KeywordBox> createState() => _KeywordBoxState();
+}
+
+class _KeywordBoxState extends State<KeywordBox> {
+  FocusNode? _ownedFocusNode;
+  TextEditingController? _ownedController;
+
+  @override
+  void initState() {
+    super.initState();
+    // RawAutocomplete requires controller and focusNode both null or both set.
+    if (widget.textEditingController != null && widget.focusNode == null) {
+      _ownedFocusNode = FocusNode();
+    } else if (widget.focusNode != null && widget.textEditingController == null) {
+      _ownedController = TextEditingController();
+    }
   }
 
   @override
+  void dispose() {
+    _ownedFocusNode?.dispose();
+    _ownedController?.dispose();
+    super.dispose();
+  }
+
+  TextEditingController? get _autocompleteController =>
+      widget.textEditingController ?? _ownedController;
+
+  FocusNode? get _autocompleteFocus => widget.focusNode ?? _ownedFocusNode;
+
+  String _getDisplayString(Tag tag) => tag.text;
+
+  @override
   Widget build(BuildContext context) {
+    final controller = _autocompleteController;
+    final focus = _autocompleteFocus;
+    assert(
+    (controller == null) == (focus == null),
+    'KeywordBox: controller and focusNode must be provided together',
+    );
+
     // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width raints.
     // See: https://stackoverflow.com/a/76134055
     return LayoutBuilder(
@@ -72,9 +98,9 @@ class KeywordBox extends StatelessWidget {
               textEditingValue.text,
             );
           },
-          textEditingController: textEditingController,
-          focusNode: focusNode,
-          onSelected: (option) => onSelected?.call(option),
+          textEditingController: controller,
+          focusNode: focus,
+          onSelected: (option) => widget.onSelected?.call(option),
           displayStringForOption: _getDisplayString,
           fieldViewBuilder: (
               BuildContext context,
@@ -82,63 +108,119 @@ class KeywordBox extends StatelessWidget {
               FocusNode focusNode,
               VoidCallback onFieldSubmitted,
               ) {
-            if (initialValue != null) {
-              if (initialValue is Tag) {
-                textEditingController.text = _getDisplayString(initialValue);
-                onSelected?.call(initialValue);
-              } else if (initialValue is String) {
-                textEditingController.text = initialValue;
+            if (widget.initialValue != null) {
+              if (widget.initialValue is Tag) {
+                textEditingController.text =
+                    _getDisplayString(widget.initialValue as Tag);
+                widget.onSelected?.call(widget.initialValue as Tag);
+              } else if (widget.initialValue is String) {
+                textEditingController.text = widget.initialValue as String;
               }
             }
-            if (integratedBar && !canClear) {
-              return _buildIntegratedSearchBar(
-                context,
-                textEditingController: textEditingController,
-                focusNode: focusNode,
-              );
-            }
-
-            return Container(
-              color: backgroundColor ?? Colors.white,
-              height: _homeBarHeight,
-              child: TextFormField(
-                controller: textEditingController,
-                focusNode: focusNode,
-                style: const TextStyle(
-                  fontSize: 14,
-                ),
-                onChanged: (value) => onChanged?.call(value),
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 6.0,
-                    horizontal: 15.0,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: canClear ? BorderRadius.circular(5.0) : BorderRadius.circular(_homeBarRadius),
-                  ),
-                  suffixIcon: Container(
-                    margin: canClear ? null : const EdgeInsets.all(5),
-                    child: _buildSearchActionButton(context, textEditingController),
-                  ),
-                  hintText: '${hintText ?? L10n.of(context)!.keyword}...',
-                  hintStyle: const TextStyle(
+            final borderRadius = BorderRadius.circular(
+              widget.canClear ? 5.0 : 20.0,
+            );
+            return ClipRRect(
+              borderRadius: borderRadius,
+              child: Container(
+                color: widget.backgroundColor ?? Colors.white,
+                height: 35.0,
+                child: TextFormField(
+                  controller: textEditingController,
+                  focusNode: focusNode,
+                  style: const TextStyle(
                     fontSize: 14,
                   ),
+                  onChanged: (value) => widget.onChanged?.call(value),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 6.0,
+                      horizontal: 15.0,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: borderRadius,
+                    ),
+                    suffixIcon: Container(
+                      margin: widget.canClear ? null : const EdgeInsets.all(5),
+                      child: TextButton(
+                        onPressed: () {
+                          if (widget.canClear) {
+                            textEditingController.clear();
+                            widget.onCleared?.call();
+                          } else {
+                            if (textEditingController.text.trim().isNotEmpty) {
+                              widget.onSubmitted
+                                  ?.call(textEditingController.text.trim());
+                            } else {
+                              AppToast.info(L10n.of(context)!.keywordEmpty);
+                            }
+                          }
+                        },
+                        style: TextButton.styleFrom(
+                          splashFactory: NoSplash.splashFactory,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: EdgeInsets.zero,
+                          minimumSize: widget.canClear
+                              ? const Size(0, 0)
+                              : const Size(60, 0),
+                          backgroundColor: widget.canClear
+                              ? Colors.transparent
+                              : AppColor.primary,
+                          shape: widget.canClear
+                              ? null
+                              : RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                        child: widget.canClear
+                            ? Icon(
+                          Icons.close,
+                          color: AppColor.paragraph,
+                        )
+                            : Text(
+                          L10n.of(context)!.search,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                    hintText: '${widget.hintText ?? L10n.of(context)!.keyword}...',
+                    hintStyle: const TextStyle(
+                      fontSize: 14,
+                    ),
+                  ),
+                  onFieldSubmitted: (String value) {
+                    if (widget.canClear) {
+                      // pass
+                    } else {
+                      if (textEditingController.text.trim().isNotEmpty) {
+                        widget.onSubmitted
+                            ?.call(textEditingController.text.trim());
+                      } else {
+                        AppToast.info(L10n.of(context)!.keywordEmpty);
+                      }
+                    }
+                  },
                 ),
-                onFieldSubmitted: (String value) => _onFieldSubmitted(context, textEditingController),
               ),
             );
           },
-          optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<Tag> onSelected, Iterable<Tag> options) {
+          optionsViewBuilder: (
+              BuildContext context,
+              AutocompleteOnSelected<Tag> onSelected,
+              Iterable<Tag> options,
+              ) {
             return Align(
               alignment: Alignment.topLeft,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: raints.maxWidth,
                   maxHeight: min(
-                    options.length * minListHeight,
-                    maxListHeight ?? MediaQuery.of(context).size.height,
+                    options.length * widget.minListHeight,
+                    widget.maxListHeight ?? MediaQuery.of(context).size.height,
                   ),
                 ),
                 child: Material(
@@ -153,7 +235,10 @@ class KeywordBox extends StatelessWidget {
                         onTap: () => onSelected(option),
                         child: ListTile(
                           dense: true,
-                          visualDensity: const VisualDensity(horizontal: 0, vertical: -2.5),
+                          visualDensity: const VisualDensity(
+                            horizontal: 0,
+                            vertical: -2.5,
+                          ),
                           title: Text(
                             _getDisplayString(option),
                             style: const TextStyle(fontSize: 12.0),
@@ -168,125 +253,6 @@ class KeywordBox extends StatelessWidget {
           },
         );
       },
-    );
-  }
-
-  Widget _buildSearchActionButton(
-      BuildContext context,
-      TextEditingController textEditingController,
-      ) {
-    return TextButton(
-      onPressed: () {
-        if (canClear) {
-          textEditingController.clear();
-          onCleared?.call();
-        } else if (textEditingController.text.trim().isNotEmpty) {
-          onSubmitted?.call(textEditingController.text.trim());
-        } else {
-          AppToast.info(L10n.of(context)!.keywordEmpty);
-        }
-      },
-      style: TextButton.styleFrom(
-        splashFactory: NoSplash.splashFactory,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        padding: EdgeInsets.zero,
-        minimumSize: canClear ? const Size(0, 0) : const Size(60, 0),
-        backgroundColor: canClear ? Colors.transparent : AppColor.primary,
-        shape: canClear
-            ? null
-            : RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_homeBarRadius),
-        ),
-      ),
-      child: canClear
-          ? Icon(
-        Icons.close,
-        color: AppColor.paragraph,
-      )
-          : Text(
-        L10n.of(context)!.search,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
-        ),
-      ),
-    );
-  }
-
-  void _onFieldSubmitted(BuildContext context, TextEditingController textEditingController) {
-    if (canClear) return;
-    if (textEditingController.text.trim().isNotEmpty) {
-      onSubmitted?.call(textEditingController.text.trim());
-    } else {
-      AppToast.info(L10n.of(context)!.keywordEmpty);
-    }
-  }
-
-  Widget _buildIntegratedSearchBar(
-      BuildContext context, {
-        required TextEditingController textEditingController,
-        required FocusNode focusNode,
-      }) {
-    const inset = 4.0;
-
-    return SizedBox(
-      height: _homeBarHeight,
-      child: ListenableBuilder(
-        listenable: focusNode,
-        builder: (context, _) {
-          final focused = focusNode.hasFocus;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            height: _homeBarHeight,
-            decoration: BoxDecoration(
-              color: backgroundColor ?? Colors.white,
-              borderRadius: BorderRadius.circular(_homeBarRadius),
-              border: Border.all(
-                color: focused
-                    ? AppColor.primary
-                    : AppColor.paragraph.withOpacity(0.35),
-                width: focused ? 2 : 1,
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (prefix != null) prefix!,
-                Expanded(
-                  child: TextField(
-                    controller: textEditingController,
-                    focusNode: focusNode,
-                    style: const TextStyle(fontSize: 14),
-                    onChanged: (value) => onChanged?.call(value),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 8,
-                      ),
-                      hintText: '${hintText ?? L10n.of(context)!.keyword}...',
-                      hintStyle: const TextStyle(fontSize: 14),
-                    ),
-                    onSubmitted: (_) =>
-                        _onFieldSubmitted(context, textEditingController),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(inset),
-                  child: _buildSearchActionButton(
-                    context,
-                    textEditingController,
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
     );
   }
 }

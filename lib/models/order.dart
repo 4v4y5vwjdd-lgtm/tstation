@@ -17,6 +17,7 @@ import '../screens/search/search_result_screen.dart';
 import '../services/api.dart';
 import '../styles/color.dart';
 import '../utils/action_guard_mixin.dart';
+import '../utils/deal_factory.dart';
 import '../utils/dialog.dart';
 import '../utils/misc.dart';
 import '../widgets/navigation.dart';
@@ -274,6 +275,25 @@ class Order {
     return PaginatedData.fromDealResponse(
       res.data!['deals'],
       [for (var order in res.data!['deals']['data']) Order.fromJson(order)],
+    );
+  }
+
+  /// 全部：接任务 + 买时间 + 玩盲盒（后端合并排序分页）
+  static Future<PaginatedData<List<dynamic>>?> searchAll({
+    Map<String, String?>? query,
+  }) async {
+    final res = await Api().get(
+      path: '/api/search/all',
+      queries: query,
+    );
+    if (res == null) return null;
+    final dealsPayload = res.data!['deals'];
+    return PaginatedData.fromDealResponse(
+      dealsPayload,
+      [
+        for (final item in dealsPayload['data'] as List)
+          DealFactory.fromJson(Map<String, dynamic>.from(item as Map)),
+      ],
     );
   }
 
@@ -865,7 +885,7 @@ class Order {
     }
     return false;
   }
-  
+
   static Future<Order?> autoCheckFinished(int dealId)async{
     final res = await Api().post(path: 'api/order/check/finished', payload: {'id': dealId});
     if(res?.success ?? false){
@@ -883,8 +903,8 @@ class Order {
       'country_code': AppLocalization.currentCountryCode,
     };
     var res = await Api().get(
-      path: '/api/order/all',
-      queries: queries
+        path: '/api/order/all',
+        queries: queries
     );
     if (res == null) return null;
     return PaginatedData.fromDealResponse(

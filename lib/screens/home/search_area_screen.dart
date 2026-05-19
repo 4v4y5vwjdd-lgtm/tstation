@@ -13,6 +13,7 @@ import '../../widgets/toggle_formfield.dart';
 import '../order/widgets/titled_form_field.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
+import '../search/search_screen.dart' show SearchType;
 
 /// Search page for area from home page
 class SearchAreaScreen extends StatefulWidget {
@@ -155,6 +156,7 @@ class _SearchAreaScreenState extends State<SearchAreaScreen> {
                           );
 
                           return SearchResultScreen(
+                            type: SearchType.all,
                             query: _query,
                             onFilter: (type) {
                               replaceWithHomeAndOpenSearch(

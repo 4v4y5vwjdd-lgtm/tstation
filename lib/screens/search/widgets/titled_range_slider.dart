@@ -40,13 +40,32 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
   late RangeValues _priceRange;
 
   String _rangeText() {
-    var start = widget.lowerCap != null && _priceRange.start <= widget.lowerCap! ? '<${widget.lowerCap}' : _priceRange.start.round().toString();
-    var end = widget.upperCap != null && _priceRange.end >= widget.upperCap! ? '${widget.upperCap?.round()}+' : _priceRange.end.round().toString();
+    var start = widget.lowerCap != null && _priceRange.start <= widget.lowerCap!
+        ? '<${widget.lowerCap}'
+        : _priceRange.start.round().toString();
+    var end = widget.upperCap != null && _priceRange.end >= widget.upperCap!
+        ? '${widget.upperCap?.round()}+'
+        : _priceRange.end.round().toString();
     return '$start - $end';
   }
 
   @override
   void initState() {
+    super.initState();
+    _priceRange = _resolvedRange();
+  }
+
+  @override
+  void didUpdateWidget(TitledRangeSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedValues != widget.selectedValues ||
+        oldWidget.range != widget.range ||
+        oldWidget.sliderMin != widget.sliderMin) {
+      setState(() => _priceRange = _resolvedRange());
+    }
+  }
+
+  RangeValues _resolvedRange() {
     final maxBound = widget.range.end;
     final minBound = widget.sliderMin;
     var start = widget.selectedValues?.start ?? widget.range.start;
@@ -58,8 +77,7 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
       start = end;
       end = t;
     }
-    _priceRange = RangeValues(start, end);
-    super.initState();
+    return RangeValues(start, end);
   }
 
   @override
@@ -96,24 +114,30 @@ class _TitledRangeSliderState extends State<TitledRangeSlider> {
           ),
           SizedBox(height: widget.gapAfterTitle),
         ],
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 4,
-            rangeThumbShape: const RoundRangeSliderThumbShape(enabledThumbRadius: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 5,
+              rangeThumbShape: const RoundRangeSliderThumbShape(
+                enabledThumbRadius: 12,
+                disabledThumbRadius: 12,
+                elevation: 2,
+              ),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
+            ),
+            child: RangeSlider(
+              min: widget.sliderMin,
+              values: _priceRange,
+              max: widget.range.end,
+              divisions: widget.division,
+              onChanged: (RangeValues values) {
+                setState(() => _priceRange = values);
+                widget.onChanged?.call(values);
+              },
+            ),
           ),
-          child: RangeSlider(
-            min: widget.sliderMin,
-            values: _priceRange,
-            max: widget.range.end,
-            divisions: widget.division,
-            onChanged: (RangeValues values) {
-              setState(() {
-                _priceRange = values;
-              });
-              widget.onChanged?.call(values);
-            },
-          ),
-        )
+        ),
       ],
     );
   }

@@ -292,8 +292,13 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                 },
               ),
               title: Text(
-                widget.deal != null ? widget.isMystery ? L10n.of(context)!.editMystery: L10n.of(context)!.editService
-                    : widget.isMystery ? L10n.of(context)!.establishMystery : L10n.of(context)!.establishService,
+                widget.isMystery
+                    ? (widget.deal != null
+                    ? L10n.of(context)!.editMystery
+                    : L10n.of(context)!.establishMystery)
+                    : (widget.deal != null
+                    ? L10n.of(context)!.editService
+                    : L10n.of(context)!.sellMystery),
                 style: const TextStyle(fontSize: 18.0, color: Colors.white),
               ),
               centerTitle: true,

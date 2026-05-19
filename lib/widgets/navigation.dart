@@ -860,6 +860,7 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => SearchResultScreen(
+          type: SearchType.all,
           query: query,
           onFilter: (type) {
             replaceWithHomeAndOpenSearch(

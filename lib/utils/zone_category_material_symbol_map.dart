@@ -20,6 +20,7 @@ const Map<String, IconData> kZoneCategoryMaterialSymbolMap = {
   'interests_rounded': Symbols.interests_rounded,
   'cleaning_services': Symbols.cleaning_services_rounded,
   'cleaning_services_rounded': Symbols.cleaning_services_rounded,
+  'volunteer_activism': Symbols.volunteer_activism_rounded,
 
   // 玩盲盒
   'card_giftcard': Symbols.card_giftcard_rounded,
