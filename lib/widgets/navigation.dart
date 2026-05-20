@@ -154,7 +154,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       await Future.delayed(const Duration(milliseconds: 250));
 
       await _checkAppVersion();
-
+      if(!_user.isLoggedIn){
+        if(mounted){
+          showEntrySelectDialog(context);
+        }
+        return;
+      }
       if (_user.isLoggedIn) {
         await _user.updateUserStatus();
         if (_user.banned) {
@@ -781,6 +786,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       });
 
       switch (index) {
+        case 0:
+          if(!_user.isLoggedIn){
+            showEntrySelectDialog(context);
+            // return;
+          }
         case 1:
           setState(() {
             Global.lastIndex = _currentIndex;

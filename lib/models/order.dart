@@ -233,6 +233,7 @@ class Order {
         AppToast.alert(res?.message ?? '');
       }
     } catch (e) {
+      getIt.get<Logger>().e(e);
       if (context.mounted) AppToast.alert(L10n.of(context)!.unknownError);
       return null;
     }

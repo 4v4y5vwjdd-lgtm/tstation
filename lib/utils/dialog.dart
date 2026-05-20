@@ -3649,3 +3649,8 @@ Future<void> showConfirmDialog({
     ],
   );
 }
+Future<void> showEntrySelectDialog(BuildContext context) async{
+  twoBtnDialog(context: context, title: '请选择板块', msg: '请选择进入时间买卖或二手买卖', buttonText: '二手买卖', onDismissed: (){}, submitText: '时间买卖', onSubmit: (){
+    Navigator.of(context).pop();
+  });
+}
