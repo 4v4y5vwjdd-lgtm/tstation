@@ -41,7 +41,8 @@ class MysteryDeal {
     required this.thumbNames,
     required this.thumbUrls,
     this.categoryId,
-    this.warningComment
+    this.warningComment,
+    this.promote,
   });
 
   final int id;
@@ -74,6 +75,7 @@ class MysteryDeal {
   final int? transactionsCount;
   final int? categoryId;
   final String? warningComment;
+  final int? promote;
 
   bool get mysteryOwnerMustCloseNotUnpublish =>
       (transactionsCount ?? 0) > 0 || (doingCount ?? 0) > 0;
@@ -134,7 +136,8 @@ class MysteryDeal {
       // 3. 获取图片名称列表 (PhotoFormField 回显必须)
       imageNames: json['images'] == null ? [] : (json['images'] as List).map((e) => e['name'].toString()).toList(),
       categoryId: json['category_id'] == null ? null : (json['category_id'] as num).toInt(),
-      warningComment: json['warning_comment']
+      warningComment: json['warning_comment'],
+      promote: json['promote'] == null ? null : (json['promote'] as num).toInt(),
     );
   }
 }
