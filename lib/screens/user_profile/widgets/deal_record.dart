@@ -12,6 +12,7 @@ import '../../../utils/common.dart';
 import '../../../utils/deal.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../../../widgets/composes/expand_info_text.dart';
 
 GetIt _getIt = GetIt.instance;
 
@@ -197,11 +198,18 @@ class DealRecord extends StatelessWidget {
                       : MainAxisAlignment.end,
                   children: [
                     if ([VerifyStatus.checking, VerifyStatus.warning].contains(order.verify) && displayStatus == null)
-                      Text(
-                        order.verify == VerifyStatus.checking ? L10n.of(context)!.underReview : L10n.of(context)!.dealWarnedEdit,
-                        style: TextStyle(
+                      ExpandableInfoText(
+                        text: order.verify == VerifyStatus.checking
+                            ? L10n.of(context)!.underReview
+                            : L10n.of(context)!.dealWarnedEdit,
+                        popupText:  order.warningComment ?? '',
+                        textStyle: TextStyle(
                           color: AppColor.warning,
                           fontSize: 12,
+                        ),
+                        popupTextStyle: TextStyle(
+                          color: AppColor.primary,
+                          fontSize: 14,
                         ),
                       ),
                     if (!disableDate)

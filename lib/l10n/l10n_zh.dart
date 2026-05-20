@@ -2802,6 +2802,18 @@ class L10nZh extends L10n {
 
   @override
   String get maxInputLimit => '最多只能输入1000个字';
+
+  @override
+  String get accountNo => '户口号码';
+
+  @override
+  String get settlement => '结算日期';
+
+  @override
+  String get membershipFee => '年费';
+
+  @override
+  String get membershipExpiredMessage => '缴纳年费';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5602,4 +5614,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get maxInputLimit => '最多只能輸入1000個字';
+
+  @override
+  String get accountNo => '戶口號碼';
+
+  @override
+  String get settlement => '結算日期';
+
+  @override
+  String get membershipFee => '年費';
+
+  @override
+  String get membershipExpiredMessage => '繳納年費';
 }

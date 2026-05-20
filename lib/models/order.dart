@@ -74,6 +74,7 @@ class Order {
     required this.cancelTime,
     required this.completedRemarks,
     this.categoryId,
+    this.warningComment
   });
 
   final int id;
@@ -114,6 +115,7 @@ class Order {
   final DateTime? cancelTime;
   final String? completedRemarks;
   final int? categoryId;
+  final String? warningComment;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
@@ -186,6 +188,7 @@ class Order {
       remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
       completedRemarks: json['completed_remarks'],
       categoryId: json['category_id'] == null ? null : (json['category_id'] as num).toInt(),
+      warningComment: json['warning_comment']
     );
 
   }

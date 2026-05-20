@@ -1121,5 +1121,9 @@
   "contact2": "Contact",
   "afterCompleted": "Orders will be automatically completed after {time}",
   "registeredOnWebOnly": "This account is registered on the web only.",
-  "maxInputLimit": "Maximum 1000 characters allowed."
+  "maxInputLimit": "Maximum 1000 characters allowed.",
+  "accountNo": "Account No",
+  "settlement": "settlement",
+  "membershipFee": "membership Fee",
+  "membershipExpiredMessage": "membershipExpiredMessage"
 }
