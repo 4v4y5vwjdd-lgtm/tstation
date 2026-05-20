@@ -2838,4 +2838,10 @@ class L10nEn extends L10n {
 
   @override
   String get membershipExpiredMessage => 'membershipExpiredMessage';
+
+  @override
+  String get toRenewal => 'Renewal';
+
+  @override
+  String get friendlyReminder => 'Friendly Reminder';
 }

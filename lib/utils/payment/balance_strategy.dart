@@ -21,8 +21,10 @@ class BalanceStrategy implements PaymentStrategy {
         requestPath = method.mysteryPath;
         break;
       case PaymentBusinessType.register:
-      case PaymentBusinessType.membershipUpgrade:
         requestPath = method.path; // 积分不支持这些场景，数据库中为 null
+        break;
+      case PaymentBusinessType.membershipUpgrade:
+        requestPath = 'api/balance/upgrade';
         break;
         default:
         break;

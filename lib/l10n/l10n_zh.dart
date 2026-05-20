@@ -2810,10 +2810,16 @@ class L10nZh extends L10n {
   String get settlement => '结算日期';
 
   @override
-  String get membershipFee => '年费';
+  String get membershipFee => '用户年费';
 
   @override
-  String get membershipExpiredMessage => '缴纳年费';
+  String get membershipExpiredMessage => '阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。';
+
+  @override
+  String get toRenewal => '去续期';
+
+  @override
+  String get friendlyReminder => '温馨提示';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5622,8 +5628,14 @@ class L10nZhHk extends L10nZh {
   String get settlement => '結算日期';
 
   @override
-  String get membershipFee => '年費';
+  String get membershipFee => '用戶年費';
 
   @override
-  String get membershipExpiredMessage => '繳納年費';
+  String get membershipExpiredMessage => '閣下用戶年期已屆滿，須繳納續會年費方可繼續使用，請前往繳費。';
+
+  @override
+  String get toRenewal => '去續期';
+
+  @override
+  String get friendlyReminder => '溫馨提示';
 }

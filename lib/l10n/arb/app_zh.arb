@@ -1069,6 +1069,8 @@
   "maxInputLimit": "最多只能输入1000个字",
   "accountNo": "户口号码",
   "settlement": "结算日期",
-  "membershipFee": "年费",
-  "membershipExpiredMessage": "缴纳年费"
+  "membershipFee": "用户年费",
+  "membershipExpiredMessage": "阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。",
+  "toRenewal": "去续期",
+  "friendlyReminder": "温馨提示"
 }

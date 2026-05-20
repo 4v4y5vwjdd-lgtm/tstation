@@ -22,6 +22,7 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/payment/PaymentStrategy.dart';
 import '../../utils/payment/alipay_hk_strategy.dart';
+import '../../utils/payment/balance_strategy.dart';
 import '../../utils/payment/credit_card_strategy.dart';
 import '../../utils/payment/payment_context.dart';
 import '../../utils/payment/paypal_strategy.dart';
@@ -322,7 +323,14 @@ class _MembershipUpgradePageState extends State<MembershipUpgradePage> {
         ).pay(context, payment, reg);
       }
     } else if (payment.id == 1) {
-      await _handleAliPay(context, payment);
+      // await _handleAliPay(context, payment);
+      final registerData = buildUpgradePayload();
+      final payCtx = PaymentContext(
+        strategy: BalanceStrategy(PaymentBusinessType.membershipUpgrade),
+        handler: MemberUpgradeHandler(),
+      );
+      await payCtx.pay(context, payment, registerData);
+
     } else if (payment.id == 6) {
       if (context.mounted) {
         await _handlePayMe(context, payment);

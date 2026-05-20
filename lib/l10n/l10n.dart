@@ -5453,6 +5453,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'membershipExpiredMessage'**
   String get membershipExpiredMessage;
+
+  /// No description provided for @toRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal'**
+  String get toRenewal;
+
+  /// No description provided for @friendlyReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly Reminder'**
+  String get friendlyReminder;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

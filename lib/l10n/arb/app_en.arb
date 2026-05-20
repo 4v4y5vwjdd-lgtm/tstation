@@ -1125,5 +1125,7 @@
   "accountNo": "Account No",
   "settlement": "settlement",
   "membershipFee": "membership Fee",
-  "membershipExpiredMessage": "membershipExpiredMessage"
+  "membershipExpiredMessage": "membershipExpiredMessage",
+  "toRenewal": "Renewal",
+  "friendlyReminder": "Friendly Reminder"
 }
