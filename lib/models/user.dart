@@ -765,11 +765,12 @@ class User {
         // _logger.i(res?.data);
         AppToast.alert(res!.message);
       }else{
-        // _logger.i(res?.data);
+
       }
     } catch (e) {
       if (!context.mounted) return;
-      AppToast.alert(L10n.of(context)!.unknownError);
+      _logger.e(e);
+      // AppToast.alert(L10n.of(context)!.unknownError);
     }
   }
 
