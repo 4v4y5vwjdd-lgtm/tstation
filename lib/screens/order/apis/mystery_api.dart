@@ -270,10 +270,17 @@ class MysteryApi {
     }
   }
 
-  static Future<PaginatedData<List<MysteryDeal>>?> search({Map<String, String?>? query}) async{
+  static Future<PaginatedData<List<MysteryDeal>>?> search({
+    Map<String, String?>? query,
+  }) async {
     var res = await Api().get(path: _searchPath, queries: query);
-    if(res == null) return null;
-    return PaginatedData.fromDealResponse(res.data!['mysteryDeals'], [for (var deal in res.data!['mysteryDeals']['data']) MysteryDeal.fromJson(deal)]);
+    if (res == null) return null;
+    final payload = res.data!['mysteryDeals'];
+    final items = <MysteryDeal>[
+      for (final deal in payload['data'] as List)
+        MysteryDeal.fromJson(Map<String, dynamic>.from(deal as Map)),
+    ];
+    return PaginatedData.fromDealResponse(payload, items);
   }
 
 

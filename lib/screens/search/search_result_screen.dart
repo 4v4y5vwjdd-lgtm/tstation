@@ -93,6 +93,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   final User _user = _getIt.get<User>();
   TabController? _categoryTabController;
   int _page = 1;
+  int _searchEpoch = 0;
   final List<dynamic> _orders = [];
   final List<SearchUserResult> _searchUsers = [];
   PaginatedData<List<dynamic>>? _response;
@@ -142,7 +143,9 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   String _searchQuerySignature(SearchQuery q) {
-    final merged = q.copyWith(keyword: Optional(_keywordController.text.trim()));
+    final merged = _currentType == SearchType.user
+        ? _freshQueryForUserTab()
+        : q.copyWith(keyword: Optional(_keywordController.text.trim()));
     final map = merged.toQuery();
     final keys = map.keys.toList()..sort();
     return keys.map((k) => '$k=${map[k]}').join('&');
@@ -166,11 +169,19 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   void _refreshResults() {
-    _query = _query.copyWith(keyword: Optional(_keywordController.text.trim()));
+    if (_currentType == SearchType.user) {
+      _query = _freshQueryForUserTab();
+    } else {
+      _query = _query.copyWith(
+        keyword: Optional(_keywordController.text.trim()),
+      );
+    }
+    _searchEpoch++;
     setState(() {
       _orders.clear();
       _searchUsers.clear();
       _page = 1;
+      _isFetching = false;
     });
     context.loaderOverlay.show();
     _search();
@@ -184,6 +195,73 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     for (final key in _query.sortingOptions!.keys) {
       _query.sortingOptions![key] = SortingOrder.none;
     }
+    _query = _query.copyWith(position: Optional(null));
+  }
+
+  /// 用户 Tab 仅按顶栏关键字搜用户，不沿用订单类筛选条件。
+  SearchQuery _freshQueryForUserTab() {
+    final kw = _keywordController.text.trim();
+    return SearchQuery(
+      radius: 0,
+      sortingOptions: Map.fromIterable(
+        SortingOption.values,
+        value: (_) => SortingOrder.none,
+      ),
+      keyword: kw.isEmpty ? null : kw,
+    );
+  }
+
+  void _applyTabSpecificQuery(SearchType type) {
+    if (type == SearchType.user) {
+      _query = _freshQueryForUserTab();
+      return;
+    }
+    if (type == SearchType.service || type == SearchType.mystery) {
+      _query = _query.copyWith(
+        speedOnly: Optional(false),
+        promoteOnly: Optional(false),
+      );
+    }
+  }
+
+  /// 买时间/盲盒搜索不支持距离排序与任务单坐标参数。
+  void _stripDealOnlySearchParams(Map<String, String?> query) {
+    query.remove('sort_distance');
+    query.remove('pos_lat');
+    query.remove('pos_lng');
+    query.remove('radius');
+  }
+
+  bool _applySearchResults({
+    required int epoch,
+    required SearchType type,
+    required PaginatedData<List<dynamic>> response,
+    required List<dynamic> items,
+  }) {
+    if (!mounted || epoch != _searchEpoch || type != _currentType) {
+      return false;
+    }
+    _response = response;
+    _orders.addAll(items);
+    return true;
+  }
+
+  PaginatedData<List<dynamic>> _mysteryResponseAsDynamic(
+      PaginatedData<List<MysteryDeal>> source,
+      ) {
+    return PaginatedData<List<dynamic>>(
+      data: source.data,
+      firstPageUrl: source.firstPageUrl,
+      lastPageUrl: source.lastPageUrl,
+      prevPageUrl: source.prevPageUrl,
+      nextPageUrl: source.nextPageUrl,
+      from: source.from,
+      to: source.to,
+      total: source.total,
+      currentPage: source.currentPage,
+      lastPage: source.lastPage,
+      hasOrdersWithAddress: source.hasOrdersWithAddress,
+    );
   }
 
   void _selectCategoryTab(SearchType type, {bool fromSwipe = false}) {
@@ -193,8 +271,10 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       _tabs.animateTo(pageIndex);
     }
     _clearDistanceSortIfUnsupported(type);
+    _applyTabSpecificQuery(type);
+    _searchEpoch++;
     setState(() {
-      _filtersExpanded = false;
+      _filtersExpanded = type == SearchType.user ? false : _filtersExpanded;
       _filterQuerySignatureAtOpen = null;
       _currentType = type;
       _orders.clear();
@@ -297,7 +377,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             FilledButton(
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.deal),
-              child: Text(l10n.takeTime, style: labelStyle),
+              child: Text(l10n.searchTypeAcceptTime, style: labelStyle),
             ),
             FilledButton(
               style: btnStyle,
@@ -310,7 +390,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             FilledButton(
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.deal),
-              child: Text(l10n.takeTime, style: labelStyle),
+              child: Text(l10n.searchTypeAcceptTime, style: labelStyle),
             ),
             FilledButton(
               style: btnStyle,
@@ -323,7 +403,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             FilledButton(
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.deal),
-              child: Text(l10n.takeTime, style: labelStyle),
+              child: Text(l10n.searchTypeAcceptTime, style: labelStyle),
             ),
             FilledButton(
               style: btnStyle,
@@ -369,6 +449,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   int _filterCount() {
+    if (_currentType == SearchType.user) return 0;
     var count = 0;
     if (_query.keyword != null && _query.keyword!.isNotEmpty) count += 1;
     if (_query.address != null && _query.address!.isNotEmpty) count += 1;
@@ -378,6 +459,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     if (_query.publisherTitleId != null) count += 1;
     if (_query.publisherAgeRange != null) count += 1;
     if (_query.dealCategoryId != null) count += 1;
+    if (_query.speedOnly) count += 1;
+    if (_query.promoteOnly) count += 1;
     return count;
   }
 
@@ -480,6 +563,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
 
   Future<void> _search() async {
     if (_isFetching) return;
+    final epoch = _searchEpoch;
+    final searchType = _currentType;
     if (_currentType == SearchType.user) {
       final keyword = _keywordController.text.trim();
       if (keyword.isEmpty) {
@@ -532,51 +617,70 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     try {
       GetIt.instance.get<Logger>().d(_query.toQuery().toString());
       final query = await _buildSearchQueryMap(
-        applyDealDistanceSort: _currentType == SearchType.deal ||
-            _currentType == SearchType.all,
+        applyDealDistanceSort: searchType == SearchType.deal ||
+            searchType == SearchType.all,
       );
+      if (epoch != _searchEpoch || searchType != _currentType) return;
       final paging = {
         'page': _page.toString(),
         'filter_post': '0',
         'show_any': '1',
       };
 
-      if (_currentType == SearchType.all) {
+      if (searchType == SearchType.all) {
         final allResponse = await Order.searchAll(
           query: Map<String, String?>.from(query)..addAll(paging),
         );
-        _response = allResponse;
+        if (epoch != _searchEpoch || searchType != _currentType) return;
         if (allResponse != null) {
-          _orders.addAll(allResponse.data);
+          _applySearchResults(
+            epoch: epoch,
+            type: searchType,
+            response: allResponse,
+            items: allResponse.data,
+          );
           if (_page == 1) {
             _hasOrdersWithAddressInFullResult = allResponse.hasOrdersWithAddress;
           }
         }
-      } else if (_currentType == SearchType.deal) {
+      } else if (searchType == SearchType.deal) {
         response = await Order.search(
           query: Map<String, String?>.from(query)..addAll(paging),
         );
-        _response = response;
+        if (epoch != _searchEpoch || searchType != _currentType) return;
         if (response != null) {
-          _orders.addAll(response.data);
+          _applySearchResults(
+            epoch: epoch,
+            type: searchType,
+            response: response,
+            items: response.data,
+          );
           if (_page == 1) {
             _hasOrdersWithAddressInFullResult = response.hasOrdersWithAddress;
           }
         }
       } else {
-        query['is_mystery'] = _currentType == SearchType.mystery ? '1' : '0';
-        response = await MysteryApi.search(
-          query: Map<String, String?>.from(query)..addAll(paging),
-        );
-        _response = response;
-        if (response != null) _orders.addAll(response.data);
+        final mysteryQuery = Map<String, String?>.from(query)..addAll(paging);
+        _stripDealOnlySearchParams(mysteryQuery);
+        mysteryQuery['is_mystery'] = searchType == SearchType.mystery ? '1' : '0';
+        final mysteryResponse = await MysteryApi.search(query: mysteryQuery);
+        if (epoch != _searchEpoch || searchType != _currentType) return;
+        if (mysteryResponse != null) {
+          _applySearchResults(
+            epoch: epoch,
+            type: searchType,
+            response: _mysteryResponseAsDynamic(mysteryResponse),
+            items: mysteryResponse.data,
+          );
+        }
       }
 
+      if (epoch != _searchEpoch || searchType != _currentType) return;
       setState(() {
         _page++;
         _isFetching = false;
       });
-      final refresh = _refreshFor(_currentType);
+      final refresh = _refreshFor(searchType);
       if (_response == null || !_response!.hasNextPage()) {
         refresh.loadNoData();
       } else {
@@ -584,7 +688,9 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       }
       // Wait for scroll controller to get the max extent of the page
       await Future.delayed(const Duration(milliseconds: 50));
-      _scrollListener(_currentType);
+      if (epoch == _searchEpoch && searchType == _currentType) {
+        _scrollListener(searchType);
+      }
     } on InternetConnectionException catch (_) {
       // Handled by NetworkAware
     } on LocationDisabledException {
@@ -603,10 +709,12 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   Future<void> _refresh() async {
+    _searchEpoch++;
     setState(() {
       _orders.clear();
       _searchUsers.clear();
       _page = 1;
+      _isFetching = false;
     });
     await _search();
     _refreshFor(_currentType).refreshCompleted(resetFooterState: true);
@@ -918,7 +1026,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       ),
       _categoryTab(
         tabKey: _categoryTabKeys[2],
-        label: l10n.takeTime,
+        label: l10n.searchTypeAcceptTime,
         selected: _currentType == SearchType.deal,
         onTap: () => _selectCategoryTab(SearchType.deal),
       ),
