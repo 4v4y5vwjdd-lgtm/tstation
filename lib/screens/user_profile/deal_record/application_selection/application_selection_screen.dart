@@ -20,6 +20,7 @@ import '../../../../utils/dialog.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/network.dart';
 import '../../../../utils/package.dart';
+import '../../../../utils/security_guard.dart';
 import '../../../../utils/toast.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/network_aware.dart';
@@ -323,7 +324,8 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
 
                                                 context.loaderOverlay.hide();
 
-                                                Navigator.of(context).push(
+                                                SecurityGuard.push(
+                                                  context,
                                                   MaterialPageRoute(
                                                     builder: (_) => OrderChatScreen(
                                                       conversationUuid:

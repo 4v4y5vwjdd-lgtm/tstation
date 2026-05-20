@@ -24,6 +24,7 @@ import '../../../models/mystery_applicant.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/partner.dart';
 import '../../../utils/dialog.dart';
+import '../../../utils/security_guard.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/mystery_applicant_card.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
@@ -421,7 +422,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
         type: OrderType.mystery.name);
     if (mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
             type: OrderType.mystery,

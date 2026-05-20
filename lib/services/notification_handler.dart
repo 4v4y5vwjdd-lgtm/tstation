@@ -39,6 +39,7 @@ import '../utils/deal.dart';
 import '../utils/dialog.dart';
 import '../utils/notification_click_handler.dart';
 import '../utils/order_route_helper.dart';
+import '../utils/security_guard.dart';
 import '../utils/toast.dart';
 import '../widgets/navigation.dart';
 import '../widgets/screen/order_chat_screen.dart';
@@ -175,13 +176,15 @@ class NotificationHandler {
       ]);
       final partner = res[0] as Partner?;
       final conversation = res[1] as ChatConversation?;
-      _pushPage(OrderChatScreen(
+      final context = navigatorKey.currentContext;
+      if(context == null && !context!.mounted)return;
+      SecurityGuard.push(context, MaterialPageRoute(builder: (_)=>OrderChatScreen(
         conversationUuid: conversation?.uuid,
         type: type,
         dealId: conversation!.dealId,
         partner: partner!,
         isOwner: _user.id == conversation.ownerId,
-      ));
+      )));
     }
 
     if (type == TYPE_SYSTEM) {

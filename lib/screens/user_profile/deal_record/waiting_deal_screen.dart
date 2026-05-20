@@ -27,6 +27,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/common.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
+import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/composes/order_expandable_info.dart';
 import '../../../widgets/composes/order_meetup_section.dart';
@@ -311,7 +312,7 @@ class _WaitingDealScreenState extends State<WaitingDealScreen>
         type: OrderType.deal.name);
     if (mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
                 conversationUuid: conversation?.uuid,
                 type: OrderType.deal,

@@ -44,7 +44,7 @@ class User {
   String? get token => _token;
   bool get isLoggedIn => _loggedIn;
 
-  bool get isMembership => membershipEndAt != null && membershipEndAt!.isAfter(DateTime.now()) && membershipStatus == 'active';
+  bool get isMembership => membershipEndAt != null && membershipEndAt!.isAfter(DateTime.now());
 
   int? id;
   String username = '';
@@ -75,7 +75,6 @@ class User {
   /// 對應本庫 users.jieb_activated（接 B 獎勵任務完成時間）。
   DateTime? jiebActivatedAt;
   DateTime? membershipEndAt;
-  String membershipStatus = 'inactive';
 
   /// 當前資格統計週期結束時間（未獲得認證前由後端下發，用於「我的」倒計時）。
   DateTime? qualifiedWindowEndsAt;
@@ -218,7 +217,6 @@ class User {
       kyc = VerifyStatusX.fromString(res.data!['kyc']);
       withdrawStatus = VerifyStatusX.fromString(res.data!['withdraw_status']);
       membershipEndAt = res.data!['membership_end'] == null ? null : toUtc(res.data!['membership_end']);
-      membershipStatus =  res.data!['membership_status'];
     }
   }
 
@@ -285,7 +283,6 @@ class User {
       kyc = VerifyStatusX.fromString(userData['kyc']);
       withdrawStatus = VerifyStatusX.fromString(userData['withdraw_status']);
       membershipEndAt = userData['membership_end'] == null ? null : toUtc(userData['membership_end']);
-      membershipStatus =  userData['membership_status'];
       cvBalance = userData['cv_balance'];
       jiebActivatedAt = _parseQualifiedTimestamp(
         userData['jieb_activated'] ?? userData['qualified'],

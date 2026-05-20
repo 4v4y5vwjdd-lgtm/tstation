@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 
 import '../../../../config/definition.dart';
 import '../../../../enums/transaction_type.dart';
@@ -15,6 +16,7 @@ import '../../../../utils/deal.dart';
 import '../../../../utils/misc.dart';
 import '../../../../utils/order_route_helper.dart';
 import '../../../../widgets/composes/app_tag.dart';
+import '../../../authentication/authentication_screen.dart';
 import 'withdraw_detail_screen.dart';
 
 class TransactionRecord extends StatelessWidget {

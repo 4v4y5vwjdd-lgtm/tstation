@@ -28,6 +28,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
+import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/network_aware.dart';
@@ -838,7 +839,7 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
                   type: OrderType.mystery.name);
               if (!context.mounted) return;
               context.loaderOverlay.hide();
-              Navigator.of(context).push(
+              SecurityGuard.push(context,
                   MaterialPageRoute(
                       builder: (_) => OrderChatScreen(
                         conversationUuid: conversation?.uuid,
@@ -1210,7 +1211,8 @@ class _PostMysteryRecordsScreenState extends State<PostMysteryScreen>
         type: OrderType.mystery.name);
     if (!context.mounted) return;
     context.loaderOverlay.hide();
-    Navigator.of(context).push(
+    SecurityGuard.push(
+      context,
         MaterialPageRoute(
             builder: (_) => OrderChatScreen(
               conversationUuid: conversation?.uuid,

@@ -317,9 +317,9 @@ class _FPayOfficialWebViewState extends State<FPayOfficialWebView> {
 
               return NavigationActionPolicy.CANCEL;
             }
-
+            final callback = dotenv.env['ENV'] == 'development' ? ('apphk.tstation.hk') : (AppConnectivity.appHost);
             /// success
-            if (url.contains('payment/result?status=success')) {
+            if (url.contains('payment/result?status=success') || url.contains(callback)) {
               if (mounted) {
                 Navigator.pop(
                   context,

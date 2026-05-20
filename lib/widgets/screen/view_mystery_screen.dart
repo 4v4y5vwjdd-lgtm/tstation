@@ -36,6 +36,7 @@ import '../../utils/common.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../utils/security_guard.dart';
 import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../navigation.dart';
@@ -1143,7 +1144,7 @@ class _ViewMysteryScreenState extends State<ViewMysteryScreen>
         type: OrderType.mystery.name);
     if (context.mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
             type: OrderType.mystery,

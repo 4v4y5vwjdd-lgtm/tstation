@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../config/definition.dart';
@@ -25,7 +26,9 @@ import '../../../utils/payment/balance_strategy.dart';
 import '../../../utils/payment/credit_card_strategy.dart';
 import '../../../utils/payment/mystery_handler.dart';
 import '../../../utils/payment/payment_context.dart';
+import '../../../utils/payment/union_strategy.dart';
 import '../../../utils/payment/wechat_fpay_strategy.dart';
+import '../../../utils/toast.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/do_mystery_screen.dart';
@@ -54,6 +57,7 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
   final ScrollController _scrollController = ScrollController();
   List<PaymentMethod> methods = [];
   final _user = getIt.get<User>();
+   bool _isPaying = false;
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -681,78 +685,104 @@ class _MysteryPaymentScreenState extends State<MysteryPaymentScreen> {
                       highlightElevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                       backgroundColor: AppColor.primary,
-                      onPressed: () async {
+                      onPressed: _isPaying ? null : () async {
                         if (!((_formKey.currentState as FormState).validate())) {
                           return;
                         }
-                        final newOrder = await MysteryOrderApi.getOrderById(orderId: widget.order.id);
-                        if(newOrder.orderStatus == MysteryOrderStatus.withdraw.id){
+                        setState(() {
+                          _isPaying = true;
+                        });
+                        try{
+                          final newOrder = await MysteryOrderApi.getOrderById(orderId: widget.order.id);
+                          if(newOrder.orderStatus == MysteryOrderStatus.withdraw.id){
+                            if(!context.mounted)return;
+                            genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.cancelApply);
+                            return;
+                          }
+                          if(newOrder.orderStatus == MysteryOrderStatus.executing.id){
+                            if(!context.mounted)return;
+                            genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
+                            return;
+                          }
                           if(!context.mounted)return;
-                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.cancelApply);
-                          return;
-                        }
-                        if(newOrder.orderStatus == MysteryOrderStatus.executing.id){
-                          if(!context.mounted)return;
-                          genericDialog(context: context, title: L10n.of(context)!.failedDeal2, msg: L10n.of(context)!.hadAccept);
-                          return;
-                        }
-                        if(!context.mounted)return;
-                        final Map<String, dynamic> registerData = {
-                          'price': widget.order.price,
-                          'applicant_id': widget.order.owner!.id, // 收钱
-                          'mystery_id': widget.order.id,
-                          'user_id': widget.order.applicantId, // 付钱
-                        };
-                        // TODO 接受订单,要先付款
-                        if(_selectedPaymentMethod!.id == 3){
-                          // paypal
-                          PaymentHandler.handleMysteryOrder(context, order: widget.order,
-                              payment: _selectedPaymentMethod!,
-                              onSuccess: _goToDoMysteryPendingAfterPayment);
-                        }
-                        else if(_selectedPaymentMethod?.id == 6){
-                          // payme
-                          PaymentHandler.handleMysteryOrder6(context, order: widget.order,
-                              payment: _selectedPaymentMethod!,
-                              onSuccess: _goToDoMysteryPendingAfterPayment);
-                        }
-                        else if(_selectedPaymentMethod?.id == 10){
-                          // payme
-                          PaymentHandler.handleMysteryOrder1(context, order: widget.order,
-                              payment: _selectedPaymentMethod!,
-                              onSuccess: _goToDoMysteryPendingAfterPayment);
-                        }else if(_selectedPaymentMethod?.id == 7) {
-                          final payCxt = PaymentContext(
-                              strategy: AliPayHKStrategy(
-                                  PaymentBusinessType.mystery),
-                              handler: MysteryHandler());
+                          final Map<String, dynamic> registerData = {
+                            'price': widget.order.price,
+                            'applicant_id': widget.order.owner!.id, // 收钱
+                            'mystery_id': widget.order.id,
+                            'user_id': widget.order.applicantId, // 付钱
+                          };
+                          //  接受订单,要先付款
+                          if(_selectedPaymentMethod!.id == 3){
+                            // paypal
+                            PaymentHandler.handleMysteryOrder(context, order: widget.order,
+                                payment: _selectedPaymentMethod!,
+                                onSuccess: _goToDoMysteryPendingAfterPayment);
+                          }
+                          else if(_selectedPaymentMethod?.id == 6){
+                            // payme
+                            PaymentHandler.handleMysteryOrder6(context, order: widget.order,
+                                payment: _selectedPaymentMethod!,
+                                onSuccess: _goToDoMysteryPendingAfterPayment);
+                          }
+                          else if(_selectedPaymentMethod?.id == 12){
+                            // payme
+                            PaymentHandler.handleMysteryOrder1(context, order: widget.order,
+                                payment: _selectedPaymentMethod!,
+                                onSuccess: _goToDoMysteryPendingAfterPayment);
+                          }
+                          else if(_selectedPaymentMethod?.id == 7) {
+                            final payCxt = PaymentContext(
+                                strategy: AliPayHKStrategy(
+                                    PaymentBusinessType.mystery),
+                                handler: MysteryHandler());
+                            payCxt.pay(
+                                context, _selectedPaymentMethod!, registerData);
+                          }else if(_selectedPaymentMethod!.id == 8){
+                            final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mystery), handler: MysteryHandler());
+                            payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                          }
+                          else if(_selectedPaymentMethod?.id == 9) {
+                            final payCxt = PaymentContext(
+                                strategy: WechatFPayStrategy(
+                                    PaymentBusinessType.mystery),
+                                handler: MysteryHandler());
 
-                          payCxt.pay(
-                              context, _selectedPaymentMethod!, registerData);
-                        }else if(_selectedPaymentMethod!.id == 8){
-                          final payCxt = PaymentContext(strategy: CreditCardStrategy(PaymentBusinessType.mystery), handler: MysteryHandler());
-                          payCxt.pay(context, _selectedPaymentMethod!, registerData);
-                        }
-                        else if(_selectedPaymentMethod?.id == 9) {
-                          final payCxt = PaymentContext(
-                              strategy: WechatFPayStrategy(
-                                  PaymentBusinessType.mystery),
-                              handler: MysteryHandler());
+                            payCxt.pay(
+                                context, _selectedPaymentMethod!, registerData);
+                          }
+                          else if(_selectedPaymentMethod?.id == 1){
+                            final payCxt = PaymentContext(
+                                strategy: BalanceStrategy(
+                                    PaymentBusinessType.mystery),
+                                handler: MysteryHandler());
 
-                          payCxt.pay(
-                              context, _selectedPaymentMethod!, registerData);
-                        }
-                        else if(_selectedPaymentMethod?.id == 1){
-                          final payCxt = PaymentContext(
-                              strategy: BalanceStrategy(
-                                  PaymentBusinessType.mystery),
-                              handler: MysteryHandler());
-
-                          payCxt.pay(
-                              context, _selectedPaymentMethod!, registerData);
+                            payCxt.pay(
+                                context, _selectedPaymentMethod!, registerData);
+                          }
+                          else if(_selectedPaymentMethod!.id == 10 || _selectedPaymentMethod!.id == 11){
+                            // union
+                            final payCxt = PaymentContext(strategy: UnionStrategy(PaymentBusinessType.mystery), handler: MysteryHandler());
+                            payCxt.pay(context, _selectedPaymentMethod!, registerData);
+                          }
+                        }catch(e){
+                          getIt.get<Logger>().e(e);
+                          AppToast.alert(e.toString());
+                        }finally{
+                          if(mounted){
+                            setState(() {
+                              _isPaying = false;
+                            });
+                          }
                         }
                       },
-                      label: Text(
+                      label: _isPaying ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      ) :Text(
                         L10n.of(context)!.confirmPayment,
                         style: const TextStyle(
                           color: Colors.white,

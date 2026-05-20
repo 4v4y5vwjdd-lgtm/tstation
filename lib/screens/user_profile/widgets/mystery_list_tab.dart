@@ -15,6 +15,7 @@ import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
+import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
@@ -419,7 +420,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         type: OrderType.mystery.name);
     if (context.mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
             type: OrderType.mystery,
@@ -450,7 +451,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
         type: OrderType.mystery.name);
     if (mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
             type: OrderType.mystery,

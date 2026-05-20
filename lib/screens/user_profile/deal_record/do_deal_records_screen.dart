@@ -30,6 +30,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
+import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/navigation.dart';
 import '../../../widgets/network_aware.dart';
@@ -520,7 +521,7 @@ class _DoDealRecordsScreenState extends State<DoDealRecordsScreen> with SingleTi
                                         type: OrderType.deal.name);
                                     if (context.mounted) {
                                       context.loaderOverlay.hide();
-                                      Navigator.of(context).push(MaterialPageRoute(
+                                      SecurityGuard.push(context, MaterialPageRoute(
                                           builder: (_) => OrderChatScreen(
                                             conversationUuid: conversation?.uuid,
                                             type: OrderType.deal,

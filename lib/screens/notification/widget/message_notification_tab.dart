@@ -15,6 +15,7 @@ import '../../../models/partner.dart';
 import '../../../models/user.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/package.dart';
+import '../../../utils/security_guard.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
 import '../../authentication/authentication_screen.dart';
 import 'notification_layout.dart';
@@ -210,7 +211,7 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
           partnerId);
       if (context.mounted) {
         context.loaderOverlay.hide();
-        Navigator.of(context).push(MaterialPageRoute(
+        SecurityGuard.push(context, MaterialPageRoute(
             builder: (_) =>
                 OrderChatScreen(
                   conversationUuid: conver?.uuid,
@@ -245,7 +246,7 @@ class MessageNotificationTabState extends State<MessageNotificationTab>
         partnerId);
     if (context.mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) =>
               OrderChatScreen(
                 conversationUuid: conver?.uuid,

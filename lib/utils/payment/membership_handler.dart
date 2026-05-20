@@ -28,6 +28,7 @@ class MembershipHandler extends PaymentHandler{
   void onPaymentSuccess(Map<String, dynamic> payData){
     final context = navigatorKey.currentContext;
     if ( context == null || !context.mounted) return;
+    AppToast.success(L10n.of(context)!.paymentSuccess);
     Navigator.of(context).pushAndRemoveUntil( MaterialPageRoute(
       builder: (context) => const DealAppLayout(index: 4),
     ),

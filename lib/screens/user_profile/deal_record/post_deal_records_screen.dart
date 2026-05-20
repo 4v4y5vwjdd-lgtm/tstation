@@ -1,12 +1,10 @@
 import 'dart:async';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
-import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart' as ptr;
 
@@ -26,6 +24,7 @@ import '../../../styles/scroll_behavior.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/network.dart';
 import '../../../utils/package.dart';
+import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/network_aware.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
@@ -808,7 +807,7 @@ class _PostDealRecordsScreenState extends State<PostDealRecordsScreen> with Sing
                                         type: OrderType.deal.name);
                                     if (context.mounted) {
                                       context.loaderOverlay.hide();
-                                      Navigator.of(context).push(MaterialPageRoute(
+                                      SecurityGuard.push(context, MaterialPageRoute(
                                           builder: (_) => OrderChatScreen(
                                             conversationUuid: conversation?.uuid,
                                             type: OrderType.deal,

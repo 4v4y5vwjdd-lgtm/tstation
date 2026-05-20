@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import '../../../config/definition.dart';
 import '../../../enums/verify_status.dart';
 import '../../../l10n/l10n.dart';
+import '../../../main.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
@@ -138,12 +139,12 @@ class MysteryDealRecord extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Spacer()
                       ],
+
                       if ([VerifyStatus.checking, VerifyStatus.warning]
                               .contains(deal.verify) &&
                           displayStatus == null) ...[
-                        ExpandableInfoText(
+                        Expanded(child: ExpandableInfoText(
                           text: deal.verify == VerifyStatus.checking
                               ? L10n.of(context)!.underReview
                               : L10n.of(context)!.dealWarnedEdit,
@@ -156,34 +157,41 @@ class MysteryDealRecord extends StatelessWidget {
                             color: AppColor.primary,
                             fontSize: 14,
                           ),
-                        ),
+                        ),)
                       ],
-                      if (!disableDate)
-                        Text(
-                          customTime != null
-                              ? customTime == DateTime(1980, 1, 1, 0, 0)
+                      if (!([VerifyStatus.checking, VerifyStatus.warning].contains(deal.verify) && displayStatus == null))
+                        const Spacer(),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!disableDate)
+                            Text(
+                              customTime != null
+                                  ? customTime == DateTime(1980, 1, 1, 0, 0)
                                   ? L10n.of(context)!.noReview
                                   : timeAgoDisplay(customTime!)
-                              : timeAgoDisplay(deal.updateTime),
-                          style: const TextStyle(
-                            fontSize: 10,
-                          ),
-                          strutStyle: const StrutStyle(
-                            height: 1,
-                          ),
-                        ),
-                      if (displayStatus != null)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 5),
-                          child: UnderlineText(
-                            text: displayStatus!,
-                            style: TextStyle(
-                              color: AppColor.primary,
-                              fontSize: 16,
+                                  : timeAgoDisplay(deal.updateTime),
+                              style: const TextStyle(
+                                fontSize: 10,
+                              ),
+                              strutStyle: const StrutStyle(
+                                height: 1,
+                              ),
                             ),
-                            color: AppColor.secondary,
-                          ),
-                        ),
+                          if (displayStatus != null)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 5),
+                              child: UnderlineText(
+                                text: displayStatus!,
+                                style: TextStyle(
+                                  color: AppColor.primary,
+                                  fontSize: 16,
+                                ),
+                                color: AppColor.secondary,
+                              ),
+                            ),
+                        ],
+                      )
                     ],
                   ),
                   if (!disableDate ||

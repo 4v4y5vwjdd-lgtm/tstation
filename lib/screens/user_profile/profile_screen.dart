@@ -8,6 +8,7 @@ import 'package:info_popup/info_popup.dart';
 import 'package:intl/intl.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
 import '../../../models/user.dart';
 import '../../config/definition.dart';
 import '../../enums/mystery_deal_status.dart';
@@ -38,6 +39,7 @@ import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
 import '../../widgets/navigation.dart' show DealAppLayout;
 import '../../widgets/screen/membership_upgrade_page.dart';
+import '../authentication/authentication_screen.dart';
 import '../order/apis/mystery_api.dart';
 import '../order/mystery_order_screen.dart';
 import '../order/order_screen.dart';
@@ -3292,7 +3294,10 @@ class UserProfileScreenState extends State<UserProfileScreen>
             child: CustomDealButton(
               color: AppColor.primary,
               isOutlined: true,
-              onPressed: () => pushScreen(context, ContributionHistoryScreen()),
+              onPressed: () => pushScreen(context, ContributionHistoryScreen())/*()async{
+                final res = await Api().post(path: 'api/user/refunded');
+                getIt.get<Logger>().e(res?.data);
+              }*/,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

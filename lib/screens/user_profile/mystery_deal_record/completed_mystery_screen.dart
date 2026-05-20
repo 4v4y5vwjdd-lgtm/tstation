@@ -17,6 +17,7 @@ import '../../../enums/order_type.dart';
 import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/mystery_payment.dart';
+import '../../../utils/security_guard.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
 import '../deal_record/partner_details_screen.dart';
 import '../widgets/mystery_order_detail_card.dart';
@@ -559,7 +560,7 @@ class _CompletedMysteryScreenState extends State<CompletedMysteryScreen> {
   Future<void> openChat(BuildContext context)async{
     bool  isOwner = widget.order.owner?.id == user.id;
     if (context.mounted) {
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: _conversation?.uuid,
             type: OrderType.mystery,

@@ -38,6 +38,7 @@ import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../utils/security_guard.dart';
 import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../composes/expand_info_text.dart';
@@ -1433,7 +1434,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         type: OrderType.deal.name);
     if (context.mounted) {
       context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: conversation?.uuid,
             type: OrderType.deal,

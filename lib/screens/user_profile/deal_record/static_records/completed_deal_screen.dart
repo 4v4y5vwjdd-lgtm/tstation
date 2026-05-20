@@ -14,6 +14,7 @@ import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/misc.dart';
+import '../../../../utils/security_guard.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/screen/order_chat_screen.dart';
 import '../../widgets/deal_record.dart';
@@ -533,7 +534,7 @@ class _CompletedDealScreenState extends State<CompletedDealScreen> {
   Future<void> openChat(BuildContext context)async{
     bool isOwner = widget.order.owner?.id == user.id;
     if (context.mounted) {
-      Navigator.of(context).push(MaterialPageRoute(
+      SecurityGuard.push(context, MaterialPageRoute(
           builder: (_) => OrderChatScreen(
             conversationUuid: _conversation?.uuid,
             type: OrderType.deal,
