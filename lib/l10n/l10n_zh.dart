@@ -695,7 +695,7 @@ class L10nZh extends L10n {
   String get dealWarned => '此任务因未经审核已被管理员警告';
 
   @override
-  String get dealWarnedEdit => '此任务含有不当的内容，请立即更新。';
+  String get dealWarnedEdit => '订单含有不当的内容，请立即更新。';
 
   @override
   String get selectLocation => '选择地区';
@@ -1288,7 +1288,7 @@ class L10nZh extends L10n {
   String get contactCs2 => '联络客服';
 
   @override
-  String get underReview => '此任务审核中。';
+  String get underReview => '审核中';
 
   @override
   String get inactiveUser => '尚未完成个人资料和认证帐户';
@@ -3513,7 +3513,7 @@ class L10nZhHk extends L10nZh {
   String get dealWarned => '此任務因未經審核已被管理員警告';
 
   @override
-  String get dealWarnedEdit => '此任務含有不當的內容，請立即更新。';
+  String get dealWarnedEdit => '訂單含有不當的內容，請立即更新。';
 
   @override
   String get selectLocation => '選擇地區';
@@ -4106,7 +4106,7 @@ class L10nZhHk extends L10nZh {
   String get contactCs2 => '聯絡客服';
 
   @override
-  String get underReview => '此任務審核中。';
+  String get underReview => '審核中';
 
   @override
   String get inactiveUser => '尚未完成個人資料和認證帳戶';

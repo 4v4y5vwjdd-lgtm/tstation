@@ -18,7 +18,7 @@ class SecurityGuard {
     if (isVerified) {
       return Navigator.push(context, route);
     } else {
-      twoBtnDialog(context: context, title:L10n.of(context)!.cannotVerifyBank, msg: L10n.of(context)!.cannotVerifyBankTip, submitText: L10n.of(context)!.gotoVerify, onSubmit: ()async{
+      twoBtnDialog(context: context, title:L10n.of(context)!.idVerify, msg: L10n.of(context)!.verifyTip, submitText: L10n.of(context)!.gotoVerify, onSubmit: ()async{
         // 关闭弹窗
         Navigator.of(context).pop();
         await _navigateToIdentity(context);

@@ -142,9 +142,10 @@ class MysteryDealRecord extends StatelessWidget {
                       ],
 
                       if ([VerifyStatus.checking, VerifyStatus.warning]
-                              .contains(deal.verify) &&
+                          .contains(deal.verify) &&
                           displayStatus == null) ...[
-                        Expanded(child: ExpandableInfoText(
+                        Expanded(child: Container(alignment: Alignment.centerRight,
+                        child: ExpandableInfoText(
                           text: deal.verify == VerifyStatus.checking
                               ? L10n.of(context)!.underReview
                               : L10n.of(context)!.dealWarnedEdit,
@@ -157,13 +158,15 @@ class MysteryDealRecord extends StatelessWidget {
                             color: AppColor.primary,
                             fontSize: 14,
                           ),
-                        ),)
+                        ),))
+                      ]else...[
+                        const Spacer()
                       ],
-                      if (!([VerifyStatus.checking, VerifyStatus.warning].contains(deal.verify) && displayStatus == null))
-                        const Spacer(),
+
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+
                           if (!disableDate)
                             Text(
                               customTime != null
