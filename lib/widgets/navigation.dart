@@ -154,12 +154,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       await Future.delayed(const Duration(milliseconds: 250));
 
       await _checkAppVersion();
-      if(!_user.isLoggedIn){
-        if(mounted){
-          showEntrySelectDialog(context);
-        }
-        return;
-      }
       if (_user.isLoggedIn) {
         await _user.updateUserStatus();
         if (_user.banned) {
