@@ -2817,7 +2817,7 @@ class L10nZh extends L10n {
   String get orderContent => '订单内容';
 
   @override
-  String get mysterySellerVoluntaryFailConfirm => '未能完成盲盒任务将视作任务失败，将记入评级档案，请输入密码确认。';
+  String get mysterySellerVoluntaryFailConfirm => '未能完成盲盒任务将视作任务失败,将记入评级档案,请输入密码确认。';
 
   @override
   String get acceptFailed => '此交易因未經審核而不能接受任何申請';
@@ -2834,7 +2834,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get registeredOnWebOnly => '此电话号码已被禁止注册';
+  String get registeredOnWebOnly => '该账号已在web端注册,无法在app端注册';
 
   @override
   String get maxInputLimit => '最多只能输入1000个字';
@@ -4163,19 +4163,16 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
-  String get searchTabSpeed => '極速單';
-
-  @override
   String get instantCash => '極速變現';
 
   @override
-  String get homeFeatureInstantCashSubtitle => '隨時隨地緊急變現單';
+  String get homeFeatureInstantCashSubtitle => '隨時隨地都能接的訂單';
 
   @override
   String get homeFeatureAceZoneTitle => '王牌專區';
 
   @override
-  String get homeFeatureAceZoneSubtitle => '優質服務 · 信心保證';
+  String get homeFeatureAceZoneSubtitle => '優質服務 · 優先專享';
 
   @override
   String get instantCashDialogTitle => '極速變現訂單';
@@ -4274,7 +4271,7 @@ class L10nZhHk extends L10nZh {
   String get terminationNotice => '注銷接不接賬號須知';
 
   @override
-  String get terminationNotice2 => '如果您注銷賬號，請仔細閲讀並同意以下注銷須知。';
+  String get terminationNotice2 => '如果您注銷賬號,請仔細閲讀並同意以下注銷須知。';
 
   @override
   String terminationConfirm(String phone) {
@@ -4294,7 +4291,7 @@ class L10nZhHk extends L10nZh {
   String get accountInfo => '賬號訊息與管理';
 
   @override
-  String get terminationTip3 => '操作后賬號信息無法恢復，請謹慎操作';
+  String get terminationTip3 => '操作后賬號信息無法恢復,請謹慎操作';
 
   @override
   String get registerUser => '註冊用戶';
@@ -4751,7 +4748,7 @@ class L10nZhHk extends L10nZh {
   String get publishDealZoneLabel => '選擇專區';
 
   @override
-  String get searchDealCategoryFilter => '專區';
+  String get searchDealCategoryFilter => '專區篩選';
 
   @override
   String get searchType => '搜尋類型';
@@ -4911,7 +4908,7 @@ class L10nZhHk extends L10nZh {
   String get idFrontImageValid => '請添加身份證正面圖片';
 
   @override
-  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG， PNG， 最大: 5MB)';
+  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG, PNG, 最大: 5MB)';
 
   @override
   String get emailTip => '電郵地址';
