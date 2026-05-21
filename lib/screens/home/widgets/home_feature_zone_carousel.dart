@@ -62,7 +62,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
         subtitle: l10n.homeFeatureInstantCashSubtitle,
         icon: Symbols.bolt,
         gradient: const LinearGradient(
-          colors: [Color(0xFFFF9A3C), Color(0xFFFFC857)],
+          colors: [Color(0xFFFDAB5F), Color(0xFFFADC9E)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -73,7 +73,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
         subtitle: l10n.homeFeatureAceZoneSubtitle,
         icon: Symbols.crown,
         gradient: const LinearGradient(
-          colors: [Color(0xFFFD4459), Color(0xFFFDC9B1)],
+          colors: [Color(0xFFFF6779), Color(0xFFF8D1BF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
