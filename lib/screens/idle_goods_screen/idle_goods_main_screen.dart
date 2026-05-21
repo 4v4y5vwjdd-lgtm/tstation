@@ -8,6 +8,8 @@ import '../../styles/material_icon_assets.dart';
 import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../widgets/navigation.dart';
+import '../idle_market/idle_market_home_screen.dart';
+import '../idle_market/idle_market_search_screen.dart';
 import '../user_profile/user_inactive_screen.dart';
 import 'auth/idle_goods_auth_screen.dart';
 import 'profile/mine_screen.dart';
@@ -45,9 +47,9 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
         child: IndexedStack(
           index: _getStackIndex(_currentTab),
           children: [
-            _buildProductHomeScreen(), // 產品首页
-            _buildProductSearchScreen(), // 搜尋物品
-            _buildProfileScreen(), // 我的
+            IdleMarketHomeScreen(), // 產品首页
+            IdleMarketSearchScreen(), // 搜尋物品
+            MineScreen(), // 我的
           ],
         ),
       ),
@@ -125,62 +127,11 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
 
   // 1. 產品首页 (极简瀑布流/列表展示相关内容)
   Widget _buildProductHomeScreen() {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('推薦闲置物品', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF111111))),
-          const SizedBox(height: 16),
-          Expanded(
-            child: GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.75,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-              ),
-              itemCount: 6, // 现阶段先只展示相关内容
-              itemBuilder: (context, index) => _buildProductCard(index),
-            ),
-          ),
-        ],
-      ),
-    );
+    return IdleMarketHomeScreen();
   }
 
-  // 2. 搜尋物品 (简易搜索功能)
-  Widget _buildProductSearchScreen() {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 4))],
-            ),
-            child: const TextField(
-              decoration: InputDecoration(
-                hintText: '搜尋物品...',
-                prefixIcon: Icon(Icons.search, color: Colors.grey),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 14),
-              ),
-            ),
-          ),
-          const Expanded(child: Center(child: Text('请输入关键词搜尋物品', style: TextStyle(color: Colors.grey))))
-        ],
-      ),
-    );
-  }
 
-  // 3. 時間交易 (根据会员状态拦截)
-  Widget _buildTimeTradeScreen() {
-    
-    return const Center(child: Text('時間交易大厅'));
-  }
+
 
   // 简易商品卡片组件
   Widget _buildProductCard(int index) {

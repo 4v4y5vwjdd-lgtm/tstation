@@ -5703,7 +5703,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get registeredOnWebOnly => '此戶口已於Web版註冊，無法在App版註冊';
+  String get registeredOnWebOnly => '此電話號碼已被禁止註册';
 
   @override
   String get maxInputLimit => '最多只能輸入1000個字';
