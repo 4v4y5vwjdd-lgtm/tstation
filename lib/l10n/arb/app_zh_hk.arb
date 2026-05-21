@@ -1076,7 +1076,7 @@
   "cannotWechat": "无法打开微信",
   "contact2": "聯絡",
   "afterCompleted": "若 {time} 內未確認，系統將自動確認完成訂單",
-  "registeredOnWebOnly": "此戶口已於Web版註冊，無法在App版註冊",
+  "registeredOnWebOnly": "此電話號碼已被禁止註册",
   "maxInputLimit": "最多只能輸入1000個字",
   "accountNo": "戶口號碼",
   "settlement": "結算日期",
