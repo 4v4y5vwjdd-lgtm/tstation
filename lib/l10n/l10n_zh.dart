@@ -2856,6 +2856,21 @@ class L10nZh extends L10n {
 
   @override
   String get friendlyReminder => '温馨提示';
+
+  @override
+  String get idleMarketTabSearch => '搜寻物品';
+
+  @override
+  String get idleMarketRecentSearch => '最近搜索';
+
+  @override
+  String get idleMarketClearRecent => '清空';
+
+  @override
+  String get idleMarketDetailComingSoon => '物品详情开发中';
+
+  @override
+  String get idleMarketSearchEmpty => '没有找到相关闲置物品';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5688,7 +5703,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get registeredOnWebOnly => '此電話號碼已被禁止註册';
+  String get registeredOnWebOnly => '此戶口已於Web版註冊，無法在App版註冊';
 
   @override
   String get maxInputLimit => '最多只能輸入1000個字';
@@ -5710,4 +5725,19 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get friendlyReminder => '溫馨提示';
+
+  @override
+  String get idleMarketTabSearch => '搜尋物品';
+
+  @override
+  String get idleMarketRecentSearch => '最近搜索';
+
+  @override
+  String get idleMarketClearRecent => '清空';
+
+  @override
+  String get idleMarketDetailComingSoon => '物品詳情開發中';
+
+  @override
+  String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
 }

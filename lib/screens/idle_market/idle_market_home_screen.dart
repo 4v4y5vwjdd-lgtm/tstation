@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+
+import '../../config/definition.dart';
+import '../../l10n/l10n.dart';
+import '../../models/user.dart';
+import '../../services/local_storage.dart';
+import '../../utils/toast.dart';
+import '../../widgets/home_appbar_popup_menu.dart';
+import '../../widgets/home_appbar_search.dart';
+import '../../widgets/navigation.dart';
+import 'idle_market_search_history.dart';
+import 'idle_market_search_result_screen.dart';
+import 'idle_market_search_screen.dart';
+import 'apis/idle_product_api.dart';
+import 'widgets/idle_item_grid_view.dart';
+
+/// 闲置物品买卖 — 产品首页（顶栏 + 预览列表）。
+class IdleMarketHomeScreen extends StatefulWidget {
+  const IdleMarketHomeScreen({super.key});
+
+  @override
+  State<IdleMarketHomeScreen> createState() => _IdleMarketHomeScreenState();
+}
+
+class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
+  final User _user = GetIt.instance.get<User>();
+  late List<PopupMenuEntry<dynamic>> _popupMenuItems;
+
+  @override
+  void didChangeDependencies() {
+    AppLocalization.currentLocale = AppLocalization.getCurrentLocale(context);
+    super.didChangeDependencies();
+    _popupMenuItems = buildHomeAppbarPopupMenuItems(
+      context,
+      user: _user,
+      includePlayHow: false,
+      onOpenSettings: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => const IdleMarketSearchScreen(), // 搜寻物品 Tab 页
+          ),
+        );
+      },
+      onProfileWhenLoggedIn: () {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const DealAppLayout(index: 4),//我的页面入口
+          ),
+              (route) => false,
+        );
+      },
+      onAfterLogout: () {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const IdleMarketHomeScreen(),
+          ),
+              (route) => false,
+        );
+      },
+      onAfterLanguageSwitch: (ctx) {
+        Navigator.of(ctx).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const IdleMarketHomeScreen(),
+          ),
+              (route) => false,
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context)!;
+    return Scaffold(
+      appBar: HomeAppbarSearch(
+        showAreaSwitcher: false,
+        hintText: l10n.idleMarketTabSearch,
+        popupMenuItems: _popupMenuItems,
+        onSearchSubmitted: (keyword) async {
+          final q = keyword.trim();
+          if (q.isEmpty) return;
+          await IdleMarketSearchHistory.addRecent(
+            GetIt.instance.get<LocalStorage>(),
+            q,
+          );
+          if (!context.mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => IdleMarketSearchResultScreen(
+                keyword: q,
+              ),
+            ),
+          );
+        },
+      ),
+      body: IdleItemGridView(
+        fetchPage: (page) => IdleProductApi.listFeed(page: page),
+        onItemTap: (_) => AppToast.info(l10n.idleMarketDetailComingSoon),
+      ),
+    );
+  }
+}

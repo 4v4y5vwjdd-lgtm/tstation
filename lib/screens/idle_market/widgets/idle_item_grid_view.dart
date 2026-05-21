@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
+
+import '../../../l10n/l10n.dart';
+import '../../../models/paginated_data.dart';
+import '../../../styles/color.dart';
+import '../../../utils/package.dart';
+import '../apis/idle_product_api.dart';
+import 'idle_item_card.dart';
+import 'idle_item_list_tile.dart';
+
+typedef IdleItemPageFetcher = Future<PaginatedData<List<IdleMarketItem>>?> Function(int page);
+
+/// 闲置物品列表（双列瀑布流 / 横排列表；分页由 [fetchPage] 提供）。
+class IdleItemGridView extends StatefulWidget {
+  const IdleItemGridView({
+    super.key,
+    this.fetchPage,
+    this.items = const [],
+    this.onItemTap,
+    this.emptyMessage,
+    this.listView = false,
+  });
+
+  /// 分页拉取；由调用方决定调首页流还是搜索等接口。
+  final IdleItemPageFetcher? fetchPage;
+
+  /// [fetchPage] 为空时使用；仅展示、下拉刷新同步 [items]。
+  final List<IdleMarketItem> items;
+  final void Function(IdleMarketItem item)? onItemTap;
+  final String? emptyMessage;
+
+  /// true：横排列表；false：双列瀑布流。
+  final bool listView;
+
+  @override
+  State<IdleItemGridView> createState() => _IdleItemGridViewState();
+}
+
+class _IdleItemGridViewState extends State<IdleItemGridView> {
+  final RefreshController _refreshController = RefreshController(initialRefresh: false);
+  late List<IdleMarketItem> _items;
+  bool _isFetching = false;
+  int _nextPage = 1;
+  bool _hasMore = true;
+  bool _initialLoading = false;
+
+  bool get _paged => widget.fetchPage != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _items = List<IdleMarketItem>.from(widget.items);
+    if (_paged) {
+      _initialLoading = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadFirstPage());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant IdleItemGridView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_paged && oldWidget.items != widget.items) {
+      _items = List<IdleMarketItem>.from(widget.items);
+    }
+  }
+
+  @override
+  void dispose() {
+    _refreshController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadFirstPage() async {
+    final fetch = widget.fetchPage;
+    if (fetch == null || _isFetching) return;
+    _isFetching = true;
+    try {
+      final response = await fetch(1);
+      if (!mounted) return;
+      setState(() {
+        _items = response?.data ?? [];
+        _nextPage = 2;
+        _hasMore = response?.hasNextPage() ?? false;
+        _initialLoading = false;
+      });
+    } finally {
+      _isFetching = false;
+    }
+  }
+
+  Future<void> _onRefresh() async {
+    if (_paged) {
+      await _loadFirstPage();
+      if (!mounted) return;
+      _refreshController.refreshCompleted(resetFooterState: true);
+      return;
+    }
+
+    setState(() => _items = List<IdleMarketItem>.from(widget.items));
+    _refreshController.refreshCompleted(resetFooterState: true);
+  }
+
+  Future<void> _onLoading() async {
+    final fetch = widget.fetchPage;
+    if (fetch == null) {
+      _refreshController.loadNoData();
+      return;
+    }
+    if (_isFetching || !_hasMore) {
+      _refreshController.loadNoData();
+      return;
+    }
+
+    _isFetching = true;
+    try {
+      final response = await fetch(_nextPage);
+      if (!mounted) return;
+      if (response != null) {
+        setState(() {
+          _items = [..._items, ...response.data];
+          _nextPage++;
+          _hasMore = response.hasNextPage();
+        });
+        if (_hasMore) {
+          _refreshController.loadComplete();
+        } else {
+          _refreshController.loadNoData();
+        }
+      } else {
+        _refreshController.loadFailed();
+      }
+    } finally {
+      _isFetching = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final emptyText =
+        widget.emptyMessage ?? L10n.of(context)!.idleMarketSearchEmpty;
+    final loading = _initialLoading && _items.isEmpty;
+
+    return SmartRefresher(
+      controller: _refreshController,
+      enablePullDown: !loading,
+      enablePullUp: _paged && !loading && _items.isNotEmpty && _hasMore,
+      header: loading ? const SizedBox.shrink() : customHeader(),
+      onRefresh: _onRefresh,
+      onLoading: _onLoading,
+      footer: customFooter(),
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        slivers: [
+          if (loading)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_items.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    emptyText,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColor.paragraph,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else if (widget.listView)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                      final row = _items[index];
+                      return IdleItemListTile.fromItem(
+                        row,
+                        onTap: () => widget.onItemTap?.call(row),
+                      );
+                    },
+                    childCount: _items.length,
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: kIdleMarketGridHorizontalPadding,
+                  vertical: 10,
+                ),
+                sliver: SliverMasonryGrid.count(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 0,
+                  crossAxisSpacing: 0,
+                  childCount: _items.length,
+                  itemBuilder: (context, index) {
+                    final row = _items[index];
+                    return IdleItemCard.fromItem(
+                      row,
+                      onTap: () => widget.onItemTap?.call(row),
+                    );
+                  },
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}

@@ -465,7 +465,7 @@
   "instantCash": "極速變現",
   "homeFeatureInstantCashSubtitle": "隨時隨地緊急變現單",
   "homeFeatureAceZoneTitle": "王牌專區",
-  "homeFeatureAceZoneSubtitle": "優質服務 · 信心保證",
+  "homeFeatureAceZoneSubtitle": "優質服務，信心保證",
   "instantCashDialogTitle": "極速變現訂單",
   "instantCashDialogDescription": "唔使見面，唔使預約，唔受時間地點束縛，隨時隨地做到嘅訂單，輕鬆變現。",
   "instantCashDialogInstruction": "如您是發佈這種類型的訂單，請揀選為極速變現訂單。",
@@ -498,7 +498,7 @@
   "terminationCurrent": "注銷當前賬號",
   "readAndAgree": "已閲讀並同意",
   "terminationNotice": "注銷接不接賬號須知",
-  "terminationNotice2": "如果您注銷賬號，請仔細閲讀並同意以下注銷須知。",
+  "terminationNotice2": "如果您注銷賬號,請仔細閲讀並同意以下注銷須知。",
   "terminationConfirm": "將您接不接號的手機號碼 {phone} 所綁定的帳號註銷。",
   "@terminationConfirm": {
     "placeholders": {
@@ -511,7 +511,7 @@
   "terminationTip2": "請輸入登錄密碼以確認",
   "termination": "注銷",
   "accountInfo": "賬號訊息與管理",
-  "terminationTip3": "操作后賬號信息無法恢復，請謹慎操作",
+  "terminationTip3": "操作后賬號信息無法恢復,請謹慎操作",
   "registerUser": "註冊用戶",
   "viewUserPlanDetails": "去看計劃對比 • 揀錯憾一生！",
   "planPricePerYearSuffix": " /年",
@@ -679,7 +679,7 @@
   "timeTran": "返回時間交易",
   "playMystery": "玩盲盒",
   "publishDealZoneLabel": "選擇專區",
-  "searchDealCategoryFilter": "專區",
+  "searchDealCategoryFilter": "專區篩選",
   "searchType": "搜尋類型",
   "searchTypeAcceptTime": "接任務",
   "searchTypeBuyTime": "買時間",
@@ -730,7 +730,7 @@
   "idNumberValid": "請輸入正確的香港身份證格式（如：A1234567）",
   "idFrontImage": "身份證正面",
   "idFrontImageValid": "請添加身份證正面圖片",
-  "idFrontImageTip": "請上傳身份證正面照片(支持格式: JPG， PNG， 最大: 5MB)",
+  "idFrontImageTip": "請上傳身份證正面照片(支持格式: JPG, PNG, 最大: 5MB)",
   "emailTip": "電郵地址",
   "emailHint": "請輸入電子郵件地址",
   "emailValid": "請輸入有效電郵",
@@ -1084,5 +1084,10 @@
   "membershipFee": "用戶年費",
   "membershipExpiredMessage": "閣下用戶年期已屆滿，須繳納續會年費方可繼續使用，請前往繳費。",
   "toRenewal": "去續期",
-  "friendlyReminder": "溫馨提示"
+  "friendlyReminder": "溫馨提示",
+  "idleMarketTabSearch": "搜尋物品",
+  "idleMarketRecentSearch": "最近搜索",
+  "idleMarketClearRecent": "清空",
+  "idleMarketDetailComingSoon": "物品詳情開發中",
+  "idleMarketSearchEmpty": "沒有找到相關閒置物品"
 }

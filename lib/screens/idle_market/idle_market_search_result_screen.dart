@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:material_symbols_icons/symbols.dart';
+
+import '../../l10n/l10n.dart';
+import '../../services/local_storage.dart';
+import '../../styles/color.dart';
+import '../../utils/toast.dart';
+import '../../widgets/keyword_box.dart';
+import 'apis/idle_product_api.dart';
+import 'idle_market_search_history.dart';
+import 'widgets/idle_item_grid_view.dart';
+
+/// 闲置物品搜寻结果（顶栏：返回 + 搜索框 + 横排/双列切换）。
+class IdleMarketSearchResultScreen extends StatefulWidget {
+  const IdleMarketSearchResultScreen({
+    super.key,
+    required this.keyword,
+  });
+
+  final String keyword;
+
+  @override
+  State<IdleMarketSearchResultScreen> createState() =>
+      _IdleMarketSearchResultScreenState();
+}
+
+class _IdleMarketSearchResultScreenState
+    extends State<IdleMarketSearchResultScreen> {
+  late final TextEditingController _keywordController;
+  late String _keyword;
+  bool _listView = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _keyword = widget.keyword.trim();
+    _keywordController = TextEditingController(text: widget.keyword);
+  }
+
+  @override
+  void dispose() {
+    _keywordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _applySearch() async {
+    final q = _keywordController.text.trim();
+    if (q.isEmpty) return;
+    await IdleMarketSearchHistory.addRecent(
+      GetIt.instance.get<LocalStorage>(),
+      q,
+    );
+    if (!mounted) return;
+    setState(() => _keyword = q);
+  }
+
+  Widget _buildSearchRow(BuildContext context) {
+    final l10n = L10n.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+            color: AppColor.title,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          Expanded(
+            child: SizedBox(
+              height: 40,
+              child: KeywordBox(
+                minListHeight: 40,
+                maxListHeight: 160,
+                textEditingController: _keywordController,
+                hintText: l10n.idleMarketTabSearch,
+                onSubmitted: (_) => _applySearch(),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              onPressed: () => setState(() => _listView = !_listView),
+              icon: Icon(
+                _listView ? Symbols.grid_view : Symbols.format_list_bulleted,
+                color: AppColor.primary,
+                size: 25,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context)!;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildSearchRow(context),
+            Expanded(
+              child: IdleItemGridView(
+                key: ValueKey('$_keyword-$_listView'),
+                fetchPage: (page) => IdleProductApi.search(
+                  page: page,
+                  keywords: _keyword,
+                ),
+                listView: _listView,
+                emptyMessage: l10n.idleMarketSearchEmpty,
+                onItemTap: (_) => AppToast.info(l10n.idleMarketDetailComingSoon),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

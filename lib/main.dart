@@ -45,6 +45,7 @@ import 'utils/server_clock.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 import 'widgets/simple_version_checker.dart';
+import 'screens/idle_market/idle_market_home_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
