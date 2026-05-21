@@ -2853,6 +2853,15 @@ class L10nZh extends L10n {
 
   @override
   String get friendlyReminder => '温馨提示';
+
+  @override
+  String get idleMarketSearchHint => '今天想淘什么闲置...';
+
+  @override
+  String get idleMarketTabSearch => '搜寻物品';
+
+  @override
+  String get idleMarketDetailComingSoon => '物品详情开发中';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5704,4 +5713,13 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get friendlyReminder => '溫馨提示';
+
+  @override
+  String get idleMarketSearchHint => '今天想淘什麼閒置...';
+
+  @override
+  String get idleMarketTabSearch => '搜尋物品';
+
+  @override
+  String get idleMarketDetailComingSoon => '物品詳情開發中';
 }

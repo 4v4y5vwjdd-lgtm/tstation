@@ -1083,5 +1083,8 @@
   "membershipFee": "用户年费",
   "membershipExpiredMessage": "阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。",
   "toRenewal": "去续期",
-  "friendlyReminder": "温馨提示"
+  "friendlyReminder": "温馨提示",
+  "idleMarketSearchHint": "今天想淘什么闲置...",
+  "idleMarketTabSearch": "搜寻物品",
+  "idleMarketDetailComingSoon": "物品详情开发中"
 }

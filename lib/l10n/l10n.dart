@@ -5531,6 +5531,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Friendly Reminder'**
   String get friendlyReminder;
+
+  /// No description provided for @idleMarketSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What idle finds are you looking for today...'**
+  String get idleMarketSearchHint;
+
+  /// No description provided for @idleMarketTabSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get idleMarketTabSearch;
+
+  /// No description provided for @idleMarketDetailComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Item details coming soon'**
+  String get idleMarketDetailComingSoon;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

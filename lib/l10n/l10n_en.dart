@@ -2877,4 +2877,13 @@ class L10nEn extends L10n {
 
   @override
   String get friendlyReminder => 'Friendly Reminder';
+
+  @override
+  String get idleMarketSearchHint => 'What idle finds are you looking for today...';
+
+  @override
+  String get idleMarketTabSearch => 'Search items';
+
+  @override
+  String get idleMarketDetailComingSoon => 'Item details coming soon';
 }
