@@ -4,9 +4,9 @@ import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../idle_market_preview_data.dart';
+import '../apis/idle_product_api.dart';
 
-/// 闲置物品横排列表项（搜寻结果列表模式，独立于 [DealList]）。
+/// 闲置物品横排列表项。
 class IdleItemListTile extends StatelessWidget {
   const IdleItemListTile({
     super.key,
@@ -23,7 +23,7 @@ class IdleItemListTile extends StatelessWidget {
   final DateTime publishedAt;
   final VoidCallback? onTap;
 
-  factory IdleItemListTile.fromPreview(IdleMarketPreviewRow row, {VoidCallback? onTap}) {
+  factory IdleItemListTile.fromItem(IdleMarketItem row, {VoidCallback? onTap}) {
     return IdleItemListTile(
       title: row.title,
       price: row.price,
@@ -65,21 +65,21 @@ class IdleItemListTile extends StatelessWidget {
                 height: _thumbSize,
                 child: firstUrl == null
                     ? ColoredBox(
-                        color: AppColor.paragraph.withOpacity(0.12),
-                        child: Icon(
-                          Icons.image_outlined,
-                          size: 32,
-                          color: AppColor.paragraph.withOpacity(0.35),
-                        ),
-                      )
+                  color: AppColor.paragraph.withOpacity(0.12),
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 32,
+                    color: AppColor.paragraph.withOpacity(0.35),
+                  ),
+                )
                     : Image(
-                        image: appNetworkImage(firstUrl),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => ColoredBox(
-                          color: AppColor.paragraph.withOpacity(0.1),
-                          child: const Icon(Icons.broken_image_outlined, size: 24),
-                        ),
-                      ),
+                  image: appNetworkImage(firstUrl),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => ColoredBox(
+                    color: AppColor.paragraph.withOpacity(0.1),
+                    child: const Icon(Icons.broken_image_outlined, size: 24),
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 10),

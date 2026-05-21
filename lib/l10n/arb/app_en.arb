@@ -679,7 +679,7 @@
   "timeTran": "Time Transaction",
   "playMystery": "Play Mystery",
   "publishDealZoneLabel": "Zone",
-  "searchDealCategoryFilter": "Zone",
+  "searchDealCategoryFilter": "Zone filter",
   "searchType": "Search Type",
   "searchTypeAcceptTime": "Accept tasks",
   "searchTypeBuyTime": "Buy time",
@@ -1143,7 +1143,6 @@
   "idleMarketTabSearch": "Search items",
   "idleMarketRecentSearch": "Recent searches",
   "idleMarketClearRecent": "Clear",
-  "idleMarketHotSearch": "Popular searches",
   "idleMarketDetailComingSoon": "Item details coming soon",
   "idleMarketSearchEmpty": "No matching idle items found"
 }

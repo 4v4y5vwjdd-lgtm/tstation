@@ -4,7 +4,7 @@ import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../idle_market_preview_data.dart';
+import '../apis/idle_product_api.dart';
 
 const double kIdleMarketGridHorizontalPadding = 8;
 const double kIdleItemCardHorizontalPadding = 10;
@@ -26,7 +26,7 @@ class IdleItemCard extends StatelessWidget {
   final DateTime publishedAt;
   final VoidCallback? onTap;
 
-  factory IdleItemCard.fromPreview(IdleMarketPreviewRow row, {VoidCallback? onTap}) {
+  factory IdleItemCard.fromItem(IdleMarketItem row, {VoidCallback? onTap}) {
     return IdleItemCard(
       title: row.title,
       price: row.price,

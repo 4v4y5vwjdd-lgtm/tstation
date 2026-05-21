@@ -9,10 +9,10 @@ import '../../utils/toast.dart';
 import '../../widgets/home_appbar_popup_menu.dart';
 import '../../widgets/home_appbar_search.dart';
 import '../../widgets/navigation.dart';
-import 'idle_market_preview_data.dart';
 import 'idle_market_search_history.dart';
 import 'idle_market_search_result_screen.dart';
 import 'idle_market_search_screen.dart';
+import 'apis/idle_product_api.dart';
 import 'widgets/idle_item_grid_view.dart';
 
 /// 闲置物品买卖 — 产品首页（顶栏 + 预览列表）。
@@ -95,7 +95,7 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
         },
       ),
       body: IdleItemGridView(
-        items: idleMarketPreviewRows(),
+        fetchPage: (page) => IdleProductApi.listFeed(page: page),
         onItemTap: (_) => AppToast.info(l10n.idleMarketDetailComingSoon),
       ),
     );

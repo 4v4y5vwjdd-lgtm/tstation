@@ -7,11 +7,11 @@ import '../../services/local_storage.dart';
 import '../../styles/color.dart';
 import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
-import 'idle_market_preview_data.dart';
+import 'apis/idle_product_api.dart';
 import 'idle_market_search_history.dart';
 import 'widgets/idle_item_grid_view.dart';
 
-/// 闲置物品搜寻结果（预览数据；顶栏：返回 + 搜索框 + 横排/双列切换）。
+/// 闲置物品搜寻结果（顶栏：返回 + 搜索框 + 横排/双列切换）。
 class IdleMarketSearchResultScreen extends StatefulWidget {
   const IdleMarketSearchResultScreen({
     super.key,
@@ -100,7 +100,6 @@ class _IdleMarketSearchResultScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context)!;
-    final results = filterIdleMarketPreviewRows(_keyword);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -112,8 +111,10 @@ class _IdleMarketSearchResultScreenState
             Expanded(
               child: IdleItemGridView(
                 key: ValueKey('$_keyword-$_listView'),
-                items: results,
-                searchKeyword: _keyword,
+                fetchPage: (page) => IdleProductApi.search(
+                  page: page,
+                  keywords: _keyword,
+                ),
                 listView: _listView,
                 emptyMessage: l10n.idleMarketSearchEmpty,
                 onItemTap: (_) => AppToast.info(l10n.idleMarketDetailComingSoon),

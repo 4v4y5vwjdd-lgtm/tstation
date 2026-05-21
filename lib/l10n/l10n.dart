@@ -3735,7 +3735,7 @@ abstract class L10n {
   /// No description provided for @searchDealCategoryFilter.
   ///
   /// In en, this message translates to:
-  /// **'Zone'**
+  /// **'Zone filter'**
   String get searchDealCategoryFilter;
 
   /// No description provided for @searchType.
@@ -5555,12 +5555,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Clear'**
   String get idleMarketClearRecent;
-
-  /// No description provided for @idleMarketHotSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Popular searches'**
-  String get idleMarketHotSearch;
 
   /// No description provided for @idleMarketDetailComingSoon.
   ///

@@ -9,9 +9,6 @@ class IdleMarketSearchHistory {
   static const String storageKey = 'idle_market_search_recent';
   static const int maxCount = 10;
 
-  /// 热门搜索（联调前写死，后续改 API）。
-  static const List<String> hotKeywords = ['数码', '穿搭', '家具', '美妆'];
-
   static Future<List<String>> loadRecent(LocalStorage storage) async {
     return _loadPersisted(storage);
   }
@@ -23,7 +20,7 @@ class IdleMarketSearchHistory {
     list.removeWhere((e) => e == q);
     list.insert(0, q);
     final trimmed =
-        list.length > maxCount ? list.sublist(0, maxCount) : list;
+    list.length > maxCount ? list.sublist(0, maxCount) : list;
     await storage.write(key: storageKey, value: jsonEncode(trimmed));
   }
 

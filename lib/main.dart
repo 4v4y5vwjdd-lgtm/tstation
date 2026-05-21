@@ -489,7 +489,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
               ),
             ),
             future: initialize(),
-            done: const IdleMarketHomeScreen(),
+            done: const DealAppLayout(index: 0)
           ),
           scrollBehavior: const CustomScrollBehavior(),
           routes: {

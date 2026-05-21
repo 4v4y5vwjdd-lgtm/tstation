@@ -1909,7 +1909,7 @@ class L10nEn extends L10n {
   String get publishDealZoneLabel => 'Zone';
 
   @override
-  String get searchDealCategoryFilter => 'Zone';
+  String get searchDealCategoryFilter => 'Zone filter';
 
   @override
   String get searchType => 'Search Type';
@@ -2889,9 +2889,6 @@ class L10nEn extends L10n {
 
   @override
   String get idleMarketClearRecent => 'Clear';
-
-  @override
-  String get idleMarketHotSearch => 'Popular searches';
 
   @override
   String get idleMarketDetailComingSoon => 'Item details coming soon';

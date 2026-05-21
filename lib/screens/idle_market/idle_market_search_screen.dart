@@ -9,7 +9,7 @@ import '../../widgets/keyword_box.dart';
 import 'idle_market_search_history.dart';
 import 'idle_market_search_result_screen.dart';
 
-/// 闲置物品 — 搜寻物品 Tab（搜索框 + 最近搜索 + 热门搜索）。
+/// 闲置物品 — 搜寻物品 Tab（搜索框 + 最近搜索）。
 class IdleMarketSearchScreen extends StatefulWidget {
   const IdleMarketSearchScreen({super.key});
 
@@ -134,13 +134,6 @@ class _IdleMarketSearchScreenState extends State<IdleMarketSearchScreen> {
               ),
               const SizedBox(height: 28),
             ],
-            _SectionHeader(title: l10n.idleMarketHotSearch),
-            const SizedBox(height: 12),
-            _KeywordChips(
-              keywords: IdleMarketSearchHistory.hotKeywords,
-              filled: false,
-              onTap: _openResult,
-            ),
           ],
         ),
       ),
