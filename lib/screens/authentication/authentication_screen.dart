@@ -136,9 +136,6 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
     final l10n = L10n.of(context);
     // 如果 l10n 还没准备好，显示一个加载中或者空白，防止崩溃
     if (l10n == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    if (l10n == null || AppLocalization.defaultCountry == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
