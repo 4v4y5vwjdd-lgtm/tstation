@@ -19,7 +19,7 @@ import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
-import '../../widgets/zone_category_select_chip.dart';
+import '../../widgets/zone_category_picker_sheet.dart';
 import '../../widgets/place_search_box.dart';
 import '../../widgets/tag/component/tag_form_field.dart';
 import '../../widgets/toggle_formfield.dart';
@@ -105,6 +105,9 @@ class _SearchScreenState extends State<SearchScreen> {
           _selectedType == SearchType.service ||
           _selectedType == SearchType.all;
 
+  bool get _showsSpeedFilter =>
+      _selectedType == SearchType.deal || _selectedType == SearchType.all;
+
   final List<Tag> _tags = [];
   bool covered = false;
   final bodyKey = GlobalKey();
@@ -114,6 +117,7 @@ class _SearchScreenState extends State<SearchScreen> {
   RangeValues _publisherAgeRange = const RangeValues(0, 100);
   List<ZoneCategory> _zoneCategories = [];
   int? _dealCategoryFilter;
+  bool _speedOnly = false;
 
   bool get _isDefaultPublisherAgeRange =>
       _publisherAgeRange.start.round() == 0 &&
@@ -292,38 +296,20 @@ class _SearchScreenState extends State<SearchScreen> {
                         _buildSectionTitle(
                             L10n.of(context)!.searchDealCategoryFilter),
                         SizedBox(height: _labelGap),
-                        if (_zoneCategories.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: Center(
-                              child: SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            ),
-                          )
-                        else
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final c in _zoneCategories)
-                                ZoneCategorySelectChip(
-                                  label: c.name,
-                                  selected: _dealCategoryFilter == c.id,
-                                  onTap: () {
-                                    setState(() {
-                                      if (_dealCategoryFilter == c.id) {
-                                        _dealCategoryFilter = null;
-                                      } else {
-                                        _dealCategoryFilter = c.id;
-                                      }
-                                    });
-                                  },
-                                ),
-                            ],
+                        _buildDealCategoryFilterField(),
+                        SizedBox(height: _blockGap),
+                      ],
+                      if (_showsSpeedFilter) ...[
+                        ToggleFormField(
+                          title: Text(
+                            L10n.of(context)!.instantCash,
+                            style: _sectionTitleStyle,
                           ),
+                          initialValue: _speedOnly,
+                          onChanged: (value) => setState(
+                                () => _speedOnly = value ?? false,
+                          ),
+                        ),
                         SizedBox(height: _blockGap),
                       ],
                       if (!(_selectedType == SearchType.mystery)) ...[
@@ -512,6 +498,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                   ? _dealCategoryFilter
                                   : null,
                             ),
+                            speedOnly: Optional(
+                              _showsSpeedFilter && _speedOnly,
+                            ),
                           );
 
                           return SearchResultScreen(
@@ -554,9 +543,9 @@ class _SearchScreenState extends State<SearchScreen> {
       children: [
         _typeButton(SearchType.all, l10n.all),
         const SizedBox(width: 8),
-        _typeButton(SearchType.deal, l10n.marketTabAcceptTime),
+        _typeButton(SearchType.deal, l10n.searchTypeAcceptTime),
         const SizedBox(width: 8),
-        _typeButton(SearchType.service, l10n.marketTabBuyTime),
+        _typeButton(SearchType.service, l10n.searchTypeBuyTime),
         const SizedBox(width: 8),
         _typeButton(SearchType.mystery, l10n.playMystery),
       ],
@@ -584,6 +573,11 @@ class _SearchScreenState extends State<SearchScreen> {
                 _query.sortingOptions
                     ?.updateAll((key, value) => SortingOrder.none);
               }
+            }
+            if (_selectedType == SearchType.service ||
+                _selectedType == SearchType.mystery ||
+                !_showsSpeedFilter) {
+              _speedOnly = false;
             }
           });
         },
@@ -635,6 +629,46 @@ class _SearchScreenState extends State<SearchScreen> {
         padding: WidgetStateProperty.all(EdgeInsets.zero),
       ),
       child: Text(label, style: const TextStyle(fontSize: 14)),
+    );
+  }
+
+  String _dealCategoryFilterButtonLabel(L10n l10n) {
+    if (_dealCategoryFilter == null) return l10n.haveNo;
+    for (final c in _zoneCategories) {
+      if (c.id == _dealCategoryFilter) return c.name;
+    }
+    return l10n.haveNo;
+  }
+
+  Future<void> _openDealCategoryPicker() async {
+    if (_zoneCategories.isEmpty) return;
+    final result = await showZoneCategoryPickerSheet(
+      context: context,
+      categories: _zoneCategories,
+      selectedCategoryId: _dealCategoryFilter,
+    );
+    if (!mounted || result == null) return;
+    if (result.categoryId == _dealCategoryFilter) return;
+    setState(() => _dealCategoryFilter = result.categoryId);
+  }
+
+  Widget _buildDealCategoryFilterField() {
+    final l10n = L10n.of(context)!;
+    if (_zoneCategories.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+    return ZoneCategoryPickerButton(
+      label: _dealCategoryFilterButtonLabel(l10n),
+      onTap: _openDealCategoryPicker,
     );
   }
 

@@ -42,7 +42,7 @@ class MembershipFeeDialog {
 
                 /// Title
                 Text(
-                  L10n.of(context)!.membershipFee,
+                  L10n.of(context)!.friendlyReminder,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 20,
@@ -116,7 +116,7 @@ class MembershipFeeDialog {
                             await _openPayment(context);
                           },
                           child: Text(
-                            L10n.of(context)!.goToPay,
+                            L10n.of(context)!.toRenewal,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 15,

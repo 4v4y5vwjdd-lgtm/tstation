@@ -74,7 +74,9 @@ class Order {
     required this.cancelTime,
     required this.completedRemarks,
     this.categoryId,
-    this.warningComment
+    this.warningComment,
+    this.speed = 0,
+    this.promote,
   });
 
   final int id;
@@ -116,6 +118,10 @@ class Order {
   final String? completedRemarks;
   final int? categoryId;
   final String? warningComment;
+  final int speed;
+  final int? promote;
+
+  bool get isInstantCash => speed == 1;
 
   static Order fromJson(Map<String, dynamic> json) {
     return Order(
@@ -188,7 +194,11 @@ class Order {
       remindedTime: json['reminded_at'] != null ? toUtc(json['reminded_at']) : null,
       completedRemarks: json['completed_remarks'],
       categoryId: json['category_id'] == null ? null : (json['category_id'] as num).toInt(),
-      warningComment: json['warning_comment']
+      warningComment: json['warning_comment'],
+      speed: json['speed'] == null
+          ? (json['is_instant_cash'] == true || json['is_instant_cash'] == 1 ? 1 : 0)
+          : (json['speed'] as num).toInt(),
+      promote: json['promote'] == null ? null : (json['promote'] as num).toInt(),
     );
 
   }

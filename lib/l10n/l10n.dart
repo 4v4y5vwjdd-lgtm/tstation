@@ -2628,6 +2628,60 @@ abstract class L10n {
   /// **'Popular Tags'**
   String get popularTags;
 
+  /// No description provided for @instantCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant cash-out'**
+  String get instantCash;
+
+  /// No description provided for @homeFeatureInstantCashSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick tasks, fast response'**
+  String get homeFeatureInstantCashSubtitle;
+
+  /// No description provided for @homeFeatureAceZoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ace zone'**
+  String get homeFeatureAceZoneTitle;
+
+  /// No description provided for @homeFeatureAceZoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium service, priority exposure'**
+  String get homeFeatureAceZoneSubtitle;
+
+  /// No description provided for @instantCashDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant cash-out orders'**
+  String get instantCashDialogTitle;
+
+  /// No description provided for @instantCashDialogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No meetups or bookings required—work anytime, anywhere, get paid right away, and cash out with ease.'**
+  String get instantCashDialogDescription;
+
+  /// No description provided for @instantCashDialogInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'If you are posting this type of order, please turn on Instant cash-out.'**
+  String get instantCashDialogInstruction;
+
+  /// No description provided for @instantCashDialogExamplesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Order examples'**
+  String get instantCashDialogExamplesLabel;
+
+  /// No description provided for @instantCashDialogExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual phone chats\nUmbrella pickup in the rain\nNearby urgent small deliveries\nShort-term nearby item watch\nStreet-side quick helping hand\nNearby queue holding\nOn-the-way snack or drink runs\nOn-site quick errands help\nShort nearby rides\nRemote info lookup\nListening and emotional support\nOnline encouragement and company'**
+  String get instantCashDialogExamples;
+
   /// No description provided for @buyTime.
   ///
   /// In en, this message translates to:
@@ -3683,6 +3737,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Search Type'**
   String get searchType;
+
+  /// No description provided for @searchTypeAcceptTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept tasks'**
+  String get searchTypeAcceptTime;
+
+  /// No description provided for @searchTypeBuyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy time'**
+  String get searchTypeBuyTime;
 
   /// No description provided for @failedOrder.
   ///
@@ -5453,6 +5519,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'membershipExpiredMessage'**
   String get membershipExpiredMessage;
+
+  /// No description provided for @toRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal'**
+  String get toRenewal;
+
+  /// No description provided for @friendlyReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly Reminder'**
+  String get friendlyReminder;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

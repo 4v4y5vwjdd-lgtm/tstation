@@ -16,6 +16,7 @@ class NewOrder {
     this.address,
     this.tags,
     this.categoryId,
+    this.speed,
   });
 
   final String? title;
@@ -25,6 +26,7 @@ class NewOrder {
   final Address? address;
   final List<Tag>? tags;
   final int? categoryId;
+  final int? speed;
 
   NewOrder copyWith({
     String? title,
@@ -34,6 +36,7 @@ class NewOrder {
     List<Tag>? tags,
     Optional<Address>? address,
     int? categoryId,
+    int? speed,
   }) {
     return NewOrder(
       title: title ?? this.title,
@@ -43,6 +46,7 @@ class NewOrder {
       tags: tags ?? this.tags,
       address: address == null ? this.address : address.value,
       categoryId: categoryId ?? this.categoryId,
+      speed: speed ?? this.speed,
     );
   }
 
@@ -56,6 +60,7 @@ class NewOrder {
       'address': address?.toJson(),
       'country_code': AppLocalization.currentCountryCode,
       'category_id': categoryId,
+      'speed': speed,
     };
   }
 

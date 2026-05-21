@@ -695,7 +695,7 @@ class L10nZh extends L10n {
   String get dealWarned => '此任务因未经审核已被管理员警告';
 
   @override
-  String get dealWarnedEdit => '此任务含有不当的内容，请立即更新。';
+  String get dealWarnedEdit => '订单含有不当的内容，请立即更新。';
 
   @override
   String get selectLocation => '选择地区';
@@ -1288,7 +1288,7 @@ class L10nZh extends L10n {
   String get contactCs2 => '联络客服';
 
   @override
-  String get underReview => '此任务审核中。';
+  String get underReview => '审核中';
 
   @override
   String get inactiveUser => '尚未完成个人资料和认证帐户';
@@ -1307,6 +1307,33 @@ class L10nZh extends L10n {
 
   @override
   String get popularTags => '热门标签';
+
+  @override
+  String get instantCash => '极速变现';
+
+  @override
+  String get homeFeatureInstantCashSubtitle => '随时随地都能接的订单';
+
+  @override
+  String get homeFeatureAceZoneTitle => '王牌专区';
+
+  @override
+  String get homeFeatureAceZoneSubtitle => '优质服务 · 优先专享';
+
+  @override
+  String get instantCashDialogTitle => '极速变现订单';
+
+  @override
+  String get instantCashDialogDescription => '不用见面，不用预约，不受时间地点束缚，随时随地做到该订单，轻松变现。';
+
+  @override
+  String get instantCashDialogInstruction => '如您是发布这种类型的订单，请勾选为极速变现订单。';
+
+  @override
+  String get instantCashDialogExamplesLabel => '订单例子';
+
+  @override
+  String get instantCashDialogExamples => '闲时陪通电话聊天\n雨天即时撑伞接送\n就近紧急小件速送\n临时就近看管物件\n街头临时帮手搭把手\n就近临时占位排队\n即时顺路代买饮品零食\n现场临时协助打理琐事\n短途即时顺路接送\n远程协助资讯查询\n倾听心事舒缓压力\n线上陪伴打气鼓励';
 
   @override
   String get buyTime => '发布我的需求';
@@ -1864,13 +1891,19 @@ class L10nZh extends L10n {
   String get playMystery => '玩盲盒';
 
   @override
-  String get publishDealZoneLabel => '专区';
+  String get publishDealZoneLabel => '选择专区';
 
   @override
   String get searchDealCategoryFilter => '专区筛选';
 
   @override
   String get searchType => '搜寻类型';
+
+  @override
+  String get searchTypeAcceptTime => '接任务';
+
+  @override
+  String get searchTypeBuyTime => '买时间';
 
   @override
   String get failedOrder => '订单失败';
@@ -2810,10 +2843,16 @@ class L10nZh extends L10n {
   String get settlement => '结算日期';
 
   @override
-  String get membershipFee => '年费';
+  String get membershipFee => '用户年费';
 
   @override
-  String get membershipExpiredMessage => '缴纳年费';
+  String get membershipExpiredMessage => '阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。';
+
+  @override
+  String get toRenewal => '去续期';
+
+  @override
+  String get friendlyReminder => '温馨提示';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -3507,7 +3546,7 @@ class L10nZhHk extends L10nZh {
   String get dealWarned => '此任務因未經審核已被管理員警告';
 
   @override
-  String get dealWarnedEdit => '此任務含有不當的內容，請立即更新。';
+  String get dealWarnedEdit => '訂單含有不當的內容，請立即更新。';
 
   @override
   String get selectLocation => '選擇地區';
@@ -4100,7 +4139,7 @@ class L10nZhHk extends L10nZh {
   String get contactCs2 => '聯絡客服';
 
   @override
-  String get underReview => '此任務審核中。';
+  String get underReview => '審核中';
 
   @override
   String get inactiveUser => '尚未完成個人資料和認證帳戶';
@@ -4119,6 +4158,33 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get popularTags => '熱門標籤';
+
+  @override
+  String get instantCash => '極速變現';
+
+  @override
+  String get homeFeatureInstantCashSubtitle => '隨時隨地都能接的訂單';
+
+  @override
+  String get homeFeatureAceZoneTitle => '王牌專區';
+
+  @override
+  String get homeFeatureAceZoneSubtitle => '優質服務 · 優先專享';
+
+  @override
+  String get instantCashDialogTitle => '極速變現訂單';
+
+  @override
+  String get instantCashDialogDescription => '唔使見面，唔使預約，唔受時間地點束縛，隨時隨地做到嘅訂單，輕鬆變現。';
+
+  @override
+  String get instantCashDialogInstruction => '如您是發佈這種類型的訂單，請揀選為極速變現訂單。';
+
+  @override
+  String get instantCashDialogExamplesLabel => '訂單例子';
+
+  @override
+  String get instantCashDialogExamples => '閒時陪通電話傾計\n雨天即時撐傘接送\n就近緊急小件速送\n臨時就近睇實物件\n街頭臨時幫手搭把手\n就近臨時佔位排隊\n即時順路代買飲品零食\n現場臨時協助打理瑣事\n短途即時順路接送\n遠程協助資訊查詢\n傾聽心事紓緩壓力\n線上陪伴打氣鼓勵';
 
   @override
   String get buyTime => '發佈我的需求';
@@ -4676,13 +4742,19 @@ class L10nZhHk extends L10nZh {
   String get playMystery => '玩盲盒';
 
   @override
-  String get publishDealZoneLabel => '專區';
+  String get publishDealZoneLabel => '選擇專區';
 
   @override
   String get searchDealCategoryFilter => '專區篩選';
 
   @override
   String get searchType => '搜尋類型';
+
+  @override
+  String get searchTypeAcceptTime => '接任務';
+
+  @override
+  String get searchTypeBuyTime => '買時間';
 
   @override
   String get failedOrder => '訂單失敗';
@@ -5622,8 +5694,14 @@ class L10nZhHk extends L10nZh {
   String get settlement => '結算日期';
 
   @override
-  String get membershipFee => '年費';
+  String get membershipFee => '用戶年費';
 
   @override
-  String get membershipExpiredMessage => '繳納年費';
+  String get membershipExpiredMessage => '閣下用戶年期已屆滿，須繳納續會年費方可繼續使用，請前往繳費。';
+
+  @override
+  String get toRenewal => '去續期';
+
+  @override
+  String get friendlyReminder => '溫馨提示';
 }

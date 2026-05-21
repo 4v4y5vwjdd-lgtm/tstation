@@ -127,6 +127,102 @@ void genericDialog({
   );
 }
 
+/// 極速變現說明彈窗
+void showInstantCashInfoDialog(BuildContext context) {
+  final l10n = L10n.of(context)!;
+  final descriptionStyle = TextStyle(
+    fontSize: 16,
+    height: 1.5,
+    color: AppColor.title,
+  );
+  final instructionStyle = TextStyle(
+    fontSize: 16,
+    height: 1.45,
+    color: AppColor.secondary,
+  );
+  final examplesStyle = TextStyle(
+    fontSize: 12,
+    height: 1.45,
+    color: AppColor.paragraph,
+  );
+
+  showDialog<void>(
+    context: context,
+    builder: (context) {
+      final maxBodyHeight = MediaQuery.sizeOf(context).height * 0.28;
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text(
+          l10n.instantCashDialogTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+            color: AppColor.title,
+          ),
+        ),
+        content: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxBodyHeight),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.instantCashDialogDescription, style: descriptionStyle),
+                const SizedBox(height: 12),
+                Text(l10n.instantCashDialogInstruction, style: instructionStyle),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.instantCashDialogExamplesLabel,
+                  style: instructionStyle.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: AppColor.title,
+                    fontSize: 13,
+                  ),
+                ),
+                for (final line in l10n.instantCashDialogExamples.split('\n'))
+                  if (line.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        '-${line.trim()}',
+                        style: examplesStyle,
+                      ),
+                    ),
+              ],
+            ),
+          ),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          SizedBox(
+            width: MediaQuery.sizeOf(context).width * 0.62,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColor.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              child: Text(
+                l10n.confirm,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
 void twoBtnDialog({
   required BuildContext context,
   required String title,
