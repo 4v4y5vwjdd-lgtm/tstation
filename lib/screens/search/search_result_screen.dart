@@ -407,7 +407,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             FilledButton(
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.speed),
-              child: Text(l10n.instantCashDialogTitle, style: labelStyle),
+              child: Text(l10n.searchTabSpeed, style: labelStyle),
             ),
           ];
         case SearchType.speed:
@@ -448,7 +448,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             FilledButton(
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.speed),
-              child: Text(l10n.instantCashDialogTitle, style: labelStyle),
+              child: Text(l10n.searchTabSpeed, style: labelStyle),
             ),
           ];
         case SearchType.deal:
@@ -466,7 +466,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             FilledButton(
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.speed),
-              child: Text(l10n.instantCashDialogTitle, style: labelStyle),
+              child: Text(l10n.searchTabSpeed, style: labelStyle),
             ),
           ];
         case SearchType.service:
@@ -484,7 +484,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             FilledButton(
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.speed),
-              child: Text(l10n.instantCashDialogTitle, style: labelStyle),
+              child: Text(l10n.searchTabSpeed, style: labelStyle),
             ),
           ];
         case SearchType.user:
@@ -1043,16 +1043,25 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(10, _categoryTabTextTop, 10, 10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                color: selected ? AppColor.secondary : AppColor.paragraph,
+            SizedBox(
+              height: _categoryTabTextLineHeight,
+              child: Center(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.2,
+                    fontWeight:
+                    selected ? FontWeight.w600 : FontWeight.normal,
+                    color:
+                    selected ? AppColor.secondary : AppColor.paragraph,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 6),
@@ -1070,18 +1079,25 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     );
   }
 
+  static const double _categoryTabTextTop = 10;
+  static const double _categoryTabTextLineHeight = 18;
+
   Widget _buildFilterAction() {
     final hasFilters = _filterCount() > 0;
     return Material(
       color: Colors.white,
       child: InkWell(
         onTap: _onFilterTap,
+        borderRadius: BorderRadius.circular(4),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 10, 12, 10),
-          child: Icon(
-            Icons.tune,
-            size: 22,
-            color: hasFilters ? AppColor.secondary : AppColor.paragraph,
+          padding: const EdgeInsets.fromLTRB(10, _categoryTabTextTop, 6, 0),
+          child: SizedBox(
+            height: _categoryTabTextLineHeight,
+            child: Icon(
+              Icons.tune,
+              size: 20,
+              color: hasFilters ? AppColor.secondary : AppColor.paragraph,
+            ),
           ),
         ),
       ),
@@ -1118,7 +1134,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       ),
       _categoryTab(
         tabKey: _categoryTabKeys[4],
-        label: l10n.instantCashDialogTitle,
+        label: l10n.searchTabSpeed,
         selected: _currentType == SearchType.speed,
         onTap: () => _selectCategoryTab(SearchType.speed),
       ),
@@ -1133,23 +1149,19 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     return Container(
       color: Colors.white,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (showFilter) _buildFilterAction(),
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Row(children: tabs),
+              padding: const EdgeInsets.only(right: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: tabs,
+              ),
             ),
           ),
-          if (showFilter)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  left: BorderSide(color: Colors.grey.shade300, width: 1),
-                ),
-              ),
-              child: _buildFilterAction(),
-            ),
         ],
       ),
     );
