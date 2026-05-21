@@ -1321,7 +1321,7 @@ class L10nZh extends L10n {
   String get homeFeatureAceZoneTitle => '王牌专区';
 
   @override
-  String get homeFeatureAceZoneSubtitle => '优质服务，信心保证';
+  String get homeFeatureAceZoneSubtitle => '优质服务 · 信心保证';
 
   @override
   String get instantCashDialogTitle => '极速变现订单';
@@ -1897,7 +1897,7 @@ class L10nZh extends L10n {
   String get publishDealZoneLabel => '选择专区';
 
   @override
-  String get searchDealCategoryFilter => '专区筛选';
+  String get searchDealCategoryFilter => '专区';
 
   @override
   String get searchType => '搜寻类型';
@@ -4175,7 +4175,7 @@ class L10nZhHk extends L10nZh {
   String get homeFeatureAceZoneTitle => '王牌專區';
 
   @override
-  String get homeFeatureAceZoneSubtitle => '優質服務，信心保證';
+  String get homeFeatureAceZoneSubtitle => '優質服務 · 信心保證';
 
   @override
   String get instantCashDialogTitle => '極速變現訂單';
@@ -4751,7 +4751,7 @@ class L10nZhHk extends L10nZh {
   String get publishDealZoneLabel => '選擇專區';
 
   @override
-  String get searchDealCategoryFilter => '專區篩選';
+  String get searchDealCategoryFilter => '專區';
 
   @override
   String get searchType => '搜尋類型';

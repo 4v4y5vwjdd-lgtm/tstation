@@ -328,12 +328,6 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
         widget.searchType == SearchType.service ||
         widget.searchType == SearchType.all ||
         widget.searchType == SearchType.speed) {
-      sections.add(
-        _FilterSection(
-          title: l10n.searchDealCategoryFilter,
-          child: _zoneCategorySection(),
-        ),
-      );
       if (_showsSpeedFilter) {
         sections.add(
           _FilterSection(
@@ -343,6 +337,12 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
           ),
         );
       }
+      sections.add(
+        _FilterSection(
+          title: l10n.searchDealCategoryFilter,
+          child: _zoneCategorySection(),
+        ),
+      );
     }
 
     if (widget.searchType != SearchType.mystery) {
@@ -592,16 +592,38 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
   }
 
   Widget _speedFilterSection(L10n l10n) {
-    return ToggleFormField(
-      title: Text(
-        l10n.instantCash,
-        style: _sectionTitleStyle,
-      ),
-      initialValue: _speedOnly,
-      onChanged: (value) {
-        setState(() => _speedOnly = value ?? false);
-        _emit();
-      },
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.instantCash,
+                style: _sectionTitleStyle,
+              ),
+              Text(
+                l10n.homeFeatureInstantCashSubtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.3,
+                  color: AppColor.paragraph,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Switch(
+          value: _speedOnly,
+          activeColor: AppColor.primary,
+          onChanged: (value) {
+            setState(() => _speedOnly = value);
+            _emit();
+          },
+        ),
+      ],
     );
   }
 
