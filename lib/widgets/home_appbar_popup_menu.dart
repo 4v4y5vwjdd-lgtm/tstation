@@ -17,8 +17,10 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
       required User user,
       bool includePlayHow = true,
       VoidCallback? onPlayHowTap,
+      VoidCallback? onOpenSettings,
       required VoidCallback onProfileWhenLoggedIn,
       required VoidCallback onAfterLogout,
+      void Function(BuildContext context)? onAfterLanguageSwitch,
     }) {
   final l10n = L10n.of(context)!;
   final locale =
@@ -94,11 +96,15 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
       PopupMenuItem(
         value: 2,
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const SettingScreen(),
-            ),
-          );
+          if (onOpenSettings != null) {
+            onOpenSettings!();
+          } else {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const SettingScreen(),
+              ),
+            );
+          }
         },
         child: Row(
           children: [
@@ -125,7 +131,10 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
     ],
     PopupMenuItem(
       value: 3,
-      onTap: () => languageSwitch(context),
+      onTap: () => languageSwitch(
+        context,
+        afterLocaleChanged: onAfterLanguageSwitch,
+      ),
       child: Row(
         children: [
           Image.asset(

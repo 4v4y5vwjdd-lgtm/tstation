@@ -467,6 +467,7 @@
   "cannotPublish": "无法发布任务",
   "all2": "全",
   "popularTags": "热门标签",
+  "searchTabSpeed": "极速单",
   "instantCash": "极速变现",
   "homeFeatureInstantCashSubtitle": "随时随地紧急变现单",
   "homeFeatureAceZoneTitle": "王牌专区",
@@ -1084,7 +1085,10 @@
   "membershipExpiredMessage": "阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。",
   "toRenewal": "去续期",
   "friendlyReminder": "温馨提示",
-  "idleMarketSearchHint": "今天想淘什么闲置...",
   "idleMarketTabSearch": "搜寻物品",
-  "idleMarketDetailComingSoon": "物品详情开发中"
+  "idleMarketRecentSearch": "最近搜索",
+  "idleMarketClearRecent": "清空",
+  "idleMarketHotSearch": "热门搜索",
+  "idleMarketDetailComingSoon": "物品详情开发中",
+  "idleMarketSearchEmpty": "没有找到相关闲置物品"
 }

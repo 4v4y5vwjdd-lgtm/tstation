@@ -16,18 +16,22 @@ import 'preset_address/preset_address_selection_screen.dart';
 class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppbarSearch({
     super.key,
-    required this.currentCountry,
+    this.currentCountry,
     required this.hintText,
     required this.onSearchSubmitted,
     required this.popupMenuItems,
+    this.showAreaSwitcher = true,
     this.onAfterLocationChanged,
     this.actions,
   });
 
-  final Map<String, dynamic> currentCountry;
+  final Map<String, dynamic>? currentCountry;
   final String hintText;
   final void Function(String keyword) onSearchSubmitted;
   final List<PopupMenuEntry<dynamic>> popupMenuItems;
+
+  /// 为 false 时不显示左上角地区入口（闲置物品首页）。
+  final bool showAreaSwitcher;
   final VoidCallback? onAfterLocationChanged;
   final List<Widget>? actions;
 
@@ -36,7 +40,7 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showHomeAreaSwitcher = isHomeAreaVisible();
+    final showHomeAreaSwitcher = showAreaSwitcher && isHomeAreaVisible();
 
     return AppBar(
       elevation: 2,
@@ -46,67 +50,67 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
       leadingWidth: showHomeAreaSwitcher ? null : 0,
       leading: showHomeAreaSwitcher
           ? GestureDetector(
-              onTap: () {
-                final lstorage = GetIt.instance.get<LocalStorage>();
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => PresetAddressSelectionScreen(
-                      max: 1,
-                      countryCode: AppLocalization.currentCountryCode!,
-                      submitType: SubmitType.appLocation,
-                      onSubmit: (option) async {
-                        if (option != null) {
-                          await lstorage.write(
-                            key: 'location',
-                            value: jsonEncode(option.toJson()),
-                          );
-                          await lstorage.write(
-                            key: 'country',
-                            value: option.countryCode.toString(),
-                          );
-                          AppLocalization.currentCountryCode =
-                              option.countryCode.toString();
-                          AppLocalization.locationMap = option.toJson();
-                        } else {
-                          if (await lstorage.read(key: 'location') != null) {
-                            await lstorage.delete(key: 'location');
-                          }
-                          AppLocalization.locationMap = null;
-                          if (!context.mounted) return;
-                        }
-                        if (onAfterLocationChanged != null) {
-                          onAfterLocationChanged!();
-                        }
-                      },
-                    ),
-                  ),
-                );
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    AppLocalization.locationMap == null
-                        ? displayCountryName(currentCountry)
-                        : locationName(AppLocalization.locationMap!),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: AppColor.title,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 3.0),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_outlined,
-                      color: AppColor.primary,
-                      size: 16,
-                    ),
-                  ),
-                ],
+        onTap: () {
+          final lstorage = GetIt.instance.get<LocalStorage>();
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => PresetAddressSelectionScreen(
+                max: 1,
+                countryCode: AppLocalization.currentCountryCode!,
+                submitType: SubmitType.appLocation,
+                onSubmit: (option) async {
+                  if (option != null) {
+                    await lstorage.write(
+                      key: 'location',
+                      value: jsonEncode(option.toJson()),
+                    );
+                    await lstorage.write(
+                      key: 'country',
+                      value: option.countryCode.toString(),
+                    );
+                    AppLocalization.currentCountryCode =
+                        option.countryCode.toString();
+                    AppLocalization.locationMap = option.toJson();
+                  } else {
+                    if (await lstorage.read(key: 'location') != null) {
+                      await lstorage.delete(key: 'location');
+                    }
+                    AppLocalization.locationMap = null;
+                    if (!context.mounted) return;
+                  }
+                  if (onAfterLocationChanged != null) {
+                    onAfterLocationChanged!();
+                  }
+                },
               ),
-            )
+            ),
+          );
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              AppLocalization.locationMap == null
+                  ? displayCountryName(currentCountry!)
+                  : locationName(AppLocalization.locationMap!),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: AppColor.title,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 3.0),
+              child: Icon(
+                Icons.keyboard_arrow_down_outlined,
+                color: AppColor.primary,
+                size: 16,
+              ),
+            ),
+          ],
+        ),
+      )
           : null,
       title: Padding(
         padding: EdgeInsets.only(left: showHomeAreaSwitcher ? 0 : 12),

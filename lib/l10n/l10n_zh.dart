@@ -1309,6 +1309,9 @@ class L10nZh extends L10n {
   String get popularTags => '热门标签';
 
   @override
+  String get searchTabSpeed => '极速单';
+
+  @override
   String get instantCash => '极速变现';
 
   @override
@@ -2855,13 +2858,22 @@ class L10nZh extends L10n {
   String get friendlyReminder => '温馨提示';
 
   @override
-  String get idleMarketSearchHint => '今天想淘什么闲置...';
-
-  @override
   String get idleMarketTabSearch => '搜寻物品';
 
   @override
+  String get idleMarketRecentSearch => '最近搜索';
+
+  @override
+  String get idleMarketClearRecent => '清空';
+
+  @override
+  String get idleMarketHotSearch => '热门搜索';
+
+  @override
   String get idleMarketDetailComingSoon => '物品详情开发中';
+
+  @override
+  String get idleMarketSearchEmpty => '没有找到相关闲置物品';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4167,6 +4179,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get popularTags => '熱門標籤';
+
+  @override
+  String get searchTabSpeed => '極速單';
 
   @override
   String get instantCash => '極速變現';
@@ -5715,11 +5730,20 @@ class L10nZhHk extends L10nZh {
   String get friendlyReminder => '溫馨提示';
 
   @override
-  String get idleMarketSearchHint => '今天想淘什麼閒置...';
-
-  @override
   String get idleMarketTabSearch => '搜尋物品';
 
   @override
+  String get idleMarketRecentSearch => '最近搜索';
+
+  @override
+  String get idleMarketClearRecent => '清空';
+
+  @override
+  String get idleMarketHotSearch => '熱門搜索';
+
+  @override
   String get idleMarketDetailComingSoon => '物品詳情開發中';
+
+  @override
+  String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
 }

@@ -9,7 +9,7 @@ import '../idle_market_preview_data.dart';
 const double kIdleMarketGridHorizontalPadding = 8;
 const double kIdleItemCardHorizontalPadding = 10;
 
-/// 闲置物品列表卡片。
+/// 闲置物品列表卡片（独立于时间交易 [DealGrid]）。
 class IdleItemCard extends StatelessWidget {
   const IdleItemCard({
     super.key,
@@ -17,7 +17,6 @@ class IdleItemCard extends StatelessWidget {
     required this.price,
     required this.imageUrls,
     required this.publishedAt,
-    this.regionLabel,
     this.onTap,
   });
 
@@ -25,7 +24,6 @@ class IdleItemCard extends StatelessWidget {
   final num price;
   final List<String> imageUrls;
   final DateTime publishedAt;
-  final String? regionLabel;
   final VoidCallback? onTap;
 
   factory IdleItemCard.fromPreview(IdleMarketPreviewRow row, {VoidCallback? onTap}) {
@@ -34,7 +32,6 @@ class IdleItemCard extends StatelessWidget {
       price: row.price,
       imageUrls: row.imageUrls,
       publishedAt: row.publishedAt,
-      regionLabel: row.regionLabel,
       onTap: onTap,
     );
   }
@@ -102,9 +99,16 @@ class IdleItemCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    _IdleItemMeta(
-                      publishedAt: publishedAt,
-                      regionLabel: regionLabel,
+                    Text(
+                      timeAgoDisplay(publishedAt),
+                      style: TextStyle(
+                        fontSize: 10,
+                        height: 1.2,
+                        color: AppColor.paragraph.withOpacity(0.9),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
                     ),
                   ],
                 ),
@@ -113,60 +117,6 @@ class IdleItemCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// 时间、地区：右对齐，两行右边缘对齐。
-class _IdleItemMeta extends StatelessWidget {
-  const _IdleItemMeta({
-    required this.publishedAt,
-    this.regionLabel,
-  });
-
-  final DateTime publishedAt;
-  final String? regionLabel;
-
-  static const TextStyle _timeStyle = TextStyle(
-    fontSize: 10,
-    height: 1.2,
-  );
-
-  static final TextStyle _regionStyle = TextStyle(
-    fontSize: 10,
-    height: 1.2,
-    color: AppColor.primary,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final timeStyle = _timeStyle.copyWith(
-      color: AppColor.paragraph.withOpacity(0.9),
-    );
-    final lines = <Widget>[
-      Text(
-        timeAgoDisplay(publishedAt),
-        style: timeStyle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.right,
-      ),
-    ];
-    if (regionLabel != null && regionLabel!.isNotEmpty) {
-      lines.add(
-        Text(
-          regionLabel!,
-          style: _regionStyle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.right,
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisSize: MainAxisSize.min,
-      children: lines,
     );
   }
 }

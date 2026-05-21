@@ -461,6 +461,7 @@
   "cannotPublish": "無法發佈任務",
   "all2": "全",
   "popularTags": "熱門標籤",
+  "searchTabSpeed": "極速單",
   "instantCash": "極速變現",
   "homeFeatureInstantCashSubtitle": "隨時隨地緊急變現單",
   "homeFeatureAceZoneTitle": "王牌專區",
@@ -1084,7 +1085,10 @@
   "membershipExpiredMessage": "閣下用戶年期已屆滿，須繳納續會年費方可繼續使用，請前往繳費。",
   "toRenewal": "去續期",
   "friendlyReminder": "溫馨提示",
-  "idleMarketSearchHint": "今天想淘什麼閒置...",
   "idleMarketTabSearch": "搜尋物品",
-  "idleMarketDetailComingSoon": "物品詳情開發中"
+  "idleMarketRecentSearch": "最近搜索",
+  "idleMarketClearRecent": "清空",
+  "idleMarketHotSearch": "熱門搜索",
+  "idleMarketDetailComingSoon": "物品詳情開發中",
+  "idleMarketSearchEmpty": "沒有找到相關閒置物品"
 }

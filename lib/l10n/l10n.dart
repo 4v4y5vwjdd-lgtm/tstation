@@ -2628,6 +2628,12 @@ abstract class L10n {
   /// **'Popular Tags'**
   String get popularTags;
 
+  /// No description provided for @searchTabSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get searchTabSpeed;
+
   /// No description provided for @instantCash.
   ///
   /// In en, this message translates to:
@@ -5532,23 +5538,41 @@ abstract class L10n {
   /// **'Friendly Reminder'**
   String get friendlyReminder;
 
-  /// No description provided for @idleMarketSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What idle finds are you looking for today...'**
-  String get idleMarketSearchHint;
-
   /// No description provided for @idleMarketTabSearch.
   ///
   /// In en, this message translates to:
   /// **'Search items'**
   String get idleMarketTabSearch;
 
+  /// No description provided for @idleMarketRecentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get idleMarketRecentSearch;
+
+  /// No description provided for @idleMarketClearRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get idleMarketClearRecent;
+
+  /// No description provided for @idleMarketHotSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular searches'**
+  String get idleMarketHotSearch;
+
   /// No description provided for @idleMarketDetailComingSoon.
   ///
   /// In en, this message translates to:
   /// **'Item details coming soon'**
   String get idleMarketDetailComingSoon;
+
+  /// No description provided for @idleMarketSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching idle items found'**
+  String get idleMarketSearchEmpty;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

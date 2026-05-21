@@ -1321,6 +1321,9 @@ class L10nEn extends L10n {
   String get popularTags => 'Popular Tags';
 
   @override
+  String get searchTabSpeed => 'Speed';
+
+  @override
   String get instantCash => 'Instant cash-out';
 
   @override
@@ -2879,11 +2882,20 @@ class L10nEn extends L10n {
   String get friendlyReminder => 'Friendly Reminder';
 
   @override
-  String get idleMarketSearchHint => 'What idle finds are you looking for today...';
-
-  @override
   String get idleMarketTabSearch => 'Search items';
 
   @override
+  String get idleMarketRecentSearch => 'Recent searches';
+
+  @override
+  String get idleMarketClearRecent => 'Clear';
+
+  @override
+  String get idleMarketHotSearch => 'Popular searches';
+
+  @override
   String get idleMarketDetailComingSoon => 'Item details coming soon';
+
+  @override
+  String get idleMarketSearchEmpty => 'No matching idle items found';
 }
