@@ -11,7 +11,7 @@ class ZoneCategoryPickerResult {
   final int? categoryId;
 }
 
-/// 發佈訂單：專區選擇底部彈窗（固定屏高 40%，網格樣式）。
+/// 發佈訂單：專區選擇底部彈窗（固定屏高 40%）。
 Future<ZoneCategoryPickerResult?> showZoneCategoryPickerSheet({
   required BuildContext context,
   required List<ZoneCategory> categories,
@@ -197,17 +197,24 @@ class ZoneCategoryPickerButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.enabled = true,
+    this.hasZoneSelected = false,
   });
 
   final String label;
   final VoidCallback onTap;
   final bool enabled;
+  final bool hasZoneSelected;
 
   static const double _boxHeight = 30;
   static const BorderRadius _radius = BorderRadius.all(Radius.circular(5));
 
   @override
   Widget build(BuildContext context) {
+    final filled = hasZoneSelected && enabled;
+    final fg = filled
+        ? Colors.white
+        : (enabled ? AppColor.title : AppColor.paragraph);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -218,9 +225,11 @@ class ZoneCategoryPickerButton extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 200),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: filled ? AppColor.primary : Colors.white,
             borderRadius: _radius,
-            border: Border.all(
+            border: filled
+                ? null
+                : Border.all(
               color: Colors.grey,
               width: 1,
             ),
@@ -236,7 +245,7 @@ class ZoneCategoryPickerButton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.2,
-                    color: enabled ? AppColor.title : AppColor.paragraph,
+                    color: fg,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -245,7 +254,7 @@ class ZoneCategoryPickerButton extends StatelessWidget {
               Icon(
                 Icons.keyboard_arrow_down,
                 size: 14,
-                color: enabled ? AppColor.title : AppColor.paragraph,
+                color: fg,
               ),
             ],
           ),

@@ -6,6 +6,7 @@ import '../../../enums/sorting_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/optional.dart';
 import '../../../models/search_query.dart';
+import '../../../styles/color.dart';
 import '../../search/enums/sorting_option.dart';
 import '../../search/search_result_screen.dart';
 import '../../search/search_screen.dart' show SearchType;
@@ -32,7 +33,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SearchResultScreen(
-          type: SearchType.deal,
+          type: SearchType.speed,
           query: query,
         ),
       ),
@@ -61,7 +62,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
         subtitle: l10n.homeFeatureInstantCashSubtitle,
         icon: Symbols.bolt,
         gradient: const LinearGradient(
-          colors: [Color(0xFFFF9A3C), Color(0xFFFFC857)],
+          colors: [Color(0xFFFF9A3C), Color(0xFFFFC341)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -72,7 +73,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
         subtitle: l10n.homeFeatureAceZoneSubtitle,
         icon: Symbols.crown,
         gradient: const LinearGradient(
-          colors: [Color(0xFFFD4459), Color(0xFFFDC9B1)],
+          colors: [Color(0xFFFD4459), Color(0xFFEDAB8B)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -156,7 +157,7 @@ class _FeatureZoneCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 15,
+                          fontSize: 17,
                           fontWeight: FontWeight.w700,
                           height: 1.2,
                         ),
@@ -176,7 +177,8 @@ class _FeatureZoneCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.92),
-                    fontSize: 12,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
                     height: 1.3,
                   ),
                 ),

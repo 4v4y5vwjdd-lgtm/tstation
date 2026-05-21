@@ -1312,13 +1312,13 @@ class L10nZh extends L10n {
   String get instantCash => '极速变现';
 
   @override
-  String get homeFeatureInstantCashSubtitle => '随时随地都能接的订单';
+  String get homeFeatureInstantCashSubtitle => '随时随地紧急变现单';
 
   @override
   String get homeFeatureAceZoneTitle => '王牌专区';
 
   @override
-  String get homeFeatureAceZoneSubtitle => '优质服务 · 优先专享';
+  String get homeFeatureAceZoneSubtitle => '优质服务，信心保证';
 
   @override
   String get instantCashDialogTitle => '极速变现订单';
@@ -4163,13 +4163,13 @@ class L10nZhHk extends L10nZh {
   String get instantCash => '極速變現';
 
   @override
-  String get homeFeatureInstantCashSubtitle => '隨時隨地都能接的訂單';
+  String get homeFeatureInstantCashSubtitle => '隨時隨地緊急變現單';
 
   @override
   String get homeFeatureAceZoneTitle => '王牌專區';
 
   @override
-  String get homeFeatureAceZoneSubtitle => '優質服務 · 優先專享';
+  String get homeFeatureAceZoneSubtitle => '優質服務，信心保證';
 
   @override
   String get instantCashDialogTitle => '極速變現訂單';

@@ -30,8 +30,8 @@ import 'enums/sorting_option.dart';
 import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
-/// 接任務、買服務、玩盲盒
-enum SearchType { all, deal, service, mystery, user }
+/// 接任務、買服務、玩盲盒、極速變現任務
+enum SearchType { all, deal, service, mystery, speed, user }
 
 class SearchScreen extends StatefulWidget {
   // Initial values
@@ -668,6 +668,7 @@ class _SearchScreenState extends State<SearchScreen> {
     }
     return ZoneCategoryPickerButton(
       label: _dealCategoryFilterButtonLabel(l10n),
+      hasZoneSelected: _dealCategoryFilter != null,
       onTap: _openDealCategoryPicker,
     );
   }
