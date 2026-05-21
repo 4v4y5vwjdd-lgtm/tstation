@@ -27,6 +27,10 @@ class SearchQuery {
   final RangeValues? publisherAgeRange;
   /// 被动卖单 / 非盲盒专区的 `categories.id`；`null` 表示不按专区筛选。
   final int? dealCategoryId;
+  /// 仅筛选極速變現任務單（`deals.speed = 1`）。
+  final bool speedOnly;
+  /// 仅筛选王牌專區（`promote` 有有效数值）。
+  final bool promoteOnly;
 
   SearchQuery({
     this.sortingOptions,
@@ -40,6 +44,8 @@ class SearchQuery {
     this.publisherTitleId,
     this.publisherAgeRange,
     this.dealCategoryId,
+    this.speedOnly = false,
+    this.promoteOnly = false,
   });
 
   Map<String, String?> toQuery() {
@@ -61,6 +67,8 @@ class SearchQuery {
       'publisher_age_min': publisherAgeRange?.start.round().toString(),
       'publisher_age_max': publisherAgeRange?.end.round().toString(),
       'category_id': dealCategoryId?.toString(),
+      'speed': speedOnly ? '1' : null,
+      'promote_only': promoteOnly ? '1' : null,
     }..removeWhere((key, value) => value == null || value.isEmpty || value == 'NONE' || value == 'null');
   }
 
@@ -77,6 +85,8 @@ class SearchQuery {
     Optional<int?>? publisherTitleId,
     Optional<RangeValues?>? publisherAgeRange,
     Optional<int?>? dealCategoryId,
+    Optional<bool>? speedOnly,
+    Optional<bool>? promoteOnly,
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
@@ -90,6 +100,9 @@ class SearchQuery {
       publisherTitleId: publisherTitleId == null ? this.publisherTitleId : publisherTitleId.value,
       publisherAgeRange: publisherAgeRange == null ? this.publisherAgeRange : publisherAgeRange.value,
       dealCategoryId: dealCategoryId == null ? this.dealCategoryId : dealCategoryId.value,
+      speedOnly: speedOnly == null ? this.speedOnly : (speedOnly.value ?? false),
+      promoteOnly:
+      promoteOnly == null ? this.promoteOnly : (promoteOnly.value ?? false),
     );
   }
 }

@@ -23,7 +23,7 @@ import '../../models/zone_category.dart';
 import '../../models/mystery_deal.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
-import '../../widgets/zone_category_select_chip.dart';
+import '../../widgets/zone_category_picker_sheet.dart';
 import '../../utils/dialog.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
@@ -434,7 +434,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
 
                             // 3. 参与人数限制 (改为默认无限制)
                             if(!widget.isMystery)...[
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 32),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -456,47 +456,9 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 16),
-                              _buildLabel(L10n.of(context)!.publishDealZoneLabel),
-                              const SizedBox(height: 8),
-                              if (_zoneCategories.isEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 12),
-                                  child: Center(
-                                    child: SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    ),
-                                  ),
-                                )
-                              else
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    ZoneCategorySelectChip(
-                                      label: L10n.of(context)!.haveNo,
-                                      selected: _selectedCategoryId == null,
-                                      onTap: () => setState(() => _selectedCategoryId = null),
-                                    ),
-                                    for (final c in _zoneCategories)
-                                      ZoneCategorySelectChip(
-                                        label: c.name,
-                                        selected: _selectedCategoryId == c.id,
-                                        onTap: () {
-                                          setState(() {
-                                            if (_selectedCategoryId == c.id) {
-                                              _selectedCategoryId = null;
-                                            } else {
-                                              _selectedCategoryId = c.id;
-                                            }
-                                          });
-                                        },
-                                      ),
-                                  ],
-                                ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 32),
+                              _buildZoneCategoryRow(),
+                              const SizedBox(height: 24),
                               TitledTextFormField(
                                 title: Text(
                                   '${L10n.of(context)!.category}/${L10n.of(context)!.tags}',
@@ -521,6 +483,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
                                 ),
                                 padding: const EdgeInsets.symmetric(vertical: 6.0),
                               ),
+                              const SizedBox(height: 20),
                               TitledTextFormField(
                                 title: Text(
                                   L10n.of(context)!.content,
@@ -713,6 +676,58 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
   }
 
   // 辅助方法：构建标签
+  String _zoneCategoryButtonLabel(L10n l10n) {
+    if (_selectedCategoryId == null) return l10n.haveNo;
+    for (final c in _zoneCategories) {
+      if (c.id == _selectedCategoryId) return c.name;
+    }
+    return l10n.haveNo;
+  }
+
+  Future<void> _openZoneCategoryPicker() async {
+    if (_zoneCategories.isEmpty) return;
+    final result = await showZoneCategoryPickerSheet(
+      context: context,
+      categories: _zoneCategories,
+      selectedCategoryId: _selectedCategoryId,
+    );
+    if (!mounted || result == null) return;
+    if (result.categoryId == _selectedCategoryId) return;
+    setState(() => _selectedCategoryId = result.categoryId);
+  }
+
+  Widget _buildZoneCategoryRow() {
+    final l10n = L10n.of(context)!;
+    final loading = _zoneCategories.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.publishDealZoneLabel,
+          style: TextStyle(
+            fontSize: 15,
+            color: AppColor.title,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (loading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
+        else
+          ZoneCategoryPickerButton(
+            label: _zoneCategoryButtonLabel(l10n),
+            onTap: _openZoneCategoryPicker,
+          ),
+      ],
+    );
+  }
+
   Widget _buildLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),

@@ -27,6 +27,7 @@ import '../search/search_screen.dart';
 import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
 import 'widgets/home_announcement_bar.dart';
+import 'widgets/home_feature_zone_carousel.dart';
 import 'widgets/home_special_zone_bar.dart';
 import 'widgets/mystery_deal_page_view.dart';
 import '../../widgets/refresh/home_nested_water_drop_header.dart';
@@ -275,6 +276,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 onlineChild: NestedScrollView(
                   headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
                     return <Widget>[
+                      const SliverToBoxAdapter(
+                        child: HomeFeatureZoneCarousel(),
+                      ),
                       if (_showHomeSpecialZoneBar)
                         const SliverToBoxAdapter(
                           child: Material(

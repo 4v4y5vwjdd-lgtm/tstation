@@ -1321,6 +1321,33 @@ class L10nEn extends L10n {
   String get popularTags => 'Popular Tags';
 
   @override
+  String get instantCash => 'Instant cash-out';
+
+  @override
+  String get homeFeatureInstantCashSubtitle => 'Quick tasks, fast response';
+
+  @override
+  String get homeFeatureAceZoneTitle => 'Ace zone';
+
+  @override
+  String get homeFeatureAceZoneSubtitle => 'Premium service, priority exposure';
+
+  @override
+  String get instantCashDialogTitle => 'Instant cash-out orders';
+
+  @override
+  String get instantCashDialogDescription => 'No meetups or bookings required—work anytime, anywhere, get paid right away, and cash out with ease.';
+
+  @override
+  String get instantCashDialogInstruction => 'If you are posting this type of order, please turn on Instant cash-out.';
+
+  @override
+  String get instantCashDialogExamplesLabel => 'Order examples';
+
+  @override
+  String get instantCashDialogExamples => 'Casual phone chats\nUmbrella pickup in the rain\nNearby urgent small deliveries\nShort-term nearby item watch\nStreet-side quick helping hand\nNearby queue holding\nOn-the-way snack or drink runs\nOn-site quick errands help\nShort nearby rides\nRemote info lookup\nListening and emotional support\nOnline encouragement and company';
+
+  @override
   String get buyTime => 'I want to buy others\' time';
 
   @override
@@ -1883,6 +1910,12 @@ class L10nEn extends L10n {
 
   @override
   String get searchType => 'Search Type';
+
+  @override
+  String get searchTypeAcceptTime => 'Accept tasks';
+
+  @override
+  String get searchTypeBuyTime => 'Buy time';
 
   @override
   String get failedOrder => 'Failed Order';
