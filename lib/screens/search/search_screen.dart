@@ -30,8 +30,8 @@ import 'enums/sorting_option.dart';
 import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
 
-/// 接任務、買服務、玩盲盒
-enum SearchType { all, deal, service, mystery, user }
+/// 接任務、買服務、玩盲盒、極速變現任務
+enum SearchType { all, deal, service, mystery, speed, user }
 
 class SearchScreen extends StatefulWidget {
   // Initial values
@@ -292,24 +292,15 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                       SizedBox(height: _blockGap),
+                      if (_showsSpeedFilter) ...[
+                        _buildSpeedFilterSection(context),
+                        SizedBox(height: _blockGap),
+                      ],
                       if (_showsDealCategoryFilter) ...[
                         _buildSectionTitle(
                             L10n.of(context)!.searchDealCategoryFilter),
                         SizedBox(height: _labelGap),
                         _buildDealCategoryFilterField(),
-                        SizedBox(height: _blockGap),
-                      ],
-                      if (_showsSpeedFilter) ...[
-                        ToggleFormField(
-                          title: Text(
-                            L10n.of(context)!.instantCash,
-                            style: _sectionTitleStyle,
-                          ),
-                          initialValue: _speedOnly,
-                          onChanged: (value) => setState(
-                                () => _speedOnly = value ?? false,
-                          ),
-                        ),
                         SizedBox(height: _blockGap),
                       ],
                       if (!(_selectedType == SearchType.mystery)) ...[
@@ -652,6 +643,42 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() => _dealCategoryFilter = result.categoryId);
   }
 
+  Widget _buildSpeedFilterSection(BuildContext context) {
+    final l10n = L10n.of(context)!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.instantCash,
+                style: _sectionTitleStyle,
+              ),
+              Text(
+                l10n.homeFeatureInstantCashSubtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.3,
+                  color: AppColor.paragraph,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Switch(
+          value: _speedOnly,
+          activeColor: AppColor.primary,
+          onChanged: (value) {
+            setState(() => _speedOnly = value);
+          },
+        ),
+      ],
+    );
+  }
+
   Widget _buildDealCategoryFilterField() {
     final l10n = L10n.of(context)!;
     if (_zoneCategories.isEmpty) {
@@ -668,6 +695,7 @@ class _SearchScreenState extends State<SearchScreen> {
     }
     return ZoneCategoryPickerButton(
       label: _dealCategoryFilterButtonLabel(l10n),
+      hasZoneSelected: _dealCategoryFilter != null,
       onTap: _openDealCategoryPicker,
     );
   }

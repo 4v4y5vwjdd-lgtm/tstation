@@ -1309,16 +1309,19 @@ class L10nZh extends L10n {
   String get popularTags => '热门标签';
 
   @override
+  String get searchTabSpeed => '极速单';
+
+  @override
   String get instantCash => '极速变现';
 
   @override
-  String get homeFeatureInstantCashSubtitle => '随时随地都能接的订单';
+  String get homeFeatureInstantCashSubtitle => '随时随地紧急变现单';
 
   @override
   String get homeFeatureAceZoneTitle => '王牌专区';
 
   @override
-  String get homeFeatureAceZoneSubtitle => '优质服务 · 优先专享';
+  String get homeFeatureAceZoneSubtitle => '优质服务 · 信心保证';
 
   @override
   String get instantCashDialogTitle => '极速变现订单';
@@ -1417,7 +1420,7 @@ class L10nZh extends L10n {
   String get terminationNotice => '注销接不接账号须知';
 
   @override
-  String get terminationNotice2 => '如果您注销账号,请仔细阅读并同意以下注销须知。';
+  String get terminationNotice2 => '如果您注销账号，请仔细阅读并同意以下注销须知。';
 
   @override
   String terminationConfirm(String phone) {
@@ -1894,7 +1897,7 @@ class L10nZh extends L10n {
   String get publishDealZoneLabel => '选择专区';
 
   @override
-  String get searchDealCategoryFilter => '专区筛选';
+  String get searchDealCategoryFilter => '专区';
 
   @override
   String get searchType => '搜寻类型';
@@ -2054,7 +2057,7 @@ class L10nZh extends L10n {
   String get idFrontImageValid => '请添加身份证正面图片';
 
   @override
-  String get idFrontImageTip => '请上传身份证正面照片(支持格式: JPG, PNG, 最大: 5MB)';
+  String get idFrontImageTip => '请上传身份证正面照片(支持格式: JPG， PNG， 最大: 5MB)';
 
   @override
   String get emailTip => '电邮地址';
@@ -2147,7 +2150,7 @@ class L10nZh extends L10n {
   String get chatHistory => '聊天记录';
 
   @override
-  String get itemFinishedChatTip => '订单已完成,无法继续发送消息';
+  String get itemFinishedChatTip => '订单已完成，无法继续发送消息';
 
   @override
   String get csProcessing2 => '客服正在进行审核此订单的争议';
@@ -2814,7 +2817,7 @@ class L10nZh extends L10n {
   String get orderContent => '订单内容';
 
   @override
-  String get mysterySellerVoluntaryFailConfirm => '未能完成盲盒任务将视作任务失败,将记入评级档案,请输入密码确认。';
+  String get mysterySellerVoluntaryFailConfirm => '未能完成盲盒任务将视作任务失败，将记入评级档案，请输入密码确认。';
 
   @override
   String get acceptFailed => '此交易因未經審核而不能接受任何申請';
@@ -2831,7 +2834,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get registeredOnWebOnly => '该账号已在web端注册,无法在app端注册';
+  String get registeredOnWebOnly => '此电话号码已被禁止注册';
 
   @override
   String get maxInputLimit => '最多只能输入1000个字';
@@ -4160,16 +4163,19 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
+  String get searchTabSpeed => '極速單';
+
+  @override
   String get instantCash => '極速變現';
 
   @override
-  String get homeFeatureInstantCashSubtitle => '隨時隨地都能接的訂單';
+  String get homeFeatureInstantCashSubtitle => '隨時隨地緊急變現單';
 
   @override
   String get homeFeatureAceZoneTitle => '王牌專區';
 
   @override
-  String get homeFeatureAceZoneSubtitle => '優質服務 · 優先專享';
+  String get homeFeatureAceZoneSubtitle => '優質服務 · 信心保證';
 
   @override
   String get instantCashDialogTitle => '極速變現訂單';
@@ -4268,7 +4274,7 @@ class L10nZhHk extends L10nZh {
   String get terminationNotice => '注銷接不接賬號須知';
 
   @override
-  String get terminationNotice2 => '如果您注銷賬號,請仔細閲讀並同意以下注銷須知。';
+  String get terminationNotice2 => '如果您注銷賬號，請仔細閲讀並同意以下注銷須知。';
 
   @override
   String terminationConfirm(String phone) {
@@ -4288,7 +4294,7 @@ class L10nZhHk extends L10nZh {
   String get accountInfo => '賬號訊息與管理';
 
   @override
-  String get terminationTip3 => '操作后賬號信息無法恢復,請謹慎操作';
+  String get terminationTip3 => '操作后賬號信息無法恢復，請謹慎操作';
 
   @override
   String get registerUser => '註冊用戶';
@@ -4745,7 +4751,7 @@ class L10nZhHk extends L10nZh {
   String get publishDealZoneLabel => '選擇專區';
 
   @override
-  String get searchDealCategoryFilter => '專區篩選';
+  String get searchDealCategoryFilter => '專區';
 
   @override
   String get searchType => '搜尋類型';
@@ -4905,7 +4911,7 @@ class L10nZhHk extends L10nZh {
   String get idFrontImageValid => '請添加身份證正面圖片';
 
   @override
-  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG, PNG, 最大: 5MB)';
+  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG， PNG， 最大: 5MB)';
 
   @override
   String get emailTip => '電郵地址';
@@ -5682,7 +5688,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get registeredOnWebOnly => '此戶口已於Web版註冊，無法在App版註冊';
+  String get registeredOnWebOnly => '此電話號碼已被禁止註册';
 
   @override
   String get maxInputLimit => '最多只能輸入1000個字';

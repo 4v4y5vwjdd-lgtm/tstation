@@ -1321,6 +1321,9 @@ class L10nEn extends L10n {
   String get popularTags => 'Popular Tags';
 
   @override
+  String get searchTabSpeed => 'Speed';
+
+  @override
   String get instantCash => 'Instant cash-out';
 
   @override
@@ -1906,7 +1909,7 @@ class L10nEn extends L10n {
   String get publishDealZoneLabel => 'Zone';
 
   @override
-  String get searchDealCategoryFilter => 'Zone filter';
+  String get searchDealCategoryFilter => 'Zone';
 
   @override
   String get searchType => 'Search Type';

@@ -525,6 +525,7 @@ class _OrderScreenState extends State<OrderScreen> {
         else
           ZoneCategoryPickerButton(
             label: _zoneCategoryButtonLabel(l10n),
+            hasZoneSelected: _selectedCategoryId != null,
             onTap: _openZoneCategoryPicker,
           ),
       ],
