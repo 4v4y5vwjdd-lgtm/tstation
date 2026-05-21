@@ -93,7 +93,8 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
   Map<SortingOption, SortingOrder> get _filteredSortingOptions {
     final base = _query.sortingOptions!;
     if (widget.searchType == SearchType.deal ||
-        widget.searchType == SearchType.all) {
+        widget.searchType == SearchType.all ||
+        widget.searchType == SearchType.speed) {
       return base;
     }
     return Map.fromEntries(
@@ -114,7 +115,8 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     var count = 1;
     if (widget.searchType == SearchType.deal ||
         widget.searchType == SearchType.service ||
-        widget.searchType == SearchType.all) {
+        widget.searchType == SearchType.all ||
+        widget.searchType == SearchType.speed) {
       count++;
     }
     if (_showsSpeedFilter) {
@@ -124,7 +126,8 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       count++;
     }
     count += 3;
-    if (widget.searchType == SearchType.deal) {
+    if (widget.searchType == SearchType.deal ||
+        widget.searchType == SearchType.speed) {
       count++;
     }
     return count;
@@ -222,7 +225,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       _publisherTitleId = null;
       _publisherAgeRange = const RangeValues(0, 100);
       _dealCategoryFilter = null;
-      _speedOnly = false;
+      _speedOnly = widget.searchType == SearchType.speed;
       _activeSectionIndex = 0;
     });
     _emit();
@@ -268,22 +271,47 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     _emit();
   }
 
-  void _emit() {
+  /// 将面板内筛选条件写回父级（确定、切换 Tab 时调用）。
+  void commitToParent() => _emit();
+
+  /// 父级 Tab 切换时同步本地状态并写回（如离开「全部」需清除極速變現）。
+  void onSearchTypeChanged(SearchType type) {
+    if (type == SearchType.service || type == SearchType.mystery) {
+      _speedOnly = false;
+    } else if (type == SearchType.speed) {
+      _speedOnly = true;
+    }
+    _emitForSearchType(type);
+  }
+
+  void _emit() => _emitForSearchType(widget.searchType);
+
+  void _emitForSearchType(SearchType type) {
+    final showsSpeed = type == SearchType.deal || type == SearchType.all;
+    final showsZone = type == SearchType.deal ||
+        type == SearchType.service ||
+        type == SearchType.all ||
+        type == SearchType.speed;
     widget.onQueryChanged(
       _query.copyWith(
+        sortingOptions: Optional(
+          Map<SortingOption, SortingOrder>.from(_query.sortingOptions!),
+        ),
+        priceRange: Optional(_query.priceRange),
+        radius: Optional(_query.radius),
+        address: Optional(_query.address),
         tags: Optional(List<Tag>.from(_tags)),
         publisherTitleId: Optional(_publisherTitleId),
         publisherAgeRange: Optional(
           _isDefaultPublisherAgeRange ? null : _publisherAgeRange,
         ),
-        dealCategoryId: Optional(
-          (widget.searchType == SearchType.deal ||
-              widget.searchType == SearchType.service ||
-              widget.searchType == SearchType.all)
-              ? _dealCategoryFilter
-              : null,
+        dealCategoryId: Optional(showsZone ? _dealCategoryFilter : null),
+        speedOnly: Optional(
+          type == SearchType.speed ? true : (showsSpeed && _speedOnly),
         ),
-        speedOnly: Optional(_showsSpeedFilter && _speedOnly),
+        promoteOnly: type == SearchType.service || type == SearchType.mystery
+            ? Optional(false)
+            : null,
       ),
     );
   }
@@ -298,7 +326,8 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
 
     if (widget.searchType == SearchType.deal ||
         widget.searchType == SearchType.service ||
-        widget.searchType == SearchType.all) {
+        widget.searchType == SearchType.all ||
+        widget.searchType == SearchType.speed) {
       sections.add(
         _FilterSection(
           title: l10n.searchDealCategoryFilter,
@@ -345,7 +374,8 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
 
     sections.add(
       _FilterSection(
-        title: widget.searchType == SearchType.deal
+        title: widget.searchType == SearchType.deal ||
+            widget.searchType == SearchType.speed
             ? l10n.orderAmount
             : l10n.price,
         child: _priceSection(l10n),
@@ -366,7 +396,8 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       ),
     );
 
-    if (widget.searchType == SearchType.deal) {
+    if (widget.searchType == SearchType.deal ||
+        widget.searchType == SearchType.speed) {
       sections.add(
         _FilterSection(
           title: l10n.area,
@@ -417,6 +448,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       alignment: Alignment.centerLeft,
       child: ZoneCategoryPickerButton(
         label: _dealCategoryFilterButtonLabel(l10n),
+        hasZoneSelected: _dealCategoryFilter != null,
         onTap: _openDealCategoryPicker,
       ),
     );
@@ -852,7 +884,10 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
           const SizedBox(width: 12),
           Expanded(
             child: FilledButton(
-              onPressed: widget.onCollapse,
+              onPressed: () {
+                commitToParent();
+                widget.onCollapse?.call();
+              },
               style: FilledButton.styleFrom(
                 backgroundColor: AppColor.primary,
                 foregroundColor: Colors.white,
