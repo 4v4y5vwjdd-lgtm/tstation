@@ -2628,6 +2628,12 @@ abstract class L10n {
   /// **'Popular Tags'**
   String get popularTags;
 
+  /// No description provided for @searchTabSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get searchTabSpeed;
+
   /// No description provided for @instantCash.
   ///
   /// In en, this message translates to:
