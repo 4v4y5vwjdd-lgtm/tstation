@@ -77,7 +77,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
                   fit: BoxFit.contain,
                 ),
               ),
-              label: '產品首页'),
+              label: '物品首页'),
           BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: '搜尋物品'),
           BottomNavigationBarItem(icon: Icon(Icons.hourglass_empty_rounded), label: '時間交易'),
           BottomNavigationBarItem(icon: Icon(Icons.person_outline_rounded), label: '我的'),
@@ -122,50 +122,5 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
     setState(() {
       _currentTab = clickTab;
     });
-  }
-
-
-  // 1. 產品首页 (极简瀑布流/列表展示相关内容)
-  Widget _buildProductHomeScreen() {
-    return IdleMarketHomeScreen();
-  }
-
-
-
-
-  // 简易商品卡片组件
-  Widget _buildProductCard(int index) {
-    return Container(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-              ),
-              child: const Center(child: Icon(Icons.image, color: Colors.grey)),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('闲置流转物品 #$index', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                const SizedBox(height: 4),
-                 Text('¥ 99.00', style: TextStyle(color: AppColor.secondary, fontWeight: FontWeight.w600, fontSize: 13)),
-              ],
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProfileScreen() {
-    return const MineScreen();
   }
 }
