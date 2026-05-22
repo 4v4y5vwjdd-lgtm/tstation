@@ -32,14 +32,10 @@ class MembershipFeeDialog {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                /// Icon
-
-                const SizedBox(height: 20),
-
                 /// Title
                 Text(
                   L10n.of(context)!.friendlyReminder,

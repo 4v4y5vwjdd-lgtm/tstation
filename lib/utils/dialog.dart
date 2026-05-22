@@ -2590,9 +2590,9 @@ void languageSwitch(BuildContext context) {
             List<Widget> items = [];
             for (int i = 0; i < visibleLanguages.length; i++) {
               final lang = visibleLanguages[i];
-              Locale locale = localeFromLocal(lang.locale)!;
+              Locale locale = localeFromLocal(normalizeLocaleCode(lang.locale))!;
               final support =
-              SupportedLocale.values.firstWhere((l) => l.locale == locale);
+              SupportedLocale.values.firstWhere((l) => l.locale == locale, orElse: () => AppLocalization.currentLocale!,);
               bool isSelected = support == AppLocalization.currentLocale;
               items.add(Divider(color: AppColor.paragraph, height: 0));
               items.add(

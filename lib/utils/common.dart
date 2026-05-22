@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+import 'package:timezone/timezone.dart';
 
 import '../screens/authentication/authentication_screen.dart';
 import '../styles/color.dart';
@@ -56,10 +57,29 @@ Widget buildRuleItem(String index, String title, String content) {
 
 String parseLocale(String? locale) {
   // GetIt.instance.get<Logger>().i(locale);
-  if (locale == null || locale == 'zhHK' || locale == 'zh_HK') {
+  if (locale == null || locale == 'zhHK' || locale == 'zh_HK' || locale == 'hk') {
     return 'zh-Hant';
   } else {
     return locale;
+  }
+}
+
+String normalizeLocaleCode(String? code) {
+  if (code == null || code.isEmpty) {
+    return 'zhHK';
+  }
+
+  switch (code.toLowerCase()) {
+    case 'hk':
+      return 'zhHK';
+
+    case 'tw':
+      return 'zhTW';
+
+    case 'cn':
+      return 'zhCN';
+    default:
+      return code;
   }
 }
 
