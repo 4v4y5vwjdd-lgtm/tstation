@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../enums/verify_status.dart';
+
 import '../../../models/idle/product_model.dart';
-import '../../../utils/product_repository.dart'; // 请确保路径正确
+import '../../../utils/product_repository.dart';
 
 // 定义一个内部类，用来聚合每个 Tab 独立的分页状态
 class TabPageState {
@@ -72,40 +72,27 @@ class MineProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      // 📥 发送分页请求，传递当前页码和状态参数
-      // var response = await api.get('/user/products', queryParameters: {
-      //   'status': status.index,
-      //   'page': state.currentPage,
-      //   'per_page': 10,
-      // });
-      // List<ProductModel> newItems = (response.data['data'] as List).map((e) => ProductModel.fromJson(e)).toList();
-      // bool hasNext = response.data['current_page'] < response.data['last_page'];
+      final result = await ProductRepository.fetchMine(
+        status: status.index,
+        page: state.currentPage,
+        limit: 10,
+      );
 
-      // await Future.delayed(const Duration(milliseconds: 600)); // 模拟网络请求
+      if (result != null) {
+        final newItems = result.data;
+        final hasNext = result.currentPage < result.lastPage;
 
-      // 模拟生成分页数据
-      List<ProductModel> newItems = List.generate(10, (index) {
-        final uniqueId = (state.currentPage - 1) * 10 + index + 100;
-        return ProductModel(
-          id: uniqueId,
-          title: '[第${state.currentPage}页] 物品名称 $uniqueId - 状态: ${status.name}',
-          price: 199.0 + index,
-          description: '', contact: '', status: status,
-          verify: VerifyStatus.pending, createdAt: DateTime.now(), images: [],
-        );
-      });
-      bool hasNext = state.currentPage < 3; // 模拟最多 3 页数据
+        if (isRefresh) {
+          state.items = newItems;
+        } else {
+          state.items.addAll(newItems);
+        }
 
-      if (isRefresh) {
-        state.items = newItems;
-      } else {
-        state.items.addAll(newItems);
-      }
-
-      state.isFirstLoaded = true;
-      state.hasMore = hasNext;
-      if (state.hasMore) {
-        state.currentPage++;
+        state.isFirstLoaded = true;
+        state.hasMore = hasNext;
+        if (state.hasMore) {
+          state.currentPage++;
+        }
       }
     } catch (e) {
       debugPrint('加载分页失败: $e');

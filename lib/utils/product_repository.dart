@@ -6,6 +6,7 @@ import 'package:requests/requests.dart';
 
 import '../config/definition.dart';
 import '../models/idle/product_image_model.dart';
+import '../models/idle/product_model.dart';
 import '../models/paginated_data.dart';
 import '../services/api.dart';
 import 'toast.dart';
@@ -25,26 +26,6 @@ int selling,
 int sold,
 int off,
 });
-
-/// 我的物品列表行
-typedef IdleMineItem = ({
-int id,
-String title,
-num price,
-int status,
-String verify,
-String contact,
-List<String> imageUrls,
-DateTime publishedAt,
-DateTime updatedAt,
-});
-
-///  0 发布中，1 已售出，2 已下架。
-abstract final class IdleProductMineStatus {
-  static const int selling = 0;
-  static const int sold = 1;
-  static const int off = 2;
-}
 
 /// 闲置物品详情。
 typedef IdleMarketProductDetail = ({
@@ -162,8 +143,8 @@ class ProductRepository {
     return null;
   }
 
-  /// 我的物品列表；[status] 为 [IdleProductMineStatus] 常量。
-  static Future<PaginatedData<List<IdleMineItem>>?> fetchMine({
+  /// 我的物品列表
+  static Future<PaginatedData<List<ProductModel>>?> fetchMine({
     required int status,
     required int page,
     int? limit,
@@ -173,32 +154,7 @@ class ProductRepository {
       page: page,
       limit: limit,
       status: status,
-      parseRow: (json) {
-        final item = idleMarketItemFromJson(json);
-        final statusRaw = json['status'];
-        final rowStatus = statusRaw is int
-            ? statusRaw
-            : (statusRaw is num
-            ? statusRaw.toInt()
-            : IdleProductMineStatus.selling);
-        final updatedRaw = json['updated_at'];
-        DateTime updatedAt = item.publishedAt;
-        if (updatedRaw is String) {
-          updatedAt = DateTime.tryParse(updatedRaw) ?? updatedAt;
-        }
-
-        return (
-        id: item.id,
-        title: item.title,
-        price: item.price,
-        status: rowStatus,
-        verify: json['verify']?.toString() ?? 'pending',
-        contact: json['contact']?.toString() ?? '',
-        imageUrls: item.imageUrls,
-        publishedAt: item.publishedAt,
-        updatedAt: updatedAt,
-        );
-      },
+      parseRow: ProductModel.fromJson,
     );
   }
 
