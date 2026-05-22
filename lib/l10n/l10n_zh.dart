@@ -4304,7 +4304,7 @@ class L10nZhHk extends L10nZh {
   String get terminationNotice => '注銷接不接賬號須知';
 
   @override
-  String get terminationNotice2 => '如果您注銷賬號,請仔細閲讀並同意以下注銷須知。';
+  String get terminationNotice2 => '如果您注銷賬號，請仔細閲讀並同意以下注銷須知。';
 
   @override
   String terminationConfirm(String phone) {
@@ -4324,7 +4324,7 @@ class L10nZhHk extends L10nZh {
   String get accountInfo => '賬號訊息與管理';
 
   @override
-  String get terminationTip3 => '操作后賬號信息無法恢復,請謹慎操作';
+  String get terminationTip3 => '操作后賬號信息無法恢復，請謹慎操作';
 
   @override
   String get registerUser => '註冊用戶';
@@ -4781,7 +4781,7 @@ class L10nZhHk extends L10nZh {
   String get publishDealZoneLabel => '選擇專區';
 
   @override
-  String get searchDealCategoryFilter => '專區篩選';
+  String get searchDealCategoryFilter => '專區';
 
   @override
   String get searchType => '搜尋類型';
@@ -4941,7 +4941,7 @@ class L10nZhHk extends L10nZh {
   String get idFrontImageValid => '請添加身份證正面圖片';
 
   @override
-  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG, PNG, 最大: 5MB)';
+  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG， PNG， 最大: 5MB)';
 
   @override
   String get emailTip => '電郵地址';

@@ -30,6 +30,7 @@ import 'models/app_language.dart';
 import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
+import 'screens/idle_goods_screen/idle_goods_main_screen.dart';
 import 'services/api.dart';
 import 'services/chat_status_service.dart';
 import 'services/local_storage.dart';
@@ -489,7 +490,16 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
               ),
             ),
             future: initialize(),
-            done: const DealAppLayout(index: 0)
+            done:  Builder(
+              builder: (context) {
+
+                final user = _getIt.get<User>();
+
+                return user.hasMembership ? DealAppLayout(
+                  index: 0
+                ) : IdleGoodsMainScreen();
+              },
+            ),
           ),
           scrollBehavior: const CustomScrollBehavior(),
           routes: {

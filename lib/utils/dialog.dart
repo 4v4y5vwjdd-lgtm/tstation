@@ -35,6 +35,7 @@ import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/idle_goods_screen/idle_goods_main_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_debate_api.dart';
 import '../screens/order/apis/mystery_order_api.dart';
@@ -3753,7 +3754,9 @@ Future<void> showConfirmDialog({
   );
 }
 Future<void> showEntrySelectDialog(BuildContext context) async{
-  twoBtnDialog(context: context, title: '请选择板块', msg: '请选择进入时间买卖或二手买卖', buttonText: '二手买卖', onDismissed: (){}, submitText: '时间买卖', onSubmit: (){
+  twoBtnDialog(context: context, title: '请选择板块', msg: '请选择进入时间买卖或二手买卖', buttonText: '二手买卖', onDismissed: (){
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=>IdleGoodsMainScreen()));
+  }, submitText: '时间买卖', onSubmit: (){
     Navigator.of(context).pop();
   });
 }
