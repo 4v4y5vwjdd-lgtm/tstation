@@ -102,6 +102,22 @@ class MineProvider with ChangeNotifier {
     }
   }
 
+  /// 🟢 供外部调用的全量刷新（通常用于从发布/编辑页返回时调用）
+  /// [currentStatus] 为当前用户正在浏览的 Tab 状态
+  Future<void> refreshCurrentTabAndCounts(ProductStatus currentStatus) async {
+
+    await Future.wait([
+      loadCounts(),
+      loadPage(currentStatus, isRefresh: true),
+    ]);
+
+    _tabStates.forEach((status, state) {
+      if (status != currentStatus) {
+        state.isFirstLoaded = false;
+      }
+    });
+  }
+
   /// 📥 核心方法 3：当切换 Tab 时触发的懒加载逻辑
   void handleTabSwitch(int index) {
     final status = ProductStatus.values[index];

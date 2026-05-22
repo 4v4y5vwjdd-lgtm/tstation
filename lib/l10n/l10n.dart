@@ -5597,6 +5597,72 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No contact information'**
   String get idleMarketNoContact;
+
+  /// No description provided for @noRelatedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No related items'**
+  String get noRelatedItems;
+
+  /// No description provided for @noMoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'No more data'**
+  String get noMoreData;
+
+  /// No description provided for @delist.
+  ///
+  /// In en, this message translates to:
+  /// **'Delist'**
+  String get delist;
+
+  /// No description provided for @relist.
+  ///
+  /// In en, this message translates to:
+  /// **'Relist'**
+  String get relist;
+
+  /// No description provided for @postItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Item'**
+  String get postItem;
+
+  /// No description provided for @publishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing'**
+  String get publishing;
+
+  /// No description provided for @soldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold Out'**
+  String get soldOut;
+
+  /// No description provided for @delisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delisted'**
+  String get delisted;
+
+  /// No description provided for @idleGoodsHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods Home'**
+  String get idleGoodsHome;
+
+  /// No description provided for @searchItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Items'**
+  String get searchItems;
+
+  /// No description provided for @timeTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Trade'**
+  String get timeTrade;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

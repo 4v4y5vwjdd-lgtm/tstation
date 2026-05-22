@@ -76,7 +76,7 @@ class _MineScreenState extends State<MineScreen>
                           onPressed: ()=> onPost(context),
                           icon: const Icon(Icons.add),
                           label:  Text(
-                            '物品发布',
+                            L10n.of(context)!.postItem,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -111,10 +111,10 @@ class _MineScreenState extends State<MineScreen>
                       indicatorColor: AppColor.secondary,
                       labelColor: AppColor.secondary,
                       unselectedLabelColor: AppColor.paragraph,
-                      tabs: const [
-                        Tab(child: Text('发布中', style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
-                        Tab(child: Text('已售出', style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
-                        Tab(child: Text('已下架', style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                      tabs:  [
+                        Tab(child: Text(L10n.of(context)!.publishing, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                        Tab(child: Text(L10n.of(context)!.soldOut, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                        Tab(child: Text(L10n.of(context)!.delisted, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
                       ],
                     ),
                   ),
@@ -136,8 +136,21 @@ class _MineScreenState extends State<MineScreen>
     );
   }
 
-  void onPost(BuildContext context){
-    pushScreen(context, ProductScreen());
+  void onPost(BuildContext context) async {
+    final hasChanged = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider.value(
+          value: _provider,
+          child: const ProductScreen(),
+        ),
+      ),
+    );
+
+
+    if (hasChanged == true && mounted) {
+      final currentStatus = ProductStatus.values[_tabController.index];
+      _provider.refreshCurrentTabAndCounts(currentStatus);
+    }
   }
 }
 

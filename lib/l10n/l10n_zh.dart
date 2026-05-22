@@ -2886,6 +2886,39 @@ class L10nZh extends L10n {
 
   @override
   String get idleMarketNoContact => '暂无联系方式';
+
+  @override
+  String get noRelatedItems => '暂无相关物品';
+
+  @override
+  String get noMoreData => '没有更多数据了';
+
+  @override
+  String get delist => '下架';
+
+  @override
+  String get relist => '重新上架';
+
+  @override
+  String get postItem => '物品发布';
+
+  @override
+  String get publishing => '发布中';
+
+  @override
+  String get soldOut => '已售出';
+
+  @override
+  String get delisted => '已下架';
+
+  @override
+  String get idleGoodsHome => '物品首页';
+
+  @override
+  String get searchItems => '搜尋物品';
+
+  @override
+  String get timeTrade => '時間交易';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5770,4 +5803,37 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketNoContact => '暫無聯絡方式';
+
+  @override
+  String get noRelatedItems => '暫無相關物品';
+
+  @override
+  String get noMoreData => '沒有更多數據了';
+
+  @override
+  String get delist => '下架';
+
+  @override
+  String get relist => '重新上架';
+
+  @override
+  String get postItem => '物品發布';
+
+  @override
+  String get publishing => '發布中';
+
+  @override
+  String get soldOut => '已售出';
+
+  @override
+  String get delisted => '已下架';
+
+  @override
+  String get idleGoodsHome => '物品首頁';
+
+  @override
+  String get searchItems => '搜尋物品';
+
+  @override
+  String get timeTrade => '時間交易';
 }

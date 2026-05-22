@@ -1094,5 +1094,16 @@
   "idleMarketDescription": "详细描述",
   "idleMarketContact": "联系方式",
   "idleMarketNoDescription": "暂无描述",
-  "idleMarketNoContact": "暂无联系方式"
+  "idleMarketNoContact": "暂无联系方式",
+  "noRelatedItems": "暂无相关物品",
+  "noMoreData": "没有更多数据了",
+  "delist": "下架",
+  "relist": "重新上架",
+  "postItem": "物品发布",
+  "publishing": "发布中",
+  "soldOut": "已售出",
+  "delisted": "已下架",
+  "idleGoodsHome": "物品首页",
+  "searchItems": "搜尋物品",
+  "timeTrade": "時間交易"
 }

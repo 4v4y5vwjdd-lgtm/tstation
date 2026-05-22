@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:requests/requests.dart';
 
@@ -23,8 +24,9 @@ Future<File> networkImageToTempFile(
     String fileName,
     ) async {
   final tempDir = await getTemporaryDirectory();
+  final safeFileName = p.basename(fileName);
   final tempPath =
-      '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}$fileName';
+      '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}$safeFileName';
 
   final file = File(tempPath);
 

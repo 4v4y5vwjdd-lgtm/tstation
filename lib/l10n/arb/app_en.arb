@@ -1149,5 +1149,16 @@
   "idleMarketDescription": "Description",
   "idleMarketContact": "Contact",
   "idleMarketNoDescription": "No description",
-  "idleMarketNoContact": "No contact information"
+  "idleMarketNoContact": "No contact information",
+  "noRelatedItems": "No related items",
+  "noMoreData": "No more data",
+  "delist": "Delist",
+  "relist": "Relist",
+  "postItem": "Post Item",
+  "publishing": "Publishing",
+  "soldOut": "Sold Out",
+  "delisted": "Delisted",
+  "idleGoodsHome": "Goods Home",
+  "searchItems": "Search Items",
+  "timeTrade": "Time Trade"
 }

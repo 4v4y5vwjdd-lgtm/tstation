@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../enums/user_member_status.dart';
+import '../../l10n/l10n.dart';
 import '../../models/user.dart';
 import '../../styles/color.dart';
 import '../../styles/material_icon_assets.dart';
@@ -77,10 +78,10 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
                   fit: BoxFit.contain,
                 ),
               ),
-              label: '物品首页'),
-          BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: '搜尋物品'),
-          BottomNavigationBarItem(icon: Icon(Icons.hourglass_empty_rounded), label: '時間交易'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline_rounded), label: '我的'),
+              label: L10n.of(context)!.idleGoodsHome),
+          BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: L10n.of(context)!.searchItems),
+          BottomNavigationBarItem(icon: Icon(Icons.hourglass_empty_rounded), label: L10n.of(context)!.timeTrade),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline_rounded), label: L10n.of(context)!.profile2),
         ],
       ),
     );

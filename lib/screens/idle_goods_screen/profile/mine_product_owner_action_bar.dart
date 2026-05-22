@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../models/idle/product_model.dart';
 import '../../../styles/color.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../widget/product_screen.dart';
 import 'user_provider.dart';
 
@@ -38,26 +40,7 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
     required String text,
     required VoidCallback? onPressed,
   }) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: ButtonStyle(
-        shape: WidgetStateProperty.all(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-        ),
-        side: WidgetStateProperty.all(BorderSide(color: color)),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: WidgetStateProperty.all(Colors.white),
-        padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(horizontal: 10),
-        ),
-        minimumSize: WidgetStateProperty.all(const Size(0, _buttonHeight)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontSize: 14),
-        textAlign: TextAlign.center,
-      ),
-    );
+    return CustomDealButton(height: 48, onPressed: onPressed, color: color, text: text, isOutlined: false,);
   }
 
   Future<void> _run(Future<bool> Function() action) async {
@@ -104,7 +87,7 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
             Expanded(
               child: _actionButton(
                 color: AppColor.secondary,
-                text: '下架',
+                text: L10n.of(context)!.delist,
                 onPressed: () => _run(() => provider.updateProductStatus(
                   widget.product,
                   ProductStatus.off,
@@ -114,8 +97,8 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
             const SizedBox(width: 10),
             Expanded(
               child: _actionButton(
-                color: AppColor.url,
-                text: '售出',
+                color: AppColor.primary,
+                text: L10n.of(context)!.soldOut,
                 onPressed: () => _run(() => provider.updateProductStatus(
                   widget.product,
                   ProductStatus.sold,
@@ -126,7 +109,7 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
             Expanded(
               child: _actionButton(
                 color: AppColor.primary,
-                text: '编辑',
+                text: L10n.of(context)!.edit2,
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -144,8 +127,8 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
         return const SizedBox.shrink();
       case ProductStatus.off:
         return _actionButton(
-          color: AppColor.url,
-          text: '重新上架',
+          color: AppColor.primary,
+          text:L10n.of(context)!.relist,
           onPressed: () => _run(() => provider.updateProductStatus(
             widget.product,
             ProductStatus.selling,
