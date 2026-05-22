@@ -71,6 +71,7 @@ String normalizeLocaleCode(String? code) {
 
   switch (code.toLowerCase()) {
     case 'hk':
+    case 'zh-Hant':
       return 'zhHK';
 
     case 'tw':
