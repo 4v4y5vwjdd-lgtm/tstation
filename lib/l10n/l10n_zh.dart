@@ -2831,7 +2831,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get registeredOnWebOnly => '该账号已在web端注册,无法在app端注册';
+  String get registeredOnWebOnly => '此电话号码已被禁止注册';
 
   @override
   String get maxInputLimit => '最多只能输入1000个字';
@@ -5682,7 +5682,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get registeredOnWebOnly => '此戶口已於Web版註冊，無法在App版註冊';
+  String get registeredOnWebOnly => '此電話號碼已被禁止註册';
 
   @override
   String get maxInputLimit => '最多只能輸入1000個字';
