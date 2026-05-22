@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services/local_storage.dart';
@@ -54,9 +55,15 @@ class _IdleMarketSearchScreenState extends State<IdleMarketSearchScreen> {
     }
     await IdleMarketSearchHistory.addRecent(_storage, q);
     if (!mounted) return;
+    context.loaderOverlay.hide();
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => IdleMarketSearchResultScreen(keyword: q),
+      PageRouteBuilder<void>(
+        opaque: true,
+        pageBuilder: (context, _, __) => IdleMarketSearchResultScreen(
+          keyword: q,
+        ),
+        transitionsBuilder: (_, animation, __, child) =>
+            FadeTransition(opacity: animation, child: child),
       ),
     );
     await _reloadRecent();

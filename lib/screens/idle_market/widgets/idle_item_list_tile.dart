@@ -4,7 +4,7 @@ import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../apis/idle_product_api.dart';
+import '../../../utils/product_repository.dart';
 
 /// 闲置物品横排列表项。
 class IdleItemListTile extends StatelessWidget {

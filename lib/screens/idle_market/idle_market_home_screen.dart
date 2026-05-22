@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
@@ -9,11 +10,13 @@ import '../../utils/toast.dart';
 import '../../widgets/home_appbar_popup_menu.dart';
 import '../../widgets/home_appbar_search.dart';
 import '../../widgets/navigation.dart';
+import 'idle_market_product_detail_screen.dart';
 import 'idle_market_search_history.dart';
 import 'idle_market_search_result_screen.dart';
 import 'idle_market_search_screen.dart';
-import 'apis/idle_product_api.dart';
+import '../../utils/product_repository.dart';
 import 'widgets/idle_item_grid_view.dart';
+import 'widgets/idle_market_home_search_box.dart';
 
 /// 闲置物品买卖 — 产品首页（顶栏 + 预览列表）。
 class IdleMarketHomeScreen extends StatefulWidget {
@@ -69,6 +72,27 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
     );
   }
 
+  Future<void> _openSearchResult(BuildContext context, String keyword) async {
+    final q = keyword.trim();
+    if (q.isEmpty) return;
+    await IdleMarketSearchHistory.addRecent(
+      GetIt.instance.get<LocalStorage>(),
+      q,
+    );
+    if (!context.mounted) return;
+    context.loaderOverlay.hide();
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: true,
+        pageBuilder: (context, _, __) => IdleMarketSearchResultScreen(
+          keyword: q,
+        ),
+        transitionsBuilder: (_, animation, __, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context)!;
@@ -77,26 +101,28 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
         showAreaSwitcher: false,
         hintText: l10n.idleMarketTabSearch,
         popupMenuItems: _popupMenuItems,
-        onSearchSubmitted: (keyword) async {
-          final q = keyword.trim();
-          if (q.isEmpty) return;
-          await IdleMarketSearchHistory.addRecent(
-            GetIt.instance.get<LocalStorage>(),
-            q,
-          );
-          if (!context.mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => IdleMarketSearchResultScreen(
-                keyword: q,
-              ),
-            ),
-          );
-        },
+        searchField: IdleMarketHomeSearchBox(
+          hintText: l10n.idleMarketTabSearch,
+          onSubmitted: (keyword) => _openSearchResult(context, keyword),
+        ),
+        onSearchSubmitted: (keyword) => _openSearchResult(context, keyword),
       ),
-      body: IdleItemGridView(
-        fetchPage: (page) => IdleProductApi.listFeed(page: page),
-        onItemTap: (_) => AppToast.info(l10n.idleMarketDetailComingSoon),
+      body: GestureDetector(
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        behavior: HitTestBehavior.translucent,
+        child: IdleItemGridView(
+          fetchPage: (page) => ProductRepository.listFeed(page: page),
+          onItemTap: (item) {
+            if (item.id <= 0) return;
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => IdleMarketProductDetailScreen(
+                  productId: item.id,
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

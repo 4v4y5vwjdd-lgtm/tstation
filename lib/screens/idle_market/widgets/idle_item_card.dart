@@ -4,7 +4,7 @@ import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
-import '../apis/idle_product_api.dart';
+import '../../../utils/product_repository.dart';
 
 const double kIdleMarketGridHorizontalPadding = 8;
 const double kIdleItemCardHorizontalPadding = 10;

@@ -2871,6 +2871,21 @@ class L10nZh extends L10n {
 
   @override
   String get idleMarketSearchEmpty => '没有找到相关闲置物品';
+
+  @override
+  String get idleMarketItemDetail => '物品详情';
+
+  @override
+  String get idleMarketDescription => '详细描述';
+
+  @override
+  String get idleMarketContact => '联系方式';
+
+  @override
+  String get idleMarketNoDescription => '暂无描述';
+
+  @override
+  String get idleMarketNoContact => '暂无联系方式';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5740,4 +5755,19 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
+
+  @override
+  String get idleMarketItemDetail => '物品詳情';
+
+  @override
+  String get idleMarketDescription => '詳細描述';
+
+  @override
+  String get idleMarketContact => '聯絡方式';
+
+  @override
+  String get idleMarketNoDescription => '暫無描述';
+
+  @override
+  String get idleMarketNoContact => '暫無聯絡方式';
 }
