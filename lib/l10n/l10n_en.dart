@@ -2943,4 +2943,16 @@ class L10nEn extends L10n {
 
   @override
   String get timeTrade => 'Time Trade';
+
+  @override
+  String get editItem => 'Edit Item';
+
+  @override
+  String get postItem2 => 'Post Item';
+
+  @override
+  String get contactInfo => 'Contact Info';
+
+  @override
+  String get uploadImageRequired => 'Please upload at least one product image';
 }

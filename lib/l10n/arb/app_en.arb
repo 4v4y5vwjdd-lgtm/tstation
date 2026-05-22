@@ -1160,5 +1160,9 @@
   "delisted": "Delisted",
   "idleGoodsHome": "Goods Home",
   "searchItems": "Search Items",
-  "timeTrade": "Time Trade"
+  "timeTrade": "Time Trade",
+  "editItem": "Edit Item",
+  "postItem2": "Post Item",
+  "contactInfo": "Contact Info",
+  "uploadImageRequired": "Please upload at least one product image"
 }

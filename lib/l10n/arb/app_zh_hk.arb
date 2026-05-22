@@ -1105,5 +1105,9 @@
   "delisted": "已下架",
   "idleGoodsHome": "物品首頁",
   "searchItems": "搜尋物品",
-  "timeTrade": "時間交易"
+  "timeTrade": "時間交易",
+  "editItem": "編輯物品",
+  "postItem2": "發布物品",
+  "contactInfo": "聯繫方式",
+  "uploadImageRequired": "請至少上傳一張物品圖片"
 }

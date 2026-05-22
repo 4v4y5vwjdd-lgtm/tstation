@@ -2919,6 +2919,18 @@ class L10nZh extends L10n {
 
   @override
   String get timeTrade => '時間交易';
+
+  @override
+  String get editItem => '编辑物品';
+
+  @override
+  String get postItem2 => '发布物品';
+
+  @override
+  String get contactInfo => '联系方式';
+
+  @override
+  String get uploadImageRequired => '请至少上传一张物品图片';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5836,4 +5848,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get timeTrade => '時間交易';
+
+  @override
+  String get editItem => '編輯物品';
+
+  @override
+  String get postItem2 => '發布物品';
+
+  @override
+  String get contactInfo => '聯繫方式';
+
+  @override
+  String get uploadImageRequired => '請至少上傳一張物品圖片';
 }

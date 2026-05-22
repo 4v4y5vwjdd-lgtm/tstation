@@ -5663,6 +5663,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Time Trade'**
   String get timeTrade;
+
+  /// No description provided for @editItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Item'**
+  String get editItem;
+
+  /// No description provided for @postItem2.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Item'**
+  String get postItem2;
+
+  /// No description provided for @contactInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Info'**
+  String get contactInfo;
+
+  /// No description provided for @uploadImageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload at least one product image'**
+  String get uploadImageRequired;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
