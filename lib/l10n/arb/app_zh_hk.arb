@@ -461,10 +461,11 @@
   "cannotPublish": "無法發佈任務",
   "all2": "全",
   "popularTags": "熱門標籤",
+  "searchTabSpeed": "極速單",
   "instantCash": "極速變現",
-  "homeFeatureInstantCashSubtitle": "隨時隨地都能接的訂單",
+  "homeFeatureInstantCashSubtitle": "隨時隨地緊急變現單",
   "homeFeatureAceZoneTitle": "王牌專區",
-  "homeFeatureAceZoneSubtitle": "優質服務 · 優先專享",
+  "homeFeatureAceZoneSubtitle": "優質服務，信心保證",
   "instantCashDialogTitle": "極速變現訂單",
   "instantCashDialogDescription": "唔使見面，唔使預約，唔受時間地點束縛，隨時隨地做到嘅訂單，輕鬆變現。",
   "instantCashDialogInstruction": "如您是發佈這種類型的訂單，請揀選為極速變現訂單。",
@@ -1083,5 +1084,10 @@
   "membershipFee": "用戶年費",
   "membershipExpiredMessage": "閣下用戶年期已屆滿，須繳納續會年費方可繼續使用，請前往繳費。",
   "toRenewal": "去續期",
-  "friendlyReminder": "溫馨提示"
+  "friendlyReminder": "溫馨提示",
+  "idleMarketTabSearch": "搜尋物品",
+  "idleMarketRecentSearch": "最近搜索",
+  "idleMarketClearRecent": "清空",
+  "idleMarketDetailComingSoon": "物品詳情開發中",
+  "idleMarketSearchEmpty": "沒有找到相關閒置物品"
 }

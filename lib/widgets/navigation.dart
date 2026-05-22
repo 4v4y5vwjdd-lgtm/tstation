@@ -35,6 +35,7 @@ import '../utils/dialog.dart';
 import '../utils/misc.dart';
 
 import 'appbar.dart';
+import 'home_appbar_popup_menu.dart';
 import 'composes/dialog/notice_dialog.dart';
 import 'fixed_center_docked.dart';
 import 'simple_version_checker.dart';
@@ -154,12 +155,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       await Future.delayed(const Duration(milliseconds: 250));
 
       await _checkAppVersion();
-      if(!_user.isLoggedIn){
-        if(mounted){
-          showEntrySelectDialog(context);
-        }
-        return;
-      }
       if (_user.isLoggedIn) {
         await _user.updateUserStatus();
         if (_user.banned) {
@@ -200,274 +195,35 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     setState(() {
 
     });
-    final userAgreementTitle =  Global.settings['terms_conditions_title'].get(AppLocalization.currentLocale!)?? '';
-
-    final privacyTitle = Global.settings['privacy_policy_title'].get(AppLocalization.currentLocale!) ??'';
-
-
-    popupMenuItems = [
-      PopupMenuItem(
-        value: 1,
-        onTap: () {
-          if (_user.isLoggedIn) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const DealAppLayout(index: 4),
-              ),
-                  (route) => false,
-            );
-          } else {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const AuthenticationScreen(),
-              ),
-            );
-          }
-        },
-        child: Row(
-          children: [
-            Image.asset(
-              'assets/images/btn/user_inactive.png',
-              height: 15,
-              width: 15,
-            ),
-            const SizedBox(
-              width: 5,
-            ),
-            Text.rich(
-              TextSpan(
-                text: L10n.of(context)!.profile2,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      const PopupMenuDivider(
-        height: 5,
-      ),
-      PopupMenuItem(
-        value: 7,
-        onTap: () async {
-          setState(() {
-            Global.lastIndex = _currentIndex;
-            _currentIndex = 1;
-          });
-          Global.notificationCount = await DealNotification.count();
-          if (mounted) setState(() {});
-        },
-        child: Row(
-          children: [
-            Image.asset(
-              MaterialIconAssets.lightbulbInactive,
-              width: 15,
-              height: 15,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(
-              width: 5,
-            ),
-            Text.rich(
-              TextSpan(
-                text: L10n.of(context)!.playHow,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      const PopupMenuDivider(
-        height: 5,
-      ),
-      if (_user.isLoggedIn) ...[
-        PopupMenuItem(
-          value: 2,
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const SettingScreen(),
-              ),
-            );
-          },
-          child: Row(
-            children: [
-              Image.asset(
-                MaterialIconAssets.settingsMenu,
-                width: 15,
-                height: 15,
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(
-                width: 5,
-              ),
-              Text.rich(
-                TextSpan(
-                  text: L10n.of(context)!.setting,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
+    popupMenuItems = buildHomeAppbarPopupMenuItems(
+      context,
+      user: _user,
+      includePlayHow: true,
+      onPlayHowTap: () async {
+        setState(() {
+          Global.lastIndex = _currentIndex;
+          _currentIndex = 1;
+        });
+        Global.notificationCount = await DealNotification.count();
+        if (mounted) setState(() {});
+      },
+      onProfileWhenLoggedIn: () {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const DealAppLayout(index: 4),
           ),
-        ),
-        const PopupMenuDivider(
-          height: 5,
-        ),
-      ],
-      PopupMenuItem(
-        value: 3,
-        onTap: () {
-          languageSwitch(context);
-        },
-        child: Row(
-          children: [
-            Image.asset(
-              MaterialIconAssets.languageMenu,
-              width: 15,
-              height: 15,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(
-              width: 5,
-            ),
-            Text.rich(
-              TextSpan(
-                text: L10n.of(context)!.language,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      if (_user.isLoggedIn) ...[
-        const PopupMenuDivider(
-          height: 5,
-        ),
-        PopupMenuItem(
-          value: 4,
-          onTap: () async {
-            context.loaderOverlay.show();
-            await _user.logout().then((value) {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => const DealAppLayout(index: 0),
-                ),
-                    (route) => false,
-              );
-              context.loaderOverlay.hide();
-            });
-          },
-          child: Row(
-            children: [
-              Image.asset(
-                MaterialIconAssets.logoutMenu,
-                width: 15,
-                height: 15,
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(
-                width: 5,
-              ),
-              Text.rich(
-                TextSpan(
-                  text: L10n.of(context)!.logout,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
+              (route) => false,
+        );
+      },
+      onAfterLogout: () {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const DealAppLayout(index: 0),
           ),
-        ),
-      ],
-      // 用户协议和隐私政策
-      if (!_user.isLoggedIn) ...[
-        const PopupMenuDivider(
-          height: 5,
-        ),
-        PopupMenuItem(
-          value: 5,
-          onTap: () async {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => LegalDocumentPage(
-                    title: userAgreementTitle, remark: 'Terms and Conditions'),
-              ),
-            );
-          },
-          child: Row(
-            children: [
-              Icon(
-                Icons.info_outline,
-                color: AppColor.paragraph,
-                size: 15,
-              ),
-              const SizedBox(
-                width: 5,
-              ),
-              Text.rich(
-                TextSpan(
-                  text: userAgreementTitle,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-      if (!_user.isLoggedIn) ...[
-        const PopupMenuDivider(
-          height: 5,
-        ),
-        PopupMenuItem(
-          value: 6,
-          onTap: () async {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => LegalDocumentPage(
-                    title: privacyTitle, remark: 'Privacy Policy'),
-              ),
-            );
-          },
-          child: Row(
-            children: [
-              Icon(
-                Icons.info_outline,
-                color: AppColor.paragraph,
-                size: 15,
-              ),
-              const SizedBox(
-                width: 5,
-              ),
-              Text.rich(
-                TextSpan(
-                  text: privacyTitle,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ];
+              (route) => false,
+        );
+      },
+    );
     super.didChangeDependencies();
   }
 

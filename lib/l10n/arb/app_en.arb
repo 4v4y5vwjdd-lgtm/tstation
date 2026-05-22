@@ -460,6 +460,7 @@
   "cannotPublish": "Cannot Publish",
   "all2": "All of ",
   "popularTags": "Popular Tags",
+  "searchTabSpeed": "Speed",
   "instantCash": "Instant cash-out",
   "homeFeatureInstantCashSubtitle": "Quick tasks, fast response",
   "homeFeatureAceZoneTitle": "Ace zone",
@@ -1138,5 +1139,10 @@
   "membershipFee": "membership Fee",
   "membershipExpiredMessage": "membershipExpiredMessage",
   "toRenewal": "Renewal",
-  "friendlyReminder": "Friendly Reminder"
+  "friendlyReminder": "Friendly Reminder",
+  "idleMarketTabSearch": "Search items",
+  "idleMarketRecentSearch": "Recent searches",
+  "idleMarketClearRecent": "Clear",
+  "idleMarketDetailComingSoon": "Item details coming soon",
+  "idleMarketSearchEmpty": "No matching idle items found"
 }

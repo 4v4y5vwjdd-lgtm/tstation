@@ -2548,7 +2548,10 @@ void showNoInternetDialog({
   );
 }
 
-void languageSwitch(BuildContext context) {
+void languageSwitch(
+    BuildContext context, {
+      void Function(BuildContext context)? afterLocaleChanged,
+    }) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   Dialogs.materialDialog(
       context: context,
@@ -2626,12 +2629,16 @@ void languageSwitch(BuildContext context) {
                     });
                     lstorage.write(key: 'lang', value: lang.locale);
                     User.updateLocale(parseLocale(lang.locale));
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) => const DealAppLayout(index: 0),
-                      ),
-                          (route) => false,
-                    );
+                    if (afterLocaleChanged != null) {
+                      afterLocaleChanged(context);
+                    } else {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (context) => const DealAppLayout(index: 0),
+                        ),
+                            (route) => false,
+                      );
+                    }
                   },
                 ),
               );

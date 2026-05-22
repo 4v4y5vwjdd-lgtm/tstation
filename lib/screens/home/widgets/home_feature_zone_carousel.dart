@@ -6,6 +6,7 @@ import '../../../enums/sorting_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/optional.dart';
 import '../../../models/search_query.dart';
+import '../../../styles/color.dart';
 import '../../search/enums/sorting_option.dart';
 import '../../search/search_result_screen.dart';
 import '../../search/search_screen.dart' show SearchType;
@@ -32,7 +33,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SearchResultScreen(
-          type: SearchType.deal,
+          type: SearchType.speed,
           query: query,
         ),
       ),
@@ -61,7 +62,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
         subtitle: l10n.homeFeatureInstantCashSubtitle,
         icon: Symbols.bolt,
         gradient: const LinearGradient(
-          colors: [Color(0xFFFF9A3C), Color(0xFFFFC857)],
+          colors: [Color(0xFFFDAB5F), Color(0xFFFADC9E)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -72,7 +73,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
         subtitle: l10n.homeFeatureAceZoneSubtitle,
         icon: Symbols.crown,
         gradient: const LinearGradient(
-          colors: [Color(0xFFFD4459), Color(0xFFFDC9B1)],
+          colors: [Color(0xFFFF6779), Color(0xFFF8D1BF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -141,22 +142,22 @@ class _FeatureZoneCard extends StatelessWidget {
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(data.icon, color: Colors.white, size: 26),
-                    const SizedBox(width: 8),
+                    Icon(data.icon, color: AppColor.title, size: 26),
+                    const SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         data.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
+                        style:  TextStyle(
+                          color: AppColor.title,
+                          fontSize: 17,
                           fontWeight: FontWeight.w700,
                           height: 1.2,
                         ),
@@ -164,20 +165,24 @@ class _FeatureZoneCard extends StatelessWidget {
                     ),
                     Icon(
                       Icons.chevron_right,
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: AppColor.title,
                       size: 18,
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  data.subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.92),
-                    fontSize: 12,
-                    height: 1.3,
+                const SizedBox(height: 2),
+                Padding(
+                  padding: const EdgeInsets.only(left: 0),
+                  child: Text(
+                    data.subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColor.title,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      height: 1.3,
+                    ),
                   ),
                 ),
               ],

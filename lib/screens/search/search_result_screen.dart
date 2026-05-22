@@ -85,6 +85,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     SearchType.service,
     SearchType.deal,
     SearchType.mystery,
+    SearchType.speed,
     SearchType.user,
   ];
 
@@ -118,6 +119,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   bool _filtersExpanded = false;
   /// 展开筛选时记下查询签名，收起时仅在有改动才重新请求。
   String? _filterQuerySignatureAtOpen;
+  bool _filterTabChangedWhileOpen = false;
   final GlobalKey<SearchFilterPanelState> _filterPanelKey =
   GlobalKey<SearchFilterPanelState>();
 
@@ -153,17 +155,23 @@ class _SearchResultScreenState extends State<SearchResultScreen>
 
   void _openFilters() {
     _filterQuerySignatureAtOpen = _searchQuerySignature(_query);
+    _filterTabChangedWhileOpen = false;
     setState(() => _filtersExpanded = true);
   }
 
   /// 收起筛选：未改条件则不重新加载列表。
   void _collapseFilters() {
+    _filterPanelKey.currentState?.commitToParent();
     final signatureAtOpen = _filterQuerySignatureAtOpen;
     final changed = signatureAtOpen != null &&
         _searchQuerySignature(_query) != signatureAtOpen;
-    setState(() => _filtersExpanded = false);
-    _filterQuerySignatureAtOpen = null;
-    if (changed) {
+    final tabChanged = _filterTabChangedWhileOpen;
+    setState(() {
+      _filtersExpanded = false;
+      _filterQuerySignatureAtOpen = null;
+      _filterTabChangedWhileOpen = false;
+    });
+    if (changed || tabChanged) {
       _refreshResults();
     }
   }
@@ -188,7 +196,11 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   void _clearDistanceSortIfUnsupported(SearchType type) {
-    if (type == SearchType.deal || type == SearchType.all) return;
+    if (type == SearchType.deal ||
+        type == SearchType.all ||
+        type == SearchType.speed) {
+      return;
+    }
     if (_query.sortingOptions?[SortingOption.distance] == SortingOrder.none) {
       return;
     }
@@ -212,8 +224,16 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   void _applyTabSpecificQuery(SearchType type) {
+    final prev = _currentType;
     if (type == SearchType.user) {
       _query = _freshQueryForUserTab();
+      return;
+    }
+    if (type == SearchType.speed) {
+      _query = _query.copyWith(
+        speedOnly: Optional(true),
+        promoteOnly: Optional(false),
+      );
       return;
     }
     if (type == SearchType.service || type == SearchType.mystery) {
@@ -221,15 +241,20 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         speedOnly: Optional(false),
         promoteOnly: Optional(false),
       );
+      return;
+    }
+    if ((type == SearchType.deal || type == SearchType.all) &&
+        prev == SearchType.speed) {
+      _query = _query.copyWith(speedOnly: Optional(false));
     }
   }
 
-  /// 买时间/盲盒搜索不支持距离排序与任务单坐标参数。
   void _stripDealOnlySearchParams(Map<String, String?> query) {
     query.remove('sort_distance');
     query.remove('pos_lat');
     query.remove('pos_lng');
     query.remove('radius');
+    query.remove('speed');
   }
 
   bool _applySearchResults({
@@ -266,6 +291,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
 
   void _selectCategoryTab(SearchType type, {bool fromSwipe = false}) {
     if (type == _currentType && !_filtersExpanded) return;
+    final tabChangedWhileFilterOpen =
+        _filtersExpanded && type != _currentType;
     final pageIndex = _categoryPageTypes.indexOf(type);
     if (!fromSwipe && pageIndex >= 0 && _tabs.index != pageIndex) {
       _tabs.animateTo(pageIndex);
@@ -275,12 +302,17 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     _searchEpoch++;
     setState(() {
       _filtersExpanded = type == SearchType.user ? false : _filtersExpanded;
-      _filterQuerySignatureAtOpen = null;
+      if (tabChangedWhileFilterOpen) {
+        _filterTabChangedWhileOpen = true;
+      }
       _currentType = type;
       _orders.clear();
       _searchUsers.clear();
       _page = 1;
     });
+    if (_filtersExpanded) {
+      _filterPanelKey.currentState?.onSearchTypeChanged(type);
+    }
     if (pageIndex >= 0) {
       _scrollCategoryTabIntoView(pageIndex);
     }
@@ -314,13 +346,14 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   final List<GlobalKey> _categoryTabKeys =
-  List<GlobalKey>.generate(5, (_) => GlobalKey());
+  List<GlobalKey>.generate(6, (_) => GlobalKey());
 
   void _onAllTabTap() {
-    if (_currentType != SearchType.all) {
-      _selectCategoryTab(SearchType.all);
-      return;
-    }
+    _selectCategoryTab(SearchType.all);
+  }
+
+  void _onFilterTap() {
+    if (_currentType == SearchType.user) return;
     if (_filtersExpanded) {
       _collapseFilters();
     } else {
@@ -359,32 +392,6 @@ class _SearchResultScreenState extends State<SearchResultScreen>
 
     List<Widget> typeButtons() {
       switch (_currentType) {
-        case SearchType.deal:
-          return [
-            FilledButton(
-              style: btnStyle,
-              onPressed: () => _switchSearchType(SearchType.service),
-              child: Text(l10n.buyTime2, style: labelStyle),
-            ),
-            FilledButton(
-              style: btnStyle,
-              onPressed: () => _switchSearchType(SearchType.mystery),
-              child: Text(l10n.playMystery, style: labelStyle),
-            ),
-          ];
-        case SearchType.service:
-          return [
-            FilledButton(
-              style: btnStyle,
-              onPressed: () => _switchSearchType(SearchType.deal),
-              child: Text(l10n.searchTypeAcceptTime, style: labelStyle),
-            ),
-            FilledButton(
-              style: btnStyle,
-              onPressed: () => _switchSearchType(SearchType.mystery),
-              child: Text(l10n.playMystery, style: labelStyle),
-            ),
-          ];
         case SearchType.mystery:
           return [
             FilledButton(
@@ -396,6 +403,29 @@ class _SearchResultScreenState extends State<SearchResultScreen>
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.service),
               child: Text(l10n.buyTime2, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.speed),
+              child: Text(l10n.searchTabSpeed, style: labelStyle),
+            ),
+          ];
+        case SearchType.speed:
+          return [
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.deal),
+              child: Text(l10n.searchTypeAcceptTime, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.service),
+              child: Text(l10n.buyTime2, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.mystery),
+              child: Text(l10n.playMystery, style: labelStyle),
             ),
           ];
         case SearchType.all:
@@ -414,6 +444,47 @@ class _SearchResultScreenState extends State<SearchResultScreen>
               style: btnStyle,
               onPressed: () => _switchSearchType(SearchType.mystery),
               child: Text(l10n.playMystery, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.speed),
+              child: Text(l10n.searchTabSpeed, style: labelStyle),
+            ),
+          ];
+        case SearchType.deal:
+          return [
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.service),
+              child: Text(l10n.buyTime2, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.mystery),
+              child: Text(l10n.playMystery, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.speed),
+              child: Text(l10n.searchTabSpeed, style: labelStyle),
+            ),
+          ];
+        case SearchType.service:
+          return [
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.deal),
+              child: Text(l10n.searchTypeAcceptTime, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.mystery),
+              child: Text(l10n.playMystery, style: labelStyle),
+            ),
+            FilledButton(
+              style: btnStyle,
+              onPressed: () => _switchSearchType(SearchType.speed),
+              child: Text(l10n.searchTabSpeed, style: labelStyle),
             ),
           ];
         case SearchType.user:
@@ -459,14 +530,16 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     if (_query.publisherTitleId != null) count += 1;
     if (_query.publisherAgeRange != null) count += 1;
     if (_query.dealCategoryId != null) count += 1;
-    if (_query.speedOnly) count += 1;
+    if (_query.speedOnly && _currentType != SearchType.speed) count += 1;
     if (_query.promoteOnly) count += 1;
     return count;
   }
 
   /// 当前结果为任务订单且至少有一个订单有地址时，才显示「用地圖顯示」按钮
   List<Order> get _ordersWithAddress {
-    if (_currentType != SearchType.deal) return [];
+    if (_currentType != SearchType.deal && _currentType != SearchType.speed) {
+      return [];
+    }
     return _orders
         .whereType<Order>()
         .where((o) =>
@@ -475,13 +548,17 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   }
 
   bool get _showMapButton =>
-      (_currentType == SearchType.deal || _currentType == SearchType.all) &&
+      (_currentType == SearchType.deal ||
+          _currentType == SearchType.all ||
+          _currentType == SearchType.speed) &&
           (_ordersWithAddress.isNotEmpty ||
               _hasOrdersWithAddressInFullResult == true);
 
   /// 用當前搜尋條件拉取所有分頁，篩出帶地址的任務訂單，供地圖顯示
   Future<List<Order>> _fetchAllOrdersForMap() async {
-    if (_currentType != SearchType.deal && _currentType != SearchType.all) {
+    if (_currentType != SearchType.deal &&
+        _currentType != SearchType.all &&
+        _currentType != SearchType.speed) {
       return [];
     }
     Map<String, String?> query;
@@ -618,7 +695,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       GetIt.instance.get<Logger>().d(_query.toQuery().toString());
       final query = await _buildSearchQueryMap(
         applyDealDistanceSort: searchType == SearchType.deal ||
-            searchType == SearchType.all,
+            searchType == SearchType.all ||
+            searchType == SearchType.speed,
       );
       if (epoch != _searchEpoch || searchType != _currentType) return;
       final paging = {
@@ -643,10 +721,13 @@ class _SearchResultScreenState extends State<SearchResultScreen>
             _hasOrdersWithAddressInFullResult = allResponse.hasOrdersWithAddress;
           }
         }
-      } else if (searchType == SearchType.deal) {
-        response = await Order.search(
-          query: Map<String, String?>.from(query)..addAll(paging),
-        );
+      } else if (searchType == SearchType.deal ||
+          searchType == SearchType.speed) {
+        final dealQuery = Map<String, String?>.from(query)..addAll(paging);
+        if (searchType == SearchType.speed) {
+          dealQuery['speed'] = '1';
+        }
+        response = await Order.search(query: dealQuery);
         if (epoch != _searchEpoch || searchType != _currentType) return;
         if (response != null) {
           _applySearchResults(
@@ -955,8 +1036,6 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     required String label,
     required bool selected,
     VoidCallback? onTap,
-    bool showFilterIcon = false,
-    bool filterIconActive = false,
     Key? tabKey,
   }) {
     return GestureDetector(
@@ -964,32 +1043,26 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(10, _categoryTabTextTop, 10, 10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
+            SizedBox(
+              height: _categoryTabTextLineHeight,
+              child: Center(
+                child: Text(
                   label,
                   style: TextStyle(
                     fontSize: 15,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                    color: selected ? AppColor.secondary : AppColor.paragraph,
+                    height: 1.2,
+                    fontWeight:
+                    selected ? FontWeight.w600 : FontWeight.normal,
+                    color:
+                    selected ? AppColor.secondary : AppColor.paragraph,
                   ),
                 ),
-                if (showFilterIcon) ...[
-                  const SizedBox(width: 2),
-                  Icon(
-                    Icons.tune,
-                    size: 16,
-                    color: filterIconActive
-                        ? AppColor.secondary
-                        : (selected ? AppColor.secondary : AppColor.paragraph),
-                  ),
-                ],
-              ],
+              ),
             ),
             const SizedBox(height: 6),
             Container(
@@ -1006,16 +1079,39 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     );
   }
 
+  static const double _categoryTabTextTop = 10;
+  static const double _categoryTabTextLineHeight = 18;
+
+  Widget _buildFilterAction() {
+    final hasFilters = _filterCount() > 0;
+    return Material(
+      color: Colors.white,
+      child: InkWell(
+        onTap: _onFilterTap,
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, _categoryTabTextTop, 6, 0),
+          child: SizedBox(
+            height: _categoryTabTextLineHeight,
+            child: Icon(
+              Icons.tune,
+              size: 20,
+              color: hasFilters ? AppColor.secondary : AppColor.paragraph,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCategoryTabs() {
     final l10n = L10n.of(context)!;
-    final filterCount = _filterCount();
+    final showFilter = _currentType != SearchType.user;
     final tabs = <Widget>[
       _categoryTab(
         tabKey: _categoryTabKeys[0],
         label: l10n.all,
         selected: _currentType == SearchType.all,
-        showFilterIcon: _currentType != SearchType.user,
-        filterIconActive: filterCount > 0,
         onTap: _onAllTabTap,
       ),
       _categoryTab(
@@ -1038,6 +1134,12 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       ),
       _categoryTab(
         tabKey: _categoryTabKeys[4],
+        label: l10n.searchTabSpeed,
+        selected: _currentType == SearchType.speed,
+        onTap: () => _selectCategoryTab(SearchType.speed),
+      ),
+      _categoryTab(
+        tabKey: _categoryTabKeys[5],
         label: l10n.searchUser,
         selected: _currentType == SearchType.user,
         onTap: () => _selectCategoryTab(SearchType.user),
@@ -1046,10 +1148,21 @@ class _SearchResultScreenState extends State<SearchResultScreen>
 
     return Container(
       color: Colors.white,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Row(children: tabs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (showFilter) _buildFilterAction(),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(right: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: tabs,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1366,7 +1479,9 @@ class _SearchResultScreenState extends State<SearchResultScreen>
                             searchType: _currentType,
                             initialTags: _query.tags,
                             initialAddress: _filterAddressFromQuery(),
-                            onQueryChanged: (q) => _query = q,
+                            onQueryChanged: (q) {
+                              setState(() => _query = q);
+                            },
                             onCollapse: _collapseFilters,
                           ),
                         ),

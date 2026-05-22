@@ -722,6 +722,7 @@ class _MysteryOrderScreenState extends State<MysteryOrderScreen> {
         else
           ZoneCategoryPickerButton(
             label: _zoneCategoryButtonLabel(l10n),
+            hasZoneSelected: _selectedCategoryId != null,
             onTap: _openZoneCategoryPicker,
           ),
       ],
