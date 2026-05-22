@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
@@ -8,6 +9,7 @@ import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../widgets/composes/expand_info_text.dart';
 import '../../authentication/authentication_screen.dart';
+import '../widget/product_screen.dart';
 import 'user_provider.dart';
 
 class UserInfoCard extends StatelessWidget{
@@ -128,10 +130,36 @@ class UserInfoCard extends StatelessWidget{
               _buildStatItem(provider.offShelfCount.toString(), '已下架'),
             ],
           ),
+          Container(
+            margin:
+            const EdgeInsets.symmetric(horizontal: 16),
+            width: double.infinity,
+            height: 54,
+            child: ElevatedButton.icon(
+              onPressed: ()=> onPost(context),
+              icon: const Icon(Icons.add),
+              label:  Text(
+                '物品发布',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AppColor.secondary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+
 
   Widget _buildStatItem(String value, String label) {
     return Column(
@@ -153,6 +181,9 @@ class UserInfoCard extends StatelessWidget{
         ),
       ],
     );
+  }
+  void onPost(BuildContext context){
+    pushScreen(context, ProductScreen());
   }
 
 }
