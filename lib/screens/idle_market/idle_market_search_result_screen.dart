@@ -8,7 +8,7 @@ import '../../services/local_storage.dart';
 import '../../styles/color.dart';
 import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
-import 'apis/idle_product_api.dart';
+import '../../utils/product_repository.dart';
 import 'idle_market_product_detail_screen.dart';
 import 'idle_market_search_history.dart';
 import 'widgets/idle_item_grid_view.dart';
@@ -116,7 +116,7 @@ class _IdleMarketSearchResultScreenState
             Expanded(
               child: IdleItemGridView(
                 key: ValueKey('$_keyword-$_listView'),
-                fetchPage: (page) => IdleProductApi.search(
+                fetchPage: (page) => ProductRepository.search(
                   page: page,
                   keywords: _keyword,
                 ),

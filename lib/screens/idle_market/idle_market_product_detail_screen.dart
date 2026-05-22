@@ -6,7 +6,7 @@ import '../../styles/color.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
 import '../../widgets/composes/zoomable_preview_image.dart';
-import 'apis/idle_product_api.dart';
+import '../../utils/product_repository.dart';
 
 /// 闲置物品详情。
 class IdleMarketProductDetailScreen extends StatefulWidget {
@@ -36,7 +36,7 @@ class _IdleMarketProductDetailScreenState
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final detail = await IdleProductApi.fetchDetail(widget.productId);
+    final detail = await ProductRepository.fetchDetail(widget.productId);
     if (!mounted) return;
     setState(() {
       _detail = detail;

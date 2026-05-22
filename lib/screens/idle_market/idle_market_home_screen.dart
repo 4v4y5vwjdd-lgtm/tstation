@@ -14,7 +14,7 @@ import 'idle_market_product_detail_screen.dart';
 import 'idle_market_search_history.dart';
 import 'idle_market_search_result_screen.dart';
 import 'idle_market_search_screen.dart';
-import 'apis/idle_product_api.dart';
+import '../../utils/product_repository.dart';
 import 'widgets/idle_item_grid_view.dart';
 import 'widgets/idle_market_home_search_box.dart';
 
@@ -111,7 +111,7 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         behavior: HitTestBehavior.translucent,
         child: IdleItemGridView(
-          fetchPage: (page) => IdleProductApi.listFeed(page: page),
+          fetchPage: (page) => ProductRepository.listFeed(page: page),
           onItemTap: (item) {
             if (item.id <= 0) return;
             Navigator.of(context).push(

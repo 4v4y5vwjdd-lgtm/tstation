@@ -6,7 +6,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/paginated_data.dart';
 import '../../../styles/color.dart';
 import '../../../utils/package.dart';
-import '../apis/idle_product_api.dart';
+import '../../../utils/product_repository.dart';
 import 'idle_item_card.dart';
 import 'idle_item_list_tile.dart';
 
