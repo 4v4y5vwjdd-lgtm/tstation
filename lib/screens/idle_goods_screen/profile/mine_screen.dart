@@ -63,7 +63,39 @@ class _MineScreenState extends State<MineScreen>
               return [
                 // 🚀 第一部分：分离出去的顶部用户基础信息与计数面板
                  SliverToBoxAdapter(
-                  child: UserInfoCard(),
+                  child: Column(
+                    children: [
+                      UserInfoCard(),
+                      SizedBox(height: 10),
+                      Container(
+                        margin:
+                        const EdgeInsets.symmetric(horizontal: 16),
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton.icon(
+                          onPressed: ()=> onPost(context),
+                          icon: const Icon(Icons.add),
+                          label:  Text(
+                            '物品发布',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            backgroundColor: AppColor.secondary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                    ],
+                  )
+
                 ),
 
                 // 🚀 第二部分：分离出去的 TabBar 控制夹片
@@ -104,7 +136,7 @@ class _MineScreenState extends State<MineScreen>
     );
   }
 
-  void onPost(){
+  void onPost(BuildContext context){
     pushScreen(context, ProductScreen());
   }
 }
