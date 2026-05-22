@@ -114,46 +114,27 @@ class MineProvider with ChangeNotifier {
   }
 
   /// 🔧 业务操作：改变状态（下架/重新上架）
-  Future<void> updateProductStatus(ProductModel product, ProductStatus newStatus) async {
+  Future<bool> updateProductStatus(ProductModel product, ProductStatus newStatus) async {
     try {
-      // await api.post('/product/status', data: {'id': product.id, 'status': newStatus.index});
+      final updated = await ProductRepository.updateStatus(
+        productId: product.id,
+        status: newStatus.index,
+      );
+      if (updated == null) return false;
 
-      // 1. 从当前 Tab 的数据源里移除该项
       _tabStates[product.status]!.items.removeWhere((item) => item.id == product.id);
 
-      // 2. 动态更新顶部的数量统计
-      _updateLocalCount(product.status, -1);
-      _updateLocalCount(newStatus, 1);
-
-      // 3. 如果目标 Tab 已经加载过数据了，可以把修改后的项塞进目标列表的头部，免去重新请求
       if (_tabStates[newStatus]!.isFirstLoaded) {
-        _tabStates[newStatus]!.items.insert(0, product.copyWith(status: newStatus));
+        _tabStates[newStatus]!.items.insert(0, updated);
       }
 
       notifyListeners();
+      Future.microtask(loadCounts);
+      return true;
     } catch (e) {
       debugPrint('修改状态失败: $e');
+      return false;
     }
   }
 
-  /// 🔧 业务操作：物理删除
-  Future<void> deleteProduct(ProductModel product) async {
-    try {
-      // await api.delete('/product/${product.id}');
-      _tabStates[product.status]!.items.removeWhere((item) => item.id == product.id);
-      _updateLocalCount(product.status, -1);
-      notifyListeners();
-    } catch (e) {
-      debugPrint('删除失败: $e');
-    }
-  }
-
-  void _updateLocalCount(ProductStatus status, int offset) {
-    if (status == ProductStatus.selling) _sellingCount += offset;
-    if (status == ProductStatus.sold) _soldCount += offset;
-    if (status == ProductStatus.off) _offShelfCount += offset;
-    if (_sellingCount < 0) _sellingCount = 0;
-    if (_soldCount < 0) _soldCount = 0;
-    if (_offShelfCount < 0) _offShelfCount = 0;
-  }
 }

@@ -7,7 +7,9 @@ import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/misc.dart';
 import '../../../widgets/custom_deal_button.dart';
+import '../../idle_market/idle_market_product_detail_screen.dart';
 import '../widget/product_screen.dart';
+import 'mine_product_owner_action_bar.dart';
 import 'user_provider.dart';
 
 class ProductListTunnel extends StatefulWidget {
@@ -99,6 +101,21 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
   }
 
   // 单项物品卡片样式保持不变 (仅取值转为 product 对象强类型)
+  void _openDetail(BuildContext context, ProductModel product) {
+    final mineProvider = context.read<MineProvider>();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider.value(
+          value: mineProvider,
+          child: IdleMarketProductDetailScreen(
+            productId: product.id,
+            ownerActionBar: MineProductOwnerActionBar.maybeFor(product),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildProductItem(BuildContext context, ProductModel product, ProductStatus currentStatus) {
     final provider = context.read<MineProvider>();
     String imageUrl = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9';
@@ -117,10 +134,23 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Image.network(imageUrl, width: 95, height: 95, fit: BoxFit.cover,
-                errorBuilder: (c, e, s) => Container(color: Colors.grey.shade300, width: 95, height: 95, child: const Icon(Icons.image_not_supported))),
+          GestureDetector(
+            onTap: () => _openDetail(context, product),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.network(
+                imageUrl,
+                width: 95,
+                height: 95,
+                fit: BoxFit.cover,
+                errorBuilder: (c, e, s) => Container(
+                  color: Colors.grey.shade300,
+                  width: 95,
+                  height: 95,
+                  child: const Icon(Icons.image_not_supported),
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -129,27 +159,76 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(product.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  GestureDetector(
+                    onTap: () => _openDetail(context, product),
+                    behavior: HitTestBehavior.opaque,
+                    child: Text(
+                      product.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                   const Spacer(),
-                  Text(formatPrice2(price: product.price), style: TextStyle(fontSize: 20, color: AppColor.secondary, fontWeight: FontWeight.bold)),
+                  GestureDetector(
+                    onTap: () => _openDetail(context, product),
+                    behavior: HitTestBehavior.opaque,
+                    child: Text(
+                      formatPrice2(price: product.price),
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: AppColor.secondary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      Text(DateFormat('MM-dd HH:mm').format(product.createdAt), style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+                      GestureDetector(
+                        onTap: () => _openDetail(context, product),
+                        behavior: HitTestBehavior.opaque,
+                        child: Text(
+                          DateFormat('MM-dd HH:mm').format(product.createdAt),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade500,
+                          ),
+                        ),
+                      ),
                       const Spacer(),
                       if (currentStatus == ProductStatus.selling) ...[
-                        CustomDealButton(onPressed: () => provider.updateProductStatus(product, ProductStatus.off), color: AppColor.secondary, text: '下架'),
+                        CustomDealButton(
+                          onPressed: () => provider.updateProductStatus(
+                            product,
+                            ProductStatus.off,
+                          ),
+                          color: AppColor.secondary,
+                          text: '下架',
+                        ),
                         const SizedBox(width: 8),
-                        CustomDealButton(onPressed: () => pushScreen(context, ProductScreen(product: product)), color: AppColor.primary, text: '编辑'),
-                      ] else if (currentStatus == ProductStatus.sold) ...[
-                        CustomDealButton(onPressed: () => provider.deleteProduct(product), color: Colors.grey.shade500, text: '删除记录'),
-                      ] else if (currentStatus == ProductStatus.off) ...[
-                        CustomDealButton(onPressed: () => provider.deleteProduct(product), color: AppColor.secondary, text: '彻底删除'),
-                        const SizedBox(width: 8),
-                        CustomDealButton(onPressed: () => provider.updateProductStatus(product, ProductStatus.selling), color: AppColor.url, text: '重新上架'),
-                      ],
+                        CustomDealButton(
+                          onPressed: () => pushScreen(
+                            context,
+                            ProductScreen(product: product),
+                          ),
+                          color: AppColor.primary,
+                          text: '编辑',
+                        ),
+                      ] else if (currentStatus == ProductStatus.off)
+                        CustomDealButton(
+                          onPressed: () => provider.updateProductStatus(
+                            product,
+                            ProductStatus.selling,
+                          ),
+                          color: AppColor.url,
+                          text: '重新上架',
+                        ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),

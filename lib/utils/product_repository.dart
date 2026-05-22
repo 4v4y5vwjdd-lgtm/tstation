@@ -143,6 +143,26 @@ class ProductRepository {
     return null;
   }
 
+  /// 变更我的物品状态：0 发布中，1 已售出，2 已下架。
+  static Future<ProductModel?> updateStatus({
+    required int productId,
+    required int status,
+  }) async {
+    final res = await Api().post(
+      path: '$_feedPath/$productId/status',
+      payload: {'status': status},
+    );
+    if (res?.success ?? false) {
+      final product = res!.data!['product'];
+      if (product is Map) {
+        return ProductModel.fromJson(Map<String, dynamic>.from(product));
+      }
+      return null;
+    }
+    AppToast.alert(res?.message ?? '');
+    return null;
+  }
+
   /// 我的物品列表
   static Future<PaginatedData<List<ProductModel>>?> fetchMine({
     required int status,

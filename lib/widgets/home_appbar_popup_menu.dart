@@ -16,8 +16,10 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
     BuildContext context, {
       required User user,
       bool includePlayHow = true,
+      bool includeSettings = true,
       VoidCallback? onPlayHowTap,
       VoidCallback? onOpenSettings,
+      VoidCallback? onProfileWhenLoggedOut,
       required VoidCallback onProfileWhenLoggedIn,
       required VoidCallback onAfterLogout,
       void Function(BuildContext context)? onAfterLanguageSwitch,
@@ -36,6 +38,8 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
       onTap: () {
         if (user.isLoggedIn) {
           onProfileWhenLoggedIn();
+        } else if (onProfileWhenLoggedOut != null) {
+          onProfileWhenLoggedOut();
         } else {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -92,7 +96,7 @@ List<PopupMenuEntry<dynamic>> buildHomeAppbarPopupMenuItems(
       ),
       const PopupMenuDivider(height: 5),
     ],
-    if (user.isLoggedIn) ...[
+    if (includeSettings && user.isLoggedIn) ...[
       PopupMenuItem(
         value: 2,
         onTap: () {

@@ -9,11 +9,12 @@ import '../../services/local_storage.dart';
 import '../../utils/toast.dart';
 import '../../widgets/home_appbar_popup_menu.dart';
 import '../../widgets/home_appbar_search.dart';
-import '../../widgets/navigation.dart';
+import '../../enums/user_member_status.dart';
+import '../idle_goods_screen/auth/idle_goods_auth_screen.dart';
+import '../idle_goods_screen/idle_goods_main_screen.dart';
 import 'idle_market_product_detail_screen.dart';
 import 'idle_market_search_history.dart';
 import 'idle_market_search_result_screen.dart';
-import 'idle_market_search_screen.dart';
 import '../../utils/product_repository.dart';
 import 'widgets/idle_item_grid_view.dart';
 import 'widgets/idle_market_home_search_box.dart';
@@ -38,25 +39,27 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
       context,
       user: _user,
       includePlayHow: false,
-      onOpenSettings: () {
+      includeSettings: false,
+      onProfileWhenLoggedOut: () {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => const IdleMarketSearchScreen(), // 搜寻物品 Tab 页
+            builder: (context) => const IdleGoodsAuthScreen(),
           ),
         );
       },
       onProfileWhenLoggedIn: () {
-        Navigator.of(context).pushAndRemoveUntil(
+        Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => const DealAppLayout(index: 4),//我的页面入口
+            builder: (context) => const IdleGoodsMainScreen(
+              initTab: MainTab.profile,
+            ),
           ),
-              (route) => false,
         );
       },
       onAfterLogout: () {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => const IdleMarketHomeScreen(),
+            builder: (context) => const IdleGoodsMainScreen(),
           ),
               (route) => false,
         );
@@ -64,7 +67,7 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
       onAfterLanguageSwitch: (ctx) {
         Navigator.of(ctx).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => const IdleMarketHomeScreen(),
+            builder: (context) => const IdleGoodsMainScreen(),
           ),
               (route) => false,
         );
