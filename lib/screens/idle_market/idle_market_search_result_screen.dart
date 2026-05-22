@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../l10n/l10n.dart';
@@ -8,6 +9,7 @@ import '../../styles/color.dart';
 import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
 import 'apis/idle_product_api.dart';
+import 'idle_market_product_detail_screen.dart';
 import 'idle_market_search_history.dart';
 import 'widgets/idle_item_grid_view.dart';
 
@@ -36,6 +38,9 @@ class _IdleMarketSearchResultScreenState
     super.initState();
     _keyword = widget.keyword.trim();
     _keywordController = TextEditingController(text: widget.keyword);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.loaderOverlay.hide();
+    });
   }
 
   @override
@@ -117,7 +122,16 @@ class _IdleMarketSearchResultScreenState
                 ),
                 listView: _listView,
                 emptyMessage: l10n.idleMarketSearchEmpty,
-                onItemTap: (_) => AppToast.info(l10n.idleMarketDetailComingSoon),
+                onItemTap: (item) {
+                  if (item.id <= 0) return;
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => IdleMarketProductDetailScreen(
+                        productId: item.id,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

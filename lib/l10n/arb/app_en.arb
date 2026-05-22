@@ -1144,5 +1144,10 @@
   "idleMarketRecentSearch": "Recent searches",
   "idleMarketClearRecent": "Clear",
   "idleMarketDetailComingSoon": "Item details coming soon",
-  "idleMarketSearchEmpty": "No matching idle items found"
+  "idleMarketSearchEmpty": "No matching idle items found",
+  "idleMarketItemDetail": "Item details",
+  "idleMarketDescription": "Description",
+  "idleMarketContact": "Contact",
+  "idleMarketNoDescription": "No description",
+  "idleMarketNoContact": "No contact information"
 }

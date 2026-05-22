@@ -2895,4 +2895,19 @@ class L10nEn extends L10n {
 
   @override
   String get idleMarketSearchEmpty => 'No matching idle items found';
+
+  @override
+  String get idleMarketItemDetail => 'Item details';
+
+  @override
+  String get idleMarketDescription => 'Description';
+
+  @override
+  String get idleMarketContact => 'Contact';
+
+  @override
+  String get idleMarketNoDescription => 'No description';
+
+  @override
+  String get idleMarketNoContact => 'No contact information';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../config/definition.dart';
 import '../../l10n/l10n.dart';
@@ -9,6 +10,7 @@ import '../../utils/toast.dart';
 import '../../widgets/home_appbar_popup_menu.dart';
 import '../../widgets/home_appbar_search.dart';
 import '../../widgets/navigation.dart';
+import 'idle_market_product_detail_screen.dart';
 import 'idle_market_search_history.dart';
 import 'idle_market_search_result_screen.dart';
 import 'idle_market_search_screen.dart';
@@ -85,18 +87,31 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
             q,
           );
           if (!context.mounted) return;
+          context.loaderOverlay.hide();
           Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => IdleMarketSearchResultScreen(
+            PageRouteBuilder<void>(
+              opaque: true,
+              pageBuilder: (context, _, __) => IdleMarketSearchResultScreen(
                 keyword: q,
               ),
+              transitionsBuilder: (_, animation, __, child) =>
+                  FadeTransition(opacity: animation, child: child),
             ),
           );
         },
       ),
       body: IdleItemGridView(
         fetchPage: (page) => IdleProductApi.listFeed(page: page),
-        onItemTap: (_) => AppToast.info(l10n.idleMarketDetailComingSoon),
+        onItemTap: (item) {
+          if (item.id <= 0) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => IdleMarketProductDetailScreen(
+                productId: item.id,
+              ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -1089,5 +1089,10 @@
   "idleMarketRecentSearch": "最近搜索",
   "idleMarketClearRecent": "清空",
   "idleMarketDetailComingSoon": "物品详情开发中",
-  "idleMarketSearchEmpty": "没有找到相关闲置物品"
+  "idleMarketSearchEmpty": "没有找到相关闲置物品",
+  "idleMarketItemDetail": "物品详情",
+  "idleMarketDescription": "详细描述",
+  "idleMarketContact": "联系方式",
+  "idleMarketNoDescription": "暂无描述",
+  "idleMarketNoContact": "暂无联系方式"
 }

@@ -4,11 +4,22 @@ import '../../../utils/toast.dart';
 
 /// 闲置物品列表行（首页 / 搜索列表共用）。
 typedef IdleMarketItem = ({
-  int id,
-  String title,
-  num price,
-  List<String> imageUrls,
-  DateTime publishedAt,
+int id,
+String title,
+num price,
+List<String> imageUrls,
+DateTime publishedAt,
+});
+
+/// 闲置物品详情。
+typedef IdleMarketProductDetail = ({
+int id,
+String title,
+num price,
+String description,
+String contact,
+List<String> imageUrls,
+DateTime publishedAt,
 });
 
 List<String> _parseIdleMarketImageUrls(dynamic raw) {
@@ -38,11 +49,24 @@ IdleMarketItem idleMarketItemFromJson(Map<String, dynamic> json) {
   final images = _parseIdleMarketImageUrls(json['image_urls'] ?? json['images']);
 
   return (
-    id: (json['id'] as num?)?.toInt() ?? 0,
-    title: json['title']?.toString() ?? '',
-    price: price,
-    imageUrls: images,
-    publishedAt: publishedAt,
+  id: (json['id'] as num?)?.toInt() ?? 0,
+  title: json['title']?.toString() ?? '',
+  price: price,
+  imageUrls: images,
+  publishedAt: publishedAt,
+  );
+}
+
+IdleMarketProductDetail idleMarketDetailFromJson(Map<String, dynamic> json) {
+  final item = idleMarketItemFromJson(json);
+  return (
+  id: item.id,
+  title: item.title,
+  price: item.price,
+  description: json['description']?.toString() ?? '',
+  contact: json['contact']?.toString() ?? '',
+  imageUrls: item.imageUrls,
+  publishedAt: item.publishedAt,
   );
 }
 
@@ -61,6 +85,20 @@ class IdleProductApi {
       page: page,
       limit: limit,
     );
+  }
+
+  /// 物品详情。
+  static Future<IdleMarketProductDetail?> fetchDetail(int id) async {
+    final res = await Api().get(path: '$_feedPath/$id');
+    if (res?.success ?? false) {
+      final product = res!.data!['product'];
+      if (product is Map) {
+        return idleMarketDetailFromJson(Map<String, dynamic>.from(product));
+      }
+      return null;
+    }
+    AppToast.alert(res?.message ?? '');
+    return null;
   }
 
   /// 关键词搜索。

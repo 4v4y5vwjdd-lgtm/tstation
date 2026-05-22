@@ -5567,6 +5567,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No matching idle items found'**
   String get idleMarketSearchEmpty;
+
+  /// No description provided for @idleMarketItemDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Item details'**
+  String get idleMarketItemDetail;
+
+  /// No description provided for @idleMarketDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get idleMarketDescription;
+
+  /// No description provided for @idleMarketContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get idleMarketContact;
+
+  /// No description provided for @idleMarketNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No description'**
+  String get idleMarketNoDescription;
+
+  /// No description provided for @idleMarketNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact information'**
+  String get idleMarketNoContact;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

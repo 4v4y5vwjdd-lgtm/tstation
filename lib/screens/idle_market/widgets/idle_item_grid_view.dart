@@ -44,16 +44,16 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
   bool _isFetching = false;
   int _nextPage = 1;
   bool _hasMore = true;
-  bool _initialLoading = false;
+  bool _ready = false;
 
   bool get _paged => widget.fetchPage != null;
+  bool get _showListLoading => _paged && !_ready;
 
   @override
   void initState() {
     super.initState();
     _items = List<IdleMarketItem>.from(widget.items);
     if (_paged) {
-      _initialLoading = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadFirstPage());
     }
   }
@@ -83,7 +83,7 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
         _items = response?.data ?? [];
         _nextPage = 2;
         _hasMore = response?.hasNextPage() ?? false;
-        _initialLoading = false;
+        _ready = true;
       });
     } finally {
       _isFetching = false;
@@ -136,82 +136,101 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
     }
   }
 
+  List<Widget> _buildSlivers(String emptyText) {
+    if (_items.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Text(
+                emptyText,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColor.paragraph,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+    if (widget.listView) {
+      return [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                final row = _items[index];
+                return IdleItemListTile.fromItem(
+                  row,
+                  onTap: () => widget.onItemTap?.call(row),
+                );
+              },
+              childCount: _items.length,
+            ),
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: kIdleMarketGridHorizontalPadding,
+          vertical: 10,
+        ),
+        sliver: SliverMasonryGrid.count(
+          crossAxisCount: 2,
+          mainAxisSpacing: 0,
+          crossAxisSpacing: 0,
+          childCount: _items.length,
+          itemBuilder: (context, index) {
+            final row = _items[index];
+            return IdleItemCard.fromItem(
+              row,
+              onTap: () => widget.onItemTap?.call(row),
+            );
+          },
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final emptyText =
         widget.emptyMessage ?? L10n.of(context)!.idleMarketSearchEmpty;
-    final loading = _initialLoading && _items.isEmpty;
+
+    // 首屏加载不用 SmartRefresher，避免全局水滴 header 与中间转圈叠成两个。
+    if (_showListLoading) {
+      return const ColoredBox(
+        color: Colors.white,
+        child: Center(
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: CircularProgressIndicator(strokeWidth: 3),
+          ),
+        ),
+      );
+    }
 
     return SmartRefresher(
       controller: _refreshController,
-      enablePullDown: !loading,
-      enablePullUp: _paged && !loading && _items.isNotEmpty && _hasMore,
-      header: loading ? const SizedBox.shrink() : customHeader(),
+      enablePullDown: true,
+      enablePullUp: _paged && _items.isNotEmpty && _hasMore,
+      header: customHeader(),
       onRefresh: _onRefresh,
       onLoading: _onLoading,
       footer: customFooter(),
       child: CustomScrollView(
-        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        slivers: [
-          if (loading)
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_items.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    emptyText,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppColor.paragraph,
-                    ),
-                  ),
-                ),
-              ),
-            )
-          else if (widget.listView)
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                      final row = _items[index];
-                      return IdleItemListTile.fromItem(
-                        row,
-                        onTap: () => widget.onItemTap?.call(row),
-                      );
-                    },
-                    childCount: _items.length,
-                  ),
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: kIdleMarketGridHorizontalPadding,
-                  vertical: 10,
-                ),
-                sliver: SliverMasonryGrid.count(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 0,
-                  crossAxisSpacing: 0,
-                  childCount: _items.length,
-                  itemBuilder: (context, index) {
-                    final row = _items[index];
-                    return IdleItemCard.fromItem(
-                      row,
-                      onTap: () => widget.onItemTap?.call(row),
-                    );
-                  },
-                ),
-              ),
-        ],
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        slivers: _buildSlivers(emptyText),
       ),
     );
   }

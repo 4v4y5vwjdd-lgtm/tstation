@@ -2871,6 +2871,21 @@ class L10nZh extends L10n {
 
   @override
   String get idleMarketSearchEmpty => '没有找到相关闲置物品';
+
+  @override
+  String get idleMarketItemDetail => '物品详情';
+
+  @override
+  String get idleMarketDescription => '详细描述';
+
+  @override
+  String get idleMarketContact => '联系方式';
+
+  @override
+  String get idleMarketNoDescription => '暂无描述';
+
+  @override
+  String get idleMarketNoContact => '暂无联系方式';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -4289,7 +4304,7 @@ class L10nZhHk extends L10nZh {
   String get terminationNotice => '注銷接不接賬號須知';
 
   @override
-  String get terminationNotice2 => '如果您注銷賬號，請仔細閲讀並同意以下注銷須知。';
+  String get terminationNotice2 => '如果您注銷賬號,請仔細閲讀並同意以下注銷須知。';
 
   @override
   String terminationConfirm(String phone) {
@@ -4309,7 +4324,7 @@ class L10nZhHk extends L10nZh {
   String get accountInfo => '賬號訊息與管理';
 
   @override
-  String get terminationTip3 => '操作后賬號信息無法恢復，請謹慎操作';
+  String get terminationTip3 => '操作后賬號信息無法恢復,請謹慎操作';
 
   @override
   String get registerUser => '註冊用戶';
@@ -4766,7 +4781,7 @@ class L10nZhHk extends L10nZh {
   String get publishDealZoneLabel => '選擇專區';
 
   @override
-  String get searchDealCategoryFilter => '專區';
+  String get searchDealCategoryFilter => '專區篩選';
 
   @override
   String get searchType => '搜尋類型';
@@ -4926,7 +4941,7 @@ class L10nZhHk extends L10nZh {
   String get idFrontImageValid => '請添加身份證正面圖片';
 
   @override
-  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG， PNG， 最大: 5MB)';
+  String get idFrontImageTip => '請上傳身份證正面照片(支持格式: JPG, PNG, 最大: 5MB)';
 
   @override
   String get emailTip => '電郵地址';
@@ -5703,7 +5718,7 @@ class L10nZhHk extends L10nZh {
   }
 
   @override
-  String get registeredOnWebOnly => '此戶口已於Web版註冊，無法在App版註冊';
+  String get registeredOnWebOnly => '此電話號碼已被禁止註册';
 
   @override
   String get maxInputLimit => '最多只能輸入1000個字';
@@ -5740,4 +5755,19 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
+
+  @override
+  String get idleMarketItemDetail => '物品詳情';
+
+  @override
+  String get idleMarketDescription => '詳細描述';
+
+  @override
+  String get idleMarketContact => '聯絡方式';
+
+  @override
+  String get idleMarketNoDescription => '暫無描述';
+
+  @override
+  String get idleMarketNoContact => '暫無聯絡方式';
 }
