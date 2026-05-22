@@ -6,7 +6,6 @@ import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../config/definition.dart';
-import '../../../enums/user_member_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../services/api.dart';
 import '../../../styles/color.dart';
@@ -14,6 +13,7 @@ import '../../../styles/input_decorations.dart';
 import '../../../styles/text.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/launch_utils.dart';
+import '../../../utils/misc.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/screen/otp_input_screen.dart';
 import '../../authentication/widgets/terms_form_field.dart';
@@ -76,6 +76,11 @@ class _IdleGoodsAuthScreenState extends State<IdleGoodsAuthScreen> {
           ),
         );
       } else {
+        if(res.data!['is_web_registered']){
+          closeKeyboard();
+          AppToast.warn(L10n.of(context)!.registeredOnWebOnly);
+          return ;
+        }
         captchaDialog(
           context: context,
           onConfirm: () {
