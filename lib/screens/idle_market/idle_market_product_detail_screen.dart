@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:photo_view/photo_view.dart';
-import 'package:photo_view/photo_view_gallery.dart';
+import 'package:screen_protector/screen_protector.dart';
 
 import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
-import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../widgets/composes/zoomable_preview_image.dart';
 import 'apis/idle_product_api.dart';
 
 /// 闲置物品详情。
@@ -92,7 +91,6 @@ class _IdleMarketProductDetailScreenState
             urls: detail.imageUrls,
             index: _imageIndex,
             onPageChanged: (i) => setState(() => _imageIndex = i),
-            onImageTap: (i) => _openImageViewer(context, detail.imageUrls, i),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
@@ -171,19 +169,6 @@ class _IdleMarketProductDetailScreenState
     );
   }
 
-  void _openImageViewer(BuildContext context, List<String> urls, int initialIndex) {
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        opaque: false,
-        barrierColor: Colors.black.withValues(alpha: 0.85),
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            _IdleMarketImageViewer(
-              urls: urls,
-              initialIndex: initialIndex,
-            ),
-      ),
-    );
-  }
 }
 
 class _DetailImageGallery extends StatelessWidget {
@@ -191,13 +176,11 @@ class _DetailImageGallery extends StatelessWidget {
     required this.urls,
     required this.index,
     required this.onPageChanged,
-    required this.onImageTap,
   });
 
   final List<String> urls;
   final int index;
   final ValueChanged<int> onPageChanged;
-  final ValueChanged<int> onImageTap;
 
   @override
   Widget build(BuildContext context) {
@@ -226,14 +209,13 @@ class _DetailImageGallery extends StatelessWidget {
             itemCount: urls.length,
             onPageChanged: onPageChanged,
             itemBuilder: (context, i) {
-              return GestureDetector(
-                onTap: () => onImageTap(i),
-                child: appImage(
-                  urls[i],
-                  width: width,
-                  height: width,
-                  fit: BoxFit.cover,
-                ),
+              return ZoomablePreviewImage(
+                imageUrl: urls[i],
+                protectScreenOnPreview: false,
+                width: width,
+                height: width,
+                borderRadius: 0,
+                needZoom: false,
               );
             },
           ),
@@ -296,94 +278,6 @@ class _DetailPrice extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _IdleMarketImageViewer extends StatefulWidget {
-  const _IdleMarketImageViewer({
-    required this.urls,
-    required this.initialIndex,
-  });
-
-  final List<String> urls;
-  final int initialIndex;
-
-  @override
-  State<_IdleMarketImageViewer> createState() => _IdleMarketImageViewerState();
-}
-
-class _IdleMarketImageViewerState extends State<_IdleMarketImageViewer> {
-  late final PageController _pageController;
-  late int _index;
-
-  @override
-  void initState() {
-    super.initState();
-    _index = widget.initialIndex.clamp(0, widget.urls.length - 1);
-    _pageController = PageController(initialPage: _index);
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.black,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          PhotoViewGallery.builder(
-            pageController: _pageController,
-            itemCount: widget.urls.length,
-            scrollPhysics: const BouncingScrollPhysics(),
-            backgroundDecoration: const BoxDecoration(color: Colors.black),
-            onPageChanged: (i) => setState(() => _index = i),
-            builder: (context, index) => PhotoViewGalleryPageOptions(
-              imageProvider: appNetworkImage(widget.urls[index]),
-              initialScale: PhotoViewComputedScale.contained,
-              minScale: PhotoViewComputedScale.contained,
-              maxScale: PhotoViewComputedScale.covered * 3.5,
-            ),
-            loadingBuilder: (context, event) => const Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            right: 0,
-            child: SafeArea(
-              child: IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close, color: Colors.white, size: 28),
-              ),
-            ),
-          ),
-          if (widget.urls.length > 1)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: Text(
-                    '${_index + 1} / ${widget.urls.length}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

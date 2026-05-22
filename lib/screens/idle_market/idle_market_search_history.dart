@@ -13,6 +13,15 @@ class IdleMarketSearchHistory {
     return _loadPersisted(storage);
   }
 
+  /// 按关键字过滤最近搜索（空关键字返回全部）。
+  static List<String> filter(List<String> recent, String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return recent;
+    return recent
+        .where((keyword) => keyword.toLowerCase().contains(q))
+        .toList();
+  }
+
   static Future<void> addRecent(LocalStorage storage, String keyword) async {
     final q = keyword.trim();
     if (q.isEmpty) return;

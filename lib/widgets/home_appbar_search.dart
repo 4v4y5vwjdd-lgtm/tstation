@@ -23,6 +23,7 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
     this.showAreaSwitcher = true,
     this.onAfterLocationChanged,
     this.actions,
+    this.searchField,
   });
 
   final Map<String, dynamic>? currentCountry;
@@ -34,6 +35,9 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
   final bool showAreaSwitcher;
   final VoidCallback? onAfterLocationChanged;
   final List<Widget>? actions;
+
+  /// 自定义搜索框（如闲置首页最近搜索联想）；为 null 时使用默认 [KeywordBox]。
+  final Widget? searchField;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -116,12 +120,13 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
         padding: EdgeInsets.only(left: showHomeAreaSwitcher ? 0 : 12),
         child: SizedBox(
           height: 40,
-          child: KeywordBox(
-            minListHeight: 40.0,
-            maxListHeight: 160,
-            hintText: hintText,
-            onSubmitted: onSearchSubmitted,
-          ),
+          child: searchField ??
+              KeywordBox(
+                minListHeight: 40.0,
+                maxListHeight: 160,
+                hintText: hintText,
+                onSubmitted: onSearchSubmitted,
+              ),
         ),
       ),
       actions: actions ??
