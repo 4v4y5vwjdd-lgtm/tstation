@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../enums/order_status.dart';
 import '../../../enums/sorting_order.dart';
@@ -60,7 +59,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
       _FeatureCardData(
         title: l10n.instantCash,
         subtitle: l10n.homeFeatureInstantCashSubtitle,
-        icon: Symbols.bolt,
+        iconAsset: 'assets/images/bolt.png',
         gradient: const LinearGradient(
           colors: [Color(0xFFFDAB5F), Color(0xFFFADC9E)],
           begin: Alignment.topLeft,
@@ -71,7 +70,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
       _FeatureCardData(
         title: l10n.homeFeatureAceZoneTitle,
         subtitle: l10n.homeFeatureAceZoneSubtitle,
-        icon: Symbols.crown,
+        iconAsset: 'assets/images/crown.png',
         gradient: const LinearGradient(
           colors: [Color(0xFFFF6779), Color(0xFFF8D1BF)],
           begin: Alignment.topLeft,
@@ -105,14 +104,14 @@ class _FeatureCardData {
   const _FeatureCardData({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    required this.iconAsset,
     required this.gradient,
     required this.onTap,
   });
 
   final String title;
   final String subtitle;
-  final IconData icon;
+  final String iconAsset;
   final Gradient gradient;
   final VoidCallback onTap;
 }
@@ -148,7 +147,12 @@ class _FeatureZoneCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(data.icon, color: AppColor.title, size: 26),
+                    Image.asset(
+                      data.iconAsset,
+                      width: 26,
+                      height: 26,
+                      fit: BoxFit.contain,
+                    ),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
