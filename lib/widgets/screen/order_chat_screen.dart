@@ -70,21 +70,14 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
    bool _isLoading = false;
    bool _canSend = false;
   final _textController = TextEditingController();
+  final _closeDialogController = TextEditingController();
   String? _conversationUuid;
   final GlobalKey formKey = GlobalKey<FormState>();
   @override
   void initState() {
     super.initState();
 
-    _textController.addListener(() {
-      if (_textController.text.length > 1000) {
-        AppToast.alert(L10n.of(context)!.maxInputLimit); // 提示用户
-        _textController.text = _textController.text.substring(0, 1000); // 强制截断
-        _textController.selection = TextSelection.fromPosition(
-          TextPosition(offset: _textController.text.length),
-        );
-      }
-    });
+    _textController.addListener(_textControllerListener);
 
     _canSend = widget.canSend;
     _conversationUuid = widget.conversationUuid;
@@ -119,7 +112,9 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
     _chatStatus.clear();
     _fbSubscription?.cancel();
     _messageSubscription?.cancel();
+    _textController.removeListener(_textControllerListener);
     _textController.dispose();
+    _closeDialogController.dispose();
     super.dispose();
   }
   @override
@@ -185,6 +180,15 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
               ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
             ),
     );
+  }
+  void _textControllerListener() {
+    if (_textController.text.length > 1000) {
+      AppToast.alert(L10n.of(context)!.maxInputLimit);
+      _textController.text = _textController.text.substring(0, 1000);
+      _textController.selection = TextSelection.fromPosition(
+        TextPosition(offset: _textController.text.length),
+      );
+    }
   }
   Future<void> _loadHistory({bool loadMore = false}) async {
     if(_isLoadingMore)return;
@@ -529,12 +533,11 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
                     customButtonColor: Colors.red,
                     customOnPressed: locked
                         ? () {
-                      final controller = TextEditingController();
                       showCloseDialog(
                           context: context,
                           order: deal,
                           formKey: closeFormKey,
-                          controller: controller);
+                          controller: _closeDialogController);
                     }
                         : (hasApplied
                         ? () {
