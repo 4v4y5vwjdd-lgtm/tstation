@@ -152,3 +152,31 @@ Future<List<PresetAddress>?> fetchLocationPreset(
   }
   return [];
 }
+/// 与地图接单圈 [radiusMeters]（米，如 800）一致：用户到任务起点的直线距离 ≤ 半径即视为在范围内。
+bool isWithinOrderApplyRange({
+  required double userLat,
+  required double userLng,
+  required double orderLat,
+  required double orderLng,
+  required int radiusMeters,
+}) {
+  if (radiusMeters <= 0) return true;
+  final meters =
+  Geolocator.distanceBetween(userLat, userLng, orderLat, orderLng);
+  return meters <= radiusMeters;
+}
+
+/// 距进入接单圈还剩多少公里（在圈内则为 0.000）。
+String kmRemainingToEnterOrderRange({
+  required double userLat,
+  required double userLng,
+  required double orderLat,
+  required double orderLng,
+  required int radiusMeters,
+}) {
+  if (radiusMeters <= 0) return '0.000';
+  final meters =
+  Geolocator.distanceBetween(userLat, userLng, orderLat, orderLng);
+  final remaining = (meters - radiusMeters).clamp(0.0, double.infinity);
+  return (remaining / 1000).toStringAsFixed(3);
+}
