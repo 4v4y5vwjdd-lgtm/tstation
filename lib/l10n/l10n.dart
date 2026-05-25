@@ -204,6 +204,36 @@ abstract class L10n {
   /// **'Specify range'**
   String get specifyRange;
 
+  /// No description provided for @filterRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get filterRange;
+
+  /// No description provided for @sortNearestToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest to me'**
+  String get sortNearestToMe;
+
+  /// No description provided for @distance500m.
+  ///
+  /// In en, this message translates to:
+  /// **'500 m'**
+  String get distance500m;
+
+  /// No description provided for @distance800m.
+  ///
+  /// In en, this message translates to:
+  /// **'800 m'**
+  String get distance800m;
+
+  /// No description provided for @distance1km.
+  ///
+  /// In en, this message translates to:
+  /// **'1 km'**
+  String get distance1km;
+
   /// No description provided for @region.
   ///
   /// In en, this message translates to:
@@ -3735,7 +3765,7 @@ abstract class L10n {
   /// No description provided for @searchDealCategoryFilter.
   ///
   /// In en, this message translates to:
-  /// **'Zone'**
+  /// **'Zone filter'**
   String get searchDealCategoryFilter;
 
   /// No description provided for @searchType.
@@ -5537,6 +5567,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Friendly Reminder'**
   String get friendlyReminder;
+
+  /// No description provided for @idleMarketRecentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get idleMarketRecentSearch;
+
+  /// No description provided for @idleMarketClearRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get idleMarketClearRecent;
 
   /// No description provided for @withdrawMessage.
   ///

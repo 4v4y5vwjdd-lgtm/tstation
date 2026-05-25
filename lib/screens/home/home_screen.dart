@@ -93,14 +93,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         controller: _tabController,
         indicatorColor: AppColor.secondary,
         labelColor: AppColor.secondary,
-        unselectedLabelColor: AppColor.paragraph,
+        unselectedLabelColor: Colors.black,
         labelStyle: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
         ),
         unselectedLabelStyle: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w500,
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
         ),
         tabs: [
           Tab(

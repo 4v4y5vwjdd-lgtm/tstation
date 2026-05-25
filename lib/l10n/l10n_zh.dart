@@ -63,6 +63,21 @@ class L10nZh extends L10n {
   String get specifyRange => '指定范围';
 
   @override
+  String get filterRange => '范围';
+
+  @override
+  String get sortNearestToMe => '离我最近';
+
+  @override
+  String get distance500m => '500米';
+
+  @override
+  String get distance800m => '800米';
+
+  @override
+  String get distance1km => '1公里';
+
+  @override
   String get region => '区域';
 
   @override
@@ -2858,6 +2873,12 @@ class L10nZh extends L10n {
   String get friendlyReminder => '温馨提示';
 
   @override
+  String get idleMarketRecentSearch => '最近搜寻';
+
+  @override
+  String get idleMarketClearRecent => '清空';
+
+  @override
   String get withdrawMessage => '提现讯息';
 
   @override
@@ -2923,6 +2944,21 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get specifyRange => '指定範圍';
+
+  @override
+  String get filterRange => '範圍';
+
+  @override
+  String get sortNearestToMe => '離我最近';
+
+  @override
+  String get distance500m => '500米';
+
+  @override
+  String get distance800m => '800米';
+
+  @override
+  String get distance1km => '1公里';
 
   @override
   String get region => '區域';
@@ -5718,6 +5754,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get friendlyReminder => '溫馨提示';
+
+  @override
+  String get idleMarketRecentSearch => '最近搜尋';
+
+  @override
+  String get idleMarketClearRecent => '清空';
 
   @override
   String get withdrawMessage => '提現訊息';

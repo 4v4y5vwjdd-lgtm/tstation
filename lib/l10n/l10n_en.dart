@@ -63,6 +63,21 @@ class L10nEn extends L10n {
   String get specifyRange => 'Specify range';
 
   @override
+  String get filterRange => 'Range';
+
+  @override
+  String get sortNearestToMe => 'Nearest to me';
+
+  @override
+  String get distance500m => '500 m';
+
+  @override
+  String get distance800m => '800 m';
+
+  @override
+  String get distance1km => '1 km';
+
+  @override
   String get region => 'Region';
 
   @override
@@ -1909,7 +1924,7 @@ class L10nEn extends L10n {
   String get publishDealZoneLabel => 'Zone';
 
   @override
-  String get searchDealCategoryFilter => 'Zone';
+  String get searchDealCategoryFilter => 'Zone filter';
 
   @override
   String get searchType => 'Search Type';
@@ -2880,6 +2895,12 @@ class L10nEn extends L10n {
 
   @override
   String get friendlyReminder => 'Friendly Reminder';
+
+  @override
+  String get idleMarketRecentSearch => 'Recent searches';
+
+  @override
+  String get idleMarketClearRecent => 'Clear';
 
   @override
   String get withdrawMessage => 'Withdrawal message';
