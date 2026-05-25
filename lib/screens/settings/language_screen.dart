@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+import 'package:timezone/timezone.dart';
 
 import '../../config/definition.dart';
 import '../../enums/supported_locale.dart';
@@ -15,6 +17,7 @@ import '../../styles/scroll_behavior.dart';
 import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
+import '../authentication/authentication_screen.dart';
 
 class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});
@@ -75,11 +78,12 @@ class LanguageScreen extends StatelessWidget {
                             int index = entry.key;
                             var lang = entry.value;
 
-                            Locale? locale = localeFromLocal(lang.locale);
+                            Locale? locale = localeFromLocal(normalizeLocaleCode(lang.locale));
+                            getIt.get<Logger>().d('locale: ${locale?.languageCode}-${locale?.countryCode}; lang: ${lang.locale}');
                             if (locale == null) return const SizedBox.shrink();
 
                             // 判断当前是否选中
-                            final support = SupportedLocale.values.firstWhere((l)=>l.locale == locale);
+                            final support = SupportedLocale.values.firstWhere((l)=>l.locale == locale, orElse:  () => AppLocalization.currentLocale!,);
                             bool isSelected = support == AppLocalization.currentLocale;
 
                             return Column(
@@ -109,6 +113,7 @@ class LanguageScreen extends StatelessWidget {
                                     });
                                     // 持久化存储
                                     lstorage.write(key: 'lang', value: lang.locale);
+                                    
                                     User.updateLocale(parseLocale(lang.locale));
                                     Navigator.of(context).pop();
                                   },

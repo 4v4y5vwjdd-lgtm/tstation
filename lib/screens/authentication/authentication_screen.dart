@@ -13,6 +13,7 @@ import '../../styles/input_decorations.dart';
 import '../../styles/text.dart';
 import '../../utils/dialog.dart';
 import '../../utils/launch_utils.dart';
+import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/navigation.dart';
 import '../../widgets/screen/plan_select_page.dart';
@@ -75,6 +76,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       } else {
         // 禁止web已有账号的进行注册
         if(res.data!['is_web_registered']){
+          closeKeyboard();
           AppToast.warn(L10n.of(context)!.registeredOnWebOnly);
           return ;
         }else{
