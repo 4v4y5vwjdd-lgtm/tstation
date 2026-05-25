@@ -75,9 +75,7 @@
                 <category android:name="android.intent.category.DEFAULT" />f
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="tstation.hk" android:pathPrefix="/app"/>
-                <data android:scheme="https" android:host="jbjhk.tstation.hk" android:pathPrefix="/app"/>
-                <!--<data android:scheme="https" android:host="jiebujie.cn" />
-                <data android:scheme="https" android:host="www.jiebujie.cn" />-->
+                <data android:scheme="https" android:host="jbjhk.deal5deal.com" android:pathPrefix="/app"/>
             </intent-filter>
 
             <intent-filter android:autoVerify="true">
