@@ -38,6 +38,7 @@ import 'services/notification_handler.dart';
 import 'services/push_notification_service.dart';
 import 'styles/color.dart';
 import 'styles/scroll_behavior.dart';
+import 'utils/common.dart';
 import 'utils/misc.dart';
 import 'utils/network.dart';
 import 'utils/package.dart';
@@ -145,9 +146,11 @@ Future<void> main() async {
     GetIt.instance.get<LocalStorage>().read(key: 'lang'),
   ]);
   /// Get app locale from local
-  final savedLang = results[1];
+  final savedLang = normalizeLocaleCode(results[1]);
+
   Locale locale = localeFromLocal(savedLang) ??
       AppLocalization.defaultLocale.locale;
+  _getIt.get<Logger>().e(locale.toString());
   runApp(
     DealApp(
       locale: locale,
@@ -267,7 +270,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
   Future<void> updateLanguageLocale()async{
     final savedLang = await GetIt.instance.get<LocalStorage>().read(key: 'lang');
-    if(localeFromLocal(savedLang) == null){
+    if(localeFromLocal(normalizeLocaleCode(savedLang)) == null){
       AppLanguage.fetchLanguages().catchError((e){
         GetIt.instance.get<Logger>().e(e.toString());
         return <AppLanguage>[];
@@ -277,7 +280,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
           Locale? defaultLocal;
           final visible = languages.where((l)=>l.isVisible).toList();
           final defaultLanguage = visible.firstWhere((l)=>l.isDefaultLang);
-          defaultLocal = localeFromLocal(defaultLanguage.locale);
+          defaultLocal = localeFromLocal(normalizeLocaleCode(defaultLanguage.locale));
           setLocale(defaultLocal!);
         }catch (e){
           GetIt.instance.get<Logger>().e(e);

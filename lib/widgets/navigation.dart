@@ -542,11 +542,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       });
 
       switch (index) {
-        case 0:
-          if(!_user.isLoggedIn){
-            showEntrySelectDialog(context);
-            // return;
-          }
         case 1:
           setState(() {
             Global.lastIndex = _currentIndex;
