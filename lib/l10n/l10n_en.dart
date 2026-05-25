@@ -2873,11 +2873,19 @@ class L10nEn extends L10n {
   String get membershipFee => 'membership Fee';
 
   @override
-  String get membershipExpiredMessage => 'membershipExpiredMessage';
+  String get membershipExpiredMessage => 'Your membership has expired. Please renew to continue using the service.';
 
   @override
   String get toRenewal => 'Renewal';
 
   @override
   String get friendlyReminder => 'Friendly Reminder';
+
+  @override
+  String get withdrawMessage => 'Withdrawal message';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return 'The annual renewal fee of $amount will be automatically deducted from your balance. Please confirm.';
+  }
 }

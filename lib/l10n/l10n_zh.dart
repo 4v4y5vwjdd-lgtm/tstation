@@ -2849,13 +2849,21 @@ class L10nZh extends L10n {
   String get membershipFee => '用户年费';
 
   @override
-  String get membershipExpiredMessage => '阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。';
+  String get membershipExpiredMessage => '您的用户年期已届满，需续缴年费方可继续使用。';
 
   @override
   String get toRenewal => '去续期';
 
   @override
   String get friendlyReminder => '温馨提示';
+
+  @override
+  String get withdrawMessage => '提现讯息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '续年费 $amount 将由您的余额自动扣缴，请确认。';
+  }
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5703,11 +5711,19 @@ class L10nZhHk extends L10nZh {
   String get membershipFee => '用戶年費';
 
   @override
-  String get membershipExpiredMessage => '閣下用戶年期已屆滿，須繳納續會年費方可繼續使用，請前往繳費。';
+  String get membershipExpiredMessage => '您的用戶年期已屆滿，需續繳年費方可繼續使用。';
 
   @override
   String get toRenewal => '去續期';
 
   @override
   String get friendlyReminder => '溫馨提示';
+
+  @override
+  String get withdrawMessage => '提現訊息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '續年費 $amount 將由您的餘額自動扣繳，請確認。';
+  }
 }

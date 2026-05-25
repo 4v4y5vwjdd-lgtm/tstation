@@ -204,6 +204,24 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         actions: widget.isUser
             ? null
             : <Widget>[
+              IconButton(onPressed: () async {
+                String? jbjNo = widget.partner.jbjNo;
+                if(jbjNo == null){
+                  final partner = await Partner.fetchPartnerById(widget.partner.id);
+                  jbjNo = partner?.jbjNo;
+                }
+                await Share.shareUri(
+                  Uri(
+                    scheme: 'https',
+                    host: AppConnectivity.shareUrl,
+                    path: '/app/$jbjNo',
+                  ),
+                );
+              }, icon: Icon(
+                Icons.share,
+                color: Colors.white,
+                size: 20,
+              )),
           PopupMenu(
             items: [
               /*PopupMenuItem(

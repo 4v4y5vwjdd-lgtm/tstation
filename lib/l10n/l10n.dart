@@ -5523,7 +5523,7 @@ abstract class L10n {
   /// No description provided for @membershipExpiredMessage.
   ///
   /// In en, this message translates to:
-  /// **'membershipExpiredMessage'**
+  /// **'Your membership has expired. Please renew to continue using the service.'**
   String get membershipExpiredMessage;
 
   /// No description provided for @toRenewal.
@@ -5537,6 +5537,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Friendly Reminder'**
   String get friendlyReminder;
+
+  /// No description provided for @withdrawMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal message'**
+  String get withdrawMessage;
+
+  /// No description provided for @balanceDeductMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.'**
+  String balanceDeductMessage(String amount);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

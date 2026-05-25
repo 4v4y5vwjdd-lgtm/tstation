@@ -26,6 +26,7 @@ class Partner {
   final bool showTitle;
   final bool showAge;
   final ApplyStatus applyStatus;
+  final String? jbjNo;
 
   /// Other user, can also be used to passed user's attributes into some screen
   Partner({
@@ -44,6 +45,7 @@ class Partner {
     required this.showTitle,
     required this.showAge,
     required this.applyStatus,
+    this.jbjNo,
   });
 
   static Partner fromJson(Map<String, dynamic> json) {
@@ -66,6 +68,7 @@ class Partner {
       showAge: userData['show_age'] == 1,
       showTitle: userData['show_title'] == 1,
       applyStatus: ApplyStatus.fromFieldName(json['applyStatus']),
+      jbjNo: userData['jbjNo'],
     );
   }
 
@@ -92,6 +95,20 @@ class Partner {
       path: '/api/user',
       queries: {
         'id': id.toString(),
+      },
+    );
+    if (res?.success ?? false) {
+      return Partner.fromJson(res!.data!);
+    } else {
+      AppToast.alert(res?.message ?? '');
+      return null;
+    }
+  }
+  static Future<Partner?> fetchPartnerByJbjNo(String jbjNo) async {
+    var res = await Api().get(
+      path: '/api/user',
+      queries: {
+        'jbjNo': jbjNo,
       },
     );
     if (res?.success ?? false) {

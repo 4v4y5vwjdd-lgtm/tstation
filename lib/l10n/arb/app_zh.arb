@@ -1082,7 +1082,16 @@
   "accountNo": "户口号码",
   "settlement": "结算日期",
   "membershipFee": "用户年费",
-  "membershipExpiredMessage": "阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。",
+  "membershipExpiredMessage": "您的用户年期已届满，需续缴年费方可继续使用。",
   "toRenewal": "去续期",
-  "friendlyReminder": "温馨提示"
+  "friendlyReminder": "温馨提示",
+  "withdrawMessage": "提现讯息",
+  "balanceDeductMessage": "续年费 {amount} 将由您的余额自动扣缴，请确认。",
+  "@balanceDeductMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1137,7 +1137,16 @@
   "accountNo": "Account No",
   "settlement": "settlement",
   "membershipFee": "membership Fee",
-  "membershipExpiredMessage": "membershipExpiredMessage",
+  "membershipExpiredMessage":  "Your membership has expired. Please renew to continue using the service.",
   "toRenewal": "Renewal",
-  "friendlyReminder": "Friendly Reminder"
+  "friendlyReminder": "Friendly Reminder",
+  "withdrawMessage": "Withdrawal message",
+  "balanceDeductMessage": "The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.",
+  "@balanceDeductMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -137,39 +137,14 @@ class SystemNotificationTabState extends State<SystemNotificationTab> with Autom
                 subtitle: notification.notice,
                 time: timeAgoDisplay(notification.createdAt),
                 unread: notification.readAt == null,
-                onTap: ()async{await _handleSystemNotification(context, notification);});
+                onTap: ()async{await _handleSystemNotification(context, notification);},
+            expandable: notification.notifiableType == NOTIFIABLE_TYPE_MANUAL_PUSH,);
           },
         ),
       ),
     );
   }
   Future<void> _handleSystemNotification(BuildContext context, SystemNotification notification)async{
-    /*final type = notification.notifiableType;
-    if( type== NOTIFIABLE_TYPE_USER_VERIFY){
-      context.loaderOverlay.show();
-      final model = await  UserVerifyData.fetchVerifyById(id: notification.notifiableId!);
-      if(model == null || !context.mounted){
-        if(context.mounted)context.loaderOverlay.hide();
-        return;
-      }
-      context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(builder: (_)=>VerifyConfirmScreen(model: model, errorMessage: notification.notice,
-      returnEdit: (){
-        pushPage(UserVerifyScreen());
-      },
-      )));
-    }else if(type == NOTIFIABLE_TYPE_REFUND){
-      context.loaderOverlay.show();
-      final refundDetail = await RefundDetail.getDetail(refundId: notification.notifiableId!);
-      if(refundDetail == null || !context.mounted){
-        if(context.mounted)context.loaderOverlay.hide();
-        return;
-      }
-      context.loaderOverlay.hide();
-      Navigator.of(context).push(MaterialPageRoute(builder: (_)=>RefundFailedScreen(refundDetail: refundDetail,notification: notification ,userId: user.id!)));
-    }else if(type == NOTIFIABLE_TYPE_DEAL_REPORT){
-      NotificationClickHandler().handleSystemClick(systemNotification: notification);
-    }*/
     NotificationClickHandler().handleSystemClick(systemNotification: notification);
     /// To pass the updated number of notifications to bottom nav and app bar
     widget.onRead?.call(

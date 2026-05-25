@@ -23,11 +23,14 @@ import '../../../models/chat_conversation.dart';
 import '../../../models/mystery_applicant.dart';
 import '../../../models/mystery_deal.dart';
 import '../../../models/partner.dart';
+import '../../../models/user.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/security_guard.dart';
+import '../../../widgets/composes/dialog/membership_fee_dialog.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/mystery_applicant_card.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
+import '../../authentication/authentication_screen.dart';
 import '../../order/apis/mystery_api.dart';
 import '../../order/apis/mystery_order_api.dart';
 import '../deal_record/partner_details_screen.dart';
@@ -248,7 +251,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
 
                             CustomDealButton(
                               text: L10n.of(context)!.confirmAccept,
-                              onPressed: () => _showAssignConfirm(applicant),
+                              onPressed: ()async => _showAssignConfirm(applicant),
                               color: AppColor.secondary,
                               isOutlined: false,
                             ),
@@ -278,7 +281,7 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
                                 ),
                                 CustomDealButton(
                                   text: L10n.of(context)!.confirmAccept,
-                                  onPressed: () => _showAssignConfirm(applicant),
+                                  onPressed: () async=> _showAssignConfirm(applicant),
                                   color: AppColor.secondary,
                                   isOutlined: false,
                                   fontSize: 15,
@@ -395,9 +398,14 @@ class _MysteryApplicationSelectionScreenState extends State<MysteryApplicationSe
     _refreshController.refreshCompleted(resetFooterState: true);
   }
 
-  void _showAssignConfirm(MysteryApplicant applicant) {
+  void _showAssignConfirm(MysteryApplicant applicant) async{
     if (applicant.partner.applyStatus == ApplyStatus.applying) {
       // GetIt.instance.get<Logger>().d('click');
+      final user = getIt.get<User>();
+      if(!user.isMembership){
+        await MembershipFeeDialog.show(context);
+        return;
+      }
       showConfirmDialog(context: context, title:  L10n.of(context)!.acceptCooperation, msg:  L10n.of(context)!.confirmCooperation, onConfirm: ()async{
         await MysteryOrderApi.acceptById(applicant.order.id);
         if (mounted) {
