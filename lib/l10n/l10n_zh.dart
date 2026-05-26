@@ -63,6 +63,21 @@ class L10nZh extends L10n {
   String get specifyRange => '指定范围';
 
   @override
+  String get filterRange => '范围';
+
+  @override
+  String get sortNearestToMe => '离我最近';
+
+  @override
+  String get distance500m => '500米';
+
+  @override
+  String get distance800m => '800米';
+
+  @override
+  String get distance1km => '1公里';
+
+  @override
   String get region => '区域';
 
   @override
@@ -2849,7 +2864,7 @@ class L10nZh extends L10n {
   String get membershipFee => '用户年费';
 
   @override
-  String get membershipExpiredMessage => '阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。';
+  String get membershipExpiredMessage => '您的用户年期已届满，需续缴年费方可继续使用。';
 
   @override
   String get toRenewal => '去续期';
@@ -2886,6 +2901,23 @@ class L10nZh extends L10n {
 
   @override
   String get idleMarketNoContact => '暂无联系方式';
+
+  @override
+  String get idleMarketRecentSearch => '最近搜寻';
+
+  @override
+  String get idleMarketClearRecent => '清空';
+
+  @override
+  String get withdrawMessage => '提现讯息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '续年费 $amount 将由您的余额自动扣缴，请确认。';
+  }
+
+  @override
+  String get processing => '处理中';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2945,6 +2977,21 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get specifyRange => '指定範圍';
+
+  @override
+  String get filterRange => '範圍';
+
+  @override
+  String get sortNearestToMe => '離我最近';
+
+  @override
+  String get distance500m => '500米';
+
+  @override
+  String get distance800m => '800米';
+
+  @override
+  String get distance1km => '1公里';
 
   @override
   String get region => '區域';
@@ -5733,41 +5780,11 @@ class L10nZhHk extends L10nZh {
   String get membershipFee => '用戶年費';
 
   @override
-  String get membershipExpiredMessage => '閣下用戶年期已屆滿，須繳納續會年費方可繼續使用，請前往繳費。';
+  String get membershipExpiredMessage => '您的用戶年期已屆滿，需續繳年費方可繼續使用。';
 
   @override
   String get toRenewal => '去續期';
 
   @override
   String get friendlyReminder => '溫馨提示';
-
-  @override
-  String get idleMarketTabSearch => '搜尋物品';
-
-  @override
-  String get idleMarketRecentSearch => '最近搜索';
-
-  @override
-  String get idleMarketClearRecent => '清空';
-
-  @override
-  String get idleMarketDetailComingSoon => '物品詳情開發中';
-
-  @override
-  String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
-
-  @override
-  String get idleMarketItemDetail => '物品詳情';
-
-  @override
-  String get idleMarketDescription => '詳細描述';
-
-  @override
-  String get idleMarketContact => '聯絡方式';
-
-  @override
-  String get idleMarketNoDescription => '暫無描述';
-
-  @override
-  String get idleMarketNoContact => '暫無聯絡方式';
 }

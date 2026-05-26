@@ -63,6 +63,21 @@ class L10nEn extends L10n {
   String get specifyRange => 'Specify range';
 
   @override
+  String get filterRange => 'Range';
+
+  @override
+  String get sortNearestToMe => 'Nearest to me';
+
+  @override
+  String get distance500m => '500 m';
+
+  @override
+  String get distance800m => '800 m';
+
+  @override
+  String get distance1km => '1 km';
+
+  @override
   String get region => 'Region';
 
   @override
@@ -2873,7 +2888,7 @@ class L10nEn extends L10n {
   String get membershipFee => 'membership Fee';
 
   @override
-  String get membershipExpiredMessage => 'membershipExpiredMessage';
+  String get membershipExpiredMessage => 'Your membership has expired. Please renew to continue using the service.';
 
   @override
   String get toRenewal => 'Renewal';
@@ -2910,4 +2925,21 @@ class L10nEn extends L10n {
 
   @override
   String get idleMarketNoContact => 'No contact information';
+
+  @override
+  String get idleMarketRecentSearch => 'Recent searches';
+
+  @override
+  String get idleMarketClearRecent => 'Clear';
+
+  @override
+  String get withdrawMessage => 'Withdrawal message';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return 'The annual renewal fee of $amount will be automatically deducted from your balance. Please confirm.';
+  }
+
+  @override
+  String get processing => 'Processing';
 }

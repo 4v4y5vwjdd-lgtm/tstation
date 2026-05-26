@@ -21,8 +21,11 @@ import '../../../widgets/zone_category_picker_sheet.dart';
 import '../../../widgets/tag/component/tag_form_field.dart';
 import '../../../widgets/toggle_formfield.dart';
 import '../../order/apis/mystery_api.dart';
+import '../enums/distance_filter_option.dart';
 import '../enums/sorting_option.dart';
 import '../search_screen.dart';
+import 'search_distance_filter_section.dart';
+import 'sorting_button_group.dart';
 import 'titled_range_slider.dart';
 
 class _FilterSection {
@@ -82,23 +85,26 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
   List<ZoneCategory> _zoneCategories = [];
   int? _dealCategoryFilter;
   bool _speedOnly = false;
+  DistanceFilterOption _distanceFilter = DistanceFilterOption.none;
 
   final ScrollController _contentScrollController = ScrollController();
+
+  bool get _showsDistanceFilter =>
+      widget.searchType == SearchType.deal ||
+          widget.searchType == SearchType.all ||
+          widget.searchType == SearchType.speed;
+
   final GlobalKey _scrollViewKey = GlobalKey();
   final List<GlobalKey> _sectionKeys = [];
   SearchType? _sectionKeysSearchType;
   int _activeSectionIndex = 0;
   bool _suppressScrollSync = false;
 
-  Map<SortingOption, SortingOrder> get _filteredSortingOptions {
-    final base = _query.sortingOptions!;
-    if (widget.searchType == SearchType.deal ||
-        widget.searchType == SearchType.all ||
-        widget.searchType == SearchType.speed) {
-      return base;
-    }
+  /// 排序区仅价格、最新；距离在独立区块。
+  Map<SortingOption, SortingOrder> get _priceTimeSortingOptions {
     return Map.fromEntries(
-      base.entries.where((e) => e.key != SortingOption.distance),
+      _query.sortingOptions!.entries
+          .where((e) => e.key != SortingOption.distance),
     );
   }
 
@@ -127,8 +133,9 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     }
     count += 3;
     if (widget.searchType == SearchType.deal ||
-        widget.searchType == SearchType.speed) {
-      count++;
+        widget.searchType == SearchType.speed ||
+        widget.searchType == SearchType.all) {
+      count += 3;
     }
     return count;
   }
@@ -185,7 +192,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     _query = SearchQuery(
       sortingOptions: widget.query.sortingOptions != null
           ? Map<SortingOption, SortingOrder>.from(widget.query.sortingOptions!)
-          : Map.fromIterable(
+          : Map<SortingOption, SortingOrder>.fromIterable(
         SortingOption.values,
         value: (_) => SortingOrder.none,
       ),
@@ -200,12 +207,19 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       publisherAgeRange: widget.query.publisherAgeRange,
       dealCategoryId: widget.query.dealCategoryId,
       speedOnly: widget.query.speedOnly,
+      distanceFilter: widget.query.distanceFilter,
     );
     _publisherTitleId = widget.query.publisherTitleId;
     _publisherAgeRange =
         widget.query.publisherAgeRange ?? const RangeValues(0, 100);
     _dealCategoryFilter = widget.query.dealCategoryId;
     _speedOnly = widget.query.speedOnly;
+    _distanceFilter = widget.query.distanceFilter;
+    if (_distanceFilter == DistanceFilterOption.none &&
+        (widget.query.sortingOptions?[SortingOption.distance] ?? SortingOrder.none) !=
+            SortingOrder.none) {
+      _distanceFilter = DistanceFilterOption.nearest;
+    }
     _tags
       ..clear()
       ..addAll(widget.initialTags ?? widget.query.tags ?? []);
@@ -214,7 +228,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
   void resetFilters() {
     setState(() {
       _query = SearchQuery(
-        sortingOptions: Map.fromIterable(
+        sortingOptions: Map<SortingOption, SortingOrder>.fromIterable(
           SortingOption.values,
           value: (_) => SortingOrder.none,
         ),
@@ -226,6 +240,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       _publisherAgeRange = const RangeValues(0, 100);
       _dealCategoryFilter = null;
       _speedOnly = widget.searchType == SearchType.speed;
+      _distanceFilter = DistanceFilterOption.none;
       _activeSectionIndex = 0;
     });
     _emit();
@@ -245,29 +260,51 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     }
   }
 
-  Future<void> _onSortChanged(SortingOption option, SortingOrder ordering) async {
-    if (option == SortingOption.distance) {
-      if (Platform.isIOS) {
-        if (!(await Geolocator.isLocationServiceEnabled())) {
-          if (!mounted) return;
-          locationServiceDisabledDialog(context);
-          return;
-        }
-      }
-      switch (await Geolocator.requestPermission()) {
-        case LocationPermission.denied:
-        case LocationPermission.deniedForever:
-          if (mounted) AppToast.alert(L10n.of(context)!.locationDenied);
-          return;
-        default:
-          if (!(await Geolocator.isLocationServiceEnabled())) {
-            if (!mounted) return;
-            locationServiceDisabledDialog(context);
-            return;
-          }
+  Future<bool> _ensureLocationPermission() async {
+    if (Platform.isIOS) {
+      if (!(await Geolocator.isLocationServiceEnabled())) {
+        if (!mounted) return false;
+        locationServiceDisabledDialog(context);
+        return false;
       }
     }
-    setState(() => _updateSortingOption(option, ordering));
+    switch (await Geolocator.requestPermission()) {
+      case LocationPermission.denied:
+      case LocationPermission.deniedForever:
+        if (mounted) AppToast.alert(L10n.of(context)!.locationDenied);
+        return false;
+      default:
+        if (!(await Geolocator.isLocationServiceEnabled())) {
+          if (!mounted) return false;
+          locationServiceDisabledDialog(context);
+          return false;
+        }
+    }
+    return true;
+  }
+
+  void _onSortChanged(SortingOption option, SortingOrder ordering) {
+    setState(() {
+      _updateSortingOption(option, ordering);
+      if (ordering != SortingOrder.none) {
+        _distanceFilter = DistanceFilterOption.none;
+      }
+    });
+    _emit();
+  }
+
+  Future<void> _onDistanceFilterTap(DistanceFilterOption option) async {
+    if (!(await _ensureLocationPermission())) return;
+    setState(() {
+      if (_distanceFilter == option) {
+        _distanceFilter = DistanceFilterOption.none;
+      } else {
+        _distanceFilter = option;
+        for (final key in _query.sortingOptions!.keys) {
+          _query.sortingOptions![key] = SortingOrder.none;
+        }
+      }
+    });
     _emit();
   }
 
@@ -298,7 +335,13 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
           Map<SortingOption, SortingOrder>.from(_query.sortingOptions!),
         ),
         priceRange: Optional(_query.priceRange),
-        radius: Optional(_query.radius),
+        radius: Optional(
+          type == SearchType.deal ||
+              type == SearchType.all ||
+              type == SearchType.speed
+              ? _query.radius
+              : 0,
+        ),
         address: Optional(_query.address),
         tags: Optional(List<Tag>.from(_tags)),
         publisherTitleId: Optional(_publisherTitleId),
@@ -312,6 +355,13 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
         promoteOnly: type == SearchType.service || type == SearchType.mystery
             ? Optional(false)
             : null,
+        distanceFilter: Optional(
+          type == SearchType.deal ||
+              type == SearchType.all ||
+              type == SearchType.speed
+              ? _distanceFilter
+              : DistanceFilterOption.none,
+        ),
       ),
     );
   }
@@ -323,6 +373,18 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
         child: _sortingSection(),
       ),
     ];
+
+    if (_showsDistanceFilter) {
+      sections.add(
+        _FilterSection(
+          title: l10n.distance,
+          child: SearchDistanceFilterSection(
+            selected: _distanceFilter,
+            onTap: _onDistanceFilterTap,
+          ),
+        ),
+      );
+    }
 
     if (widget.searchType == SearchType.deal ||
         widget.searchType == SearchType.service ||
@@ -374,10 +436,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
 
     sections.add(
       _FilterSection(
-        title: widget.searchType == SearchType.deal ||
-            widget.searchType == SearchType.speed
-            ? l10n.orderAmount
-            : l10n.price,
+        title: l10n.price,
         child: _priceSection(l10n),
       ),
     );
@@ -397,11 +456,18 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     );
 
     if (widget.searchType == SearchType.deal ||
-        widget.searchType == SearchType.speed) {
+        widget.searchType == SearchType.speed ||
+        widget.searchType == SearchType.all) {
       sections.add(
         _FilterSection(
           title: l10n.area,
-          child: _dealLocationSection(l10n),
+          child: _dealAreaSection(l10n),
+        ),
+      );
+      sections.add(
+        _FilterSection(
+          title: l10n.filterRange,
+          child: _dealRangeFilterSection(l10n),
         ),
       );
     }
@@ -574,20 +640,12 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
   }
 
   Widget _sortingSection() {
-    return _chipGrid(
-      children: [
-        for (final entry in _filteredSortingOptions.entries)
-          _sortingChip(
-            label: entry.key.text(context),
-            order: entry.value,
-            onTap: () {
-              final next = SortingOrder.values[
-              (SortingOrder.values.indexOf(entry.value) + 1) %
-                  SortingOrder.values.length];
-              _onSortChanged(entry.key, next);
-            },
-          ),
-      ],
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SortingToggleButton(
+        values: _priceTimeSortingOptions,
+        onChanged: _onSortChanged,
+      ),
     );
   }
 
@@ -654,67 +712,55 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     );
   }
 
-  Widget _dealLocationSection(L10n l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 40,
-          width: double.infinity,
-          child: PlaceSearchBox(
-            minListHeight: 40,
-            maxListHeight: 160,
-            initialValue: widget.initialAddress,
-            type: PresetAddress,
-            onSelected: (address) {
-              setState(() {
-                _query = _query.copyWith(
-                  address: Optional(
-                    (address as PresetAddress).toJson()
-                      ..removeWhere((k, v) => v == null),
-                  ),
-                );
-              });
-              _emit();
-            },
-            onCleared: () {
-              setState(() {
-                _query = _query.copyWith(address: Optional(null));
-              });
-              _emit();
-            },
-          ),
+  Widget _dealAreaSection(L10n l10n) {
+    return SizedBox(
+      height: 40,
+      width: double.infinity,
+      child: PlaceSearchBox(
+        minListHeight: 40,
+        maxListHeight: 160,
+        initialValue: widget.initialAddress,
+        type: PresetAddress,
+        onSelected: (address) {
+          setState(() {
+            _query = _query.copyWith(
+              address: Optional(
+                (address as PresetAddress).toJson()
+                  ..removeWhere((k, v) => v == null),
+              ),
+            );
+          });
+          _emit();
+        },
+        onCleared: () {
+          setState(() {
+            _query = _query.copyWith(address: Optional(null));
+          });
+          _emit();
+        },
+      ),
+    );
+  }
+
+  /// 仅展示开启了 800 米指定接单范围的任务单（address.radius > 0）。
+  Widget _dealRangeFilterSection(L10n l10n) {
+    return ToggleFormField(
+      title: Text(
+        l10n.mapRangeSearch,
+        style: TextStyle(
+          color: AppColor.paragraph,
+          fontSize: 13,
         ),
-        const SizedBox(height: _blockGap),
-        ToggleFormField(
-          title: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: l10n.specifyRange,
-                  style: _sectionTitleStyle,
-                ),
-                TextSpan(
-                  text: '\n${l10n.mapRangeSearch}',
-                  style: TextStyle(
-                    color: AppColor.paragraph,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          initialValue: (_query.radius ?? 0) > 0,
-          onChanged: (value) {
-            setState(() {
-              _query = _query.copyWith(
-                radius: Optional(value! ? 800.0 : 0.0),
-              );
-            });
-            _emit();
-          },
-        ),
-      ],
+      ),
+      initialValue: (_query.radius ?? 0) > 0,
+      onChanged: (value) {
+        setState(() {
+          _query = _query.copyWith(
+            radius: Optional(value! ? 800.0 : 0.0),
+          );
+        });
+        _emit();
+      },
     );
   }
 
@@ -1005,55 +1051,4 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     );
   }
 
-  Widget _sortingChip({
-    required String label,
-    required SortingOrder order,
-    required VoidCallback onTap,
-  }) {
-    final selected = order != SortingOrder.none;
-    return Material(
-      color: selected ? _chipSelectedBg : _chipUnselectedBg,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          width: double.infinity,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.2,
-                    color: selected ? AppColor.title : AppColor.paragraph,
-                    fontWeight:
-                    selected ? FontWeight.w600 : FontWeight.normal,
-                  ),
-                ),
-              ),
-              if (order == SortingOrder.ascending)
-                const Padding(
-                  padding: EdgeInsets.only(left: 2),
-                  child: Icon(Icons.arrow_upward, size: 14),
-                ),
-              if (order == SortingOrder.descending)
-                const Padding(
-                  padding: EdgeInsets.only(left: 2),
-                  child: Icon(Icons.arrow_downward, size: 14),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

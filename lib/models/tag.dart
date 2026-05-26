@@ -1,3 +1,4 @@
+import '../config/definition.dart';
 import '../services/api.dart';
 
 class Tag {
@@ -18,8 +19,13 @@ class Tag {
       path: '/api/tag/search',
       queries: {
         'tag': tag,
+        if (AppLocalization.currentCountryCode != null)
+          'country_code': AppLocalization.currentCountryCode,
       },
     );
-    return (res?.data!['tags'] as List).map((e) => Tag.fromJson(e)).toList();
+    if (!(res?.success ?? false)) return [];
+    final raw = res?.data?['tags'];
+    if (raw is! List) return [];
+    return raw.map((e) => Tag.fromJson(e as Map<String, dynamic>)).toList();
   }
 }

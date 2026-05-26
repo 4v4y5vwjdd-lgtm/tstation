@@ -18,6 +18,11 @@
   "keyword": "Keyword",
   "category": "Category",
   "specifyRange": "Specify range",
+  "filterRange": "Range",
+  "sortNearestToMe": "Nearest to me",
+  "distance500m": "500 m",
+  "distance800m": "800 m",
+  "distance1km": "1 km",
   "region": "Region",
   "sorting": "Sorting",
   "extra": "Extra",
@@ -1137,7 +1142,7 @@
   "accountNo": "Account No",
   "settlement": "settlement",
   "membershipFee": "membership Fee",
-  "membershipExpiredMessage": "membershipExpiredMessage",
+  "membershipExpiredMessage":  "Your membership has expired. Please renew to continue using the service.",
   "toRenewal": "Renewal",
   "friendlyReminder": "Friendly Reminder",
   "idleMarketTabSearch": "Search items",
@@ -1150,4 +1155,14 @@
   "idleMarketContact": "Contact",
   "idleMarketNoDescription": "No description",
   "idleMarketNoContact": "No contact information"
+  "withdrawMessage": "Withdrawal message",
+  "balanceDeductMessage": "The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.",
+  "@balanceDeductMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "processing": "Processing"
 }

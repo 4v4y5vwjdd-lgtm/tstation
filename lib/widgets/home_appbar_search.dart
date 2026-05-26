@@ -125,6 +125,7 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
                 minListHeight: 40.0,
                 maxListHeight: 160,
                 hintText: hintText,
+                enableRecentSearch: true,
                 onSubmitted: onSearchSubmitted,
               ),
         ),

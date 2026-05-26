@@ -34,6 +34,7 @@ import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/action_guard_mixin.dart';
 import '../../utils/order_route_helper.dart';
+import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
@@ -542,6 +543,18 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                         TextOverflow.ellipsis,
                                       ),
                                     ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () async {
+                                      await ShareUtil.shareUser(partnerId: _user.id);
+                                    },
+                                    icon:  Icon(
+                                      Icons.share,
+                                      color: AppColor.primary,
+                                      size: 20,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
                                   ),
                                 ],
                               ),

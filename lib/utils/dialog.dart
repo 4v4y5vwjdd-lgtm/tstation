@@ -1138,8 +1138,7 @@ void Function()? finishDealDialog({
 }
 
 /// 弹窗：标题「此任务要在范围内才可申请」，内容「您還有 xxx Km進入範圍」+ 提示（格式与 genericDialog 一致，按钮为「关闭」；提示句用小号字）
-/// [onDismissed] 用户点击关闭时回调（可用于恢复订单页接任务按钮等）
-/// 点击遮罩关闭时也会触发恢复按钮，通过 materialDialog 返回的 Future.then 统一处理
+/// [onDismissed] 可选；勿在此弹窗关闭时恢复接任务按钮（仍超出范围时应保持置灰，由订单页定时检测进范围后再亮起）。
 void showKmToEnterRangeStaticDialog(BuildContext context, String km,
     {VoidCallback? onDismissed}) {
   Dialogs.materialDialog(
@@ -1191,10 +1190,7 @@ void showKmToEnterRangeStaticDialog(BuildContext context, String km,
         ),
       ),
     ],
-  ).then((_) {
-    _onApplyFlowDialogDismissed?.call();
-    onDismissed?.call();
-  });
+  ).then((_) => onDismissed?.call());
 }
 
 void applyConfirmationDialog({
@@ -1204,13 +1200,6 @@ void applyConfirmationDialog({
 }) async {
   double? myLat;
   double? myLng;
-
-  Future<double> calculateDistance(
-      double lat1, double lon1, double lat2, double lon2) async {
-    double distanceInMeters =
-    Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
-    return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
-  }
 
   if (order.address != null && order.address?.radius != 0) {
     context.loaderOverlay.show();
@@ -1264,18 +1253,27 @@ void applyConfirmationDialog({
         ],
       ).then((_) => _onApplyFlowDialogDismissed?.call());
     }
-    double distance = await calculateDistance(
-      myLat!,
-      myLng!,
-      order.address!.latitude!,
-      order.address!.longitude!,
+    final radiusMeters = order.address!.radius ?? 0;
+    final inRange = isWithinOrderApplyRange(
+      userLat: myLat!,
+      userLng: myLng!,
+      orderLat: order.address!.latitude!,
+      orderLng: order.address!.longitude!,
+      radiusMeters: radiusMeters,
     );
-    double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
-    if (distance > 0.08) {
+    if (!inRange) {
       if (context.mounted) {
         context.loaderOverlay.hide();
         showKmToEnterRangeStaticDialog(
-            context, remainingDis.abs().toStringAsFixed(3));
+          context,
+          kmRemainingToEnterOrderRange(
+            userLat: myLat!,
+            userLng: myLng!,
+            orderLat: order.address!.latitude!,
+            orderLng: order.address!.longitude!,
+            radiusMeters: radiusMeters,
+          ),
+        );
       }
     } else {
       if (context.mounted) {

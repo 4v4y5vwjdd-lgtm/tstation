@@ -204,6 +204,36 @@ abstract class L10n {
   /// **'Specify range'**
   String get specifyRange;
 
+  /// No description provided for @filterRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get filterRange;
+
+  /// No description provided for @sortNearestToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest to me'**
+  String get sortNearestToMe;
+
+  /// No description provided for @distance500m.
+  ///
+  /// In en, this message translates to:
+  /// **'500 m'**
+  String get distance500m;
+
+  /// No description provided for @distance800m.
+  ///
+  /// In en, this message translates to:
+  /// **'800 m'**
+  String get distance800m;
+
+  /// No description provided for @distance1km.
+  ///
+  /// In en, this message translates to:
+  /// **'1 km'**
+  String get distance1km;
+
   /// No description provided for @region.
   ///
   /// In en, this message translates to:
@@ -5523,7 +5553,7 @@ abstract class L10n {
   /// No description provided for @membershipExpiredMessage.
   ///
   /// In en, this message translates to:
-  /// **'membershipExpiredMessage'**
+  /// **'Your membership has expired. Please renew to continue using the service.'**
   String get membershipExpiredMessage;
 
   /// No description provided for @toRenewal.
@@ -5597,6 +5627,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No contact information'**
   String get idleMarketNoContact;
+
+  /// No description provided for @idleMarketRecentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get idleMarketRecentSearch;
+
+  /// No description provided for @idleMarketClearRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get idleMarketClearRecent;
+
+  /// No description provided for @withdrawMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal message'**
+  String get withdrawMessage;
+
+  /// No description provided for @balanceDeductMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.'**
+  String balanceDeductMessage(String amount);
+
+  /// No description provided for @processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processing;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

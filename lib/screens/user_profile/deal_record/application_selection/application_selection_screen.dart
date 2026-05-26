@@ -14,6 +14,7 @@ import '../../../../models/chat_conversation.dart';
 import '../../../../models/order.dart';
 import '../../../../models/paginated_data.dart';
 import '../../../../models/partner.dart';
+import '../../../../models/user.dart';
 import '../../../../styles/color.dart';
 import '../../../../styles/scroll_behavior.dart';
 import '../../../../utils/dialog.dart';
@@ -22,9 +23,11 @@ import '../../../../utils/network.dart';
 import '../../../../utils/package.dart';
 import '../../../../utils/security_guard.dart';
 import '../../../../utils/toast.dart';
+import '../../../../widgets/composes/dialog/membership_fee_dialog.dart';
 import '../../../../widgets/layout_box.dart';
 import '../../../../widgets/network_aware.dart';
 import '../../../../widgets/screen/order_chat_screen.dart';
+import '../../../authentication/authentication_screen.dart';
 import '../../widgets/deal_record.dart';
 import '../partner_details_screen.dart';
 
@@ -235,6 +238,12 @@ class _ApplicationSelectionScreenState extends State<ApplicationSelectionScreen>
                                                     msg: L10n.of(context)!.hadAccept,
                                                   );
 
+                                                  return;
+                                                }
+
+                                                final user = getIt.get<User>();
+                                                if(!user.isMembership){
+                                                  await MembershipFeeDialog.show(context);
                                                   return;
                                                 }
 

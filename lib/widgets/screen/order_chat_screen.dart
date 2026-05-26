@@ -133,7 +133,7 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
               // 用户头像
               CircleAvatar(
                 radius: 16.0,
-                backgroundImage: NetworkImage(widget.partner.avatar),
+                backgroundImage: appNetworkImage(widget.partner.avatar),
               ),
               const SizedBox(width: 10.0),
               Flexible(
@@ -158,27 +158,27 @@ class _OrderChatScreenState extends State<OrderChatScreen> with ActionGuardMixin
 
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : Chat(
-              emptyState: Center(
-                child: Text(L10n.of(context)!.emptyChatTip),
-              ),
-              messages: _messages,
-              onSendPressed: _handleSend,
-              user: _typeUser,
-              showUserNames: true,
-              inputOptions: InputOptions(enabled: _canSend, textEditingController: _textController), // 是否允许输入,
-              onEndReached: ()=>_loadHistory(loadMore: true),
-              isLastPage: _hasMore,
-              theme: DefaultChatTheme(
-                primaryColor: AppColor.primary,
-                inputPadding: EdgeInsets.symmetric(vertical: 14),
-                inputMargin: EdgeInsets.fromLTRB(
-                    10, 0, 10, 20),
-                inputBorderRadius: BorderRadius.all(Radius.circular(30)),
-              ),
-              l10n:
-              ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
-            ),
+          : SafeArea(child: Chat(
+        emptyState: Center(
+          child: Text(L10n.of(context)!.emptyChatTip),
+        ),
+        messages: _messages,
+        onSendPressed: _handleSend,
+        user: _typeUser,
+        showUserNames: true,
+        inputOptions: InputOptions(enabled: _canSend, textEditingController: _textController), // 是否允许输入,
+        onEndReached: ()=>_loadHistory(loadMore: true),
+        isLastPage: _hasMore,
+        theme: DefaultChatTheme(
+          primaryColor: AppColor.primary,
+          inputPadding: EdgeInsets.symmetric(vertical: 14),
+          inputMargin: EdgeInsets.fromLTRB(
+              10, 0, 10, 20),
+          inputBorderRadius: BorderRadius.all(Radius.circular(30)),
+        ),
+        l10n:
+        ChatL10nZhCN(inputPlaceholder: _canSend ? L10n.of(context)!.sendMessage : L10n.of(context)!.itemFinishedChatTip),
+      )),
     );
   }
   void _textControllerListener() {
