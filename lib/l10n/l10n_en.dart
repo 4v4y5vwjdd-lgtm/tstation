@@ -2927,6 +2927,51 @@ class L10nEn extends L10n {
   String get idleMarketNoContact => 'No contact information';
 
   @override
+  String get noRelatedItems => 'No related items';
+
+  @override
+  String get noMoreData => 'No more data';
+
+  @override
+  String get delist => 'Delist';
+
+  @override
+  String get relist => 'Relist';
+
+  @override
+  String get postItem => 'Post Item';
+
+  @override
+  String get publishing => 'Publishing';
+
+  @override
+  String get soldOut => 'Sold Out';
+
+  @override
+  String get delisted => 'Delisted';
+
+  @override
+  String get idleGoodsHome => 'Goods Home';
+
+  @override
+  String get searchItems => 'Search Items';
+
+  @override
+  String get timeTrade => 'Time Trade';
+
+  @override
+  String get editItem => 'Edit Item';
+
+  @override
+  String get postItem2 => 'Post Item';
+
+  @override
+  String get contactInfo => 'Contact Info';
+
+  @override
+  String get uploadImageRequired => 'Please upload at least one product image';
+
+  @override
   String get idleMarketRecentSearch => 'Recent searches';
 
   @override

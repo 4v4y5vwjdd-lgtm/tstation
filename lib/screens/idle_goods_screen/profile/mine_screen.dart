@@ -63,7 +63,39 @@ class _MineScreenState extends State<MineScreen>
               return [
                 // 🚀 第一部分：分离出去的顶部用户基础信息与计数面板
                  SliverToBoxAdapter(
-                  child: UserInfoCard(),
+                  child: Column(
+                    children: [
+                      UserInfoCard(),
+                      SizedBox(height: 10),
+                      Container(
+                        margin:
+                        const EdgeInsets.symmetric(horizontal: 16),
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton.icon(
+                          onPressed: ()=> onPost(context),
+                          icon: const Icon(Icons.add),
+                          label:  Text(
+                            L10n.of(context)!.postItem,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            backgroundColor: AppColor.secondary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                    ],
+                  )
+
                 ),
 
                 // 🚀 第二部分：分离出去的 TabBar 控制夹片
@@ -79,10 +111,10 @@ class _MineScreenState extends State<MineScreen>
                       indicatorColor: AppColor.secondary,
                       labelColor: AppColor.secondary,
                       unselectedLabelColor: AppColor.paragraph,
-                      tabs: const [
-                        Tab(child: Text('发布中', style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
-                        Tab(child: Text('已售出', style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
-                        Tab(child: Text('已下架', style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                      tabs:  [
+                        Tab(child: Text(L10n.of(context)!.publishing, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                        Tab(child: Text(L10n.of(context)!.soldOut, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
+                        Tab(child: Text(L10n.of(context)!.delisted, style: TextStyle(fontSize: 14), softWrap: false, overflow: TextOverflow.fade)),
                       ],
                     ),
                   ),
@@ -104,8 +136,21 @@ class _MineScreenState extends State<MineScreen>
     );
   }
 
-  void onPost(){
-    pushScreen(context, ProductScreen());
+  void onPost(BuildContext context) async {
+    final hasChanged = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider.value(
+          value: _provider,
+          child: const ProductScreen(),
+        ),
+      ),
+    );
+
+
+    if (hasChanged == true && mounted) {
+      final currentStatus = ProductStatus.values[_tabController.index];
+      _provider.refreshCurrentTabAndCounts(currentStatus);
+    }
   }
 }
 

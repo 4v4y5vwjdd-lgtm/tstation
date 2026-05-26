@@ -21,10 +21,12 @@ import '../../../styles/input_decorations.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/validation.dart';
+import '../../../widgets/custom_deal_button.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../order/widgets/titled_form_field.dart';
-
+import '../profile/user_provider.dart';
+import 'package:provider/provider.dart';
 /// Create and update order
 class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key, this.product});
@@ -93,7 +95,7 @@ class _ProductScreenState extends State<ProductScreen> {
               },
             ),
             title: Text(
-              widget.product != null ? '编辑物品' : '发布物品',
+              widget.product != null ? L10n.of(context)!.editItem : L10n.of(context)!.postItem2,
               style: const TextStyle(fontSize: 18.0, color: Colors.white),
             ),
             centerTitle: true,
@@ -220,7 +222,7 @@ class _ProductScreenState extends State<ProductScreen> {
                     const SizedBox(height: 12),
                     TitledTextFormField(
                       title: Text(
-                        '联系方式',
+                        L10n.of(context)!.contactInfo,
                         style: TextStyle(
                           fontSize: 15,
                           color: AppColor.title,
@@ -261,12 +263,18 @@ class _ProductScreenState extends State<ProductScreen> {
                         thumbnails: (widget.product?.images.isNotEmpty ?? false) ? widget.product?.images.map((e)=>Uri.parse(e.url)).toList() : null,
                         initialValues: widget.product?.images != null
                             ? {
-                          'imageUrls': widget.product?.images.map((e)=>e.url),
-                          'imageNames': widget.product?.images.map((e)=>e.path),
+                          'imageUrls': widget.product?.images.map((e)=>e.url).toList(),
+                          'imageNames': widget.product?.images.map((e)=>e.path).toList(),
                         }
                             : null,
                         boxWidth: 120,
                         boxHeight: 120,
+                        validator: (List<File>? files) {
+                          if (files == null || files.isEmpty) {
+                            return L10n.of(context)!.uploadImageRequired; // 或者使用国际化：L10n.of(context)!.xxx
+                          }
+                          return null;
+                        },
                         onChanged: (files) {
                           setState(() {
                             images = files?.asMap().entries.map((e) {
@@ -288,24 +296,45 @@ class _ProductScreenState extends State<ProductScreen> {
                     const SizedBox(
                       height: 18,
                     ),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FloatingActionButton.extended(
-                        onPressed: _isLoading
-                            ? null
-                            : ()async{await _submit();},
-                        heroTag: null,
-                        elevation: 0,
-                        highlightElevation: 0,
-                        backgroundColor: _isLoading ? AppColor.primary.withOpacity(0.3) : AppColor.primary,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        label: Text(
-                          L10n.of(context)!.publish,
-                          style: TextStyle(
-                            color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                    Row(
+                      children: [
+                        // 如果是编辑状态，左侧多展示一个“已售出”按钮
+                        if (widget.product != null) ...[
+                          Expanded(
+                            child: CustomDealButton(
+                              height: 48,
+                              text: L10n.of(context)!.soldOut,
+                              onPressed: _isLoading ? null : ()async{await _markAsSold();}, color: AppColor.secondary, isOutlined: false,),
+                          ),
+                          const SizedBox(width: 12), // 按钮之间的间距
+                        ],
+
+                        // 主提交按钮（发布 / 保存修改）
+                        Expanded(
+                          child: SizedBox(
+                            height: 48,
+                            child: FloatingActionButton.extended(
+                              onPressed: _isLoading
+                                  ? null
+                                  : () async { await _submit(); },
+                              heroTag: null,
+                              elevation: 0,
+                              highlightElevation: 0,
+                              backgroundColor: _isLoading
+                                  ? AppColor.primary.withOpacity(0.3)
+                                  : AppColor.primary,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                              label: Text(
+                                widget.product != null ? L10n.of(context)!.save : L10n.of(context)!.publish,
+                                style: TextStyle(
+                                  color: _isLoading ? Colors.white.withOpacity(0.7) : Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                     const SizedBox(
                       height: 15,
@@ -319,6 +348,22 @@ class _ProductScreenState extends State<ProductScreen> {
       ),
     );
   }
+  Future<void> _markAsSold()async{
+    final provider = context.read<MineProvider>();
+    try{
+      context.loaderOverlay.show();
+      await provider.updateProductStatus(widget.product!, ProductStatus.sold);
+    }catch(e){
+      if(mounted) {
+        context.loaderOverlay.hide();
+      }
+    }finally{
+      if(mounted) {
+        context.loaderOverlay.hide();
+        Navigator.of(context).pop(true);
+      }
+    }
+  }
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -326,6 +371,18 @@ class _ProductScreenState extends State<ProductScreen> {
 
     try {
       context.loaderOverlay.show();
+
+      if ((images == null || images!.isEmpty) && widget.product?.images != null) {
+        images = widget.product!.images.asMap().entries.map((e) {
+          return EditableProductImage(
+            url: e.value.url,
+            path: e.value.path,
+            sort: e.key,
+            // 保持 file 为 null，表明它是需要保留的原样老图
+            file: null,
+          );
+        }).toList();
+      }
       // =========================
       // 1. 统一排序，生成带有绝对顺序的图片映射表
       // =========================
@@ -401,7 +458,7 @@ class _ProductScreenState extends State<ProductScreen> {
       if (dealResponse.success) {
         if(!mounted)return;
         context.loaderOverlay.hide();
-         Navigator.of(context).pop();
+         Navigator.of(context).pop(true);
         return;
       } else {
         debugPrint('Submit failed: $dealResponse');

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:screen_protector/screen_protector.dart';
 
 import '../../l10n/l10n.dart';
 import '../../styles/color.dart';
@@ -13,9 +12,13 @@ class IdleMarketProductDetailScreen extends StatefulWidget {
   const IdleMarketProductDetailScreen({
     super.key,
     required this.productId,
+    this.ownerActionBar,
   });
 
   final int productId;
+
+  /// 从「我的」进入时传入底部操作栏；公开浏览不传。
+  final Widget? ownerActionBar;
 
   @override
   State<IdleMarketProductDetailScreen> createState() =>
@@ -74,7 +77,10 @@ class _IdleMarketProductDetailScreenState
           style: TextStyle(color: AppColor.paragraph),
         ),
       )
-          : _buildContent(context, _detail!, l10n),
+          : SingleChildScrollView(
+        child: _buildContent(context, _detail!, l10n),
+      ),
+      bottomNavigationBar: widget.ownerActionBar,
     );
   }
 
@@ -83,92 +89,94 @@ class _IdleMarketProductDetailScreenState
       IdleMarketProductDetail detail,
       L10n l10n,
       ) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _DetailImageGallery(
-            urls: detail.imageUrls,
-            index: _imageIndex,
-            onPageChanged: (i) => setState(() => _imageIndex = i),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  detail.title,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    height: 1.35,
-                    color: AppColor.title,
+    final bottomGap = widget.ownerActionBar != null
+        ? 16.0
+        : MediaQuery.paddingOf(context).bottom + 16;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DetailImageGallery(
+          urls: detail.imageUrls,
+          index: _imageIndex,
+          onPageChanged: (i) => setState(() => _imageIndex = i),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                detail.title,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  height: 1.35,
+                  color: AppColor.title,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: _DetailPrice(price: detail.price),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.bottomLeft,
-                        child: _DetailPrice(price: detail.price),
-                      ),
+                  const SizedBox(width: 8),
+                  Text(
+                    timeAgoDisplay(detail.publishedAt),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColor.paragraph,
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      timeAgoDisplay(detail.publishedAt),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColor.paragraph,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          _SectionBlock(
-            title: l10n.idleMarketDescription,
-            child: Text(
-              detail.description.trim().isEmpty
-                  ? l10n.idleMarketNoDescription
-                  : detail.description,
-              style: TextStyle(
-                fontSize: 15,
-                height: 1.5,
-                color: detail.description.trim().isEmpty
-                    ? AppColor.paragraph
-                    : AppColor.title,
+                  ),
+                ],
               ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        _SectionBlock(
+          title: l10n.idleMarketDescription,
+          child: Text(
+            detail.description.trim().isEmpty
+                ? l10n.idleMarketNoDescription
+                : detail.description,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.5,
+              color: detail.description.trim().isEmpty
+                  ? AppColor.paragraph
+                  : AppColor.title,
             ),
           ),
-          const Divider(height: 1),
-          _SectionBlock(
-            title: l10n.idleMarketContact,
-            child: SelectableText(
-              detail.contact.trim().isEmpty
-                  ? l10n.idleMarketNoContact
-                  : detail.contact,
-              style: TextStyle(
-                fontSize: 15,
-                height: 1.5,
-                color: detail.contact.trim().isEmpty
-                    ? AppColor.paragraph
-                    : AppColor.title,
-              ),
+        ),
+        const Divider(height: 1),
+        _SectionBlock(
+          title: l10n.idleMarketContact,
+          child: SelectableText(
+            detail.contact.trim().isEmpty
+                ? l10n.idleMarketNoContact
+                : detail.contact,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.5,
+              color: detail.contact.trim().isEmpty
+                  ? AppColor.paragraph
+                  : AppColor.title,
             ),
           ),
-          SizedBox(height: MediaQuery.paddingOf(context).bottom + 16),
-        ],
-      ),
+        ),
+        SizedBox(height: bottomGap),
+      ],
     );
   }
-
 }
 
 class _DetailImageGallery extends StatelessWidget {

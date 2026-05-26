@@ -2903,6 +2903,51 @@ class L10nZh extends L10n {
   String get idleMarketNoContact => '暂无联系方式';
 
   @override
+  String get noRelatedItems => '暂无相关物品';
+
+  @override
+  String get noMoreData => '没有更多数据了';
+
+  @override
+  String get delist => '下架';
+
+  @override
+  String get relist => '重新上架';
+
+  @override
+  String get postItem => '物品发布';
+
+  @override
+  String get publishing => '发布中';
+
+  @override
+  String get soldOut => '已售出';
+
+  @override
+  String get delisted => '已下架';
+
+  @override
+  String get idleGoodsHome => '物品首页';
+
+  @override
+  String get searchItems => '搜尋物品';
+
+  @override
+  String get timeTrade => '時間交易';
+
+  @override
+  String get editItem => '编辑物品';
+
+  @override
+  String get postItem2 => '发布物品';
+
+  @override
+  String get contactInfo => '联系方式';
+
+  @override
+  String get uploadImageRequired => '请至少上传一张物品图片';
+
+  @override
   String get idleMarketRecentSearch => '最近搜寻';
 
   @override
@@ -5787,4 +5832,34 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get friendlyReminder => '溫馨提示';
+
+  @override
+  String get idleMarketTabSearch => '搜尋物品';
+
+  @override
+  String get idleMarketRecentSearch => '最近搜索';
+
+  @override
+  String get idleMarketClearRecent => '清空';
+
+  @override
+  String get idleMarketDetailComingSoon => '物品詳情開發中';
+
+  @override
+  String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
+
+  @override
+  String get idleMarketItemDetail => '物品詳情';
+
+  @override
+  String get idleMarketDescription => '詳細描述';
+
+  @override
+  String get idleMarketContact => '聯絡方式';
+
+  @override
+  String get idleMarketNoDescription => '暫無描述';
+
+  @override
+  String get idleMarketNoContact => '暫無聯絡方式';
 }
