@@ -198,6 +198,12 @@ abstract class L10n {
   /// **'Category'**
   String get category;
 
+  /// No description provided for @categoryAndTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Category/Tags'**
+  String get categoryAndTags;
+
   /// No description provided for @specifyRange.
   ///
   /// In en, this message translates to:
@@ -2574,6 +2580,12 @@ abstract class L10n {
   /// **'Current Selection'**
   String get currentSelection;
 
+  /// No description provided for @useCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current location'**
+  String get useCurrentLocation;
+
   /// No description provided for @outOfCountry.
   ///
   /// In en, this message translates to:
@@ -2661,7 +2673,7 @@ abstract class L10n {
   /// No description provided for @searchTabSpeed.
   ///
   /// In en, this message translates to:
-  /// **'Speed'**
+  /// **'Ace zone'**
   String get searchTabSpeed;
 
   /// No description provided for @instantCash.
@@ -5568,6 +5580,12 @@ abstract class L10n {
   /// **'Friendly Reminder'**
   String get friendlyReminder;
 
+  /// No description provided for @idleMarketTabSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get idleMarketTabSearch;
+
   /// No description provided for @idleMarketRecentSearch.
   ///
   /// In en, this message translates to:
@@ -5579,6 +5597,162 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Clear'**
   String get idleMarketClearRecent;
+
+  /// No description provided for @idleMarketDetailComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Item details coming soon'**
+  String get idleMarketDetailComingSoon;
+
+  /// No description provided for @idleMarketSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching idle items found'**
+  String get idleMarketSearchEmpty;
+
+  /// No description provided for @idleMarketSortItemPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Item price'**
+  String get idleMarketSortItemPrice;
+
+  /// No description provided for @idleMarketSortPublishTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish time'**
+  String get idleMarketSortPublishTime;
+
+  /// No description provided for @idleMarketItemDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Item details'**
+  String get idleMarketItemDetail;
+
+  /// No description provided for @idleMarketDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get idleMarketDescription;
+
+  /// No description provided for @idleMarketContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get idleMarketContact;
+
+  /// No description provided for @idleMarketNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No description'**
+  String get idleMarketNoDescription;
+
+  /// No description provided for @idleMarketNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact information'**
+  String get idleMarketNoContact;
+
+  /// No description provided for @noRelatedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No related items'**
+  String get noRelatedItems;
+
+  /// No description provided for @noMoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'No more data'**
+  String get noMoreData;
+
+  /// No description provided for @delist.
+  ///
+  /// In en, this message translates to:
+  /// **'Delist'**
+  String get delist;
+
+  /// No description provided for @relist.
+  ///
+  /// In en, this message translates to:
+  /// **'Relist'**
+  String get relist;
+
+  /// No description provided for @postItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Item'**
+  String get postItem;
+
+  /// No description provided for @publishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing'**
+  String get publishing;
+
+  /// No description provided for @soldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold Out'**
+  String get soldOut;
+
+  /// No description provided for @delisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delisted'**
+  String get delisted;
+
+  /// No description provided for @idleGoodsHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods Home'**
+  String get idleGoodsHome;
+
+  /// No description provided for @searchItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Items'**
+  String get searchItems;
+
+  /// No description provided for @timeTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Trade'**
+  String get timeTrade;
+
+  /// No description provided for @editItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Item'**
+  String get editItem;
+
+  /// No description provided for @postItem2.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Item'**
+  String get postItem2;
+
+  /// No description provided for @contactInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Info'**
+  String get contactInfo;
+
+  /// No description provided for @uploadImageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload at least one product image'**
+  String get uploadImageRequired;
+
+  /// No description provided for @idleGoodsNavLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get idleGoodsNavLine1;
+
+  /// No description provided for @idleGoodsNavLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'items'**
+  String get idleGoodsNavLine2;
 
   /// No description provided for @withdrawMessage.
   ///
@@ -5597,6 +5771,60 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Processing'**
   String get processing;
+
+  /// No description provided for @wantToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to go?'**
+  String get wantToGo;
+
+  /// No description provided for @idleGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle Goods'**
+  String get idleGoods;
+
+  /// No description provided for @timeTrading.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Trading'**
+  String get timeTrading;
+
+  /// No description provided for @activateTimeTradingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate Time Trading Account'**
+  String get activateTimeTradingAccount;
+
+  /// No description provided for @myTimeTrading.
+  ///
+  /// In en, this message translates to:
+  /// **'My Time Trading'**
+  String get myTimeTrading;
+
+  /// No description provided for @changeBoundPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Bound Phone Number'**
+  String get changeBoundPhone;
+
+  /// No description provided for @phoneUpdateTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If your phone number has changed, please update it in time'**
+  String get phoneUpdateTip;
+
+  /// No description provided for @timeTradingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monetize Time, Create Value Together'**
+  String get timeTradingSubtitle;
+
+  /// No description provided for @idleGoodsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Second-hand Circulation, Make the Best Use of Everything'**
+  String get idleGoodsSubtitle;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

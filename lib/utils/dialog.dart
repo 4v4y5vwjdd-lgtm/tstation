@@ -35,6 +35,7 @@ import '../models/search_query.dart';
 import '../models/translation.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
+import '../screens/idle_goods_screen/idle_goods_main_screen.dart';
 import '../screens/order/apis/mystery_api.dart';
 import '../screens/order/apis/mystery_debate_api.dart';
 import '../screens/order/apis/mystery_order_api.dart';

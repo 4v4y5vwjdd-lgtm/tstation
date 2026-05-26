@@ -60,6 +60,9 @@ class L10nZh extends L10n {
   String get category => '类别';
 
   @override
+  String get categoryAndTags => '类别/标签';
+
+  @override
   String get specifyRange => '指定范围';
 
   @override
@@ -1280,6 +1283,9 @@ class L10nZh extends L10n {
   String get currentSelection => '当前选择';
 
   @override
+  String get useCurrentLocation => '使用当前定位';
+
+  @override
   String outOfCountry(Object country) {
     return '您目前不在$country境内';
   }
@@ -1324,7 +1330,7 @@ class L10nZh extends L10n {
   String get popularTags => '热门标签';
 
   @override
-  String get searchTabSpeed => '极速单';
+  String get searchTabSpeed => '王牌区';
 
   @override
   String get instantCash => '极速变现';
@@ -2873,10 +2879,10 @@ class L10nZh extends L10n {
   String get friendlyReminder => '温馨提示';
 
   @override
-  String get idleMarketTabSearch => '搜寻物品';
+  String get idleMarketTabSearch => 'Search items';
 
   @override
-  String get idleMarketRecentSearch => '最近搜索';
+  String get idleMarketRecentSearch => 'Recent searches';
 
   @override
   String get idleMarketClearRecent => '清空';
@@ -2886,6 +2892,12 @@ class L10nZh extends L10n {
 
   @override
   String get idleMarketSearchEmpty => '没有找到相关闲置物品';
+
+  @override
+  String get idleMarketSortItemPrice => '物品价格';
+
+  @override
+  String get idleMarketSortPublishTime => '发布时间';
 
   @override
   String get idleMarketItemDetail => '物品详情';
@@ -2901,17 +2913,6 @@ class L10nZh extends L10n {
 
   @override
   String get idleMarketNoContact => '暂无联系方式';
-
-  @override
-  String get withdrawMessage => '提现讯息';
-
-  @override
-  String balanceDeductMessage(String amount) {
-    return '续年费 $amount 将由您的余额自动扣缴，请确认。';
-  }
-
-  @override
-  String get processing => '处理中';
 
   @override
   String get noRelatedItems => '暂无相关物品';
@@ -2950,10 +2951,30 @@ class L10nZh extends L10n {
   String get editItem => '编辑物品';
 
   @override
+  String get postItem2 => 'Post Item';
+
+  @override
   String get contactInfo => '联系方式';
 
   @override
   String get uploadImageRequired => '请至少上传一张物品图片';
+
+  @override
+  String get idleGoodsNavLine1 => '闲置';
+
+  @override
+  String get idleGoodsNavLine2 => '物品';
+
+  @override
+  String get withdrawMessage => '提现讯息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '续年费 $amount 将由您的余额自动扣缴，请确认。';
+  }
+
+  @override
+  String get processing => '处理中';
 
   @override
   String get wantToGo => '想去边？';
@@ -3037,6 +3058,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get category => '類別';
+
+  @override
+  String get categoryAndTags => '類別/標簽';
 
   @override
   String get specifyRange => '指定範圍';
@@ -4259,6 +4283,9 @@ class L10nZhHk extends L10nZh {
   String get currentSelection => '當前選擇';
 
   @override
+  String get useCurrentLocation => '使用當前定位';
+
+  @override
   String outOfCountry(Object country) {
     return '您目前不在$country境内';
   }
@@ -4303,7 +4330,7 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
-  String get searchTabSpeed => '極速單';
+  String get searchTabSpeed => '王牌區';
 
   @override
   String get instantCash => '極速變現';
@@ -5852,12 +5879,6 @@ class L10nZhHk extends L10nZh {
   String get friendlyReminder => '溫馨提示';
 
   @override
-  String get idleMarketTabSearch => '搜尋物品';
-
-  @override
-  String get idleMarketRecentSearch => '最近搜索';
-
-  @override
   String get idleMarketClearRecent => '清空';
 
   @override
@@ -5865,6 +5886,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
+
+  @override
+  String get idleMarketSortItemPrice => '物品價格';
+
+  @override
+  String get idleMarketSortPublishTime => '發佈時間';
 
   @override
   String get idleMarketItemDetail => '物品詳情';
@@ -5880,17 +5907,6 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketNoContact => '暫無聯絡方式';
-
-  @override
-  String get withdrawMessage => '提現訊息';
-
-  @override
-  String balanceDeductMessage(String amount) {
-    return '續年費 $amount 將由您的餘額自動扣繳，請確認。';
-  }
-
-  @override
-  String get processing => '處理中';
 
   @override
   String get noRelatedItems => '暫無相關物品';
@@ -5929,10 +5945,30 @@ class L10nZhHk extends L10nZh {
   String get editItem => '編輯物品';
 
   @override
+  String get postItem2 => '發布物品';
+
+  @override
   String get contactInfo => '聯繫方式';
 
   @override
   String get uploadImageRequired => '請至少上傳一張物品圖片';
+
+  @override
+  String get idleGoodsNavLine1 => '閒置';
+
+  @override
+  String get idleGoodsNavLine2 => '物品';
+
+  @override
+  String get withdrawMessage => '提現訊息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '續年費 $amount 將由您的餘額自動扣繳，請確認。';
+  }
+
+  @override
+  String get processing => '處理中';
 
   @override
   String get wantToGo => '想去邊？';
