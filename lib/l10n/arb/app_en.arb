@@ -17,7 +17,13 @@
   "accept": "Accept",
   "keyword": "Keyword",
   "category": "Category",
+  "categoryAndTags": "Category/Tags",
   "specifyRange": "Specify range",
+  "filterRange": "Range",
+  "sortNearestToMe": "Nearest to me",
+  "distance500m": "500 m",
+  "distance800m": "800 m",
+  "distance1km": "1 km",
   "region": "Region",
   "sorting": "Sorting",
   "extra": "Extra",
@@ -446,6 +452,7 @@
   "searchArea": "Search Location...",
   "popularArea": "Popular Locations",
   "currentSelection": "Current Selection",
+  "useCurrentLocation": "Use current location",
   "outOfCountry": "You are currently not in {country}.",
   "balance": "Total Balance",
   "withdraw": "Withdraw",
@@ -460,7 +467,7 @@
   "cannotPublish": "Cannot Publish",
   "all2": "All of ",
   "popularTags": "Popular Tags",
-  "searchTabSpeed": "Speed",
+  "searchTabSpeed": "Ace zone",
   "instantCash": "Instant cash-out",
   "homeFeatureInstantCashSubtitle": "Quick tasks, fast response",
   "homeFeatureAceZoneTitle": "Ace zone",
@@ -1137,7 +1144,7 @@
   "accountNo": "Account No",
   "settlement": "settlement",
   "membershipFee": "membership Fee",
-  "membershipExpiredMessage": "membershipExpiredMessage",
+  "membershipExpiredMessage":  "Your membership has expired. Please renew to continue using the service.",
   "toRenewal": "Renewal",
   "friendlyReminder": "Friendly Reminder",
   "idleMarketTabSearch": "Search items",
@@ -1145,6 +1152,8 @@
   "idleMarketClearRecent": "Clear",
   "idleMarketDetailComingSoon": "Item details coming soon",
   "idleMarketSearchEmpty": "No matching idle items found",
+  "idleMarketSortItemPrice": "Item price",
+  "idleMarketSortPublishTime": "Publish time",
   "idleMarketItemDetail": "Item details",
   "idleMarketDescription": "Description",
   "idleMarketContact": "Contact",
@@ -1164,5 +1173,26 @@
   "editItem": "Edit Item",
   "postItem2": "Post Item",
   "contactInfo": "Contact Info",
-  "uploadImageRequired": "Please upload at least one product image"
+  "uploadImageRequired": "Please upload at least one product image",
+  "idleGoodsNavLine1": "Idle",
+  "idleGoodsNavLine2": "items",
+  "withdrawMessage": "Withdrawal message",
+  "balanceDeductMessage": "The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.",
+  "@balanceDeductMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "processing": "Processing",
+  "wantToGo": "Where to go?",
+  "idleGoods": "Idle Goods",
+  "timeTrading": "Time Trading",
+  "activateTimeTradingAccount": "Activate Time Trading Account",
+  "myTimeTrading": "My Time Trading",
+  "changeBoundPhone": "Change Bound Phone Number",
+  "phoneUpdateTip": "If your phone number has changed, please update it in time",
+  "timeTradingSubtitle": "Monetize Time, Create Value Together",
+  "idleGoodsSubtitle": "Second-hand Circulation, Make the Best Use of Everything"
 }

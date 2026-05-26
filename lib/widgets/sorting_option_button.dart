@@ -9,11 +9,17 @@ class SortingOptionButton extends StatelessWidget {
     required this.text,
     this.value = SortingOrder.none,
     this.onPressed,
+    this.minWidth = 65,
+    this.horizontalPadding = 6,
   });
 
   final String text;
   final SortingOrder value;
   final void Function(SortingOrder val)? onPressed;
+
+  /// 按钮最小宽度；四字文案（如「物品价格」）建议 ≥ 90。
+  final double minWidth;
+  final double horizontalPadding;
 
   Icon? _getIcon() {
     switch (value) {
@@ -55,11 +61,11 @@ class SortingOptionButton extends StatelessWidget {
             ? WidgetStatePropertyAll(AppColor.primary)
             : const WidgetStatePropertyAll(Colors.white),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        minimumSize: const WidgetStatePropertyAll(
-          Size(65, 35),
+        minimumSize: WidgetStatePropertyAll(
+          Size(minWidth, 35),
         ),
         padding: WidgetStateProperty.all(
-          EdgeInsets.zero,
+          EdgeInsets.symmetric(horizontal: horizontalPadding),
         ),
       ),
       child: Row(

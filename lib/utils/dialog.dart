@@ -1138,8 +1138,7 @@ void Function()? finishDealDialog({
 }
 
 /// 弹窗：标题「此任务要在范围内才可申请」，内容「您還有 xxx Km進入範圍」+ 提示（格式与 genericDialog 一致，按钮为「关闭」；提示句用小号字）
-/// [onDismissed] 用户点击关闭时回调（可用于恢复订单页接任务按钮等）
-/// 点击遮罩关闭时也会触发恢复按钮，通过 materialDialog 返回的 Future.then 统一处理
+/// [onDismissed] 可选；勿在此弹窗关闭时恢复接任务按钮（仍超出范围时应保持置灰，由订单页定时检测进范围后再亮起）。
 void showKmToEnterRangeStaticDialog(BuildContext context, String km,
     {VoidCallback? onDismissed}) {
   Dialogs.materialDialog(
@@ -1191,10 +1190,7 @@ void showKmToEnterRangeStaticDialog(BuildContext context, String km,
         ),
       ),
     ],
-  ).then((_) {
-    _onApplyFlowDialogDismissed?.call();
-    onDismissed?.call();
-  });
+  ).then((_) => onDismissed?.call());
 }
 
 void applyConfirmationDialog({
@@ -1204,13 +1200,6 @@ void applyConfirmationDialog({
 }) async {
   double? myLat;
   double? myLng;
-
-  Future<double> calculateDistance(
-      double lat1, double lon1, double lat2, double lon2) async {
-    double distanceInMeters =
-    Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
-    return double.parse((distanceInMeters / 1000).toStringAsFixed(3));
-  }
 
   if (order.address != null && order.address?.radius != 0) {
     context.loaderOverlay.show();
@@ -1264,18 +1253,27 @@ void applyConfirmationDialog({
         ],
       ).then((_) => _onApplyFlowDialogDismissed?.call());
     }
-    double distance = await calculateDistance(
-      myLat!,
-      myLng!,
-      order.address!.latitude!,
-      order.address!.longitude!,
+    final radiusMeters = order.address!.radius ?? 0;
+    final inRange = isWithinOrderApplyRange(
+      userLat: myLat!,
+      userLng: myLng!,
+      orderLat: order.address!.latitude!,
+      orderLng: order.address!.longitude!,
+      radiusMeters: radiusMeters,
     );
-    double remainingDis = double.parse((distance - 0.8).toStringAsFixed(3));
-    if (distance > 0.08) {
+    if (!inRange) {
       if (context.mounted) {
         context.loaderOverlay.hide();
         showKmToEnterRangeStaticDialog(
-            context, remainingDis.abs().toStringAsFixed(3));
+          context,
+          kmRemainingToEnterOrderRange(
+            userLat: myLat!,
+            userLng: myLng!,
+            orderLat: order.address!.latitude!,
+            orderLng: order.address!.longitude!,
+            radiusMeters: radiusMeters,
+          ),
+        );
       }
     } else {
       if (context.mounted) {
@@ -2549,9 +2547,9 @@ void showNoInternetDialog({
 }
 
 void languageSwitch(
-    BuildContext context, {
-      void Function(BuildContext context)? afterLocaleChanged,
-    }) {
+  BuildContext context, {
+  void Function(BuildContext context)? afterLocaleChanged,
+}) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   Dialogs.materialDialog(
       context: context,
@@ -2594,9 +2592,9 @@ void languageSwitch(
             List<Widget> items = [];
             for (int i = 0; i < visibleLanguages.length; i++) {
               final lang = visibleLanguages[i];
-              Locale locale = localeFromLocal(lang.locale)!;
+              Locale locale = localeFromLocal(normalizeLocaleCode(lang.locale))!;
               final support =
-              SupportedLocale.values.firstWhere((l) => l.locale == locale);
+              SupportedLocale.values.firstWhere((l) => l.locale == locale, orElse: () => AppLocalization.currentLocale!,);
               bool isSelected = support == AppLocalization.currentLocale;
               items.add(Divider(color: AppColor.paragraph, height: 0));
               items.add(
@@ -3753,10 +3751,181 @@ Future<void> showConfirmDialog({
     ],
   );
 }
-Future<void> showEntrySelectDialog(BuildContext context) async{
-  twoBtnDialog(context: context, title: '请选择板块', msg: '请选择进入时间买卖或二手买卖', buttonText: '二手买卖', onDismissed: (){
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=>IdleGoodsMainScreen()));
-  }, submitText: '时间买卖', onSubmit: (){
-    Navigator.of(context).pop();
+Future<void> showEntrySelectDialog(BuildContext context) async {
+  final t = L10n.of(context)!;
+
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.4), // 略微调淡遮罩，让主色调更突出
+    builder: (context) {
+      return PopScope(
+        canPop: false,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              decoration: BoxDecoration(
+                // 弹窗主体也加入极为细腻的极淡渐变，打破死白
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Color(0xFFFBFDFF)],
+                ),
+                borderRadius: BorderRadius.circular(24), // 增大圆角，视觉更圆润现代
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColor.primary.withOpacity(0.15),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  )
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    t.wantToGo,
+                    style: TextStyle(
+                      fontSize: 22, // 略微放大
+                      fontWeight: FontWeight.w800, // 更加浑厚
+                      color: AppColor.title,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  FeatureZoneCard(data: FeatureCardData(
+                      title: L10n.of(context)!.timeTrading,
+                      subtitle:  L10n.of(context)!.timeTradingSubtitle,
+                      iconAsset: 'assets/images/more_time_96dp_000000.png',
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFFDAB5F), Color(0xFFFADC9E)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      onTap: () =>Navigator.of(context).pop(),
+                      imageSize: 45
+                  ),),
+                  const SizedBox(height: 32),
+                  FeatureZoneCard(data: FeatureCardData(
+                    title: L10n.of(context)!.idleGoods,
+                    subtitle: L10n.of(context)!.idleGoodsSubtitle,
+                    iconAsset: 'assets/images/shelves_96dp_FFFFFF.png',
+                    gradient:  LinearGradient(
+                      colors: [AppColor.primary, Colors.grey],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    onTap: () => pushReplaceScreen(context, IdleGoodsMainScreen()),
+                    fontColor: Colors.white,
+                  ),)
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class FeatureCardData {
+  const FeatureCardData({
+    required this.title,
+    required this.subtitle,
+    required this.iconAsset,
+    required this.gradient,
+    required this.onTap,
+    this.fontColor,
+    this.imageSize,
   });
+
+  final String title;
+  final String subtitle;
+  final String iconAsset;
+  final Gradient gradient;
+  final VoidCallback onTap;
+  final Color? fontColor;
+  final double? imageSize;
+}
+
+class FeatureZoneCard extends StatelessWidget {
+  const FeatureZoneCard({super.key, required this.data});
+
+  final FeatureCardData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: data.onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: data.gradient,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), // 略微加宽内边距，视觉更舒展
+            child: Row(
+              children: [
+                Image.asset(
+                  data.iconAsset,
+                  width: data.imageSize ?? 32, // 稍微放大一点图标
+                  height: data.imageSize ?? 32,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 12), // 增大图标和文字的间距
+
+                // 💡 重点：把 Expanded 移到 Row 这一层来包裹 Column
+                // 这样能确保当文字极长时，整个文本区域在水平方向安全受控，不会溢出
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min, // 确保高度包裹内容
+                    children: [
+                      Text(
+                        data.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: data.fontColor ?? AppColor.title,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        data.subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: data.fontColor?.withValues(alpha: 0.8) ?? AppColor.title.withValues(alpha: 0.8), // 让副标题颜色稍微柔和一点，更有层次
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

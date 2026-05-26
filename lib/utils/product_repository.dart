@@ -7,6 +7,7 @@ import 'package:requests/requests.dart';
 import '../config/definition.dart';
 import '../models/idle/product_image_model.dart';
 import '../models/idle/product_model.dart';
+import '../enums/sorting_order.dart';
 import '../models/paginated_data.dart';
 import '../services/api.dart';
 import 'toast.dart';
@@ -183,12 +184,16 @@ class ProductRepository {
     required int page,
     required String keywords,
     int? limit,
+    SortingOrder sortPrice = SortingOrder.none,
+    SortingOrder sortTime = SortingOrder.none,
   }) {
     return _fetchProductPages(
       path: _searchPath,
       page: page,
       limit: limit,
       keywords: keywords.trim(),
+      sortPrice: sortPrice,
+      sortTime: sortTime,
       parseRow: idleMarketItemFromJson,
     );
   }
@@ -199,6 +204,8 @@ class ProductRepository {
     int? limit,
     String? keywords,
     int? status,
+    SortingOrder sortPrice = SortingOrder.none,
+    SortingOrder sortTime = SortingOrder.none,
     required T Function(Map<String, dynamic> json) parseRow,
   }) async {
     final queries = <String, String?>{
@@ -206,6 +213,8 @@ class ProductRepository {
       if (limit != null) 'limit': limit.toString(),
       if (keywords != null && keywords.isNotEmpty) 'keywords': keywords,
       if (status != null) 'status': status.toString(),
+      if (sortPrice != SortingOrder.none) 'sort_price': sortPrice.queryText,
+      if (sortTime != SortingOrder.none) 'sort_time': sortTime.queryText,
     };
 
     final res = await Api().get(path: path, queries: queries);

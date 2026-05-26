@@ -198,11 +198,47 @@ abstract class L10n {
   /// **'Category'**
   String get category;
 
+  /// No description provided for @categoryAndTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Category/Tags'**
+  String get categoryAndTags;
+
   /// No description provided for @specifyRange.
   ///
   /// In en, this message translates to:
   /// **'Specify range'**
   String get specifyRange;
+
+  /// No description provided for @filterRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get filterRange;
+
+  /// No description provided for @sortNearestToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest to me'**
+  String get sortNearestToMe;
+
+  /// No description provided for @distance500m.
+  ///
+  /// In en, this message translates to:
+  /// **'500 m'**
+  String get distance500m;
+
+  /// No description provided for @distance800m.
+  ///
+  /// In en, this message translates to:
+  /// **'800 m'**
+  String get distance800m;
+
+  /// No description provided for @distance1km.
+  ///
+  /// In en, this message translates to:
+  /// **'1 km'**
+  String get distance1km;
 
   /// No description provided for @region.
   ///
@@ -2544,6 +2580,12 @@ abstract class L10n {
   /// **'Current Selection'**
   String get currentSelection;
 
+  /// No description provided for @useCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current location'**
+  String get useCurrentLocation;
+
   /// No description provided for @outOfCountry.
   ///
   /// In en, this message translates to:
@@ -2631,7 +2673,7 @@ abstract class L10n {
   /// No description provided for @searchTabSpeed.
   ///
   /// In en, this message translates to:
-  /// **'Speed'**
+  /// **'Ace zone'**
   String get searchTabSpeed;
 
   /// No description provided for @instantCash.
@@ -5523,7 +5565,7 @@ abstract class L10n {
   /// No description provided for @membershipExpiredMessage.
   ///
   /// In en, this message translates to:
-  /// **'membershipExpiredMessage'**
+  /// **'Your membership has expired. Please renew to continue using the service.'**
   String get membershipExpiredMessage;
 
   /// No description provided for @toRenewal.
@@ -5567,6 +5609,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No matching idle items found'**
   String get idleMarketSearchEmpty;
+
+  /// No description provided for @idleMarketSortItemPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Item price'**
+  String get idleMarketSortItemPrice;
+
+  /// No description provided for @idleMarketSortPublishTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish time'**
+  String get idleMarketSortPublishTime;
 
   /// No description provided for @idleMarketItemDetail.
   ///
@@ -5687,6 +5741,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Please upload at least one product image'**
   String get uploadImageRequired;
+
+  /// No description provided for @idleGoodsNavLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get idleGoodsNavLine1;
+
+  /// No description provided for @idleGoodsNavLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'items'**
+  String get idleGoodsNavLine2;
+
+  /// No description provided for @withdrawMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal message'**
+  String get withdrawMessage;
+
+  /// No description provided for @balanceDeductMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.'**
+  String balanceDeductMessage(String amount);
+
+  /// No description provided for @processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processing;
+
+  /// No description provided for @wantToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to go?'**
+  String get wantToGo;
+
+  /// No description provided for @idleGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle Goods'**
+  String get idleGoods;
+
+  /// No description provided for @timeTrading.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Trading'**
+  String get timeTrading;
+
+  /// No description provided for @activateTimeTradingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate Time Trading Account'**
+  String get activateTimeTradingAccount;
+
+  /// No description provided for @myTimeTrading.
+  ///
+  /// In en, this message translates to:
+  /// **'My Time Trading'**
+  String get myTimeTrading;
+
+  /// No description provided for @changeBoundPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Bound Phone Number'**
+  String get changeBoundPhone;
+
+  /// No description provided for @phoneUpdateTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If your phone number has changed, please update it in time'**
+  String get phoneUpdateTip;
+
+  /// No description provided for @timeTradingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monetize Time, Create Value Together'**
+  String get timeTradingSubtitle;
+
+  /// No description provided for @idleGoodsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Second-hand Circulation, Make the Best Use of Everything'**
+  String get idleGoodsSubtitle;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -11,12 +12,14 @@ import '../../../exceptions/no_internet_exception.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/mystery_order.dart';
 import '../../../models/paginated_data.dart';
+import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../styles/scroll_behavior.dart';
 import '../../../utils/network.dart';
 import '../../../utils/order_route_helper.dart';
 import '../../../utils/package.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/composes/dialog/membership_fee_dialog.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/network_aware.dart';
 import '../../order/apis/mystery_api.dart';
@@ -148,7 +151,7 @@ class _MysteryAllApplicationState extends State<MysteryAllApplication> {
       actions = [
         CustomDealButton(
           text: L10n.of(context)!.mysteryBuyerGoToStart,
-          onPressed: () {
+          onPressed: () async{
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => MysteryPaymentScreen(

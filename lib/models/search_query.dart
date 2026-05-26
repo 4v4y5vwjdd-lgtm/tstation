@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import '../config/definition.dart';
 import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
+import '../screens/search/enums/distance_filter_option.dart';
 import '../screens/search/enums/sorting_option.dart';
 
 import 'optional.dart';
@@ -31,6 +32,8 @@ class SearchQuery {
   final bool speedOnly;
   /// 仅筛选王牌專區（`promote` 有有效数值）。
   final bool promoteOnly;
+  /// 与当前位置相关的距离筛选（离我最近 / 500m / 800m / 1km）。
+  final DistanceFilterOption distanceFilter;
 
   SearchQuery({
     this.sortingOptions,
@@ -46,14 +49,25 @@ class SearchQuery {
     this.dealCategoryId,
     this.speedOnly = false,
     this.promoteOnly = false,
+    this.distanceFilter = DistanceFilterOption.none,
   });
+
+  /// 地区筛选 JSON 含 [address] 的 `country_code` 时优先（如「全中国」），否则用 App 当前国家。
+  String? get _effectiveCountryCode {
+    final fromAddress = address?['country_code'];
+    if (fromAddress != null && fromAddress.toString().isNotEmpty) {
+      return fromAddress.toString();
+    }
+    return AppLocalization.currentCountryCode;
+  }
 
   Map<String, String?> toQuery() {
     return {
       'pos_lat': position?.latitude.toString(),
       'pos_lng': position?.longitude.toString(),
       'sort_price': sortingOptions?[SortingOption.price]?.queryText,
-      'sort_distance': sortingOptions?[SortingOption.distance]?.queryText,
+      'sort_distance': _sortDistanceQueryText(),
+      'max_distance_m': distanceFilter.maxDistanceMeters?.toString(),
       'sort_time': sortingOptions?[SortingOption.time]?.queryText,
       'radius': radius.toString(),
       'prange_from': priceRange?.start.toString(),
@@ -62,7 +76,9 @@ class SearchQuery {
       'status': status?.id.toString(),
       'tags': jsonEncode(tags?.map((e) => e.text).toList()),
       'address': jsonEncode(address),
-      'country_code': AppLocalization.currentCountryCode,
+      'deal_location_filter':
+      (address != null && address!.isNotEmpty) ? '1' : null,
+      'country_code': _effectiveCountryCode,
       'publisher_title_id': publisherTitleId?.toString(),
       'publisher_age_min': publisherAgeRange?.start.round().toString(),
       'publisher_age_max': publisherAgeRange?.end.round().toString(),
@@ -87,6 +103,7 @@ class SearchQuery {
     Optional<int?>? dealCategoryId,
     Optional<bool>? speedOnly,
     Optional<bool>? promoteOnly,
+    Optional<DistanceFilterOption>? distanceFilter,
   }) {
     return SearchQuery(
       position: position == null ? this.position : position.value,
@@ -103,6 +120,25 @@ class SearchQuery {
       speedOnly: speedOnly == null ? this.speedOnly : (speedOnly.value ?? false),
       promoteOnly:
       promoteOnly == null ? this.promoteOnly : (promoteOnly.value ?? false),
+      distanceFilter: distanceFilter == null
+          ? this.distanceFilter
+          : (distanceFilter.value ?? DistanceFilterOption.none),
     );
   }
+
+  String? _sortDistanceQueryText() {
+    if (distanceFilter == DistanceFilterOption.nearest) {
+      return SortingOrder.ascending.queryText;
+    }
+    final order = sortingOptions?[SortingOption.distance];
+    if (order == null || order == SortingOrder.none) {
+      return null;
+    }
+    return order.queryText;
+  }
+
+  bool get needsUserPosition =>
+      distanceFilter.requiresLocation ||
+          (sortingOptions?[SortingOption.distance] != null &&
+              sortingOptions![SortingOption.distance] != SortingOrder.none);
 }

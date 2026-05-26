@@ -226,9 +226,10 @@ void handleDeepLink(Uri deepLink) async {
 
     }
 
-    if (path.startsWith('/app/user/')) {
+    if (path.startsWith('/app')) {
       final userId = path.split('/').last;
-      Partner? partner = await Partner.fetchPartnerById(int.parse(userId));
+      if(!userId.startsWith('JBJ'))return;
+      Partner? partner = await Partner.fetchPartnerByJbjNo(userId);
       if (partner == null) return;
       if (!navigatorKey.currentContext!.mounted) return;
       navigatorKey.currentState!.push(

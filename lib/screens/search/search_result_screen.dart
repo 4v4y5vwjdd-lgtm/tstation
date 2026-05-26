@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
@@ -15,6 +17,7 @@ import '../../enums/mystery_deal_status.dart';
 import '../../enums/network_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../exceptions/location_disabled_exception.dart';
+import '../../exceptions/location_perm_exception.dart';
 import '../../exceptions/no_internet_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../models/mystery_deal.dart';
@@ -33,7 +36,9 @@ import '../../utils/dialog.dart';
 import '../../utils/location.dart';
 import '../../utils/network.dart';
 import '../../utils/package.dart';
+import '../../utils/market_search_history.dart';
 import '../../utils/toast.dart';
+import '../../services/local_storage.dart';
 import '../../widgets/mystery_grid_card.dart';
 import '../../widgets/network_aware.dart';
 import '../../widgets/screen/view_mystery_screen.dart';
@@ -46,9 +51,10 @@ import '../order/apis/mystery_favorites_api.dart';
 import '../user_profile/deal_record/partner_details_screen.dart';
 import '../user_profile/deal_record/post_mystery_screen.dart';
 import '../user_profile/widgets/mystery_deal_record.dart';
+import 'enums/distance_filter_option.dart';
 import 'enums/sorting_option.dart';
 import 'search_result_map_screen.dart';
-import 'search_screen.dart';
+import 'enums/search_type.dart';
 import 'widgets/search_filter_panel.dart';
 import 'widgets/search_user_list_tile.dart';
 import '../../widgets/keyword_box.dart';
@@ -63,10 +69,13 @@ class SearchResultScreen extends StatefulWidget {
     this.onWillPop,
     this.onFilter,
     this.type = SearchType.deal,
-    this.onTypeChanged
+    this.onTypeChanged,
+    this.initialFiltersExpanded = false,
   });
   final SearchType type;
   final SearchQuery query;
+  /// 进入页后自动展开筛选（如首页「搜索」按钮直达筛选）。
+  final bool initialFiltersExpanded;
   final void Function(SortingOption option, SortingOrder ordering)?
   onQueryChanged;
   final void Function(SearchType type)?
@@ -116,6 +125,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
   bool canScroll = true;
   bool? _hasOrdersWithAddressInFullResult;
   late final TextEditingController _keywordController;
+  final FocusNode _keywordFocusNode = FocusNode();
   bool _filtersExpanded = false;
   /// 展开筛选时记下查询签名，收起时仅在有改动才重新请求。
   String? _filterQuerySignatureAtOpen;
@@ -176,12 +186,20 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     }
   }
 
-  void _refreshResults() {
+  Future<void> _refreshResults() async {
+    final keyword = _keywordController.text.trim();
+    if (keyword.isNotEmpty) {
+      await MarketSearchHistory.addRecent(
+        GetIt.instance.get<LocalStorage>(),
+        keyword,
+      );
+    }
+    if (!mounted) return;
     if (_currentType == SearchType.user) {
       _query = _freshQueryForUserTab();
     } else {
       _query = _query.copyWith(
-        keyword: Optional(_keywordController.text.trim()),
+        keyword: Optional(keyword),
       );
     }
     _searchEpoch++;
@@ -201,13 +219,16 @@ class _SearchResultScreenState extends State<SearchResultScreen>
         type == SearchType.speed) {
       return;
     }
-    if (_query.sortingOptions?[SortingOption.distance] == SortingOrder.none) {
+    if (!_query.needsUserPosition) {
       return;
     }
     for (final key in _query.sortingOptions!.keys) {
       _query.sortingOptions![key] = SortingOrder.none;
     }
-    _query = _query.copyWith(position: Optional(null));
+    _query = _query.copyWith(
+      position: Optional(null),
+      distanceFilter: Optional(DistanceFilterOption.none),
+    );
   }
 
   /// 用户 Tab 仅按顶栏关键字搜用户，不沿用订单类筛选条件。
@@ -231,8 +252,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     }
     if (type == SearchType.speed) {
       _query = _query.copyWith(
-        speedOnly: Optional(true),
-        promoteOnly: Optional(false),
+        speedOnly: Optional(false),
+        promoteOnly: Optional(true),
       );
       return;
     }
@@ -240,12 +261,16 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       _query = _query.copyWith(
         speedOnly: Optional(false),
         promoteOnly: Optional(false),
+        radius: Optional(0.0),
       );
       return;
     }
     if ((type == SearchType.deal || type == SearchType.all) &&
         prev == SearchType.speed) {
-      _query = _query.copyWith(speedOnly: Optional(false));
+      _query = _query.copyWith(
+        speedOnly: Optional(false),
+        promoteOnly: Optional(false),
+      );
     }
   }
 
@@ -256,6 +281,42 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     query.remove('radius');
     query.remove('speed');
   }
+
+  /// 顶部地区写入 address（与旧版相同结构；省/市码为空时不写入，避免 "null" 筛掉有位置订单）。
+  void _applyAppLocationToQuery(Map<String, String?> query) {
+    if (AppLocalization.locationMap == null) return;
+    if (_query.address != null && _query.address!.isNotEmpty) return;
+    if (query['address'] != null && query['address']!.isNotEmpty) return;
+
+    final query_ = <String, String>{};
+    final province = AppLocalization.locationMap!['province_code'];
+    if (province != null && province.toString().isNotEmpty) {
+      query_['province_code'] = province.toString();
+    }
+    if (AppLocalization.locationMap?['city_code'] != null) {
+      query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
+    }
+    if (AppLocalization.locationMap?['area_code'] != null) {
+      query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
+    }
+    if (AppLocalization.locationMap?['street_code'] != null) {
+      query_['street_code'] =
+          AppLocalization.locationMap!['street_code'].toString();
+    }
+    if (query_.isNotEmpty) {
+      query['address'] = jsonEncode(query_);
+    }
+  }
+
+  bool _needsPositionForSearch() {
+    if (_query.needsUserPosition) return true;
+    return (_query.sortingOptions?[SortingOption.distance] ?? SortingOrder.none) !=
+        SortingOrder.none;
+  }
+
+  /// 仅顶部默认地区带 show_any（本地区 + 任何位置）；筛选里主动选区域则不要任何位置。
+  bool get _includeShowAnyLocation =>
+      _query.address == null || _query.address!.isEmpty;
 
   bool _applySearchResults({
     required int epoch,
@@ -524,20 +585,34 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     var count = 0;
     if (_query.keyword != null && _query.keyword!.isNotEmpty) count += 1;
     if (_query.address != null && _query.address!.isNotEmpty) count += 1;
-    if (_query.radius != null && _query.radius! > 0) count += 1;
+    if ((_currentType == SearchType.deal ||
+        _currentType == SearchType.all ||
+        _currentType == SearchType.speed) &&
+        _query.radius != null &&
+        _query.radius! > 0) {
+      count += 1;
+    }
+    if ((_currentType == SearchType.deal ||
+        _currentType == SearchType.all ||
+        _currentType == SearchType.speed) &&
+        _query.distanceFilter != DistanceFilterOption.none) {
+      count += 1;
+    }
     if (_query.priceRange != null) count += 1;
     if (_query.tags != null && _query.tags!.isNotEmpty) count += 1;
     if (_query.publisherTitleId != null) count += 1;
     if (_query.publisherAgeRange != null) count += 1;
     if (_query.dealCategoryId != null) count += 1;
-    if (_query.speedOnly && _currentType != SearchType.speed) count += 1;
-    if (_query.promoteOnly) count += 1;
+    if (_query.speedOnly) count += 1;
+    if (_query.promoteOnly && _currentType != SearchType.speed) count += 1;
     return count;
   }
 
-  /// 当前结果为任务订单且至少有一个订单有地址时，才显示「用地圖顯示」按钮
+  /// 当前页任务单里带经纬度的条目（全部 Tab 也可能含 Order，用于地图按钮）
   List<Order> get _ordersWithAddress {
-    if (_currentType != SearchType.deal && _currentType != SearchType.speed) {
+    if (_currentType != SearchType.deal &&
+        _currentType != SearchType.all &&
+        _currentType != SearchType.speed) {
       return [];
     }
     return _orders
@@ -563,7 +638,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     }
     Map<String, String?> query;
     try {
-      if (_query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+      if (_needsPositionForSearch()) {
         final pos = await getCurrentPosition();
         if (pos == null) return _ordersWithAddress;
         query = _query.copyWith(position: Optional(pos)).toQuery();
@@ -575,24 +650,13 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     }
     if (AppLocalization.locationMap != null &&
         (query['address'] == null || query['address']!.isEmpty)) {
-      final q = <String, String>{
-        'province_code':
-        AppLocalization.locationMap!['province_code'].toString(),
-      };
-      if (AppLocalization.locationMap?['city_code'] != null) {
-        q['city_code'] = AppLocalization.locationMap!['city_code'].toString();
-      }
-      if (AppLocalization.locationMap?['area_code'] != null) {
-        q['area_code'] = AppLocalization.locationMap!['area_code'].toString();
-      }
-      if (AppLocalization.locationMap?['street_code'] != null) {
-        q['street_code'] = AppLocalization.locationMap!['street_code'].toString();
-      }
-      query['address'] = jsonEncode(q);
+      _applyAppLocationToQuery(query);
     }
     if (_user.isLoggedIn) query['user_id'] = _user.id!.toString();
     query['filter_post'] = '0';
-    query['show_any'] = '1';
+    if (_includeShowAnyLocation) {
+      query['show_any'] = '1';
+    }
 
     try {
       final list = await Order.searchForMap(query: query);
@@ -606,31 +670,14 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     bool applyDealDistanceSort = false,
   }) async {
     var queryModel = _query;
-    if (applyDealDistanceSort &&
-        _query.sortingOptions![SortingOption.distance] != SortingOrder.none) {
+    if (applyDealDistanceSort && _needsPositionForSearch()) {
       queryModel =
           queryModel.copyWith(position: Optional(await getCurrentPosition()));
     }
     Map<String, String?> query = queryModel.toQuery();
     if (AppLocalization.locationMap != null &&
         (_query.address == null || _query.address!.isEmpty)) {
-      final query_ = <String, String>{
-        'province_code':
-        AppLocalization.locationMap!['province_code'].toString(),
-      };
-      if (AppLocalization.locationMap?['city_code'] != null) {
-        query_['city_code'] =
-            AppLocalization.locationMap!['city_code'].toString();
-      }
-      if (AppLocalization.locationMap?['area_code'] != null) {
-        query_['area_code'] =
-            AppLocalization.locationMap!['area_code'].toString();
-      }
-      if (AppLocalization.locationMap?['street_code'] != null) {
-        query_['street_code'] =
-            AppLocalization.locationMap!['street_code'].toString();
-      }
-      query['address'] = jsonEncode(query_);
+      _applyAppLocationToQuery(query);
     }
     if (_user.isLoggedIn) {
       query['user_id'] = _user.id!.toString();
@@ -692,18 +739,22 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     if (_page == 1) _hasOrdersWithAddressInFullResult = null;
     PaginatedData<List<dynamic>>? response;
     try {
-      GetIt.instance.get<Logger>().d(_query.toQuery().toString());
       final query = await _buildSearchQueryMap(
         applyDealDistanceSort: searchType == SearchType.deal ||
             searchType == SearchType.all ||
             searchType == SearchType.speed,
       );
+      if (kDebugMode) {
+        GetIt.instance.get<Logger>().d('Search query ($searchType): $query');
+      }
       if (epoch != _searchEpoch || searchType != _currentType) return;
-      final paging = {
+      final paging = <String, String>{
         'page': _page.toString(),
         'filter_post': '0',
-        'show_any': '1',
       };
+      if (_includeShowAnyLocation) {
+        paging['show_any'] = '1';
+      }
 
       if (searchType == SearchType.all) {
         final allResponse = await Order.searchAll(
@@ -724,9 +775,6 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       } else if (searchType == SearchType.deal ||
           searchType == SearchType.speed) {
         final dealQuery = Map<String, String?>.from(query)..addAll(paging);
-        if (searchType == SearchType.speed) {
-          dealQuery['speed'] = '1';
-        }
         response = await Order.search(query: dealQuery);
         if (epoch != _searchEpoch || searchType != _currentType) return;
         if (response != null) {
@@ -776,6 +824,10 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       // Handled by NetworkAware
     } on LocationDisabledException {
       if (mounted) locationServiceDisabledDialog(context);
+    } on LocationPermException {
+      if (mounted) AppToast.alert(L10n.of(context)!.locationDenied);
+    } on TimeoutException {
+      if (mounted) AppToast.warn(L10n.of(context)!.failedToSearch);
     } catch (e, s) {
       GetIt.instance
           .get<Logger>()
@@ -816,6 +868,10 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       }
       context.loaderOverlay.show();
       await _search();
+      if (!mounted) return;
+      if (widget.initialFiltersExpanded && _currentType != SearchType.user) {
+        _openFilters();
+      }
     });
   }
 
@@ -830,6 +886,7 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       c.dispose();
     }
     _keywordController.dispose();
+    _keywordFocusNode.dispose();
     super.dispose();
   }
 
@@ -1018,7 +1075,9 @@ class _SearchResultScreenState extends State<SearchResultScreen>
                 minListHeight: 40,
                 maxListHeight: 160,
                 textEditingController: _keywordController,
+                focusNode: _keywordFocusNode,
                 hintText: l10n.findSomeGoodStuff,
+                enableRecentSearch: true,
                 onSubmitted: (_) => _refreshResults(),
               ),
             ),

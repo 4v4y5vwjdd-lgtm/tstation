@@ -25,7 +25,7 @@ import '../../screens/order/apis/mystery_api.dart';
 import '../../screens/order/apis/mystery_favorites_api.dart';
 import '../../screens/search/enums/sorting_option.dart';
 import '../../screens/search/search_result_screen.dart';
-import '../../screens/search/search_screen.dart';
+import '../../screens/search/enums/search_type.dart';
 import '../../screens/user_profile/deal_record/partner_details_screen.dart';
 import '../../screens/user_profile/deal_record/report_screen.dart';
 import '../../styles/color.dart';

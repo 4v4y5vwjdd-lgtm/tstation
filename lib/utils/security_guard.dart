@@ -7,17 +7,17 @@ import '../models/identity_verify_model.dart';
 import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/settings/verify/identity_verify_screen.dart';
+import '../widgets/composes/dialog/membership_fee_dialog.dart';
 import 'common.dart';
 import 'dialog.dart';
 
 class SecurityGuard {
-  static Future<T?> push<T>(BuildContext context, Route<T> route) {
+  static Future<T?> push<T>(BuildContext context, Route<T> route) async{
     final user = getIt.get<User>();
     final bool isVerified =  user.kyc == UserVerifyStatus.confirmed;
+    final bool isMembership = user.isMembership;
 
-    if (isVerified) {
-      return Navigator.push(context, route);
-    } else {
+    if(!isVerified){
       twoBtnDialog(context: context, title:L10n.of(context)!.idVerify, msg: L10n.of(context)!.verifyTip, submitText: L10n.of(context)!.gotoVerify, onSubmit: ()async{
         // 关闭弹窗
         Navigator.of(context).pop();
@@ -25,6 +25,11 @@ class SecurityGuard {
       });
       return Future.value(null);
     }
+    if(!isMembership){
+      MembershipFeeDialog.show(context);
+      return Future.value(null);
+    }
+    return Navigator.push(context, route);
   }
   static Future<void> _navigateToIdentity(BuildContext context)async{
     final User user = getIt.get<User>();

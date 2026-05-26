@@ -9,6 +9,7 @@ class PaymentSelectionSheet extends StatefulWidget {
   final String title;
   final String price;
   final int? initialSelectedId;
+  final bool Function(PaymentMethod paymentMethod)? filter;
   final Future<void> Function(PaymentMethod paymentMethod) onConfirm;
 
   // 私有构造函数，防止外部直接实例化（强制通过 .show 调用）
@@ -17,6 +18,7 @@ class PaymentSelectionSheet extends StatefulWidget {
     required this.price,
     this.initialSelectedId,
     required this.onConfirm,
+    this.filter
   });
 
   static Future<void> show({
@@ -25,6 +27,7 @@ class PaymentSelectionSheet extends StatefulWidget {
     required String price,
     int? initialSelectedId,
     required Future<void> Function(PaymentMethod paymentMethod) onConfirm,
+    bool Function(PaymentMethod paymentMethod)? filter,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -35,6 +38,7 @@ class PaymentSelectionSheet extends StatefulWidget {
         price: price,
         initialSelectedId: initialSelectedId,
         onConfirm: onConfirm,
+        filter: filter,
       ),
     );
   }
@@ -76,7 +80,10 @@ class _PaymentSelectionSheetState extends State<PaymentSelectionSheet> {
               return SizedBox(height: 150, child: Center(child: Text(L10n.of(context)!.loadPaymentError)));
             }
 
-            final methods = snapshot.data!.where((m) => m.path != null && m.path!.isNotEmpty).toList();
+            final allMethods = snapshot.data!;
+            final methods = widget.filter != null
+                ? allMethods.where((m) => m.path != null && m.path!.isNotEmpty && widget.filter!(m)).toList()
+                : allMethods.where((m) => m.path != null && m.path!.isNotEmpty).toList();
 
             _selectedMethod ??= methods.first;
             _selectedId = _selectedMethod?.id;

@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_will_pop_scope/custom_will_pop_scope.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -105,9 +103,40 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   bool _acceptButtonDisabled = false;
 
-  static double _distanceKm(double lat1, double lon1, double lat2, double lon2) {
-    final m = Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
-    return double.parse((m / 1000).toStringAsFixed(3));
+  int get _applyRadiusMeters => widget.order.address?.radius ?? 0;
+
+  bool get _isOrderOwner =>
+      _user.isLoggedIn && _user.id == widget.order.owner?.id;
+
+  /// 仅「接任務」类主按钮需校验 800m；发单人编辑/发布等不走申请距离逻辑。
+  bool get _shouldCheckApplyRangeOnMainButton =>
+      hasMainFloatingButton &&
+      !_isOrderOwner &&
+      widget.order.address != null &&
+      widget.order.address!.radius != 0 &&
+      widget.order.address!.latitude != null &&
+      widget.order.address!.longitude != null;
+
+  bool _isWithinApplyRange(double userLat, double userLng) {
+    final addr = widget.order.address!;
+    return isWithinOrderApplyRange(
+      userLat: userLat,
+      userLng: userLng,
+      orderLat: addr.latitude!,
+      orderLng: addr.longitude!,
+      radiusMeters: _applyRadiusMeters,
+    );
+  }
+
+  String _kmRemainingToEnter(double userLat, double userLng) {
+    final addr = widget.order.address!;
+    return kmRemainingToEnterOrderRange(
+      userLat: userLat,
+      userLng: userLng,
+      orderLat: addr.latitude!,
+      orderLng: addr.longitude!,
+      radiusMeters: _applyRadiusMeters,
+    );
   }
 
   Future<void> _updateKmToEnter() async {
@@ -115,14 +144,8 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
     try {
       final position = await getCurrentPosition();
       if (position == null || !mounted) return;
-      final d = _distanceKm(
-        position.latitude,
-        position.longitude,
-        widget.order.address!.latitude!,
-        widget.order.address!.longitude!,
-      );
       if (!mounted) return;
-      if (d <= 0.08) {
+      if (_isWithinApplyRange(position.latitude, position.longitude)) {
         // 已走进范围内：切换为「已进入范围」提示，停止定时器，恢复按钮可点
         _kmTimer?.cancel();
         setState(() {
@@ -131,8 +154,10 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
           _acceptButtonDisabled = false;
         });
       } else {
-        final remaining = (d - 0.8).abs().toStringAsFixed(3);
-        setState(() => _kmToEnter = remaining);
+        setState(() => _kmToEnter = _kmRemainingToEnter(
+          position.latitude,
+          position.longitude,
+        ));
       }
     } catch (_) {}
   }
@@ -148,15 +173,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       return;
     }
 
-    final order = widget.order;
-    final hasRange = order.address != null && order.address!.radius != 0;
-    final needRangeCheck = hasMainFloatingButton &&
-        hasRange &&
-        order.address!.latitude != null &&
-        order.address!.longitude != null;
-
-    if (!needRangeCheck) {
-      if (hasMainFloatingButton && mounted) setState(() => _acceptButtonDisabled = true);
+    if (!_shouldCheckApplyRangeOnMainButton) {
       widget.floatingButtonAction?.call();
       return;
     }
@@ -173,16 +190,12 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         return;
       }
 
-      final distance = _distanceKm(
-        position.latitude,
-        position.longitude,
-        order.address!.latitude!,
-        order.address!.longitude!,
-      );
-
-      if (distance > 0.08) {
-        // 超出范围：弹窗 + 页面提示实时公里数
-        final initialKm = (distance - 0.8).abs().toStringAsFixed(3);
+      if (!_isWithinApplyRange(position.latitude, position.longitude)) {
+        // 超出范围：弹窗 + 页面提示实时公里数（与地图圈 radius 米一致）
+        final initialKm = _kmRemainingToEnter(
+          position.latitude,
+          position.longitude,
+        );
         setState(() {
           _showLiveKmHint = true;
           _kmToEnter = initialKm;
@@ -190,13 +203,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
         });
         _kmTimer?.cancel();
         _kmTimer = Timer.periodic(const Duration(seconds: 2), (_) => _updateKmToEnter());
-        showKmToEnterRangeStaticDialog(
-          context,
-          initialKm,
-          onDismissed: () {
-            if (mounted) setState(() => _acceptButtonDisabled = false);
-          },
-        );
+        showKmToEnterRangeStaticDialog(context, initialKm);
       } else {
         // 在范围内：改提示并同时发起申请
         setState(() {
@@ -225,7 +232,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
   void initState() {
     super.initState();
     registerApplyFlowDialogDismissed(() {
-      if (mounted) setState(() => _acceptButtonDisabled = false);
+      // 超出范围等待进圈时：其他弹窗关闭也不要误恢复接任务按钮
+      if (!mounted || _showLiveKmHint) return;
+      setState(() => _acceptButtonDisabled = false);
     });
     Global.dealUpdateTime = widget.order.updateTime;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -1115,7 +1124,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         )
                             : Container(),
                       ),
-                      widget.order.address?.radius != 0 && widget.order.address != null
+                      widget.order.address?.radius != 0 &&
+                          widget.order.address != null &&
+                          !isOwner
                           ? Padding(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                         child: Row(

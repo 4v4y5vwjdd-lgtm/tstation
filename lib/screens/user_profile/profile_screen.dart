@@ -16,6 +16,7 @@ import '../../enums/mystery_order_status.dart';
 import '../../enums/order_status.dart';
 import '../../enums/post_mode.dart';
 import '../../enums/supported_locale.dart';
+import '../../enums/user_member_status.dart';
 import '../../enums/user_verify_status.dart';
 import '../../l10n/l10n.dart';
 import '../../main.dart';
@@ -34,12 +35,14 @@ import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/action_guard_mixin.dart';
 import '../../utils/order_route_helper.dart';
+import '../../utils/share_util.dart';
 import '../../utils/toast.dart';
 import '../../widgets/custom_deal_button.dart';
 import '../../widgets/icon_text_button.dart';
 import '../../widgets/navigation.dart' show DealAppLayout;
 import '../../widgets/screen/membership_upgrade_page.dart';
 import '../authentication/authentication_screen.dart';
+import '../idle_goods_screen/idle_goods_main_screen.dart';
 import '../order/apis/mystery_api.dart';
 import '../order/mystery_order_screen.dart';
 import '../order/order_screen.dart';
@@ -95,7 +98,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
 
   late final TabController _tabController;
   late final PageController _pageController;
-  int _currentPage = 1;
+  int _currentPage = 2;
   InfoPopupController? _controller;
 
   final User _user = _getIt.get<User>();
@@ -144,7 +147,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
 
     if (mounted) {
       setState(() {
-        _currentPage = latestTab;
+        _currentPage = latestTab + 1;
         _pageController.animateToPage(
           latestTab,
           duration: const Duration(milliseconds: 200),
@@ -249,9 +252,9 @@ class UserProfileScreenState extends State<UserProfileScreen>
   @override
   void initState() {
     _tabController =
-        TabController(length: 3, vsync: this, initialIndex: _currentPage);
+        TabController(length: 4, vsync: this, initialIndex: _currentPage);
 
-    _pageController = PageController(initialPage: _currentPage);
+    _pageController = PageController(initialPage: _currentPage - 1);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_user.isLoggedIn) {
         await _user.fetchUserData(context);
@@ -542,6 +545,18 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                         TextOverflow.ellipsis,
                                       ),
                                     ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () async {
+                                      await ShareUtil.shareUser(partnerId: _user.id);
+                                    },
+                                    icon:  Icon(
+                                      Icons.share,
+                                      color: AppColor.primary,
+                                      size: 20,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
                                   ),
                                 ],
                               ),
@@ -1094,10 +1109,23 @@ class UserProfileScreenState extends State<UserProfileScreen>
                           indicatorSize: TabBarIndicatorSize.tab,
                           labelPadding: EdgeInsets.zero,
                           onTap: (value) async {
+                            if (value == 0) {
+                              // 1. 阻断 Tab 滚动：强行把高亮索引拉回到切换前的位置，防止界面穿帮闪烁
+                              _tabController.index = _tabController.previousIndex;
+
+                              // 2. 执行你的独立页面跳转（根据需求使用 push 或 pushReplacement）
+                              pushReplaceScreen(
+                                context,
+                                IdleGoodsMainScreen(initTab: MainTab.profile),
+                              );
+                              return; // 拦截结束，不再向下执行正常的页面滑动逻辑
+                            }
+
+                            // 正常的 Tab 切换滑动逻辑
                             _currentPage = value;
                             setState(() {
                               _pageController.animateToPage(
-                                _currentPage,
+                                _currentPage -1,
                                 duration: const Duration(milliseconds: 300),
                                 curve: Curves.ease,
                               );
@@ -1110,9 +1138,21 @@ class UserProfileScreenState extends State<UserProfileScreen>
                           tabs: [
                             Tab(
                               child: Text(
-                                L10n.of(context)!.profileMineTabTimeSeller,
-                                style: TextStyle(
+                                L10n.of(context)!.idleGoods,
+                                style: const TextStyle(
                                   fontSize: 14,
+
+                                ),
+                                softWrap: false,
+                                overflow: TextOverflow.fade,
+                              ),
+                            ),
+                            Tab(
+                              child: Text(
+                                L10n.of(context)!.profileMineTabTimeSeller,
+                                style: const TextStyle(
+                                  fontSize: 14,
+
                                 ),
                                 softWrap: false,
                                 overflow: TextOverflow.fade,
@@ -1133,7 +1173,6 @@ class UserProfileScreenState extends State<UserProfileScreen>
                                 L10n.of(context)!.ratingsRecord,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: AppColor.paragraph,
                                 ),
                                 softWrap: false,
                                 overflow: TextOverflow.fade,
@@ -1149,7 +1188,7 @@ class UserProfileScreenState extends State<UserProfileScreen>
                       onPageChanged: (value) {
                         // For page snapping -> avoid animate to 2 tabs away from current page on 1 swipe
                         setState(() {
-                          _currentPage = value;
+                          _currentPage = value + 1;
                           _tabController.animateTo(
                             _currentPage,
                             duration: const Duration(

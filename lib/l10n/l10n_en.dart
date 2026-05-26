@@ -60,7 +60,25 @@ class L10nEn extends L10n {
   String get category => 'Category';
 
   @override
+  String get categoryAndTags => 'Category/Tags';
+
+  @override
   String get specifyRange => 'Specify range';
+
+  @override
+  String get filterRange => 'Range';
+
+  @override
+  String get sortNearestToMe => 'Nearest to me';
+
+  @override
+  String get distance500m => '500 m';
+
+  @override
+  String get distance800m => '800 m';
+
+  @override
+  String get distance1km => '1 km';
 
   @override
   String get region => 'Region';
@@ -1277,6 +1295,9 @@ class L10nEn extends L10n {
   String get currentSelection => 'Current Selection';
 
   @override
+  String get useCurrentLocation => 'Use current location';
+
+  @override
   String outOfCountry(Object country) {
     return 'You are currently not in $country.';
   }
@@ -1321,7 +1342,7 @@ class L10nEn extends L10n {
   String get popularTags => 'Popular Tags';
 
   @override
-  String get searchTabSpeed => 'Speed';
+  String get searchTabSpeed => 'Ace zone';
 
   @override
   String get instantCash => 'Instant cash-out';
@@ -2873,7 +2894,7 @@ class L10nEn extends L10n {
   String get membershipFee => 'membership Fee';
 
   @override
-  String get membershipExpiredMessage => 'membershipExpiredMessage';
+  String get membershipExpiredMessage => 'Your membership has expired. Please renew to continue using the service.';
 
   @override
   String get toRenewal => 'Renewal';
@@ -2895,6 +2916,12 @@ class L10nEn extends L10n {
 
   @override
   String get idleMarketSearchEmpty => 'No matching idle items found';
+
+  @override
+  String get idleMarketSortItemPrice => 'Item price';
+
+  @override
+  String get idleMarketSortPublishTime => 'Publish time';
 
   @override
   String get idleMarketItemDetail => 'Item details';
@@ -2955,4 +2982,48 @@ class L10nEn extends L10n {
 
   @override
   String get uploadImageRequired => 'Please upload at least one product image';
+
+  @override
+  String get idleGoodsNavLine1 => 'Idle';
+
+  @override
+  String get idleGoodsNavLine2 => 'items';
+
+  @override
+  String get withdrawMessage => 'Withdrawal message';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return 'The annual renewal fee of $amount will be automatically deducted from your balance. Please confirm.';
+  }
+
+  @override
+  String get processing => 'Processing';
+
+  @override
+  String get wantToGo => 'Where to go?';
+
+  @override
+  String get idleGoods => 'Idle Goods';
+
+  @override
+  String get timeTrading => 'Time Trading';
+
+  @override
+  String get activateTimeTradingAccount => 'Activate Time Trading Account';
+
+  @override
+  String get myTimeTrading => 'My Time Trading';
+
+  @override
+  String get changeBoundPhone => 'Change Bound Phone Number';
+
+  @override
+  String get phoneUpdateTip => 'If your phone number has changed, please update it in time';
+
+  @override
+  String get timeTradingSubtitle => 'Monetize Time, Create Value Together';
+
+  @override
+  String get idleGoodsSubtitle => 'Second-hand Circulation, Make the Best Use of Everything';
 }

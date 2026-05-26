@@ -60,7 +60,25 @@ class L10nZh extends L10n {
   String get category => '类别';
 
   @override
+  String get categoryAndTags => '类别/标签';
+
+  @override
   String get specifyRange => '指定范围';
+
+  @override
+  String get filterRange => '范围';
+
+  @override
+  String get sortNearestToMe => '离我最近';
+
+  @override
+  String get distance500m => '500米';
+
+  @override
+  String get distance800m => '800米';
+
+  @override
+  String get distance1km => '1公里';
 
   @override
   String get region => '区域';
@@ -1265,6 +1283,9 @@ class L10nZh extends L10n {
   String get currentSelection => '当前选择';
 
   @override
+  String get useCurrentLocation => '使用当前定位';
+
+  @override
   String outOfCountry(Object country) {
     return '您目前不在$country境内';
   }
@@ -1309,7 +1330,7 @@ class L10nZh extends L10n {
   String get popularTags => '热门标签';
 
   @override
-  String get searchTabSpeed => '极速单';
+  String get searchTabSpeed => '王牌区';
 
   @override
   String get instantCash => '极速变现';
@@ -2849,7 +2870,7 @@ class L10nZh extends L10n {
   String get membershipFee => '用户年费';
 
   @override
-  String get membershipExpiredMessage => '阁下用户年期已届满，须缴纳续会年费方可继续使用，请前往缴费。';
+  String get membershipExpiredMessage => '您的用户年期已届满，需续缴年费方可继续使用。';
 
   @override
   String get toRenewal => '去续期';
@@ -2858,10 +2879,10 @@ class L10nZh extends L10n {
   String get friendlyReminder => '温馨提示';
 
   @override
-  String get idleMarketTabSearch => '搜寻物品';
+  String get idleMarketTabSearch => 'Search items';
 
   @override
-  String get idleMarketRecentSearch => '最近搜索';
+  String get idleMarketRecentSearch => 'Recent searches';
 
   @override
   String get idleMarketClearRecent => '清空';
@@ -2871,6 +2892,12 @@ class L10nZh extends L10n {
 
   @override
   String get idleMarketSearchEmpty => '没有找到相关闲置物品';
+
+  @override
+  String get idleMarketSortItemPrice => '物品价格';
+
+  @override
+  String get idleMarketSortPublishTime => '发布时间';
 
   @override
   String get idleMarketItemDetail => '物品详情';
@@ -2900,10 +2927,10 @@ class L10nZh extends L10n {
   String get relist => '重新上架';
 
   @override
-  String get postItem => '物品发布';
+  String get postItem => '刊登物品';
 
   @override
-  String get publishing => '发布中';
+  String get publishing => '刊登中';
 
   @override
   String get soldOut => '已售出';
@@ -2924,13 +2951,57 @@ class L10nZh extends L10n {
   String get editItem => '编辑物品';
 
   @override
-  String get postItem2 => '发布物品';
+  String get postItem2 => 'Post Item';
 
   @override
   String get contactInfo => '联系方式';
 
   @override
   String get uploadImageRequired => '请至少上传一张物品图片';
+
+  @override
+  String get idleGoodsNavLine1 => '闲置';
+
+  @override
+  String get idleGoodsNavLine2 => '物品';
+
+  @override
+  String get withdrawMessage => '提现讯息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '续年费 $amount 将由您的余额自动扣缴，请确认。';
+  }
+
+  @override
+  String get processing => '处理中';
+
+  @override
+  String get wantToGo => '想去边？';
+
+  @override
+  String get idleGoods => '闲置物品';
+
+  @override
+  String get timeTrading => '时间买卖';
+
+  @override
+  String get activateTimeTradingAccount => '开通时间买卖账号';
+
+  @override
+  String get myTimeTrading => '我的时间买卖';
+
+  @override
+  String get changeBoundPhone => '修改绑定手机号';
+
+  @override
+  String get phoneUpdateTip => '若手机号已更换，请及时同步更新';
+
+  @override
+  String get timeTradingSubtitle => '时间变现，价值共创';
+
+  @override
+  String get idleGoodsSubtitle => '二手流转，物尽其用';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -2989,7 +3060,25 @@ class L10nZhHk extends L10nZh {
   String get category => '類別';
 
   @override
+  String get categoryAndTags => '類別/標簽';
+
+  @override
   String get specifyRange => '指定範圍';
+
+  @override
+  String get filterRange => '範圍';
+
+  @override
+  String get sortNearestToMe => '離我最近';
+
+  @override
+  String get distance500m => '500米';
+
+  @override
+  String get distance800m => '800米';
+
+  @override
+  String get distance1km => '1公里';
 
   @override
   String get region => '區域';
@@ -4194,6 +4283,9 @@ class L10nZhHk extends L10nZh {
   String get currentSelection => '當前選擇';
 
   @override
+  String get useCurrentLocation => '使用當前定位';
+
+  @override
   String outOfCountry(Object country) {
     return '您目前不在$country境内';
   }
@@ -4238,7 +4330,7 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
-  String get searchTabSpeed => '極速單';
+  String get searchTabSpeed => '王牌區';
 
   @override
   String get instantCash => '極速變現';
@@ -5778,19 +5870,13 @@ class L10nZhHk extends L10nZh {
   String get membershipFee => '用戶年費';
 
   @override
-  String get membershipExpiredMessage => '閣下用戶年期已屆滿，須繳納續會年費方可繼續使用，請前往繳費。';
+  String get membershipExpiredMessage => '您的用戶年期已屆滿，需續繳年費方可繼續使用。';
 
   @override
   String get toRenewal => '去續期';
 
   @override
   String get friendlyReminder => '溫馨提示';
-
-  @override
-  String get idleMarketTabSearch => '搜尋物品';
-
-  @override
-  String get idleMarketRecentSearch => '最近搜索';
 
   @override
   String get idleMarketClearRecent => '清空';
@@ -5800,6 +5886,12 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
+
+  @override
+  String get idleMarketSortItemPrice => '物品價格';
+
+  @override
+  String get idleMarketSortPublishTime => '發佈時間';
 
   @override
   String get idleMarketItemDetail => '物品詳情';
@@ -5829,10 +5921,10 @@ class L10nZhHk extends L10nZh {
   String get relist => '重新上架';
 
   @override
-  String get postItem => '物品發布';
+  String get postItem => '刊登物品';
 
   @override
-  String get publishing => '發布中';
+  String get publishing => '刊登中';
 
   @override
   String get soldOut => '已售出';
@@ -5860,4 +5952,48 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get uploadImageRequired => '請至少上傳一張物品圖片';
+
+  @override
+  String get idleGoodsNavLine1 => '閒置';
+
+  @override
+  String get idleGoodsNavLine2 => '物品';
+
+  @override
+  String get withdrawMessage => '提現訊息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '續年費 $amount 將由您的餘額自動扣繳，請確認。';
+  }
+
+  @override
+  String get processing => '處理中';
+
+  @override
+  String get wantToGo => '想去邊？';
+
+  @override
+  String get idleGoods => '閒置物品';
+
+  @override
+  String get timeTrading => '時間買賣';
+
+  @override
+  String get activateTimeTradingAccount => '開通時間買賣賬號';
+
+  @override
+  String get myTimeTrading => '我的時間買賣';
+
+  @override
+  String get changeBoundPhone => '修改綁定手機號';
+
+  @override
+  String get phoneUpdateTip => '若手機號已更換，請及時同步更新';
+
+  @override
+  String get timeTradingSubtitle => '時間變現，價值共創';
+
+  @override
+  String get idleGoodsSubtitle => '二手流轉，物盡其用';
 }

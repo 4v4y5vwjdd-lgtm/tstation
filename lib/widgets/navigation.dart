@@ -7,8 +7,10 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
+import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
+import '../enums/user_member_status.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/address.dart';
@@ -19,10 +21,12 @@ import '../models/user.dart';
 import '../screens/authentication/authentication_screen.dart';
 import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/idle_goods_screen/idle_goods_main_screen.dart';
 import '../screens/notification/notification_screen.dart';
+import '../screens/search/enums/distance_filter_option.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
-import '../screens/search/search_screen.dart';
+import '../screens/search/enums/search_type.dart';
 import '../screens/settings/setting_screen.dart';
 import '../screens/user_profile/deal_record/legal_document_page.dart';
 import '../screens/user_profile/profile_screen.dart';
@@ -42,6 +46,43 @@ import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
 
+SearchQuery _searchQueryFromReplaceParams({
+  List<Tag>? tags,
+  Address? address,
+  double? radius,
+  dynamic keyword,
+  Map<SortingOption, SortingOrder>? sortingOptions,
+}) {
+  Map<String, dynamic>? addressJson;
+  if (address is PresetAddress) {
+    addressJson = address.toJson()..removeWhere((k, v) => v == null);
+  }
+  final sorting = sortingOptions != null
+      ? Map<SortingOption, SortingOrder>.from(sortingOptions)
+      : Map<SortingOption, SortingOrder>.fromIterable(
+    SortingOption.values,
+    value: (_) => SortingOrder.none,
+  );
+  var distanceFilter = DistanceFilterOption.none;
+  if ((sorting[SortingOption.distance] ?? SortingOrder.none) !=
+      SortingOrder.none) {
+    distanceFilter = DistanceFilterOption.nearest;
+    sorting[SortingOption.distance] = SortingOrder.none;
+  }
+  final keywordText = keyword == null
+      ? null
+      : (keyword is String ? keyword : keyword.toString()).trim();
+  return SearchQuery(
+    radius: radius ?? 0,
+    sortingOptions: sorting,
+    distanceFilter: distanceFilter,
+    tags: tags,
+    keyword: keywordText?.isEmpty == true ? null : keywordText,
+    status: OrderStatus.dealerApply,
+    address: addressJson,
+  );
+}
+
 void replaceWithHomeAndOpenSearch(
     BuildContext context, {
       List<Tag>? tags,
@@ -58,15 +99,29 @@ void replaceWithHomeAndOpenSearch(
   WidgetsBinding.instance.addPostFrameCallback((_) {
     final nav = navigatorKey.currentState;
     if (nav == null) return;
+    final query = _searchQueryFromReplaceParams(
+      tags: tags,
+      address: address,
+      radius: radius,
+      keyword: keyword,
+      sortingOptions: sortingOptions,
+    );
     nav.push(
       MaterialPageRoute<void>(
-        builder: (_) => SearchScreen(
-          tags: tags,
-          address: address,
-          radius: radius,
-          keyword: keyword,
-          sortingOptions: sortingOptions,
+        builder: (_) => SearchResultScreen(
           type: type,
+          query: query,
+          onFilter: (newType) {
+            replaceWithHomeAndOpenSearch(
+              navigatorKey.currentContext!,
+              tags: tags,
+              address: address,
+              radius: radius,
+              keyword: keyword,
+              sortingOptions: sortingOptions,
+              type: newType,
+            );
+          },
         ),
       ),
     );
@@ -149,6 +204,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       AppLocalization.countries?.first;
   List<PopupMenuEntry> popupMenuItems = [];
 
+  int _lastClickIndex = -1;
+  DateTime? _lastClickTime;
+  final List<int> _doubleTapSupportedIndexes = [0, 4];
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -181,7 +240,10 @@ class _DealAppLayoutState extends State<DealAppLayout> {
           );
         });
       }
-      Global.notificationCount = await DealNotification.count();
+      if(_user.isLoggedIn){
+        Global.notificationCount = await DealNotification.count();
+      }
+      if(!_user.hasMembership && mounted) showEntrySelectDialog(context);
       setState(() {});
     });
     AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
@@ -511,6 +573,25 @@ class _DealAppLayoutState extends State<DealAppLayout> {
   /// Bottom nav actions
   void _onItemClick(int index) async {
     closeKeyboard();
+
+    DateTime now = DateTime.now();
+    if (_doubleTapSupportedIndexes.contains(index) && _currentIndex == index) {
+      if (_lastClickIndex == index &&
+          _lastClickTime != null &&
+          now.difference(_lastClickTime!) < const Duration(milliseconds: 300)) {
+
+        // 触发双击事件
+        _handleDoubleTap(index);
+
+        // 重置时间并直接结束，不触发下面的普通点击逻辑
+        _lastClickTime = null;
+        return;
+      }
+    }
+    // 记录当前点击作为下一次的参照
+    _lastClickIndex = index;
+    _lastClickTime = now;
+
     if (_user.isLoggedIn) {
       await _user.updateUserStatus();
       if (_user.banned) {
@@ -526,9 +607,16 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       }
     }
     if (!mounted) return;
+    if (index == 4) {
+      if(_user.isLoggedIn && !_user.hasMembership){
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=>IdleGoodsMainScreen(initTab: MainTab.profile,)));
+        return;
+      }
+      _profileKey.currentState?.fetchData();
+      _profileKey.currentState?.refreshOnTabSwitch();
+    }
     if (!_getIt<User>().isLoggedIn &&
         pages[index] is! HomeScreen &&
-        pages[index] is! SearchScreen &&
         index != 1) {
       Navigator.of(context).push(
         MaterialPageRoute(
@@ -542,6 +630,11 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       });
 
       switch (index) {
+        case 0:
+          if(!_user.hasMembership){
+            showEntrySelectDialog(context);
+            // return;
+          }
         case 1:
           setState(() {
             Global.lastIndex = _currentIndex;
@@ -583,13 +676,21 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       }
 
       _currentIndex = index;
-      Global.notificationCount = await DealNotification.count();
-
-      if (index == 4) {
-        _profileKey.currentState?.fetchData();
-        _profileKey.currentState?.refreshOnTabSwitch();
+      if(_user.hasMembership){
+        Global.notificationCount = await DealNotification.count();
       }
       if (mounted) setState(() {});
+    }
+  }
+
+  void _handleDoubleTap(int index) {
+    switch (index) {
+      case 0:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=>IdleGoodsMainScreen()));
+        break;
+      case 4:
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=>IdleGoodsMainScreen(initTab: MainTab.profile,)));
+        break;
     }
   }
   Future<void> _checkAppVersion() async {

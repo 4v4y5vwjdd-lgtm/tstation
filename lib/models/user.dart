@@ -45,7 +45,7 @@ class User {
   bool get isLoggedIn => _loggedIn;
 
   bool get isMembership => membershipEndAt != null && membershipEndAt!.isAfter(DateTime.now());
-  bool get hasMembership => membershipEndAt != null;
+  bool get hasMembership => membershipEndAt != null && isLoggedIn;
   int? id;
   String username = '';
   String? lastname;
@@ -827,7 +827,7 @@ class User {
     };
     final res = await Api().get(path: '/api/user/least/tab', queries: queries);
     if(res?.success ?? false){
-      _logger.d(res!.data!['debug_category']);
+      _logger.d(res!.data!['least_tab']);
       return res!.data!['least_tab'];
     }
     return 1;

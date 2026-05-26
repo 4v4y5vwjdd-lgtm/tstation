@@ -164,13 +164,19 @@ class _IdleMarketHomeSearchBoxState extends State<IdleMarketHomeSearchBox> {
                       final keyword = options.elementAt(index);
                       return ListTile(
                         dense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 0,
+                        ),
+                        minLeadingWidth: 18,
+                        horizontalTitleGap: 8,
                         visualDensity: const VisualDensity(
                           horizontal: 0,
                           vertical: -2,
                         ),
                         leading: Icon(
                           Icons.history,
-                          size: 18,
+                          size: 16,
                           color: AppColor.paragraph,
                         ),
                         title: Text(

@@ -35,6 +35,7 @@ import '../../../utils/deal.dart';
 import '../../../utils/dialog.dart';
 import '../../../utils/misc.dart';
 import '../../../utils/package.dart';
+import '../../../utils/share_util.dart';
 import '../../../utils/toast.dart';
 import '../../../widgets/composes/zoomable_preview_image.dart';
 import '../../../widgets/popup_menu.dart';
@@ -204,6 +205,11 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> with Single
         actions: widget.isUser
             ? null
             : <Widget>[
+              IconButton(onPressed: ()=> ShareUtil.shareUser(partner: widget.partner), icon: Icon(
+                Icons.share,
+                color: Colors.white,
+                size: 20,
+              )),
           PopupMenu(
             items: [
               /*PopupMenuItem(

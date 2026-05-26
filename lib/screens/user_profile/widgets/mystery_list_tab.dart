@@ -17,6 +17,7 @@ import '../../../utils/dialog.dart';
 import '../../../utils/package.dart';
 import '../../../utils/security_guard.dart';
 import '../../../utils/toast.dart';
+import '../../../widgets/composes/dialog/membership_fee_dialog.dart';
 import '../../../widgets/custom_deal_button.dart';
 import '../../../widgets/screen/order_chat_screen.dart';
 import '../../authentication/authentication_screen.dart';
@@ -202,11 +203,7 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
       return [
         CustomDealButton(
           text: L10n.of(context)!.mysteryBuyerGoToStart,
-          onPressed: () {
-            Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) =>
-                    MysteryPaymentScreen(order: item, partner: item.owner!)));
-          },
+          onPressed:()async{await _onToPay(context, item);},
           color: AppColor.primary,
           isOutlined: false,)
       ];
@@ -324,10 +321,8 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
           ),
           CustomDealButton(
             text: L10n.of(context)!.mysteryBuyerGoToStart,
-            onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) =>
-                      MysteryPaymentScreen(order: order, partner: order.owner!)));
+            onPressed: () async{
+              await _onToPay(context, order);
             },
             color: AppColor.secondary,
             isOutlined: false,
@@ -460,5 +455,11 @@ class _MysteryListTabState extends State<MysteryListTab> with AutomaticKeepAlive
             isOwner: false,
           )));
     }
+  }
+
+  Future<void> _onToPay(BuildContext context, MysteryOrder item) async{
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) =>
+            MysteryPaymentScreen(order: item, partner: item.owner!)));
   }
 }

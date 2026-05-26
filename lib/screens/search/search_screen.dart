@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../config/definition.dart';
 import '../../enums/order_status.dart';
@@ -12,10 +13,12 @@ import '../../models/zone_category.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/tag.dart';
+import '../../services/local_storage.dart';
 import '../../screens/search/widgets/titled_range_slider.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/dialog.dart';
+import '../../utils/market_search_history.dart';
 import '../../utils/misc.dart';
 import '../../utils/toast.dart';
 import '../../widgets/keyword_box.dart';
@@ -26,12 +29,11 @@ import '../../widgets/toggle_formfield.dart';
 import '../order/apis/mystery_api.dart';
 import '../order/widgets/titled_form_field.dart';
 
+import 'enums/distance_filter_option.dart';
+import 'enums/search_type.dart';
 import 'enums/sorting_option.dart';
 import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
-
-/// 接任務、買服務、玩盲盒、極速變現任務
-enum SearchType { all, deal, service, mystery, speed, user }
 
 class SearchScreen extends StatefulWidget {
   // Initial values
@@ -85,19 +87,14 @@ class _SearchScreenState extends State<SearchScreen> {
   static const double _afterSliderGap = 16;
 
   final TextEditingController _keywordContoller = TextEditingController();
+  final FocusNode _keywordFocusNode = FocusNode();
 
   SearchType _selectedType = SearchType.deal; // 默认接任务；首页进入为 SearchType.all
-  Map<SortingOption, SortingOrder> get _filteredSortingOptions {
-    final baseOptions = _query.sortingOptions!;
-
-    // 接任务、全部：支持距离排序（全部选距离时仅搜任务）
-    if (_selectedType == SearchType.deal ||
-        _selectedType == SearchType.all) {
-      return baseOptions;
-    }
-
+  Map<SortingOption, SortingOrder> get _priceTimeSortingOptions {
     return Map.fromEntries(
-        baseOptions.entries.where((e) => e.key != SortingOption.distance));
+      _query.sortingOptions!.entries
+          .where((e) => e.key != SortingOption.distance),
+    );
   }
 
   bool get _showsDealCategoryFilter =>
@@ -118,6 +115,12 @@ class _SearchScreenState extends State<SearchScreen> {
   List<ZoneCategory> _zoneCategories = [];
   int? _dealCategoryFilter;
   bool _speedOnly = false;
+  DistanceFilterOption _distanceFilter = DistanceFilterOption.none;
+
+  bool get _showsDistanceFilter =>
+      _selectedType == SearchType.deal ||
+          _selectedType == SearchType.all ||
+          _selectedType == SearchType.speed;
 
   bool get _isDefaultPublisherAgeRange =>
       _publisherAgeRange.start.round() == 0 &&
@@ -128,6 +131,52 @@ class _SearchScreenState extends State<SearchScreen> {
       _query.sortingOptions![key] =
       option == key ? ordering : SortingOrder.none;
     }
+  }
+
+  void _onSortChanged(SortingOption option, SortingOrder ordering) {
+    setState(() {
+      _updateSortingOption(option, ordering);
+      if (ordering != SortingOrder.none) {
+        _distanceFilter = DistanceFilterOption.none;
+      }
+    });
+  }
+
+  Future<void> _onDistanceFilterTap(DistanceFilterOption option) async {
+    if (!(await _ensureLocationPermission())) return;
+    setState(() {
+      if (_distanceFilter == option) {
+        _distanceFilter = DistanceFilterOption.none;
+      } else {
+        _distanceFilter = option;
+        for (final key in _query.sortingOptions!.keys) {
+          _query.sortingOptions![key] = SortingOrder.none;
+        }
+      }
+    });
+  }
+
+  Future<bool> _ensureLocationPermission() async {
+    if (Platform.isIOS) {
+      if (!(await Geolocator.isLocationServiceEnabled())) {
+        if (!mounted) return false;
+        locationServiceDisabledDialog(context);
+        return false;
+      }
+    }
+    switch (await Geolocator.requestPermission()) {
+      case LocationPermission.denied:
+      case LocationPermission.deniedForever:
+        if (mounted) AppToast.alert(L10n.of(context)!.locationDenied);
+        return false;
+      default:
+        if (!(await Geolocator.isLocationServiceEnabled())) {
+          if (!mounted) return false;
+          locationServiceDisabledDialog(context);
+          return false;
+        }
+    }
+    return true;
   }
 
   @override
@@ -148,12 +197,22 @@ class _SearchScreenState extends State<SearchScreen> {
     _publisherTitleId = widget.initialPublisherTitleId;
     _publisherAgeRange = widget.initialPublisherAgeRange ??
         const RangeValues(0, 100);
+    final sorting = widget.sortingOptions != null
+        ? Map<SortingOption, SortingOrder>.from(widget.sortingOptions!)
+        : Map<SortingOption, SortingOrder>.fromIterable(
+      SortingOption.values,
+      value: (_) => SortingOrder.none,
+    );
+    _distanceFilter = DistanceFilterOption.none;
+    if ((sorting[SortingOption.distance] ?? SortingOrder.none) !=
+        SortingOrder.none) {
+      _distanceFilter = DistanceFilterOption.nearest;
+      sorting[SortingOption.distance] = SortingOrder.none;
+    }
     _query = SearchQuery(
       radius: widget.radius ?? 0,
-      sortingOptions: widget.sortingOptions != null
-          ? Map<SortingOption, SortingOrder>.from(widget.sortingOptions!)
-          : Map.fromIterable(SortingOption.values,
-          value: (e) => SortingOrder.none),
+      sortingOptions: sorting,
+      distanceFilter: _distanceFilter,
       priceRange: widget.initialPriceRange,
       publisherTitleId: widget.initialPublisherTitleId,
       publisherAgeRange: widget.initialPublisherAgeRange,
@@ -170,6 +229,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     _keywordContoller.dispose();
+    _keywordFocusNode.dispose();
     super.dispose();
   }
 
@@ -214,61 +274,36 @@ class _SearchScreenState extends State<SearchScreen> {
                       SizedBox(height: _blockGap),
                       _buildSectionTitle(L10n.of(context)!.sorting),
                       SizedBox(height: _labelGap),
-                      SortingToggleButton(
-                        spreadAcrossWidth: true,
-                        values: _filteredSortingOptions,
-                        onChanged: (option, ordering) async {
-                          if (option == SortingOption.distance) {
-                            if (Platform.isIOS) {
-                              if (!(await Geolocator
-                                  .isLocationServiceEnabled())) {
-                                if (!context.mounted) return;
-                                locationServiceDisabledDialog(context);
-                              }
-                              if (!context.mounted) return;
-                              switch (await Geolocator.requestPermission()) {
-                                case LocationPermission.denied:
-                                  AppToast.alert(
-                                      L10n.of(context)!.locationDenied);
-                                  return;
-                                case LocationPermission.deniedForever:
-                                  AppToast.alert(
-                                      L10n.of(context)!.locationDenied);
-                                  return;
-                                default:
-                                  setState(() {
-                                    _updateSortingOption(option, ordering);
-                                  });
-                              }
-                            } else {
-                              switch (await Geolocator.requestPermission()) {
-                                case LocationPermission.denied:
-                                  AppToast.alert(
-                                      L10n.of(context)!.locationDenied);
-                                  return;
-                                case LocationPermission.deniedForever:
-                                  AppToast.alert(
-                                      L10n.of(context)!.locationDenied);
-                                  return;
-                                default:
-                                  if (!(await Geolocator
-                                      .isLocationServiceEnabled())) {
-                                    if (!context.mounted) return;
-                                    locationServiceDisabledDialog(context);
-                                  } else {
-                                    setState(() {
-                                      _updateSortingOption(option, ordering);
-                                    });
-                                  }
-                              }
-                            }
-                          } else {
-                            setState(() {
-                              _updateSortingOption(option, ordering);
-                            });
-                          }
-                        },
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SortingToggleButton(
+                          values: _priceTimeSortingOptions,
+                          onChanged: _onSortChanged,
+                        ),
                       ),
+                      if (_showsDistanceFilter) ...[
+                        SizedBox(height: _blockGap),
+                        _buildSectionTitle(L10n.of(context)!.distance),
+                        SizedBox(height: _labelGap),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.start,
+                          children: [
+                            for (final option in const [
+                              DistanceFilterOption.nearest,
+                              DistanceFilterOption.m500,
+                              DistanceFilterOption.m800,
+                              DistanceFilterOption.km1,
+                            ])
+                              _publisherGenderButton(
+                                label: option.label(context),
+                                selected: _distanceFilter == option,
+                                onTap: () => _onDistanceFilterTap(option),
+                              ),
+                          ],
+                        ),
+                      ],
                       SizedBox(height: _blockGap),
                       TitledTextFormField.nopad(
                         spacing: _labelGap,
@@ -284,8 +319,9 @@ class _SearchScreenState extends State<SearchScreen> {
                             initialValue: widget.keyword,
                             minListHeight: 40.0,
                             maxListHeight: 160,
-                            focusNode: FocusNode(),
+                            focusNode: _keywordFocusNode,
                             textEditingController: _keywordContoller,
+                            enableRecentSearch: true,
                             onSelected: (tag) =>
                             _keywordContoller.text = tag.text,
                           ),
@@ -381,7 +417,8 @@ class _SearchScreenState extends State<SearchScreen> {
                           setState(() => _publisherAgeRange = range);
                         },
                       ),
-                      if (_selectedType == SearchType.deal) ...[
+                      if (_selectedType == SearchType.deal ||
+                          _selectedType == SearchType.all) ...[
                         SizedBox(height: _afterSliderGap),
                         TitledTextFormField.nopad(
                           spacing: _labelGap,
@@ -463,12 +500,19 @@ class _SearchScreenState extends State<SearchScreen> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(5)),
                   onPressed: () async {
-                    if (_query.sortingOptions![SortingOption.distance] !=
-                        SortingOrder.none &&
+                    if (_distanceFilter.requiresLocation &&
                         !(await Geolocator.isLocationServiceEnabled())) {
                       if (!context.mounted) return;
                       locationServiceDisabledDialog(context);
                       return;
+                    }
+                    if (!context.mounted) return;
+                    final keyword = _keywordContoller.text.trim();
+                    if (keyword.isNotEmpty) {
+                      await MarketSearchHistory.addRecent(
+                        GetIt.instance.get<LocalStorage>(),
+                        keyword,
+                      );
                     }
                     if (!context.mounted) return;
                     Navigator.of(context).push(
@@ -492,6 +536,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             speedOnly: Optional(
                               _showsSpeedFilter && _speedOnly,
                             ),
+                            distanceFilter: Optional(_distanceFilter),
                           );
 
                           return SearchResultScreen(
@@ -556,14 +601,14 @@ class _SearchScreenState extends State<SearchScreen> {
               _dealCategoryFilter = null;
             }
 
-            // 买时间 / 盲盒不支持距离排序
+            if (!_showsDistanceFilter) {
+              _distanceFilter = DistanceFilterOption.none;
+            }
             if (_selectedType != SearchType.deal &&
-                _selectedType != SearchType.all) {
-              if (_query.sortingOptions?[SortingOption.distance] !=
-                  SortingOrder.none) {
-                _query.sortingOptions
-                    ?.updateAll((key, value) => SortingOrder.none);
-              }
+                _selectedType != SearchType.all &&
+                _selectedType != SearchType.speed) {
+              _query.sortingOptions
+                  ?.updateAll((key, value) => SortingOrder.none);
             }
             if (_selectedType == SearchType.service ||
                 _selectedType == SearchType.mystery ||

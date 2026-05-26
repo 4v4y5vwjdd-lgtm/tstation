@@ -8,9 +8,12 @@ import '../main.dart';
 import '../models/app_notification.dart';
 import '../models/optional.dart';
 import '../models/search_query.dart';
+import '../services/local_storage.dart';
 import '../screens/search/enums/sorting_option.dart';
+import '../utils/market_search_history.dart';
+import 'package:get_it/get_it.dart';
 import '../screens/search/search_result_screen.dart';
-import '../screens/search/search_screen.dart' show SearchType;
+import '../screens/search/enums/search_type.dart';
 import '../screens/settings/setting_screen.dart';
 import '../styles/color.dart';
 import '../styles/material_icon_assets.dart';
@@ -57,7 +60,15 @@ PreferredSizeWidget buildAppBar(
               (route) => false,
         );
       },
-      onSearchSubmitted: (value) {
+      onSearchSubmitted: (value) async {
+        final keyword = value.trim();
+        if (keyword.isNotEmpty) {
+          await MarketSearchHistory.addRecent(
+            GetIt.instance.get<LocalStorage>(),
+            keyword,
+          );
+        }
+        if (!navigatorKey.currentContext!.mounted) return;
         Navigator.of(navigatorKey.currentContext!).push(
           MaterialPageRoute(
             builder: (context) {

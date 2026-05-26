@@ -8,7 +8,7 @@ import '../../../models/search_query.dart';
 import '../../../styles/color.dart';
 import '../../search/enums/sorting_option.dart';
 import '../../search/search_result_screen.dart';
-import '../../search/search_screen.dart' show SearchType;
+import '../../search/enums/search_type.dart';
 
 /// 首页公告下方：極速變現 / 王牌專區并排展示，同屏可见无需滑动。
 class HomeFeatureZoneCarousel extends StatelessWidget {
@@ -32,7 +32,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SearchResultScreen(
-          type: SearchType.speed,
+          type: SearchType.all,
           query: query,
         ),
       ),
@@ -45,7 +45,7 @@ class HomeFeatureZoneCarousel extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SearchResultScreen(
-          type: SearchType.all,
+          type: SearchType.speed,
           query: query,
         ),
       ),

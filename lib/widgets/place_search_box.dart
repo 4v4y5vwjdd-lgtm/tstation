@@ -13,7 +13,7 @@ import '../utils/location.dart';
 import '../utils/toast.dart';
 
 /// Search text field with auto complete
-class PlaceSearchBox extends StatelessWidget {
+class PlaceSearchBox extends StatefulWidget {
   const PlaceSearchBox({
     super.key,
     required this.minListHeight,
@@ -46,6 +46,22 @@ class PlaceSearchBox extends StatelessWidget {
   final Address? initialValue;
 
   final VoidCallback? onCleared;
+
+  @override
+  State<PlaceSearchBox> createState() => _PlaceSearchBoxState();
+}
+
+class _PlaceSearchBoxState extends State<PlaceSearchBox> {
+  bool _initialTextApplied = false;
+
+  @override
+  void didUpdateWidget(PlaceSearchBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue) {
+      _initialTextApplied = false;
+    }
+  }
+
   String _getDisplayString(Address address) {
     if (address.runtimeType == MapAddress) {
       return '${address.name}, ${(address as MapAddress).formattedAddress}';
@@ -56,21 +72,28 @@ class PlaceSearchBox extends StatelessWidget {
     }
   }
 
+  void _applyInitialTextIfNeeded(TextEditingController controller) {
+    final initial = widget.initialValue;
+    if (initial == null || _initialTextApplied) return;
+    final display = _getDisplayString(initial);
+    if (controller.text != display) {
+      controller.text = display;
+    }
+    _initialTextApplied = true;
+  }
+
   @override
   Widget build(BuildContext context) {
-    // LayoutBuilder is needed to make RawAutocomplete's autocomplete list to respect the parent width raints.
-    // See: https://stackoverflow.com/a/76134055
     return LayoutBuilder(builder: (context, raints) {
       return RawAutocomplete<Address>(
         optionsBuilder: (TextEditingValue textEditingValue) {
-          if (type == MapAddress) {
+          if (widget.type == MapAddress) {
             return textSearch(
               textEditingValue.text,
               language: Localizations.localeOf(context).toString(),
             ).onError(
-              (error, stackTrace) {
+                  (error, stackTrace) {
                 if (error.runtimeType is TypeError) {
-                  // map key does not exists
                   AppToast.info(L10n.of(context)!.googleServiceException);
                   return [];
                 }
@@ -90,44 +113,43 @@ class PlaceSearchBox extends StatelessWidget {
             );
           }
         },
-        textEditingController: textEditingController,
-        focusNode: focusNode,
-        onSelected: (option) => onSelected?.call(option),
+        textEditingController: widget.textEditingController,
+        focusNode: widget.focusNode,
+        onSelected: (option) => widget.onSelected?.call(option),
         displayStringForOption: _getDisplayString,
         fieldViewBuilder: (
-          BuildContext context,
-          TextEditingController textEditingController,
-          FocusNode focusNode,
-          VoidCallback onFieldSubmitted,
-        ) {
-          if (initialValue != null) {
-            textEditingController.text = _getDisplayString(initialValue!);
-            onSelected?.call(initialValue!);
-          }
+            BuildContext context,
+            TextEditingController textEditingController,
+            FocusNode focusNode,
+            VoidCallback onFieldSubmitted,
+            ) {
+          _applyInitialTextIfNeeded(textEditingController);
           return Container(
-            color: backgroundColor ?? Colors.white,
+            color: widget.backgroundColor ?? Colors.white,
             height: 35.0,
             child: TextFormField(
               controller: textEditingController,
               focusNode: focusNode,
-              autofocus: autoFocus,
+              autofocus: widget.autoFocus,
               style: const TextStyle(fontSize: 14),
               onChanged: (value) {
-                onChange?.call(value);
+                widget.onChange?.call(value);
               },
-              decoration: decoration ??
+              decoration: widget.decoration ??
                   InputDecoration(
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
                       vertical: 6.0,
                       horizontal: 15.0,
                     ),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0),
+                    ),
                     suffixIcon: IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () {
                         textEditingController.clear();
-                        onCleared?.call();
+                        widget.onCleared?.call();
                       },
                     ),
                     hintText: L10n.of(context)!.searchLocation,
@@ -141,15 +163,19 @@ class PlaceSearchBox extends StatelessWidget {
             ),
           );
         },
-        optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<Address> onSelected, Iterable<Address> options) {
+        optionsViewBuilder: (
+            BuildContext context,
+            AutocompleteOnSelected<Address> onSelected,
+            Iterable<Address> options,
+            ) {
           return Align(
             alignment: Alignment.topLeft,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: raints.maxWidth,
                 maxHeight: min(
-                  options.length * minListHeight,
-                  maxListHeight ?? MediaQuery.of(context).size.height,
+                  options.length * widget.minListHeight,
+                  widget.maxListHeight ?? MediaQuery.of(context).size.height,
                 ),
               ),
               child: Material(
@@ -166,7 +192,10 @@ class PlaceSearchBox extends StatelessWidget {
                         onTap: () => onSelected(option),
                         child: ListTile(
                           dense: true,
-                          visualDensity: const VisualDensity(horizontal: 0, vertical: -2.5),
+                          visualDensity: const VisualDensity(
+                            horizontal: 0,
+                            vertical: -2.5,
+                          ),
                           title: Text(
                             _getDisplayString(option),
                             style: const TextStyle(fontSize: 12.0),

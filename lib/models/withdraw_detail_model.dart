@@ -17,6 +17,7 @@ class WithdrawDetailModel {
   final String? accountBank;
   final String? accountNo;
   final DateTime? paidAt;
+  final String? payRemark;
 
   WithdrawDetailModel({
     required this.tranNo,
@@ -31,6 +32,7 @@ class WithdrawDetailModel {
     this.accountBank,
     this.accountNo,
     this.paidAt,
+    this.payRemark,
   });
 
   factory WithdrawDetailModel.fromJson(Map<String, dynamic> json) {
@@ -46,7 +48,8 @@ class WithdrawDetailModel {
         withdrawNo: json['withdraw_no'],
         accountBank: json['bank_name'],
         accountNo: json['bank_account'],
-        paidAt: json['paid_at'] == null ? null : toUtc(json['paid_at']));
+        paidAt: json['paid_at'] == null ? null : toUtc(json['paid_at']),
+    payRemark: json['pay_remark']);
   }
 
   static Future<WithdrawDetailModel?> fetch(int id) async {
