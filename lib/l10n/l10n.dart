@@ -5591,6 +5591,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.'**
   String balanceDeductMessage(String amount);
+
+  /// No description provided for @processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processing;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

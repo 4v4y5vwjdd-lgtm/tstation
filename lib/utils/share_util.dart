@@ -6,6 +6,7 @@ import '../config/definition.dart';
 import '../l10n/l10n.dart';
 import '../models/mystery_deal.dart';
 import '../models/order.dart';
+import '../models/partner.dart';
 import 'misc.dart';
 
 class ShareUtil{
@@ -82,5 +83,35 @@ class ShareUtil{
         ShareParams(text: content, subject: labelStr)
     );
   }
+
+
+  static Future<void> shareUser({Partner? partner, int? partnerId}) async {
+    if (partner == null && partnerId == null) {
+      throw ArgumentError('Either partner or partnerId must be provided');
+    }
+
+    var jbjNo = partner?.jbjNo;
+
+    if (jbjNo == null) {
+      final id = partner?.id ?? partnerId;
+      final p = await Partner.fetchPartnerById(id!);
+      jbjNo = p?.jbjNo;
+    }
+
+    if (jbjNo == null) {
+      throw Exception('Failed to get user JBJ number');
+    }
+
+    final String shareLink = Uri(
+      scheme: 'https',
+      host: AppConnectivity.shareUrl,
+      path: '/app/$jbjNo',
+    ).toString();
+
+    await SharePlus.instance.share(
+      ShareParams(text: shareLink),
+    );
+  }
+
 
 }

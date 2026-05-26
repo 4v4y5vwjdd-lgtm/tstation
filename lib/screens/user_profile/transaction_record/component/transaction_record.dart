@@ -56,7 +56,7 @@ class TransactionRecord extends StatelessWidget {
         else if(tran.category == BizTypeID.transMystery || BizTypeID.transService == tran.category){
           await OrderRouteHelper.navigatorByStatus( orderId: tran.dealId!);
         }
-        else if(tran.category == BizTypeID.transWithdraw){
+        else if(tran.category == BizTypeID.transWithdraw || tran.category == BizTypeID.transReturn){
           pushScreen(context, WithdrawDetailScreen(transactionId: tran.dealId!,));
         }
       },

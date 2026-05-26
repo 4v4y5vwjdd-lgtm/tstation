@@ -2909,4 +2909,7 @@ class L10nEn extends L10n {
   String balanceDeductMessage(String amount) {
     return 'The annual renewal fee of $amount will be automatically deducted from your balance. Please confirm.';
   }
+
+  @override
+  String get processing => 'Processing';
 }

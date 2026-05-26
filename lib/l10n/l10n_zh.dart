@@ -2885,6 +2885,9 @@ class L10nZh extends L10n {
   String balanceDeductMessage(String amount) {
     return '续年费 $amount 将由您的余额自动扣缴，请确认。';
   }
+
+  @override
+  String get processing => '处理中';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5768,4 +5771,7 @@ class L10nZhHk extends L10nZh {
   String balanceDeductMessage(String amount) {
     return '續年費 $amount 將由您的餘額自動扣繳，請確認。';
   }
+
+  @override
+  String get processing => '處理中';
 }

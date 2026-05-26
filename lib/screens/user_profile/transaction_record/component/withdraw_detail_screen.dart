@@ -212,6 +212,12 @@ class _WithdrawDetailScreenState extends State<WithdrawDetailScreen> {
     final t = L10n.of(context)!;
 
     switch (status) {
+      case 'settlement':
+        bgColor = AppColor.warning;
+        label = t.paying;
+      case 'processing':
+        bgColor = AppColor.warning;
+        label = t.processing;
       case 'completed':
         bgColor = AppColor.success;
         label = t.paid;
