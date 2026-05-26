@@ -60,6 +60,9 @@ class L10nEn extends L10n {
   String get category => 'Category';
 
   @override
+  String get categoryAndTags => 'Category/Tags';
+
+  @override
   String get specifyRange => 'Specify range';
 
   @override
@@ -1292,6 +1295,9 @@ class L10nEn extends L10n {
   String get currentSelection => 'Current Selection';
 
   @override
+  String get useCurrentLocation => 'Use current location';
+
+  @override
   String outOfCountry(Object country) {
     return 'You are currently not in $country.';
   }
@@ -1336,7 +1342,7 @@ class L10nEn extends L10n {
   String get popularTags => 'Popular Tags';
 
   @override
-  String get searchTabSpeed => 'Speed';
+  String get searchTabSpeed => 'Ace zone';
 
   @override
   String get instantCash => 'Instant cash-out';
@@ -2897,10 +2903,91 @@ class L10nEn extends L10n {
   String get friendlyReminder => 'Friendly Reminder';
 
   @override
+  String get idleMarketTabSearch => 'Search items';
+
+  @override
   String get idleMarketRecentSearch => 'Recent searches';
 
   @override
   String get idleMarketClearRecent => 'Clear';
+
+  @override
+  String get idleMarketDetailComingSoon => 'Item details coming soon';
+
+  @override
+  String get idleMarketSearchEmpty => 'No matching idle items found';
+
+  @override
+  String get idleMarketSortItemPrice => 'Item price';
+
+  @override
+  String get idleMarketSortPublishTime => 'Publish time';
+
+  @override
+  String get idleMarketItemDetail => 'Item details';
+
+  @override
+  String get idleMarketDescription => 'Description';
+
+  @override
+  String get idleMarketContact => 'Contact';
+
+  @override
+  String get idleMarketNoDescription => 'No description';
+
+  @override
+  String get idleMarketNoContact => 'No contact information';
+
+  @override
+  String get noRelatedItems => 'No related items';
+
+  @override
+  String get noMoreData => 'No more data';
+
+  @override
+  String get delist => 'Delist';
+
+  @override
+  String get relist => 'Relist';
+
+  @override
+  String get postItem => 'Post Item';
+
+  @override
+  String get publishing => 'Publishing';
+
+  @override
+  String get soldOut => 'Sold Out';
+
+  @override
+  String get delisted => 'Delisted';
+
+  @override
+  String get idleGoodsHome => 'Goods Home';
+
+  @override
+  String get searchItems => 'Search Items';
+
+  @override
+  String get timeTrade => 'Time Trade';
+
+  @override
+  String get editItem => 'Edit Item';
+
+  @override
+  String get postItem2 => 'Post Item';
+
+  @override
+  String get contactInfo => 'Contact Info';
+
+  @override
+  String get uploadImageRequired => 'Please upload at least one product image';
+
+  @override
+  String get idleGoodsNavLine1 => 'Idle';
+
+  @override
+  String get idleGoodsNavLine2 => 'items';
 
   @override
   String get withdrawMessage => 'Withdrawal message';

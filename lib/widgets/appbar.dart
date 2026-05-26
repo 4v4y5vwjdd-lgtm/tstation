@@ -13,7 +13,7 @@ import '../screens/search/enums/sorting_option.dart';
 import '../utils/market_search_history.dart';
 import 'package:get_it/get_it.dart';
 import '../screens/search/search_result_screen.dart';
-import '../screens/search/search_screen.dart' show SearchType;
+import '../screens/search/enums/search_type.dart';
 import '../screens/settings/setting_screen.dart';
 import '../styles/color.dart';
 import '../styles/material_icon_assets.dart';

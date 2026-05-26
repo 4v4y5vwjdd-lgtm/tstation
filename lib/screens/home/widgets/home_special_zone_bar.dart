@@ -8,7 +8,7 @@ import '../../../models/search_query.dart';
 import '../../../styles/color.dart';
 import '../../search/enums/sorting_option.dart';
 import '../../search/search_result_screen.dart';
-import '../../search/search_screen.dart' show SearchType;
+import '../../search/enums/search_type.dart';
 import '../../order/apis/mystery_api.dart';
 
 /// 首页通告下方的专区栏：玩盲盒 + 数据库中 `active=1` 的专区，横向滑动；整栏白底。

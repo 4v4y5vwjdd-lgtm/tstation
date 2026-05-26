@@ -54,7 +54,7 @@ import '../user_profile/widgets/mystery_deal_record.dart';
 import 'enums/distance_filter_option.dart';
 import 'enums/sorting_option.dart';
 import 'search_result_map_screen.dart';
-import 'search_screen.dart';
+import 'enums/search_type.dart';
 import 'widgets/search_filter_panel.dart';
 import 'widgets/search_user_list_tile.dart';
 import '../../widgets/keyword_box.dart';
@@ -69,10 +69,13 @@ class SearchResultScreen extends StatefulWidget {
     this.onWillPop,
     this.onFilter,
     this.type = SearchType.deal,
-    this.onTypeChanged
+    this.onTypeChanged,
+    this.initialFiltersExpanded = false,
   });
   final SearchType type;
   final SearchQuery query;
+  /// 进入页后自动展开筛选（如首页「搜索」按钮直达筛选）。
+  final bool initialFiltersExpanded;
   final void Function(SortingOption option, SortingOrder ordering)?
   onQueryChanged;
   final void Function(SearchType type)?
@@ -249,8 +252,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     }
     if (type == SearchType.speed) {
       _query = _query.copyWith(
-        speedOnly: Optional(true),
-        promoteOnly: Optional(false),
+        speedOnly: Optional(false),
+        promoteOnly: Optional(true),
       );
       return;
     }
@@ -264,7 +267,10 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     }
     if ((type == SearchType.deal || type == SearchType.all) &&
         prev == SearchType.speed) {
-      _query = _query.copyWith(speedOnly: Optional(false));
+      _query = _query.copyWith(
+        speedOnly: Optional(false),
+        promoteOnly: Optional(false),
+      );
     }
   }
 
@@ -597,8 +603,8 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     if (_query.publisherTitleId != null) count += 1;
     if (_query.publisherAgeRange != null) count += 1;
     if (_query.dealCategoryId != null) count += 1;
-    if (_query.speedOnly && _currentType != SearchType.speed) count += 1;
-    if (_query.promoteOnly) count += 1;
+    if (_query.speedOnly) count += 1;
+    if (_query.promoteOnly && _currentType != SearchType.speed) count += 1;
     return count;
   }
 
@@ -769,9 +775,6 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       } else if (searchType == SearchType.deal ||
           searchType == SearchType.speed) {
         final dealQuery = Map<String, String?>.from(query)..addAll(paging);
-        if (searchType == SearchType.speed) {
-          dealQuery['speed'] = '1';
-        }
         response = await Order.search(query: dealQuery);
         if (epoch != _searchEpoch || searchType != _currentType) return;
         if (response != null) {
@@ -865,6 +868,10 @@ class _SearchResultScreenState extends State<SearchResultScreen>
       }
       context.loaderOverlay.show();
       await _search();
+      if (!mounted) return;
+      if (widget.initialFiltersExpanded && _currentType != SearchType.user) {
+        _openFilters();
+      }
     });
   }
 

@@ -1,18 +1,12 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 
-import '../config/definition.dart';
 import '../l10n/l10n.dart';
-import '../services/local_storage.dart';
+import '../screens/idle_goods_screen/idle_goods_main_screen.dart';
 import '../styles/color.dart';
-import '../utils/deal.dart';
 import 'keyword_box.dart';
 import 'popup_menu.dart';
-import 'preset_address/preset_address_selection_screen.dart';
 
-/// 首頁頂部導航：左側地區、中間搜尋框、右側三點選單。
+/// 首頁頂部導航：左側閒置物品入口、中間搜尋框、右側三點選單。
 class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppbarSearch({
     super.key,
@@ -31,7 +25,7 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
   final void Function(String keyword) onSearchSubmitted;
   final List<PopupMenuEntry<dynamic>> popupMenuItems;
 
-  /// 为 false 时不显示左上角地区入口（闲置物品首页）。
+  /// 为 false 时不显示左上角「閒置物品」入口（如闲置物品首页）。
   final bool showAreaSwitcher;
   final VoidCallback? onAfterLocationChanged;
   final List<Widget>? actions;
@@ -42,82 +36,67 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
+  static const Color _idleNavBg = Color(0xFFFFF0F3);
+
+  TextStyle get _idleNavTextStyle => TextStyle(
+    fontSize: 13,
+    height: 1.05,
+    fontWeight: FontWeight.w800,
+    color: AppColor.secondary,
+    letterSpacing: 0.2,
+  );
+
+  Widget _idleGoodsNavLabel(BuildContext context) {
+    final l10n = L10n.of(context)!;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: _idleNavBg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColor.secondary, width: 1),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.idleGoodsNavLine1, style: _idleNavTextStyle),
+            const SizedBox(height: 1),
+            Text(l10n.idleGoodsNavLine2, style: _idleNavTextStyle),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final showHomeAreaSwitcher = showAreaSwitcher && isHomeAreaVisible();
-
     return AppBar(
       elevation: 2,
       backgroundColor: Colors.white,
       titleSpacing: 0,
       automaticallyImplyLeading: false,
-      leadingWidth: showHomeAreaSwitcher ? null : 0,
-      leading: showHomeAreaSwitcher
-          ? GestureDetector(
-        onTap: () {
-          final lstorage = GetIt.instance.get<LocalStorage>();
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => PresetAddressSelectionScreen(
-                max: 1,
-                countryCode: AppLocalization.currentCountryCode!,
-                submitType: SubmitType.appLocation,
-                onSubmit: (option) async {
-                  if (option != null) {
-                    await lstorage.write(
-                      key: 'location',
-                      value: jsonEncode(option.toJson()),
-                    );
-                    await lstorage.write(
-                      key: 'country',
-                      value: option.countryCode.toString(),
-                    );
-                    AppLocalization.currentCountryCode =
-                        option.countryCode.toString();
-                    AppLocalization.locationMap = option.toJson();
-                  } else {
-                    if (await lstorage.read(key: 'location') != null) {
-                      await lstorage.delete(key: 'location');
-                    }
-                    AppLocalization.locationMap = null;
-                    if (!context.mounted) return;
-                  }
-                  if (onAfterLocationChanged != null) {
-                    onAfterLocationChanged!();
-                  }
-                },
+      leadingWidth: showAreaSwitcher ? 56 : 0,
+      leading: showAreaSwitcher
+          ? Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const IdleGoodsMainScreen(),
               ),
-            ),
-          );
-        },
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              AppLocalization.locationMap == null
-                  ? displayCountryName(currentCountry!)
-                  : locationName(AppLocalization.locationMap!),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                color: AppColor.title,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 3.0),
-              child: Icon(
-                Icons.keyboard_arrow_down_outlined,
-                color: AppColor.primary,
-                size: 16,
-              ),
-            ),
-          ],
+            );
+          },
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 6, right: 0),
+            child: Center(child: _idleGoodsNavLabel(context)),
+          ),
         ),
       )
           : null,
       title: Padding(
-        padding: EdgeInsets.only(left: showHomeAreaSwitcher ? 0 : 12),
+        padding: EdgeInsets.only(left: showAreaSwitcher ? 8 : 12),
         child: SizedBox(
           height: 40,
           child: searchField ??

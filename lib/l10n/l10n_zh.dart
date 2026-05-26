@@ -60,6 +60,9 @@ class L10nZh extends L10n {
   String get category => '类别';
 
   @override
+  String get categoryAndTags => '类别/标签';
+
+  @override
   String get specifyRange => '指定范围';
 
   @override
@@ -1280,6 +1283,9 @@ class L10nZh extends L10n {
   String get currentSelection => '当前选择';
 
   @override
+  String get useCurrentLocation => '使用当前定位';
+
+  @override
   String outOfCountry(Object country) {
     return '您目前不在$country境内';
   }
@@ -1324,7 +1330,7 @@ class L10nZh extends L10n {
   String get popularTags => '热门标签';
 
   @override
-  String get searchTabSpeed => '极速单';
+  String get searchTabSpeed => '王牌区';
 
   @override
   String get instantCash => '极速变现';
@@ -2873,10 +2879,91 @@ class L10nZh extends L10n {
   String get friendlyReminder => '温馨提示';
 
   @override
+  String get idleMarketTabSearch => '搜寻物品';
+
+  @override
   String get idleMarketRecentSearch => '最近搜寻';
 
   @override
   String get idleMarketClearRecent => '清空';
+
+  @override
+  String get idleMarketDetailComingSoon => '物品详情开发中';
+
+  @override
+  String get idleMarketSearchEmpty => '没有找到相关闲置物品';
+
+  @override
+  String get idleMarketSortItemPrice => '物品价格';
+
+  @override
+  String get idleMarketSortPublishTime => '发布时间';
+
+  @override
+  String get idleMarketItemDetail => '物品详情';
+
+  @override
+  String get idleMarketDescription => '详细描述';
+
+  @override
+  String get idleMarketContact => '联系方式';
+
+  @override
+  String get idleMarketNoDescription => '暂无描述';
+
+  @override
+  String get idleMarketNoContact => '暂无联系方式';
+
+  @override
+  String get noRelatedItems => '暂无相关物品';
+
+  @override
+  String get noMoreData => '没有更多数据了';
+
+  @override
+  String get delist => '下架';
+
+  @override
+  String get relist => '重新上架';
+
+  @override
+  String get postItem => '物品发布';
+
+  @override
+  String get publishing => '发布中';
+
+  @override
+  String get soldOut => '已售出';
+
+  @override
+  String get delisted => '已下架';
+
+  @override
+  String get idleGoodsHome => '物品首页';
+
+  @override
+  String get searchItems => '搜尋物品';
+
+  @override
+  String get timeTrade => '時間交易';
+
+  @override
+  String get editItem => '编辑物品';
+
+  @override
+  String get postItem2 => '发布物品';
+
+  @override
+  String get contactInfo => '联系方式';
+
+  @override
+  String get uploadImageRequired => '请至少上传一张物品图片';
+
+  @override
+  String get idleGoodsNavLine1 => '闲置';
+
+  @override
+  String get idleGoodsNavLine2 => '物品';
 
   @override
   String get withdrawMessage => '提现讯息';
@@ -2944,6 +3031,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get category => '類別';
+
+  @override
+  String get categoryAndTags => '類別/標簽';
 
   @override
   String get specifyRange => '指定範圍';
@@ -4166,6 +4256,9 @@ class L10nZhHk extends L10nZh {
   String get currentSelection => '當前選擇';
 
   @override
+  String get useCurrentLocation => '使用當前定位';
+
+  @override
   String outOfCountry(Object country) {
     return '您目前不在$country境内';
   }
@@ -4210,7 +4303,7 @@ class L10nZhHk extends L10nZh {
   String get popularTags => '熱門標籤';
 
   @override
-  String get searchTabSpeed => '極速單';
+  String get searchTabSpeed => '王牌區';
 
   @override
   String get instantCash => '極速變現';
@@ -5759,10 +5852,91 @@ class L10nZhHk extends L10nZh {
   String get friendlyReminder => '溫馨提示';
 
   @override
+  String get idleMarketTabSearch => '搜尋物品';
+
+  @override
   String get idleMarketRecentSearch => '最近搜尋';
 
   @override
   String get idleMarketClearRecent => '清空';
+
+  @override
+  String get idleMarketDetailComingSoon => '物品詳情開發中';
+
+  @override
+  String get idleMarketSearchEmpty => '沒有找到相關閒置物品';
+
+  @override
+  String get idleMarketSortItemPrice => '物品價格';
+
+  @override
+  String get idleMarketSortPublishTime => '發佈時間';
+
+  @override
+  String get idleMarketItemDetail => '物品詳情';
+
+  @override
+  String get idleMarketDescription => '詳細描述';
+
+  @override
+  String get idleMarketContact => '聯絡方式';
+
+  @override
+  String get idleMarketNoDescription => '暫無描述';
+
+  @override
+  String get idleMarketNoContact => '暫無聯絡方式';
+
+  @override
+  String get noRelatedItems => '暫無相關物品';
+
+  @override
+  String get noMoreData => '沒有更多數據了';
+
+  @override
+  String get delist => '下架';
+
+  @override
+  String get relist => '重新上架';
+
+  @override
+  String get postItem => '物品發布';
+
+  @override
+  String get publishing => '發布中';
+
+  @override
+  String get soldOut => '已售出';
+
+  @override
+  String get delisted => '已下架';
+
+  @override
+  String get idleGoodsHome => '物品首頁';
+
+  @override
+  String get searchItems => '搜尋物品';
+
+  @override
+  String get timeTrade => '時間交易';
+
+  @override
+  String get editItem => '編輯物品';
+
+  @override
+  String get postItem2 => '發布物品';
+
+  @override
+  String get contactInfo => '聯繫方式';
+
+  @override
+  String get uploadImageRequired => '請至少上傳一張物品圖片';
+
+  @override
+  String get idleGoodsNavLine1 => '閒置';
+
+  @override
+  String get idleGoodsNavLine2 => '物品';
 
   @override
   String get withdrawMessage => '提現訊息';
