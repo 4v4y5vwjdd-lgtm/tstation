@@ -1185,5 +1185,14 @@
       }
     }
   },
-  "processing": "Processing"
+  "processing": "Processing",
+  "wantToGo": "Where to go?",
+  "idleGoods": "Idle Goods",
+  "timeTrading": "Time Trading",
+  "activateTimeTradingAccount": "Activate Time Trading Account",
+  "myTimeTrading": "My Time Trading",
+  "changeBoundPhone": "Change Bound Phone Number",
+  "phoneUpdateTip": "If your phone number has changed, please update it in time",
+  "timeTradingSubtitle": "Monetize Time, Create Value Together",
+  "idleGoodsSubtitle": "Second-hand Circulation, Make the Best Use of Everything"
 }

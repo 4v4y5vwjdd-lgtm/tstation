@@ -2626,12 +2626,16 @@ void languageSwitch(
                     });
                     lstorage.write(key: 'lang', value: lang.locale);
                     User.updateLocale(parseLocale(lang.locale));
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) => const DealAppLayout(index: 0),
-                      ),
-                          (route) => false,
-                    );
+                    if (afterLocaleChanged != null) {
+                      afterLocaleChanged(context);
+                    } else {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (context) => const DealAppLayout(index: 0),
+                        ),
+                            (route) => false,
+                      );
+                    }
                   },
                 ),
               );
@@ -3745,4 +3749,182 @@ Future<void> showConfirmDialog({
       ),
     ],
   );
+}
+Future<void> showEntrySelectDialog(BuildContext context) async {
+  final t = L10n.of(context)!;
+
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.4), // 略微调淡遮罩，让主色调更突出
+    builder: (context) {
+      return PopScope(
+        canPop: false,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              decoration: BoxDecoration(
+                // 弹窗主体也加入极为细腻的极淡渐变，打破死白
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Color(0xFFFBFDFF)],
+                ),
+                borderRadius: BorderRadius.circular(24), // 增大圆角，视觉更圆润现代
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColor.primary.withOpacity(0.15),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  )
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    t.wantToGo,
+                    style: TextStyle(
+                      fontSize: 22, // 略微放大
+                      fontWeight: FontWeight.w800, // 更加浑厚
+                      color: AppColor.title,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  FeatureZoneCard(data: FeatureCardData(
+                      title: L10n.of(context)!.timeTrading,
+                      subtitle:  L10n.of(context)!.timeTradingSubtitle,
+                      iconAsset: 'assets/images/more_time_96dp_000000.png',
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFFDAB5F), Color(0xFFFADC9E)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      onTap: () =>Navigator.of(context).pop(),
+                      imageSize: 45
+                  ),),
+                  const SizedBox(height: 32),
+                  FeatureZoneCard(data: FeatureCardData(
+                    title: L10n.of(context)!.idleGoods,
+                    subtitle: L10n.of(context)!.idleGoodsSubtitle,
+                    iconAsset: 'assets/images/shelves_96dp_FFFFFF.png',
+                    gradient:  LinearGradient(
+                      colors: [AppColor.primary, Colors.grey],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    onTap: () => pushReplaceScreen(context, IdleGoodsMainScreen()),
+                    fontColor: Colors.white,
+                  ),)
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class FeatureCardData {
+  const FeatureCardData({
+    required this.title,
+    required this.subtitle,
+    required this.iconAsset,
+    required this.gradient,
+    required this.onTap,
+    this.fontColor,
+    this.imageSize,
+  });
+
+  final String title;
+  final String subtitle;
+  final String iconAsset;
+  final Gradient gradient;
+  final VoidCallback onTap;
+  final Color? fontColor;
+  final double? imageSize;
+}
+
+class FeatureZoneCard extends StatelessWidget {
+  const FeatureZoneCard({super.key, required this.data});
+
+  final FeatureCardData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: data.onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: data.gradient,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), // 略微加宽内边距，视觉更舒展
+            child: Row(
+              children: [
+                Image.asset(
+                  data.iconAsset,
+                  width: data.imageSize ?? 32, // 稍微放大一点图标
+                  height: data.imageSize ?? 32,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 12), // 增大图标和文字的间距
+
+                // 💡 重点：把 Expanded 移到 Row 这一层来包裹 Column
+                // 这样能确保当文字极长时，整个文本区域在水平方向安全受控，不会溢出
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min, // 确保高度包裹内容
+                    children: [
+                      Text(
+                        data.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: data.fontColor ?? AppColor.title,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        data.subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: data.fontColor?.withValues(alpha: 0.8) ?? AppColor.title.withValues(alpha: 0.8), // 让副标题颜色稍微柔和一点，更有层次
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

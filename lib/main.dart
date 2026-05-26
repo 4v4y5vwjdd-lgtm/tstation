@@ -30,6 +30,7 @@ import 'models/app_language.dart';
 import 'models/review.dart';
 import 'models/translation.dart';
 import 'models/user.dart';
+import 'screens/idle_goods_screen/idle_goods_main_screen.dart';
 import 'services/api.dart';
 import 'services/chat_status_service.dart';
 import 'services/local_storage.dart';
@@ -45,6 +46,7 @@ import 'utils/server_clock.dart';
 import 'widgets/custom_splash_screen.dart';
 import 'widgets/navigation.dart';
 import 'widgets/simple_version_checker.dart';
+import 'screens/idle_market/idle_market_home_screen.dart';
 
 GetIt _getIt = GetIt.instance;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -491,7 +493,16 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
               ),
             ),
             future: initialize(),
-            done: const DealAppLayout(index: 0),
+            done:  Builder(
+              builder: (context) {
+
+                final user = _getIt.get<User>();
+
+                return (user.hasMembership || !user.isLoggedIn) ? DealAppLayout(
+                  index: 0
+                ) : IdleGoodsMainScreen();
+              },
+            ),
           ),
           scrollBehavior: const CustomScrollBehavior(),
           routes: {

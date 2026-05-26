@@ -45,7 +45,7 @@ class User {
   bool get isLoggedIn => _loggedIn;
 
   bool get isMembership => membershipEndAt != null && membershipEndAt!.isAfter(DateTime.now());
-
+  bool get hasMembership => membershipEndAt != null && isLoggedIn;
   int? id;
   String username = '';
   String? lastname;
@@ -317,7 +317,7 @@ class User {
           jq == 1 || jq == true || jq == '1' || jq?.toString() == '1';
       userType = int.tryParse(userData['user_type']?.toString() ?? '');
       try{
-        if(!kIsWeb){
+        /*if(!kIsWeb){
           final currentDeviceToken = await PushNotificationService.fetchUserToken();
           if(currentDeviceToken == null){
             _logger.d('FCM Token 获取失败');
@@ -332,7 +332,7 @@ class User {
               fcm_token = currentDeviceToken;
             }
           }
-        }
+        }*/
       }catch(e, s){
         _logger.e(e, stackTrace: s);
       }
@@ -827,7 +827,7 @@ class User {
     };
     final res = await Api().get(path: '/api/user/least/tab', queries: queries);
     if(res?.success ?? false){
-      _logger.d(res!.data!['debug_category']);
+      _logger.d(res!.data!['least_tab']);
       return res!.data!['least_tab'];
     }
     return 1;

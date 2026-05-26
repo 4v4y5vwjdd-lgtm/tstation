@@ -124,9 +124,14 @@ Map<String, String> getImageHeaders() {
 }
 
 
-Future<String?> pushScreen(BuildContext context, Widget screen) async {
+Future<T?> pushScreen<T extends Object?>(BuildContext context, Widget screen) async {
   return await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => screen));
 }
 
+
+Future<T?> pushReplaceScreen<T extends Object?>(BuildContext context, Widget screen) async {
+  return await Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => screen));
+}
 

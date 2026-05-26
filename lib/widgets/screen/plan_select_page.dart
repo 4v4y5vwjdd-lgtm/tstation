@@ -47,9 +47,10 @@ class PlanSelectionPage extends StatefulWidget {
   final PhoneNumber phone;
   final String? referralCode;
   final String? referralNumber;
+  final bool isRegister;
 
   const PlanSelectionPage(
-      {super.key, required this.phone, this.referralCode, this.referralNumber});
+      {super.key, required this.phone, this.referralCode, this.referralNumber, this.isRegister = true});
 
   @override
   State<PlanSelectionPage> createState() => _PlanSelectionPageState();
@@ -483,7 +484,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
               if (context.mounted) {
                 _handlePayment(otpContext, payment);
               }
-            } else if (payment.id == 1) {
+            } else if (payment.id == 12) {
               // 执行 AliPay 逻辑
               _handleAliPay(context, payment);
             } else if (payment.id == 6) {
@@ -560,7 +561,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: UnionStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
     await payCtx.pay(context, payment, registerData);
   }
@@ -571,7 +572,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: CreditCardStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -583,7 +584,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: AliPayHKStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -594,7 +595,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: WechatFPayStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -606,7 +607,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
     final payCtx = PaymentContext(
       strategy: PayPalStrategy(PaymentBusinessType.register),
-      handler: UserRegisterHandler(),
+      handler: UserRegisterHandler(isRegister: widget.isRegister),
     );
 
     await payCtx.pay(context, payment, registerData);
@@ -839,11 +840,17 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
 
           // 跳转到设置密码
           if (mounted) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                  builder: (context) => const RegisterPwdScreen()),
-                  (route) => false,
-            );
+            if(widget.isRegister){
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) => const RegisterPwdScreen()),
+                    (route) => false,
+              );
+            }else{
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) =>  const DealAppLayout(index: 4)),
+                    (route) => false,
+              );
+            }
           }
         } else {
           // if (mounted) AppToast.alert(L10n.of(context)!.paymentFailed);
