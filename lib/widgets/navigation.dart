@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import '../../../utils/toast.dart';
 import '../config/definition.dart';
+import '../enums/order_status.dart';
 import '../enums/sorting_order.dart';
 import '../enums/supported_locale.dart';
 import '../l10n/l10n.dart';
@@ -20,9 +21,10 @@ import '../screens/authentication/authentication_screen.dart';
 import '../screens/authentication/register_pwd_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/notification/notification_screen.dart';
+import '../screens/search/enums/distance_filter_option.dart';
 import '../screens/search/enums/sorting_option.dart';
 import '../screens/search/search_result_screen.dart';
-import '../screens/search/search_screen.dart';
+import '../screens/search/enums/search_type.dart';
 import '../screens/settings/setting_screen.dart';
 import '../screens/user_profile/deal_record/legal_document_page.dart';
 import '../screens/user_profile/profile_screen.dart';
@@ -41,6 +43,43 @@ import 'simple_version_checker.dart';
 
 GetIt _getIt = GetIt.instance;
 
+SearchQuery _searchQueryFromReplaceParams({
+  List<Tag>? tags,
+  Address? address,
+  double? radius,
+  dynamic keyword,
+  Map<SortingOption, SortingOrder>? sortingOptions,
+}) {
+  Map<String, dynamic>? addressJson;
+  if (address is PresetAddress) {
+    addressJson = address.toJson()..removeWhere((k, v) => v == null);
+  }
+  final sorting = sortingOptions != null
+      ? Map<SortingOption, SortingOrder>.from(sortingOptions)
+      : Map<SortingOption, SortingOrder>.fromIterable(
+    SortingOption.values,
+    value: (_) => SortingOrder.none,
+  );
+  var distanceFilter = DistanceFilterOption.none;
+  if ((sorting[SortingOption.distance] ?? SortingOrder.none) !=
+      SortingOrder.none) {
+    distanceFilter = DistanceFilterOption.nearest;
+    sorting[SortingOption.distance] = SortingOrder.none;
+  }
+  final keywordText = keyword == null
+      ? null
+      : (keyword is String ? keyword : keyword.toString()).trim();
+  return SearchQuery(
+    radius: radius ?? 0,
+    sortingOptions: sorting,
+    distanceFilter: distanceFilter,
+    tags: tags,
+    keyword: keywordText?.isEmpty == true ? null : keywordText,
+    status: OrderStatus.dealerApply,
+    address: addressJson,
+  );
+}
+
 void replaceWithHomeAndOpenSearch(
     BuildContext context, {
       List<Tag>? tags,
@@ -57,15 +96,29 @@ void replaceWithHomeAndOpenSearch(
   WidgetsBinding.instance.addPostFrameCallback((_) {
     final nav = navigatorKey.currentState;
     if (nav == null) return;
+    final query = _searchQueryFromReplaceParams(
+      tags: tags,
+      address: address,
+      radius: radius,
+      keyword: keyword,
+      sortingOptions: sortingOptions,
+    );
     nav.push(
       MaterialPageRoute<void>(
-        builder: (_) => SearchScreen(
-          tags: tags,
-          address: address,
-          radius: radius,
-          keyword: keyword,
-          sortingOptions: sortingOptions,
+        builder: (_) => SearchResultScreen(
           type: type,
+          query: query,
+          onFilter: (newType) {
+            replaceWithHomeAndOpenSearch(
+              navigatorKey.currentContext!,
+              tags: tags,
+              address: address,
+              radius: radius,
+              keyword: keyword,
+              sortingOptions: sortingOptions,
+              type: newType,
+            );
+          },
         ),
       ),
     );
@@ -766,7 +819,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
     if (!mounted) return;
     if (!_getIt<User>().isLoggedIn &&
         pages[index] is! HomeScreen &&
-        pages[index] is! SearchScreen &&
         index != 1) {
       Navigator.of(context).push(
         MaterialPageRoute(

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../config/definition.dart';
@@ -23,7 +24,7 @@ import '../../../widgets/toggle_formfield.dart';
 import '../../order/apis/mystery_api.dart';
 import '../enums/distance_filter_option.dart';
 import '../enums/sorting_option.dart';
-import '../search_screen.dart';
+import '../enums/search_type.dart';
 import 'search_distance_filter_section.dart';
 import 'sorting_button_group.dart';
 import 'titled_range_slider.dart';
@@ -33,11 +34,14 @@ class _FilterSection {
     required this.title,
     required this.child,
     this.hideContentTitle = false,
+    this.hasSelection = false,
   });
 
   final String title;
   final Widget child;
   final bool hideContentTitle;
+  /// 该分类下是否有非默认筛选（侧栏名称右侧红点）。
+  final bool hasSelection;
 }
 
 class _RangePreset {
@@ -112,31 +116,57 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       _publisherAgeRange.start.round() == 0 &&
           _publisherAgeRange.end.round() == 100;
 
-  /// 極速變現仅对应 deals 表任务单，买时间（mystery_deal）不提供此筛选项。
+  static const Color _sectionActiveDot = Color(0xFFE53935);
+
+  bool get _hasSortingSelection =>
+      _priceTimeSortingOptions.values.any((o) => o != SortingOrder.none);
+
+  bool get _hasZoneSelection => _dealCategoryFilter != null;
+
+  bool get _hasTagsSelection => _tags.isNotEmpty;
+
+  bool get _hasDistanceSelection =>
+      _distanceFilter != DistanceFilterOption.none;
+
+  bool get _hasAreaSelection =>
+      _query.address != null && _query.address!.isNotEmpty;
+
+  bool get _hasRangeSelection => (_query.radius ?? 0) > 0;
+
+  bool get _hasPriceSelection => _query.priceRange != null;
+
+  bool get _hasGenderSelection => _publisherTitleId != null;
+
+  bool get _hasAgeSelection => !_isDefaultPublisherAgeRange;
+
+  bool get _hasSpeedSelection => _speedOnly;
+
+  /// 極速變現：全部/接任務可筛；王牌 Tab 在 promote 基础上可再收窄为极速单。
   bool get _showsSpeedFilter =>
       widget.searchType == SearchType.deal ||
+          widget.searchType == SearchType.all ||
+          widget.searchType == SearchType.speed;
+
+  bool get _showsZoneSection =>
+      widget.searchType == SearchType.deal ||
+          widget.searchType == SearchType.service ||
+          widget.searchType == SearchType.all ||
+          widget.searchType == SearchType.speed;
+
+  bool get _showsDealAreaAndRange =>
+      widget.searchType == SearchType.deal ||
+          widget.searchType == SearchType.speed ||
           widget.searchType == SearchType.all;
 
+  /// 与 [_buildSections] 左侧顺序一致。
   int _expectedSectionCount() {
-    var count = 1;
-    if (widget.searchType == SearchType.deal ||
-        widget.searchType == SearchType.service ||
-        widget.searchType == SearchType.all ||
-        widget.searchType == SearchType.speed) {
-      count++;
-    }
-    if (_showsSpeedFilter) {
-      count++;
-    }
-    if (widget.searchType != SearchType.mystery) {
-      count++;
-    }
-    count += 3;
-    if (widget.searchType == SearchType.deal ||
-        widget.searchType == SearchType.speed ||
-        widget.searchType == SearchType.all) {
-      count += 3;
-    }
+    var count = 1; // 排序
+    if (_showsZoneSection) count++;
+    if (widget.searchType != SearchType.mystery) count++; // 類別/標簽
+    if (_showsDistanceFilter) count++;
+    if (_showsDealAreaAndRange) count += 2; // 區域、範圍
+    count += 3; // 價錢、性別、年齡
+    if (_showsSpeedFilter) count++; // 極速變現
     return count;
   }
 
@@ -239,7 +269,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       _publisherTitleId = null;
       _publisherAgeRange = const RangeValues(0, 100);
       _dealCategoryFilter = null;
-      _speedOnly = widget.searchType == SearchType.speed;
+      _speedOnly = false;
       _distanceFilter = DistanceFilterOption.none;
       _activeSectionIndex = 0;
     });
@@ -315,8 +345,6 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
   void onSearchTypeChanged(SearchType type) {
     if (type == SearchType.service || type == SearchType.mystery) {
       _speedOnly = false;
-    } else if (type == SearchType.speed) {
-      _speedOnly = true;
     }
     _emitForSearchType(type);
   }
@@ -324,7 +352,6 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
   void _emit() => _emitForSearchType(widget.searchType);
 
   void _emitForSearchType(SearchType type) {
-    final showsSpeed = type == SearchType.deal || type == SearchType.all;
     final showsZone = type == SearchType.deal ||
         type == SearchType.service ||
         type == SearchType.all ||
@@ -349,12 +376,12 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
           _isDefaultPublisherAgeRange ? null : _publisherAgeRange,
         ),
         dealCategoryId: Optional(showsZone ? _dealCategoryFilter : null),
-        speedOnly: Optional(
-          type == SearchType.speed ? true : (showsSpeed && _speedOnly),
-        ),
-        promoteOnly: type == SearchType.service || type == SearchType.mystery
+        speedOnly: Optional(_showsSpeedFilter && _speedOnly),
+        promoteOnly: type == SearchType.speed
+            ? Optional(true)
+            : (type == SearchType.service || type == SearchType.mystery
             ? Optional(false)
-            : null,
+            : null),
         distanceFilter: Optional(
           type == SearchType.deal ||
               type == SearchType.all ||
@@ -370,38 +397,16 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     final sections = <_FilterSection>[
       _FilterSection(
         title: l10n.sorting,
+        hasSelection: _hasSortingSelection,
         child: _sortingSection(),
       ),
     ];
 
-    if (_showsDistanceFilter) {
-      sections.add(
-        _FilterSection(
-          title: l10n.distance,
-          child: SearchDistanceFilterSection(
-            selected: _distanceFilter,
-            onTap: _onDistanceFilterTap,
-          ),
-        ),
-      );
-    }
-
-    if (widget.searchType == SearchType.deal ||
-        widget.searchType == SearchType.service ||
-        widget.searchType == SearchType.all ||
-        widget.searchType == SearchType.speed) {
-      if (_showsSpeedFilter) {
-        sections.add(
-          _FilterSection(
-            title: l10n.instantCash,
-            hideContentTitle: true,
-            child: _speedFilterSection(l10n),
-          ),
-        );
-      }
+    if (_showsZoneSection) {
       sections.add(
         _FilterSection(
           title: l10n.searchDealCategoryFilter,
+          hasSelection: _hasZoneSelection,
           child: _zoneCategorySection(),
         ),
       );
@@ -410,7 +415,8 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     if (widget.searchType != SearchType.mystery) {
       sections.add(
         _FilterSection(
-          title: l10n.category,
+          title: l10n.categoryAndTags,
+          hasSelection: _hasTagsSelection,
           child: TagFormField(
             initialValues: _tags,
             canCreate: false,
@@ -434,9 +440,40 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       );
     }
 
+    if (_showsDistanceFilter) {
+      sections.add(
+        _FilterSection(
+          title: l10n.distance,
+          hasSelection: _hasDistanceSelection,
+          child: SearchDistanceFilterSection(
+            selected: _distanceFilter,
+            onTap: _onDistanceFilterTap,
+          ),
+        ),
+      );
+    }
+
+    if (_showsDealAreaAndRange) {
+      sections.add(
+        _FilterSection(
+          title: l10n.area,
+          hasSelection: _hasAreaSelection,
+          child: _dealAreaSection(l10n),
+        ),
+      );
+      sections.add(
+        _FilterSection(
+          title: l10n.filterRange,
+          hasSelection: _hasRangeSelection,
+          child: _dealRangeFilterSection(l10n),
+        ),
+      );
+    }
+
     sections.add(
       _FilterSection(
         title: l10n.price,
+        hasSelection: _hasPriceSelection,
         child: _priceSection(l10n),
       ),
     );
@@ -444,6 +481,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     sections.add(
       _FilterSection(
         title: l10n.gender,
+        hasSelection: _hasGenderSelection,
         child: _genderChips(l10n),
       ),
     );
@@ -451,23 +489,18 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     sections.add(
       _FilterSection(
         title: l10n.ageTitle,
+        hasSelection: _hasAgeSelection,
         child: _ageSection(l10n),
       ),
     );
 
-    if (widget.searchType == SearchType.deal ||
-        widget.searchType == SearchType.speed ||
-        widget.searchType == SearchType.all) {
+    if (_showsSpeedFilter) {
       sections.add(
         _FilterSection(
-          title: l10n.area,
-          child: _dealAreaSection(l10n),
-        ),
-      );
-      sections.add(
-        _FilterSection(
-          title: l10n.filterRange,
-          child: _dealRangeFilterSection(l10n),
+          title: l10n.instantCash,
+          hideContentTitle: true,
+          hasSelection: _hasSpeedSelection,
+          child: _speedFilterSection(l10n),
         ),
       );
     }
@@ -529,12 +562,13 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     const _RangePreset(label: '1000+', range: RangeValues(1000, 1000)),
   ];
 
-  List<_RangePreset> _agePresets(L10n l10n) => [
-    _RangePreset(label: l10n.searchFilterAny),
-    const _RangePreset(label: '0-17', range: RangeValues(0, 17)),
-    const _RangePreset(label: '18-25', range: RangeValues(18, 25)),
-    const _RangePreset(label: '26-50', range: RangeValues(26, 50)),
-    const _RangePreset(label: '51+', range: RangeValues(51, 100)),
+  List<_RangePreset> _agePresets() => [
+    const _RangePreset(label: '18-27', range: RangeValues(18, 27)),
+    const _RangePreset(label: '28-37', range: RangeValues(28, 37)),
+    const _RangePreset(label: '38-47', range: RangeValues(38, 47)),
+    const _RangePreset(label: '48-57', range: RangeValues(48, 57)),
+    const _RangePreset(label: '58-65', range: RangeValues(58, 65)),
+    const _RangePreset(label: '65+', range: RangeValues(65, 100)),
   ];
 
   bool _rangesEqual(RangeValues? a, RangeValues? b) {
@@ -549,16 +583,16 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     return _rangesEqual(preset.range, current);
   }
 
-  bool _isAgePresetSelected(_RangePreset preset) {
-    if (preset.range == null) return _isDefaultPublisherAgeRange;
-    return _rangesEqual(preset.range, _publisherAgeRange);
-  }
+  bool _isAgePresetSelected(_RangePreset preset) =>
+      _rangesEqual(preset.range, _publisherAgeRange);
 
   Widget _rangePresetChips({
     required List<_RangePreset> presets,
     required bool Function(_RangePreset preset) isSelected,
     required ValueChanged<RangeValues?> onSelected,
     int columns = 3,
+    /// 再次点击已选 chip 时传 null，用于年龄等「不选即不限」场景。
+    bool toggleOffWhenReselected = false,
   }) {
     return _chipGrid(
       columns: columns,
@@ -567,7 +601,13 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
           _chipButton(
             label: preset.label,
             selected: isSelected(preset),
-            onTap: () => onSelected(preset.range),
+            onTap: () {
+              if (toggleOffWhenReselected && isSelected(preset)) {
+                onSelected(null);
+              } else {
+                onSelected(preset.range);
+              }
+            },
             compact: true,
           ),
       ],
@@ -612,8 +652,9 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _rangePresetChips(
-          presets: _agePresets(l10n),
+          presets: _agePresets(),
           isSelected: _isAgePresetSelected,
+          toggleOffWhenReselected: true,
           onSelected: (range) {
             setState(() {
               _publisherAgeRange =
@@ -764,21 +805,37 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     );
   }
 
+  /// 将对应区块标题滚到右侧可视区顶部；底部区块靠列表末尾留白留出可滚空间。
   void _scrollToSection(int index) {
     if (index < 0 || index >= _sectionKeys.length) return;
     setState(() => _activeSectionIndex = index);
     _suppressScrollSync = true;
-    final ctx = _sectionKeys[index].currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(
-        ctx,
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_contentScrollController.hasClients) {
+        _suppressScrollSync = false;
+        return;
+      }
+      final renderObject = _sectionKeys[index].currentContext?.findRenderObject();
+      if (renderObject == null || !renderObject.attached) {
+        _suppressScrollSync = false;
+        return;
+      }
+      final viewport = RenderAbstractViewport.of(renderObject);
+      final target = viewport
+          .getOffsetToReveal(renderObject, 0.0)
+          .offset
+          .clamp(0.0, _contentScrollController.position.maxScrollExtent);
+      _contentScrollController
+          .animateTo(
+        target,
         duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
-        alignment: 0,
-      );
-    }
-    Future<void>.delayed(const Duration(milliseconds: 320), () {
-      _suppressScrollSync = false;
+      )
+          .whenComplete(() {
+        Future<void>.delayed(const Duration(milliseconds: 100), () {
+          if (mounted) _suppressScrollSync = false;
+        });
+      });
     });
   }
 
@@ -825,27 +882,35 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
               children: [
                 _buildSidebar(sections),
                 Expanded(
-                  child: ScrollConfiguration(
-                    behavior: DisableScrollGlow(),
-                    child: SingleChildScrollView(
-                      key: _scrollViewKey,
-                      controller: _contentScrollController,
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 0; i < sections.length; i++) ...[
-                            if (i > 0) const SizedBox(height: _blockGap),
-                            _buildContentSection(
-                              index: i,
-                              title: sections[i].title,
-                              hideContentTitle: sections[i].hideContentTitle,
-                              child: sections[i].child,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // 底部留白 = 可视高度，最后几项才能把标题滚到顶部（否则顶到 maxScrollExtent 就停住）
+                      final bottomSpacer = constraints.maxHeight;
+                      return ScrollConfiguration(
+                        behavior: DisableScrollGlow(),
+                        child: SingleChildScrollView(
+                          key: _scrollViewKey,
+                          controller: _contentScrollController,
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (var i = 0; i < sections.length; i++) ...[
+                                if (i > 0) const SizedBox(height: _blockGap),
+                                _buildContentSection(
+                                  index: i,
+                                  title: sections[i].title,
+                                  hideContentTitle:
+                                  sections[i].hideContentTitle,
+                                  child: sections[i].child,
+                                ),
+                              ],
+                              SizedBox(height: bottomSpacer),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -866,7 +931,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
         child: ScrollConfiguration(
           behavior: DisableScrollGlow(),
           child: ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.only(bottom: 4),
             itemCount: sections.length,
             itemBuilder: (context, index) {
               final selected = _activeSectionIndex == index;
@@ -885,19 +950,45 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
                       ),
                     )
                         : null,
-                    padding: const EdgeInsets.fromLTRB(10, 14, 8, 14),
+                    padding: EdgeInsets.fromLTRB(
+                      10,
+                      index == 0 ? 12 : 14,
+                      8,
+                      14,
+                    ),
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      sections[index].title,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.25,
-                        fontWeight:
-                        selected ? FontWeight.w600 : FontWeight.normal,
-                        color: selected ? AppColor.title : AppColor.paragraph,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            sections[index].title,
+                            style: TextStyle(
+                              fontSize: 13,
+                              height: 1.25,
+                              fontWeight: selected
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
+                              color: selected
+                                  ? AppColor.title
+                                  : AppColor.paragraph,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (sections[index].hasSelection)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 2),
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: _sectionActiveDot,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),

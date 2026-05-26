@@ -11,9 +11,11 @@ import '../../models/translation.dart';
 import '../../enums/order_status.dart';
 import '../../enums/sorting_order.dart';
 import '../../l10n/l10n.dart';
+import '../../models/address.dart';
 import '../../models/optional.dart';
 import '../../models/search_query.dart';
 import '../../models/user.dart';
+import '../../widgets/preset_address/preset_address_selection_screen.dart';
 import '../../styles/color.dart';
 import '../../styles/scroll_behavior.dart';
 import '../../utils/network.dart';
@@ -22,9 +24,8 @@ import '../../widgets/network_aware.dart';
 import '../../widgets/tag/tag_selection_screen.dart';
 import '../search/enums/sorting_option.dart';
 import '../search/search_result_screen.dart';
-import '../search/search_screen.dart';
+import '../search/enums/search_type.dart';
 
-import 'search_area_screen.dart';
 import 'widgets/deal_grid_view.dart';
 import 'widgets/home_announcement_bar.dart';
 import 'widgets/home_feature_zone_carousel.dart';
@@ -53,6 +54,54 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   static const double _marketTabBarHeight = kHomeNestedPullRefreshPaintOffset;
 
   /// [app_settings] 鍵 `home_special_zone_bar_visible`：1/true=顯示首頁專區橫條，0/false=隱藏；未下發時預設顯示。
+  PresetAddress? _presetFromAppLocation() {
+    final map = AppLocalization.locationMap;
+    if (map == null) return null;
+    try {
+      return PresetAddress.fromJson(Map<String, dynamic>.from(map));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _openHomeAreaPicker(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => PresetAddressSelectionScreen(
+          max: 1,
+          countryCode: AppLocalization.currentCountryCode!,
+          submitType: SubmitType.homeAreaSearch,
+          initialValue: _presetFromAppLocation(),
+          onSubmit: (option, {radiusMeters = 0.0}) {
+            Navigator.of(context).pop();
+            if (!context.mounted) return;
+            Map<String, dynamic>? addressJson;
+            if (option != null) {
+              addressJson = option.toJson()
+                ..removeWhere((k, v) => v == null);
+            }
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => SearchResultScreen(
+                  type: SearchType.all,
+                  query: SearchQuery(
+                    sortingOptions: Map.fromIterable(
+                      SortingOption.values,
+                      value: (_) => SortingOrder.none,
+                    ),
+                    status: OrderStatus.dealerApply,
+                    address: addressJson,
+                    radius: radiusMeters,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   bool get _showHomeSpecialZoneBar {
     final raw = Global.settings['home_special_zone_bar_visible'];
     if (raw == null) return false;
@@ -139,8 +188,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   GetIt.instance.get<Logger>().i(GetIt.instance.get<User>().token);
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const SearchScreen(
+                      builder: (context) => SearchResultScreen(
                         type: SearchType.all,
+                        query: SearchQuery(
+                          sortingOptions: Map.fromIterable(
+                            SortingOption.values,
+                            value: (_) => SortingOrder.none,
+                          ),
+                          status: OrderStatus.dealerApply,
+                        ),
+                        initialFiltersExpanded: true,
                       ),
                     ),
                   );
@@ -230,13 +287,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ),
               ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const SearchAreaScreen(),
-                    ),
-                  );
-                },
+                onPressed: () => _openHomeAreaPicker(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   minimumSize: Size(MediaQuery.of(context).size.width * 0.3, 30),

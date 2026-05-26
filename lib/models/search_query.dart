@@ -52,6 +52,15 @@ class SearchQuery {
     this.distanceFilter = DistanceFilterOption.none,
   });
 
+  /// 地区筛选 JSON 含 [address] 的 `country_code` 时优先（如「全中国」），否则用 App 当前国家。
+  String? get _effectiveCountryCode {
+    final fromAddress = address?['country_code'];
+    if (fromAddress != null && fromAddress.toString().isNotEmpty) {
+      return fromAddress.toString();
+    }
+    return AppLocalization.currentCountryCode;
+  }
+
   Map<String, String?> toQuery() {
     return {
       'pos_lat': position?.latitude.toString(),
@@ -69,7 +78,7 @@ class SearchQuery {
       'address': jsonEncode(address),
       'deal_location_filter':
       (address != null && address!.isNotEmpty) ? '1' : null,
-      'country_code': AppLocalization.currentCountryCode,
+      'country_code': _effectiveCountryCode,
       'publisher_title_id': publisherTitleId?.toString(),
       'publisher_age_min': publisherAgeRange?.start.round().toString(),
       'publisher_age_max': publisherAgeRange?.end.round().toString(),

@@ -105,6 +105,18 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
 
   int get _applyRadiusMeters => widget.order.address?.radius ?? 0;
 
+  bool get _isOrderOwner =>
+      _user.isLoggedIn && _user.id == widget.order.owner?.id;
+
+  /// 仅「接任務」类主按钮需校验 800m；发单人编辑/发布等不走申请距离逻辑。
+  bool get _shouldCheckApplyRangeOnMainButton =>
+      hasMainFloatingButton &&
+      !_isOrderOwner &&
+      widget.order.address != null &&
+      widget.order.address!.radius != 0 &&
+      widget.order.address!.latitude != null &&
+      widget.order.address!.longitude != null;
+
   bool _isWithinApplyRange(double userLat, double userLng) {
     final addr = widget.order.address!;
     return isWithinOrderApplyRange(
@@ -161,15 +173,7 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
       return;
     }
 
-    final order = widget.order;
-    final hasRange = order.address != null && order.address!.radius != 0;
-    final needRangeCheck = hasMainFloatingButton &&
-        hasRange &&
-        order.address!.latitude != null &&
-        order.address!.longitude != null;
-
-    if (!needRangeCheck) {
-      if (hasMainFloatingButton && mounted) setState(() => _acceptButtonDisabled = true);
+    if (!_shouldCheckApplyRangeOnMainButton) {
       widget.floatingButtonAction?.call();
       return;
     }
@@ -1120,7 +1124,9 @@ class _ViewOrderScreenState extends State<ViewOrderScreen> {
                         )
                             : Container(),
                       ),
-                      widget.order.address?.radius != 0 && widget.order.address != null
+                      widget.order.address?.radius != 0 &&
+                          widget.order.address != null &&
+                          !isOwner
                           ? Padding(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                         child: Row(

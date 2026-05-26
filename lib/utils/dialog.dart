@@ -2545,7 +2545,10 @@ void showNoInternetDialog({
   );
 }
 
-void languageSwitch(BuildContext context) {
+void languageSwitch(
+  BuildContext context, {
+  void Function(BuildContext context)? afterLocaleChanged,
+}) {
   LocalStorage lstorage = GetIt.instance.get<LocalStorage>();
   Dialogs.materialDialog(
       context: context,

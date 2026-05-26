@@ -82,15 +82,15 @@ class _LocationScreenState extends State<LocationScreen> {
     context.loaderOverlay.show();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _popularAreaList = await fetchLocationPreset(
-            PresetAddressType.province,
-            popular: true,
-          ) ??
+        PresetAddressType.province,
+        popular: true,
+      ) ??
           [];
       _allList = await fetchLocationPreset(
-            PresetAddressType.province,
-          ) ??
+        PresetAddressType.province,
+      ) ??
           []
-        ..addAll(await fetchLocationPreset(PresetAddressType.city) ?? []);
+            ..addAll(await fetchLocationPreset(PresetAddressType.city) ?? []);
       _country = (await fetchLocationPreset(PresetAddressType.country) ?? [])
           .where((e) => e.countryCode.toString() == AppLocalization.currentCountryCode)
           .firstOrNull;
@@ -191,308 +191,308 @@ class _LocationScreenState extends State<LocationScreen> {
       body: _isFetching
           ? Container()
           : Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  height: MediaQuery.of(context).size.height,
-                  width: MediaQuery.of(context).size.width,
-                  child: ScrollConfiguration(
-                    behavior: DisableScrollGlow(),
-                    child: SingleChildScrollView(
-                      controller: _scrollController,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            height: MediaQuery.of(context).size.height,
+            width: MediaQuery.of(context).size.width,
+            child: ScrollConfiguration(
+              behavior: DisableScrollGlow(),
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8.0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.only(bottom: 1.0),
-                                        child: Icon(
-                                          fill: 1,
-                                          Symbols.location_on,
-                                          color: AppColor.primary,
-                                          size: 16,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: 3,
-                                      ),
-                                      Text(
-                                        '${L10n.of(context)!.currentSelection}: ${_selectedOption != null ? _selectedOption!.name.get(AppLocalization.currentLocale!) : L10n.of(context)!.all2 + _country!.name.get(AppLocalization.currentLocale!)}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.title,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 1.0),
+                                  child: Icon(
+                                    fill: 1,
+                                    Symbols.location_on,
+                                    color: AppColor.primary,
+                                    size: 16,
                                   ),
-                                  TextButton(
-                                    style: TextButton.styleFrom(
-                                      padding: EdgeInsets.zero,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      minimumSize: Size.zero,
+                                ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
+                                Text(
+                                  '${L10n.of(context)!.currentSelection}: ${_selectedOption != null ? _selectedOption!.name.get(AppLocalization.currentLocale!) : L10n.of(context)!.all2 + _country!.name.get(AppLocalization.currentLocale!)}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                minimumSize: Size.zero,
+                              ),
+                              onPressed: () async {
+                                context.loaderOverlay.show();
+                                await PresetAddress.currentLocation().then((addr) {
+                                  setState(() {
+                                    _selectedOption = addr;
+                                  });
+                                  _onOptionChanged();
+                                  context.loaderOverlay.hide();
+                                }).onError((error, stackTrace) {
+                                  context.loaderOverlay.hide();
+                                  if (error is LocationDisabledException) {
+                                    locationServiceDisabledDialog(context);
+                                  }
+                                  if (error is LocationPermException) {
+                                    AppToast.alert(L10n.of(context)!.locationDenied);
+                                  }
+                                });
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 1.0),
+                                    child: Icon(
+                                      Symbols.gps_fixed,
+                                      color: AppColor.secondary,
+                                      size: 16,
                                     ),
-                                    onPressed: () async {
-                                      context.loaderOverlay.show();
-                                      await PresetAddress.currentLocation().then((addr) {
-                                        setState(() {
-                                          _selectedOption = addr;
-                                        });
-                                        _onOptionChanged();
-                                        context.loaderOverlay.hide();
-                                      }).onError((error, stackTrace) {
-                                        context.loaderOverlay.hide();
-                                        if (error is LocationDisabledException) {
-                                          locationServiceDisabledDialog(context);
-                                        }
-                                        if (error is LocationPermException) {
-                                          AppToast.alert(L10n.of(context)!.locationDenied);
-                                        }
-                                      });
-                                    },
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 1.0),
-                                          child: Icon(
-                                            Symbols.gps_fixed,
-                                            color: AppColor.secondary,
-                                            size: 16,
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                          width: 3,
-                                        ),
-                                        Text(
-                                          '使用目前定位',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColor.secondary,
-                                          ),
-                                        )
-                                      ],
+                                  ),
+                                  const SizedBox(
+                                    width: 3,
+                                  ),
+                                  Text(
+                                    L10n.of(context)!.useCurrentLocation,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColor.secondary,
                                     ),
                                   )
                                 ],
-                              ),
-                            ),
-                            LayoutBox(
-                              child: Padding(
-                                padding: const EdgeInsets.all(10.0),
-                                child: Row(
-                                  children: [
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Container(
-                                          margin: const EdgeInsets.only(bottom: 5),
-                                          height: 35.0,
-                                          child: LocationOptionButton(
-                                            option: _country!,
-                                            onPressed: (addr) {
-                                              setState(() {
-                                                _selectedOption = null;
-                                              });
-                                            },
-                                            selected: _selectedOption == null,
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 5.0),
-                                          child: Text(
-                                            L10n.of(context)!.popularArea,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColor.title,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(
-                                          width: MediaQuery.of(context).size.width * 0.866,
-                                          child: Wrap(
-                                            children: [
-                                              for (var province in _popularAreaList)
-                                                Container(
-                                                  margin: const EdgeInsets.only(right: 5),
-                                                  height: 35.0,
-                                                  child: LocationOptionButton(
-                                                    option: province,
-                                                    onPressed: _onPressed,
-                                                    selected: _selectedOption == province || _selectedOption?.provinceCode == province.provinceCode,
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                        if (_relatedList.isNotEmpty) ...[
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 5.0),
-                                            child: Text(
-                                              '相關地區',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: AppColor.title,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            width: MediaQuery.of(context).size.width * 0.866,
-                                            child: Wrap(
-                                              children: [
-                                                for (var city in _relatedList)
-                                                  Container(
-                                                    margin: const EdgeInsets.only(right: 5),
-                                                    height: 35.0,
-                                                    child: LocationOptionButton(
-                                                      option: city,
-                                                      onPressed: _onPressed,
-                                                      selected: _selectedOption == city,
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(
-                              height: 20,
-                            ),
-                            LayoutBox(
-                              key: bodyKey,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 12.0, left: 2),
-                                      child: Text(
-                                        '所有地區',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColor.title,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                    for (var p in _provinceList)
-                                      GestureDetector(
-                                        onTap: () {
-                                          _onPressed(p);
-                                          if (_selectedOption != null) {
-                                            setState(() {
-                                              _scrollController.animateTo(
-                                                _scrollController.position.minScrollExtent,
-                                                curve: Curves.easeOut,
-                                                duration: const Duration(milliseconds: 500),
-                                              );
-                                            });
-                                          }
-                                        },
-                                        child: Container(
-                                          color: Colors.transparent,
-                                          height: 40,
-                                          child: Column(
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 3.0),
-                                                child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    Text(
-                                                      p.name.get(AppLocalization.currentLocale!),
-                                                      style: const TextStyle(
-                                                        fontSize: 14,
-                                                      ),
-                                                    ),
-                                                    if (_selectedOption == p)
-                                                      Icon(
-                                                        Symbols.check,
-                                                        color: AppColor.primary,
-                                                        size: 20,
-                                                      )
-                                                  ],
-                                                ),
-                                              ),
-                                              Divider(
-                                                color: _provinceList.last != p ? AppColor.paragraph.withOpacity(0.5) : Colors.transparent,
-                                              )
-                                            ],
-                                          ),
-                                        ),
-                                      )
-                                  ],
-                                ),
                               ),
                             )
                           ],
                         ),
                       ),
-                    ),
+                      LayoutBox(
+                        child: Padding(
+                          padding: const EdgeInsets.all(10.0),
+                          child: Row(
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    margin: const EdgeInsets.only(bottom: 5),
+                                    height: 35.0,
+                                    child: LocationOptionButton(
+                                      option: _country!,
+                                      onPressed: (addr) {
+                                        setState(() {
+                                          _selectedOption = null;
+                                        });
+                                      },
+                                      selected: _selectedOption == null,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 5.0),
+                                    child: Text(
+                                      L10n.of(context)!.popularArea,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColor.title,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: MediaQuery.of(context).size.width * 0.866,
+                                    child: Wrap(
+                                      children: [
+                                        for (var province in _popularAreaList)
+                                          Container(
+                                            margin: const EdgeInsets.only(right: 5),
+                                            height: 35.0,
+                                            child: LocationOptionButton(
+                                              option: province,
+                                              onPressed: _onPressed,
+                                              selected: _selectedOption == province || _selectedOption?.provinceCode == province.provinceCode,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (_relatedList.isNotEmpty) ...[
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                      child: Text(
+                                        '相關地區',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.title,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: MediaQuery.of(context).size.width * 0.866,
+                                      child: Wrap(
+                                        children: [
+                                          for (var city in _relatedList)
+                                            Container(
+                                              margin: const EdgeInsets.only(right: 5),
+                                              height: 35.0,
+                                              child: LocationOptionButton(
+                                                option: city,
+                                                onPressed: _onPressed,
+                                                selected: _selectedOption == city,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 20,
+                      ),
+                      LayoutBox(
+                        key: bodyKey,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12.0, left: 2),
+                                child: Text(
+                                  '所有地區',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColor.title,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              for (var p in _provinceList)
+                                GestureDetector(
+                                  onTap: () {
+                                    _onPressed(p);
+                                    if (_selectedOption != null) {
+                                      setState(() {
+                                        _scrollController.animateTo(
+                                          _scrollController.position.minScrollExtent,
+                                          curve: Curves.easeOut,
+                                          duration: const Duration(milliseconds: 500),
+                                        );
+                                      });
+                                    }
+                                  },
+                                  child: Container(
+                                    color: Colors.transparent,
+                                    height: 40,
+                                    child: Column(
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 3.0),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                p.name.get(AppLocalization.currentLocale!),
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                              if (_selectedOption == p)
+                                                Icon(
+                                                  Symbols.check,
+                                                  color: AppColor.primary,
+                                                  size: 20,
+                                                )
+                                            ],
+                                          ),
+                                        ),
+                                        Divider(
+                                          color: _provinceList.last != p ? AppColor.paragraph.withOpacity(0.5) : Colors.transparent,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                )
+                            ],
+                          ),
+                        ),
+                      )
+                    ],
                   ),
                 ),
-                Positioned(
-                  key: floatingButtonKey,
-                  bottom: 20,
-                  child: SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.8,
-                    child: FloatingActionButton.extended(
-                      // Disable scaling animation
-                      heroTag: null,
-                      elevation: 0,
-                      highlightElevation: 0,
-                      backgroundColor: AppColor.primary.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                      label: Text(
-                        L10n.of(context)!.confirm,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      onPressed: () async {
-                        if (_selectedOption != null) {
-                          lstorage.write(key: 'location', value: jsonEncode(_selectedOption!.toJson()));
-                          lstorage.write(key: 'country', value: _selectedOption!.countryCode.toString());
-                          AppLocalization.currentCountryCode = _selectedOption!.countryCode.toString();
-                          AppLocalization.locationMap = _selectedOption!.toJson();
-                        } else {
-                          if (await lstorage.read(key: 'location') != null) {
-                            lstorage.delete(key: 'location');
-                          }
-                          AppLocalization.locationMap = null;
-                          if (!context.mounted) return;
-                        }
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                            builder: (context) => const DealAppLayout(index: 0),
-                          ),
-                          (route) => false,
-                        );
-                      },
-                    ),
-                  ),
-                )
-              ],
+              ),
             ),
+          ),
+          Positioned(
+            key: floatingButtonKey,
+            bottom: 20,
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.8,
+              child: FloatingActionButton.extended(
+                // Disable scaling animation
+                heroTag: null,
+                elevation: 0,
+                highlightElevation: 0,
+                backgroundColor: AppColor.primary.withOpacity(0.7),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                label: Text(
+                  L10n.of(context)!.confirm,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                onPressed: () async {
+                  if (_selectedOption != null) {
+                    lstorage.write(key: 'location', value: jsonEncode(_selectedOption!.toJson()));
+                    lstorage.write(key: 'country', value: _selectedOption!.countryCode.toString());
+                    AppLocalization.currentCountryCode = _selectedOption!.countryCode.toString();
+                    AppLocalization.locationMap = _selectedOption!.toJson();
+                  } else {
+                    if (await lstorage.read(key: 'location') != null) {
+                      lstorage.delete(key: 'location');
+                    }
+                    AppLocalization.locationMap = null;
+                    if (!context.mounted) return;
+                  }
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => const DealAppLayout(index: 0),
+                    ),
+                        (route) => false,
+                  );
+                },
+              ),
+            ),
+          )
+        ],
+      ),
     );
   }
 }

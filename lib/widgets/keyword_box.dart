@@ -64,6 +64,30 @@ class _KeywordBoxState extends State<KeywordBox> with WidgetsBindingObserver {
   double _lastKeyboardInset = 0;
   /// 用於丟棄清空後仍返回的舊 optionsBuilder 結果。
   int _optionsRequestId = 0;
+  bool _initialValueApplied = false;
+
+  @override
+  void didUpdateWidget(KeywordBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue) {
+      _initialValueApplied = false;
+    }
+  }
+
+  void _applyInitialValueIfNeeded(TextEditingController controller) {
+    if (widget.initialValue == null || _initialValueApplied) return;
+    if (widget.initialValue is Tag) {
+      final text = _getDisplayString(widget.initialValue as Tag);
+      if (controller.text != text) {
+        controller.text = text;
+      }
+    } else if (widget.initialValue is String) {
+      if (controller.text != widget.initialValue) {
+        controller.text = widget.initialValue as String;
+      }
+    }
+    _initialValueApplied = true;
+  }
 
   @override
   void initState() {
@@ -258,15 +282,7 @@ class _KeywordBoxState extends State<KeywordBox> with WidgetsBindingObserver {
               FocusNode focusNode,
               VoidCallback onFieldSubmitted,
               ) {
-            if (widget.initialValue != null) {
-              if (widget.initialValue is Tag) {
-                textEditingController.text =
-                    _getDisplayString(widget.initialValue as Tag);
-                widget.onSelected?.call(widget.initialValue as Tag);
-              } else if (widget.initialValue is String) {
-                textEditingController.text = widget.initialValue as String;
-              }
-            }
+            _applyInitialValueIfNeeded(textEditingController);
             final borderRadius = BorderRadius.circular(
               widget.canClear ? 5.0 : 20.0,
             );

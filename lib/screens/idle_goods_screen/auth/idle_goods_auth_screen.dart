@@ -1,0 +1,270 @@
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/country_picker_dialog.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
+import 'package:intl_phone_field/phone_number.dart';
+import 'package:loader_overlay/loader_overlay.dart';
+
+import '../../../config/definition.dart';
+import '../../../l10n/l10n.dart';
+import '../../../services/api.dart';
+import '../../../styles/color.dart';
+import '../../../styles/input_decorations.dart';
+import '../../../styles/text.dart';
+import '../../../utils/dialog.dart';
+import '../../../utils/launch_utils.dart';
+import '../../../utils/misc.dart';
+import '../../../utils/toast.dart';
+import '../../../widgets/screen/otp_input_screen.dart';
+import '../../authentication/widgets/terms_form_field.dart';
+import '../idle_goods_main_screen.dart';
+import 'idle_goods_login_screen.dart';
+import 'idle_goods_register_pwd_screen.dart';
+
+
+GetIt getIt = GetIt.instance;
+
+class IdleGoodsAuthScreen extends StatefulWidget {
+  final String? referralCode;
+  final String? referralNumber;
+  const IdleGoodsAuthScreen({
+    super.key,
+    this.referralNumber,
+    this.referralCode
+  });
+
+  @override
+  State<IdleGoodsAuthScreen> createState() => _IdleGoodsAuthScreenState();
+}
+
+class _IdleGoodsAuthScreenState extends State<IdleGoodsAuthScreen> {
+  late PhoneNumber _phoneNumber;
+
+  @override
+  void initState() {
+    _phoneNumber = PhoneNumber(
+      countryISOCode: AppLocalization.defaultCountry.code,
+      countryCode: '+${AppLocalization.defaultCountry.dialCode}',
+      number: '',
+    );
+    super.initState();
+  }
+
+  final _formKey = GlobalKey<FormState>();
+  Map<String, dynamic>? errorMsg = {};
+
+  Future<void> _proceed(PhoneNumber phoneNumber) async {
+    String countryCode = phoneNumber.countryCode.replaceAll(RegExp(r'\D'), '');
+    String number = phoneNumber.number;
+    Api().post(
+      path: '/api/auth/check-registration',
+      payload: {'country': countryCode, 'number': number},
+    )?.then((res) async {
+      if (!mounted) {
+        return;
+      } else if (!res.success) {
+        AppToast.warn(res.message);
+        return;
+      }
+
+      if (res.data!['is_registered']) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (BuildContext context) => IdleGoodsLoginScreen(
+              phoneNumber: phoneNumber,
+            ),
+          ),
+        );
+      } else {
+        if(res.data!['is_web_registered']){
+          closeKeyboard();
+          AppToast.warn(L10n.of(context)!.registeredOnWebOnly);
+          return ;
+        }
+        captchaDialog(
+          context: context,
+          onConfirm: () {
+
+            Navigator.of(context).push(
+                MaterialPageRoute(builder: (context)=>OtpInputScreen(countryCode: countryCode, number: number,
+                  onCompleted: (pin) async{
+                    var res_ = await Api().post(
+                      path: '/api/auth/check-otp',
+                      payload: {
+                        'phone': {
+                          'country': countryCode,
+                          'number': number,
+                        },
+                        'otp': pin,
+                      },
+                    );
+                    return res_;
+                  },
+                  onSuccess: (completeRes){
+                  Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_)=>IdleGoodsRegisterPwdScreen(phone: phoneNumber)));
+                  },
+                ))
+            );
+          },
+        );
+      }
+    }).onError((error, stackTrace) {
+      // AppToast.alert(L10n.of(context)!.networkError);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    // return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final l10n = L10n.of(context);
+    // 如果 l10n 还没准备好，显示一个加载中或者空白，防止崩溃
+    if (l10n == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0.0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.close,
+            color: Colors.black,
+          ),
+          onPressed: () {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) {
+                  return  IdleGoodsMainScreen();
+                },
+              ),
+                  (route) => false,
+            );
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: (){LaunchUtils.openWhatsApp();},
+            child: Text(
+              L10n.of(context)!.help,
+              style: const TextStyle(color: Colors.grey),
+            ),
+          )
+        ],
+      ),
+      body: Container(
+        padding: const EdgeInsets.all(30.0),
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.vertical,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  L10n.of(context)!.loginRegister,
+                  style: const TextStyle(fontSize: 24),
+                ),
+                const SizedBox(height: 48),
+                Center(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                        child: IntlPhoneField(
+                          dropdownIcon: Icon(
+                            Icons.arrow_drop_down,
+                            color: AppColor.primary,
+                          ),
+                          autofocus: true,
+                          invalidNumberMessage: L10n.of(context)!.invalidPhoneNumber,
+                          initialCountryCode: AppLocalization.defaultCountry.code,
+                          countries: AppLocalization.supportedCountries,
+                          pickerDialogStyle: PickerDialogStyle(
+                            searchFieldInputDecoration: InputDecoration(
+                              hintText: L10n.of(context)!.searchCountry,
+                            ),
+                          ),
+                          languageCode: AppLocalization.currentLanguageCode,
+                          decoration: UlDealInputDecoration(
+                            counterText: '',
+                            label: Text(L10n.of(context)!.phoneNumber),
+                            errorText: errorMsg?['phone'],
+                            contentPadding: const EdgeInsets.only(bottom: 16.0),
+                          ),
+                          onChanged: (phone) {
+                            setState(() {
+                              _phoneNumber = phone;
+                              errorMsg?['phone'] = null;
+                            });
+                          },
+                          onCountryChanged: (country) {
+                            _phoneNumber = PhoneNumber(
+                              countryISOCode: country.code,
+                              countryCode: country.dialCode,
+                              number: _phoneNumber.number,
+                            );
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                L10n.of(context)!.unregisterPhoneNumber,
+                                style: TextStyle(color: AppColor.paragraph, fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const TermsCheckboxFormField(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: FloatingActionButton.extended(
+                                  heroTag: null,
+                                  elevation: 0,
+                                  highlightElevation: 0,
+                                  backgroundColor: AppColor.primary,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                  onPressed: () {
+                                    if (!(_formKey.currentState?.validate() ?? false) ) return;
+                                    if (_phoneNumber.number.isEmpty) {
+                                      setState(() {
+                                        errorMsg?['phone'] = L10n.of(context)!.enterPhoneNumber;
+                                      });
+                                      return;
+                                    } else if (!(_formKey.currentState?.validate() ?? false)) {
+                                      return;
+                                    }
+
+                                    context.loaderOverlay.show();
+                                    _proceed(_phoneNumber).then((value) => context.loaderOverlay.hide());
+                                  },
+                                  label: WhiteText(L10n.of(context)!.proceed),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+                const SizedBox(
+                  height: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -30,12 +30,10 @@ import '../order/apis/mystery_api.dart';
 import '../order/widgets/titled_form_field.dart';
 
 import 'enums/distance_filter_option.dart';
+import 'enums/search_type.dart';
 import 'enums/sorting_option.dart';
 import 'search_result_screen.dart';
 import 'widgets/sorting_button_group.dart';
-
-/// 接任務、買服務、玩盲盒、極速變現任務
-enum SearchType { all, deal, service, mystery, speed, user }
 
 class SearchScreen extends StatefulWidget {
   // Initial values
