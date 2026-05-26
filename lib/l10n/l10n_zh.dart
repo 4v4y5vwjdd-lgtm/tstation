@@ -2903,6 +2903,17 @@ class L10nZh extends L10n {
   String get idleMarketNoContact => '暂无联系方式';
 
   @override
+  String get withdrawMessage => '提现讯息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '续年费 $amount 将由您的余额自动扣缴，请确认。';
+  }
+
+  @override
+  String get processing => '处理中';
+
+  @override
   String get noRelatedItems => '暂无相关物品';
 
   @override
@@ -2915,10 +2926,10 @@ class L10nZh extends L10n {
   String get relist => '重新上架';
 
   @override
-  String get postItem => '物品发布';
+  String get postItem => '刊登物品';
 
   @override
-  String get publishing => '发布中';
+  String get publishing => '刊登中';
 
   @override
   String get soldOut => '已售出';
@@ -2939,30 +2950,37 @@ class L10nZh extends L10n {
   String get editItem => '编辑物品';
 
   @override
-  String get postItem2 => '发布物品';
-
-  @override
   String get contactInfo => '联系方式';
 
   @override
   String get uploadImageRequired => '请至少上传一张物品图片';
 
   @override
-  String get idleMarketRecentSearch => '最近搜寻';
+  String get wantToGo => '想去边？';
 
   @override
-  String get idleMarketClearRecent => '清空';
+  String get idleGoods => '闲置物品';
 
   @override
-  String get withdrawMessage => '提现讯息';
+  String get timeTrading => '时间买卖';
 
   @override
-  String balanceDeductMessage(String amount) {
-    return '续年费 $amount 将由您的余额自动扣缴，请确认。';
-  }
+  String get activateTimeTradingAccount => '开通时间买卖账号';
 
   @override
-  String get processing => '处理中';
+  String get myTimeTrading => '我的时间买卖';
+
+  @override
+  String get changeBoundPhone => '修改绑定手机号';
+
+  @override
+  String get phoneUpdateTip => '若手机号已更换，请及时同步更新';
+
+  @override
+  String get timeTradingSubtitle => '时间变现，价值共创';
+
+  @override
+  String get idleGoodsSubtitle => '二手流转，物尽其用';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5862,4 +5880,84 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleMarketNoContact => '暫無聯絡方式';
+
+  @override
+  String get withdrawMessage => '提現訊息';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return '續年費 $amount 將由您的餘額自動扣繳，請確認。';
+  }
+
+  @override
+  String get processing => '處理中';
+
+  @override
+  String get noRelatedItems => '暫無相關物品';
+
+  @override
+  String get noMoreData => '沒有更多數據了';
+
+  @override
+  String get delist => '下架';
+
+  @override
+  String get relist => '重新上架';
+
+  @override
+  String get postItem => '刊登物品';
+
+  @override
+  String get publishing => '刊登中';
+
+  @override
+  String get soldOut => '已售出';
+
+  @override
+  String get delisted => '已下架';
+
+  @override
+  String get idleGoodsHome => '物品首頁';
+
+  @override
+  String get searchItems => '搜尋物品';
+
+  @override
+  String get timeTrade => '時間交易';
+
+  @override
+  String get editItem => '編輯物品';
+
+  @override
+  String get contactInfo => '聯繫方式';
+
+  @override
+  String get uploadImageRequired => '請至少上傳一張物品圖片';
+
+  @override
+  String get wantToGo => '想去邊？';
+
+  @override
+  String get idleGoods => '閒置物品';
+
+  @override
+  String get timeTrading => '時間買賣';
+
+  @override
+  String get activateTimeTradingAccount => '開通時間買賣賬號';
+
+  @override
+  String get myTimeTrading => '我的時間買賣';
+
+  @override
+  String get changeBoundPhone => '修改綁定手機號';
+
+  @override
+  String get phoneUpdateTip => '若手機號已更換，請及時同步更新';
+
+  @override
+  String get timeTradingSubtitle => '時間變現，價值共創';
+
+  @override
+  String get idleGoodsSubtitle => '二手流轉，物盡其用';
 }

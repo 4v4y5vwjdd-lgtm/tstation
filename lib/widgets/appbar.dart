@@ -100,51 +100,6 @@ PreferredSizeWidget buildAppBar(
       actions: index == 4
           ? [
         IconButton(
-  if (index == 0 || index == 4) {
-    return HomeAppbarSearch(
-      currentCountry: currentCountry,
-      hintText: L10n.of(ctx)!.findSomeGoodStuff,
-      popupMenuItems: popupMenuItems,
-      onAfterLocationChanged: () {
-        Navigator.of(navigatorKey.currentContext!).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => const DealAppLayout(index: 0),
-          ),
-              (route) => false,
-        );
-      },
-      onSearchSubmitted: (value) {
-        Navigator.of(navigatorKey.currentContext!).push(
-          MaterialPageRoute(
-            builder: (context) {
-              SearchQuery query = SearchQuery(
-                sortingOptions: Map.fromIterable(
-                  SortingOption.values,
-                  value: (e) => SortingOrder.none,
-                ),
-              );
-              query = query.copyWith(
-                keyword: Optional(value),
-                status: Optional(OrderStatus.dealerApply),
-              );
-              return SearchResultScreen(
-                type: SearchType.all,
-                query: query,
-                onFilter: (type) {
-                  replaceWithHomeAndOpenSearch(
-                    navigatorKey.currentContext!,
-                    keyword: value,
-                    type: type,
-                  );
-                },
-              );
-            },
-          ),
-        );
-      },
-      actions: index == 4
-          ? [
-        IconButton(
           icon: ColorFiltered(
             colorFilter: ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
             child: Image.asset(

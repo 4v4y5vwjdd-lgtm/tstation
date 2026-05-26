@@ -2927,6 +2927,17 @@ class L10nEn extends L10n {
   String get idleMarketNoContact => 'No contact information';
 
   @override
+  String get withdrawMessage => 'Withdrawal message';
+
+  @override
+  String balanceDeductMessage(String amount) {
+    return 'The annual renewal fee of $amount will be automatically deducted from your balance. Please confirm.';
+  }
+
+  @override
+  String get processing => 'Processing';
+
+  @override
   String get noRelatedItems => 'No related items';
 
   @override
@@ -2963,28 +2974,35 @@ class L10nEn extends L10n {
   String get editItem => 'Edit Item';
 
   @override
-  String get postItem2 => 'Post Item';
-
-  @override
   String get contactInfo => 'Contact Info';
 
   @override
   String get uploadImageRequired => 'Please upload at least one product image';
 
   @override
-  String get idleMarketRecentSearch => 'Recent searches';
+  String get wantToGo => 'Where to go?';
 
   @override
-  String get idleMarketClearRecent => 'Clear';
+  String get idleGoods => 'Idle Goods';
 
   @override
-  String get withdrawMessage => 'Withdrawal message';
+  String get timeTrading => 'Time Trading';
 
   @override
-  String balanceDeductMessage(String amount) {
-    return 'The annual renewal fee of $amount will be automatically deducted from your balance. Please confirm.';
-  }
+  String get activateTimeTradingAccount => 'Activate Time Trading Account';
 
   @override
-  String get processing => 'Processing';
+  String get myTimeTrading => 'My Time Trading';
+
+  @override
+  String get changeBoundPhone => 'Change Bound Phone Number';
+
+  @override
+  String get phoneUpdateTip => 'If your phone number has changed, please update it in time';
+
+  @override
+  String get timeTradingSubtitle => 'Monetize Time, Create Value Together';
+
+  @override
+  String get idleGoodsSubtitle => 'Second-hand Circulation, Make the Best Use of Everything';
 }

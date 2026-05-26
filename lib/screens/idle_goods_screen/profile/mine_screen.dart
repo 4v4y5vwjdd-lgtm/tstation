@@ -34,9 +34,10 @@ class _MineScreenState extends State<MineScreen>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _provider = MineProvider();
-    _provider.loadCounts();
-    // 默认加载第一个 Tab (发布中) 的分页数据
-    _provider.loadPage(ProductStatus.selling);
+    if(_user.isLoggedIn){
+      _provider.loadCounts();
+      _provider.loadPage(ProductStatus.selling);
+    }
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         _provider.handleTabSwitch(_tabController.index);

@@ -34,6 +34,28 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
       case MainTab.timeTrade: return 0; // 兜底保护，实际上会被 onTap 拦截
     }
   }
+  MainTab? _lastClickTab;
+  DateTime? _lastClickTime;
+
+  // 允许双击的 Tab 白名单：首页和我的
+  final List<MainTab> _doubleTapSupportedTabs = [MainTab.home, MainTab.profile];
+
+  // 具体的双击业务分发处理
+  void _handleDoubleTap(MainTab tab) {
+    final user = getIt.get<User>();
+    switch (tab) {
+      case MainTab.home:
+        pushReplaceScreen(context, DealAppLayout(index: 0));
+        break;
+      case MainTab.profile:
+        if(user.hasMembership){
+          pushReplaceScreen(context, DealAppLayout(index: 4));
+        }
+        break;
+      default:
+        break;
+    }
+  }
 
   @override
   void initState() {
@@ -80,7 +102,7 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
               ),
               label: L10n.of(context)!.idleGoodsHome),
           BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: L10n.of(context)!.searchItems),
-          BottomNavigationBarItem(icon: Icon(Icons.hourglass_empty_rounded), label: L10n.of(context)!.timeTrade),
+          BottomNavigationBarItem(icon: Icon(Icons.hourglass_empty_rounded), label: L10n.of(context)!.timeTrading),
           BottomNavigationBarItem(icon: Icon(Icons.person_outline_rounded), label: L10n.of(context)!.profile2),
         ],
       ),
@@ -92,7 +114,24 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
     closeKeyboard();
     final user = getIt.get<User>();
     final clickTab = MainTab.values[index];
+    DateTime now = DateTime.now();
 
+
+    if (_doubleTapSupportedTabs.contains(clickTab) && _currentTab == clickTab) {
+      if (_lastClickTab == clickTab &&
+          _lastClickTime != null &&
+          now.difference(_lastClickTime!) < const Duration(milliseconds: 300)) {
+
+        _handleDoubleTap(clickTab);
+
+        _lastClickTime = null;
+        return;
+      }
+    }
+
+    // 记录单次点击
+    _lastClickTab = clickTab;
+    _lastClickTime = now;
     if (user.isLoggedIn) {
       await user.updateUserStatus();
       if (user.banned) {

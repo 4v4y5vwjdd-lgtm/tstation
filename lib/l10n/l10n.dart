@@ -5628,6 +5628,24 @@ abstract class L10n {
   /// **'No contact information'**
   String get idleMarketNoContact;
 
+  /// No description provided for @withdrawMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal message'**
+  String get withdrawMessage;
+
+  /// No description provided for @balanceDeductMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.'**
+  String balanceDeductMessage(String amount);
+
+  /// No description provided for @processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processing;
+
   /// No description provided for @noRelatedItems.
   ///
   /// In en, this message translates to:
@@ -5700,12 +5718,6 @@ abstract class L10n {
   /// **'Edit Item'**
   String get editItem;
 
-  /// No description provided for @postItem2.
-  ///
-  /// In en, this message translates to:
-  /// **'Post Item'**
-  String get postItem2;
-
   /// No description provided for @contactInfo.
   ///
   /// In en, this message translates to:
@@ -5718,24 +5730,59 @@ abstract class L10n {
   /// **'Please upload at least one product image'**
   String get uploadImageRequired;
 
-
-  /// No description provided for @withdrawMessage.
+  /// No description provided for @wantToGo.
   ///
   /// In en, this message translates to:
-  /// **'Withdrawal message'**
-  String get withdrawMessage;
+  /// **'Where to go?'**
+  String get wantToGo;
 
-  /// No description provided for @balanceDeductMessage.
+  /// No description provided for @idleGoods.
   ///
   /// In en, this message translates to:
-  /// **'The annual renewal fee of {amount} will be automatically deducted from your balance. Please confirm.'**
-  String balanceDeductMessage(String amount);
+  /// **'Idle Goods'**
+  String get idleGoods;
 
-  /// No description provided for @processing.
+  /// No description provided for @timeTrading.
   ///
   /// In en, this message translates to:
-  /// **'Processing'**
-  String get processing;
+  /// **'Time Trading'**
+  String get timeTrading;
+
+  /// No description provided for @activateTimeTradingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate Time Trading Account'**
+  String get activateTimeTradingAccount;
+
+  /// No description provided for @myTimeTrading.
+  ///
+  /// In en, this message translates to:
+  /// **'My Time Trading'**
+  String get myTimeTrading;
+
+  /// No description provided for @changeBoundPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Bound Phone Number'**
+  String get changeBoundPhone;
+
+  /// No description provided for @phoneUpdateTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If your phone number has changed, please update it in time'**
+  String get phoneUpdateTip;
+
+  /// No description provided for @timeTradingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monetize Time, Create Value Together'**
+  String get timeTradingSubtitle;
+
+  /// No description provided for @idleGoodsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Second-hand Circulation, Make the Best Use of Everything'**
+  String get idleGoodsSubtitle;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

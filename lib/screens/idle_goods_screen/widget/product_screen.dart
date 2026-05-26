@@ -95,7 +95,7 @@ class _ProductScreenState extends State<ProductScreen> {
               },
             ),
             title: Text(
-              widget.product != null ? L10n.of(context)!.editItem : L10n.of(context)!.postItem2,
+              widget.product != null ? L10n.of(context)!.editItem : L10n.of(context)!.postItem,
               style: const TextStyle(fontSize: 18.0, color: Colors.white),
             ),
             centerTitle: true,

@@ -1103,17 +1103,16 @@
   "noMoreData": "沒有更多數據了",
   "delist": "下架",
   "relist": "重新上架",
-  "postItem": "物品發布",
-  "publishing": "發布中",
+  "postItem": "刊登物品",
+  "publishing": "刊登中",
   "soldOut": "已售出",
   "delisted": "已下架",
   "idleGoodsHome": "物品首頁",
   "searchItems": "搜尋物品",
   "timeTrade": "時間交易",
   "editItem": "編輯物品",
-  "postItem2": "發布物品",
   "contactInfo": "聯繫方式",
-  "uploadImageRequired": "請至少上傳一張物品圖片"
+  "uploadImageRequired": "請至少上傳一張物品圖片",
   "idleMarketNoContact": "暫無聯絡方式",
   "withdrawMessage": "提現訊息",
   "balanceDeductMessage": "續年費 {amount} 將由您的餘額自動扣繳，請確認。",
@@ -1124,5 +1123,14 @@
       }
     }
   },
-  "processing": "處理中"
+  "processing": "處理中",
+  "wantToGo": "想去邊？",
+  "idleGoods": "閒置物品",
+  "timeTrading": "時間買賣",
+  "activateTimeTradingAccount": "開通時間買賣賬號",
+  "myTimeTrading": "我的時間買賣",
+  "changeBoundPhone": "修改綁定手機號",
+  "phoneUpdateTip": "若手機號已更換，請及時同步更新",
+  "timeTradingSubtitle": "時間變現，價值共創",
+  "idleGoodsSubtitle": "二手流轉，物盡其用"
 }

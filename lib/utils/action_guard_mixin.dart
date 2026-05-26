@@ -12,6 +12,7 @@ import '../widgets/composes/dialog/membership_fee_dialog.dart';
 import 'common.dart';
 import 'compliance_dialog.dart';
 import 'dialog.dart';
+import 'order_route_helper.dart';
 
 // --- 内部辅助：KYC 未完成时弹窗引导 ---
 
@@ -69,6 +70,7 @@ Future<void> actionGuardPerform(
       bool checkCanApply = false,
       bool checkMembership = false,
       bool showCompliance = false,
+      bool checkIsMember = false,
       String? errorTitle,
       String? errorMsg,
     }) async {
@@ -97,7 +99,11 @@ Future<void> actionGuardPerform(
       );
       return;
     }
-
+    if(checkIsMember && !user.hasMembership && user.isLoggedIn){
+      context.loaderOverlay.hide();
+      OrderRouteHelper.navigateToTimeTradingRegistration(context);
+      return;
+    }
     // KYC 检查
     if (requireKyc && user.kyc != UserVerifyStatus.confirmed) {
       context.loaderOverlay.hide();
@@ -126,6 +132,8 @@ Future<void> actionGuardPerform(
       );
       return;
     }
+
+
 
     if(checkMembership && !user.isMembership){
       //  提示窗语句
@@ -163,6 +171,7 @@ Future<void> runGuardedPost(BuildContext context, Future<void> Function() onPass
     checkCanApply: false,
     showCompliance: true,
     checkMembership: true,
+    checkIsMember: true,
     errorTitle: L10n.of(context)!.cantPostTitle,
   );
 }
@@ -179,6 +188,7 @@ Future<void> runGuardedApply(BuildContext context, Future<void> Function() onPas
     checkCanApply: true,
     showCompliance: false,
     checkMembership: true,
+    checkIsMember: true,
     errorTitle: L10n.of(context)!.cannotApply2,
   );
 }

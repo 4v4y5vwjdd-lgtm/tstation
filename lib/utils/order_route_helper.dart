@@ -35,10 +35,13 @@ import '../screens/user_profile/mystery_deal_record/mystery_application_selectio
 import '../screens/user_profile/mystery_deal_record/mystery_review_screen.dart';
 import '../screens/user_profile/mystery_deal_record/waiting_mystery_screen.dart';
 import '../screens/user_profile/transaction_record/withdraw_screen.dart';
+import '../widgets/navigation.dart';
+import '../widgets/screen/plan_select_page.dart';
 import '../widgets/screen/view_mystery_screen.dart';
 import 'common.dart';
 import 'deal.dart';
 import 'dialog.dart';
+import 'misc.dart';
 
 class OrderRouteHelper {
   OrderRouteHelper._();
@@ -401,5 +404,28 @@ class OrderRouteHelper {
       }
     }
     return null;
+  }
+  static Future<void> navigateToTimeTradingRegistration(BuildContext context) async {
+    final user = getIt.get<User>();
+
+    if (user.hasMembership) {
+       await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => DealAppLayout(index: 4),
+        ),
+      );
+       return ;
+    }
+
+    final phone = createPhoneNumber(
+      isdCode: user.phoneCountryCode,
+      phoneNumber: user.phoneNumber,
+    );
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => PlanSelectionPage(phone: phone, isRegister: false,),
+      ),
+    );
   }
 }
