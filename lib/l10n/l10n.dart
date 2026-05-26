@@ -5718,17 +5718,6 @@ abstract class L10n {
   /// **'Please upload at least one product image'**
   String get uploadImageRequired;
 
-  /// No description provided for @idleMarketRecentSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent searches'**
-  String get idleMarketRecentSearch;
-
-  /// No description provided for @idleMarketClearRecent.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear'**
-  String get idleMarketClearRecent;
 
   /// No description provided for @withdrawMessage.
   ///

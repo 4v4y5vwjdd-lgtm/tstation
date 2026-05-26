@@ -498,7 +498,7 @@ class _DealAppState extends State<DealApp> with WidgetsBindingObserver {
 
                 final user = _getIt.get<User>();
 
-                return user.hasMembership ? DealAppLayout(
+                return (user.hasMembership || !user.isLoggedIn) ? DealAppLayout(
                   index: 0
                 ) : IdleGoodsMainScreen();
               },
