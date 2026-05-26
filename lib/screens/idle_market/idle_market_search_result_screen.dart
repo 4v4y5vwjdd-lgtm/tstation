@@ -150,7 +150,7 @@ class _IdleMarketSearchResultScreenState
                 minListHeight: 40,
                 maxListHeight: 160,
                 textEditingController: _keywordController,
-                hintText: l10n.idleMarketTabSearch,
+                hintText: l10n.searchItems,
                 onSubmitted: (_) => _applySearch(),
               ),
             ),

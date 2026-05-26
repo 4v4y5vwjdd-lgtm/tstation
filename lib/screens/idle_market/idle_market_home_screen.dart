@@ -102,10 +102,10 @@ class _IdleMarketHomeScreenState extends State<IdleMarketHomeScreen> {
     return Scaffold(
       appBar: HomeAppbarSearch(
         showAreaSwitcher: false,
-        hintText: l10n.idleMarketTabSearch,
+        hintText: l10n.searchItems,
         popupMenuItems: _popupMenuItems,
         searchField: IdleMarketHomeSearchBox(
-          hintText: l10n.idleMarketTabSearch,
+          hintText: l10n.searchItems,
           onSubmitted: (keyword) => _openSearchResult(context, keyword),
         ),
         onSearchSubmitted: (keyword) => _openSearchResult(context, keyword),

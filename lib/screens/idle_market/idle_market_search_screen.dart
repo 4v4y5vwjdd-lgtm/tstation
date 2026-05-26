@@ -90,7 +90,7 @@ class _IdleMarketSearchScreenState extends State<IdleMarketSearchScreen> {
             Icon(Icons.search, color: AppColor.primary, size: 22),
             const SizedBox(width: 8),
             Text(
-              l10n.idleMarketTabSearch,
+              l10n.searchItems,
               style: TextStyle(
                 color: AppColor.title,
                 fontSize: 18,
@@ -111,7 +111,7 @@ class _IdleMarketSearchScreenState extends State<IdleMarketSearchScreen> {
                 minListHeight: 40,
                 maxListHeight: 160,
                 textEditingController: _keywordController,
-                hintText: l10n.idleMarketTabSearch,
+                hintText: l10n.searchItems,
                 onSubmitted: _openResult,
               ),
             ),
