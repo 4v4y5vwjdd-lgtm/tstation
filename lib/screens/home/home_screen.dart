@@ -54,16 +54,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   static const double _marketTabBarHeight = kHomeNestedPullRefreshPaintOffset;
 
   /// [app_settings] 鍵 `home_special_zone_bar_visible`：1/true=顯示首頁專區橫條，0/false=隱藏；未下發時預設顯示。
-  PresetAddress? _presetFromAppLocation() {
-    final map = AppLocalization.locationMap;
-    if (map == null) return null;
-    try {
-      return PresetAddress.fromJson(Map<String, dynamic>.from(map));
-    } catch (_) {
-      return null;
-    }
-  }
-
   void _openHomeAreaPicker(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -71,7 +61,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           max: 1,
           countryCode: AppLocalization.currentCountryCode!,
           submitType: SubmitType.homeAreaSearch,
-          initialValue: _presetFromAppLocation(),
           onSubmit: (option, {radiusMeters = 0.0}) {
             Navigator.of(context).pop();
             if (!context.mounted) return;

@@ -126,6 +126,17 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
     });
   }
 
+  /// 当前 App 国家/地区（首页区域搜索默认「全香港」等）。
+  PresetAddress? _countryForCurrentApp() {
+    for (final country in _countries) {
+      if (country != null &&
+          country.countryCode.toString() == widget.countryCode) {
+        return country;
+      }
+    }
+    return _countries.isNotEmpty ? _countries.first : null;
+  }
+
   Future<bool> update({required String countryCode}) async{
     try{
       final popularFuture =  fetchLocationPreset(
@@ -162,8 +173,12 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
       ) ??
           [];
 
-      _country = _countries.first;
-      if (AppLocalization.locationMap != null && _showsAppLocationHeader) {
+      _country = _countries.firstOrNull;
+      // 首页区域搜索：每次默认「全香港」，不读取设置里保存的地区。
+      if (_isHomeAreaSearch) {
+        _selectedOption = _countryForCurrentApp();
+      } else if (AppLocalization.locationMap != null &&
+          widget.submitType == SubmitType.appLocation) {
         _selectedOption = _allList
             .where((e) => e.type == PresetAddressType.area)
             .where((e) => e.areaCode.toString() == AppLocalization.locationMap!['area_code'].toString())
@@ -188,7 +203,7 @@ class _PresetAddressSelectionScreenState extends State<PresetAddressSelectionScr
         }
       }
       setState(() {
-        if (widget.initialValue != null) {
+        if (!_isHomeAreaSearch && widget.initialValue != null) {
           _selectedOption = widget.initialValue;
           _onOptionChanged(_selectedOption!.type.toChildrenType());
         }

@@ -66,7 +66,7 @@ class L10nZh extends L10n {
   String get specifyRange => '指定范围';
 
   @override
-  String get filterRange => '范围';
+  String get filterRange => '任务范围';
 
   @override
   String get sortNearestToMe => '离我最近';
@@ -2882,7 +2882,7 @@ class L10nZh extends L10n {
   String get idleMarketTabSearch => 'Search items';
 
   @override
-  String get idleMarketRecentSearch => 'Recent searches';
+  String get idleMarketRecentSearch => '最近搜寻';
 
   @override
   String get idleMarketClearRecent => '清空';
@@ -3078,7 +3078,7 @@ class L10nZhHk extends L10nZh {
   String get specifyRange => '指定範圍';
 
   @override
-  String get filterRange => '範圍';
+  String get filterRange => '任務範圍';
 
   @override
   String get sortNearestToMe => '離我最近';
@@ -5889,6 +5889,9 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get friendlyReminder => '溫馨提示';
+
+  @override
+  String get idleMarketRecentSearch => '最近搜尋';
 
   @override
   String get idleMarketClearRecent => '清空';

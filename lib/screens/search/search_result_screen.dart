@@ -282,39 +282,13 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     query.remove('speed');
   }
 
-  /// 顶部地区写入 address（与旧版相同结构；省/市码为空时不写入，避免 "null" 筛掉有位置订单）。
-  void _applyAppLocationToQuery(Map<String, String?> query) {
-    if (AppLocalization.locationMap == null) return;
-    if (_query.address != null && _query.address!.isNotEmpty) return;
-    if (query['address'] != null && query['address']!.isNotEmpty) return;
-
-    final query_ = <String, String>{};
-    final province = AppLocalization.locationMap!['province_code'];
-    if (province != null && province.toString().isNotEmpty) {
-      query_['province_code'] = province.toString();
-    }
-    if (AppLocalization.locationMap?['city_code'] != null) {
-      query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
-    }
-    if (AppLocalization.locationMap?['area_code'] != null) {
-      query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
-    }
-    if (AppLocalization.locationMap?['street_code'] != null) {
-      query_['street_code'] =
-          AppLocalization.locationMap!['street_code'].toString();
-    }
-    if (query_.isNotEmpty) {
-      query['address'] = jsonEncode(query_);
-    }
-  }
-
   bool _needsPositionForSearch() {
     if (_query.needsUserPosition) return true;
     return (_query.sortingOptions?[SortingOption.distance] ?? SortingOrder.none) !=
         SortingOrder.none;
   }
 
-  /// 仅顶部默认地区带 show_any（本地区 + 任何位置）；筛选里主动选区域则不要任何位置。
+  /// 未选地区时带 show_any（全香港范围 + 任何位置）；筛选里主动选区域则不带。
   bool get _includeShowAnyLocation =>
       _query.address == null || _query.address!.isEmpty;
 
@@ -648,10 +622,6 @@ class _SearchResultScreenState extends State<SearchResultScreen>
     } catch (_) {
       query = _query.toQuery();
     }
-    if (AppLocalization.locationMap != null &&
-        (query['address'] == null || query['address']!.isEmpty)) {
-      _applyAppLocationToQuery(query);
-    }
     if (_user.isLoggedIn) query['user_id'] = _user.id!.toString();
     query['filter_post'] = '0';
     if (_includeShowAnyLocation) {
@@ -675,10 +645,6 @@ class _SearchResultScreenState extends State<SearchResultScreen>
           queryModel.copyWith(position: Optional(await getCurrentPosition()));
     }
     Map<String, String?> query = queryModel.toQuery();
-    if (AppLocalization.locationMap != null &&
-        (_query.address == null || _query.address!.isEmpty)) {
-      _applyAppLocationToQuery(query);
-    }
     if (_user.isLoggedIn) {
       query['user_id'] = _user.id!.toString();
     }

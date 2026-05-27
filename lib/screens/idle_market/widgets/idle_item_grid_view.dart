@@ -5,6 +5,7 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/paginated_data.dart';
 import '../../../styles/color.dart';
+import '../../../styles/scroll_behavior.dart';
 import '../../../utils/package.dart';
 import '../../../utils/product_repository.dart';
 import 'idle_item_card.dart';
@@ -40,11 +41,13 @@ class IdleItemGridView extends StatefulWidget {
 
 class _IdleItemGridViewState extends State<IdleItemGridView> {
   final RefreshController _refreshController = RefreshController(initialRefresh: false);
+  final ScrollController _scrollController = ScrollController();
   late List<IdleMarketItem> _items;
   bool _isFetching = false;
   int _nextPage = 1;
   bool _hasMore = true;
   bool _ready = false;
+  bool canScroll = true;
 
   bool get _paged => widget.fetchPage != null;
   bool get _showListLoading => _paged && !_ready;
@@ -55,6 +58,15 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
     _items = List<IdleMarketItem>.from(widget.items);
     if (_paged) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadFirstPage());
+    }
+    _scrollController.addListener(_scrollListener);
+  }
+
+  void _scrollListener() {
+    if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      canScroll = true;
+    } else {
+      canScroll = false;
     }
   }
 
@@ -68,6 +80,7 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _refreshController.dispose();
     super.dispose();
   }
@@ -85,6 +98,8 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
         _hasMore = response?.hasNextPage() ?? false;
         _ready = true;
       });
+      await Future.delayed(const Duration(milliseconds: 50));
+      _scrollListener();
     } finally {
       _isFetching = false;
     }
@@ -128,6 +143,8 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
         } else {
           _refreshController.loadNoData();
         }
+        await Future.delayed(const Duration(milliseconds: 50));
+        _scrollListener();
       } else {
         _refreshController.loadFailed();
       }
@@ -218,19 +235,22 @@ class _IdleItemGridViewState extends State<IdleItemGridView> {
       );
     }
 
-    return SmartRefresher(
-      controller: _refreshController,
-      enablePullDown: true,
-      enablePullUp: _paged && _items.isNotEmpty && _hasMore,
-      header: customHeader(),
-      onRefresh: _onRefresh,
-      onLoading: _onLoading,
-      footer: customFooter(),
-      child: CustomScrollView(
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
+    return ScrollConfiguration(
+      behavior: DisableScrollGlow(),
+      child: SmartRefresher(
+        controller: _refreshController,
+        enablePullDown: true,
+        enablePullUp: _paged && _items.isNotEmpty && _hasMore,
+        onRefresh: _onRefresh,
+        onLoading: _onLoading,
+        footer: customFooter(hide: !canScroll || _isFetching),
+        child: CustomScrollView(
+          controller: _scrollController,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: _buildSlivers(emptyText),
         ),
-        slivers: _buildSlivers(emptyText),
       ),
     );
   }

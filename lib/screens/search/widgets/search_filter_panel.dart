@@ -20,7 +20,6 @@ import '../../../utils/toast.dart';
 import '../../../widgets/place_search_box.dart';
 import '../../../widgets/zone_category_picker_sheet.dart';
 import '../../../widgets/tag/component/tag_form_field.dart';
-import '../../../widgets/toggle_formfield.dart';
 import '../../order/apis/mystery_api.dart';
 import '../enums/distance_filter_option.dart';
 import '../enums/sorting_option.dart';
@@ -164,7 +163,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     if (_showsZoneSection) count++;
     if (widget.searchType != SearchType.mystery) count++; // 類別/標簽
     if (_showsDistanceFilter) count++;
-    if (_showsDealAreaAndRange) count += 2; // 區域、範圍
+    if (_showsDealAreaAndRange) count += 2; // 區域、任務範圍
     count += 3; // 價錢、性別、年齡
     if (_showsSpeedFilter) count++; // 極速變現
     return count;
@@ -464,6 +463,7 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       sections.add(
         _FilterSection(
           title: l10n.filterRange,
+          hideContentTitle: true,
           hasSelection: _hasRangeSelection,
           child: _dealRangeFilterSection(l10n),
         ),
@@ -553,9 +553,8 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
     );
   }
 
-  List<_RangePreset> _pricePresets(L10n l10n) => [
-    _RangePreset(label: l10n.searchFilterAny),
-    const _RangePreset(label: '≤100', range: RangeValues(0, 100)),
+  /// 不展示「不限」chip；[SearchQuery.priceRange] 为 null 即不限。再次点击已选 chip 可取消。
+  List<_RangePreset> _pricePresets() => [
     const _RangePreset(label: '100-300', range: RangeValues(100, 300)),
     const _RangePreset(label: '300-500', range: RangeValues(300, 500)),
     const _RangePreset(label: '500-1000', range: RangeValues(500, 1000)),
@@ -619,8 +618,9 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _rangePresetChips(
-          presets: _pricePresets(l10n),
+          presets: _pricePresets(),
           columns: 2,
+          toggleOffWhenReselected: true,
           isSelected: (p) => _isRangePresetSelected(p, _query.priceRange),
           onSelected: (range) {
             setState(() {
@@ -785,23 +785,43 @@ class SearchFilterPanelState extends State<SearchFilterPanel> {
 
   /// 仅展示开启了 800 米指定接单范围的任务单（address.radius > 0）。
   Widget _dealRangeFilterSection(L10n l10n) {
-    return ToggleFormField(
-      title: Text(
-        l10n.mapRangeSearch,
-        style: TextStyle(
-          color: AppColor.paragraph,
-          fontSize: 13,
+    final enabled = (_query.radius ?? 0) > 0;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.filterRange,
+                style: _sectionTitleStyle,
+              ),
+              Text(
+                l10n.mapRangeSearch,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.3,
+                  color: AppColor.paragraph,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      initialValue: (_query.radius ?? 0) > 0,
-      onChanged: (value) {
-        setState(() {
-          _query = _query.copyWith(
-            radius: Optional(value! ? 800.0 : 0.0),
-          );
-        });
-        _emit();
-      },
+        Switch(
+          value: enabled,
+          activeColor: AppColor.primary,
+          onChanged: (value) {
+            setState(() {
+              _query = _query.copyWith(
+                radius: Optional(value ? 800.0 : 0.0),
+              );
+            });
+            _emit();
+          },
+        ),
+      ],
     );
   }
 
