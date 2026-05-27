@@ -83,16 +83,6 @@ class Global {
   static final List<int> cancellationCount = [0, 0, 0];
 }
 
-/// [app_settings] `home_area_visible`：1/true=显示 AppBar 首页地区切换入口，0/false=隐藏；未下发时默认显示。
-bool isHomeAreaVisible() {
-  final raw = Global.settings['home_area_visible'];
-  if (raw == null) return true;
-  final s = raw.toString().trim().toLowerCase();
-  if (s == '0' || s == 'false') return false;
-  if (s == '1' || s == 'true') return true;
-  return true;
-}
-
 /// [app_settings] `interest_tag_can_create`：1/true=设置页「兴趣类别」可新建标签，0/false=仅可选已有标签；未下发时默认关闭。
 bool isInterestTagCreateEnabled() {
   final raw = Global.settings['interest_tag_can_create'];

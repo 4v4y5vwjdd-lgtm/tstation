@@ -66,7 +66,7 @@ class L10nEn extends L10n {
   String get specifyRange => 'Specify range';
 
   @override
-  String get filterRange => 'Range';
+  String get filterRange => 'Task range';
 
   @override
   String get sortNearestToMe => 'Nearest to me';
