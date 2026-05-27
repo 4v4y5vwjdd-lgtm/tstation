@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
+import '../../../l10n/l10n.dart';
+import '../../../main.dart';
 import '../../../models/idle/product_model.dart';
+import '../../../models/partner.dart';
+import '../../../utils/dialog.dart';
 import '../../../utils/product_repository.dart';
+import '../../../utils/toast.dart';
 
 // 定义一个内部类，用来聚合每个 Tab 独立的分页状态
 class TabPageState {
@@ -11,9 +18,14 @@ class TabPageState {
   bool isLoading = false;
   bool isFirstLoaded = false; // 用于判断是否是第一次切换过来（实现懒加载）
 }
-
-class MineProvider with ChangeNotifier {
+final _logger = GetIt.I.get<Logger>();
+class PartnerDetailProvider with ChangeNotifier {
+  bool _isInitialized = false;
+  bool get isInitialized => _isInitialized;
   // 1. 顶部的数量看板状态
+  final int partnerId;
+  PartnerDetailProvider({required this.partnerId});
+  Partner? partner;
   int _sellingCount = 0;
   int _soldCount = 0;
   int _offShelfCount = 0;
@@ -37,13 +49,30 @@ class MineProvider with ChangeNotifier {
   bool isLoading(ProductStatus status) => _tabStates[status]!.isLoading;
   bool hasMore(ProductStatus status) => _tabStates[status]!.hasMore;
 
+
+  Future<void> init() async{
+   try{
+     await Future.wait([
+       loadCounts(),
+       loadPartner(),
+       loadPage(ProductStatus.selling)
+     ]);
+   }catch(e){
+     _logger.e(e);
+     AppToast.warn(e.toString());
+   }finally{
+     _isInitialized = true;
+     notifyListeners();
+   }
+  }
+
   /// 📥 核心方法 1：获取顶部数量看板（通常进入页面就立刻调用）
   Future<void> loadCounts() async {
     _isCountLoading = true;
     notifyListeners();
 
     try {
-      final counts = await ProductRepository.fetchMineCounts();
+      final counts = await ProductRepository.fetchMineCounts(userId: partnerId);
       _sellingCount = counts?.selling ?? 0;
       _soldCount = counts?.sold ?? 0;
       _offShelfCount = counts?.off ?? 0;
@@ -55,7 +84,15 @@ class MineProvider with ChangeNotifier {
     }
   }
 
-  /// 📥 核心方法 2：根据 Tab 状态进行懒加载和分页请求
+  Future<void> loadPartner() async {
+    try {
+      partner = await Partner.fetchPartnerById(partnerId);
+    } catch (e) {
+      debugPrint('加载商家信息失败: $e');
+    }
+  }
+
+  /// 根据 Tab 状态进行懒加载和分页请求
   Future<void> loadPage(ProductStatus status, {bool isRefresh = false}) async {
     final state = _tabStates[status]!;
 
@@ -69,13 +106,14 @@ class MineProvider with ChangeNotifier {
     }
 
     state.isLoading = true;
-    notifyListeners();
+    if(_isInitialized)notifyListeners();
 
     try {
       final result = await ProductRepository.fetchMine(
         status: status.index,
         page: state.currentPage,
         limit: 10,
+        userId: partnerId,
       );
 
       if (result != null) {
@@ -98,7 +136,7 @@ class MineProvider with ChangeNotifier {
       debugPrint('加载分页失败: $e');
     } finally {
       state.isLoading = false;
-      notifyListeners();
+      if(_isInitialized)notifyListeners();
     }
   }
 
@@ -118,7 +156,7 @@ class MineProvider with ChangeNotifier {
     });
   }
 
-  /// 📥 核心方法 3：当切换 Tab 时触发的懒加载逻辑
+  ///当切换 Tab 时触发的懒加载逻辑
   void handleTabSwitch(int index) {
     final status = ProductStatus.values[index];
     final state = _tabStates[status]!;
@@ -129,28 +167,5 @@ class MineProvider with ChangeNotifier {
     }
   }
 
-  /// 🔧 业务操作：改变状态（下架/重新上架）
-  Future<bool> updateProductStatus(ProductModel product, ProductStatus newStatus) async {
-    try {
-      final updated = await ProductRepository.updateStatus(
-        productId: product.id,
-        status: newStatus.index,
-      );
-      if (updated == null) return false;
-
-      _tabStates[product.status]!.items.removeWhere((item) => item.id == product.id);
-
-      if (_tabStates[newStatus]!.isFirstLoaded) {
-        _tabStates[newStatus]!.items.insert(0, updated);
-      }
-
-      notifyListeners();
-      Future.microtask(loadCounts);
-      return true;
-    } catch (e) {
-      debugPrint('修改状态失败: $e');
-      return false;
-    }
-  }
 
 }

@@ -12,7 +12,7 @@ import '../../../widgets/custom_deal_button.dart';
 import '../../idle_market/idle_market_product_detail_screen.dart';
 import '../widget/product_screen.dart';
 import 'mine_product_owner_action_bar.dart';
-import 'user_provider.dart';
+import 'mine_provider.dart';
 
 class ProductListTunnel extends StatefulWidget {
   final ProductStatus status;
@@ -125,116 +125,106 @@ class _ProductListTunnelState extends State<ProductListTunnel> {
       imageUrl = product.images.first.url;
     }
 
-    return Container(
-      margin: const EdgeInsets.only(left: 16, right: 16, bottom: 14),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4))],
-      ),
-      child: GestureDetector(
-          onTap: () => _openDetail(context, product),
-          child:Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+    return GestureDetector(
+      onTap: () => _openDetail(context, product),
+      child: Container(
+        margin: const EdgeInsets.only(left: 16, right: 16, bottom: 14),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4))],
+        ),
+        child:Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
 
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Image.network(
-                  imageUrl,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.network(
+                imageUrl,
+                width: 95,
+                height: 95,
+                fit: BoxFit.cover,
+                errorBuilder: (c, e, s) => Container(
+                  color: Colors.grey.shade300,
                   width: 95,
                   height: 95,
-                  fit: BoxFit.cover,
-                  errorBuilder: (c, e, s) => Container(
-                    color: Colors.grey.shade300,
-                    width: 95,
-                    height: 95,
-                    child: const Icon(Icons.image_not_supported),
-                  ),
+                  child: const Icon(Icons.image_not_supported),
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      formatPrice2(price: product.price),
-                      style: TextStyle(
-                        fontSize: 20,
-                        color: AppColor.secondary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    formatPrice2(price: product.price),
+                    style: TextStyle(
+                      fontSize: 20,
+                      color: AppColor.secondary,
+                      fontWeight: FontWeight.bold,
                     ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Text(
-                          timeAgoDisplay(product.createdAt),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade500,
-                          ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Text(
+                        timeAgoDisplay(product.createdAt),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade500,
                         ),
-                        const Spacer(),
-                        if (currentStatus == ProductStatus.selling) ...[
-                          CustomDealButton(
-                            onPressed: () => provider.updateProductStatus(
-                              product,
-                              ProductStatus.off,
-                            ),
-                            color: AppColor.secondary,
-                            text: L10n.of(context)!.delist,
-                            isOutlined: false,
-                          ),
-                          const SizedBox(width: 8),
-                          CustomDealButton(
-                            onPressed: () async{
-                              final res = await Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ChangeNotifierProvider.value(
+                      ),
+                      const Spacer(),
+                      if (currentStatus == ProductStatus.selling) ...[
+                        CustomDealButton(
+                          onPressed: () async{
+                            final res = await Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ChangeNotifierProvider.value(
                                     value: provider,
                                     child: ProductScreen(product: product)
-                                  ),
                                 ),
-                              );
-                              if(res){
-                                provider.refreshCurrentTabAndCounts(currentStatus);
-                              }
-                            },
-                            color: AppColor.primary,
-                            text: L10n.of(context)!.edit2,
-                            isOutlined: false,
+                              ),
+                            );
+                            if(res){
+                              provider.refreshCurrentTabAndCounts(currentStatus);
+                            }
+                          },
+                          color: AppColor.primary,
+                          text: L10n.of(context)!.edit2,
+                          isOutlined: false,
+                        ),
+                      ] else if (currentStatus == ProductStatus.off)
+                        CustomDealButton(
+                          onPressed: () => provider.updateProductStatus(
+                            product,
+                            ProductStatus.selling,
                           ),
-                        ] else if (currentStatus == ProductStatus.off)
-                          CustomDealButton(
-                            onPressed: () => provider.updateProductStatus(
-                              product,
-                              ProductStatus.selling,
-                            ),
-                            color: AppColor.primary,
-                            text: L10n.of(context)!.relist,
-                            isOutlined: false,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
+                          color: AppColor.primary,
+                          text: L10n.of(context)!.relist,
+                          isOutlined: false,
+                        ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          )
-      ),
+            ),
+          ],
+        ),
+      )
     );
   }
 }

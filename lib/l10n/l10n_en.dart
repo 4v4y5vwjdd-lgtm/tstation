@@ -3026,4 +3026,16 @@ class L10nEn extends L10n {
 
   @override
   String get idleGoodsSubtitle => 'Second-hand Circulation, Make the Best Use of Everything';
+
+  @override
+  String get idleGoodsMarketplace => 'Idle Goods Marketplace';
+
+  @override
+  String get confirmMarkAsSold => 'Confirm Mark as Sold';
+
+  @override
+  String get markAsSoldWarning => 'Once marked as sold, you cannot modify the details. This will be recorded in your profile.';
+
+  @override
+  String get forSale => 'For Sale';
 }

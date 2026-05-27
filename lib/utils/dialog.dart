@@ -224,7 +224,7 @@ void showInstantCashInfoDialog(BuildContext context) {
   );
 }
 
-void twoBtnDialog({
+Future<void> twoBtnDialog({
   required BuildContext context,
   required String title,
   required String msg,
@@ -232,8 +232,8 @@ void twoBtnDialog({
   String? buttonText,
   Function()? onDismissed,
   Function()? onSubmit,
-}) {
-  Dialogs.materialDialog(
+}) async{
+  await Dialogs.materialDialog(
     context: context,
     title: title,
     msg: msg,
@@ -2827,13 +2827,13 @@ void cancelApplyDialog({
   );
 }
 
-void captchaDialog({
+Future<void> captchaDialog({
   required BuildContext context,
   required Function() onConfirm,
 }) async {
   SliderController controller = SliderController();
 
-  showAdaptiveDialog(
+  await showAdaptiveDialog(
     context: context,
     barrierDismissible: true,
     builder: (context) => Align(
@@ -3811,7 +3811,7 @@ Future<void> showEntrySelectDialog(BuildContext context) async {
                   ),),
                   const SizedBox(height: 32),
                   FeatureZoneCard(data: FeatureCardData(
-                    title: L10n.of(context)!.idleGoods,
+                    title: L10n.of(context)!.idleGoodsMarketplace,
                     subtitle: L10n.of(context)!.idleGoodsSubtitle,
                     iconAsset: 'assets/images/shelves_96dp_FFFFFF.png',
                     gradient:  LinearGradient(

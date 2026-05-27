@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../enums/user_member_status.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/idle/product_model.dart';
 import '../../../styles/color.dart';
+import '../../../utils/common.dart';
 import '../../../widgets/custom_deal_button.dart';
+import '../idle_goods_main_screen.dart';
 import '../widget/product_screen.dart';
-import 'user_provider.dart';
+import 'mine_provider.dart';
 
 /// 「我的」物品详情底部固定操作栏。
 class MineProductOwnerActionBar extends StatefulWidget {
@@ -67,11 +70,14 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottom),
         child: _busy
-            ? const Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            ? const SizedBox(
+          height: 48, // 保持与原本 CustomDealButton 一致的高度
+          child: Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           ),
         )
             : _buildButtons(provider),
@@ -87,19 +93,8 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
             Expanded(
               child: _actionButton(
                 color: AppColor.secondary,
-                text: L10n.of(context)!.delist,
-                onPressed: () => _run(() => provider.updateProductStatus(
-                  widget.product,
-                  ProductStatus.off,
-                )),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _actionButton(
-                color: AppColor.primary,
                 text: L10n.of(context)!.soldOut,
-                onPressed: () => _run(() => provider.updateProductStatus(
+                onPressed: () async=>  _run(() async=>  provider.updateProductStatus(
                   widget.product,
                   ProductStatus.sold,
                 )),
@@ -109,15 +104,24 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
             Expanded(
               child: _actionButton(
                 color: AppColor.primary,
+                text: L10n.of(context)!.delist,
+                onPressed: () async=>  _run(() async=>  provider.updateProductStatus(
+                  widget.product,
+                  ProductStatus.off,
+                )),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _actionButton(
+                color: AppColor.primary,
                 text: L10n.of(context)!.edit2,
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ProductScreen(
-                        product: widget.product,
-                      ),
-                    ),
-                  );
+                onPressed: () async{
+                  final res = await pushScreen<bool>(context, ProductScreen(product: widget.product,));
+                  if(res == true){
+                    if(!mounted)return;
+                    pushReplaceScreen(context, IdleGoodsMainScreen(initTab: MainTab.profile,));
+                  }
                 },
               ),
             ),
@@ -129,7 +133,7 @@ class _MineProductOwnerActionBarState extends State<MineProductOwnerActionBar> {
         return _actionButton(
           color: AppColor.primary,
           text:L10n.of(context)!.relist,
-          onPressed: () => _run(() => provider.updateProductStatus(
+          onPressed: () async=>  _run(() async=>  provider.updateProductStatus(
             widget.product,
             ProductStatus.selling,
           )),

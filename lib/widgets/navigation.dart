@@ -243,7 +243,12 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       if(_user.isLoggedIn){
         Global.notificationCount = await DealNotification.count();
       }
-      if(!_user.hasMembership && mounted) showEntrySelectDialog(context);
+      if(!mounted) return;
+      final isHomeActive = ModalRoute.of(context)?.isCurrent ?? false;
+      if(!_user.hasMembership &&  !Global.entryDialogShown && _currentIndex == 0 && isHomeActive){
+        showEntrySelectDialog(context);
+        Global.entryDialogShown = true;
+      }
       setState(() {});
     });
     AppLocalization.currentLocale = AppLocalization.getCurrentLocale(navigatorKey.currentContext!);
@@ -630,11 +635,6 @@ class _DealAppLayoutState extends State<DealAppLayout> {
       });
 
       switch (index) {
-        case 0:
-          if(!_user.hasMembership){
-            showEntrySelectDialog(context);
-            // return;
-          }
         case 1:
           setState(() {
             Global.lastIndex = _currentIndex;

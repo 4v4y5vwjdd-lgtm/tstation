@@ -1140,5 +1140,9 @@
   "changeBoundPhone": "修改綁定手機號",
   "phoneUpdateTip": "若手機號已更換，請及時同步更新",
   "timeTradingSubtitle": "時間變現，價值共創",
-  "idleGoodsSubtitle": "二手流轉，物盡其用"
+  "idleGoodsSubtitle": "二手流轉，物盡其用",
+  "idleGoodsMarketplace": "閒置物品買賣",
+  "confirmMarkAsSold": "確認標記為已售出",
+  "markAsSoldWarning": "確認出售後就不能更改資料，出售記錄可在您的個人檔案查看。",
+  "forSale": "出售"
 }

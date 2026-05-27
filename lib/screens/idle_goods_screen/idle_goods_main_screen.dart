@@ -88,15 +88,16 @@ class _IdleGoodsMainScreenState extends State<IdleGoodsMainScreen> {
           BottomNavigationBarItem(
               icon: Image.asset(
                 'assets/images/btn/home_inactive.png',
-                height: 18,
+                height: 24,
+                width: 24,
               ),
               activeIcon: ColorFiltered(
                 colorFilter:
                 ColorFilter.mode(AppColor.primary, BlendMode.srcIn),
                 child: Image.asset(
-                  MaterialIconAssets.lightbulbActive,
-                  width: 20,
-                  height: 20,
+                  'assets/images/btn/home.png',
+                  width: 24,
+                  height: 24,
                   fit: BoxFit.contain,
                 ),
               ),

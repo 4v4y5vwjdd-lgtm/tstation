@@ -29,6 +29,7 @@ int off,
 });
 
 /// 闲置物品详情。
+/*
 typedef IdleMarketProductDetail = ({
 int id,
 String title,
@@ -38,6 +39,7 @@ String contact,
 List<String> imageUrls,
 DateTime publishedAt,
 });
+*/
 
 List<String> _parseIdleMarketImageUrls(dynamic raw) {
   if (raw is! List) return [];
@@ -95,22 +97,26 @@ class ProductRepository {
   }
 
   /// 物品详情。
-  static Future<IdleMarketProductDetail?> fetchDetail(int id) async {
+  static Future<ProductModel?> fetchDetail(int id) async {
     final res = await Api().get(path: '$_feedPath/$id');
     if (res?.success ?? false) {
       final product = res!.data!['product'];
       if (product is Map) {
         final json = Map<String, dynamic>.from(product);
-        final item = idleMarketItemFromJson(json);
-        return (
-        id: item.id,
-        title: item.title,
-        price: item.price,
-        description: json['description']?.toString() ?? '',
-        contact: json['contact']?.toString() ?? '',
-        imageUrls: item.imageUrls,
-        publishedAt: item.publishedAt,
-        );
+        return ProductModel.fromJson(json);
+      }
+      return null;
+    }
+    AppToast.alert(res?.message ?? '');
+    return null;
+  }
+  static Future<ProductModel?> fetchDetailByProductId(String productId) async {
+    final res = await Api().get(path: '$_feedPath/sn/$productId');
+    if (res?.success ?? false) {
+      final product = res!.data!['product'];
+      if (product is Map) {
+        final json = Map<String, dynamic>.from(product);
+        return ProductModel.fromJson(json);
       }
       return null;
     }
@@ -119,8 +125,9 @@ class ProductRepository {
   }
 
   /// 我的物品各状态数量
-  static Future<IdleMineStatusCounts?> fetchMineCounts() async {
-    final res = await Api().get(path: _mineCountsPath);
+  static Future<IdleMineStatusCounts?> fetchMineCounts({int? userId}) async {
+    final queries = userId != null ? {'user_id': userId.toString()} : null;
+    final res = await Api().get(path: _mineCountsPath, queries:  queries);
     if (res?.success ?? false) {
       final counts = res!.data!['counts'];
       if (counts is Map) {
@@ -169,6 +176,7 @@ class ProductRepository {
     required int status,
     required int page,
     int? limit,
+    int? userId,
   }) {
     return _fetchProductPages(
       path: _minePath,
@@ -176,6 +184,7 @@ class ProductRepository {
       limit: limit,
       status: status,
       parseRow: ProductModel.fromJson,
+      userId: userId,
     );
   }
 
@@ -206,6 +215,7 @@ class ProductRepository {
     int? status,
     SortingOrder sortPrice = SortingOrder.none,
     SortingOrder sortTime = SortingOrder.none,
+    int? userId,
     required T Function(Map<String, dynamic> json) parseRow,
   }) async {
     final queries = <String, String?>{
@@ -215,6 +225,7 @@ class ProductRepository {
       if (status != null) 'status': status.toString(),
       if (sortPrice != SortingOrder.none) 'sort_price': sortPrice.queryText,
       if (sortTime != SortingOrder.none) 'sort_time': sortTime.queryText,
+      if(userId != null) 'user_id': userId.toString(),
     };
 
     final res = await Api().get(path: path, queries: queries);
@@ -240,75 +251,4 @@ class ProductRepository {
     return null;
   }
 
-  static Future<bool> store({
-    required String title,
-    required String price,
-    required String description,
-    required String contact,
-    required List<File> newImages,
-    required List<ProductImageModel> keepImages,
-    int? id,
-  }) async {
-    try {
-      final uri = Uri.https(
-        AppConnectivity.appHost,
-        '/api/idle/product/store',
-      );
-
-      final request = http.MultipartRequest('POST', uri);
-      request.headers.addAll(Api().defaultHeaders);
-
-      // ======================
-      // 1. 基础字段
-      // ======================
-      request.fields['title'] = title.trim();
-      request.fields['price'] = price.trim();
-      request.fields['description'] = description.trim();
-      request.fields['contact'] = contact.trim();
-
-      if (id != null) {
-        request.fields['id'] = id.toString();
-      }
-
-      // ======================
-      // 2. 旧图片（保证顺序）
-      // ======================
-
-
-      request.fields['keep_images'] = jsonEncode(
-        keepImages.map((e) => e.toJson()).toList(),
-      );
-
-      // ======================
-      // 3. 新图片（保持顺序）
-      // ======================
-      for (final file in newImages) {
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            'images', // ❗统一，不要 images[]
-            file.path,
-          ),
-        );
-      }
-
-      // ======================
-      // 4. 请求发送
-      // ======================
-      final response = await request.send();
-      final res = await http.Response.fromStream(response);
-
-      final dealResponse = DealResponse.fromJson(
-        res.json(),
-        ResponseInfo.fromResponse(res),
-      );
-
-      if (dealResponse.success) return true;
-
-      print('Upload failed: $dealResponse');
-      return false;
-    } catch (e) {
-      print('store error: $e');
-      return false;
-    }
-  }
 }

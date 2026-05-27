@@ -261,3 +261,9 @@ PhoneNumber createPhoneNumber({required String isdCode, required String phoneNum
     number: phoneNumber.trim(),
   );
 }
+
+String maskPhoneNumber({required String isdCode, required String phoneNumber}) {
+
+  String obsuredPhone = phoneNumber.replaceRange(2, 5, '****');
+  return '+$isdCode $obsuredPhone';
+}

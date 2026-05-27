@@ -74,6 +74,7 @@ class Global {
   static DateTime? dealUpdateTime;
   static int? notificationCount;
   static bool initialized = false;
+  static bool entryDialogShown = false; // 弹窗显示
   static ValueNotifier<UnreadCounts> unreadCountsNotifier = ValueNotifier(UnreadCounts());
   static void updateCounts(UnreadCounts newCounts) {
     unreadCountsNotifier.value = newCounts;

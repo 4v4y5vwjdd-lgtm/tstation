@@ -25,7 +25,7 @@ import '../../../widgets/custom_deal_button.dart';
 import '../../authentication/authentication_screen.dart';
 import '../../order/widgets/form_fields/photo_form_field.dart';
 import '../../order/widgets/titled_form_field.dart';
-import '../profile/user_provider.dart';
+import '../profile/mine_provider.dart';
 import 'package:provider/provider.dart';
 /// Create and update order
 class ProductScreen extends StatefulWidget {
@@ -298,16 +298,6 @@ class _ProductScreenState extends State<ProductScreen> {
                     ),
                     Row(
                       children: [
-                        // 如果是编辑状态，左侧多展示一个“已售出”按钮
-                        if (widget.product != null) ...[
-                          Expanded(
-                            child: CustomDealButton(
-                              height: 48,
-                              text: L10n.of(context)!.soldOut,
-                              onPressed: _isLoading ? null : ()async{await _markAsSold();}, color: AppColor.secondary, isOutlined: false,),
-                          ),
-                          const SizedBox(width: 12), // 按钮之间的间距
-                        ],
 
                         // 主提交按钮（发布 / 保存修改）
                         Expanded(

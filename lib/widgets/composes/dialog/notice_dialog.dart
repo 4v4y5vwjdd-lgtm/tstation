@@ -601,7 +601,6 @@ class NoticeManager {
       ),
     );
 
-    getIt.get<Logger>().d(result);
     if (result == 'look') {
       await notice.confirmNotice();
       await NoticeActionHandler.handle(notice.payload);

@@ -3002,6 +3002,18 @@ class L10nZh extends L10n {
 
   @override
   String get idleGoodsSubtitle => '二手流转，物尽其用';
+
+  @override
+  String get idleGoodsMarketplace => '闲置物品买卖';
+
+  @override
+  String get confirmMarkAsSold => '确认标记为已售出';
+
+  @override
+  String get markAsSoldWarning => '确认出售后就不能更改资料，出售记录可在您的个人档案查看。';
+
+  @override
+  String get forSale => '出售';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -5996,4 +6008,16 @@ class L10nZhHk extends L10nZh {
 
   @override
   String get idleGoodsSubtitle => '二手流轉，物盡其用';
+
+  @override
+  String get idleGoodsMarketplace => '閒置物品買賣';
+
+  @override
+  String get confirmMarkAsSold => '確認標記為已售出';
+
+  @override
+  String get markAsSoldWarning => '確認出售後就不能更改資料，出售記錄可在您的個人檔案查看。';
+
+  @override
+  String get forSale => '出售';
 }

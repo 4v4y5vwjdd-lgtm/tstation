@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../models/idle/product_model.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
-import '../../../utils/common.dart';
-import '../../../utils/misc.dart';
-import '../../../widgets/composes/expand_info_text.dart';
-import '../../../widgets/custom_deal_button.dart';
 import '../../authentication/authentication_screen.dart';
 import '../widget/product_screen.dart';
-import 'mine_tab_view.dart';
+import 'mine_provider.dart';
+import 'product_list_tunnel.dart';
 import 'user_info_card.dart';
-import 'user_provider.dart';
 
 class MineScreen extends StatefulWidget {
   const MineScreen({super.key});

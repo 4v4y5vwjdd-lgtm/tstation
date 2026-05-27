@@ -10,8 +10,9 @@ enum ProductStatus {
 class ProductModel {
 
   final int id;
-
+  final int userId;
   final String title;
+  final String productId;
 
   final double price;
 
@@ -23,7 +24,7 @@ class ProductModel {
   final VerifyStatus verify;
   final DateTime createdAt;
   final List<ProductImageModel> images;
-
+  final DateTime? publishedAt;
   const ProductModel({
     required this.id,
     required this.title,
@@ -34,6 +35,9 @@ class ProductModel {
     required this.images,
     required this.verify,
     required this.createdAt,
+    required this.userId,
+    required this.productId,
+    this.publishedAt
   });
 
   factory ProductModel.fromJson(
@@ -57,7 +61,10 @@ class ProductModel {
         ?.map((e) => ProductImageModel.fromJson(e))
         .toList() ??
         [],
-      verify: VerifyStatus.fromFieldName(json['verify'])
+      verify: VerifyStatus.fromFieldName(json['verify']),
+      userId: json['user_id'],
+      publishedAt: json['published_at'] != null ? DateTime.parse(json['published_at']) : null,
+      productId: json['product_id'],
     );
   }
 
@@ -81,6 +88,9 @@ class ProductModel {
     DateTime? createdAt,
     List<ProductImageModel>? images,
     VerifyStatus? verify,
+    int? userId,
+    DateTime? publishedAt,
+    String? productId,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -93,7 +103,10 @@ class ProductModel {
       createdAt:
       createdAt ?? this.createdAt,
       images: images ?? this.images,
-      verify: verify ?? this.verify
+      verify: verify ?? this.verify,
+      userId: userId ?? this.userId,
+      publishedAt: publishedAt ?? this.publishedAt,
+      productId: productId ?? this.productId,
     );
   }
 }

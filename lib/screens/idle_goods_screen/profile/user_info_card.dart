@@ -1,33 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:intl_phone_field/countries.dart';
-import 'package:intl_phone_field/phone_number.dart';
-import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 
-import '../../../config/definition.dart';
 import '../../../enums/account_settings.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/user.dart';
 import '../../../styles/color.dart';
 import '../../../utils/common.dart';
 import '../../../utils/order_route_helper.dart';
-import '../../../widgets/composes/expand_info_text.dart';
-import '../../../widgets/screen/plan_select_page.dart';
 import '../../authentication/authentication_screen.dart';
-import '../../settings/info_edit/phone_number_change_screen.dart';
 import '../widget/product_screen.dart';
-import 'user_provider.dart';
-import 'username_edit_screen.dart';
+import 'idle_user_info_screen.dart';
+import 'mine_provider.dart';
 
-class UserInfoCard extends StatelessWidget {
+class UserInfoCard extends StatefulWidget {
   const UserInfoCard({super.key});
+
+  @override
+  State<UserInfoCard> createState() => _UserInfoCardState();
+}
+
+class _UserInfoCardState extends State<UserInfoCard> {
+  final User _user = getIt.get<User>();
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MineProvider>();
-    final user = getIt.get<User>();
     final t = L10n.of(context)!;
+
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(18),
@@ -36,7 +36,7 @@ class UserInfoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -53,14 +53,14 @@ class UserInfoCard extends StatelessWidget {
                 },
                 child: CircleAvatar(
                   radius: 38,
-                  backgroundImage: appNetworkImage(user.avatar),
+                  backgroundImage: appNetworkImage(_user.avatar),
                 ),
               ),
 
               const SizedBox(width: 16),
 
               Expanded(
-                child: user.username == ''
+                child: _user.username == ''
                     ? const Center(
                   child: CircularProgressIndicator(),
                 )
@@ -75,7 +75,7 @@ class UserInfoCard extends StatelessWidget {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: user.username,
+                                  text: _user.username,
                                 ),
                               ],
                             ),
@@ -89,15 +89,13 @@ class UserInfoCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if(!_user.hasMembership)
                         IconButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    UsernameEditScreen(
-                                        fieldType: AccountSettings.username),
-                              ),
-                            );
+                          onPressed: () async {
+                            await pushScreen(context, IdleUserInfoScreen(avaterUrl: _user.avatar));
+                            if (context.mounted) {
+                              setState(() {});
+                            }
                           },
                           icon: Icon(
                             Icons.edit,
@@ -127,7 +125,7 @@ class UserInfoCard extends StatelessWidget {
                           DateFormat('yyyy-MM-dd')
                               .format(
                             DateTime.parse(
-                              user.registerDate,
+                              _user.registerDate,
                             ),
                           )
                               .toString(),
@@ -139,13 +137,6 @@ class UserInfoCard extends StatelessWidget {
                         ),
                       ],
                     ),
-
-                    if (user.description != null &&
-                        user.description!.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-
-                      ExpandableInfoText(text: user.description!)
-                    ],
                   ],
                 ),
               ),
@@ -166,7 +157,7 @@ class UserInfoCard extends StatelessWidget {
                 elevation: 0,
               ),
               child: Text(
-                user.hasMembership ? L10n.of(context)!.myTimeTrading : L10n.of(context)!
+                _user.hasMembership ? L10n.of(context)!.myTimeTrading : L10n.of(context)!
                     .activateTimeTradingAccount,
                 style: const TextStyle(
                   fontSize: 16,

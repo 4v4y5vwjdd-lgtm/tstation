@@ -460,48 +460,35 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   void handleRegister(PaymentMethod payment) {
     String countryCode = widget.phone.countryCode.replaceAll(RegExp(r'\D'), '');
     String number = widget.phone.number;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (otpContext) => OtpInputScreen(
-          countryCode: widget.phone.countryCode,
-          number: widget.phone.number,
-          title: L10n.of(otpContext)!.newAccReg,
-          onCompleted: (pin) async {
-            var res_ = await Api().post(
-              path: '/api/auth/check-otp',
-              payload: {
-                'phone': {
-                  'country': countryCode,
-                  'number': number,
+    if(widget.isRegister){
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (otpContext) => OtpInputScreen(
+            countryCode: widget.phone.countryCode,
+            number: widget.phone.number,
+            title: L10n.of(otpContext)!.newAccReg,
+            onCompleted: (pin) async {
+              var res_ = await Api().post(
+                path: '/api/auth/check-otp',
+                payload: {
+                  'phone': {
+                    'country': countryCode,
+                    'number': number,
+                  },
+                  'otp': pin,
                 },
-                'otp': pin,
-              },
-            );
-            return res_;
-          },
-          onSuccess: (completedRes) async {
-            if (payment.id == 3) {
-              if (context.mounted) {
-                _handlePayment(otpContext, payment);
-              }
-            } else if (payment.id == 12) {
-              // 执行 AliPay 逻辑
-              _handleAliPay(context, payment);
-            } else if (payment.id == 6) {
-              _handlePayMe(otpContext, payment);
-            } else if (payment.id == 7) {
-              _handleFPayAlipay(otpContext, payment);
-            } else if (payment.id == 8) {
-              _handleFPayCNP(otpContext, payment);
-            } else if (payment.id == 10) {
-              _handleUnionPay(context, payment);
-            }else if(payment.id == 9){
-              _handleFpayWeChat(otpContext, payment);
-            }
-          },
+              );
+              return res_;
+            },
+            onSuccess: (completedRes) async {
+              _proceedToPayment(otpContext, payment);
+            },
+          ),
         ),
-      ),
-    );
+      );
+    }else{
+      _proceedToPayment(context, payment);
+    }
   }
 
   Future<void> onSubmit() async {
@@ -870,5 +857,26 @@ class _PlanSelectionPageState extends State<PlanSelectionPage> {
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _proceedToPayment(BuildContext otpContext, PaymentMethod payment)async{
+    if (payment.id == 3) {
+      if (context.mounted) {
+        _handlePayment(otpContext, payment);
+      }
+    } else if (payment.id == 12) {
+      // 执行 AliPay 逻辑
+      _handleAliPay(context, payment);
+    } else if (payment.id == 6) {
+      _handlePayMe(otpContext, payment);
+    } else if (payment.id == 7) {
+      _handleFPayAlipay(otpContext, payment);
+    } else if (payment.id == 8) {
+      _handleFPayCNP(otpContext, payment);
+    } else if (payment.id == 10) {
+      _handleUnionPay(context, payment);
+    }else if(payment.id == 9){
+      _handleFpayWeChat(otpContext, payment);
+    }
   }
 }

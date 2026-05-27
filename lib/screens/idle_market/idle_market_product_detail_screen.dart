@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import '../../l10n/l10n.dart';
+import '../../models/idle/product_model.dart';
+import '../../models/user.dart';
 import '../../styles/color.dart';
+import '../../styles/material_icon_assets.dart';
+import '../../utils/common.dart';
 import '../../utils/misc.dart';
 import '../../utils/package.dart';
+import '../../utils/share_util.dart';
 import '../../widgets/composes/zoomable_preview_image.dart';
 import '../../utils/product_repository.dart';
+import '../idle_goods_screen/auth/idle_goods_auth_screen.dart';
+import '../idle_goods_screen/partner/partner_detail_screen.dart';
 
 /// 闲置物品详情。
 class IdleMarketProductDetailScreen extends StatefulWidget {
@@ -27,7 +35,7 @@ class IdleMarketProductDetailScreen extends StatefulWidget {
 
 class _IdleMarketProductDetailScreenState
     extends State<IdleMarketProductDetailScreen> {
-  IdleMarketProductDetail? _detail;
+  ProductModel? _detail;
   bool _loading = true;
   int _imageIndex = 0;
 
@@ -67,6 +75,31 @@ class _IdleMarketProductDetailScreenState
             color: AppColor.title,
           ),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share),
+            tooltip: l10n.share,
+            iconSize: 22,
+            onPressed: () async{
+              // TODO 分享物品
+              await ShareUtil.shareProduct(context, product: _detail!);
+            },
+          ),
+          IconButton(onPressed: (){
+            // TODO 卖家详情
+            final user = GetIt.I.get<User>();
+            if(user.isLoggedIn){
+              pushScreen(context, PartnerDetailScreen(partnerId: _detail!.userId));
+            }else{
+              pushScreen(context, IdleGoodsAuthScreen());
+            }
+          }, icon: Image.asset(
+            MaterialIconAssets.viewMysteryActionPerson,
+            color: AppColor.primary,
+            colorBlendMode: BlendMode.srcIn,
+          ), iconSize: 22,
+          tooltip: l10n.doer,)
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -86,7 +119,7 @@ class _IdleMarketProductDetailScreenState
 
   Widget _buildContent(
       BuildContext context,
-      IdleMarketProductDetail detail,
+      ProductModel detail,
       L10n l10n,
       ) {
     final bottomGap = widget.ownerActionBar != null
@@ -98,7 +131,7 @@ class _IdleMarketProductDetailScreenState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _DetailImageGallery(
-          urls: detail.imageUrls,
+          urls: detail.images.map((e)=>e.url).toList(),
           index: _imageIndex,
           onPageChanged: (i) => setState(() => _imageIndex = i),
         ),
@@ -128,7 +161,7 @@ class _IdleMarketProductDetailScreenState
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    timeAgoDisplay(detail.publishedAt),
+                  timeAgoDisplay(detail.publishedAt ?? detail.createdAt),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -179,7 +212,7 @@ class _IdleMarketProductDetailScreenState
   }
 }
 
-class _DetailImageGallery extends StatelessWidget {
+class _DetailImageGallery extends StatefulWidget {
   const _DetailImageGallery({
     required this.urls,
     required this.index,
@@ -191,9 +224,51 @@ class _DetailImageGallery extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
 
   @override
+  State<_DetailImageGallery> createState() => _DetailImageGalleryState();
+}
+
+class _DetailImageGalleryState extends State<_DetailImageGallery> {
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: widget.index);
+  }
+
+  @override
+  void didUpdateWidget(_DetailImageGallery oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) {
+      _pageController.jumpToPage(widget.index);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _openFullscreenPreview(int initialIndex) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: Colors.black,
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return _FullscreenImagePager(
+            urls: widget.urls,
+            initialIndex: initialIndex,
+          );
+        },
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    if (urls.isEmpty) {
+    if (widget.urls.isEmpty) {
       return SizedBox(
         width: width,
         height: width,
@@ -210,31 +285,36 @@ class _DetailImageGallery extends StatelessWidget {
 
     return Column(
       children: [
-        SizedBox(
-          width: width,
-          height: width,
-          child: PageView.builder(
-            itemCount: urls.length,
-            onPageChanged: onPageChanged,
-            itemBuilder: (context, i) {
-              return ZoomablePreviewImage(
-                imageUrl: urls[i],
-                protectScreenOnPreview: false,
-                width: width,
-                height: width,
-                borderRadius: 0,
-                needZoom: false,
-              );
-            },
+        GestureDetector(
+          onTap: () => _openFullscreenPreview(widget.index),
+          child: SizedBox(
+            width: width,
+            height: width,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: widget.urls.length,
+              onPageChanged: (i) {
+                widget.onPageChanged(i);
+              },
+              itemBuilder: (context, i) {
+                return Hero(
+                  tag: 'image_$i',
+                  child: appImage(
+                    widget.urls[i],
+                    fit: BoxFit.cover,
+                  ),
+                );
+              },
+            ),
           ),
         ),
-        if (urls.length > 1)
+        if (widget.urls.length > 1)
           Padding(
             padding: const EdgeInsets.only(top: 10, bottom: 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(urls.length, (i) {
-                final active = i == index;
+              children: List.generate(widget.urls.length, (i) {
+                final active = i == widget.index;
                 return Container(
                   width: active ? 8 : 6,
                   height: active ? 8 : 6,
@@ -253,6 +333,116 @@ class _DetailImageGallery extends StatelessWidget {
     );
   }
 }
+
+class _FullscreenImagePager extends StatefulWidget {
+  const _FullscreenImagePager({
+    required this.urls,
+    required this.initialIndex,
+  });
+
+  final List<String> urls;
+  final int initialIndex;
+
+  @override
+  State<_FullscreenImagePager> createState() => _FullscreenImagePagerState();
+}
+
+class _FullscreenImagePagerState extends State<_FullscreenImagePager> {
+  late PageController _pageController;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            behavior: HitTestBehavior.opaque,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: widget.urls.length,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                return InteractiveViewer(
+                  minScale: 0.8,
+                  maxScale: 4.0,
+                  child: Center(
+                    child: Hero(
+                      tag: 'image_$index',
+                      child: Image.network(
+                        widget.urls[index],
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + 16,
+            right: 16,
+            child: Row(
+              children: [
+                if (widget.urls.length > 1)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.black26,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${_currentIndex + 1}/${widget.urls.length}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black26,
+                    shape: const CircleBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 
 class _DetailPrice extends StatelessWidget {
   const _DetailPrice({required this.price});

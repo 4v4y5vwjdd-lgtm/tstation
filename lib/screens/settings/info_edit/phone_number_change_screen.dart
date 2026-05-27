@@ -5,6 +5,8 @@ import 'package:intl_phone_field/country_picker_dialog.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'package:logger/logger.dart';
+import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 import '../../../config/definition.dart';
 import '../../../exceptions/no_internet_exception.dart';
@@ -19,7 +21,8 @@ import '../security_screen.dart';
 import '../../../widgets/screen/otp_input_screen.dart';
 
 class PhoneNumberChangeScreen extends StatefulWidget {
-  const PhoneNumberChangeScreen({super.key});
+  final VoidCallback? callback;
+  const PhoneNumberChangeScreen({super.key, this.callback});
 
   @override
   State<PhoneNumberChangeScreen> createState() => _PhoneNumberChangeScreenState();
@@ -32,6 +35,7 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
   Map<String, dynamic>? errorMsg;
   bool enable = false;
   PhoneNumber? _phoneNumber;
+  bool _showSendButton = true;
 
   @override
   Widget build(BuildContext context) {
@@ -148,79 +152,94 @@ class _PhoneNumberChangeScreenState extends State<PhoneNumberChangeScreen> {
               const SizedBox(
                 height: 50,
               ),
-              SizedBox(
-                width: MediaQuery.of(context).size.width,
-                child: FloatingActionButton.extended(
-                  heroTag: null,
-                  elevation: 0,
-                  highlightElevation: 0,
-                  backgroundColor: enable ? AppColor.primary.withOpacity(0.7) : AppColor.primary.withOpacity(0.3),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                  onPressed: enable
-                      ? () async {
-                          if (!(_formKey.currentState as FormState).validate()) {
-                            AppToast.warn(L10n.of(context)!.generalFieldException);
-                            return;
-                          }
-                          captchaDialog(
-                            context: context,
-                            onConfirm: () async {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => OtpInputScreen(
-                                    countryCode: _phoneNumber!.countryCode,
-                                    number: _phoneNumber!.number,
-                                    title: L10n.of(context)!.changePhoneNo,
-                                    successMsg: L10n.of(context)!.phoneUpdated,
-                                    onCompleted: (pin) async {
-                                      try {
-                                        var res = await Api().put(
-                                          path: '/api/user',
-                                          payload: {
-                                            'phone': {
-                                              'country': countryCode,
-                                              'number': _phoneNumber!.number,
-                                            },
-                                            'otp': pin,
-                                          },
-                                        );
-                                        return res;
-                                      } on InternetConnectionException catch (_) {
-                                        if (context.mounted) {
-                                          showNoInternetDialog(context: context);
-                                        }
-                                      } finally {
-                                        if (context.mounted) context.loaderOverlay.hide();
-                                      }
-                                      return null;
-                                    },
-                                    onSuccess: (res) async {
-                                      BuildContext context = navigatorKey.currentContext!;
-                                      await GetIt.instance.get<User>().fetchUserData(context).then((value) {
-                                        Navigator.of(context).pop();
-                                        Navigator.of(context).pop();
-                                        Navigator.of(context).pushReplacement(
-                                          MaterialPageRoute(
-                                            builder: (context) => const SecurityScreen(),
-                                          ),
-                                        );
-                                      });
-                                    },
-                                  ),
-                                ),
-                              );
-                            },
+              if(_showSendButton)
+                SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: FloatingActionButton.extended(
+                    heroTag: null,
+                    elevation: 0,
+                    highlightElevation: 0,
+                    backgroundColor: enable ? AppColor.primary.withOpacity(0.7) : AppColor.primary.withOpacity(0.3),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                    onPressed: enable
+                        ? () async {
+                      if (!(_formKey.currentState as FormState).validate()) {
+                        AppToast.warn(L10n.of(context)!.generalFieldException);
+                        return;
+                      }
+                      setState(() {
+                        _showSendButton = false;
+                      });
+
+                       await captchaDialog(
+                        context: context,
+                        onConfirm: () async {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => OtpInputScreen(
+                                countryCode: _phoneNumber!.countryCode,
+                                number: _phoneNumber!.number,
+                                title: L10n.of(context)!.changePhoneNo,
+                                successMsg: L10n.of(context)!.phoneUpdated,
+                                onCompleted: (pin) async {
+                                  try {
+                                    var res = await Api().put(
+                                      path: '/api/user',
+                                      payload: {
+                                        'phone': {
+                                          'country': countryCode,
+                                          'number': _phoneNumber!.number,
+                                        },
+                                        'otp': pin,
+                                      },
+                                    );
+                                    return res;
+                                  } on InternetConnectionException catch (_) {
+                                    if (context.mounted) {
+                                      showNoInternetDialog(context: context);
+                                    }
+                                  } finally {
+                                    if (context.mounted) context.loaderOverlay.hide();
+                                  }
+                                  return null;
+                                },
+                                onSuccess: (res) async {
+                                  BuildContext context = navigatorKey.currentContext!;
+                                  await GetIt.instance.get<User>().fetchUserData(context).then((value) {
+                                    if(widget.callback != null){
+                                      widget.callback!();
+                                    }else{
+                                      if(!context.mounted) return;
+                                      Navigator.of(context).pop();
+                                      Navigator.of(context).pop();
+                                      Navigator.of(context).pushReplacement(
+                                        MaterialPageRoute(
+                                          builder: (context) => const SecurityScreen(),
+                                        ),
+                                      );
+                                    }
+                                  });
+                                },
+                              ),
+                            ),
                           );
-                        }
-                      : null,
-                  label: Text(
-                    L10n.of(context)!.sendOtp,
-                    style: const TextStyle(
-                      color: Colors.white,
+                        },
+                      );
+                      if(mounted){
+                        setState(() {
+                          _showSendButton = true;
+                        });
+                      }
+                    }
+                        : null,
+                    label: Text(
+                      L10n.of(context)!.sendOtp,
+                      style: const TextStyle(
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

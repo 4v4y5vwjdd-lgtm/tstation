@@ -5825,6 +5825,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Second-hand Circulation, Make the Best Use of Everything'**
   String get idleGoodsSubtitle;
+
+  /// No description provided for @idleGoodsMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle Goods Marketplace'**
+  String get idleGoodsMarketplace;
+
+  /// No description provided for @confirmMarkAsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Mark as Sold'**
+  String get confirmMarkAsSold;
+
+  /// No description provided for @markAsSoldWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Once marked as sold, you cannot modify the details. This will be recorded in your profile.'**
+  String get markAsSoldWarning;
+
+  /// No description provided for @forSale.
+  ///
+  /// In en, this message translates to:
+  /// **'For Sale'**
+  String get forSale;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -1139,5 +1139,9 @@
   "changeBoundPhone": "修改绑定手机号",
   "phoneUpdateTip": "若手机号已更换，请及时同步更新",
   "timeTradingSubtitle": "时间变现，价值共创",
-  "idleGoodsSubtitle": "二手流转，物尽其用"
+  "idleGoodsSubtitle": "二手流转，物尽其用",
+  "idleGoodsMarketplace": "闲置物品买卖",
+  "confirmMarkAsSold": "确认标记为已售出",
+  "markAsSoldWarning": "确认出售后就不能更改资料，出售记录可在您的个人档案查看。",
+  "forSale": "出售"
 }

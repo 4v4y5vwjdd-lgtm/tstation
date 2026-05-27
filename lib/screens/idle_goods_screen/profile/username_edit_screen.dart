@@ -13,8 +13,6 @@ import '../../../../utils/misc.dart';
 import '../../../../utils/toast.dart';
 import '../../../enums/user_member_status.dart';
 import '../../../utils/common.dart';
-import '../../settings/info_edit/phone_number_change_screen.dart';
-import '../../settings/info_edit/user_info_screen.dart';
 import '../idle_goods_main_screen.dart';
 
 GetIt _getIt = GetIt.instance;
@@ -103,8 +101,22 @@ class _UsernameEditScreenState extends State<UsernameEditScreen> {
                 autofocus: true,
                 controller: _controller,
                 validator: widget.validator ?? (value) {
-                  if (value == null || value.trim().isEmpty) {
+                  if (value == null || value.isEmpty) {
                     return L10n.of(context)!.required;
+                  }
+                  if (value.length < 2) {
+                    return L10n.of(context)!.username2Char;
+                  }
+                  if (value.length > 15) {
+                    return L10n.of(context)!.username15Char;
+                  }
+                  if (value.contains(RegExp(r'\s'))) {
+                    return L10n.of(context)!.usernameNoSpace;
+                  }
+                  if (value.contains(
+                    RegExp(r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])'),
+                  )) {
+                    return L10n.of(context)!.usernameNoEmoji;
                   }
                   return null;
                 },
@@ -133,7 +145,7 @@ class _UsernameEditScreenState extends State<UsernameEditScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 32),
+            /*const SizedBox(height: 32),
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -146,7 +158,9 @@ class _UsernameEditScreenState extends State<UsernameEditScreen> {
                   borderRadius: BorderRadius.circular(12),
                   onTap: () {
                     closeKeyboard();
-                    pushReplaceScreen(context, PhoneNumberChangeScreen());
+                    pushReplaceScreen(context, PhoneNumberChangeScreen(callback: (){
+                      pushReplaceScreen( navigatorKey.currentContext! , IdleGoodsMainScreen(initTab: MainTab.profile,));
+                    },));
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -183,7 +197,7 @@ class _UsernameEditScreenState extends State<UsernameEditScreen> {
                   ),
                 ),
               ),
-            ),
+            ),*/
           ],
         ),
       ),
