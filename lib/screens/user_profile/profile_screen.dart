@@ -140,11 +140,15 @@ class UserProfileScreenState extends State<UserProfileScreen>
     if (mounted) {
       setState(() {
         _currentPage = latestTab + 1;
-        _pageController.animateToPage(
-          latestTab,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_pageController.hasClients) {
+            _pageController.animateToPage(
+              latestTab,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+            );
+          }
+        });
         _tabController.animateTo(
           _currentPage,
           duration: const Duration(
