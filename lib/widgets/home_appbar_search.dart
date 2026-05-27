@@ -36,11 +36,14 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
+  static const String _idleNavIconAsset =
+      'assets/images/shelves_96dp_FFFFFF.png';
+
   static const Color _idleNavBg = Color(0xFFFFF0F3);
 
   TextStyle get _idleNavTextStyle => TextStyle(
     fontSize: 13,
-    height: 1.05,
+    height: 1.15,
     fontWeight: FontWeight.w800,
     color: AppColor.secondary,
     letterSpacing: 0.2,
@@ -52,16 +55,47 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
       decoration: BoxDecoration(
         color: _idleNavBg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColor.secondary, width: 1),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Column(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.idleGoodsNavLine1, style: _idleNavTextStyle),
-            const SizedBox(height: 1),
-            Text(l10n.idleGoodsNavLine2, style: _idleNavTextStyle),
+            ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                AppColor.secondary,
+                BlendMode.srcIn,
+              ),
+              child: Image.asset(
+                _idleNavIconAsset,
+                width: 27,
+                height: 27,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(width: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.idleGoodsNavLine1, style: _idleNavTextStyle),
+                    Text(l10n.idleGoodsNavLine2, style: _idleNavTextStyle),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 1),
+                  child: Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 16,
+                    color: AppColor.secondary,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -75,7 +109,7 @@ class HomeAppbarSearch extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: Colors.white,
       titleSpacing: 0,
       automaticallyImplyLeading: false,
-      leadingWidth: showAreaSwitcher ? 56 : 0,
+      leadingWidth: showAreaSwitcher ? 90 : 0,
       leading: showAreaSwitcher
           ? Material(
         color: Colors.transparent,

@@ -20,7 +20,7 @@
   "category": "類別",
   "categoryAndTags": "類別/標簽",
   "specifyRange": "指定範圍",
-  "filterRange": "範圍",
+  "filterRange": "任務範圍",
   "searchLocation": "搜尋地點",
   "region": "區域",
   "latest": "最新",
@@ -1092,7 +1092,7 @@
   "membershipExpiredMessage": "您的用戶年期已屆滿，需續繳年費方可繼續使用。",
   "toRenewal": "去續期",
   "friendlyReminder": "溫馨提示",
-
+  "idleMarketRecentSearch": "最近搜尋",
   "idleMarketClearRecent": "清空",
 
   "idleMarketSortItemPrice": "物品價格",

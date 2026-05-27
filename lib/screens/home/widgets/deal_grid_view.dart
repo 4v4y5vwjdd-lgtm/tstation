@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:geolocator/geolocator.dart';
@@ -182,21 +180,6 @@ class _DealGridViewState extends State<DealGridView> with AutomaticKeepAliveClie
       'filter_post': '0',
       'show_any': '1',
     };
-    if (AppLocalization.locationMap != null) {
-      final Map<String, String> query_ = {
-        'province_code': AppLocalization.locationMap!['province_code'].toString(),
-      };
-      if (AppLocalization.locationMap?['city_code'] != null) {
-        query_['city_code'] = AppLocalization.locationMap!['city_code'].toString();
-      }
-      if (AppLocalization.locationMap?['area_code'] != null) {
-        query_['area_code'] = AppLocalization.locationMap!['area_code'].toString();
-      }
-      if (AppLocalization.locationMap?['street_code'] != null) {
-        query_['street_code'] = AppLocalization.locationMap!['street_code'].toString();
-      }
-      query['address'] = jsonEncode(query_);
-    }
     if (_user.isLoggedIn) {
       query['user_id'] = _user.id.toString();
     }

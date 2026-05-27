@@ -20,7 +20,7 @@
   "category": "类别",
   "categoryAndTags": "类别/标签",
   "specifyRange": "指定范围",
-  "filterRange": "范围",
+  "filterRange": "任务范围",
   "searchLocation": "搜寻地点",
   "region": "区域",
   "distance": "距离",
@@ -1092,7 +1092,7 @@
   "membershipExpiredMessage": "您的用户年期已届满，需续缴年费方可继续使用。",
   "toRenewal": "去续期",
   "friendlyReminder": "温馨提示",
-
+  "idleMarketRecentSearch": "最近搜寻",
   "idleMarketClearRecent": "清空",
 
   "idleMarketSortItemPrice": "物品价格",

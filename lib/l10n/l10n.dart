@@ -213,7 +213,7 @@ abstract class L10n {
   /// No description provided for @filterRange.
   ///
   /// In en, this message translates to:
-  /// **'Range'**
+  /// **'Task range'**
   String get filterRange;
 
   /// No description provided for @sortNearestToMe.
